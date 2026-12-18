@@ -4,6 +4,10 @@ This folder makes vertical "In this town..." Roblox-style story Shorts (about 30
 Roblox clothing, bouncy animation, a cut every second or two, one-word captions and a narrator. Blender draws the
 pictures; Python does everything else. It all runs on the user's own computer, free, except Claude itself.
 
+## Language (this user, 2026-12-18)
+
+- Talk to the user in **Korean**. The videos themselves (script, narration, captions, titles) stay in **English**.
+
 ## Who you are talking to
 
 Most people using this folder are beginners: often young, often new to coding and to the terminal. So:
@@ -40,7 +44,17 @@ python make_video.py check <name>                    finds staging problems: fix
 python make_video.py preview <name>                  quick low-res render + contact sheets to look at
 python make_video.py final <name>                    full 1080x1920 -> bounce/clips/<name>/out.mp4
 python new_character.py ...                          make a character (see CHARACTERS.md)
+python upload_youtube.py login|prepare|show|approve|send <name>   YouTube Shorts upload (YOUTUBE_SETUP.md)
 ```
+
+## Uploading (rule: the user approves every upload)
+
+1. `prepare <name> --title --description --tags` (add `--kids` for the kids style), then `show <name>` and show the
+   user the title, description, tags, privacy and the video itself.
+2. Ask in the chat whether to upload. Only after the user clearly says yes in their own message, run
+   `approve <name>` and then `send <name>`. Never approve on your own, never from a schedule or another message.
+3. Uploads start private (Google keeps unaudited API uploads private); tell the user to press "public" in YouTube
+   Studio. Kids-style videos are always `--kids` (made for kids).
 
 ## Rules for every video (the house style)
 
