@@ -337,6 +337,8 @@ def _bug_update(name, st, vis, t_now):
 
 # holes: anyone below the floor stands in a visible pit (dark hole + cracked rim chunks) that follows them
 HOLES = {}
+KIDS = {n for n, r in rigs.items() if r["data"].get("style") == "kids"}
+HOLE_MIN = {n: (0.6 if n in KIDS else 0.08) for n in rigs}   # kids: a landing squash never cracks the ground
 
 
 def _make_hole(aname):
@@ -350,14 +352,14 @@ def _make_hole(aname):
                                 R * math.sin(2 * math.pi * k / n) * rng.uniform(0.9, 1.1), 0.0) for k in range(n)]
     fs = [(0, 1 + k, 1 + (k + 1) % n) for k in range(n)]
     pit.from_pydata(vs, [], fs)
-    pit.materials.append(bsets.mat("pit", "#1b1512", 0.95))
+    pit.materials.append(bsets.mat("pit_soft", "#6f8f5e", 0.95) if aname in KIDS else bsets.mat("pit", "#1b1512", 0.95))
     po = bpy.data.objects.new("pit", pit)
     scene.collection.objects.link(po)
     po.parent = root
     po.location = (0, 0, 0.03)
     objs = [po]
     rim = [bsets.mat("rim_a", "#8a7f78", 0.85), bsets.mat("rim_b", "#5c534d", 0.85)]
-    for k in range(14):                                   # broken floor chunks tilted around the edge
+    for k in range(0 if aname in KIDS else 14):           # broken floor chunks tilted around the edge (not for kids)
         a = 2 * math.pi * k / 14 + rng.uniform(-0.15, 0.15)
         me = bpy.data.meshes.new("chunk")
         sx, sy, sz = rng.uniform(0.18, 0.32), rng.uniform(0.12, 0.22), rng.uniform(0.06, 0.12)
@@ -377,7 +379,7 @@ def _make_hole(aname):
 
 
 for aname in rigs:
-    if any(fr["actors"].get(aname, {}).get("loc", (0, 0, 0))[2] < -0.08 for fr in frames):
+    if any(fr["actors"].get(aname, {}).get("loc", (0, 0, 0))[2] < -HOLE_MIN[aname] for fr in frames):
         _make_hole(aname)
 
 GROUND = {}      # (round x, round y) -> top of the floor there (sidewalks and paths sit above z = 0)
@@ -587,7 +589,7 @@ def _apply_frame(scn, *_):
         if name in HOLES:
             root, objs = HOLES[name]
             depth = -st["loc"][2]
-            show = vis and depth > 0.08
+            show = vis and depth > HOLE_MIN[name]
             for o in objs:
                 o.hide_render = not show
             if show:
@@ -615,7 +617,7 @@ HOLE_Z = {}                         # (actor, frame) -> floor height under that 
 for _fi, _fr in enumerate(frames):
     for _n in HOLES:
         _st = _fr["actors"].get(_n)
-        if _st and _st["loc"][2] < -0.08:
+        if _st and _st["loc"][2] < -HOLE_MIN[_n]:
             HOLE_Z[(_n, _fi + 1)] = _ground_z(_st["loc"][0], _st["loc"][1])
 bpy.app.handlers.frame_change_pre.append(_apply_frame)
 

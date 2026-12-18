@@ -12,6 +12,3 @@ cast_lineup.png
 # your own recording notes
 FILMING_NOTES.md
 
-# YouTube upload keys (YOUTUBE_SETUP.md): never share
-client_secret.json
-youtube_token.json

@@ -44,17 +44,24 @@ python make_video.py check <name>                    finds staging problems: fix
 python make_video.py preview <name>                  quick low-res render + contact sheets to look at
 python make_video.py final <name>                    full 1080x1920 -> bounce/clips/<name>/out.mp4
 python new_character.py ...                          make a character (see CHARACTERS.md)
-python upload_youtube.py login|prepare|show|approve|send <name>   YouTube Shorts upload (YOUTUBE_SETUP.md)
 ```
 
-## Uploading (rule: the user approves every upload)
+## Delivering a finished video (this user's rules)
 
-1. `prepare <name> --title --description --tags` (add `--kids` for the kids style), then `show <name>` and show the
-   user the title, description, tags, privacy and the video itself.
-2. Ask in the chat whether to upload. Only after the user clearly says yes in their own message, run
-   `approve <name>` and then `send <name>`. Never approve on your own, never from a schedule or another message.
-3. Uploads start private (Google keeps unaudited API uploads private); tell the user to press "public" in YouTube
-   Studio. Kids-style videos are always `--kids` (made for kids).
+- No automatic uploads. Deliver the file (`bounce/clips/<name>/out.mp4`, 1080x1920); the user uploads it by hand.
+  Suggest a title, description and tags they can paste.
+- **Review every finished video twice before delivering it**, two separate full passes:
+  1. Pass 1: every contact sheet (`sheet_*.jpg`), frame by frame: wrong place, faces turned away, people cut off or
+     tiny, camera inside a wall or prop, things popping in or out, broken or missing models, black/flat frames,
+     captions out of sync with the picture; `ffprobe`: 1080x1920, 24 fps, right length, an audio stream.
+  2. Fix what pass 1 found, then pass 2: look at every sheet again from the start (fixes can break other shots).
+  Tell the user what each pass found and fixed. You cannot hear audio: ask them to listen.
+
+## Two styles
+
+- **Roblox** "In this town..." shorts: the rules below.
+- **Kids animation** (original animal friends bibi, toto, sunny, moss on the `kids_meadow` set): STORY_PIPELINE
+  section 8. Gentle, slower, kid-safe, no Roblox characters or extras in it.
 
 ## Rules for every video (the house style)
 

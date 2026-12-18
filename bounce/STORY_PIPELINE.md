@@ -438,3 +438,18 @@ settings.json, e.g. edge `es-MX-JorgeNeural`; dubs also need `pip install faster
 
 Captions come from `captions.json` (the spoken language); `timings.json` keeps the source words so every `wN` still
 lands in its beat. Spanish runs ~15 % longer than English: expect the 1.25x speed cap.
+
+## 8. Kids-animation style (2026-12-18)
+
+A second style for original preschool (3-6) animal-friend stories. Same pipeline (voice, plan.json, checks, render).
+
+- **Cast** (`python tools/kids_cast.py` rebuilds them): `bibi` pink bunny, `toto` bear cub, `sunny` chick (beak on the
+  face), `moss` turtle with a shell. Round bodies, big heads, their own drawn faces in `<avatar>/faces/` for every
+  expression (the renderer prefers an avatar's own faces). Never mix them with Roblox characters in one video.
+- **Set** `kids_meadow` (look `kids`: pastel sky, warm soft light, low contrast): cream clearing at the origin, a
+  winding path to a red-capped mushroom house (-9, -26), lollipop trees, bushes, hills, flowers. No extras: use
+  `"life": [0, 0]` (the crowd pool is Roblox kids).
+- **Soft landings:** kids avatars never get the cracked pit on jumps and landings (only below 0.6 studs of real
+  sinking, and then a soft green hole without broken chunks). Dust puffs stay (they are soft).
+- **Pace:** slower than the Roblox shorts: about 2.5 words per second, shots up to 3 s, one simple idea (sharing,
+  colours, counting, feelings) per story, a warm ending. Upload as "made for kids".
