@@ -91,6 +91,8 @@ for i, (name, t0, t1, set_name, fn) in enumerate(story.SEGMENTS):
     for e in bake.get("effects", []):
         if e["kind"] == "sfx":
             sfx.append([round(base + e["t"], 3), e["name"], e.get("gain", 1.0), e.get("dur")])
+if args.grade == "vivid" and all(str(g[3]).startswith("kids") for g in story.SEGMENTS):
+    args.grade = "kids"                          # kids videos get the soft grade unless asked otherwise
 if args.grade != "none":
     import grade
     grade.grade_files(pairs, args.grade)

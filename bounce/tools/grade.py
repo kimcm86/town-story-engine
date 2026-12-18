@@ -21,6 +21,9 @@ PRESETS = {
     # v2 (user 2026-11-18: "slightly brighter, slightly less contrast and saturation, don't change it a lot")
     "vivid": dict(clarity=0.35, clarity_sigma=0.022, contrast=0.30, black=0.012, gamma=0.93, vibrance=0.55,
                   sat=1.05, warm=0.04, shadow_cool=0.0, green_damp=0.3, green_warm=0.10),
+    # kids (2026-12-18): pastel set, keep the animals' own colours (vivid turned the brown bear orange)
+    "kids": dict(clarity=0.15, clarity_sigma=0.022, contrast=0.12, black=0.006, gamma=0.97, vibrance=0.12,
+                 sat=1.0, warm=0.0, shadow_cool=0.0, green_damp=0.15, green_warm=0.03),
     "vivid_v1": dict(clarity=0.45, clarity_sigma=0.022, contrast=0.42, black=0.025, gamma=1.0, vibrance=0.75,
                      sat=1.12, warm=0.05, shadow_cool=0.0, green_damp=0.3, green_warm=0.10),
 }
