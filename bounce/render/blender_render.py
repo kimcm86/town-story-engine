@@ -153,6 +153,10 @@ def _hand_item(kind, arm):
         sys.path.insert(0, os.path.join(os.path.dirname(HERE), "core"))
         import propinfo
         loc, rot = propinfo.grip(kind)
+        zmin = min(c[2] for c in arm.bound_box)          # fist end along the arm (-z); Roblox arms: -1.0
+        if zmin > -0.9:                                  # short (kids) arms: keep the item at the fist
+            loc = (loc[0], loc[1], zmin + (loc[2] + 1.0) * 0.55)
+        print("[hand]", arm.name, kind, "zmin %.2f" % zmin, "loc", tuple(round(v, 2) for v in loc))
         root = proplib.build(kind, parent=arm)
         root.location = loc
         root.rotation_euler = tuple(math.radians(a) for a in rot)

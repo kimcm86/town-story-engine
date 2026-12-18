@@ -69,6 +69,24 @@ def sleep_layer(a, t0, t1):
     return t1
 
 
+def break_item(a, t, item="cookie", into="cookie_pieces", hold_to=None):
+    """Snap a held item in two hands at t: both hands come together in front (t-0.55), pull apart with a jolt at t,
+    and the held `item` turns into `into` (e.g. a cookie into four pieces). The right hand keeps the pieces up."""
+    if not hasattr(a, "held"):
+        a.held = []
+    for h in a.held:                                     # the whole item ends at the snap
+        if h[0] == item and h[1] <= t < h[2]:
+            h[2] = round(t, 3)
+    a.held.append([into, round(t, 3), round(hold_to if hold_to is not None else t + 2.0, 3)])
+    a.move(t - 0.55, 0.3, {"rarm.swing": 80.0, "larm.swing": 80.0, "rarm.twist": 32.0, "larm.twist": 32.0,
+                           "head.nod": 10.0}, ease="smooth")
+    a.move(t - 0.12, 0.12, {"rarm.twist": -22.0, "larm.twist": -22.0, "torso.pitch": 4.0}, ease="smooth")
+    a.move(t + 0.15, 0.3, {"torso.pitch": 0.0, "head.nod": 0.0}, ease="smooth")
+    a.move(t + 0.45, 0.35, {"larm.swing": 0.0, "larm.twist": 0.0, "rarm.swing": 88.0, "rarm.twist": 0.0, "rarm.raise": -4.0},
+           ease="smooth")
+    return t + 0.8
+
+
 def eat(a, t0, t1, every=0.55):
     """Hand to mouth and back, repeated (pair with a held cookie / pizza_slice / tray)."""
     t = t0

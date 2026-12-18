@@ -119,7 +119,10 @@
    "need": [
     "prop:cookie jar",
     "prop:cookies",
-    "held:cookie"
+    "held:cookie",
+    "held:cookie_piece",
+    "held:cookie_pieces",
+    "held:big_cookie"
    ]
   },
   {
@@ -994,6 +997,28 @@
     "verb:rock_race",
     "verb:run",
     "prop:finish_ribbon"
+   ]
+  },
+  {
+   "words": [
+    "broke",
+    "break",
+    "breaks",
+    "snapped"
+   ],
+   "need": [
+    "verb:break"
+   ]
+  },
+  {
+   "words": [
+    "piece",
+    "pieces"
+   ],
+   "need": [
+    "held:cookie_pieces",
+    "held:cookie_piece",
+    "verb:break"
    ]
   }
  ]

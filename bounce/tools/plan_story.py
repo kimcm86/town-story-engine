@@ -30,7 +30,8 @@ Verbs: walk run scurry carry (to [x,y], "stop": false keeps walking), fall (face
 drop (height: falls out of the sky, impact at "at"), sink (to/by, slam), pop (out of the floor), slide (dist, after a fall), backwards (dist, dur), get_up,
 help_up (target), jump (dx, dy, height), hop, pose (pose, face), look (turn, nod), nod, shock, wave (side),
 point (xy), face (face), turn (yaw), alive (until), hide, show, sfx (name, gain), hold (item), sit (on), stand,
-lie, sleep (on: bed), eat (item, until), ride (to, until), give (to, item). See STORY_PIPELINE "Using the set".
+lie, sleep (on: bed), eat (item, until), ride (to, until), give (to, item),
+break (item, into: snaps a held item in two hands, e.g. cookie -> cookie_pieces). See STORY_PIPELINE "Using the set".
 Actors with no actions in a beat stay alive (breathing). Shots: omitted -> automatic coverage (a cut every
 <= 2.2 s, size/angle variety, follow on walkers, a low kick shot on every fall, a punch on reactions).
 """
@@ -670,6 +671,13 @@ def build_beat(plan, i):
         elif verb == "ride":                         # {"to": [x, y], "until": "w9"}: pedal a bike there
             U.ride(S, a, t, at(d["until"]) if "until" in d else dur, d["to"][0], d["to"][1])
             walkers.append((t, a))
+        elif verb == "break":                        # {"item": "cookie", "into": "cookie_pieces"}: snap it in two hands
+            U.break_item(a, t, d.get("item", "cookie"), d.get("into", "cookie_pieces"),
+                         hold_to=at(d["until"]) if "until" in d else dur)
+            px, py, yw = a.value("root.x", t), a.value("root.y", t), math.radians(a.value("root.yaw", t))
+            S.effect(t, "sfx", name=d.get("sfx", "ui_pop"), gain=0.6)
+            S.effect(t, "sparkle", pos=(px - math.sin(yw) * 1.6, py + math.cos(yw) * 1.6, 3.2), n=3, area=0.6)
+            reactions.append((t, a))
         elif verb == "give":                         # {"to": "mia", "item": "cookie"}
             U.give(a, actors[d["to"]], t, d.get("item", "cookie"),
                    hold_to=at(d["until"]) if "until" in d else dur)
@@ -773,7 +781,7 @@ def build_beat(plan, i):
         else:
             U.alive_layer(a, 0.0, dur)               # busy characters never freeze between actions
     # held reaction poses relax back to rest after ~1.6 s unless something else moves the arms first
-    UPPER = ("pose", "point", "wave", "shock", "selfie", "photo", "hold", "eat", "give", "sit", "lie", "sleep",
+    UPPER = ("pose", "point", "wave", "shock", "selfie", "photo", "hold", "eat", "give", "break", "sit", "lie", "sleep",
              "ride", "loop", "fall", "drop", "fall_back")
     evs = [(at(d.get("at", 0.0)), d) for d in b.get("do", []) if d.get("do") in UPPER and "who" in d]
     for t_, d in evs:

@@ -151,6 +151,48 @@ def cookie(k):
         k.box((0.06, 0.06, 0.04), (rng.uniform(-0.15, 0.15), rng.uniform(-0.15, 0.15), 0.13), "#3b2314", bevel=0.01)
 
 
+def _cookie_wedge(k, a0, a1, off=0.0, r=0.28, h=0.12):
+    """One slice of a round cookie between angles a0..a1 (degrees), pushed `off` out from the centre."""
+    mid = math.radians((a0 + a1) / 2)
+    ox, oy = math.cos(mid) * off, math.sin(mid) * off
+    bm = bmesh.new()
+    ring = [bm.verts.new((0, 0, 0))]
+    n = 6
+    for i in range(n + 1):
+        a = math.radians(a0 + (a1 - a0) * i / n)
+        ring.append(bm.verts.new((r * math.cos(a), r * math.sin(a), 0)))
+    bm.faces.new(ring)
+    ret = bmesh.ops.extrude_face_region(bm, geom=bm.faces[:])
+    for vv in [g for g in ret["geom"] if isinstance(g, bmesh.types.BMVert)]:
+        vv.co.z = h
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    k._ob(bm, "#c98a4b", (ox, oy, 0), (0, 0, 0), 0.5, 0.0, 0.02, False)
+    for j in range(2):                                                        # two choc chips per slice
+        a = math.radians(a0 + (a1 - a0) * (0.33 + 0.34 * j))
+        rr = r * (0.45 + 0.2 * j)
+        k.box((0.06, 0.06, 0.04), (ox + rr * math.cos(a), oy + rr * math.sin(a), h + 0.01), "#3b2314", bevel=0.01)
+
+
+def big_cookie(k):
+    """A big round cookie (kids videos: reads clearly in a small hand)."""
+    k.cyl(0.62, 0.18, (0, 0, 0.09), "#c98a4b", sides=28, bevel=0.05)
+    rng = random.Random(5)
+    for _ in range(9):
+        a, r = rng.uniform(0, 6.283), rng.uniform(0.1, 0.48)
+        k.box((0.1, 0.1, 0.05), (r * math.cos(a), r * math.sin(a), 0.19), "#3b2314", bevel=0.015)
+
+
+def cookie_piece(k):
+    """A quarter of a big cookie (after "break"; what each friend gets and eats)."""
+    _cookie_wedge(k, -45, 45, r=0.6, h=0.18)
+
+
+def cookie_pieces(k):
+    """A big cookie just broken into four quarters, spread apart in the hand."""
+    for q in range(4):
+        _cookie_wedge(k, q * 90 + 3, q * 90 + 87, off=0.16, r=0.62, h=0.18)
+
+
 def pizza_slice(k):
     me = bmesh.new()
     v = [me.verts.new(p) for p in ((-0.5, 0.7, 0), (0.5, 0.7, 0), (0, -0.7, 0))]
@@ -607,7 +649,7 @@ def finish_ribbon(k):
 
 
 BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and name in (
-    "controller mug knife soda toothbrush ticket remote remote_floor cookie pizza_slice homework homework_desk lamp "
+    "controller mug knife soda toothbrush ticket remote remote_floor cookie big_cookie cookie_piece cookie_pieces pizza_slice homework homework_desk lamp "
     "lamp_broken mud cookie_jar plates_broken plate_stack tray pizza_box nest night_light console skateboard bike "
     "swing_set bleachers stairs marker pool_noodle oven_mitt mailbag microphone soccer_ball cereal_bowl wedding_arch "
     "rocking_chair shelf_photo sandbox slide jungle_gym exam_bed medical_cabinet maze_door maze_slab door_leaf "

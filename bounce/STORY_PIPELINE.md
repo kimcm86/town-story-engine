@@ -453,3 +453,12 @@ A second style for original preschool (3-6) animal-friend stories. Same pipeline
   sinking, and then a soft green hole without broken chunks). Dust puffs stay (they are soft).
 - **Pace:** slower than the Roblox shorts: about 2.5 words per second, shots up to 3 s, one simple idea (sharing,
   colours, counting, feelings) per story, a warm ending. Upload as "made for kids".
+
+### Action: break (2026-12-18)
+
+`{"who": "toto", "do": "break", "item": "big_cookie", "into": "cookie_pieces", "at": "w4"}`: both hands come
+together in front 0.55 s before `at`, snap apart at `at` (pop sound + sparkle), and the held `item` becomes `into`.
+Give the actor a `hold` of `item` earlier in the beat. Hand items made for it: `big_cookie` (held up, facing the
+camera), `cookie_pieces` (four quarters), `cookie_piece` (one quarter: use it for `give` / `eat` afterwards).
+The picture check counts `break` for the words broke/break/pieces. Short (kids) arms keep hand items at the fist.
+For kids shots of hands, use `"height": "shoulder"`: at "chest" the camera sits below a kid's shoulder and looks up.

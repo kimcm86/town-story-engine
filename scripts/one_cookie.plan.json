@@ -33,7 +33,7 @@
     {
      "who": "toto",
      "do": "hold",
-     "item": "cookie",
+     "item": "big_cookie",
      "at": 0
     },
     {
@@ -86,7 +86,7 @@
     {
      "who": "toto",
      "do": "hold",
-     "item": "cookie",
+     "item": "big_cookie",
      "at": 0
     },
     {
@@ -144,7 +144,7 @@
     {
      "who": "toto",
      "do": "hold",
-     "item": "cookie",
+     "item": "big_cookie",
      "at": 0
     },
     {
@@ -235,7 +235,7 @@
     {
      "who": "toto",
      "do": "hold",
-     "item": "cookie",
+     "item": "big_cookie",
      "at": 0
     },
     {
@@ -288,7 +288,7 @@
     {
      "who": "toto",
      "do": "hold",
-     "item": "cookie",
+     "item": "big_cookie",
      "at": 0
     },
     {
@@ -341,7 +341,7 @@
     {
      "who": "toto",
      "do": "hold",
-     "item": "cookie",
+     "item": "big_cookie",
      "at": 0
     },
     {
@@ -399,7 +399,7 @@
     {
      "who": "toto",
      "do": "hold",
-     "item": "cookie",
+     "item": "big_cookie",
      "at": 0
     },
     {
@@ -459,7 +459,7 @@
     {
      "who": "toto",
      "do": "hold",
-     "item": "cookie",
+     "item": "big_cookie",
      "at": 0
     },
     {
@@ -523,7 +523,7 @@
     {
      "who": "toto",
      "do": "hold",
-     "item": "cookie",
+     "item": "big_cookie",
      "at": 0
     },
     {
@@ -588,7 +588,7 @@
     {
      "who": "toto",
      "do": "hold",
-     "item": "cookie",
+     "item": "big_cookie",
      "at": 0
     },
     {
@@ -599,32 +599,32 @@
     },
     {
      "who": "toto",
-     "do": "hop",
-     "at": "w3"
+     "do": "break",
+     "item": "big_cookie",
+     "into": "cookie_pieces",
+     "at": "w4"
+    },
+    {
+     "who": "toto",
+     "do": "face",
+     "face": "joy",
+     "at": "w5"
     }
    ],
    "sfx": [
     [
      "sparkle",
-     "w3",
-     0.8
-    ],
-    [
-     "sparkle",
-     "w5",
+     "w6",
      0.6
     ]
    ],
-   "not_shown": {
-    "broke": "the pieces are handed out in the next lines"
-   },
    "shots": [
     {
      "at": 0,
      "on": "toto",
      "size": "medium",
-     "height": "chest",
-     "az": 0
+     "height": "shoulder",
+     "az": 15
     }
    ]
   },
@@ -637,8 +637,8 @@
    ],
    "place": {
     "toto": [
-     0.5,
-     2.0,
+     0.0,
+     1.4,
      135
     ],
     "bibi": [
@@ -662,7 +662,7 @@
      "who": "toto",
      "do": "give",
      "to": "bibi",
-     "item": "cookie",
+     "item": "cookie_piece",
      "at": 0
     },
     {
@@ -691,8 +691,8 @@
    ],
    "place": {
     "toto": [
-     0.5,
-     2.0,
+     0.8,
+     2.2,
      135
     ],
     "sunny": [
@@ -716,7 +716,7 @@
      "who": "toto",
      "do": "give",
      "to": "sunny",
-     "item": "cookie",
+     "item": "cookie_piece",
      "at": 0
     },
     {
@@ -750,8 +750,8 @@
    ],
    "place": {
     "toto": [
-     0.5,
-     2.0,
+     0.0,
+     1.4,
      135
     ],
     "moss": [
@@ -775,7 +775,7 @@
      "who": "toto",
      "do": "give",
      "to": "moss",
-     "item": "cookie",
+     "item": "cookie_piece",
      "at": 0
     },
     {
@@ -813,7 +813,7 @@
     {
      "who": "toto",
      "do": "hold",
-     "item": "cookie",
+     "item": "cookie_piece",
      "at": 0
     },
     {
@@ -874,25 +874,25 @@
     {
      "who": "bibi",
      "do": "eat",
-     "item": "cookie",
+     "item": "cookie_piece",
      "at": 0.0
     },
     {
      "who": "sunny",
      "do": "eat",
-     "item": "cookie",
+     "item": "cookie_piece",
      "at": 0.1
     },
     {
      "who": "moss",
      "do": "eat",
-     "item": "cookie",
+     "item": "cookie_piece",
      "at": 0.2
     },
     {
      "who": "toto",
      "do": "eat",
-     "item": "cookie",
+     "item": "cookie_piece",
      "at": 0.30000000000000004
     },
     {
@@ -986,25 +986,25 @@
     {
      "who": "bibi",
      "do": "hold",
-     "item": "cookie",
+     "item": "cookie_piece",
      "at": 0
     },
     {
      "who": "sunny",
      "do": "hold",
-     "item": "cookie",
+     "item": "cookie_piece",
      "at": 0
     },
     {
      "who": "moss",
      "do": "hold",
-     "item": "cookie",
+     "item": "cookie_piece",
      "at": 0
     },
     {
      "who": "toto",
      "do": "hold",
-     "item": "cookie",
+     "item": "cookie_piece",
      "at": 0
     }
    ],

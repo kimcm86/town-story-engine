@@ -20,6 +20,9 @@ PROPS = {
     "ticket":       dict(size=(1.0, 0.04, 0.55), hand=True),
     "remote":       dict(size=(0.4, 1.3, 0.18), hand=True),
     "cookie":       dict(size=(0.6, 0.6, 0.15), hand=True),
+    "big_cookie":   dict(size=(1.25, 1.25, 0.2), hand=True, grip=(0.0, 0.25, -1.15), hold_rot=(180.0, 0.0, 0.0)),
+    "cookie_piece": dict(size=(0.6, 0.85, 0.2), hand=True),
+    "cookie_pieces": dict(size=(1.6, 1.6, 0.2), hand=True, grip=(0.0, 0.25, -1.15), hold_rot=(180.0, 0.0, 0.0)),
     "pizza_slice":  dict(size=(1.0, 1.4, 0.15), hand=True),
     "homework":     dict(size=(1.3, 1.7, 0.12), hand=True),
     "phone":        dict(size=(0.55, 0.12, 0.95), hand=True),          # built in blender_render._hand_item
