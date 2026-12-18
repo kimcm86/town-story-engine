@@ -104,8 +104,8 @@
      "at": 0,
      "on": "toto",
      "size": "close",
-     "height": "chest",
-     "az": -20
+     "height": "shoulder",
+     "az": 0
     }
    ]
   },
@@ -656,7 +656,7 @@
     {
      "at": 0,
      "on": "bibi",
-     "size": "wide",
+     "size": "medium",
      "height": "shoulder",
      "az": -55
     }
@@ -715,7 +715,7 @@
     {
      "at": 0,
      "on": "sunny",
-     "size": "wide",
+     "size": "medium",
      "height": "shoulder",
      "az": -55
     }
@@ -769,7 +769,7 @@
     {
      "at": 0,
      "on": "moss",
-     "size": "wide",
+     "size": "medium",
      "height": "shoulder",
      "az": -55
     }
