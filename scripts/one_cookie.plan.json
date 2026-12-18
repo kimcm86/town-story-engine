@@ -1,0 +1,1027 @@
+{
+ "cast": {
+  "toto": "toto",
+  "bibi": "bibi",
+  "sunny": "sunny",
+  "moss": "moss"
+ },
+ "beats": [
+  {
+   "text": "Toto found one big cookie.",
+   "set": "kids_meadow",
+   "life": [
+    0,
+    0
+   ],
+   "place": {
+    "toto": [
+     -3,
+     0.6,
+     -60
+    ]
+   },
+   "do": [
+    {
+     "who": "toto",
+     "do": "run",
+     "to": [
+      0.5,
+      0.6
+     ],
+     "at": 0
+    },
+    {
+     "who": "toto",
+     "do": "hold",
+     "item": "cookie",
+     "at": 0
+    },
+    {
+     "who": "toto",
+     "do": "face",
+     "face": "joy",
+     "at": "w3"
+    },
+    {
+     "who": "toto",
+     "do": "jump",
+     "height": 2.2,
+     "dx": 0,
+     "dy": 0,
+     "at": "w3"
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": "toto",
+     "size": "medium",
+     "height": "chest",
+     "az": -30
+    }
+   ],
+   "sfx": [
+    [
+     "sparkle",
+     "w4",
+     0.5
+    ]
+   ]
+  },
+  {
+   "text": "Yum!",
+   "set": "kids_meadow",
+   "life": [
+    0,
+    0
+   ],
+   "place": {
+    "toto": [
+     0.5,
+     0.6,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "toto",
+     "do": "hold",
+     "item": "cookie",
+     "at": 0
+    },
+    {
+     "who": "toto",
+     "do": "face",
+     "face": "joy",
+     "at": 0
+    },
+    {
+     "who": "toto",
+     "do": "hop",
+     "at": 0
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": "toto",
+     "size": "close",
+     "height": "chest",
+     "az": 0
+    }
+   ]
+  },
+  {
+   "text": "But then he saw his friends.",
+   "set": "kids_meadow",
+   "life": [
+    0,
+    0
+   ],
+   "place": {
+    "toto": [
+     6.6,
+     0.6,
+     0
+    ],
+    "bibi": [
+     -9,
+     -9,
+     -160
+    ],
+    "sunny": [
+     -3,
+     -11,
+     -170
+    ],
+    "moss": [
+     2.5,
+     -9,
+     175
+    ]
+   },
+   "do": [
+    {
+     "who": "toto",
+     "do": "hold",
+     "item": "cookie",
+     "at": 0
+    },
+    {
+     "who": "bibi",
+     "do": "walk",
+     "to": [
+      -6.6,
+      1.0
+     ],
+     "at": 0
+    },
+    {
+     "who": "sunny",
+     "do": "walk",
+     "to": [
+      -2.2,
+      1.4
+     ],
+     "at": 0
+    },
+    {
+     "who": "moss",
+     "do": "walk",
+     "to": [
+      2.2,
+      1.0
+     ],
+     "at": 0
+    },
+    {
+     "who": "toto",
+     "do": "turn",
+     "yaw": 60,
+     "at": "w2"
+    },
+    {
+     "who": "toto",
+     "do": "face",
+     "face": "shock",
+     "at": "w3"
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": [
+      "toto",
+      "bibi",
+      "sunny",
+      "moss"
+     ],
+     "size": "wide",
+     "height": "chest",
+     "az": 0
+    }
+   ]
+  },
+  {
+   "text": "Bibi was hungry.",
+   "set": "kids_meadow",
+   "life": [
+    0,
+    0
+   ],
+   "place": {
+    "bibi": [
+     -6.6,
+     1.0,
+     -15
+    ],
+    "sunny": [
+     -2.2,
+     1.4,
+     -8
+    ],
+    "moss": [
+     2.2,
+     1.0,
+     0
+    ],
+    "toto": [
+     6.6,
+     0.6,
+     35
+    ]
+   },
+   "do": [
+    {
+     "who": "toto",
+     "do": "hold",
+     "item": "cookie",
+     "at": 0
+    },
+    {
+     "who": "bibi",
+     "do": "face",
+     "face": "sad",
+     "at": 0
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": "bibi",
+     "size": "close",
+     "height": "chest",
+     "az": 0
+    }
+   ]
+  },
+  {
+   "text": "Sunny was hungry.",
+   "set": "kids_meadow",
+   "life": [
+    0,
+    0
+   ],
+   "place": {
+    "bibi": [
+     -6.6,
+     1.0,
+     -15
+    ],
+    "sunny": [
+     -2.2,
+     1.4,
+     -8
+    ],
+    "moss": [
+     2.2,
+     1.0,
+     0
+    ],
+    "toto": [
+     6.6,
+     0.6,
+     35
+    ]
+   },
+   "do": [
+    {
+     "who": "toto",
+     "do": "hold",
+     "item": "cookie",
+     "at": 0
+    },
+    {
+     "who": "sunny",
+     "do": "face",
+     "face": "teary",
+     "at": 0
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": "sunny",
+     "size": "close",
+     "height": "chest",
+     "az": 0
+    }
+   ]
+  },
+  {
+   "text": "Moss was hungry too.",
+   "set": "kids_meadow",
+   "life": [
+    0,
+    0
+   ],
+   "place": {
+    "bibi": [
+     -6.6,
+     1.0,
+     -15
+    ],
+    "sunny": [
+     -2.2,
+     1.4,
+     -8
+    ],
+    "moss": [
+     2.2,
+     1.0,
+     0
+    ],
+    "toto": [
+     6.6,
+     0.6,
+     35
+    ]
+   },
+   "do": [
+    {
+     "who": "toto",
+     "do": "hold",
+     "item": "cookie",
+     "at": 0
+    },
+    {
+     "who": "moss",
+     "do": "face",
+     "face": "sad",
+     "at": 0
+    },
+    {
+     "who": "moss",
+     "do": "nod",
+     "at": "w2"
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": "moss",
+     "size": "close",
+     "height": "chest",
+     "az": 0
+    }
+   ]
+  },
+  {
+   "text": "Toto looked at his cookie.",
+   "set": "kids_meadow",
+   "life": [
+    0,
+    0
+   ],
+   "place": {
+    "bibi": [
+     -6.6,
+     1.0,
+     -15
+    ],
+    "sunny": [
+     -2.2,
+     1.4,
+     -8
+    ],
+    "moss": [
+     2.2,
+     1.0,
+     0
+    ],
+    "toto": [
+     6.6,
+     0.6,
+     10
+    ]
+   },
+   "do": [
+    {
+     "who": "toto",
+     "do": "hold",
+     "item": "cookie",
+     "at": 0
+    },
+    {
+     "who": "toto",
+     "do": "face",
+     "face": "worried",
+     "at": 0
+    },
+    {
+     "who": "toto",
+     "do": "look",
+     "turn": 0,
+     "nod": 22,
+     "at": "w1"
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": "toto",
+     "size": "close",
+     "height": "chest",
+     "az": 0
+    }
+   ]
+  },
+  {
+   "text": "He looked at his friends.",
+   "set": "kids_meadow",
+   "life": [
+    0,
+    0
+   ],
+   "place": {
+    "bibi": [
+     -6.6,
+     1.0,
+     -15
+    ],
+    "sunny": [
+     -2.2,
+     1.4,
+     -8
+    ],
+    "moss": [
+     2.2,
+     1.0,
+     0
+    ],
+    "toto": [
+     6.6,
+     0.6,
+     10
+    ]
+   },
+   "do": [
+    {
+     "who": "toto",
+     "do": "hold",
+     "item": "cookie",
+     "at": 0
+    },
+    {
+     "who": "toto",
+     "do": "turn",
+     "yaw": 50,
+     "at": "w1"
+    },
+    {
+     "who": "toto",
+     "do": "face",
+     "face": "worried",
+     "at": 0
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": [
+      "toto",
+      "moss",
+      "sunny",
+      "bibi"
+     ],
+     "size": "medium",
+     "height": "chest",
+     "az": 0
+    }
+   ]
+  },
+  {
+   "text": "Then Toto had an idea!",
+   "set": "kids_meadow",
+   "life": [
+    0,
+    0
+   ],
+   "place": {
+    "bibi": [
+     -6.6,
+     1.0,
+     -15
+    ],
+    "sunny": [
+     -2.2,
+     1.4,
+     -8
+    ],
+    "moss": [
+     2.2,
+     1.0,
+     0
+    ],
+    "toto": [
+     6.6,
+     0.6,
+     10
+    ]
+   },
+   "do": [
+    {
+     "who": "toto",
+     "do": "hold",
+     "item": "cookie",
+     "at": 0
+    },
+    {
+     "who": "toto",
+     "do": "shock",
+     "at": "w2"
+    },
+    {
+     "who": "toto",
+     "do": "face",
+     "face": "joy",
+     "at": "w3"
+    }
+   ],
+   "sfx": [
+    [
+     "sparkle",
+     "w3",
+     0.7
+    ]
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": "toto",
+     "size": "close",
+     "height": "chest",
+     "az": 0
+    }
+   ]
+  },
+  {
+   "text": "He broke the cookie into four pieces.",
+   "set": "kids_meadow",
+   "life": [
+    0,
+    0
+   ],
+   "place": {
+    "bibi": [
+     -6.6,
+     1.0,
+     -15
+    ],
+    "sunny": [
+     -2.2,
+     1.4,
+     -8
+    ],
+    "moss": [
+     2.2,
+     1.0,
+     0
+    ],
+    "toto": [
+     6.6,
+     0.6,
+     10
+    ]
+   },
+   "do": [
+    {
+     "who": "toto",
+     "do": "hold",
+     "item": "cookie",
+     "at": 0
+    },
+    {
+     "who": "toto",
+     "do": "face",
+     "face": "happy",
+     "at": 0
+    },
+    {
+     "who": "toto",
+     "do": "hop",
+     "at": "w3"
+    }
+   ],
+   "sfx": [
+    [
+     "sparkle",
+     "w3",
+     0.8
+    ],
+    [
+     "sparkle",
+     "w5",
+     0.6
+    ]
+   ],
+   "not_shown": {
+    "broke": "the pieces are handed out in the next lines"
+   },
+   "shots": [
+    {
+     "at": 0,
+     "on": "toto",
+     "size": "medium",
+     "height": "chest",
+     "az": 0
+    }
+   ]
+  },
+  {
+   "text": "One for Bibi.",
+   "set": "kids_meadow",
+   "life": [
+    0,
+    0
+   ],
+   "place": {
+    "toto": [
+     0.5,
+     2.0,
+     135
+    ],
+    "bibi": [
+     -3.2,
+     -1.5,
+     -45
+    ],
+    "sunny": [
+     -10,
+     1.0,
+     0
+    ],
+    "moss": [
+     5,
+     1.0,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "toto",
+     "do": "give",
+     "to": "bibi",
+     "item": "cookie",
+     "at": 0
+    },
+    {
+     "who": "bibi",
+     "do": "face",
+     "face": "joy",
+     "at": "w2"
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": "bibi",
+     "size": "medium",
+     "height": "chest",
+     "az": 0
+    }
+   ]
+  },
+  {
+   "text": "One for Sunny.",
+   "set": "kids_meadow",
+   "life": [
+    0,
+    0
+   ],
+   "place": {
+    "toto": [
+     0.5,
+     2.0,
+     135
+    ],
+    "sunny": [
+     -3.2,
+     -1.5,
+     -45
+    ],
+    "bibi": [
+     -10,
+     1.0,
+     0
+    ],
+    "moss": [
+     5,
+     1.0,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "toto",
+     "do": "give",
+     "to": "sunny",
+     "item": "cookie",
+     "at": 0
+    },
+    {
+     "who": "sunny",
+     "do": "face",
+     "face": "joy",
+     "at": "w2"
+    },
+    {
+     "who": "sunny",
+     "do": "hop",
+     "at": "w2"
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": "sunny",
+     "size": "medium",
+     "height": "chest",
+     "az": 0
+    }
+   ]
+  },
+  {
+   "text": "One for Moss.",
+   "set": "kids_meadow",
+   "life": [
+    0,
+    0
+   ],
+   "place": {
+    "toto": [
+     0.5,
+     2.0,
+     135
+    ],
+    "moss": [
+     -3.2,
+     -1.5,
+     -45
+    ],
+    "sunny": [
+     -10,
+     1.0,
+     0
+    ],
+    "bibi": [
+     5,
+     1.0,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "toto",
+     "do": "give",
+     "to": "moss",
+     "item": "cookie",
+     "at": 0
+    },
+    {
+     "who": "moss",
+     "do": "face",
+     "face": "happy",
+     "at": "w2"
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": "moss",
+     "size": "medium",
+     "height": "chest",
+     "az": 0
+    }
+   ]
+  },
+  {
+   "text": "And one for me!",
+   "set": "kids_meadow",
+   "life": [
+    0,
+    0
+   ],
+   "place": {
+    "toto": [
+     0.5,
+     0.6,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "toto",
+     "do": "hold",
+     "item": "cookie",
+     "at": 0
+    },
+    {
+     "who": "toto",
+     "do": "face",
+     "face": "joy",
+     "at": 0
+    },
+    {
+     "who": "toto",
+     "do": "jump",
+     "height": 2.0,
+     "dx": 0,
+     "dy": 0,
+     "at": "w2"
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": "toto",
+     "size": "close",
+     "height": "chest",
+     "az": 0
+    }
+   ]
+  },
+  {
+   "text": "They ate together under the big tree.",
+   "set": "kids_meadow",
+   "life": [
+    0,
+    0
+   ],
+   "place": {
+    "bibi": [
+     1.5,
+     -7.5,
+     10
+    ],
+    "sunny": [
+     5.8,
+     -7.5,
+     5
+    ],
+    "moss": [
+     10.1,
+     -7.5,
+     -5
+    ],
+    "toto": [
+     14.4,
+     -7.5,
+     -12
+    ]
+   },
+   "do": [
+    {
+     "who": "bibi",
+     "do": "eat",
+     "item": "cookie",
+     "at": 0.0
+    },
+    {
+     "who": "sunny",
+     "do": "eat",
+     "item": "cookie",
+     "at": 0.1
+    },
+    {
+     "who": "moss",
+     "do": "eat",
+     "item": "cookie",
+     "at": 0.2
+    },
+    {
+     "who": "toto",
+     "do": "eat",
+     "item": "cookie",
+     "at": 0.30000000000000004
+    },
+    {
+     "who": "toto",
+     "do": "face",
+     "face": "joy",
+     "at": "w4"
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": [
+      "bibi",
+      "sunny",
+      "moss",
+      "toto"
+     ],
+     "size": "wide",
+     "height": "chest",
+     "az": 0
+    }
+   ]
+  },
+  {
+   "text": "And sharing made the cookie taste even better.",
+   "set": "kids_meadow",
+   "life": [
+    0,
+    0
+   ],
+   "place": {
+    "bibi": [
+     -7.5,
+     1.0,
+     -10
+    ],
+    "sunny": [
+     -2.5,
+     1.4,
+     -5
+    ],
+    "moss": [
+     2.5,
+     1.0,
+     5
+    ],
+    "toto": [
+     7.5,
+     0.6,
+     10
+    ]
+   },
+   "do": [
+    {
+     "who": "bibi",
+     "do": "jump",
+     "height": 2.2,
+     "dx": 0,
+     "dy": 0,
+     "at": "w1",
+     "face": "joy"
+    },
+    {
+     "who": "sunny",
+     "do": "jump",
+     "height": 2.2,
+     "dx": 0,
+     "dy": 0,
+     "at": "w2",
+     "face": "joy"
+    },
+    {
+     "who": "moss",
+     "do": "jump",
+     "height": 2.2,
+     "dx": 0,
+     "dy": 0,
+     "at": "w3",
+     "face": "joy"
+    },
+    {
+     "who": "toto",
+     "do": "jump",
+     "height": 2.2,
+     "dx": 0,
+     "dy": 0,
+     "at": "w4",
+     "face": "joy"
+    },
+    {
+     "who": "bibi",
+     "do": "hold",
+     "item": "cookie",
+     "at": 0
+    },
+    {
+     "who": "sunny",
+     "do": "hold",
+     "item": "cookie",
+     "at": 0
+    },
+    {
+     "who": "moss",
+     "do": "hold",
+     "item": "cookie",
+     "at": 0
+    },
+    {
+     "who": "toto",
+     "do": "hold",
+     "item": "cookie",
+     "at": 0
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": [
+      "bibi",
+      "sunny",
+      "moss",
+      "toto"
+     ],
+     "size": "medium",
+     "height": "chest",
+     "az": 0
+    }
+   ]
+  }
+ ]
+}
