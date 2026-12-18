@@ -622,7 +622,7 @@ def build_beat(plan, i):
             if on == "floor":
                 st_ = dict(h=0.0)
             else:
-                st_ = propinfo.seat(b.get("set", "baseplate"), on, S.props)
+                st_ = propinfo.seat(b.get("set", "baseplate"), on, list(S.props) + [p for p in b.get("props", []) if p.get("pos")])
             st_["box"] = False
             done = SI.sit(a, t, seat=st_, scene=S, face=d.get("face"))
             if on.startswith("swing"):

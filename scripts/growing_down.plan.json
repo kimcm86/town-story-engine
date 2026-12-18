@@ -1,0 +1,779 @@
+{
+ "cast": {
+  "leo": "red",
+  "grandma": "grandma",
+  "grandma_kid": "grandma_kid",
+  "gary": "gary",
+  "gary_kid": "gary_kid",
+  "teacher": "teacher",
+  "teacher_kid": "teacher_kid",
+  "mia": "mia",
+  "kai": "kai"
+ },
+ "beats": [
+  {
+   "text": "In this town, you're born old, and every birthday makes you younger.",
+   "set": "park",
+   "place": {
+    "gary": [
+     -9,
+     0.5,
+     -90
+    ],
+    "gary_kid": [
+     -9,
+     0.5,
+     -90
+    ]
+   },
+   "do": [
+    {
+     "who": "gary",
+     "do": "run",
+     "to": [
+      3,
+      0.5
+     ],
+     "at": 0
+    },
+    {
+     "who": "gary_kid",
+     "do": "run",
+     "to": [
+      3,
+      0.5
+     ],
+     "at": 0
+    },
+    {
+     "who": "gary_kid",
+     "do": "hide",
+     "at": 0
+    },
+    {
+     "who": "gary",
+     "do": "vanish",
+     "at": "w2"
+    },
+    {
+     "who": "gary_kid",
+     "do": "show",
+     "at": "w2"
+    },
+    {
+     "who": "gary_kid",
+     "do": "face",
+     "face": "joy",
+     "at": "w2"
+    }
+   ],
+   "sfx": [
+    [
+     "sparkle",
+     "w2",
+     0.7
+    ]
+   ],
+   "life": [
+    3,
+    1
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": "gary",
+     "size": "medium",
+     "height": "chest",
+     "az": 35,
+     "follow": true
+    },
+    {
+     "at": "w4",
+     "on": "gary_kid",
+     "size": "close",
+     "height": "chest",
+     "az": 0
+    },
+    {
+     "at": "w8",
+     "on": "gary_kid",
+     "size": "medium",
+     "height": "chest",
+     "az": -30
+    }
+   ]
+  },
+  {
+   "text": "Grandpa Gary just turned eight, and he can't stop smiling.",
+   "set": "park",
+   "place": {
+    "gary_kid": [
+     0,
+     0.5,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "gary_kid",
+     "do": "face",
+     "face": "joy",
+     "at": 0
+    },
+    {
+     "who": "gary_kid",
+     "do": "jump",
+     "height": 3,
+     "at": "w4"
+    },
+    {
+     "who": "gary_kid",
+     "do": "hop",
+     "at": "w8"
+    }
+   ],
+   "life": [
+    2,
+    0
+   ]
+  },
+  {
+   "text": "Our teacher turned nine and ran straight to the swings.",
+   "set": "park",
+   "place": {
+    "teacher": [
+     -5,
+     1.0,
+     20
+    ],
+    "teacher_kid": [
+     -5,
+     1.0,
+     20
+    ]
+   },
+   "props": [
+    {
+     "prop": "swing_set",
+     "name": "swing",
+     "pos": [
+      6,
+      -3.0,
+      0
+     ],
+     "yaw": 0
+    }
+   ],
+   "do": [
+    {
+     "who": "teacher_kid",
+     "do": "hide",
+     "at": 0
+    },
+    {
+     "who": "teacher",
+     "do": "vanish",
+     "at": "w3"
+    },
+    {
+     "who": "teacher_kid",
+     "do": "show",
+     "at": "w3"
+    },
+    {
+     "who": "teacher_kid",
+     "do": "face",
+     "face": "joy",
+     "at": "w3"
+    },
+    {
+     "who": "teacher_kid",
+     "do": "run",
+     "to": [
+      3.8,
+      -1.0
+     ],
+     "at": "w5"
+    },
+    {
+     "who": "teacher_kid",
+     "do": "sit",
+     "on": "swing1",
+     "at": "w8",
+     "face": "joy"
+    }
+   ],
+   "sfx": [
+    [
+     "sparkle",
+     "w3",
+     0.6
+    ]
+   ],
+   "life": [
+    2,
+    1
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": "teacher",
+     "size": "medium",
+     "height": "chest",
+     "az": 20
+    },
+    {
+     "at": "w5",
+     "on": "teacher_kid",
+     "size": "medium",
+     "height": "chest",
+     "az": -100,
+     "follow": true
+    },
+    {
+     "at": "w9",
+     "on": [
+      "teacher_kid",
+      "prop:swing"
+     ],
+     "size": "medium",
+     "height": "chest",
+     "az": 0
+    }
+   ]
+  },
+  {
+   "text": "Everybody here gets happier every year.",
+   "set": "park",
+   "place": {
+    "gary_kid": [
+     -6,
+     0.5,
+     15
+    ],
+    "mia": [
+     0,
+     1.0,
+     0
+    ],
+    "kai": [
+     6,
+     0.5,
+     -15
+    ]
+   },
+   "do": [
+    {
+     "who": "gary_kid",
+     "do": "jump",
+     "height": 2.5,
+     "at": "w1",
+     "face": "joy",
+     "dx": 0,
+     "dy": 0
+    },
+    {
+     "who": "mia",
+     "do": "jump",
+     "height": 2.5,
+     "at": "w2",
+     "face": "joy",
+     "dx": 0,
+     "dy": 0
+    },
+    {
+     "who": "kai",
+     "do": "jump",
+     "height": 2.5,
+     "at": "w3",
+     "face": "joy",
+     "dx": 0,
+     "dy": 0
+    }
+   ],
+   "life": [
+    3,
+    1
+   ]
+  },
+  {
+   "text": "Except my grandma.",
+   "set": "driveway",
+   "place": {
+    "grandma": [
+     1.5,
+     0,
+     15
+    ],
+    "leo": [
+     -2.5,
+     1,
+     -20
+    ]
+   },
+   "do": [
+    {
+     "who": "grandma",
+     "do": "face",
+     "face": "sad",
+     "at": 0
+    },
+    {
+     "who": "leo",
+     "do": "face",
+     "face": "worried",
+     "at": "w1"
+    },
+    {
+     "who": "leo",
+     "do": "point",
+     "xy": [
+      1.5,
+      0
+     ],
+     "at": "w1"
+    }
+   ],
+   "life": [
+    1,
+    0
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": [
+      "leo",
+      "grandma"
+     ],
+     "size": "medium",
+     "height": "chest",
+     "az": 0
+    }
+   ]
+  },
+  {
+   "text": "Her birthday is February twenty-ninth, so it only comes every four years.",
+   "set": "driveway",
+   "place": {
+    "grandma": [
+     0,
+     0,
+     0
+    ]
+   },
+   "signs": [
+    {
+     "text": "FEB 29",
+     "pos": [
+      0,
+      0,
+      6.6
+     ],
+     "show": "w3"
+    }
+   ],
+   "do": [
+    {
+     "who": "grandma",
+     "do": "face",
+     "face": "sad",
+     "at": 0
+    },
+    {
+     "who": "grandma",
+     "do": "face",
+     "face": "cry",
+     "at": "w9"
+    }
+   ],
+   "life": [
+    1,
+    0
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": "grandma",
+     "size": "medium",
+     "height": "chest",
+     "az": 0
+    },
+    {
+     "at": "w8",
+     "on": "grandma",
+     "size": "close",
+     "height": "chest",
+     "az": 0
+    }
+   ]
+  },
+  {
+   "text": "She'd been waiting forever.",
+   "set": "bedroom",
+   "place": {
+    "grandma": [
+     -6.5,
+     -1.5,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "grandma",
+     "do": "sit",
+     "on": "bed",
+     "at": 0,
+     "face": "sad"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ]
+  },
+  {
+   "text": "So this year, I stayed up with her until midnight.",
+   "set": "driveway",
+   "look": "night",
+   "place": {
+    "leo": [
+     -2,
+     1,
+     -25
+    ],
+    "grandma": [
+     2,
+     1,
+     25
+    ]
+   },
+   "signs": [
+    {
+     "text": "11:59",
+     "show": "w8",
+     "over": "grandma",
+     "size": 0.8
+    }
+   ],
+   "do": [
+    {
+     "who": "leo",
+     "do": "face",
+     "face": "happy",
+     "at": 0
+    },
+    {
+     "who": "grandma",
+     "do": "face",
+     "face": "worried",
+     "at": "w5"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": [
+      "leo",
+      "grandma"
+     ],
+     "size": "medium",
+     "height": "chest",
+     "az": 0
+    }
+   ]
+  },
+  {
+   "text": "I gave her a birthday cookie.",
+   "set": "driveway",
+   "look": "night",
+   "place": {
+    "leo": [
+     -2,
+     1,
+     -25
+    ],
+    "grandma": [
+     2,
+     1,
+     25
+    ]
+   },
+   "do": [
+    {
+     "who": "leo",
+     "do": "give",
+     "to": "grandma",
+     "item": "cookie",
+     "at": "w1"
+    },
+    {
+     "who": "grandma",
+     "do": "face",
+     "face": "happy",
+     "at": "w4"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": "leo",
+     "size": "medium",
+     "height": "chest",
+     "az": 50
+    },
+    {
+     "at": "w3",
+     "on": "grandma",
+     "size": "medium",
+     "height": "chest",
+     "az": 50
+    }
+   ]
+  },
+  {
+   "text": "Then, poof!",
+   "set": "driveway",
+   "look": "night",
+   "place": {
+    "leo": [
+     -2,
+     1,
+     -25
+    ],
+    "grandma": [
+     2,
+     1,
+     25
+    ],
+    "grandma_kid": [
+     2,
+     1,
+     25
+    ]
+   },
+   "signs": [
+    {
+     "text": "12:00",
+     "show": 0,
+     "over": "grandma",
+     "size": 0.8
+    }
+   ],
+   "do": [
+    {
+     "who": "grandma_kid",
+     "do": "hide",
+     "at": 0
+    },
+    {
+     "who": "grandma",
+     "do": "vanish",
+     "at": "w1"
+    },
+    {
+     "who": "grandma_kid",
+     "do": "show",
+     "at": "w1"
+    },
+    {
+     "who": "grandma_kid",
+     "do": "face",
+     "face": "shock",
+     "at": "w1"
+    },
+    {
+     "who": "leo",
+     "do": "shock",
+     "at": "w1"
+    }
+   ],
+   "sfx": [
+    [
+     "sparkle",
+     "w1",
+     0.8
+    ]
+   ],
+   "life": [
+    0,
+    0
+   ]
+  },
+  {
+   "text": "Grandma was ten, just like me.",
+   "set": "driveway",
+   "look": "night",
+   "place": {
+    "leo": [
+     -3,
+     1,
+     -10
+    ],
+    "grandma_kid": [
+     3,
+     1,
+     10
+    ]
+   },
+   "do": [
+    {
+     "who": "grandma_kid",
+     "do": "face",
+     "face": "joy",
+     "at": 0
+    },
+    {
+     "who": "grandma_kid",
+     "do": "jump",
+     "height": 3,
+     "dx": 0,
+     "dy": 0,
+     "at": "w1"
+    },
+    {
+     "who": "leo",
+     "do": "face",
+     "face": "joy",
+     "at": "w3"
+    },
+    {
+     "who": "leo",
+     "do": "jump",
+     "height": 3,
+     "dx": 0,
+     "dy": 0,
+     "at": "w4"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": [
+      "leo",
+      "grandma_kid"
+     ],
+     "size": "medium",
+     "height": "chest",
+     "az": 0
+    }
+   ]
+  },
+  {
+   "text": "Now she races me to school every morning.",
+   "set": "school_front",
+   "place": {
+    "grandma_kid": [
+     -14,
+     1.0,
+     -90
+    ],
+    "leo": [
+     -17,
+     -0.8,
+     -90
+    ]
+   },
+   "do": [
+    {
+     "who": "grandma_kid",
+     "do": "run",
+     "to": [
+      6,
+      1.0
+     ],
+     "at": 0,
+     "face": "joy"
+    },
+    {
+     "who": "leo",
+     "do": "run",
+     "to": [
+      2,
+      -0.8
+     ],
+     "at": 0.15,
+     "face": "worried"
+    }
+   ],
+   "bus": "w4",
+   "life": [
+    2,
+    0
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": "grandma_kid",
+     "size": "wide",
+     "height": "chest",
+     "az": 45,
+     "follow": true
+    }
+   ]
+  },
+  {
+   "text": "And she still beats me.",
+   "set": "school_front",
+   "place": {
+    "grandma_kid": [
+     4,
+     1.0,
+     -10
+    ],
+    "leo": [
+     -3,
+     -0.5,
+     -30
+    ]
+   },
+   "do": [
+    {
+     "who": "grandma_kid",
+     "do": "jump",
+     "height": 3,
+     "at": 0,
+     "face": "smug"
+    },
+    {
+     "who": "leo",
+     "do": "fall",
+     "at": "w3"
+    },
+    {
+     "who": "leo",
+     "do": "face",
+     "face": "shock",
+     "at": "w1"
+    }
+   ],
+   "life": [
+    3,
+    1
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": [
+      "grandma_kid",
+      "leo"
+     ],
+     "size": "wide",
+     "height": "chest",
+     "az": 0
+    }
+   ]
+  }
+ ]
+}

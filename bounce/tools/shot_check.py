@@ -196,6 +196,8 @@ def check(S, fps=12):
         for subj in subs:                       # every subject of a group shot must read (face, not blocked)
             others = [a for a in cast if a is not subj]
             for t in (min(t1 - 0.02, t0 + 0.15), (t0 + t1) / 2):
+                if not subj.visible_at(t):      # vanished mid-shot (a poof): nothing left to judge
+                    continue
                 for m in _shot_problems(S, t, cam, subj, others):
                     if len(subs) > 1 and m.startswith(("TINY", "EDGE: %s's head is at" % subj.name)):
                         continue                # group shots: size/edge judged on the group, not each member
