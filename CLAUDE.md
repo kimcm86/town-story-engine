@@ -57,6 +57,12 @@ python new_character.py ...                          make a character (see CHARA
   2. Fix what pass 1 found, then pass 2: look at every sheet again from the start (fixes can break other shots).
   Tell the user what each pass found and fixed. You cannot hear audio: ask them to listen.
 
+## Studio (this user, 2026-12-19)
+
+- The kids work runs as a studio: org chart, approval flow and rules in **STUDIO.md** (Korean). Team leads are
+  subagents in `.claude/agents/`. Records: `studio/` (lessons, episodes, idea box, meetings, reviews, study).
+- Before any studio work, read `studio/archive/lessons.md`. Kids episodes are **40 s or longer**.
+
 ## Two styles
 
 - **Roblox** "In this town..." shorts: the rules below.
