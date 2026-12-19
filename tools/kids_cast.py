@@ -107,14 +107,33 @@ def accessory(name, part_name, mesh, tint):
 S = 1024
 
 
+IRIS = (112, 70, 58)        # warm brown that shows in the lower half of the glossy eyes
+
+
+def glossy_eye(im, cx, cy, w, h, ink=(38, 30, 36, 255)):
+    """Big shiny eye (R&D 2026-12-19): dark outline, warm iris glow at the bottom, two big highlights + a sparkle."""
+    box = [cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2]
+    lay = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    ImageDraw.Draw(lay).ellipse(box, fill=ink)
+    glow = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    ImageDraw.Draw(glow).ellipse([cx - w * 0.34, cy - h * 0.02, cx + w * 0.34, cy + h * 0.42], fill=IRIS + (255,))
+    glow = glow.filter(ImageFilter.GaussianBlur(w * 0.12))
+    mask = Image.new("L", im.size, 0)
+    ImageDraw.Draw(mask).ellipse([b + (6 if i < 2 else -6) for i, b in enumerate(box)], fill=255)
+    lay.alpha_composite(Image.composite(glow, Image.new("RGBA", im.size, (0, 0, 0, 0)), mask))
+    d = ImageDraw.Draw(lay)
+    d.ellipse([cx - w * 0.08, cy - h * 0.40, cx + w * 0.34, cy - h * 0.06], fill=(255, 255, 255, 255))
+    d.ellipse([cx - w * 0.34, cy + h * 0.10, cx - w * 0.12, cy + h * 0.27], fill=(255, 255, 255, 235))
+    d.ellipse([cx + w * 0.12, cy + h * 0.20, cx + w * 0.22, cy + h * 0.28], fill=(255, 255, 255, 200))
+    im.alpha_composite(lay)
+
+
 def _eye(d, cx, cy, kind, ink=(38, 30, 36, 255)):
-    w, h = 118, 160
+    w, h = 128, 168
     if kind in ("open", "wide", "sus_l", "sus_r"):
         if kind == "wide":
-            w, h = 136, 184
-        d.ellipse([cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2], fill=ink)
-        d.ellipse([cx - w * 0.05, cy - h * 0.38, cx + w * 0.3, cy - h * 0.05], fill=(255, 255, 255, 255))
-        d.ellipse([cx - w * 0.32, cy + h * 0.12, cx - w * 0.12, cy + h * 0.3], fill=(255, 255, 255, 220))
+            w, h = 146, 192
+        glossy_eye(d._image, cx, cy, w, h, ink)
         if kind in ("sus_l", "sus_r"):                 # heavy lid
             d.rectangle([cx - w, cy - h, cx + w, cy - h * 0.1], fill=(0, 0, 0, 0))
             d.line([cx - w / 2 - 6, cy - h * 0.1, cx + w / 2 + 6, cy - h * 0.1], fill=ink, width=14)
@@ -203,10 +222,10 @@ def draw_face(expr, beak=False, ex=215, ey=455):
     im = Image.new("RGBA", (S, S), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     ink = (38, 30, 36, 255)
-    if "blush" in extra or "red" in extra:
+    if True:                                         # every face gets soft cheeks; stronger when asked
         bl = Image.new("RGBA", (S, S), (0, 0, 0, 0))
         bd = ImageDraw.Draw(bl)
-        a = 150 if "blush2" in extra or "red" in extra else 110
+        a = 150 if "blush2" in extra or "red" in extra else (110 if "blush" in extra else 62)
         for sx in (-1, 1):
             cx = S / 2 + sx * (ex + 50)
             bd.ellipse([cx - 80, 570, cx + 80, 650], fill=(255, 120, 150, a))
@@ -260,19 +279,22 @@ def build(name, role, main, belly, legs=None, ears=None, extra=None, beak=False,
     leg_tex = Image.new("RGB", (8, 8), tuple(int(c * 255) for c in hexrgb(legs)))
     leg_tex.save(os.path.join(d, "limb_legs.png"))
     # torso centre is 3 studs over the feet; the round body sits low (y -2.3 .. -0.5 in torso space)
-    torso = ellipsoid((0, -1.35, 0), (0.98, 0.92, 0.84), uv_fn=body_uv(-0.45, (-2.1, -0.75)))
-    head = ellipsoid((0, 0, 0), head_r, uv_fn=head_uv(head_r))
-    arm = lambda sx: ellipsoid((0, 0, 0), (0.26, 0.5, 0.28))
+    torso = ellipsoid((0, -1.35, 0), (0.98, 0.92, 0.84), nu=36, nv=24)
+    head = ellipsoid((0, 0, 0), head_r, nu=40, nv=28, uv_fn=head_uv(head_r))
+    arm = lambda sx: ellipsoid((0, 0, 0), (0.28, 0.48, 0.3))
     leg = ellipsoid((0, 0, -0.06), (0.36, 0.42, 0.42))
     parts = {
         "Torso": part((0, 0, 0), (0, 0, 0), None, torso, "body.png"),
-        "Head": part((0, 0.55, 0), (0, -0.45, 0), "Torso", head, "face.png", hexrgb(main)),
+        "Head": part((0, 0.36, 0), (0, -0.45, 0), "Torso", head, "face.png", hexrgb(main)),
         "Left Arm": part((-1.02, -1.15, 0), (-0.82, -0.72, 0), "Torso", arm(-1), "body.png"),
         "Right Arm": part((1.02, -1.15, 0), (0.82, -0.72, 0), "Torso", arm(1), "body.png"),
         "Left Leg": part((-0.46, -2.58, 0), (-0.46, -2.2, 0), "Torso", leg, "limb_legs.png"),
         "Right Leg": part((0.46, -2.58, 0), (0.46, -2.2, 0), "Torso", leg, "limb_legs.png"),
     }
-    accs = []
+    accs = [
+        # R&D 2026-12-19: a smooth oval belly patch (a second ball that just breaks through the front of the body)
+        accessory("belly", "Torso", ellipsoid((0, -1.38, -0.3), (0.75, 0.7, 0.6), nu=36, nv=24), hexrgb(belly)),
+    ]
     if ears == "bunny":
         for sx in (-1, 1):
             e = ellipsoid((sx * 0.42, 1.55, 0.1), (0.24, 0.85, 0.14))

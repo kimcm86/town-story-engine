@@ -3,202 +3,443 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>꼬마숲 스튜디오 사무실</title>
-<meta name="claude:search" content="An illustrated floor plan of a small kids-animation studio run by AI agents: executive office, general manager's room, brainstorming meeting room, archive room and team desks for planning, script, R&D, production, sound, review, copyright, legal and growth. Click a room to see its lead, members, duties and output folders. Below the map are the approval flow from idea to final sign-off and the studio's ten working rules.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<title>키즈 스튜디오 사무실</title>
 <style>
-:root{color-scheme:light dark;
---bg:light-dark(#bfe6ff,#10233b);--ink:light-dark(#16263a,#eaf3ff);--soft:light-dark(#3d5470,#a9bfd8);
---floor:light-dark(#fff8ec,#1b3352);--wall:light-dark(#5b7da3,#7fa6d1);--room:light-dark(#ffffff,#22406a);
---desk:light-dark(#f2c98f,#9a7446);--coral:#ff6b5e;--sun:#ffd23f;--lead:#3f8efc;--mem:#20b39a;--sub:#9aa8b8;
---panel:light-dark(#ffffff,#183050);--line:light-dark(#d5e3f1,#2f4f78)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
-.band{padding-block:clamp(22px,3.5vw,52px);padding-inline:max(4vw,16px)}
-.wrap{max-width:1240px;margin:0 auto}
-h1,h2,h3{font-family:Jua,"Noto Sans KR",sans-serif;font-weight:400;line-height:1.05;margin:0}
-h1{font-size:clamp(34px,5vw,52px)}
-h2{font-size:clamp(26px,3.4vw,36px);margin-bottom:16px}
-h3{font-size:22px}
-p{margin:.4em 0;max-width:70ch}
-.top{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:flex-end;justify-content:space-between;margin-bottom:18px}
-.top p{color:var(--soft)}
-.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px}
-.legend span{display:inline-flex;align-items:center;gap:6px}
-.dot{width:14px;height:14px;border-radius:50%;display:inline-block}
-.stage{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
-@media(min-width:1000px){.stage{grid-template-columns:minmax(0,2.3fr) minmax(0,1fr)}}
-.map{background:var(--floor);border-radius:22px;padding:10px;box-shadow:0 10px 0 light-dark(#9fcdea,#0b1a2d)}
-svg{display:block;width:100%;height:auto}
-.room{cursor:pointer}
-.room rect.r{fill:var(--room);stroke:var(--wall);stroke-width:5}
-.room:hover rect.r,.room:focus rect.r{stroke:var(--coral)}
-.room.on rect.r{stroke:var(--coral);stroke-width:8}
-.room:focus{outline:none}
-.rn{font:20px Jua,sans-serif;fill:var(--ink)}
-.rs{font:13px "Noto Sans KR",sans-serif;fill:var(--soft)}
-.panel{background:var(--panel);border-radius:22px;padding:22px;align-self:start}
-.panel .k{font-size:14px;color:var(--soft);margin-top:14px}
-.panel ul{margin:.3em 0;padding-left:1.1em}
-.tag{display:inline-block;background:var(--bg);border-radius:999px;padding:2px 10px;font-size:13px;margin:2px 4px 2px 0}
-code{font-size:13px;overflow-wrap:anywhere;background:var(--bg);padding:1px 6px;border-radius:6px}
-.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;counter-reset:s}
-.step{background:var(--panel);border-radius:18px;padding:14px 16px;position:relative}
-.step b{font-family:Jua,sans-serif;font-weight:400;font-size:20px;display:block}
-.step small{color:var(--soft);font-size:14px}
-.step.gate{background:var(--coral);color:#fff}.step.gate small{color:#fff}
-.step.ceo{background:var(--sun);color:#16263a}.step.ceo small{color:#3d3a20}
-.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
-.rule{background:var(--panel);border-radius:18px;padding:16px 18px;display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:start}
-.rule i{font:28px Jua,sans-serif;font-style:normal;color:var(--coral)}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
-.stat{background:var(--panel);border-radius:18px;padding:16px 18px}
-.stat b{font:40px Jua,sans-serif;font-weight:400;display:block;line-height:1}
-.note{font-size:14px;color:var(--soft)}
-@media(prefers-reduced-motion:no-preference){.blink{animation:b 2.4s ease-in-out infinite}@keyframes b{50%{opacity:.35}}}
+:root{--bg:#17181b;--card:#222327;--line:#34363c;--ink:#f3efe6;--dim:#a5a29a;--go:#2f8f55;--warm:#f6ecd9;--accent:#ffcf5a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif}
+main{max-width:980px;margin:0 auto;padding:22px 16px 60px}
+h1{font-size:34px;line-height:1.15;margin:4px 0 6px;letter-spacing:-.5px}
+.sub{color:var(--dim);margin:0}
+.clock{font-size:18px;margin:14px 0 12px;font-variant-numeric:tabular-nums}
+.pill{display:inline-flex;align-items:center;gap:8px;background:var(--go);color:#fff;border-radius:999px;padding:7px 16px;font-weight:700}
+.pill:before{content:"";width:9px;height:9px;border-radius:50%;background:#fff;animation:blink 1.4s infinite}
+@keyframes blink{50%{opacity:.25}}
+.now{color:var(--dim);margin:10px 0 0;font-size:14px}
+.tabs{display:flex;gap:8px;margin:18px 0 12px;flex-wrap:wrap}
+.tabs button{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--warm);color:#1b1b1b;border-color:var(--warm)}
+.tabs button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{overflow-x:auto;border-radius:16px;border:1px solid var(--line);background:#2a2420;-webkit-overflow-scrolling:touch}
+canvas{display:block;width:100%;min-width:380px;image-rendering:pixelated;cursor:pointer}
+.hint{color:var(--dim);font-size:14px;margin:10px 2px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 18px 16px;margin-top:18px}
+.card h2{margin:0 0 10px;font-size:22px}
+#who h3{margin:0 0 2px;font-size:19px}
+#who .role{color:var(--dim);font-size:14px}
+#who .doing{margin:10px 0 0;padding:10px 12px;background:#2c2d32;border-radius:12px}
+#who code,.card code{background:#2c2d32;border-radius:6px;padding:1px 6px;font-size:13px}
+.item{border-top:1px solid var(--line);padding:12px 0}
+.item:first-of-type{border-top:0;padding-top:2px}
+.item b{font-size:16px}
+.badge{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;margin-right:6px;vertical-align:2px}
+.b-wait{background:#ffcf5a;color:#2a2000}.b-run{background:#3f8efc;color:#fff}.b-done{background:#2f8f55;color:#fff}.b-hold{background:#55575e;color:#fff}
+.item p{margin:4px 0 0;color:var(--dim);font-size:14px}
+.flow{display:flex;flex-wrap:wrap;gap:6px}
+.flow span{background:#2c2d32;border-radius:10px;padding:6px 10px;font-size:13px}
+.flow span.g{background:#3a2f1a;color:var(--accent)}
+.flow i{color:var(--dim);font-style:normal;align-self:center}
+ol{margin:0;padding-left:22px}ol li{margin:4px 0}
+.legend{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:13px;color:var(--dim);margin-top:12px}
+.legend span:before{content:"";display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c)}
 </style>
 </head>
 <body>
-<section class="band"><div class="wrap">
- <div class="top">
-  <div><h1>꼬마숲 스튜디오 사무실</h1>
-  <p>유아(8세 이하) 오리지널 애니메이션을 만드는 AI 팀. 방을 누르면 팀장, 팀원, 하는 일이 보여요.</p></div>
+<main>
+<h1>키즈 스튜디오 사무실</h1>
+<p class="sub">상시 운영 · 직원 <span id="count">0</span>명 · 방 16곳</p>
+<div class="clock" id="clock">-</div>
+<span class="pill">실제 작업 중</span>
+<p class="now">연구개발부가 캐릭터 품질을 개선하고 있어요 (눈, 볼, 배 무늬, 인형 같은 재질). 머리 위 <b style="color:var(--accent)">!</b> 표시가 지금 실제로 일하는 직원이에요.</p>
+
+<div class="tabs" role="group" aria-label="보기">
+  <button data-mode="work" aria-pressed="true">실제 사무실</button>
+  <button data-mode="meeting" aria-pressed="false">전체 회의</button>
+  <button data-mode="study" aria-pressed="false">팀장 스터디</button>
+  <button data-speed aria-pressed="false">2배속</button>
+</div>
+
+<div class="wrap"><canvas id="office" width="1248" height="1188" aria-label="위에서 내려다본 사무실. 직원을 누르면 지금 하는 일이 나옵니다."></canvas></div>
+<p class="hint">직원을 누르면 지금 하는 일을 말해 줘요. 방을 누르면 그 팀이 하는 일이 나와요. 화면이 좁으면 옆으로 밀어서 보세요.</p>
+
+<div class="card" id="who" aria-live="polite"></div>
+
+<div class="card">
+  <h2>결재함</h2>
+  <div id="inbox"></div>
+</div>
+
+<div class="card">
+  <h2>일하는 순서</h2>
+  <div class="flow" id="flow"></div>
   <div class="legend">
-   <span><i class="dot" style="background:var(--sun)"></i>대표님</span>
-   <span><i class="dot" style="background:var(--coral)"></i>총괄팀장 (메인)</span>
-   <span><i class="dot" style="background:var(--lead)"></i>팀장 (서브 어시스턴트)</span>
-   <span><i class="dot" style="background:var(--mem)"></i>팀원 (하부 에이전트)</span>
-   <span><i class="dot" style="background:var(--sub)"></i>서브 에이전트</span>
+    <span style="--c:#e0b040">대표님</span><span style="--c:#e8604c">총괄팀장</span><span style="--c:#8a63d2">법률검증</span>
+    <span style="--c:#3f8efc">기획·대본</span><span style="--c:#20b39a">연구개발부</span><span style="--c:#f08a24">제작·사운드</span>
+    <span style="--c:#d65aa0">검토부서</span><span style="--c:#6b7b8c">저작권</span><span style="--c:#8bc34a">성장</span><span style="--c:#c9c4b8">서브 에이전트</span>
   </div>
- </div>
- <div class="stage">
-  <div class="map"><svg id="plan" viewBox="0 0 1200 760" role="img" aria-label="스튜디오 평면도"></svg></div>
-  <aside class="panel" id="info" aria-live="polite"></aside>
- </div>
-</div></section>
+</div>
 
-<section class="band" style="background:var(--floor)"><div class="wrap">
- <h2>아이디어에서 결재까지</h2>
- <div class="flow" id="flow"></div>
- <p class="note" style="margin-top:12px">빨간 칸은 통과해야 다음으로 가는 관문이에요. 반려되면 맡은 팀으로 돌아가고, 실수는 자료보관실의 반성 기록에 남겨요.</p>
-</div></section>
-
-<section class="band"><div class="wrap">
- <h2>오늘의 사무실 현황</h2>
- <div class="stats" id="stats"></div>
- <p class="note" style="margin-top:10px">숫자는 저장소의 <code>studio/</code> 폴더 기록 기준 (2026-12-19).</p>
-</div></section>
-
-<section class="band" style="background:var(--floor)"><div class="wrap">
- <h2>일하는 규칙 10가지</h2>
- <div class="rules" id="rules"></div>
-</div></section>
+<div class="card">
+  <h2>대표님이 정한 규칙 10개</h2>
+  <ol id="rules"></ol>
+</div>
+</main>
 
 <script>
-{
-const C={ceo:'var(--sun)',gm:'var(--coral)',lead:'var(--lead)',mem:'var(--mem)',sub:'var(--sub)'};
-const R=[
- {id:'ceo',n:'대표실',s:'최종 결재',x:20,y:20,w:200,h:200,k:'boss',p:['ceo'],
-  lead:'대표님 (사용자)',mem:[],job:['총괄팀장이 확인한 것만 최종 결재','업로드는 대표님이 직접 (자동 업로드 없음)','소리는 대표님이 직접 들어보고 확인'],out:[]},
- {id:'gm',n:'총괄팀장실',s:'메인 세션',x:230,y:20,w:220,h:200,k:'boss',p:['gm'],
-  lead:'총괄팀장 (Claude 메인 세션)',mem:['서브 에이전트: 직접 테스트 보조'],
-  job:['업무 지시와 아이디어 승인','완성본을 직접 보고 승인 / 수정 요청 / 반려','조회수 높은 채널 연구, 팀장 스터디'],out:['STUDIO.md','studio/study/']},
- {id:'legal',n:'법률검증팀',s:'총괄 직속',x:460,y:20,w:180,h:200,k:'desk',p:['lead','mem'],
-  lead:'법률검증팀장',file:'legal-verify-lead',mem:['조항 대조 팀원','서브 에이전트: 조항 1개씩 원문 대조'],
-  job:['법 조항을 원문과 한 줄씩 대조','팀장들과 한 번 더 확인 후 총괄 보고','틀리면 총괄이 반려'],out:['studio/reviews/*-legal.md']},
- {id:'meet',n:'브레인스토밍 회의실',s:'전체 회의',x:650,y:20,w:330,h:200,k:'round',p:[],
-  lead:'진행: 총괄팀장',mem:['필요하면 언제든 전체 회의','누구나 아이디어 제안'],
-  job:['아이디어 제안 → 팀장 검토 → 총괄 승인','인기 방식 + 틈새 방식 여러 안 비교','회의록 남기기'],out:['studio/meetings/','studio/ideas/inbox.md']},
- {id:'arch',n:'자료보관실',s:'기록·반성',x:990,y:20,w:190,h:200,k:'shelf',p:['sub'],
-  lead:'관리: 총괄팀장',mem:['서브 에이전트: 기록 정리'],
-  job:['실수와 재발 방지 기록 (모든 팀장이 일 시작 전에 읽기)','에피소드 목록과 결재 상태','검수 보고서 보관'],out:['studio/archive/lessons.md','studio/archive/episodes.md','studio/reviews/']},
- {id:'plan',n:'기획팀',s:'시리즈·에피소드',x:20,y:240,w:280,h:240,k:'desk',p:['lead','mem','mem'],
-  lead:'기획팀장',file:'planning-lead',mem:['트렌드 조사 팀원','아이디어 정리 팀원'],
-  job:['기획안 3안 이상 (인기 / 틈새 / 섞은 안)','반전·감동·우정 포인트 정하기','만들 수 있는지 엔진 기능 확인'],out:['studio/ideas/inbox.md']},
- {id:'script',n:'대본팀',s:'40초 이상 영어 대본',x:310,y:240,w:280,h:240,k:'desk',p:['lead','mem','mem'],
-  lead:'대본팀장',file:'script-lead',mem:['대본 작가 팀원','유아 언어 검토 팀원'],
-  job:['40~50초 (100~125단어) 대본','짧고 쉬운 문장, 따라 말하기 좋은 반복','모든 문장이 화면에 보일 수 있게'],out:['scripts/<에피소드>.md']},
- {id:'rndv',n:'영상개발팀',s:'연구개발부',x:600,y:240,w:285,h:240,k:'lab',p:['lead','mem','sub'],
-  lead:'영상개발팀장',file:'rnd-video-lead',mem:['동작 개발 팀원','서브 에이전트: 테스트 렌더'],
-  job:['부드러운 동작 (예비 동작, 뒤따름, 눌림)','조명·재질·카메라 개선','조회수 높이는 화면 연구'],out:['bounce/moves/','studio/reviews/rnd-*.md']},
- {id:'rndc',n:'캐릭터개발팀',s:'연구개발부',x:895,y:240,w:285,h:240,k:'lab',p:['lead','mem','mem'],
-  lead:'캐릭터개발팀장',file:'rnd-character-lead',mem:['모델링 팀원','표정 그림 팀원'],
-  job:['오리지널 캐릭터 개발과 개선','큰 머리, 큰 눈, 둥근 모양으로 귀엽게','영상개발팀과 새 캐릭터 토론'],out:['tools/kids_cast.py','studio/reviews/character-*.md']},
- {id:'prod',n:'영상제작팀',s:'장면 배치·렌더',x:20,y:500,w:250,h:240,k:'desk',p:['lead','mem','mem','sub'],
-  lead:'영상제작팀장',file:'production-lead',mem:['장면 배치 팀원','렌더 담당 팀원','서브 에이전트: 검사 실행'],
-  job:['대본 → 장면 배치 → 검사 0건 → 미리보기','고친 장면만 다시 렌더','제작 보고'],out:['bounce/clips/<에피소드>/']},
- {id:'sound',n:'사운드팀',s:'추가한 팀',x:280,y:500,w:160,h:240,k:'desk',p:['lead','mem'],
-  lead:'사운드팀장',file:'sound-lead',mem:['효과음 담당 팀원'],
-  job:['목소리, 효과음, 배경음악','목소리가 늘 가장 크게','라이선스 있는 소리만'],out:['렌더 로그의 소리 수치']},
- {id:'rvc',n:'캐릭터검토팀',s:'검토부서',x:450,y:500,w:170,h:240,k:'desk',p:['lead','mem','sub'],
-  lead:'캐릭터검토팀장',file:'review-character-lead',mem:['장면 사진 검토 팀원','서브 에이전트: 사진 1장씩'],
-  job:['모양, 표정, 손 소품, 잘림, 겹침','머리 뒤 배경 겹침','원래 색인지'],out:['studio/reviews/*-character.md']},
- {id:'rvv',n:'영상검토팀',s:'검토부서',x:630,y:500,w:170,h:240,k:'desk',p:['lead','mem','sub'],
-  lead:'영상검토팀장',file:'review-video-lead',mem:['내용 검토 팀원','서브 에이전트: 형식 검사'],
-  job:['1차 내용 검수','2차 실제 화면 검수','1080x1920, 길이 40초 이상, 소리 확인'],out:['studio/reviews/*-pass1.md','*-pass2.md']},
- {id:'copy',n:'저작권팀',s:'닮음·라이선스',x:810,y:500,w:170,h:240,k:'desk',p:['lead','mem'],
-  lead:'저작권팀장',file:'copyright-lead',mem:['비교 조사 팀원'],
-  job:['유명 작품과 캐릭터·이름·음악이 닮지 않았는지','소리·글꼴·텍스처 라이선스','모르면 사용 불가'],out:['studio/reviews/*-copyright.md']},
- {id:'grow',n:'성장·썸네일팀',s:'추가한 팀',x:990,y:500,w:190,h:240,k:'desk',p:['lead','mem'],
-  lead:'성장·썸네일팀장',file:'growth-lead',mem:['썸네일 팀원'],
-  job:['제목, 설명, 태그, 썸네일','조회수 반응 기록과 분석','낚시성 제목 금지'],out:['studio/archive/episodes.md']}
+(() => {
+const SC = 3;                       // 1 office pixel = 3 canvas pixels
+const W = 416, H = 396;
+const cv = document.getElementById('office'), g = cv.getContext('2d');
+g.imageSmoothingEnabled = false;
+const P = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); };
+
+/* ---------------- rooms (office pixels) ---------------- */
+const HALL_X = 8;                   // the left hallway joins the two corridors
+const C1 = 120, C2 = 260;           // corridor centre lines
+const ROOMS = [
+ {id:'ceo',  n:'대표실',     x:16, y:4,  w:56, h:106, row:0, floor:'carpet', wall:'#7a2e25',
+  lead:'대표님 (사용자)', job:['총괄팀장이 확인한 것만 최종 결재','업로드는 대표님이 직접 (자동 업로드 없음)','소리는 대표님이 직접 들어보고 확인'], out:[]},
+ {id:'gm',   n:'총괄실',     x:72, y:4,  w:70, h:106, row:0, floor:'wood', wall:'#6d4c2e',
+  lead:'총괄팀장 (Claude 메인 세션)', job:['업무 지시와 아이디어 승인','완성본을 직접 보고 승인 / 수정 요청 / 반려','조회수 높은 채널 연구, 팀장 스터디'], out:['STUDIO.md','studio/study/']},
+ {id:'legal',n:'법률검증팀', x:142,y:4,  w:60, h:106, row:0, floor:'wood', wall:'#5b4a7a', file:'legal-verify-lead',
+  lead:'법률검증팀장 (총괄 직속)', job:['법 조항을 원문과 한 줄씩 대조','팀장들과 한 번 더 확인 후 총괄 보고','틀리면 총괄이 반려'], out:['studio/reviews/*-legal.md']},
+ {id:'meet', n:'회의실',     x:202,y:4,  w:92, h:106, row:0, floor:'blue', wall:'#2d4a5e',
+  lead:'진행: 총괄팀장', job:['필요하면 언제든 전체 회의','아이디어 제안 → 팀장 검토 → 총괄 승인','회의록 남기기'], out:['studio/meetings/','studio/ideas/inbox.md']},
+ {id:'study',n:'스터디실',   x:294,y:4,  w:60, h:106, row:0, floor:'green', wall:'#3e6b3a',
+  lead:'진행: 총괄팀장', job:['조회수 높은 블로그·유튜브 공부','팀장 스터디로 팀장 키우기','공부한 것 기록'], out:['studio/study/']},
+ {id:'arch', n:'자료실',     x:354,y:4,  w:58, h:106, row:0, floor:'light', wall:'#5a5f66',
+  lead:'관리: 총괄팀장', job:['실수와 재발 방지 기록 정리 (팀장들은 일 시작 전에 읽기)','에피소드 목록과 결재 상태 정리','검수 보고서 보관'], out:['studio/archive/lessons.md','studio/archive/episodes.md']},
+ {id:'plan', n:'기획팀',     x:16, y:130,w:79, h:120,row:1, floor:'check', wall:'#3f6fb5', file:'planning-lead',
+  lead:'기획팀장', job:['기획안 3안 이상 (인기 / 틈새 / 섞은 안)','반전·감동·우정 포인트 정하기','엔진으로 만들 수 있는지 확인'], out:['studio/ideas/inbox.md']},
+ {id:'script',n:'대본팀',    x:95, y:130,w:79, h:120,row:1, floor:'check', wall:'#3f6fb5', file:'script-lead',
+  lead:'대본팀장', job:['40~50초 (100~125단어) 영어 대본','짧고 쉬운 문장, 따라 말하기 좋은 반복','모든 문장이 화면에 보일 수 있게'], out:['scripts/']},
+ {id:'rndv', n:'영상개발팀', x:174,y:130,w:80, h:120,row:1, floor:'lab', wall:'#1f8a76', file:'rnd-video-lead',
+  lead:'영상개발팀장 (연구개발부)', job:['부드러운 동작 (예비 동작, 뒤따름, 눌림)','조명·재질·카메라 개선','조회수 높이는 화면 연구'], out:['bounce/moves/','studio/reviews/rnd-*.md']},
+ {id:'rndc', n:'캐릭터개발팀',x:254,y:130,w:80,h:120,row:1, floor:'lab', wall:'#1f8a76', file:'rnd-character-lead',
+  lead:'캐릭터개발팀장 (연구개발부)', job:['오리지널 캐릭터 개발과 개선','큰 머리, 큰 눈, 둥근 모양으로 귀엽게','영상개발팀과 새 캐릭터 토론'], out:['tools/kids_cast.py']},
+ {id:'prod', n:'영상제작팀', x:334,y:130,w:78, h:120,row:1, floor:'check', wall:'#c86a1c', file:'production-lead',
+  lead:'영상제작팀장', job:['대본 → 장면 배치 → 검사 0건 → 미리보기','고친 장면만 다시 렌더','제작 보고'], out:['bounce/clips/']},
+ {id:'sound',n:'사운드팀',   x:16, y:270,w:79, h:120,row:2, floor:'check', wall:'#c86a1c', file:'sound-lead',
+  lead:'사운드팀장', job:['목소리, 효과음, 배경음악','목소리가 늘 가장 크게','라이선스 있는 소리만'], out:[]},
+ {id:'rvc',  n:'캐릭터검토팀',x:95,y:270,w:79, h:120,row:2, floor:'check', wall:'#a8457f', file:'review-character-lead',
+  lead:'캐릭터검토팀장 (검토부서)', job:['모양, 표정, 손 소품, 잘림, 겹침','머리 뒤 배경 겹침','원래 색인지'], out:['studio/reviews/*-character.md']},
+ {id:'rvv',  n:'영상검토팀', x:174,y:270,w:80, h:120,row:2, floor:'check', wall:'#a8457f', file:'review-video-lead',
+  lead:'영상검토팀장 (검토부서)', job:['1차 내용 검수','2차 실제 화면 검수','1080x1920, 40초 이상, 소리 확인'], out:['studio/reviews/*-pass1.md']},
+ {id:'copy', n:'저작권팀',   x:254,y:270,w:80, h:120,row:2, floor:'check', wall:'#55616e', file:'copyright-lead',
+  lead:'저작권팀장', job:['유명 작품과 캐릭터·이름·음악이 닮지 않았는지','소리·글꼴·텍스처 라이선스','모르면 사용 불가'], out:['studio/reviews/*-copyright.md']},
+ {id:'grow', n:'성장팀',     x:334,y:270,w:78, h:120,row:2, floor:'check', wall:'#5f8f2e', file:'growth-lead',
+  lead:'성장·썸네일팀장', job:['제목, 설명, 태그, 썸네일','조회수 반응 기록과 분석','낚시성 제목 금지'], out:['studio/archive/episodes.md']},
 ];
-const svg=document.getElementById('plan'),info=document.getElementById('info');
-const ns='http://www.w3.org/2000/svg';
-const person=(x,y,c,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="17" rx="13" ry="8" fill="${c}" opacity=".9"/><circle cx="0" cy="0" r="10" fill="${c}"/><circle cx="-3" cy="-2" r="1.6" fill="#16263a"/><circle cx="3" cy="-2" r="1.6" fill="#16263a"/></g>`;
-const desk=(x,y)=>`<rect x="${x-26}" y="${y}" width="52" height="26" rx="6" fill="var(--desk)"/><rect x="${x-12}" y="${y+4}" width="24" height="12" rx="2" fill="#2c3e57"/>`;
-function inside(r){
- const cx=r.x+r.w/2,top=r.y+62;let s='';
- if(r.k==='round'){
-  s+=`<ellipse cx="${cx}" cy="${r.y+125}" rx="95" ry="40" fill="var(--desk)"/>`;
-  s+=`<rect x="${r.x+18}" y="${r.y+52}" width="70" height="44" rx="6" fill="#fff" stroke="var(--wall)" stroke-width="2"/><path d="M${r.x+28} ${r.y+66}h40M${r.x+28} ${r.y+78}h28" stroke="var(--coral)" stroke-width="3"/>`;
-  [[-110,-10],[-55,-38],[0,-44],[55,-38],[110,-10],[-80,38],[80,38]].forEach(([dx,dy],i)=>s+=person(cx+dx,r.y+125+dy,[C.lead,C.mem,C.gm,C.lead,C.mem,C.lead,C.sub][i],.85));
-  return s;}
- if(r.k==='shelf'){
-  for(let i=0;i<3;i++){const y=r.y+60+i*42;s+=`<rect x="${r.x+16}" y="${y}" width="${r.w-32}" height="32" rx="4" fill="var(--desk)"/>`;
-   for(let j=0;j<8;j++)s+=`<rect x="${r.x+22+j*((r.w-44)/8)}" y="${y+4}" width="${(r.w-44)/8-4}" height="24" rx="2" fill="${['#ff6b5e','#3f8efc','#20b39a','#ffd23f'][(i+j)%4]}"/>`;}
-  return s+person(r.x+r.w-30,r.y+r.h-22,C.sub,.8);}
- if(r.k==='boss'){
-  s+=`<rect x="${cx-55}" y="${r.y+100}" width="110" height="40" rx="8" fill="var(--desk)"/><rect x="${cx-20}" y="${r.y+106}" width="40" height="18" rx="3" fill="#2c3e57"/>`;
-  s+=`<rect x="${r.x+14}" y="${r.y+r.h-38}" width="70" height="26" rx="12" fill="${r.id==='ceo'?'#ffd23f':'#ffb3ab'}" opacity=".7"/>`;
-  s+=person(cx,r.y+78,r.id==='ceo'?C.ceo:C.gm,1.15);
-  if(r.id==='gm')s+=person(r.x+r.w-26,r.y+r.h-26,C.sub,.75);
-  return s;}
- const n=r.p.length,cols=Math.min(n,Math.max(1,Math.floor((r.w-20)/72))),rows=Math.ceil(n/cols);
- r.p.forEach((t,i)=>{const c=i%cols,row=Math.floor(i/cols),gx=r.x+r.w*(c+1)/(cols+1),gy=top+row*((r.h-80)/Math.max(rows,1))+22;
-  s+=person(gx,gy,C[t],t==='sub'?.75:.95)+desk(gx,gy+24);});
- if(r.k==='lab')s+=`<circle cx="${r.x+r.w-30}" cy="${r.y+34}" r="9" fill="var(--coral)" class="blink"/>`;
- return s;}
-svg.innerHTML=`<rect x="0" y="0" width="1200" height="760" rx="18" fill="var(--floor)"/>`+
- R.map(r=>`<g class="room" tabindex="0" role="button" data-id="${r.id}" aria-label="${r.n}"><rect class="r" x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="14"/>${inside(r)}<text class="rn" x="${r.x+14}" y="${r.y+30}">${r.n}</text><text class="rs" x="${r.x+14}" y="${r.y+48}">${r.s}</text></g>`).join('')+
- `<text class="rs" x="600" y="235" text-anchor="middle">복도</text><text class="rs" x="600" y="495" text-anchor="middle">복도</text>`;
-function show(id){
- const r=R.find(q=>q.id===id);
- svg.querySelectorAll('.room').forEach(g=>g.classList.toggle('on',g.dataset.id===id));
- info.innerHTML=`<h3>${r.n}</h3><p class="note">${r.s}</p>
- <div class="k">책임자</div><div><b>${r.lead}</b>${r.file?` <br><code>.claude/agents/${r.file}.md</code>`:''}</div>
- ${r.mem.length?`<div class="k">구성</div><div>${r.mem.map(m=>`<span class="tag">${m}</span>`).join('')}</div>`:''}
- <div class="k">하는 일</div><ul>${r.job.map(j=>`<li>${j}</li>`).join('')}</ul>
- ${r.out.length?`<div class="k">결과물이 쌓이는 곳</div><div>${r.out.map(o=>`<code>${o}</code>`).join(' ')}</div>`:''}`;
- try{localStorage.setItem('studio-room',id)}catch(e){}
+ROOMS.forEach(r => { r.dx = r.x + Math.floor(r.w / 2); });
+const RM = Object.fromEntries(ROOMS.map(r => [r.id, r]));
+
+/* ---------------- staff ---------------- */
+const TC = {ceo:'#e0b040',gm:'#e8604c',legal:'#8a63d2',plan:'#3f8efc',script:'#3f8efc',rndv:'#20b39a',rndc:'#20b39a',
+            prod:'#f08a24',sound:'#f08a24',rvc:'#d65aa0',rvv:'#d65aa0',copy:'#6b7b8c',grow:'#8bc34a',arch:'#c9c4b8'};
+const SUB = '#c9c4b8';
+const STAFF_DEF = {
+ ceo:[['대표님','대표 (최종 결재)']],
+ gm:[['총괄팀장','총괄'],['테스트 보조','서브 에이전트',1]],
+ legal:[['법률검증팀장','팀장'],['조항 대조','팀원'],['원문 확인','서브 에이전트',1]],
+ arch:[['기록 정리','서브 에이전트',1]],
+ plan:[['기획팀장','팀장'],['트렌드 조사','팀원'],['아이디어 정리','팀원']],
+ script:[['대본팀장','팀장'],['대본 작가','팀원'],['유아 언어 검토','팀원']],
+ rndv:[['영상개발팀장','팀장'],['동작 개발','팀원'],['테스트 렌더','서브 에이전트',1]],
+ rndc:[['캐릭터개발팀장','팀장'],['모델링','팀원'],['표정 그림','팀원']],
+ prod:[['영상제작팀장','팀장'],['장면 배치','팀원'],['렌더 담당','팀원'],['검사 실행','서브 에이전트',1]],
+ sound:[['사운드팀장','팀장'],['효과음 담당','팀원']],
+ rvc:[['캐릭터검토팀장','팀장'],['장면 사진 검토','팀원'],['사진 1장씩','서브 에이전트',1]],
+ rvv:[['영상검토팀장','팀장'],['내용 검토','팀원'],['형식 검사','서브 에이전트',1]],
+ copy:[['저작권팀장','팀장'],['비교 조사','팀원']],
+ grow:[['성장팀장','팀장'],['썸네일 담당','팀원']],
+};
+// what is really happening right now (yellow ! over the head)
+const REAL = {
+ '캐릭터개발팀장':'실제 작업: 눈을 크고 반짝이게 (갈색 눈동자 + 큰 빛), 볼 터치 추가 → 완료, 비교 사진 확인',
+ '모델링':'실제 작업: 배 무늬를 매끈한 타원으로, 머리를 몸에 살짝 묻어 이어 보이게 → 완료',
+ '영상개발팀장':'실제 작업: 인형 같은 부드러운 재질 (가장자리 빛, 은은한 광택) → 다음은 부드러운 동작',
+ '테스트 렌더':'실제 작업: 고치기 전/후 비교 사진 찍기',
+ '총괄팀장':'실제 작업: 연구개발부 결과 확인, 사무실 새 단장, 대표님께 보고 준비',
+};
+const HAIR = ['#2b1d14','#4a2f1d','#1c1c22','#6b4423','#a0522d','#3b2a20','#d8b26a'];
+const SKIN = ['#f4cfae','#eebf98','#d9a27a','#f7d9bd','#c98d64'];
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const pick = a => a[Math.floor(rnd() * a.length)];
+
+function seatsFor(r, n) {
+  if (r.id === 'ceo') return [{x:r.dx, y:r.y + 56, desk:{x:r.dx - 11, y:r.y + 36, w:22, big:1}}];
+  if (r.id === 'gm') return [{x:r.dx, y:r.y + 56, desk:{x:r.dx - 11, y:r.y + 36, w:22, big:1}}, {x:r.x + r.w - 12, y:r.y + 92, desk:null}];
+  if (r.id === 'arch') return [{x:r.x + 16, y:r.y + 96, desk:null}];
+  const s = [], cols = [r.x + 18, r.x + r.w - 18], rows = r.row === 0 ? [r.y + 66, r.y + 98] : [r.y + 50, r.y + 92];
+  for (let i = 0; i < n; i++) { const cx = cols[i % 2], cy = rows[Math.floor(i / 2)]; s.push({x:cx, y:cy, desk:{x:cx - 9, y:cy - 18, w:18}}); }
+  return s;
 }
-svg.addEventListener('click',e=>{const g=e.target.closest('.room');if(g)show(g.dataset.id)});
-svg.addEventListener('keydown',e=>{const g=e.target.closest('.room');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();show(g.dataset.id)}});
-let start='gm';try{start=localStorage.getItem('studio-room')||'gm'}catch(e){}
-show(R.some(r=>r.id===start)?start:'gm');
+const staff = [];
+Object.entries(STAFF_DEF).forEach(([rid, list]) => {
+  const r = RM[rid], seats = seatsFor(r, list.length);
+  list.forEach(([name, role, sub], i) => {
+    const st = seats[i];
+    staff.push({name, role, room:rid, where:rid, sub:!!sub, lead:role === '팀장' || role === '총괄',
+      shirt: sub ? SUB : TC[rid], hair: pick(HAIR), skin: pick(SKIN),
+      seat:{x:st.x, y:st.y}, desk:st.desk, x:st.x, y:st.y, path:[], state:'work', wait:1 + rnd() * 8,
+      face:'down', step:0, doing:'', real:REAL[name] || null});
+  });
+});
+document.getElementById('count').textContent = staff.length;
+const jobOf = p => p.real || (p.sub ? '맡은 일 처리 중: ' : '') + pick(RM[p.room].job);
+staff.forEach(p => p.doing = jobOf(p));
 
-const F=[['아이디어 제안','누구나, 제안함에'],['팀장 검토','재미·적합성·가능성'],['총괄 승인','승인되면 바로 진행','gate'],['대본','40초 이상'],['장면 배치·렌더','검사 0건'],['1차 검수','내용','gate'],['2차 검수','실제 화면','gate'],['저작권 검토','닮음·라이선스','gate'],['법률 검증','원문 한 줄씩 대조','gate'],['총괄 테스트','승인 / 수정 / 반려','gate'],['대표님 결재','업로드는 직접','ceo']];
-document.getElementById('flow').innerHTML=F.map(([a,b,c])=>`<div class="step ${c||''}"><b>${a}</b><small>${b}</small></div>`).join('');
-
-const S=[['11','팀장 에이전트 정의'],['4','제안함의 아이디어'],['8','반성·재발 방지 기록'],['2','만든 에피소드'],['40초+','새 영상 기준 길이']];
-document.getElementById('stats').innerHTML=S.map(([a,b])=>`<div class="stat"><b>${a}</b>${b}</div>`).join('');
-
-const L=['아이디어가 생명: 누구나 제안 → 팀장 검토 → 총괄팀장 승인 후 바로 진행','필요하면 언제든 전체 회의','인기 있는 방식을 고르되, 경쟁이 덜한 틈새와 여러 방안도 함께','개발이 끝나면 검수는 두 번: 1차 내용, 2차 실제 화면','연구개발부는 조회수 높이는 방법을 연구하고 캐릭터팀과 새 캐릭터를 토론','총괄팀장이 직접 테스트해 승인, 수정 요청, 반려','법률검증팀(총괄 직속)이 조항을 원문과 한 줄씩 대조 → 팀장들과 재확인 → 총괄 보고','저작권 문제없게 검토','총괄이 확인한 것만 대표님께 최종 결재','총괄팀장은 꾸준히 공부하고 팀장 스터디로 팀장을 키운다'];
-document.getElementById('rules').innerHTML=L.map((t,i)=>`<div class="rule"><i>${i+1}</i><div>${t}</div></div>`).join('');
+/* ---------------- paths ---------------- */
+function doorOut(r, low) {           // [inside the door, outside it in the corridor]
+  if (r.row === 0) return [{x:r.dx, y:r.y + r.h - 6}, {x:r.dx, y:C1}];
+  if (r.row === 2) return [{x:r.dx, y:r.y + 8}, {x:r.dx, y:C2}];
+  return low ? [{x:r.dx, y:r.y + r.h - 6}, {x:r.dx, y:C2}] : [{x:r.dx, y:r.y + 8}, {x:r.dx, y:C1}];
 }
+const corridorOf = (r, other) => r.row === 0 ? 1 : r.row === 2 ? 2 : (other.row === 2 ? 2 : 1);
+function route(from, fromRoom, toRoom, to) {
+  const A = RM[fromRoom], B = RM[toRoom];
+  if (A === B) return [{x:A.dx, y:from.y}, {x:A.dx, y:to.y}, to];
+  const ca = corridorOf(A, B), cb = corridorOf(B, A);
+  const [ai, ao] = doorOut(A, ca === 2), [bi, bo] = doorOut(B, cb === 2);
+  const pts = [{x:A.dx, y:from.y}, ai, ao];
+  if (ca !== cb) pts.push({x:HALL_X, y:ca === 1 ? C1 : C2}, {x:HALL_X, y:cb === 1 ? C1 : C2});
+  pts.push(bo, bi, {x:B.dx, y:to.y}, to);
+  return pts;
+}
+function spotIn(r, k) {
+  if (r.id === 'meet') {
+    const ring = [[-30,-16],[-12,-20],[12,-20],[30,-16],[38,6],[30,28],[12,32],[-12,32],[-30,28],[-38,6]];
+    const cx = r.dx, cy = r.y + 56;
+    if (k < ring.length) return {x:cx + ring[k][0], y:cy + ring[k][1]};
+    const j = k - ring.length; return {x:r.x + 10 + (j % 9) * 9, y:(j < 9 ? r.y + 100 : r.y + 30)};
+  }
+  if (r.id === 'study') { const j = k % 12; return {x:r.x + 12 + (j % 4) * 12, y:r.y + 56 + Math.floor(j / 4) * 16}; }
+  return {x:r.x + 12 + rnd() * (r.w - 24), y:r.y + (r.row === 0 ? 74 : 44) + rnd() * 24};
+}
+
+/* ---------------- behaviour ---------------- */
+let mode = 'work', speed = 1;
+function go(p, roomId, spot, say, after) {
+  p.path = route({x:p.x, y:p.y}, p.where, roomId, spot);
+  p.where = roomId; p.state = 'walk'; p.doing = say; p.after = after;
+}
+function think(p) {
+  if (mode !== 'work') return;
+  if (p.where !== p.room) { go(p, p.room, {...p.seat}, '자리로 돌아가는 중', 'work'); return; }
+  if (p.room === 'ceo' || rnd() < (p.real ? .8 : .6)) { p.state = 'work'; p.wait = 6 + rnd() * 9; p.doing = jobOf(p); return; }
+  const u = rnd();
+  let target, say;
+  if (u < .25 && p.room !== 'gm') { target = 'gm'; say = '총괄팀장에게 결과 보고하러 가는 중'; }
+  else if (u < .5) { target = 'arch'; say = '자료실에 실수 기록(lessons.md) 읽으러 가는 중'; }
+  else if (u < .65) { target = 'study'; say = '스터디실에 공부하러 가는 중'; }
+  else { const o = pick(ROOMS.filter(r => r.row > 0 && r.id !== p.room)); target = o.id; say = o.n + '에 협의하러 가는 중'; }
+  if (target === p.room) { p.wait = 4; return; }
+  go(p, target, spotIn(RM[target], 99), say, 'visit');
+}
+function setMode(m) {
+  mode = m;
+  if (m === 'work') { staff.forEach(p => { if (p.state !== 'walk') { p.state = 'visit'; p.wait = rnd() * 2; } else p.after = 'visit'; }); return; }
+  const roomId = m === 'meeting' ? 'meet' : 'study';
+  let who = m === 'meeting' ? staff.filter(p => p.room !== 'ceo') : staff.filter(p => p.lead && p.role !== '총괄');
+  let k = 0;
+  if (m === 'meeting') { const gm = staff.find(p => p.role === '총괄'); who = [gm, ...who.filter(p => p !== gm)]; }
+  const inGroup = new Set(who); if (m === 'study') inGroup.add(staff.find(p => p.role === '총괄'));
+  staff.forEach(p => { if (!inGroup.has(p) && p.where !== p.room) go(p, p.room, {...p.seat}, '자리로 돌아가는 중', 'work');
+                       else if (!inGroup.has(p) && p.state === 'stay') { p.state = 'work'; p.doing = jobOf(p); } });
+  if (m === 'study') { const gm = staff.find(p => p.role === '총괄'); go(gm, 'study', {x:RM.study.dx, y:RM.study.y + 36}, '팀장 스터디 진행하러 가는 중', 'stay'); }
+  who.forEach(p => go(p, roomId, spotIn(RM[roomId], k++), m === 'meeting' ? '전체 회의에 가는 중' : '팀장 스터디에 가는 중', 'stay'));
+}
+function arrive(p) {
+  p.state = p.after; p.face = 'down'; p.wait = 5 + rnd() * 6;
+  if (p.state === 'stay') p.doing = mode === 'meeting' ? (p.role === '총괄' ? '전체 회의 진행 중: 다음 40초 에피소드 정하기' : '전체 회의 중: 다음 에피소드 아이디어 토론')
+                                                   : (p.role === '총괄' ? '팀장 스터디 진행 중: 조회수 높은 키즈 채널 분석' : '팀장 스터디 중: 높은 조회수 영상 연구');
+  else if (p.state === 'visit') p.doing = p.doing.replace(' 가는 중', ' 와 있어요').replace('하러 와', '하러 와');
+  else p.doing = jobOf(p);
+}
+function update(dt) {
+  staff.forEach(p => {
+    if (p.state === 'walk') {
+      const t = p.path[0];
+      if (!t) { arrive(p); return; }
+      const dx = t.x - p.x, dy = t.y - p.y, d = Math.hypot(dx, dy), v = 28 * dt;
+      if (d <= v) { p.x = t.x; p.y = t.y; p.path.shift(); }
+      else { p.x += dx / d * v; p.y += dy / d * v; }
+      if (d > .01) p.face = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
+      p.step += dt * 8;
+      return;
+    }
+    if (p.state === 'stay') return;
+    p.wait -= dt;
+    if (p.wait <= 0) think(p);
+  });
+}
+
+/* ---------------- drawing ---------------- */
+const FLOORS = {carpet:['#9b3b30','#a54236'], wood:['#c9935c','#bf8852'], blue:['#2f5d78','#326580'], green:['#5f9a52','#65a258'],
+                light:['#e7e6e2','#dddcd6'], check:['#efe4cf','#e4d6bb'], lab:['#e9f0ef','#dce7e5']};
+function floor(r) {
+  const F = FLOORS[r.floor];
+  for (let yy = 0; yy < r.h; yy += 8) for (let xx = 0; xx < r.w; xx += 8)
+    P(r.x + xx, r.y + yy, Math.min(8, r.w - xx), Math.min(8, r.h - yy), r.floor === 'wood' ? F[(yy / 8) % 2] : F[((xx + yy) / 8) % 2]);
+}
+function walls(r) {
+  const dark = '#3a2f28';
+  P(r.x, r.y, r.w, 4, r.wall); P(r.x, r.y + 4, r.w, 2, 'rgba(0,0,0,.16)');
+  P(r.x, r.y, 2, r.h, dark); P(r.x + r.w - 2, r.y, 2, r.h, dark);
+  const gap = yy => { P(r.x, yy, r.dx - 7 - r.x, 2, dark); P(r.dx + 7, yy, r.x + r.w - r.dx - 7, 2, dark); };
+  if (r.row === 0) { P(r.x, r.y, r.w, 2, dark); gap(r.y + r.h - 2); }
+  if (r.row === 1) { gap(r.y); gap(r.y + r.h - 2); }
+  if (r.row === 2) { gap(r.y); P(r.x, r.y + r.h - 2, r.w, 2, dark); }
+}
+function desk(d, on) {
+  P(d.x, d.y + 6, d.w, 7, '#8b5a2b'); P(d.x, d.y + 12, d.w, 2, '#6b4320');
+  const mw = d.big ? 10 : 8, mx = d.x + d.w / 2 - mw / 2;
+  P(mx - 1, d.y - 1, mw + 2, 8, '#2b2f36');
+  P(mx, d.y, mw, 6, on ? (Math.floor(T * 2 + d.x) % 7 ? '#7fd0ff' : '#c4ecff') : '#1d2b3a');
+  if (on) P(mx + 1, d.y + 1 + Math.floor(T * 3 + d.x) % 4, mw - 3, 1, '#e8f7ff');
+  P(d.x + d.w / 2 - 1, d.y + 7, 2, 1, '#2b2f36');
+}
+function plant(x, y) { P(x - 3, y, 6, 5, '#b5653a'); P(x - 4, y - 6, 8, 6, '#3f9a4a'); P(x - 2, y - 8, 4, 3, '#58b85e'); }
+function furniture(r) {
+  const {x, y, w, h} = r;
+  if (r.id === 'ceo') { P(x + w - 8, y + 22, 3, 34, '#e0c06a'); P(x + 6, y + 80, w - 12, 12, '#b8902f'); P(x + 8, y + 82, w - 16, 8, '#c9a443'); plant(x + 8, y + 26); }
+  if (r.id === 'gm') { P(x + 6, y + 76, 16, 10, '#2b2f36'); P(x + 8, y + 78, 12, 6, '#4b6a8a'); plant(x + w - 8, y + 26); P(x + 6, y + 14, 26, 8, '#f3ede0'); P(x + 9, y + 16, 14, 1, '#e8604c'); P(x + 9, y + 19, 10, 1, '#3f8efc'); }
+  if (r.id === 'legal') { for (let i = 0; i < 4; i++) P(x + 6 + i * 6, y + 14, 5, 12, ['#8a63d2','#c9c4b8','#5b4a7a','#e0b040'][i]);
+    P(x + 12, y + 40, 36, 12, '#8b5a2b'); P(x + 16, y + 42, 9, 6, '#f7f3ea'); P(x + 34, y + 42, 9, 6, '#f7f3ea'); }
+  if (r.id === 'meet') { P(r.dx - 28, y + 48, 56, 22, '#efe3c8'); P(r.dx - 28, y + 68, 56, 2, '#c9b894'); P(r.dx - 26, y + 50, 52, 1, '#fff8e6');
+    P(x + w - 6, y + 16, 3, 44, '#f4f4f4'); }
+  if (r.id === 'study') { P(x + 8, y + 14, 40, 14, '#f8f8f4'); P(x + 12, y + 17, 20, 2, '#e8604c'); P(x + 12, y + 22, 14, 2, '#3f8efc');
+    P(x + w - 7, y + 34, 3, 50, '#c94f3d'); P(x + w - 11, y + 34, 3, 50, '#e0b040'); }
+  if (r.id === 'arch') { for (let i = 0; i < 3; i++) { P(x + 6, y + 14 + i * 22, w - 12, 15, '#7a5a3a');
+    for (let j = 0; j < 8; j++) P(x + 8 + j * 5.5, y + 16 + i * 22, 4, 11, ['#e8604c','#3f8efc','#20b39a','#e0b040','#d65aa0'][(i + j) % 5]); } }
+  if (r.floor === 'lab') { P(x + 6, y + 12, w - 12, 9, '#c7d3d1'); for (let i = 0; i < 3; i++) P(x + 10 + i * 21, y + 13, 15, 6, '#7fd0ff'); }
+  if (r.floor === 'check') { P(x + w - 16, y + 9, 10, 7, '#f2b134'); P(x + w - 14, y + 10, 3, 5, '#e8604c'); P(x + w - 10, y + 10, 3, 5, '#3f8efc'); }
+  if (r.id === 'rvv' || r.id === 'grow' || r.id === 'plan') plant(x + w - 8, y + h - 8);
+}
+let T = 0, sel = null, selRoom = null;
+function person(p) {
+  const x = Math.round(p.x), y = Math.round(p.y), walk = p.state === 'walk';
+  const f = walk ? Math.floor(p.step) % 2 : 0, sit = p.state === 'work' && p.desk && p.where === p.room;
+  const bob = sit && Math.floor(T * 3 + p.seat.x) % 4 === 0 ? 1 : 0;
+  P(x - 4, y - 1, 8, 2, 'rgba(0,0,0,.22)');
+  if (sit) P(x - 3, y - 3, 7, 2, '#2c3446');
+  else { P(x - 3, y - 4 - (f ? 1 : 0), 3, 4, '#2c3446'); P(x + 1, y - 4 - (f ? 0 : 1), 3, 4, '#2c3446'); }
+  const by = y - 10 + bob + (sit ? 1 : 0), sh = p.shirt, sw = walk ? (f ? 1 : -1) : 0;
+  P(x - 4, by, 9, 6, sh); P(x - 4, by + 5, 9, 1, 'rgba(0,0,0,.18)');
+  P(x - 5, by + 1 + sw, 1, 4, sh); P(x + 5, by + 1 - sw, 1, 4, sh);
+  P(x - 5, by + 5 + sw, 1, 1, p.skin); P(x + 5, by + 5 - sw, 1, 1, p.skin);
+  const hy = by - 7, ink = '#1d1a1a';
+  P(x - 4, hy, 9, 7, p.skin);
+  if (p.face === 'up') P(x - 4, hy - 1, 9, 7, p.hair);
+  else {
+    P(x - 4, hy - 1, 9, 3, p.hair); P(x - 4, hy + 2, 1, 2, p.hair); P(x + 4, hy + 2, 1, 2, p.hair);
+    if (p.face === 'down') { P(x - 2, hy + 3, 1, 2, ink); P(x + 2, hy + 3, 1, 2, ink); P(x - 1, hy + 5, 3, 1, '#c9746a'); }
+    if (p.face === 'left') { P(x - 3, hy + 3, 1, 2, ink); P(x + 1, hy, 4, 6, p.hair); }
+    if (p.face === 'right') { P(x + 3, hy + 3, 1, 2, ink); P(x - 4, hy, 4, 6, p.hair); }
+  }
+  if (p.room === 'ceo') { P(x - 3, hy - 3, 7, 2, '#ffd23f'); P(x - 3, hy - 5, 1, 2, '#ffd23f'); P(x, hy - 5, 1, 2, '#ffd23f'); P(x + 3, hy - 5, 1, 2, '#ffd23f'); }
+  else if (p.lead) P(x - 1, by + 1, 2, 2, '#fff3b0');                      // a little badge for leads
+  if (p.real && mode === 'work' && p.state !== 'walk') {                     // really working on this now
+    const ty = hy - 10 + (Math.floor(T * 3) % 2);
+    P(x - 3, ty, 7, 8, '#ffcf5a'); P(x - 1, ty + 1, 2, 4, '#3a2a00'); P(x - 1, ty + 6, 2, 1, '#3a2a00');
+  }
+  if (p === sel) { g.strokeStyle = '#ffcf5a'; g.lineWidth = 1; g.strokeRect(x - 7.5, hy - 3.5, 16, y - hy + 6); }
+}
+const FONT = s => `700 ${s * SC}px system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif`;
+let LS = 7.5;                                  // label size in office pixels: about 11 screen pixels on any screen
+function label(r) {
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
+  let s = LS; g.font = FONT(s);
+  while (s > 6 && g.measureText(r.n).width + 12 > (r.w - 6) * SC) { s -= .5; g.font = FONT(s); }
+  const tw = g.measureText(r.n).width + 12, lx = (r.x + 3) * SC, ly = (r.y + 7) * SC, lh = (s + 2.5) * SC;
+  g.fillStyle = r.id === 'ceo' ? '#2a1a14' : '#f7f1e3'; g.fillRect(lx, ly, tw, lh);
+  g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(lx, ly + lh - 3, tw, 3);
+  g.fillStyle = r.id === 'ceo' ? '#ffe9a8' : '#2b2622'; g.textBaseline = 'middle'; g.fillText(r.n, lx + 6, ly + lh / 2);
+  g.restore();
+}
+function nameTag(p) {
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.font = FONT(Math.max(6, LS - 1.5));
+  const tw = g.measureText(p.name).width + 14, bx = Math.max(2, Math.min(W * SC - tw - 2, p.x * SC - tw / 2)), by = (p.y - 34) * SC;
+  const th = (Math.max(6, LS - 1.5) + 3) * SC;
+  g.fillStyle = '#fffdf6'; g.fillRect(bx, by, tw, th); g.fillRect(p.x * SC - 4, by + th, 8, 6);
+  g.fillStyle = '#2b2622'; g.textBaseline = 'middle'; g.fillText(p.name, bx + 7, by + th / 2);
+  g.restore();
+}
+function draw() {
+  g.setTransform(SC, 0, 0, SC, 0, 0);
+  P(0, 0, W, H, '#2a2420');
+  for (const cy of [C1, C2]) { P(0, cy - 10, W, 20, '#cfc2a8'); for (let xx = 0; xx < W; xx += 16) P(xx, cy - 10, 8, 20, '#d6c9b0'); }
+  P(0, C1, 16, C2 - C1, '#cfc2a8');
+  ROOMS.forEach(r => { floor(r); furniture(r); });
+  staff.forEach(p => p.desk && desk(p.desk, p.state === 'work' && p.where === p.room));
+  ROOMS.forEach(walls);
+  plant(410, C1 + 6); plant(410, C2 + 6);
+  if (selRoom) { g.strokeStyle = '#ffcf5a'; g.lineWidth = 1.5; g.strokeRect(selRoom.x + 1, selRoom.y + 1, selRoom.w - 2, selRoom.h - 2); }
+  [...staff].sort((a, b) => a.y - b.y).forEach(person);
+  ROOMS.forEach(label);
+  if (sel) nameTag(sel);
+}
+const fit = () => { const w = cv.getBoundingClientRect().width || 600; LS = Math.max(7.5, Math.min(12, 11 * W / w)); };
+fit(); addEventListener('resize', fit);
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(.1, (now - last) / 1000) * speed; last = now; T += dt;
+  update(dt); draw(); if (sel) showWho(sel);
+  requestAnimationFrame(loop);
+}
+
+/* ---------------- panels ---------------- */
+const who = document.getElementById('who');
+let lastWho = '';
+function showWho(p) {
+  const r = RM[p.room], where = RM[p.where];
+  const html = `<h3>${p.name}</h3><div class="role">${r.n} · ${p.role}${r.file && p.lead ? ` · <code>.claude/agents/${r.file}.md</code>` : ''}</div>
+   <div class="doing">${p.doing}${p.where !== p.room && p.state !== 'walk' ? ` (지금 ${where.n})` : ''}</div>`;
+  if (html !== lastWho) { who.innerHTML = html; lastWho = html; }
+}
+function showRoom(r) {
+  const people = staff.filter(p => p.room === r.id).map(p => p.name);
+  who.innerHTML = `<h3>${r.n}</h3><div class="role">책임자: ${r.lead}${r.file ? ` · <code>.claude/agents/${r.file}.md</code>` : ''}</div>
+   <div class="doing"><b>하는 일</b><ul style="margin:6px 0 0;padding-left:20px">${r.job.map(j => `<li>${j}</li>`).join('')}</ul></div>
+   ${people.length ? `<p class="role" style="margin:10px 0 0">직원: ${people.join(', ')}</p>` : ''}
+   ${r.out.length ? `<p class="role" style="margin:6px 0 0">결과물: ${r.out.map(o => `<code>${o}</code>`).join(' ')}</p>` : ''}`;
+  lastWho = '';
+}
+cv.addEventListener('click', e => {
+  const b = cv.getBoundingClientRect(), x = (e.clientX - b.left) / b.width * W, y = (e.clientY - b.top) / b.height * H;
+  let best = null, bd = 12;
+  staff.forEach(p => { const d = Math.hypot(p.x - x, p.y - 8 - y); if (d < bd) { bd = d; best = p; } });
+  if (best) { sel = best; selRoom = null; lastWho = ''; showWho(best); return; }
+  const r = ROOMS.find(r => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h);
+  if (r) { sel = null; selRoom = r; showRoom(r); }
+});
+document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
+  if (b.hasAttribute('data-speed')) { speed = speed === 1 ? 2 : 1; b.setAttribute('aria-pressed', String(speed === 2)); return; }
+  document.querySelectorAll('.tabs button[data-mode]').forEach(o => o.setAttribute('aria-pressed', String(o === b)));
+  setMode(b.dataset.mode);
+}));
+const clock = document.getElementById('clock');
+const tick = () => clock.textContent = new Intl.DateTimeFormat('ko-KR', {timeZone:'Asia/Seoul', month:'long', day:'numeric',
+  weekday:'short', hour:'numeric', minute:'2-digit'}).format(new Date()) + ' (한국 시간)';
+tick(); setInterval(tick, 15000);
+
+const INBOX = [
+ ['run','캐릭터 품질 개선 (눈·볼·배 무늬·재질)','연구개발부 → 총괄 테스트 중. 고치기 전/후 사진 비교 완료. 다음: 부드러운 동작 (예비 동작, 착지 눌림).'],
+ ['wait','One Cookie, Four Friends (25초)','파일 전달 완료, 대표님 확인 대기. 고화질 최종본을 따로 렌더할지 정해 주세요 (CPU로 몇 시간).'],
+ ['hold','첫 40초 에피소드','품질 개선이 끝나면 시작. 후보 4개는 제안함(studio/ideas/inbox.md)에 있어요.'],
+ ['hold','Growing Down (로블록스)','미리보기만 있음. 최종 렌더 전.'],
+];
+const BADGE = {run:['b-run','진행 중'], wait:['b-wait','결재 대기'], done:['b-done','완료'], hold:['b-hold','대기']};
+document.getElementById('inbox').innerHTML = INBOX.map(([s, t, d]) =>
+  `<div class="item"><span class="badge ${BADGE[s][0]}">${BADGE[s][1]}</span><b>${t}</b><p>${d}</p></div>`).join('');
+const FLOW = [['아이디어 제안'],['팀장 검토'],['총괄 승인',1],['대본 40초+'],['장면·렌더'],['1차 검수 (내용)',1],['2차 검수 (화면)',1],['저작권',1],['법률 검증',1],['총괄 테스트',1],['대표님 결재',1]];
+document.getElementById('flow').innerHTML = FLOW.map(([t, gt], i) => `${i ? '<i>→</i>' : ''}<span class="${gt ? 'g' : ''}">${t}</span>`).join('');
+const RULES = ['아이디어가 생명: 누구나 제안 → 팀장 검토 → 총괄팀장 승인 후 바로 진행','필요하면 언제든 전체 회의','인기 있는 방식을 고르되, 경쟁이 덜한 틈새와 여러 방안도 함께','개발이 끝나면 검수는 두 번: 1차 내용, 2차 실제 화면','연구개발부는 조회수 높이는 방법을 연구하고 캐릭터팀과 새 캐릭터를 토론','총괄팀장이 직접 테스트해 승인, 수정 요청, 반려','법률검증팀(총괄 직속)이 조항을 원문과 한 줄씩 대조 → 팀장들과 재확인 → 총괄 보고','저작권 문제없게 검토','총괄이 확인한 것만 대표님께 최종 결재','총괄팀장은 꾸준히 공부하고 팀장 스터디로 팀장을 키운다'];
+document.getElementById('rules').innerHTML = RULES.map(t => `<li>${t}</li>`).join('');
+
+sel = staff.find(p => p.name === '캐릭터개발팀장'); showWho(sel);
+requestAnimationFrame(loop);
+})();
 </script>
 </body>
 </html>

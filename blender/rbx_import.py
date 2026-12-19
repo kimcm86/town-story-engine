@@ -87,6 +87,21 @@ def accessory_material(name, tex_path, tint):
     return mat
 
 
+def plush(mat):
+    """Kids style (R&D 2026-12-19): a soft plush-toy finish. Sheen gives a gentle light rim on the round edges,
+    a thin coat a small soft shine, a little subsurface keeps shadows warm instead of grey."""
+    bsdf = next(n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+    ins = bsdf.inputs
+    for key, val in (("Roughness", 0.5), ("Sheen Weight", 0.55), ("Sheen Roughness", 0.35),
+                     ("Coat Weight", 0.12), ("Coat Roughness", 0.25), ("Subsurface Weight", 0.06),
+                     ("Subsurface Scale", 0.05)):
+        if key in ins:
+            ins[key].default_value = val
+    if "Sheen Tint" in ins:
+        ins["Sheen Tint"].default_value = (1, 1, 1, 1)
+    return mat
+
+
 def make_mesh(name, g, material, collection):
     me = bpy.data.meshes.new(name)
     me.from_pydata([conv(v) for v in g["verts"]], [], g["faces"])
@@ -153,9 +168,16 @@ def import_avatar(avatar_dir, name=None):
             ob.location = conv(p["center"]) - conv(p["pivot"])
         parts[pname], joints[pname] = ob, joint
 
+    kids = data.get("style") == "kids"
+    if kids:
+        for m in list(body_mats.values()):
+            plush(m)
+        plush(parts["Head"].active_material)
     for a in data["accessories"]:
         tex = os.path.join(avatar_dir, a["texture"]) if a["texture"] else None
         mat = accessory_material("%s_acc_%s" % (name, a["id"]), tex, a["tint"])
+        if kids:
+            plush(mat)
         ob = make_mesh("%s_%s" % (name, a["name"]), a, mat, col)
         ob.parent = parts[a["part"]]
 
