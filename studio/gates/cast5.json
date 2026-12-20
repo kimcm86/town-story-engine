@@ -1,0 +1,49 @@
+{
+  "name": "cast5",
+  "kind": "character",
+  "started": "2026-12-20 21:45",
+  "loops": [],
+  "escalate": null,
+  "gates": {
+    "concept": {
+      "status": "pending",
+      "attempts": 0,
+      "note": ""
+    },
+    "build": {
+      "status": "pending",
+      "attempts": 0,
+      "note": ""
+    },
+    "bugcheck": {
+      "status": "pending",
+      "attempts": 0,
+      "note": ""
+    },
+    "character_review": {
+      "status": "pending",
+      "attempts": 0,
+      "note": ""
+    },
+    "copyright": {
+      "status": "pending",
+      "attempts": 0,
+      "note": ""
+    },
+    "legal": {
+      "status": "pending",
+      "attempts": 0,
+      "note": ""
+    },
+    "gm_test": {
+      "status": "pending",
+      "attempts": 0,
+      "note": ""
+    },
+    "ceo": {
+      "status": "pending",
+      "attempts": 0,
+      "note": ""
+    }
+  }
+}
