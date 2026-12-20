@@ -108,7 +108,7 @@ const ROOMS = [
   lead:'총괄팀장 (Claude 메인 세션)', job:['업무 지시와 아이디어 승인','완성본을 직접 보고 승인 / 수정 요청 / 반려','조회수 높은 채널 연구, 팀장 스터디'], out:['STUDIO.md','studio/study/']},
  {id:'legal',n:'법률검증팀', x:142,y:4,  w:60, h:106, row:0, floor:'wood', wall:'#5b4a7a', file:'legal-verify-lead',
   lead:'법률검증팀장 (총괄 직속)', job:['법 조항을 원문과 한 줄씩 대조','팀장들과 한 번 더 확인 후 총괄 보고','틀리면 총괄이 반려'], out:['studio/reviews/*-legal.md']},
- {id:'meet', n:'회의실',     x:202,y:4,  w:92, h:106, row:0, floor:'blue', wall:'#2d4a5e',
+ {id:'meet', n:'회의실',     x:174,y:130,w:80, h:120,row:1, floor:'blue', wall:'#2d4a5e',
   lead:'진행: 총괄팀장', job:['필요하면 언제든 전체 회의','아이디어 제안 → 팀장 검토 → 총괄 승인','회의록 남기기'], out:['studio/meetings/','studio/ideas/inbox.md']},
  {id:'study',n:'스터디실',   x:294,y:4,  w:60, h:106, row:0, floor:'green', wall:'#3e6b3a',
   lead:'진행: 총괄팀장', job:['조회수 높은 블로그·유튜브 공부','팀장 스터디로 팀장 키우기','공부한 것 기록'], out:['studio/study/']},
@@ -118,7 +118,7 @@ const ROOMS = [
   lead:'기획팀장', job:['기획안 3안 이상 (인기 / 틈새 / 섞은 안)','반전·감동·우정 포인트 정하기','엔진으로 만들 수 있는지 확인'], out:['studio/ideas/inbox.md']},
  {id:'script',n:'대본팀',    x:95, y:130,w:79, h:120,row:1, floor:'check', wall:'#3f6fb5', file:'script-lead',
   lead:'대본팀장', job:['40~50초 (100~125단어) 영어 대본','짧고 쉬운 문장, 따라 말하기 좋은 반복','모든 문장이 화면에 보일 수 있게'], out:['scripts/']},
- {id:'rndv', n:'영상개발팀', x:174,y:130,w:80, h:120,row:1, floor:'lab', wall:'#1f8a76', file:'rnd-video-lead',
+ {id:'rndv', n:'영상개발팀', x:202,y:4,  w:92, h:106, row:0, floor:'lab', wall:'#1f8a76', file:'rnd-video-lead',
   lead:'영상개발팀장 (연구개발부)', job:['부드러운 동작 (예비 동작, 뒤따름, 눌림)','조명·재질·카메라 개선','조회수 높이는 화면 연구'], out:['bounce/moves/','studio/reviews/rnd-*.md']},
  {id:'rndc', n:'캐릭터개발팀',x:254,y:130,w:80,h:120,row:1, floor:'lab', wall:'#1f8a76', file:'rnd-character-lead',
   lead:'캐릭터개발팀장 (연구개발부)', job:['오리지널 캐릭터 개발과 개선','큰 머리, 큰 눈, 둥근 모양으로 귀엽게','영상개발팀과 새 캐릭터 토론'], out:['tools/kids_cast.py']},
@@ -211,11 +211,9 @@ function route(from, fromRoom, toRoom, to) {
   return pts;
 }
 function spotIn(r, k) {
-  if (r.id === 'meet') {
-    const ring = [[-30,-16],[-12,-20],[12,-20],[30,-16],[38,6],[30,28],[12,32],[-12,32],[-30,28],[-38,6]];
-    const cx = r.dx, cy = r.y + 56;
-    if (k < ring.length) return {x:cx + ring[k][0], y:cy + ring[k][1]};
-    const j = k - ring.length; return {x:r.x + 10 + (j % 9) * 9, y:(j < 9 ? r.y + 100 : r.y + 30)};
+  if (r.id === 'meet') {                       // presenter at the board, everyone else in rows facing it
+    if (k === 0) return {x:r.dx, y:r.y + 34};
+    const j = k - 1; return {x:r.x + 7 + (j % 9) * 8.3, y:r.y + 54 + Math.floor(j / 9) * 16};
   }
   if (r.id === 'study') { const j = k % 12; return {x:r.x + 12 + (j % 4) * 12, y:r.y + 56 + Math.floor(j / 4) * 16}; }
   return {x:r.x + 12 + rnd() * (r.w - 24), y:r.y + (r.row === 0 ? 74 : 44) + rnd() * 24};
@@ -235,14 +233,24 @@ const AUTO = [
  ['meeting', '버그 점검에서 빈 화면 1건이 나왔어요. 고치고 반성 기록에 남긴 뒤 다시 검수해요.'],
  ['meeting', '법률 검증에서 원문과 다른 문장이 나왔어요. 대본을 고치고 모든 검수를 다시 해요.'],
 ];
-let autoK = 0, nextAuto = 35, endAt = null;
+let autoK = 0, nextAuto = 35, endAt = null, callAt = 0, why = '';
 const notice = document.getElementById('notice');
 function say(t) { notice.textContent = '총괄팀장: ' + t; }
 function schedule() {
   if (mode === 'work' && T >= nextAuto) {
-    const [m, why] = AUTO[autoK++ % AUTO.length];
-    say(why); setMode(m); endAt = T + 28;
-  } else if (mode !== 'work' && endAt !== null && T >= endAt) {
+    const a = AUTO[autoK++ % AUTO.length]; why = a[1];
+    say(why); setMode(a[0]); endAt = null; callAt = T;
+  } else if (mode !== 'work' && endAt === null) {          // roll call: start only when every member is in
+    const want = staff.filter(p => p.after === 'stay' || p.state === 'stay');
+    const inRoom = want.filter(p => p.state === 'stay'), late = want.filter(p => p.state !== 'stay');
+    const what = mode === 'meeting' ? '회의' : '스터디';
+    if (!late.length) { say(`전원 참석 확인 (${inRoom.length}/${want.length}). ${what} 시작! ` + why); endAt = T + 22; }
+    else if (T - callAt > 30) {                            // nobody is left behind: the minutes reach them
+      say(`${late.map(p => p.name).join(', ')} 아직 오는 중. 먼저 시작하고 회의록을 바로 전달할게요.`);
+      late.forEach(p => logComm(`총괄팀장 → ${p.name}: ${what} 내용 전달 (늦게 도착)`)); endAt = T + 22;
+    } else notice.textContent = `총괄팀장: ${what} 소집! 참석 확인 ${inRoom.length}/${want.length} · 아직: ${late.slice(0, 4).map(p => p.name).join(', ')}${late.length > 4 ? ' 외 ' + (late.length - 4) + '명' : ''}`;
+  } else if (mode !== 'work' && T >= endAt) {
+    logComm(`총괄팀장 → 전원: ${mode === 'meeting' ? '회의록' : '스터디 정리'} 공유 (studio/meetings/)`);
     say(mode === 'meeting' ? '회의 끝! 정한 대로 각자 자리에서 진행해 주세요.' : '스터디 끝! 배운 걸 팀에 나눠 주세요.');
     setMode('work'); endAt = null; nextAuto = T + 45 + rnd() * 40;
   }
@@ -345,7 +353,7 @@ function update(dt) {
     if (p.state === 'walk') {
       const t = p.path[0];
       if (!t) { arrive(p); return; }
-      const dx = t.x - p.x, dy = t.y - p.y, d = Math.hypot(dx, dy), v = 28 * dt;
+      const dx = t.x - p.x, dy = t.y - p.y, d = Math.hypot(dx, dy), v = (p.after === 'stay' ? 40 : 28) * dt;
       if (d <= v) { p.x = t.x; p.y = t.y; p.path.shift(); }
       else { p.x += dx / d * v; p.y += dy / d * v; }
       if (d > .01) p.face = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
@@ -391,8 +399,8 @@ function furniture(r) {
   if (r.id === 'gm') { P(x + 6, y + 76, 16, 10, '#2b2f36'); P(x + 8, y + 78, 12, 6, '#4b6a8a'); plant(x + w - 8, y + 26); P(x + 6, y + 14, 26, 8, '#f3ede0'); P(x + 9, y + 16, 14, 1, '#e8604c'); P(x + 9, y + 19, 10, 1, '#3f8efc'); }
   if (r.id === 'legal') { for (let i = 0; i < 4; i++) P(x + 6 + i * 6, y + 14, 5, 12, ['#8a63d2','#c9c4b8','#5b4a7a','#e0b040'][i]);
     P(x + 12, y + 40, 36, 12, '#8b5a2b'); P(x + 16, y + 42, 9, 6, '#f7f3ea'); P(x + 34, y + 42, 9, 6, '#f7f3ea'); }
-  if (r.id === 'meet') { P(r.dx - 28, y + 48, 56, 22, '#efe3c8'); P(r.dx - 28, y + 68, 56, 2, '#c9b894'); P(r.dx - 26, y + 50, 52, 1, '#fff8e6');
-    P(x + w - 6, y + 16, 3, 44, '#f4f4f4'); }
+  if (r.id === 'meet') { P(r.dx - 22, y + 14, 44, 12, '#f8f8f4'); P(r.dx - 18, y + 17, 22, 2, '#e8604c'); P(r.dx - 18, y + 21, 30, 2, '#3f8efc');
+    P(r.dx - 22, y + 26, 44, 1, '#9aa3ad'); }
   if (r.id === 'study') { P(x + 8, y + 14, 40, 14, '#f8f8f4'); P(x + 12, y + 17, 20, 2, '#e8604c'); P(x + 12, y + 22, 14, 2, '#3f8efc');
     P(x + w - 7, y + 34, 3, 50, '#c94f3d'); P(x + w - 11, y + 34, 3, 50, '#e0b040'); }
   if (r.id === 'arch') { for (let i = 0; i < 3; i++) { P(x + 6, y + 14 + i * 22, w - 12, 15, '#7a5a3a');
