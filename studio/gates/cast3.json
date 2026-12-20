@@ -73,9 +73,10 @@
       "at": "2026-12-20 15:46"
     },
     "ceo": {
-      "status": "redo",
-      "attempts": 0,
-      "note": ""
+      "status": "pass",
+      "attempts": 1,
+      "note": "대표님 승인 (2026-12-20 16:06 KST), lolo B안(까만 구슬 눈)",
+      "at": "2026-12-20 16:07"
     }
   },
   "ceo_decision": {

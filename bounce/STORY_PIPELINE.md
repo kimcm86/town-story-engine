@@ -467,3 +467,12 @@ For kids shots of hands, use `"height": "shoulder"`: at "chest" the camera sits 
 New original friends built by `python tools/kids_cast2.py`: **moko** (mint baby dinosaur), **lolo** (pink axolotl),
 **mellow** (caramel capybara), **nubi** (cream puppy). Same skeleton and verbs as cast 1 (bibi, toto, sunny, moss),
 which stays for the videos that already use it. Report and pictures: `studio/reviews/character-cast2.md`.
+
+### Kids cast 3: approved (2026-12-20)
+
+- The CEO approved cast 3: moko, lolo (variant B: small dark bead eyes), mellow and nubi. They are sculpted single-surface
+  characters with a rig, 3D eyes, mouth shape keys and outfits (`style: kids3d`).
+- Rebuild them with `/opt/blender/blender-gl -b --python tools/kids_3d.py -- [names]`, which takes about 20 s each.
+- They are the default kids cast. Cast 1 (bibi, toto, sunny, moss) stays only for the One Cookie archive.
+- Render cost is about 1.2x cast 1 per frame.
+- Known limits: no fingers, fur is a shader, no cloth folds, and mellow's front view is weaker than his side views.
