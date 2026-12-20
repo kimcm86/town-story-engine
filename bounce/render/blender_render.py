@@ -341,7 +341,7 @@ def _bug_update(name, st, vis, t_now):
 
 # holes: anyone below the floor stands in a visible pit (dark hole + cracked rim chunks) that follows them
 HOLES = {}
-KIDS = {n for n, r in rigs.items() if r["data"].get("style") == "kids"}
+KIDS = {n for n, r in rigs.items() if r["data"].get("style") in ("kids", "kids3d")}
 HOLE_MIN = {n: (0.6 if n in KIDS else 0.08) for n in rigs}   # kids: a landing squash never cracks the ground
 
 
@@ -573,6 +573,9 @@ for i, fr in enumerate(frames):
             j.rotation_mode = JOINT_ORDER.get(part, "XYZ")
             j.rotation_euler = e
             j.keyframe_insert("rotation_euler", frame=f)
+for name, rig in rigs.items():           # kids3d: expressions drive eyelids/brows/mouth shape keys (blender/kids3d.py)
+    if rig.get("face_ctl"):
+        rig["face_ctl"].prepare([fr["actors"].get(name, {}).get("face") for fr in frames], data["fps"])
 if dof_log:
     print("DOF (frame, framed h, px, f-stop):", dof_log[:: max(1, len(dof_log) // 8)])
 
@@ -607,6 +610,8 @@ def _apply_frame(scn, *_):
             BELLY[name].hide_render = (not vis) or g < 0.03
             BELLY[name].scale = (1.0 + 0.22 * g, 1.0 + 1.25 * g, 0.92 - 0.05 * g)   # x wide, y = belly out
         fn = st.get("face")
+        if rigs[name].get("face_ctl"):            # kids3d
+            rigs[name]["face_ctl"].apply(i)
         if name in face_nodes:
             node, orig = face_nodes[name]
             node.image = (face_image(fn, name) if fn else None) or orig   # None = the avatar's own face

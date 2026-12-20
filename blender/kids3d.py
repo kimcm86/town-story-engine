@@ -1,0 +1,186 @@
+"""Blender side of the sculpted kids characters ("style": "kids3d", built by tools/kids_3d.py).
+
+load() appends assets/avatars_classic/<name>/character.blend and returns the same rig dict as
+rbx_import.import_avatar: joint empties named by R6 part (the renderer keys rotations on them), and the
+armature's bones copy those empties, so nothing else in the renderer has to know about bones.
+
+Faces: there are no face pictures. FaceCtl turns the per-frame expression names of a bake into eyelid
+rotations, eyebrow poses and mouth shape-key values (smoothed over a few frames, with automatic blinks).
+"""
+import math
+import os
+import zlib
+
+import bpy
+from mathutils import Vector
+
+PARTS = ["Torso", "Head", "Left Arm", "Right Arm", "Left Leg", "Right Leg"]
+
+# expression -> (upper lid, lower lid, lid tilt, brow lift, brow tilt, close, wide, smile, sad, o)
+#   lids: elevation of the lid edge in degrees (upper 52 = open, lower -58 = open; equal = shut)
+#   tilt: + = angry (inner end down), - = sad;  mouth values are shape-key weights (the mesh rest = open)
+N = (50, -58, 0, 0.0, 0, 1.0, 0.0, 0.75, 0.0, 0.0)
+EXPR = {
+    "neutral": N,
+    "happy": (50, -40, 0, 0.03, -4, 0.3, 0.0, 1.0, 0.0, 0.0),        # soft open smile
+    "joy": (40, 42, 0, 0.05, -6, 0.0, 0.7, 1.1, 0.0, 0.0),
+    "grin": (38, 40, 0, 0.04, -4, 0.55, 0.0, 1.3, 0.0, 0.0),
+    "talk": (50, -52, 0, 0.02, 0, 0.1, 0.0, 0.45, 0.0, 0.15),
+    "sad": (38, -54, -24, 0.05, -26, 1.0, 0.0, 0.0, 1.0, 0.0),          # corners well down
+    "cry": (-6, -3, -14, 0.0, -22, 0.2, 0.3, 0.0, 1.0, 0.0),
+    "sob": (-6, -3, -14, 0.0, -22, 0.0, 0.8, 0.0, 0.9, 0.0),
+    "teary": (40, -40, -14, 0.02, -20, 0.9, 0.0, 0.0, 0.9, 0.0),
+    "shock": (78, -72, 0, 0.12, 0, 0.0, 0.3, 0.0, 0.0, 1.0),
+    "scream": (78, -72, 0, 0.12, -6, 0.0, 1.2, 0.0, 0.2, 0.2),
+    "terror": (78, -72, -8, 0.1, -14, 0.0, 0.8, 0.0, 0.6, 0.3),
+    "worried": (46, -52, -16, 0.06, -22, 0.85, 0.0, 0.0, 0.7, 0.2),
+    "angry": (36, -46, 26, -0.04, 28, 1.0, 0.0, 0.0, 0.5, 0.45),       # tight, short, flat
+    "furious": (38, -46, 28, -0.04, 30, 0.0, 0.7, 0.0, 0.8, 0.0),
+    "smug": (22, -40, 4, 0.0, 6, 1.0, 0.0, 1.2, 0.0, 0.0),
+    "sus": (20, -26, 8, -0.03, 8, 1.0, 0.0, 0.0, 0.3, 0.0),
+    "love": (46, -30, 0, 0.05, -6, 0.0, 0.3, 1.1, 0.0, 0.0),
+    "blushing": (38, 40, 0, 0.03, -6, 1.0, 0.0, 1.0, 0.0, 0.0),
+    "sleep": (-22, -19, 0, -0.02, -4, 1.0, 0.0, 0.3, 0.0, 0.0),
+    "dizzy": (24, -30, -6, 0.04, -10, 0.3, 0.0, 0.0, 0.4, 0.6),
+    "pain": (0, 4, 8, -0.05, 12, 0.3, 0.3, 0.0, 0.9, 0.0),
+    "evil": (26, -34, 16, -0.06, 20, 1.0, 0.0, 1.2, 0.0, 0.0),
+    "blank": (40, -50, 0, 0.0, 0, 1.0, 0.0, 0.1, 0.1, 0.0),
+    "confused": (44, -50, -6, 0.06, -10, 0.8, 0.0, 0.0, 0.3, 0.5),
+}
+EXPR = {k: ((v[0] + 10 if v[0] >= 44 else v[0]),) + v[1:] for k, v in EXPR.items()}   # open eyes: lid well up
+KEYS = ("close", "wide", "smile", "sad", "o")
+
+
+class FaceCtl:
+    def __init__(self, name, obs, opts=None):
+        self.name, self.obs = name, obs
+        self.lid_drop = (opts or {}).get("lid_drop", 0.0)      # sleepy-eyed characters: upper lid sits lower
+        self.lid_scale = (opts or {}).get("lid_scale", 1.0)    # deep-set eyes show a smaller cap: lid angles shrink
+        self.track = None
+        self.apply_values(EXPR["neutral"])
+
+    def prepare(self, faces, fps=24):
+        """faces: one expression name (or None) per frame. Builds smoothed values + blinks for every frame."""
+        n = len(faces)
+        tr = [list(EXPR.get(f or "neutral", EXPR["neutral"])) for f in faces]
+        for _ in range(2):                         # ease between expressions over a few frames
+            tr = [[0.25 * tr[max(i - 1, 0)][k] + 0.5 * tr[i][k] + 0.25 * tr[min(i + 1, n - 1)][k] for k in range(10)]
+                  for i in range(n)]
+        seed = zlib.crc32(self.name.encode())
+        t = 1.2 + (seed % 100) / 60.0
+        k = 0
+        while t * fps < n - 3:                     # blinks (only while the eyes are open)
+            f0 = int(t * fps)
+            for j, a in enumerate((0.55, 1.0, 1.0, 0.45)):
+                v = tr[min(f0 + j, n - 1)]
+                if v[0] > 30:
+                    v[0] += a * (-8 - v[0])
+                    v[1] += a * (-5 - v[1])
+            k += 1
+            t += 2.4 + ((seed >> (k % 16)) % 23) / 10.0
+        self.track = tr
+
+    def show(self, face):
+        """One still expression (thumbnails, tests)."""
+        self.apply_values(EXPR.get(face or "neutral", EXPR["neutral"]))
+
+    def apply(self, i):
+        if self.track:
+            self.apply_values(self.track[max(0, min(len(self.track) - 1, i))])
+
+    def apply_values(self, v):
+        up, lo, tilt, bz, brot = v[:5]
+        if up > 30:
+            up -= self.lid_drop
+        up, lo = up * self.lid_scale, lo * self.lid_scale
+        lo = min(lo, up + 3)                       # the lower lid never passes the upper one
+        shut = lo >= up - 1 and "cap_L" in self.obs   # lids met: show the smooth shut-eye patch instead
+        for sd in "LR":
+            for nm in ("eye_", "lidU_", "lidD_"):
+                self.obs[nm + sd].hide_render = shut
+            for nm in ("cap_", "capline_"):
+                if nm + sd in self.obs:
+                    self.obs[nm + sd].hide_render = not shut
+        for sd, sx in (("L", -1), ("R", 1)):
+            o = self.obs
+            o["lidU_" + sd].rotation_euler = (math.radians(up), math.radians(-sx * tilt), 0)
+            o["lidD_" + sd].rotation_euler = (math.radians(lo), math.radians(-sx * tilt * 0.3), 0)
+            b = o["brow_" + sd]
+            base = b["base"]
+            b.location = (base[0], base[1], base[2] + bz)
+            b.rotation_euler = (0, math.radians(-sx * brot), 0)
+        kb = self.obs["body"].data.shape_keys.key_blocks
+        for kname, val in zip(KEYS, v[5:]):
+            kb[kname].value = val
+        cap = self.obs.get("mouthcap")              # fully shut: smooth patch over the lips (the cut mouth hides under it)
+        if cap is not None:
+            shut_m = v[5] >= 0.97 and v[6] < 0.05
+            cap.hide_render = not shut_m
+            if "tuck" in kb:
+                kb["tuck"].value = 1.0 if shut_m else 0.0
+            if shut_m:
+                kb["close"].value = 0.0
+                ck = cap.data.shape_keys.key_blocks
+                ck["smile"].value, ck["sad"].value, ck["o"].value = v[7], v[8], v[9]
+        ln = self.obs.get("mouthline")              # the drawn smile line: only while the mouth is shut
+        if ln is not None:
+            lk = ln.data.shape_keys.key_blocks
+            t = max(0.0, min(1.0, (v[5] - 0.7) / 0.28))
+            lk["hide"].value = 1.0 - t * t * (3 - 2 * t)
+            lk["smile"].value, lk["sad"].value, lk["o"].value = v[7], v[8], v[9]
+
+
+def load(avatar_dir, name, data):
+    col = bpy.data.collections.new(name)
+    bpy.context.scene.collection.children.link(col)
+    with bpy.data.libraries.load(os.path.join(avatar_dir, data.get("blend", "character.blend"))) as (src, dst):
+        names = list(src.objects)
+        dst.objects = list(src.objects)
+    obs = dict(zip(names, dst.objects))
+    for base, ob in obs.items():
+        col.objects.link(ob)
+        ob.name = "%s_%s" % (name, base)
+
+    def empty(nm, size=0.3):
+        e = bpy.data.objects.new(nm, None)
+        e.empty_display_size = size
+        col.objects.link(e)
+        return e
+
+    def proxy(nm, lo, hi, origin, joint, pivot):
+        """An invisible stand-in (corner points only) so code that reads a part's bound_box keeps working."""
+        me = bpy.data.meshes.new(nm)
+        o = Vector(origin)
+        me.from_pydata([tuple(Vector((x, y, z)) - o) for x in (lo[0], hi[0]) for y in (lo[1], hi[1])
+                        for z in (lo[2], hi[2])], [], [])
+        ob = bpy.data.objects.new(nm, me)
+        col.objects.link(ob)
+        ob.parent = joint
+        ob.location = o - Vector(pivot)
+        return ob
+
+    root = empty(name + "_root", 1.0)
+    piv = data["pivots"]
+    rig = obs["rig"]
+    rig.parent = root
+    joints, parts = {}, {}
+    for pn in PARTS:
+        j = empty("%s_%s_joint" % (name, pn))
+        if pn == "Torso":
+            j.parent, j.location = root, piv[pn]
+        else:
+            j.parent, j.location = joints["Torso"], Vector(piv[pn]) - Vector(piv["Torso"])
+        joints[pn] = j
+        c = rig.pose.bones[pn].constraints.new("COPY_TRANSFORMS")      # the bone follows its joint empty
+        c.target = j
+        lo, hi = data["boxes"][pn]
+        origin = [(a + b) / 2 for a, b in zip(lo, hi)]
+        if pn == "Right Arm":                      # hand props hang from this box's lowest point = the fist
+            fx, fy, fz = data["fist"]
+            lo, hi, origin = (fx - 0.2, fy - 0.2, fz), (fx + 0.2, fy + 0.2, fz + 0.9), (fx, fy, fz + 0.45)
+        parts[pn] = proxy("%s_%s" % (name, pn), lo, hi, origin, j, piv[pn])
+    for pn in ("Head", "Torso"):                   # rigid pieces (eyes, lids, nose...) are children of these
+        a = obs["att_" + pn]
+        a.parent, a.location = joints[pn], -Vector(piv[pn])
+    return dict(root=root, joints=joints, parts=parts, collection=col, height=data.get("height", 1.0),
+                type="R6", root_part="Torso", data=data, face_ctl=FaceCtl(name, obs, data.get("face")))

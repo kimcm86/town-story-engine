@@ -135,6 +135,9 @@ def _empty(name, collection, size=0.3):
 def import_avatar(avatar_dir, name=None):
     data = json.load(open(os.path.join(avatar_dir, "avatar.json")))
     name = name or data["name"]
+    if data.get("style") == "kids3d":            # sculpted kids characters (tools/kids_3d.py): their own loader
+        import kids3d
+        return kids3d.load(avatar_dir, name, data)
     col = bpy.data.collections.new(name)
     bpy.context.scene.collection.children.link(col)
 

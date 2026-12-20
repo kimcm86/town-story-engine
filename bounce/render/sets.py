@@ -96,7 +96,9 @@ LOOKS["kids"] = dict(          # kids-animation style: pastel, soft shadows, war
     bloom=0.3, bloom_threshold=0.9, bloom_size=0.6,
     haze=dict(color="#e9e4ff", start=70.0, scale=170.0, max=0.5),
     dof=((18.0, 0.0), (10.0, 3.0), (5.5, 6.0)),
-    sun=dict(energy=2.2, elev=58.0, az=-30.0, color="#fff6e8", angle=8.0),
+    sun=dict(energy=2.2, elev=52.0, az=-34.0, color="#ffefd8", angle=10.0),      # warm key
+    rim=dict(energy=1.7, elev=26.0, az=150.0, color="#fff6ea", angle=20.0),      # back light: a soft bright edge (cast 3)
+    fill=dict(energy=0.45, elev=18.0, az=38.0, color="#e6ecff", angle=40.0),     # cool soft fill from the other side
     ambient=dict(color="#f4dff0", strength=0.72),
     sky=[(0.0, "#fff1dc"), (0.06, "#d9f0ff"), (0.3, "#a9dcff"), (1.0, "#86c8f7")],
     clouds=[(0.5, "#fdf4ff"), (0.75, "#ffffff")])
@@ -1039,6 +1041,10 @@ def build(name, scene, look=None):
     s = lk["sun"]
     if s["energy"] > 0:
         sun(s["energy"], s["elev"], s["az"], s["color"], s["angle"], s.get("shadow", True))
+    for extra in ("rim", "fill"):               # optional shadowless back light / fill light
+        if lk.get(extra):
+            r_ = lk[extra]
+            sun(r_["energy"], r_["elev"], r_["az"], r_["color"], r_["angle"], False)
     base = name[:-6] if name.endswith("_night") and name != "baseplate_night" else name
     if base == "driveway":
         _driveway_set(rng)
