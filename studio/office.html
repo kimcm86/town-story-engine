@@ -109,7 +109,7 @@ const ROOMS = [
  {id:'legal',n:'법률검증팀', x:142,y:4,  w:60, h:106, row:0, floor:'wood', wall:'#5b4a7a', file:'legal-verify-lead',
   lead:'법률검증팀장 (총괄 직속)', job:['법 조항을 원문과 한 줄씩 대조','팀장들과 한 번 더 확인 후 총괄 보고','틀리면 총괄이 반려'], out:['studio/reviews/*-legal.md']},
  {id:'meet', n:'회의실',     x:174,y:130,w:80, h:120,row:1, floor:'blue', wall:'#2d4a5e',
-  lead:'진행: 총괄팀장', job:['필요하면 언제든 전체 회의','아이디어 제안 → 팀장 검토 → 총괄 승인','회의록 남기기'], out:['studio/meetings/','studio/ideas/inbox.md']},
+  lead:'진행: 총괄팀장', job:['아이디어: 팀원 제안 → 팀장 판단 → 팀장끼리 공유 → 총괄 확인','전체 회의는 꼭 필요할 때만 (새 에피소드 시작 등)','회의록 남기기'], out:['studio/meetings/','studio/ideas/inbox.md']},
  {id:'study',n:'스터디실',   x:294,y:4,  w:60, h:106, row:0, floor:'green', wall:'#3e6b3a',
   lead:'진행: 총괄팀장', job:['조회수 높은 블로그·유튜브 공부','팀장 스터디로 팀장 키우기','공부한 것 기록'], out:['studio/study/']},
  {id:'arch', n:'자료실',     x:354,y:4,  w:58, h:106, row:0, floor:'light', wall:'#5a5f66',
@@ -223,35 +223,56 @@ function spotIn(r, k) {
 let mode = 'work', speed = 1;
 // The GM calls meetings and study sessions by itself when work needs one (the buttons are only a shortcut).
 const AUTO = [
- ['meeting', '새 아이디어가 제안함에 들어왔어요. 전체 회의로 같이 검토해요.'],
- ['meeting', '1차 검수가 끝났어요. 고칠 점을 모두 같이 봐요.'],
+ ['idea',    ''],
+ ['leads',   '1차 검수가 끝났어요. 관련 팀장들이 고칠 점을 공유해요.'],
  ['study',   '조회수 높은 키즈 채널을 분석했어요. 팀장 스터디를 열어요.'],
- ['meeting', '연구개발부가 새 캐릭터 사진을 가져왔어요. 다 같이 의견을 모아요.'],
+ ['idea',    ''],
+ ['leads',   '연구개발부가 새 캐릭터 사진을 가져왔어요. 팀장들이 의견을 모아 총괄이 확인해요.'],
  ['study',   '실수 기록(lessons.md)에 새 내용이 생겼어요. 팀장들과 함께 읽어요.'],
- ['meeting', '다음 40초 에피소드를 정할 시간이에요. 전체 회의!'],
- ['meeting', '저작권 검토에서 문제가 나왔어요. 회의로 원인을 찾고 고친 뒤, 검수부터 다시 돌아요.'],
- ['meeting', '버그 점검에서 빈 화면 1건이 나왔어요. 고치고 반성 기록에 남긴 뒤 다시 검수해요.'],
- ['meeting', '법률 검증에서 원문과 다른 문장이 나왔어요. 대본을 고치고 모든 검수를 다시 해요.'],
+ ['leads',   '저작권 검토에서 문제가 나왔어요. 팀장 회의로 원인을 찾고 고친 뒤, 검수부터 다시 돌아요.'],
+ ['idea',    ''],
+ ['leads',   '버그 점검에서 빈 화면 1건이 나왔어요. 담당 팀장들이 고칠 방법을 정해요.'],
+ ['leads',   '법률 검증에서 원문과 다른 문장이 나왔어요. 팀장들이 확인하고 대본부터 다시 돌아요.'],
+ ['meeting', '대표님 결재가 났어요. 새 에피소드 시작이라 이번만 전체 회의로 모두에게 알려요.'],
 ];
-let autoK = 0, nextAuto = 35, endAt = null, callAt = 0, why = '';
+const ga = n => { const c = n.charCodeAt(n.length - 1) - 0xAC00; return n + (c >= 0 && c < 11172 && c % 28 ? '이' : '가'); };
+let autoK = 0, nextAuto = 35, endAt = null, callAt = 0, why = '', idea = null;
 const notice = document.getElementById('notice');
 function say(t) { notice.textContent = '총괄팀장: ' + t; }
 function schedule() {
-  if (mode === 'work' && T >= nextAuto) {
-    const a = AUTO[autoK++ % AUTO.length]; why = a[1];
-    say(why); setMode(a[0]); endAt = null; callAt = T;
+  if (idea) {                                             // a proposal: member -> own lead -> leads share -> GM confirms
+    const {m, q} = idea;
+    if (!m.talk && !m.meet && T - idea.at > 2 || T - idea.at > 30) {
+      idea = null;
+      why = `${ga(q.name)} ${m.name}의 새 아이디어를 듣고 괜찮다고 판단했어요. 팀장끼리 공유하고 총괄팀장이 확인해요.`;
+      logComm(`${q.name} → 팀장들: 새 아이디어 공유 (${m.name} 제안)`);
+      say(why); setMode('leads'); endAt = null; callAt = T;
+    }
+  } else if (mode === 'work' && T >= nextAuto) {
+    const a = AUTO[autoK++ % AUTO.length];
+    if (a[0] === 'idea') {
+      const cands = staff.filter(p => !p.lead && !p.sub && p.state === 'work' && p.where === p.room && !p.talk &&
+        staff.some(q => q.room === p.room && q.lead && q.where === q.room && q.state === 'work' && !q.talk));
+      if (!cands.length) { nextAuto = T + 5; return; }
+      const m = pick(cands), q = staff.find(x => x.room === m.room && x.lead);
+      m.meet = {q, topic:'새 아이디어 제안'}; idea = {m, q, at:T};
+      go(m, m.room, {x:q.seat.x + (q.seat.x < RM[m.room].dx ? 9 : -9), y:q.seat.y + 1}, `${q.name}에게 새 아이디어 제안하러 가는 중`, 'talk');
+      say(`${ga(m.name)} 새 아이디어를 ${q.name}에게 제안해요. 팀장이 먼저 듣고 판단해요.`);
+      nextAuto = T + 9999; return;
+    }
+    why = a[1]; say(why); setMode(a[0]); endAt = null; callAt = T;
   } else if (mode !== 'work' && endAt === null) {          // roll call: start only when every member is in
     const want = staff.filter(p => p.after === 'stay' || p.state === 'stay');
     const inRoom = want.filter(p => p.state === 'stay'), late = want.filter(p => p.state !== 'stay');
-    const what = mode === 'meeting' ? '회의' : '스터디';
+    const what = mode === 'meeting' ? '전체 회의' : mode === 'leads' ? '팀장 회의' : '스터디';
     if (!late.length) { say(`전원 참석 확인 (${inRoom.length}/${want.length}). ${what} 시작! ` + why); endAt = T + 22; }
     else if (T - callAt > 30) {                            // nobody is left behind: the minutes reach them
       say(`${late.map(p => p.name).join(', ')} 아직 오는 중. 먼저 시작하고 회의록을 바로 전달할게요.`);
       late.forEach(p => logComm(`총괄팀장 → ${p.name}: ${what} 내용 전달 (늦게 도착)`)); endAt = T + 22;
     } else notice.textContent = `총괄팀장: ${what} 소집! 참석 확인 ${inRoom.length}/${want.length} · 아직: ${late.slice(0, 4).map(p => p.name).join(', ')}${late.length > 4 ? ' 외 ' + (late.length - 4) + '명' : ''}`;
   } else if (mode !== 'work' && T >= endAt) {
-    logComm(`총괄팀장 → 전원: ${mode === 'meeting' ? '회의록' : '스터디 정리'} 공유 (studio/meetings/)`);
-    say(mode === 'meeting' ? '회의 끝! 정한 대로 각자 자리에서 진행해 주세요.' : '스터디 끝! 배운 걸 팀에 나눠 주세요.');
+    logComm(mode === 'leads' ? '총괄팀장 → 팀장들: 확인 완료, 각 팀장이 팀원에게 결과 전달' : `총괄팀장 → 전원: ${mode === 'meeting' ? '회의록' : '스터디 정리'} 공유 (studio/meetings/)`);
+    say(mode === 'meeting' ? '회의 끝! 정한 대로 각자 자리에서 진행해 주세요.' : mode === 'leads' ? '총괄 확인 끝! 팀장님들은 팀원에게 결과를 전해 주세요.' : '스터디 끝! 배운 걸 팀에 나눠 주세요.');
     setMode('work'); endAt = null; nextAuto = T + 45 + rnd() * 40;
   }
 }
@@ -316,15 +337,15 @@ function setMode(m) {
   mode = m;
   staff.forEach(p => { if (p.state === 'talk') { p.state = 'work'; p.wait = 1 + rnd() * 2; } p.talk = null; p.meet = null; });
   if (m === 'work') { staff.forEach(p => { if (p.state !== 'walk') { p.state = 'visit'; p.wait = rnd() * 2; } else p.after = 'visit'; }); return; }
-  const roomId = m === 'meeting' ? 'meet' : 'study';
-  let who = m === 'meeting' ? staff.filter(p => p.room !== 'ceo') : staff.filter(p => p.lead && p.role !== '총괄');
+  const roomId = m === 'study' ? 'study' : 'meet';
+  let who = m === 'meeting' ? staff.filter(p => p.room !== 'ceo') : staff.filter(p => p.lead && (m === 'leads' || p.role !== '총괄'));
   let k = 0;
-  if (m === 'meeting') { const gm = staff.find(p => p.role === '총괄'); who = [gm, ...who.filter(p => p !== gm)]; }
+  if (m !== 'study') { const gm = staff.find(p => p.role === '총괄'); who = [gm, ...who.filter(p => p !== gm)]; }
   const inGroup = new Set(who); if (m === 'study') inGroup.add(staff.find(p => p.role === '총괄'));
   staff.forEach(p => { if (!inGroup.has(p) && p.where !== p.room) go(p, p.room, {...p.seat}, '자리로 돌아가는 중', 'work');
                        else if (!inGroup.has(p) && p.state === 'stay') { p.state = 'work'; p.doing = jobOf(p); } });
   if (m === 'study') { const gm = staff.find(p => p.role === '총괄'); go(gm, 'study', {x:RM.study.dx, y:RM.study.y + 36}, '팀장 스터디 진행하러 가는 중', 'stay'); }
-  who.forEach(p => go(p, roomId, spotIn(RM[roomId], k++), m === 'meeting' ? '전체 회의에 가는 중' : '팀장 스터디에 가는 중', 'stay'));
+  who.forEach(p => go(p, roomId, spotIn(RM[roomId], k++), m === 'meeting' ? '전체 회의에 가는 중' : m === 'leads' ? '팀장 회의에 가는 중' : '팀장 스터디에 가는 중', 'stay'));
 }
 function arrive(p) {
   if (p.after === 'talk') {
@@ -343,7 +364,8 @@ function arrive(p) {
     return;
   }
   p.state = p.after; p.face = 'down'; p.wait = 5 + rnd() * 6;
-  if (p.state === 'stay') p.doing = mode === 'meeting' ? (p.role === '총괄' ? '전체 회의 진행 중: 다음 40초 에피소드 정하기' : '전체 회의 중: 다음 에피소드 아이디어 토론')
+  if (p.state === 'stay') p.doing = mode === 'meeting' ? (p.role === '총괄' ? '전체 회의 진행 중: 새 에피소드 시작 알리기' : '전체 회의 중: 새 에피소드 일정 듣기')
+                                 : mode === 'leads' ? (p.role === '총괄' ? '팀장 회의: 팀장들이 공유한 내용 확인' : '팀장 회의: 팀 의견 공유') 
                                                    : (p.role === '총괄' ? '팀장 스터디 진행 중: 조회수 높은 키즈 채널 분석' : '팀장 스터디 중: 높은 조회수 영상 연구');
   else if (p.state === 'visit') p.doing = p.doing.replace(' 가는 중', ' 와 있어요').replace('하러 와', '하러 와');
   else p.doing = jobOf(p);
@@ -534,7 +556,7 @@ document.getElementById('inbox').innerHTML = INBOX.map(([s, t, d]) =>
 const FLOW = [['아이디어 제안'],['팀장 검토'],['총괄 승인',1],['대본 40초+'],['1차 검수 (내용)',1],['장면·렌더'],['버그 점검 0건',1],['2차 검수 (화면)',1],['저작권',1],['법률 검증',1],['총괄 테스트',1],['대표님 결재',1]];
 document.getElementById('flow').innerHTML = FLOW.map(([t, gt], i) => `${i ? '<i>→</i>' : ''}<span class="${gt ? 'g' : ''}">${t}</span>`).join('');
 document.getElementById('flow').insertAdjacentHTML('afterend', '<p class="hint" style="margin:10px 0 0">↺ <b>되돌이 루프</b>: 어느 관문이든 실패하거나 버그가 나오면 회의 → 원인 검토 → 수정 → 고친 단계부터 모든 관문을 다시 통과해야 해요. 같은 관문이 3번 실패하면 대표님께 먼저 보고해요. 버그는 매번 반성 기록에 남아요.</p>');
-const RULES = ['아이디어가 생명: 누구나 제안 → 팀장 검토 → 총괄팀장 승인 후 바로 진행','필요하면 언제든 전체 회의','인기 있는 방식을 고르되, 경쟁이 덜한 틈새와 여러 방안도 함께','개발이 끝나면 검수는 두 번: 1차 내용, 2차 실제 화면','연구개발부는 조회수 높이는 방법을 연구하고 캐릭터팀과 새 캐릭터를 토론','총괄팀장이 직접 테스트해 승인, 수정 요청, 반려','법률검증팀(총괄 직속)이 조항을 원문과 한 줄씩 대조 → 팀장들과 재확인 → 총괄 보고','저작권 문제없게 검토','총괄이 확인한 것만 대표님께 최종 결재','총괄팀장은 꾸준히 공부하고 팀장 스터디로 팀장을 키운다'];
+const RULES = ['아이디어가 생명: 누구나 제안 → 팀장 검토 → 총괄팀장 승인 후 바로 진행','회의는 꼭 필요할 때만: 새 아이디어는 팀장이 듣고 판단 → 팀장끼리 공유 → 총괄 확인 (전체 회의 남발 금지)','인기 있는 방식을 고르되, 경쟁이 덜한 틈새와 여러 방안도 함께','개발이 끝나면 검수는 두 번: 1차 내용, 2차 실제 화면','연구개발부는 조회수 높이는 방법을 연구하고 캐릭터팀과 새 캐릭터를 토론','총괄팀장이 직접 테스트해 승인, 수정 요청, 반려','법률검증팀(총괄 직속)이 조항을 원문과 한 줄씩 대조 → 팀장들과 재확인 → 총괄 보고','저작권 문제없게 검토','총괄이 확인한 것만 대표님께 최종 결재','총괄팀장은 꾸준히 공부하고 팀장 스터디로 팀장을 키운다'];
 document.getElementById('rules').innerHTML = RULES.map(t => `<li>${t}</li>`).join('');
 
 sel = staff.find(p => p.name === '캐릭터개발팀장'); showWho(sel);
