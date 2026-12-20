@@ -462,3 +462,8 @@ Give the actor a `hold` of `item` earlier in the beat. Hand items made for it: `
 camera), `cookie_pieces` (four quarters), `cookie_piece` (one quarter: use it for `give` / `eat` afterwards).
 The picture check counts `break` for the words broke/break/pieces. Short (kids) arms keep hand items at the fist.
 For kids shots of hands, use `"height": "shoulder"`: at "chest" the camera sits below a kid's shoulder and looks up.
+
+### Kids cast 2 (2026-12-20)
+New original friends built by `python tools/kids_cast2.py`: **moko** (mint baby dinosaur), **lolo** (pink axolotl),
+**mellow** (caramel capybara), **nubi** (cream puppy). Same skeleton and verbs as cast 1 (bibi, toto, sunny, moss),
+which stays for the videos that already use it. Report and pictures: `studio/reviews/character-cast2.md`.
