@@ -127,7 +127,7 @@ Claude 메인 세션이 총괄팀장을 맡는다. 팀장과 팀원은 `.claude/
 
 - 결재 버튼(승인·수정 요청·반려)을 누르면 결재가 저장되고, 총괄팀장 채팅에 자동으로 전달되어 바로 다음 일이 시작된다. 대표님이 채팅에 따로 적을 필요 없다.
 - 페이지: https://claude.ai/artifact/Ms2fhJJFJXDwzbAhbkEZ4w (코드: `studio/approvals/index.html`, 사진: `studio/approvals/img/`)
-- 총괄팀장이 확인한 것만 올린다: 항목 하나 = 데이터 `items/<id>` (kind, title, from, summary, pics, sections, gm, status).
+- 총괄팀장이 확인한 것만 올린다: 항목 하나 = 데이터 `items/<id>` (kind, title, from, summary, pics, sections, gm, status). 새로 올릴 때 status는 반드시 "wait" (다른 말을 쓰면 목록에 안 보임).
 - 대표님이 승인 / 수정 요청 / 반려를 누르면 status, note, decidedAt이 저장된다.
 - "결재함 확인"을 들으면 총괄팀장은 결재함을 읽고: 승인 → 바로 진행, 수정 요청 → 의견대로 고쳐 다시 올림,
   반려 → lessons.md에 이유를 적고 멈춤. 처리한 뒤 followup 칸에 무엇을 했는지 적는다.
