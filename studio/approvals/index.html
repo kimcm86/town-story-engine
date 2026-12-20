@@ -52,6 +52,7 @@ dialog img{max-width:96vw;max-height:90vh;border-radius:12px;display:block}
 dialog::backdrop{background:rgba(0,0,0,.85)}
 dialog button{margin:8px auto 0;display:block;background:#f6ecd9;border:0;border-radius:10px;padding:8px 18px;font:inherit;font-weight:700}
 .foot{color:var(--dim);font-size:13px;margin-top:20px}
+.sent{font-size:13px;color:var(--dim);margin:6px 0 0}.sent.ok{color:#7fd69a}
 </style>
 </head>
 <body>
@@ -73,7 +74,7 @@ dialog button{margin:8px auto 0;display:block;background:#f6ecd9;border:0;border
 </div>
 
 <div id="list"><p class="state" id="state">결재함을 불러오는 중이에요…</p></div>
-<p class="foot">결재한 뒤에는 채팅에서 "결재함 확인"이라고 말해 주시면 총괄팀장이 바로 읽고 다음 일을 시작해요.</p>
+<p class="foot">승인·수정 요청·반려를 누르면 총괄팀장에게 바로 전달되어 다음 일이 시작돼요. 처음 한 번은 "채팅에 보내기" 허용을 물어봐요.</p>
 </main>
 
 <dialog id="zoom"><img id="zoomImg" alt=""><button type="button" id="zoomClose">닫기</button></dialog>
@@ -118,6 +119,7 @@ function build(it) {
   const undo = el('button', 'b-undo', '결재 취소 (다시 대기로)'); undo.type = 'button'; undo.onclick = () => decide(it.id, 'wait', c);
   const ub = el('div', 'btns'); ub.appendChild(undo); c._undo = c.appendChild(ub);
   c._err = c.appendChild(el('p', 'err'));
+  c._sent = c.appendChild(el('p', 'sent'));
   return c;
 }
 
@@ -183,15 +185,39 @@ function render() {
   });
 }
 
+// After a decision, tell the chat at once (sendToClaude wakes the 총괄팀장 session), so nothing needs typing.
+let cm = null, cmThread = null;
+const KO = {approved:'승인', changes:'수정 요청', rejected:'반려', wait:'결재 취소'};
+async function tellChat(id, status, note, c, anchorP) {
+  const it = items.find(x => x.id === id) || {};
+  const text = `[결재 자동 알림] ${it.title || id} (items/${id}) → ${KO[status] || status}` +
+    (note ? `\n대표님 메모: ${note}` : '') + '\n총괄팀장은 결재함을 읽고 바로 다음 일을 진행해 주세요.';
+  try {
+    if (!cm || (await cm.canSendToClaude()) !== 'available') throw {code:'off'};
+    let r;
+    try { r = cmThread ? await cm.sendToClaude({threadId: cmThread, text}) : null; } catch (e) { r = null; }
+    if (!r) { const anchor = await anchorP; r = await cm.sendToClaude({anchor, text}); }
+    cmThread = r.threadId;
+    c._sent.textContent = '✓ 총괄팀장에게 바로 전달했어요. 채팅에 따로 적지 않으셔도 진행돼요.'; c._sent.className = 'sent ok';
+  } catch (e) {
+    c._sent.textContent = e && e.code === 'consent_required'
+      ? '채팅 전달을 허용하지 않아서 결재만 저장했어요. 다음에 허용하시거나 채팅에 "결재함 확인"이라고 적어 주세요.'
+      : '결재는 저장했어요. 이 화면에서는 채팅에 바로 전달이 안 돼요: 채팅에 "결재함 확인"이라고 적어 주세요.';
+    c._sent.className = 'sent';
+  }
+}
+
 async function decide(id, status, c) {
   if (!db) return;
   const note = c._ta.value.trim().slice(0, 2000);
-  [c._bOk, c._bChg, c._bNo].forEach(b => b.disabled = true); c._err.textContent = '';
+  const anchorP = cm ? cm.anchorFor(c).catch(() => null) : null;   // taken at the click itself
+  [c._bOk, c._bChg, c._bNo].forEach(b => b.disabled = true); c._err.textContent = ''; c._sent.textContent = '';
   try {
     await db.doc('items/' + id).update(status === 'wait'
       ? {status:'wait', decidedAt:null}
       : {status, note, decidedAt: new Date().toISOString()});
     c._dirty = false;
+    if (status !== 'wait') tellChat(id, status, note, c, anchorP);
   } catch (e) {
     c._err.textContent = '저장하지 못했어요. 잠시 뒤에 다시 눌러 주세요.';
   } finally { [c._bOk, c._bChg, c._bNo].forEach(b => b.disabled = false); }
@@ -205,6 +231,7 @@ document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
 
 const timer = setTimeout(() => { if (!items.length) state.textContent = '결재함을 불러오지 못했어요. 로그인되어 있는지 확인해 주세요.'; }, 10000);
 (async () => {
+  window.claude?.use?.('comments').then(x => { cm = x; }, () => {});
   db = await window.claude?.use?.('db');
   if (!db) { clearTimeout(timer); state.textContent = '이 화면에서는 결재함을 열 수 없어요. Claude에 로그인한 상태로 열어 주세요.'; return; }
   db.collection('items').onSnapshot(snap => {

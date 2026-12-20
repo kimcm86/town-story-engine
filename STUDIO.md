@@ -118,7 +118,14 @@ Claude 메인 세션이 총괄팀장을 맡는다. 팀장과 팀원은 `.claude/
 - **회의 참석 확인 (2026-12-20):** 회의실은 사무실 한가운데. 총괄팀장은 전원 참석을 확인한 뒤 시작하고, 못 온 사람에게는 회의록을 바로 전달해 `studio/comms.md`에 남긴다. 한 명도 빠짐없이 전달받는다.
 - 사무실 화면에서도 직원들이 서로 자리로 찾아가 협의하고 (말풍선), "팀 간 소통" 칸에 기록된다.
 
+## 캐릭터 디자인은 Fable로 (2026-12-20 대표님 지시)
+
+- 캐릭터 수정이나 생성 등 캐릭터개발팀(캐릭터 디자인)의 작업은 **무조건 Fable 모델**로 진행한다.
+  `.claude/agents/rnd-character-lead.md`에 `model: fable`이 걸려 있고, 총괄팀장도 캐릭터 작업은 Fable 에이전트에게만 맡긴다.
+
 ## 대표님 결재함 (2026-12-20)
+
+- 결재 버튼(승인·수정 요청·반려)을 누르면 결재가 저장되고, 총괄팀장 채팅에 자동으로 전달되어 바로 다음 일이 시작된다. 대표님이 채팅에 따로 적을 필요 없다.
 - 페이지: https://claude.ai/artifact/Ms2fhJJFJXDwzbAhbkEZ4w (코드: `studio/approvals/index.html`, 사진: `studio/approvals/img/`)
 - 총괄팀장이 확인한 것만 올린다: 항목 하나 = 데이터 `items/<id>` (kind, title, from, summary, pics, sections, gm, status).
 - 대표님이 승인 / 수정 요청 / 반려를 누르면 status, note, decidedAt이 저장된다.
