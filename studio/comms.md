@@ -31,3 +31,4 @@
 | 2026-12-20 16:09 | 답변 | nubi_ball | 영상개발팀 | 대본팀 | 손 소품 ball 추가 완료 (두 손으로 앞에 듦, big_cookie와 같은 방식) |
 | 2026-12-20 16:10 | 인계 | nubi_ball | 사운드팀 | 영상제작팀 | 목소리 (40초 이상) 통과 → 다음: 장면 배치 (check 0건). edge Ava 0.95, 40.7s, 119 words, unaligned 0 |
 | 2026-12-20 16:16 | 인계 | nubi_ball | 영상제작팀 | 영상제작팀 | 장면 배치 (check 0건) 통과 → 다음: 렌더. check 0 problems; waivers: ball (lost, lines 1-2), give ('give up'); new props big_tree, ball |
+| 2026-12-20 16:45 | 문의 | cast4 | 총괄팀장 | 캐릭터디자인팀 | 새 동물 10종: cast 3 방식(kids_3d) 그대로, 원작 캐릭터 닮지 않게. 미리보기 렌더 중이니 Blender는 한 번에 1개만. |
