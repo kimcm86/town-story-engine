@@ -46,6 +46,24 @@ DEFAULT_FIX = {"pass1": "script", "pass2": "staging", "copyright": "script", "le
                "ceo": "script", "voice": "script", "staging": "staging", "render": "staging",
                "character_review": "build", "bugcheck": "staging"}
 BUG_FIX = {"episode": "staging", "character": "build"}
+# which team owns each gate (for hand-off notes)
+OWNER = {"idea": "기획팀", "script": "대본팀", "pass1": "영상검토팀", "voice": "사운드팀", "staging": "영상제작팀",
+         "render": "영상제작팀", "bugcheck": "영상제작팀", "pass2": "영상검토팀", "copyright": "저작권팀",
+         "legal": "법률검증팀", "gm_test": "총괄팀장", "ceo": "대표님", "concept": "캐릭터개발팀",
+         "build": "캐릭터개발팀", "character_review": "캐릭터검토팀"}
+COMMS = os.path.join(ROOT, "studio", "comms.md")
+
+
+def comm(kind, name, frm, to, msg):
+    """Every hand-off and question between teams goes in one shared log."""
+    new = not os.path.exists(COMMS)
+    with open(COMMS, "a", encoding="utf8") as f:
+        if new:
+            f.write("# 팀 간 소통 기록\n\n인계(관문 통과), 문의, 답변을 tools/studio_gate.py 가 자동으로 적어요.\n\n"
+                    "| 날짜 | 종류 | 작품 | 보낸 팀 | 받는 팀 | 내용 |\n|---|---|---|---|---|---|\n")
+        f.write("| %s | %s | %s | %s | %s | %s |\n" % (now(), kind, name, frm, to, msg.replace("|", "/").replace("\n", " ")))
+
+
 SKIPPABLE = {"legal"}
 ESCALATE_AFTER = 3
 
@@ -108,13 +126,16 @@ def check_order(st, gate):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["start", "status", "pass", "skip", "fail", "bug", "list"])
+    ap.add_argument("cmd", choices=["start", "status", "pass", "skip", "fail", "bug", "list", "ask", "answer"])
     ap.add_argument("name", nargs="?")
     ap.add_argument("gate", nargs="?")
     ap.add_argument("--kind", default="episode", choices=list(GATES))
     ap.add_argument("--note", default="")
     ap.add_argument("--reason", default="")
     ap.add_argument("--fix-at", default=None)
+    ap.add_argument("--from", dest="frm", default="")
+    ap.add_argument("--to", default="")
+    ap.add_argument("--msg", default="")
     a = ap.parse_args()
 
     if a.cmd == "list":
@@ -134,6 +155,13 @@ def main():
                   gates={g: dict(status="pending", attempts=0, note="") for g in GATES[a.kind]})
         save(st)
         show(st)
+        return
+
+    if a.cmd in ("ask", "answer"):         # a question to another team, or its answer
+        if not (a.frm and a.to and a.msg):
+            sys.exit("--from 팀 --to 팀 --msg \"내용\" 이 필요해요.")
+        comm("문의" if a.cmd == "ask" else "답변", a.name, a.frm, a.to, a.msg)
+        print("소통 기록에 적었어요: studio/comms.md")
         return
 
     st = load(a.name)
@@ -164,7 +192,13 @@ def main():
             st["escalate"] = None
         s.update(status=a.cmd, note=a.note, at=now())
         save(st)
+        nxt = next_gate(st)
+        comm("인계", a.name, OWNER.get(gate, gate), OWNER.get(nxt, "끝") if nxt else "끝",
+             "%s %s → 다음: %s. %s" % (KO[gate], "통과" if a.cmd == "pass" else "해당 없음", KO[nxt] if nxt else "끝",
+                                      a.note or "(인계 메모 없음: --note 로 넘겨줄 점을 적어 주세요)"))
         show(st)
+        if nxt:
+            print("인계: %s → %s (studio/comms.md)" % (OWNER.get(gate, gate), OWNER.get(nxt, nxt)))
         return
 
     # fail -> meeting note, loop back, reset everything after the fix point
@@ -192,6 +226,7 @@ def main():
     os.makedirs(MDIR, exist_ok=True)
     mname = "%s-%s-%s-loop%d.md" % (now()[:10], a.name, gate, n)
     st["loops"].append(dict(n=n, gate=gate, reason=a.reason, fix_at=fix_at, at=now(), meeting="studio/meetings/" + mname))
+    comm("되돌림", a.name, OWNER.get(gate, "버그 신고"), OWNER.get(fix_at, fix_at), "%s: %s → %s부터 다시 (회의록 %s)" % (KO[gate], a.reason, KO[fix_at], mname))
     if fails_here >= ESCALATE_AFTER:
         st["escalate"] = gate
     redo = [KO[g] for g in order(st)[order(st).index(fix_at):]]

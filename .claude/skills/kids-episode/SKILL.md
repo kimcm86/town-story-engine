@@ -53,3 +53,10 @@ Rules: `STUDIO.md`. Staging rules: `bounce/STORY_PIPELINE.md` section 8. Team le
 - Watch the result yourself: approve / ask for fixes / reject, written in `studio/reviews/<name>-gm.md`.
 - Only then hand the file to the user with title, description, tags and "Made for kids: yes". Ask them to listen.
 - Update `studio/archive/episodes.md`. Any mistake found on the way goes to `studio/archive/lessons.md`.
+
+## Teamwork (always)
+
+- Before each step, read `studio/comms.md` for hand-offs and questions sent to that team.
+- Pass every gate with `--note` saying what was done and what the next team must watch for.
+- When a step touches another team's work, ask early with `studio_gate.py ask` and record the reply with `answer`.
+  Partner teams are in STUDIO.md, "협업과 소통".

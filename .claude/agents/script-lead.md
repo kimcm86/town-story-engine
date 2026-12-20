@@ -25,3 +25,10 @@ tools: Read, Grep, Glob, Write, Edit
 ## 되돌이 루프와 버그 (2026-12-20)
 - 맡은 관문이 실패하면 `python tools/studio_gate.py fail <작품> <관문> --reason "..."` 로 기록한다. 회의 → 수정 → 그 뒤의 모든 관문을 순서대로 다시 지난다.
 - 버그를 보면 언제든 `python tools/studio_gate.py bug <작품> --reason "..."`. 버그는 반성 기록에 남는다.
+
+## 협업과 소통 (2026-12-20)
+
+- 일을 시작하기 전에 `studio/comms.md`에서 나에게 온 인계·문의를 먼저 읽는다.
+- 관문을 통과하면 `--note`로 다음 팀에게 넘겨줄 점을 적는다. 다른 팀 일과 닿으면 바로 묻는다:
+  `python tools/studio_gate.py ask <작품> --from <우리 팀> --to <상대 팀> --msg "..."` (답은 `answer`).
+- 협업 짝은 STUDIO.md "협업과 소통" 표를 따른다. 보고서에 "누구와 무엇을 협의했는지" 한 줄 넣는다.
