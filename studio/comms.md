@@ -41,3 +41,7 @@
 | 2026-12-20 19:36 | 인계 | cast4 | 캐릭터개발팀 | 영상제작팀 | 캐릭터 제작 통과 → 다음: 버그 점검 (0건). 10명 제작 완료: tools/kids_3d_cast4.py (kids_3d.py가 불러옴). 렌더 42장 오류 0, cast 3 nubi 다시 만들어 차이 0 확인. 사진 7장 studio/reviews/img/cast4-*.jpg, 보고서 studio/reviews/character-cast4.md. 주의: sit 동작은 cast 3도 땅에 묻힘(엔진 문제), tali는 키가 커서 가까운 장면 잘림 확인 필요 |
 | 2026-12-20 19:36 | 문의 | cast4 | 캐릭터개발팀 | 영상개발팀 | sit(바닥 앉기) 동작에서 kids3d 캐릭터가 가슴까지 땅에 묻혀요. cast 3 nubi도 같아요 (nubi_ball 8번 장면 40프레임, loc z=-1.42). 로블록스 다리 길이 기준인 것 같아요. 키즈는 약 -0.45가 맞아 보여요. 증거: studio/reviews/img/cast4-verbs.jpg 'sit + wave' 칸 |
 | 2026-12-20 19:36 | 문의 | cast4 | 캐릭터개발팀 | 영상제작팀 | tali(기린)는 머리 꼭대기가 약 5.9로 다른 친구(4.9)보다 커요. 가까운 장면에서 뿔 잘림을 check로 봐 주세요. 한 장면 5명 렌더에 Blender 하나가 2.5~3GB 써요 |
+| 2026-12-20 20:54 | 인계 | nubi_ball | 영상제작팀 | 영상제작팀 | 렌더 통과 → 다음: 버그 점검 (0건). preview 2 540x960 40.69s |
+| 2026-12-20 20:54 | 인계 | nubi_ball | 영상제작팀 | 영상검토팀 | 버그 점검 (0건) 통과 → 다음: 2차 검수 (화면). bug_check 0, 0 empty frames |
+| 2026-12-20 20:54 | 되돌림 | nubi_ball | 영상검토팀 | 영상제작팀 | 2차 검수 (화면): loop 2: 6 shots too far (groups b2 b13 b17 b18, lolo+slide b5, mellow reveal b11): faces tiny, half the frame empty grass → 장면 배치 (check 0건)부터 다시 (회의록 2026-12-20-nubi_ball-pass2-loop2.md) |
+| 2026-12-20 20:54 | 인계 | nubi_ball | 영상제작팀 | 영상제작팀 | 장면 배치 (check 0건) 통과 → 다음: 렌더. loop 2: groups tightened, b2 framed at arrival, b5 two shots, b11 mellow-only; check 0; probe frames OK |
