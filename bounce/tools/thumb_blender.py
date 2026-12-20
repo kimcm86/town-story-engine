@@ -147,6 +147,9 @@ def build(name, st, loc=(0, 0)):
             continue
         j.rotation_mode = ORDER.get(part, "XYZ")
         j.rotation_euler = e
+    if rig.get("face_ctl"):                    # kids3d (sculpted) characters: shape-key faces, keep smooth shading
+        rig["face_ctl"].show(st.get("face"))
+        return rig
     set_face(rig, st.get("face"))
     for ob in rig["collection"].objects:
         if ob.type == "MESH":
