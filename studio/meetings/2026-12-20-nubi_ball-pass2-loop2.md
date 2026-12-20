@@ -26,3 +26,8 @@ loop 2: 6 shots too far (groups b2 b13 b17 b18, lolo+slide b5, mellow reveal b11
 
 ## 5. 재발 방지
 - studio/archive/lessons.md 에 한 줄 추가 (같은 실수가 두 번째면 체크리스트에도 추가)
+
+## Loop 3 (preview 4 review)
+- Pass 1 of preview 4: 2 shots weak. b5 (11.1-11.7 s) Lolo small beside the slide; b13 second shot (29.2-30.0 s) Mellow cut at the right edge.
+- Fix: b5 one close shot on lolo + slide (az -32); b13 friends shot az -14 (bigger, moko no longer blocks lolo). check 0, probe frames good.
+- pass2 has now failed 3 times: reported to the CEO (user) as the gate tool asks.

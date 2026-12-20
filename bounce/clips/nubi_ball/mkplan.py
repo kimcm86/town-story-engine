@@ -41,7 +41,7 @@ beats=[
  # 5 lolo bends to look under the slide (slide seen side-on behind her)
  B(5,{"lolo":[5.0,-4.5,10]},
    [{"who":"lolo","do":"hop","at":0},{"who":"lolo","do":"look","turn":-25,"nod":20,"at":"w2"},F("lolo","confused","w2")],
-   [sh(["lolo","prop:slide"],"medium","chest",az=-40,world_az=True),sh("lolo","medium","chest",az=-40,at="w2",world_az=True)],[TREE,SLIDE]),
+   [sh(["lolo","prop:slide"],"close","chest",az=-32,world_az=True)],[TREE,SLIDE]),
  B(6,{"lolo":[5.0,-5.0,20]},
    [F("lolo","sad"),{"who":"lolo","do":"look","turn":20,"at":"w2"}],
    [sh("lolo","close",az=15,world_az=True)],[TREE,SLIDE]),
@@ -70,7 +70,7 @@ beats=[
  B(13,{"mellow":[-2,-3,0],"nubi":[4.0,2.0,35],"moko":[5.6,-1.5,35],"lolo":[7.2,-5.0,35]},
    [LIE(0.01),F("nubi","shock","w1"),F("nubi","joy","w2"),F("moko","joy","w2"),F("lolo","grin","w5")],
    [sh(["mellow","prop:ball"],"medium","shoulder",az=-25,world_az=True),
-    sh(["nubi","moko","lolo"],"medium","chest",az=-20,at="w3",world_az=True)],[SAND,PILLOW]),
+    sh(["nubi","moko","lolo"],"medium","chest",az=-14,at="w3",world_az=True)],[SAND,PILLOW]),
  # 14 mellow wakes: sits up facing the lens, stretches
  B(14,{"mellow":[-2,-2.6,0]},
    [{"who":"mellow","do":"sit","on":"floor","at":0},F("mellow","sleep"),

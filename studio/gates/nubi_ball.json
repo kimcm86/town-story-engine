@@ -18,9 +18,17 @@
       "fix_at": "staging",
       "at": "2026-12-20 20:54",
       "meeting": "studio/meetings/2026-12-20-nubi_ball-pass2-loop2.md"
+    },
+    {
+      "n": 3,
+      "gate": "pass2",
+      "reason": "loop 3: b5 lolo small next to slide; b13 mellow cut at right edge",
+      "fix_at": "staging",
+      "at": "2026-12-21 06:20",
+      "meeting": "studio/meetings/2026-12-21-nubi_ball-pass2-loop3.md"
     }
   ],
-  "escalate": null,
+  "escalate": "pass2",
   "gates": {
     "idea": {
       "status": "pass",
@@ -48,26 +56,26 @@
     },
     "staging": {
       "status": "pass",
-      "attempts": 3,
-      "note": "loop 2: groups tightened, b2 framed at arrival, b5 two shots, b11 mellow-only; check 0; probe frames OK",
-      "at": "2026-12-20 20:54"
+      "attempts": 4,
+      "note": "loop 3: b5 close on lolo+slide az-32, b13 friends az-14; check 0",
+      "at": "2026-12-21 06:20"
     },
     "render": {
       "status": "redo",
-      "attempts": 2,
+      "attempts": 3,
       "note": "",
-      "at": "2026-12-20 20:54"
+      "at": "2026-12-21 06:16"
     },
     "bugcheck": {
       "status": "redo",
-      "attempts": 2,
+      "attempts": 3,
       "note": "",
-      "at": "2026-12-20 20:54"
+      "at": "2026-12-21 06:16"
     },
     "pass2": {
       "status": "fail",
-      "attempts": 2,
-      "note": "loop 2: 6 shots too far (groups b2 b13 b17 b18, lolo+slide b5, mellow reveal b11): faces tiny, half the frame empty grass"
+      "attempts": 3,
+      "note": "loop 3: b5 lolo small next to slide; b13 mellow cut at right edge"
     },
     "copyright": {
       "status": "redo",

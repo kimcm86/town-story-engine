@@ -428,17 +428,9 @@
       "lolo",
       "prop:slide"
      ],
-     "size": "medium",
+     "size": "close",
      "height": "chest",
-     "az": -40,
-     "world_az": true
-    },
-    {
-     "at": "w2",
-     "on": "lolo",
-     "size": "medium",
-     "height": "chest",
-     "az": -40,
+     "az": -32,
      "world_az": true
     }
    ],
@@ -1051,7 +1043,7 @@
      ],
      "size": "medium",
      "height": "chest",
-     "az": -20,
+     "az": -14,
      "world_az": true
     }
    ],

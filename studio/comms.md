@@ -47,3 +47,7 @@
 | 2026-12-20 20:54 | 인계 | nubi_ball | 영상제작팀 | 영상제작팀 | 장면 배치 (check 0건) 통과 → 다음: 렌더. loop 2: groups tightened, b2 framed at arrival, b5 two shots, b11 mellow-only; check 0; probe frames OK |
 | 2026-12-21 04:50 | 인계 | cast5 | 캐릭터개발팀 | 캐릭터개발팀 | 캐릭터 기획 통과 → 다음: 캐릭터 제작. 흰 토끼 sori 기획: 비교 시험에서 뽑힌 토끼를 대표님 지시로 흰색으로. 따뜻한 흰색 + 꿀색 귀 끝, 한쪽 접힌 귀, 앞니, 연보라 깃의 노란 윗옷 + 새싹 주머니. 귀 기울이는 꼬마 정원사. 유명 흰 토끼와 겹치는 요소(파란 재킷, X자 입, 주황 원피스, 두건, 리본, 당근) 피함 |
 | 2026-12-21 04:50 | 인계 | cast5 | 캐릭터개발팀 | 영상제작팀 | 캐릭터 제작 통과 → 다음: 버그 점검 (0건). sori 제작 완료: tools/kids_3d_cast5.py (kids_3d.py가 불러옴). 사진 6장 studio/reviews/img/cast5-*.jpg (줄 세우기, 각도, 표정 25개, 자세, 실제 동작 10장면, 휴대폰 크기), 렌더 로그 오류 0. 보고서 studio/reviews/character-cast5.md. 주의: 다문 슬픈 입에서 앞니가 입선 아래 그대로 보임, 가까운 장면은 귀까지 잡아 얼굴이 아래쪽 |
+| 2026-12-21 06:16 | 인계 | nubi_ball | 영상제작팀 | 영상제작팀 | 렌더 통과 → 다음: 버그 점검 (0건). preview 4 (loop 2) done, 40.7s |
+| 2026-12-21 06:16 | 인계 | nubi_ball | 영상제작팀 | 영상검토팀 | 버그 점검 (0건) 통과 → 다음: 2차 검수 (화면). 0 bugs, 540x960 24fps 40.7s audio ok |
+| 2026-12-21 06:20 | 되돌림 | nubi_ball | 영상검토팀 | 영상제작팀 | 2차 검수 (화면): loop 3: b5 lolo small next to slide; b13 mellow cut at right edge → 장면 배치 (check 0건)부터 다시 (회의록 2026-12-21-nubi_ball-pass2-loop3.md) |
+| 2026-12-21 06:20 | 인계 | nubi_ball | 영상제작팀 | 영상제작팀 | 장면 배치 (check 0건) 통과 → 다음: 렌더. loop 3: b5 close on lolo+slide az-32, b13 friends az-14; check 0 |
