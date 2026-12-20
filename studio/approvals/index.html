@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>대표님 결재함</title>
+<style>
+:root{--bg:#17181b;--card:#222327;--line:#34363c;--ink:#f3efe6;--dim:#a5a29a;--accent:#ffcf5a;--ok:#2f8f55;--chg:#d98a1c;--no:#c9473d;--field:#2c2d32}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif}
+main{max-width:760px;margin:0 auto;padding:22px 16px 70px}
+h1{font-size:32px;line-height:1.2;margin:4px 0 6px;letter-spacing:-.5px}
+.sub{color:var(--dim);margin:0}
+.counts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:18px 0 14px}
+.count{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.count b{display:block;font-size:24px;font-variant-numeric:tabular-nums}
+.count span{color:var(--dim);font-size:13px}
+.tabs{display:flex;gap:8px;margin:8px 0 14px;flex-wrap:wrap}
+.tabs button{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer}
+.tabs button[aria-pressed=true]{background:#f6ecd9;color:#1b1b1b;border-color:#f6ecd9}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.state{color:var(--dim);padding:20px 4px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 16px 14px;margin-bottom:14px}
+.item.done{opacity:.92}
+.top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:4px}
+.kind{font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;background:#3a3c44;color:#e6e3dc}
+.status{font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px}
+.s-wait{background:var(--accent);color:#2a2000}.s-approved{background:var(--ok);color:#fff}.s-changes{background:var(--chg);color:#fff}.s-rejected{background:var(--no);color:#fff}
+.item h2{font-size:19px;margin:4px 0 2px;line-height:1.35}
+.from{color:var(--dim);font-size:13px;margin:0 0 10px}
+.summary{margin:0 0 10px}
+.pics{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin:10px 0}
+.pics button{padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#000;cursor:zoom-in}
+.pics img{display:block;width:100%;height:auto}
+.pics figcaption{font-size:12px;color:var(--dim);padding:4px 2px 0}
+details{background:var(--field);border-radius:12px;padding:8px 12px;margin:8px 0}
+summary{cursor:pointer;font-weight:600}
+details ul{margin:6px 0 2px;padding-left:20px}
+.gm{background:#2b2618;border-left:3px solid var(--accent);border-radius:10px;padding:8px 12px;margin:10px 0;font-size:14px}
+label{display:block;font-size:13px;color:var(--dim);margin:12px 0 4px}
+textarea{width:100%;min-height:64px;resize:vertical;background:var(--field);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit}
+.btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.btns button{flex:1 1 120px;border:0;border-radius:12px;padding:11px 10px;font:inherit;font-weight:700;cursor:pointer;color:#fff}
+.b-ok{background:var(--ok)}.b-chg{background:var(--chg)}.b-no{background:var(--no)}.b-undo{background:#4a4c54;flex:0 0 auto!important}
+.btns button:disabled{opacity:.5;cursor:wait}
+.decided{margin-top:10px;font-size:14px;background:var(--field);border-radius:12px;padding:10px 12px}
+.decided q{display:block;margin-top:4px;color:var(--ink);quotes:none}
+.err{color:#ff9b91;font-size:13px;margin-top:6px}
+dialog{border:0;padding:0;background:transparent;max-width:96vw;max-height:94vh}
+dialog img{max-width:96vw;max-height:90vh;border-radius:12px;display:block}
+dialog::backdrop{background:rgba(0,0,0,.85)}
+dialog button{margin:8px auto 0;display:block;background:#f6ecd9;border:0;border-radius:10px;padding:8px 18px;font:inherit;font-weight:700}
+.foot{color:var(--dim);font-size:13px;margin-top:20px}
+</style>
+</head>
+<body>
+<main>
+<h1>대표님 결재함</h1>
+<p class="sub">총괄팀장이 확인한 것만 올라와요. 승인, 수정 요청, 반려를 눌러 주세요. 누른 결과는 저장되고, 총괄팀장이 읽고 바로 진행해요.</p>
+
+<div class="counts" aria-label="결재 현황">
+  <div class="count"><b id="n-wait">-</b><span>결재 대기</span></div>
+  <div class="count"><b id="n-approved">-</b><span>승인</span></div>
+  <div class="count"><b id="n-changes">-</b><span>수정 요청</span></div>
+  <div class="count"><b id="n-rejected">-</b><span>반려</span></div>
+</div>
+
+<div class="tabs" role="group" aria-label="보기">
+  <button data-f="wait" aria-pressed="true">결재 대기</button>
+  <button data-f="done" aria-pressed="false">처리한 것</button>
+  <button data-f="all" aria-pressed="false">전체</button>
+</div>
+
+<div id="list"><p class="state" id="state">결재함을 불러오는 중이에요…</p></div>
+<p class="foot">결재한 뒤에는 채팅에서 "결재함 확인"이라고 말해 주시면 총괄팀장이 바로 읽고 다음 일을 시작해요.</p>
+</main>
+
+<dialog id="zoom"><img id="zoomImg" alt=""><button type="button" id="zoomClose">닫기</button></dialog>
+
+<script>
+(() => {
+const STATUS = {wait:['s-wait','결재 대기'], approved:['s-approved','승인'], changes:['s-changes','수정 요청'], rejected:['s-rejected','반려']};
+const list = document.getElementById('list'), state = document.getElementById('state');
+let filter = 'wait', items = [], db = null;
+const cards = new Map();
+
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const fmt = t => { try { return new Intl.DateTimeFormat('ko-KR', {timeZone:'Asia/Seoul', month:'long', day:'numeric', hour:'numeric', minute:'2-digit'}).format(new Date(t)); } catch (e) { return ''; } };
+const safeImg = s => typeof s === 'string' && /^img\/[\w.-]+\.(jpg|png)$/.test(s) ? s : null;
+
+const zoom = document.getElementById('zoom'), zoomImg = document.getElementById('zoomImg');
+document.getElementById('zoomClose').onclick = () => zoom.close();
+zoom.addEventListener('click', e => { if (e.target === zoom) zoom.close(); });
+
+function build(it) {
+  const c = el('article', 'item'); c.dataset.id = it.id;
+  const top = el('div', 'top');
+  c._kind = top.appendChild(el('span', 'kind'));
+  c._status = top.appendChild(el('span', 'status'));
+  c.appendChild(top);
+  c._title = c.appendChild(el('h2'));
+  c._from = c.appendChild(el('p', 'from'));
+  c._summary = c.appendChild(el('p', 'summary'));
+  c._pics = c.appendChild(el('div', 'pics'));
+  c._details = c.appendChild(el('div'));
+  c._gm = c.appendChild(el('div', 'gm'));
+  const lab = el('label', null, '대표님 의견 (선택, 수정 요청이나 반려일 때 적어 주시면 좋아요)');
+  const ta = el('textarea'); ta.id = 'note-' + it.id; lab.htmlFor = ta.id;
+  ta.addEventListener('input', () => { c._dirty = true; });
+  c._ta = ta; c._lab = lab;
+  c.appendChild(lab); c.appendChild(ta);
+  const btns = el('div', 'btns');
+  const mk = (cls, label, st) => { const b = el('button', cls, label); b.type = 'button'; b.onclick = () => decide(it.id, st, c); btns.appendChild(b); return b; };
+  c._bOk = mk('b-ok', '승인', 'approved'); c._bChg = mk('b-chg', '수정 요청', 'changes'); c._bNo = mk('b-no', '반려', 'rejected');
+  c._btns = c.appendChild(btns);
+  c._decided = c.appendChild(el('div', 'decided'));
+  const undo = el('button', 'b-undo', '결재 취소 (다시 대기로)'); undo.type = 'button'; undo.onclick = () => decide(it.id, 'wait', c);
+  const ub = el('div', 'btns'); ub.appendChild(undo); c._undo = c.appendChild(ub);
+  c._err = c.appendChild(el('p', 'err'));
+  return c;
+}
+
+function fill(c, it) {
+  const st = STATUS[it.status] ? it.status : 'wait';
+  c._kind.textContent = it.kind || '결재';
+  c._status.className = 'status ' + STATUS[st][0]; c._status.textContent = STATUS[st][1];
+  c._title.textContent = it.title || '';
+  c._from.textContent = (it.from || '') + (it.submitted ? ' · 올린 날 ' + it.submitted : '');
+  c._summary.textContent = it.summary || '';
+  const picKey = JSON.stringify(it.pics || []);
+  if (c._picKey !== picKey) {
+    c._picKey = picKey; c._pics.replaceChildren();
+    (it.pics || []).forEach(p => {
+      const src = safeImg(p && p.src); if (!src) return;
+      const fig = el('figure'); fig.style.margin = '0';
+      const b = el('button'); b.type = 'button'; b.setAttribute('aria-label', '크게 보기: ' + (p.cap || ''));
+      const im = el('img'); im.src = src; im.alt = p.cap || ''; im.loading = 'lazy';
+      b.appendChild(im); b.onclick = () => { zoomImg.src = src; zoomImg.alt = p.cap || ''; zoom.showModal(); };
+      fig.appendChild(b); fig.appendChild(el('figcaption', null, p.cap || '')); c._pics.appendChild(fig);
+    });
+  }
+  const detKey = JSON.stringify(it.sections || []);
+  if (c._detKey !== detKey) {
+    c._detKey = detKey; c._details.replaceChildren();
+    (it.sections || []).forEach((s, i) => {
+      const d = el('details'); if (i === 0) d.open = true;
+      d.appendChild(el('summary', null, s.head || ''));
+      const ul = el('ul'); (s.points || []).forEach(t => ul.appendChild(el('li', null, t))); d.appendChild(ul);
+      c._details.appendChild(d);
+    });
+  }
+  c._gm.textContent = it.gm ? '총괄팀장 의견: ' + it.gm : ''; c._gm.hidden = !it.gm;
+  const done = st !== 'wait';
+  c.classList.toggle('done', done);
+  c._btns.hidden = done; c._lab.hidden = done; c._ta.hidden = done; c._undo.hidden = !done;
+  c._decided.hidden = !done;
+  if (done) {
+    c._decided.replaceChildren(el('b', null, STATUS[st][1] + (it.decidedAt ? ' · ' + fmt(it.decidedAt) : '')));
+    if (it.note) c._decided.appendChild(el('q', null, '“' + it.note + '”'));
+    if (it.followup) c._decided.appendChild(el('div', null, '총괄 진행: ' + it.followup));
+  }
+  if (!c._dirty && document.activeElement !== c._ta) c._ta.value = it.note || '';
+}
+
+function render() {
+  const n = {wait:0, approved:0, changes:0, rejected:0};
+  items.forEach(it => { n[STATUS[it.status] ? it.status : 'wait']++; });
+  Object.keys(n).forEach(k => document.getElementById('n-' + k).textContent = n[k]);
+  const show = items.filter(it => filter === 'all' || (filter === 'wait' ? (it.status || 'wait') === 'wait' : (it.status || 'wait') !== 'wait'))
+                    .sort((a, b) => (a.order || 0) - (b.order || 0));
+  const keep = new Set(show.map(it => it.id));
+  cards.forEach((c, id) => { if (!keep.has(id)) { c.remove(); } });
+  state.hidden = show.length > 0;
+  if (!show.length) state.textContent = filter === 'wait' ? '결재할 것이 없어요. 모두 처리했어요!' : '아직 없어요.';
+  let prev = state;
+  show.forEach(it => {
+    let c = cards.get(it.id);
+    if (!c) { c = build(it); cards.set(it.id, c); }
+    fill(c, it);
+    if (prev.nextSibling !== c) prev.after(c);
+    prev = c;
+  });
+}
+
+async function decide(id, status, c) {
+  if (!db) return;
+  const note = c._ta.value.trim().slice(0, 2000);
+  [c._bOk, c._bChg, c._bNo].forEach(b => b.disabled = true); c._err.textContent = '';
+  try {
+    await db.doc('items/' + id).update(status === 'wait'
+      ? {status:'wait', decidedAt:null}
+      : {status, note, decidedAt: new Date().toISOString()});
+    c._dirty = false;
+  } catch (e) {
+    c._err.textContent = '저장하지 못했어요. 잠시 뒤에 다시 눌러 주세요.';
+  } finally { [c._bOk, c._bChg, c._bNo].forEach(b => b.disabled = false); }
+}
+
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
+  filter = b.dataset.f;
+  document.querySelectorAll('.tabs button').forEach(o => o.setAttribute('aria-pressed', String(o === b)));
+  render();
+});
+
+const timer = setTimeout(() => { if (!items.length) state.textContent = '결재함을 불러오지 못했어요. 로그인되어 있는지 확인해 주세요.'; }, 10000);
+(async () => {
+  db = await window.claude?.use?.('db');
+  if (!db) { clearTimeout(timer); state.textContent = '이 화면에서는 결재함을 열 수 없어요. Claude에 로그인한 상태로 열어 주세요.'; return; }
+  db.collection('items').onSnapshot(snap => {
+    clearTimeout(timer);
+    items = snap.docs.map(d => Object.assign({id: d.id}, d.data()));
+    if (!items.length && !(snap.metadata && snap.metadata.fromCache)) state.textContent = '결재할 것이 없어요.';
+    render();
+  }, () => { clearTimeout(timer); state.textContent = '결재함을 불러오지 못했어요. 잠시 뒤에 새로고침해 주세요.'; });
+})();
+})();
+</script>
+</body>
+</html>
