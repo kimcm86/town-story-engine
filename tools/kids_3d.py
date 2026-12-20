@@ -1368,6 +1368,10 @@ import kids_3d_cast4  # noqa: E402
 
 CAST.update(kids_3d_cast4.register(sys.modules[__name__]))
 
+# extra design files (tests, trials): KIDS3D_EXTRA=modname[,modname] adds tools/<modname>.py designs the same way
+for _m in filter(None, os.environ.get("KIDS3D_EXTRA", "").split(",")):
+    CAST.update(__import__(_m).register(sys.modules[__name__]))
+
 if __name__ == "__main__":
     args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     for n in (args or list(CAST)):
