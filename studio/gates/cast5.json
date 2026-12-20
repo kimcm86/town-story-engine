@@ -2,7 +2,16 @@
   "name": "cast5",
   "kind": "character",
   "started": "2026-12-20 21:45",
-  "loops": [],
+  "loops": [
+    {
+      "n": 1,
+      "gate": "character_review",
+      "reason": "약 88%. sori 다문 입 7개 표정에서 앞니가 입선 위에 붙어 보임(가까운 장면, 휴대폰 크기에서도)",
+      "fix_at": "build",
+      "at": "2026-12-21 08:16",
+      "meeting": "studio/meetings/2026-12-21-cast5-character_review-loop1.md"
+    }
+  ],
   "escalate": null,
   "gates": {
     "concept": {
@@ -12,38 +21,39 @@
       "at": "2026-12-21 04:50"
     },
     "build": {
-      "status": "pass",
+      "status": "redo",
       "attempts": 1,
-      "note": "sori 제작 완료: tools/kids_3d_cast5.py (kids_3d.py가 불러옴). 사진 6장 studio/reviews/img/cast5-*.jpg (줄 세우기, 각도, 표정 25개, 자세, 실제 동작 10장면, 휴대폰 크기), 렌더 로그 오류 0. 보고서 studio/reviews/character-cast5.md. 주의: 다문 슬픈 입에서 앞니가 입선 아래 그대로 보임, 가까운 장면은 귀까지 잡아 얼굴이 아래쪽",
+      "note": "",
       "at": "2026-12-21 04:50"
     },
     "bugcheck": {
-      "status": "pending",
-      "attempts": 0,
-      "note": ""
+      "status": "redo",
+      "attempts": 1,
+      "note": "",
+      "at": "2026-12-21 08:16"
     },
     "character_review": {
-      "status": "pending",
-      "attempts": 0,
-      "note": ""
+      "status": "fail",
+      "attempts": 1,
+      "note": "약 88%. sori 다문 입 7개 표정에서 앞니가 입선 위에 붙어 보임(가까운 장면, 휴대폰 크기에서도)"
     },
     "copyright": {
-      "status": "pending",
+      "status": "redo",
       "attempts": 0,
       "note": ""
     },
     "legal": {
-      "status": "pending",
+      "status": "redo",
       "attempts": 0,
       "note": ""
     },
     "gm_test": {
-      "status": "pending",
+      "status": "redo",
       "attempts": 0,
       "note": ""
     },
     "ceo": {
-      "status": "pending",
+      "status": "redo",
       "attempts": 0,
       "note": ""
     }
