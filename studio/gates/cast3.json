@@ -1,0 +1,61 @@
+{
+  "name": "cast3",
+  "kind": "character",
+  "started": "2026-12-20 10:27",
+  "loops": [
+    {
+      "n": 1,
+      "gate": "character_review",
+      "reason": "참고 사진 대비 약 70%. 1) 눈 감으면 공 껍데기 눈꺼풀+이음선이 보임 2) 옆모습에서 눈알이 머리 밖으로 튀어나옴 3) 입꼬리 주름·입 주변 이음선(nubi, mellow) 4) mellow가 곰처럼 보임 5) 머리가 참고보다 작고 팔다리가 가늘어 귀여움이 약함",
+      "fix_at": "build",
+      "at": "2026-12-20 10:27",
+      "meeting": "studio/meetings/2026-12-20-cast3-character_review-loop1.md"
+    }
+  ],
+  "escalate": null,
+  "gates": {
+    "concept": {
+      "status": "pass",
+      "attempts": 1,
+      "note": "대표님 참고 사진(파오파오·토끼·진저브레드) 느낌: 조각한 3D, 공 쌓기 금지",
+      "at": "2026-12-20 10:27"
+    },
+    "build": {
+      "status": "redo",
+      "attempts": 1,
+      "note": "",
+      "at": "2026-12-20 10:27"
+    },
+    "bugcheck": {
+      "status": "redo",
+      "attempts": 1,
+      "note": "",
+      "at": "2026-12-20 10:27"
+    },
+    "character_review": {
+      "status": "fail",
+      "attempts": 1,
+      "note": "참고 사진 대비 약 70%. 1) 눈 감으면 공 껍데기 눈꺼풀+이음선이 보임 2) 옆모습에서 눈알이 머리 밖으로 튀어나옴 3) 입꼬리 주름·입 주변 이음선(nubi, mellow) 4) mellow가 곰처럼 보임 5) 머리가 참고보다 작고 팔다리가 가늘어 귀여움이 약함"
+    },
+    "copyright": {
+      "status": "redo",
+      "attempts": 0,
+      "note": ""
+    },
+    "legal": {
+      "status": "redo",
+      "attempts": 0,
+      "note": ""
+    },
+    "gm_test": {
+      "status": "redo",
+      "attempts": 0,
+      "note": ""
+    },
+    "ceo": {
+      "status": "redo",
+      "attempts": 0,
+      "note": ""
+    }
+  }
+}
