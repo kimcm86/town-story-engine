@@ -51,7 +51,7 @@ ol{margin:0;padding-left:22px}ol li{margin:4px 0}
 <p class="sub">상시 운영 · 직원 <span id="count">0</span>명 · 방 16곳</p>
 <div class="clock" id="clock">-</div>
 <span class="pill">실제 작업 중</span>
-<p class="now">연구개발부가 캐릭터 품질을 개선하고 있어요 (눈, 볼, 배 무늬, 인형 같은 재질). 머리 위 <b style="color:var(--accent)">!</b> 표시가 지금 실제로 일하는 직원이에요.</p>
+<p class="now">연구개발부가 조각한 듯한 3D 캐릭터 4명을 새로 만들고 있어요 (대표님 반려 뒤 다시 만들기). 머리 위 <b style="color:var(--accent)">!</b> 표시가 지금 실제로 일하는 직원이에요.</p>
 
 <div class="tabs" role="group" aria-label="보기">
   <button data-mode="work" aria-pressed="true">실제 사무실</button>
@@ -158,11 +158,10 @@ const STAFF_DEF = {
 };
 // what is really happening right now (yellow ! over the head)
 const REAL = {
- '캐릭터개발팀장':'실제 작업: 눈을 크고 반짝이게 (갈색 눈동자 + 큰 빛), 볼 터치 추가 → 완료, 비교 사진 확인',
- '모델링':'실제 작업: 배 무늬를 매끈한 타원으로, 머리를 몸에 살짝 묻어 이어 보이게 → 완료',
- '영상개발팀장':'실제 작업: 인형 같은 부드러운 재질 (가장자리 빛, 은은한 광택) → 다음은 부드러운 동작',
- '테스트 렌더':'실제 작업: 고치기 전/후 비교 사진 찍기',
- '총괄팀장':'실제 작업: 연구개발부 결과 확인, 사무실 새 단장, 대표님께 보고 준비',
+ '캐릭터개발팀장':'실제 작업 (Fable 연구원): 조각한 듯한 3D 캐릭터 4명 새로 만들기. 하나로 이어진 몸 + 뼈대, 3D 눈알과 눈꺼풀, 털·옷 재질',
+ '모델링':'실제 작업: 첫 캐릭터 시험 제작 → 확인 후 나머지 3명',
+ '테스트 렌더':'실제 작업: 정면·옆·표정·동작 시험 사진 찍기',
+ '총괄팀장':'실제 작업: 반려 반성 기록(lessons #9) 완료, 연구원 결과를 참고 사진과 나란히 놓고 검토할 준비',
 };
 const HAIR = ['#2b1d14','#4a2f1d','#1c1c22','#6b4423','#a0522d','#3b2a20','#d8b26a'];
 const SKIN = ['#f4cfae','#eebf98','#d9a27a','#f7d9bd','#c98d64'];
@@ -452,9 +451,9 @@ const tick = () => clock.textContent = new Intl.DateTimeFormat('ko-KR', {timeZon
 tick(); setInterval(tick, 15000);
 
 const INBOX = [
- ['run','캐릭터 품질 개선 (눈·볼·배 무늬·재질)','연구개발부 → 총괄 테스트 중. 고치기 전/후 사진 비교 완료. 다음: 부드러운 동작 (예비 동작, 착지 눌림).'],
+ ['run','조각한 듯한 3D 캐릭터 4명 (다시 만들기)','대표님 반려 → 반성 기록 → 연구개발부가 새 방법으로 제작 중 (Fable 연구원).'],
  ['done','One Cookie, Four Friends (25초)','완료. 대표님 결정: 고화질 다시 렌더 없이 지금 파일(1080x1920)로 마침.'],
- ['wait','새 오리지널 친구 4명 (moko, lolo, mellow, nubi)','캐릭터개발팀 → 저작권 이름 확인 → 총괄 1차 검토 완료. 대표님 결재 대기.'],
+ ['hold','둥근 친구 4명 (cast 2)','반려됨. 이름(moko, lolo, mellow, nubi)만 새 캐릭터에 그대로 써요.'],
  ['hold','첫 40초 에피소드','품질 개선이 끝나면 시작. 후보 4개는 제안함(studio/ideas/inbox.md)에 있어요.'],
  ['hold','Growing Down (로블록스)','미리보기만 있음. 최종 렌더 전.'],
 ];
