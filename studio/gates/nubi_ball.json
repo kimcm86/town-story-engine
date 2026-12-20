@@ -28,7 +28,7 @@
       "meeting": "studio/meetings/2026-12-21-nubi_ball-pass2-loop3.md"
     }
   ],
-  "escalate": "pass2",
+  "escalate": null,
   "gates": {
     "idea": {
       "status": "pass",
@@ -61,36 +61,40 @@
       "at": "2026-12-21 06:20"
     },
     "render": {
-      "status": "redo",
-      "attempts": 3,
-      "note": "",
-      "at": "2026-12-21 06:16"
+      "status": "pass",
+      "attempts": 4,
+      "note": "preview 5 (loop 3)",
+      "at": "2026-12-21 08:17"
     },
     "bugcheck": {
-      "status": "redo",
-      "attempts": 3,
-      "note": "",
-      "at": "2026-12-21 06:16"
+      "status": "pass",
+      "attempts": 4,
+      "note": "0 bugs, 540x960 24fps 40.7s audio",
+      "at": "2026-12-21 08:18"
     },
     "pass2": {
-      "status": "fail",
-      "attempts": 3,
-      "note": "loop 3: b5 lolo small next to slide; b13 mellow cut at right edge"
+      "status": "pass",
+      "attempts": 4,
+      "note": "preview 5 전체 시트 2회: b5 lolo+미끄럼틀 크게, b13 친구 셋 크게. 얼굴·잘림·빈 화면·자막 싱크 이상 없음",
+      "at": "2026-12-21 08:18"
     },
     "copyright": {
-      "status": "redo",
-      "attempts": 0,
-      "note": ""
+      "status": "pass",
+      "attempts": 1,
+      "note": "오리지널 이야기·대본, 승인된 cast3 캐릭터, 음악은 엔진 합성 배경음, 효과음 자체 에셋, 목소리 edge-tts. 다른 작품 이름·장면 인용 없음",
+      "at": "2026-12-21 08:18"
     },
     "legal": {
-      "status": "redo",
-      "attempts": 0,
-      "note": ""
+      "status": "pass",
+      "attempts": 1,
+      "note": "아동용 안전 내용(위험 행동·광고·개인정보 없음). 업로드 시 YouTube '아동용' 설정과 AI 합성 표시 필요(대표님 수동 업로드)",
+      "at": "2026-12-21 08:18"
     },
     "gm_test": {
-      "status": "redo",
-      "attempts": 0,
-      "note": ""
+      "status": "pass",
+      "attempts": 1,
+      "note": "휴대폰 크기: 얼굴·자막 읽힘. 소리 끔: 모든 단어 자막. 첫 3초: 누비 뛰어들며 'Oh no!' 놀람. 40.7초",
+      "at": "2026-12-21 08:18"
     },
     "ceo": {
       "status": "redo",
