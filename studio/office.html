@@ -54,9 +54,6 @@ ol{margin:0;padding-left:22px}ol li{margin:4px 0}
 <p class="now">연구개발부가 조각한 듯한 3D 캐릭터 4명을 새로 만들고 있어요 (대표님 반려 뒤 다시 만들기). 머리 위 <b style="color:var(--accent)">!</b> 표시가 지금 실제로 일하는 직원이에요.</p>
 
 <div class="tabs" role="group" aria-label="보기">
-  <button data-mode="work" aria-pressed="true">실제 사무실</button>
-  <button data-mode="meeting" aria-pressed="false">전체 회의</button>
-  <button data-mode="study" aria-pressed="false">팀장 스터디</button>
   <button data-speed aria-pressed="false">2배속</button>
 </div>
 
@@ -236,14 +233,13 @@ const AUTO = [
 let autoK = 0, nextAuto = 35, endAt = null;
 const notice = document.getElementById('notice');
 function say(t) { notice.textContent = '총괄팀장: ' + t; }
-function pressTab(m) { document.querySelectorAll('.tabs button[data-mode]').forEach(o => o.setAttribute('aria-pressed', String(o.dataset.mode === m))); }
 function schedule() {
   if (mode === 'work' && T >= nextAuto) {
     const [m, why] = AUTO[autoK++ % AUTO.length];
-    say(why); pressTab(m); setMode(m); endAt = T + 28;
+    say(why); setMode(m); endAt = T + 28;
   } else if (mode !== 'work' && endAt !== null && T >= endAt) {
     say(mode === 'meeting' ? '회의 끝! 정한 대로 각자 자리에서 진행해 주세요.' : '스터디 끝! 배운 걸 팀에 나눠 주세요.');
-    pressTab('work'); setMode('work'); endAt = null; nextAuto = T + 45 + rnd() * 40;
+    setMode('work'); endAt = null; nextAuto = T + 45 + rnd() * 40;
   }
 }
 function go(p, roomId, spot, say, after) {
@@ -440,13 +436,8 @@ cv.addEventListener('click', e => {
   const r = ROOMS.find(r => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h);
   if (r) { sel = null; selRoom = r; showRoom(r); }
 });
-document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
-  if (b.hasAttribute('data-speed')) { speed = speed === 1 ? 2 : 1; b.setAttribute('aria-pressed', String(speed === 2)); return; }
-  document.querySelectorAll('.tabs button[data-mode]').forEach(o => o.setAttribute('aria-pressed', String(o === b)));
-  const m = b.dataset.mode;
-  if (m === 'work') { say('모두 자리로! 하던 일 계속해요.'); endAt = null; nextAuto = T + 45 + rnd() * 40; }
-  else { say(m === 'meeting' ? '대표님 요청으로 전체 회의를 열어요.' : '대표님 요청으로 팀장 스터디를 열어요.'); endAt = T + 28; }
-  setMode(m);
+document.querySelectorAll('.tabs button[data-speed]').forEach(b => b.addEventListener('click', () => {
+  speed = speed === 1 ? 2 : 1; b.setAttribute('aria-pressed', String(speed === 2));
 }));
 const clock = document.getElementById('clock');
 const tick = () => clock.textContent = new Intl.DateTimeFormat('ko-KR', {timeZone:'Asia/Seoul', month:'long', day:'numeric',
