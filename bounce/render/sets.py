@@ -92,12 +92,12 @@ LOOKS["dusk"] = dict(          # sunset: orange-pink sky, low warm sun, long sha
 LOOKS["aerial"] = dict(LOOKS["day"], haze=None,
                        dof=((18.0, 0.0), (10.0, 0.0), (5.5, 0.0)))     # high aerials: no haze wash, no blur
 LOOKS["kids"] = dict(          # kids-animation style: pastel, soft shadows, warm pink ambient, low contrast
-    exposure=-0.05, sat=1.08, contrast=0.0, lift=(0.008, 0.005, 0.01),
+    exposure=-0.05, sat=1.12, contrast=0.06, lift=(0.0, 0.0, 0.0),     # R&D 2026-12-19: less milky
     bloom=0.3, bloom_threshold=0.9, bloom_size=0.6,
     haze=dict(color="#e9e4ff", start=70.0, scale=170.0, max=0.5),
     dof=((18.0, 0.0), (10.0, 3.0), (5.5, 6.0)),
     sun=dict(energy=2.2, elev=58.0, az=-30.0, color="#fff6e8", angle=8.0),
-    ambient=dict(color="#f4dff0", strength=0.85),
+    ambient=dict(color="#f4dff0", strength=0.72),
     sky=[(0.0, "#fff1dc"), (0.06, "#d9f0ff"), (0.3, "#a9dcff"), (1.0, "#86c8f7")],
     clouds=[(0.5, "#fdf4ff"), (0.75, "#ffffff")])
 SET_LOOK = {"baseplate": "day", "baseplate_night": "night", "driveway": "day", "interior": "interior",

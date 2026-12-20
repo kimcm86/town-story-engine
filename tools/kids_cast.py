@@ -82,9 +82,14 @@ def body_uv(belly_front=-0.35, belly_y=(-9, 9)):
 def head_uv(r):
     """Planar front projection: the face picture covers the front of the head; the back clips to skin colour."""
     def f(v):
+        u, w = 0.5 + v[0] / (2.0 * r[0]) * 0.98, 0.5 - (v[1] + 0.06) / (2.0 * r[1]) * 0.98
         if v[2] > -0.15 * r[2]:
-            return (-1.0, -1.0)
-        return (0.5 + v[0] / (2.0 * r[0]) * 0.98, 0.5 - (v[1] + 0.06) / (2.0 * r[1]) * 0.98)
+            # back of the head: push the point straight outward past the picture's edge (R&D 2026-12-19).
+            # A triangle across the border then only samples the clear rim of the face picture: no crack line.
+            dx, dy = u - 0.5, w - 0.5
+            n = math.hypot(dx, dy) or 1.0
+            return (0.5 + dx / n * 0.8, 0.5 + dy / n * 0.8)
+        return (u, w)
     return f
 
 
@@ -281,7 +286,13 @@ def build(name, role, main, belly, legs=None, ears=None, extra=None, beak=False,
     # torso centre is 3 studs over the feet; the round body sits low (y -2.3 .. -0.5 in torso space)
     torso = ellipsoid((0, -1.35, 0), (0.98, 0.92, 0.84), nu=36, nv=24)
     head = ellipsoid((0, 0, 0), head_r, nu=40, nv=28, uv_fn=head_uv(head_r))
-    arm = lambda sx: ellipsoid((0, 0, 0), (0.28, 0.48, 0.3))
+    def arm(sx):
+        """Round stubby arm, tipped out at the bottom like a plush toy's (R&D 2026-12-19)."""
+        m = ellipsoid((0, 0, 0), (0.3, 0.46, 0.31))
+        a, py = math.radians(16) * sx, 0.43            # rotate around the shoulder (pivot is 0.43 above the centre)
+        ca, sa = math.cos(a), math.sin(a)
+        m["verts"] = [(x * ca - (y - py) * sa, x * sa + (y - py) * ca + py, z) for x, y, z in m["verts"]]
+        return m
     leg = ellipsoid((0, 0, -0.06), (0.36, 0.42, 0.42))
     parts = {
         "Torso": part((0, 0, 0), (0, 0, 0), None, torso, "body.png"),
@@ -308,6 +319,7 @@ def build(name, role, main, belly, legs=None, ears=None, extra=None, beak=False,
             accs.append(accessory("ear_in_%d" % sx, "Head", ellipsoid((sx * 0.78, 0.8, -0.08), (0.18, 0.17, 0.08)),
                                   hexrgb(belly)))
         accs.append(accessory("snout", "Head", ellipsoid((0, -0.3, -0.86), (0.36, 0.26, 0.2)), hexrgb(belly)))
+        accs.append(accessory("nose", "Head", ellipsoid((0, -0.2, -1.05), (0.13, 0.09, 0.07)), hexrgb("#4A2E22")))
     elif ears == "tuft":
         for k, (x, ang) in enumerate(((-0.12, -0.35), (0.0, 0.0), (0.14, 0.4))):
             m = ellipsoid((x + math.sin(ang) * 0.25, 1.12, 0.0), (0.08, 0.3, 0.08))
