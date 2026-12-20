@@ -638,7 +638,8 @@ def build_beat(plan, i):
             else:
                 lx, ly = d.get("x", a.value("root.x", t)), d.get("y", a.value("root.y", t))
                 lz, lyaw = d.get("z", 0.0), d.get("yaw", 0.0)
-            done = U.lie(a, t, lx, ly, lz, lyaw, face="sleep" if verb == "sleep" else d.get("face"))
+            done = U.lie(a, t, lx, ly, lz, lyaw, dur=d.get("dur", 0.45), belly=d.get("belly", False),  # dur 0.01: already lying
+                         face="sleep" if verb == "sleep" else d.get("face"))
             if verb == "sleep":
                 U.sleep_layer(a, done, dur)
         elif verb == "eat":                          # pair with "hold" of a cookie / pizza_slice

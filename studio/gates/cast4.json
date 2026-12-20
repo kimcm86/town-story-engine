@@ -6,9 +6,10 @@
   "escalate": null,
   "gates": {
     "concept": {
-      "status": "pending",
-      "attempts": 0,
-      "note": ""
+      "status": "pass",
+      "attempts": 1,
+      "note": "새 친구 10명 기획: tali(기린) miso(턱시도 고양이) pipo(병아리) tori(고슴도치) bomi(코끼리) tavi(여우) wobi(부엉이) pado(개구리) somi(양) nemu(코알라). 펭귄→양, 수달→코알라로 바꿈(새 3종 겹침·유명 펭귄 캐릭터 많음 / 수달은 mellow와 갈색 실루엣 겹침). cast 3과 같은 방식(kids3d)",
+      "at": "2026-12-20 17:20"
     },
     "build": {
       "status": "pending",

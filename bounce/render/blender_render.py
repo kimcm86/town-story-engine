@@ -342,7 +342,7 @@ def _bug_update(name, st, vis, t_now):
 # holes: anyone below the floor stands in a visible pit (dark hole + cracked rim chunks) that follows them
 HOLES = {}
 KIDS = {n for n, r in rigs.items() if r["data"].get("style") in ("kids", "kids3d")}
-HOLE_MIN = {n: (0.6 if n in KIDS else 0.08) for n in rigs}   # kids: a landing squash never cracks the ground
+HOLE_MIN = {n: (99.0 if n in KIDS else 0.08) for n in rigs}  # kids: never a hole (a floor sit drops the root ~1 stud: nubi_ball)
 
 
 def _make_hole(aname):

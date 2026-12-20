@@ -1,0 +1,1480 @@
+{
+ "cast": {
+  "nubi": "nubi",
+  "moko": "moko",
+  "lolo": "lolo",
+  "mellow": "mellow"
+ },
+ "beats": [
+  {
+   "text": "Oh no! Nubi lost his soccer ball!",
+   "set": "kids_meadow",
+   "life": [
+    0,
+    0
+   ],
+   "place": {
+    "nubi": [
+     -0.5,
+     -7,
+     10
+    ]
+   },
+   "do": [
+    {
+     "who": "nubi",
+     "do": "run",
+     "to": [
+      1.2,
+      1.5
+     ],
+     "at": 0
+    },
+    {
+     "who": "nubi",
+     "do": "shock",
+     "at": "w2"
+    },
+    {
+     "who": "nubi",
+     "do": "face",
+     "face": "sad",
+     "at": "w3"
+    },
+    {
+     "who": "nubi",
+     "do": "look",
+     "turn": 25,
+     "at": "w4"
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": "nubi",
+     "size": "medium",
+     "height": "shoulder",
+     "az": 10,
+     "follow": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "big_tree",
+     "name": "tree",
+     "pos": [
+      -8.5,
+      -6.5,
+      0
+     ]
+    },
+    {
+     "prop": "slide",
+     "name": "slide",
+     "pos": [
+      8.5,
+      -9.0,
+      0
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "whoosh",
+     "w0",
+     0.4
+    ]
+   ],
+   "not_shown": {
+    "ball": "the ball is lost: Nubi cannot find it",
+    "soccer": "the ball is lost"
+   }
+  },
+  {
+   "text": "\"Where did my ball go?\" asks Nubi.",
+   "set": "kids_meadow",
+   "life": [
+    0,
+    0
+   ],
+   "place": {
+    "nubi": [
+     1.2,
+     1.5,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "nubi",
+     "do": "face",
+     "face": "sad",
+     "at": 0
+    },
+    {
+     "who": "nubi",
+     "do": "look",
+     "turn": -25,
+     "at": "w1"
+    },
+    {
+     "who": "nubi",
+     "do": "look",
+     "turn": 25,
+     "at": "w4"
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": "nubi",
+     "size": "close",
+     "height": "shoulder",
+     "az": -10
+    }
+   ],
+   "props": [
+    {
+     "prop": "big_tree",
+     "name": "tree",
+     "pos": [
+      -8.5,
+      -6.5,
+      0
+     ]
+    },
+    {
+     "prop": "slide",
+     "name": "slide",
+     "pos": [
+      8.5,
+      -9.0,
+      0
+     ]
+    }
+   ],
+   "not_shown": {
+    "ball": "he is asking where it is: it is still lost"
+   }
+  },
+  {
+   "text": "His friends run over to help.",
+   "set": "kids_meadow",
+   "life": [
+    0,
+    0
+   ],
+   "place": {
+    "nubi": [
+     1.2,
+     1.5,
+     0
+    ],
+    "moko": [
+     -2.5,
+     -6.5,
+     -5
+    ],
+    "lolo": [
+     -5.5,
+     -10,
+     -10
+    ]
+   },
+   "do": [
+    {
+     "who": "moko",
+     "do": "run",
+     "to": [
+      -1.2,
+      -1.5
+     ],
+     "at": 0
+    },
+    {
+     "who": "lolo",
+     "do": "run",
+     "to": [
+      -3.6,
+      -4.5
+     ],
+     "at": 0
+    },
+    {
+     "who": "nubi",
+     "do": "face",
+     "face": "sad",
+     "at": 0
+    },
+    {
+     "who": "moko",
+     "do": "face",
+     "face": "happy",
+     "at": "w3"
+    },
+    {
+     "who": "lolo",
+     "do": "face",
+     "face": "happy",
+     "at": "w3"
+    },
+    {
+     "who": "nubi",
+     "do": "face",
+     "face": "happy",
+     "at": "w4"
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": [
+      "nubi",
+      "moko",
+      "lolo"
+     ],
+     "size": "medium",
+     "height": "chest",
+     "az": 15,
+     "world_az": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "big_tree",
+     "name": "tree",
+     "pos": [
+      -8.5,
+      -6.5,
+      0
+     ]
+    },
+    {
+     "prop": "slide",
+     "name": "slide",
+     "pos": [
+      8.5,
+      -9.0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "text": "Moko looks behind the big tree.",
+   "set": "kids_meadow",
+   "life": [
+    0,
+    0
+   ],
+   "place": {
+    "moko": [
+     -5.4,
+     -6.0,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "moko",
+     "do": "hop",
+     "at": 0
+    },
+    {
+     "who": "moko",
+     "do": "look",
+     "turn": -35,
+     "at": "w2"
+    },
+    {
+     "who": "moko",
+     "do": "face",
+     "face": "confused",
+     "at": "w2"
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": [
+      "moko",
+      "prop:tree"
+     ],
+     "size": "medium",
+     "height": "chest",
+     "az": -20,
+     "world_az": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "big_tree",
+     "name": "tree",
+     "pos": [
+      -8.5,
+      -6.5,
+      0
+     ]
+    },
+    {
+     "prop": "slide",
+     "name": "slide",
+     "pos": [
+      8.5,
+      -9.0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "text": "\"Not here!\" says Moko.",
+   "set": "kids_meadow",
+   "life": [
+    0,
+    0
+   ],
+   "place": {
+    "moko": [
+     -5.4,
+     -6.0,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "moko",
+     "do": "face",
+     "face": "sad",
+     "at": 0
+    },
+    {
+     "who": "moko",
+     "do": "look",
+     "turn": 20,
+     "at": "w1"
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": "moko",
+     "size": "close",
+     "height": "shoulder",
+     "az": -25,
+     "world_az": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "big_tree",
+     "name": "tree",
+     "pos": [
+      -8.5,
+      -6.5,
+      0
+     ]
+    },
+    {
+     "prop": "slide",
+     "name": "slide",
+     "pos": [
+      8.5,
+      -9.0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "text": "Lolo looks under the tall slide.",
+   "set": "kids_meadow",
+   "life": [
+    0,
+    0
+   ],
+   "place": {
+    "lolo": [
+     5.0,
+     -4.5,
+     10
+    ]
+   },
+   "do": [
+    {
+     "who": "lolo",
+     "do": "hop",
+     "at": 0
+    },
+    {
+     "who": "lolo",
+     "do": "look",
+     "turn": -25,
+     "nod": 20,
+     "at": "w2"
+    },
+    {
+     "who": "lolo",
+     "do": "face",
+     "face": "confused",
+     "at": "w2"
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": [
+      "lolo",
+      "prop:slide"
+     ],
+     "size": "medium",
+     "height": "chest",
+     "az": -40,
+     "world_az": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "big_tree",
+     "name": "tree",
+     "pos": [
+      -8.5,
+      -6.5,
+      0
+     ]
+    },
+    {
+     "prop": "slide",
+     "name": "slide",
+     "pos": [
+      8.5,
+      -9.0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "text": "\"Not here, either!\" says Lolo.",
+   "set": "kids_meadow",
+   "life": [
+    0,
+    0
+   ],
+   "place": {
+    "lolo": [
+     5.0,
+     -5.0,
+     20
+    ]
+   },
+   "do": [
+    {
+     "who": "lolo",
+     "do": "face",
+     "face": "sad",
+     "at": 0
+    },
+    {
+     "who": "lolo",
+     "do": "look",
+     "turn": 20,
+     "at": "w2"
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": "lolo",
+     "size": "close",
+     "height": "shoulder",
+     "az": 15,
+     "world_az": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "big_tree",
+     "name": "tree",
+     "pos": [
+      -8.5,
+      -6.5,
+      0
+     ]
+    },
+    {
+     "prop": "slide",
+     "name": "slide",
+     "pos": [
+      8.5,
+      -9.0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "text": "Nubi sits down. He feels so sad.",
+   "set": "kids_meadow",
+   "life": [
+    0,
+    0
+   ],
+   "place": {
+    "nubi": [
+     1.2,
+     1.5,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "nubi",
+     "do": "sit",
+     "on": "floor",
+     "at": "w0"
+    },
+    {
+     "who": "nubi",
+     "do": "face",
+     "face": "sad",
+     "at": "w2"
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": "nubi",
+     "size": "medium",
+     "height": "shoulder",
+     "az": 20
+    },
+    {
+     "at": "w3",
+     "on": "nubi",
+     "size": "medium",
+     "height": "chest",
+     "az": -15
+    }
+   ],
+   "props": [
+    {
+     "prop": "big_tree",
+     "name": "tree",
+     "pos": [
+      -8.5,
+      -6.5,
+      0
+     ]
+    },
+    {
+     "prop": "slide",
+     "name": "slide",
+     "pos": [
+      8.5,
+      -9.0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "text": "Lolo waves to him. \"Don't give up, Nubi!\"",
+   "set": "kids_meadow",
+   "life": [
+    0,
+    0
+   ],
+   "place": {
+    "nubi": [
+     1.6,
+     1.5,
+     -10
+    ],
+    "lolo": [
+     -2.6,
+     -0.6,
+     25
+    ]
+   },
+   "do": [
+    {
+     "who": "nubi",
+     "do": "sit",
+     "on": "floor",
+     "at": 0
+    },
+    {
+     "who": "nubi",
+     "do": "face",
+     "face": "sad",
+     "at": 0
+    },
+    {
+     "who": "lolo",
+     "do": "wave",
+     "at": "w1"
+    },
+    {
+     "who": "lolo",
+     "do": "face",
+     "face": "happy",
+     "at": "w1"
+    },
+    {
+     "who": "nubi",
+     "do": "face",
+     "face": "happy",
+     "at": "w6"
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": [
+      "nubi",
+      "lolo"
+     ],
+     "size": "medium",
+     "height": "chest",
+     "az": 0,
+     "world_az": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "big_tree",
+     "name": "tree",
+     "pos": [
+      -8.5,
+      -6.5,
+      0
+     ]
+    },
+    {
+     "prop": "slide",
+     "name": "slide",
+     "pos": [
+      8.5,
+      -9.0,
+      0
+     ]
+    }
+   ],
+   "not_shown": {
+    "give": "'give up' (do not stop trying), not handing something over"
+   }
+  },
+  {
+   "text": "They all look high and low.",
+   "set": "kids_meadow",
+   "life": [
+    0,
+    0
+   ],
+   "place": {
+    "nubi": [
+     1.2,
+     1.5,
+     0
+    ],
+    "moko": [
+     -1.2,
+     -1.5,
+     5
+    ],
+    "lolo": [
+     -3.6,
+     -4.5,
+     10
+    ]
+   },
+   "do": [
+    {
+     "who": "moko",
+     "do": "look",
+     "turn": 25,
+     "nod": 15,
+     "at": "w3"
+    },
+    {
+     "who": "lolo",
+     "do": "look",
+     "turn": -25,
+     "nod": -15,
+     "at": "w4"
+    },
+    {
+     "who": "nubi",
+     "do": "look",
+     "turn": -25,
+     "nod": 15,
+     "at": "w3"
+    },
+    {
+     "who": "nubi",
+     "do": "look",
+     "turn": 20,
+     "nod": -15,
+     "at": "w4"
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": [
+      "nubi",
+      "moko",
+      "lolo"
+     ],
+     "size": "medium",
+     "height": "chest",
+     "az": 0,
+     "world_az": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "big_tree",
+     "name": "tree",
+     "pos": [
+      -8.5,
+      -6.5,
+      0
+     ]
+    },
+    {
+     "prop": "slide",
+     "name": "slide",
+     "pos": [
+      8.5,
+      -9.0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "text": "Then they hear a sleepy snore.",
+   "set": "kids_meadow",
+   "life": [
+    0,
+    0
+   ],
+   "place": {
+    "nubi": [
+     1.2,
+     1.5,
+     0
+    ],
+    "moko": [
+     -1.2,
+     -1.5,
+     5
+    ],
+    "lolo": [
+     -3.6,
+     -4.5,
+     10
+    ]
+   },
+   "do": [
+    {
+     "who": "nubi",
+     "do": "shock",
+     "at": "w3"
+    },
+    {
+     "who": "moko",
+     "do": "shock",
+     "at": "w3+0.1"
+    },
+    {
+     "who": "lolo",
+     "do": "shock",
+     "at": "w3+0.2"
+    },
+    {
+     "who": "nubi",
+     "do": "face",
+     "face": "confused",
+     "at": "w4"
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": [
+      "nubi",
+      "moko",
+      "lolo"
+     ],
+     "size": "medium",
+     "height": "chest",
+     "az": 0,
+     "world_az": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "big_tree",
+     "name": "tree",
+     "pos": [
+      -8.5,
+      -6.5,
+      0
+     ]
+    },
+    {
+     "prop": "slide",
+     "name": "slide",
+     "pos": [
+      8.5,
+      -9.0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "text": "It is Mellow, napping in the sandbox!",
+   "set": "kids_meadow",
+   "life": [
+    0,
+    0
+   ],
+   "place": {
+    "mellow": [
+     -2,
+     -3,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "mellow",
+     "do": "sleep",
+     "x": -2.0,
+     "y": -4.2,
+     "z": 0.55,
+     "yaw": 0,
+     "belly": true,
+     "at": 0,
+     "dur": 0.01
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": [
+      "mellow",
+      "prop:sandbox"
+     ],
+     "size": "medium",
+     "height": "shoulder",
+     "az": 10,
+     "world_az": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "sandbox",
+     "name": "sandbox",
+     "pos": [
+      -2.0,
+      -3.0,
+      0
+     ]
+    },
+    {
+     "prop": "soccer_ball",
+     "name": "ball",
+     "pos": [
+      -2.0,
+      -1.6,
+      0.45
+     ]
+    }
+   ]
+  },
+  {
+   "text": "What is under his head?",
+   "set": "kids_meadow",
+   "life": [
+    0,
+    0
+   ],
+   "place": {
+    "mellow": [
+     -2,
+     -3,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "mellow",
+     "do": "sleep",
+     "x": -2.0,
+     "y": -4.2,
+     "z": 0.55,
+     "yaw": 0,
+     "belly": true,
+     "at": 0,
+     "dur": 0.01
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": [
+      "mellow",
+      "prop:ball"
+     ],
+     "size": "close",
+     "height": "shoulder",
+     "az": -15,
+     "world_az": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "sandbox",
+     "name": "sandbox",
+     "pos": [
+      -2.0,
+      -3.0,
+      0
+     ]
+    },
+    {
+     "prop": "soccer_ball",
+     "name": "ball",
+     "pos": [
+      -2.0,
+      -1.6,
+      0.45
+     ]
+    }
+   ]
+  },
+  {
+   "text": "The soccer ball! It is his pillow!",
+   "set": "kids_meadow",
+   "life": [
+    0,
+    0
+   ],
+   "place": {
+    "mellow": [
+     -2,
+     -3,
+     0
+    ],
+    "nubi": [
+     4.0,
+     2.0,
+     35
+    ],
+    "moko": [
+     6.0,
+     -1.5,
+     35
+    ],
+    "lolo": [
+     8.0,
+     -5.0,
+     35
+    ]
+   },
+   "do": [
+    {
+     "who": "mellow",
+     "do": "sleep",
+     "x": -2.0,
+     "y": -4.2,
+     "z": 0.55,
+     "yaw": 0,
+     "belly": true,
+     "at": 0,
+     "dur": 0.01
+    },
+    {
+     "who": "nubi",
+     "do": "shock",
+     "at": "w1"
+    },
+    {
+     "who": "nubi",
+     "do": "face",
+     "face": "joy",
+     "at": "w2"
+    },
+    {
+     "who": "moko",
+     "do": "face",
+     "face": "joy",
+     "at": "w2"
+    },
+    {
+     "who": "lolo",
+     "do": "face",
+     "face": "grin",
+     "at": "w5"
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": [
+      "mellow",
+      "prop:ball"
+     ],
+     "size": "medium",
+     "height": "shoulder",
+     "az": -25,
+     "world_az": true
+    },
+    {
+     "at": "w3",
+     "on": [
+      "nubi",
+      "moko",
+      "lolo"
+     ],
+     "size": "medium",
+     "height": "chest",
+     "az": -20,
+     "world_az": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "sandbox",
+     "name": "sandbox",
+     "pos": [
+      -2.0,
+      -3.0,
+      0
+     ]
+    },
+    {
+     "prop": "soccer_ball",
+     "name": "ball",
+     "pos": [
+      -2.0,
+      -1.6,
+      0.45
+     ]
+    }
+   ]
+  },
+  {
+   "text": "Mellow yawns and opens his eyes.",
+   "set": "kids_meadow",
+   "life": [
+    0,
+    0
+   ],
+   "place": {
+    "mellow": [
+     -2,
+     -2.6,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "mellow",
+     "do": "sit",
+     "on": "floor",
+     "at": 0
+    },
+    {
+     "who": "mellow",
+     "do": "face",
+     "face": "sleep",
+     "at": 0
+    },
+    {
+     "who": "mellow",
+     "do": "pose",
+     "pose": "both_arms_up",
+     "face": "shock",
+     "at": "w1"
+    },
+    {
+     "who": "mellow",
+     "do": "face",
+     "face": "happy",
+     "at": "w4"
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": "mellow",
+     "size": "medium",
+     "height": "shoulder",
+     "az": 0,
+     "world_az": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "sandbox",
+     "name": "sandbox",
+     "pos": [
+      -2.0,
+      -3.0,
+      0
+     ]
+    },
+    {
+     "prop": "soccer_ball",
+     "name": "ball",
+     "pos": [
+      -4.4,
+      -1.6,
+      0.55
+     ]
+    }
+   ]
+  },
+  {
+   "text": "\"Oh! Is this your ball, Nubi?\"",
+   "set": "kids_meadow",
+   "life": [
+    0,
+    0
+   ],
+   "place": {
+    "mellow": [
+     0.8,
+     2.4,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "mellow",
+     "do": "hold",
+     "item": "ball",
+     "at": 0
+    },
+    {
+     "who": "mellow",
+     "do": "face",
+     "face": "happy",
+     "at": 0
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": "mellow",
+     "size": "medium",
+     "height": "shoulder",
+     "az": 0,
+     "world_az": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "sandbox",
+     "name": "sandbox",
+     "pos": [
+      -2.0,
+      -3.0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "text": "Mellow gives the ball to Nubi.",
+   "set": "kids_meadow",
+   "life": [
+    0,
+    0
+   ],
+   "place": {
+    "mellow": [
+     2.6,
+     1.2,
+     0
+    ],
+    "nubi": [
+     -1.8,
+     -2.6,
+     -30
+    ]
+   },
+   "do": [
+    {
+     "who": "mellow",
+     "do": "hold",
+     "item": "ball",
+     "at": 0,
+     "until": "w4"
+    },
+    {
+     "who": "mellow",
+     "do": "face",
+     "face": "happy",
+     "at": 0
+    },
+    {
+     "who": "mellow",
+     "do": "give",
+     "to": "nubi",
+     "item": "ball",
+     "at": "w4"
+    },
+    {
+     "who": "nubi",
+     "do": "face",
+     "face": "joy",
+     "at": "w4"
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": "mellow",
+     "size": "medium",
+     "height": "shoulder",
+     "az": 0,
+     "world_az": true
+    },
+    {
+     "at": "w2",
+     "on": "nubi",
+     "size": "medium",
+     "height": "shoulder",
+     "az": -20,
+     "world_az": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "sandbox",
+     "name": "sandbox",
+     "pos": [
+      -2.0,
+      -3.0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "text": "Nubi jumps for joy. \"Thank you, friends!\"",
+   "set": "kids_meadow",
+   "life": [
+    0,
+    0
+   ],
+   "place": {
+    "nubi": [
+     2.6,
+     1.5,
+     -5
+    ],
+    "moko": [
+     0.0,
+     -0.6,
+     0
+    ],
+    "lolo": [
+     -2.6,
+     -2.7,
+     5
+    ],
+    "mellow": [
+     -5.2,
+     -4.8,
+     10
+    ]
+   },
+   "do": [
+    {
+     "who": "nubi",
+     "do": "hold",
+     "item": "ball",
+     "at": 0
+    },
+    {
+     "who": "nubi",
+     "do": "face",
+     "face": "joy",
+     "at": 0
+    },
+    {
+     "who": "nubi",
+     "do": "jump",
+     "at": "w1"
+    },
+    {
+     "who": "moko",
+     "do": "face",
+     "face": "joy",
+     "at": "w4"
+    },
+    {
+     "who": "lolo",
+     "do": "face",
+     "face": "joy",
+     "at": "w4"
+    },
+    {
+     "who": "mellow",
+     "do": "face",
+     "face": "happy",
+     "at": "w4"
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": "nubi",
+     "size": "medium",
+     "height": "shoulder",
+     "az": 10
+    },
+    {
+     "at": "w4",
+     "on": [
+      "nubi",
+      "moko",
+      "lolo",
+      "mellow"
+     ],
+     "size": "medium",
+     "height": "chest",
+     "az": 15,
+     "world_az": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "sandbox",
+     "name": "sandbox",
+     "pos": [
+      -2.0,
+      -3.0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "text": "Good friends help you look for things.",
+   "set": "kids_meadow",
+   "life": [
+    0,
+    0
+   ],
+   "place": {
+    "nubi": [
+     2.6,
+     1.5,
+     -5
+    ],
+    "moko": [
+     0.0,
+     -0.6,
+     0
+    ],
+    "lolo": [
+     -2.6,
+     -2.7,
+     5
+    ],
+    "mellow": [
+     -5.2,
+     -4.8,
+     10
+    ]
+   },
+   "do": [
+    {
+     "who": "nubi",
+     "do": "hold",
+     "item": "ball",
+     "at": 0
+    },
+    {
+     "who": "moko",
+     "do": "hop",
+     "at": "w1"
+    },
+    {
+     "who": "lolo",
+     "do": "wave",
+     "at": "w2"
+    },
+    {
+     "who": "mellow",
+     "do": "wave",
+     "at": "w3"
+    },
+    {
+     "who": "nubi",
+     "do": "hop",
+     "at": "w4"
+    },
+    {
+     "who": "moko",
+     "do": "face",
+     "face": "joy",
+     "at": 0
+    },
+    {
+     "who": "lolo",
+     "do": "face",
+     "face": "joy",
+     "at": 0
+    },
+    {
+     "who": "mellow",
+     "do": "face",
+     "face": "happy",
+     "at": 0
+    },
+    {
+     "who": "nubi",
+     "do": "face",
+     "face": "joy",
+     "at": 0
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": [
+      "nubi",
+      "moko",
+      "lolo",
+      "mellow"
+     ],
+     "size": "medium",
+     "height": "chest",
+     "az": 15,
+     "world_az": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "sandbox",
+     "name": "sandbox",
+     "pos": [
+      -2.0,
+      -3.0,
+      0
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -343,7 +343,7 @@ class Actor:
         z = p["root.z"]
         g = max(0.0, min(1.0, p["root.ground"]))
         if g > 0:
-            z = z - g * lowest_point(eul)
+            z = z - g * lowest_point(eul, self.avatar)
         return dict(loc=(x, y, z), yaw=math.radians(p["root.yaw"]), eul=eul, pose=p)
 
     def bounds(self, t, hair=0.6):
@@ -491,10 +491,61 @@ def body_points(eul):
     return pts, head
 
 
-def lowest_point(eul):
+_BODY = {}
+
+
+def body_shape(avatar):
+    """Part table for ground contact: the Roblox block body (PARTS) for most avatars; for sculpted kids avatars
+    (style kids3d: short legs, hips at ~0.8 not 2) their real pivots and part boxes from avatar.json, so a floor
+    sit does not bury them (nubi_ball 2026-12-20). Returns (torso corners rel. torso centre, parts) or None."""
+    if avatar in _BODY:
+        return _BODY[avatar]
+    shape = None
+    try:
+        import json as _json
+        import os as _os
+        fn = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "assets", "avatars_classic",
+                           str(avatar), "avatar.json")
+        d = _json.load(open(fn)) if _os.path.exists(fn) else {}
+        if d.get("style") == "kids3d" and d.get("boxes") and d.get("pivots"):
+            tc = d["pivots"]["Torso"]
+            lo, hi = d["boxes"]["Torso"]
+            corners = [(x - tc[0], y - tc[1], z - tc[2]) for x in (lo[0], hi[0]) for y in (lo[1], hi[1])
+                       for z in (lo[2], hi[2])]
+            parts = {}
+            for name in PARTS:
+                if name not in d["boxes"] or name not in d["pivots"]:
+                    continue
+                pv = d["pivots"][name]
+                blo, bhi = d["boxes"][name]
+                cen = [(blo[k] + bhi[k]) / 2 - pv[k] for k in range(3)]
+                half = [(bhi[k] - blo[k]) / 2 for k in range(3)]
+                parts[name] = ((pv[0] - tc[0], pv[1] - tc[1], pv[2] - tc[2]), half, cen)
+            shape = (corners, parts, tc[2])
+    except Exception:
+        shape = None
+    _BODY[avatar] = shape
+    return shape
+
+
+def lowest_point(eul, avatar=None):
     """Lowest z of the posed body in root space (root at the feet, torso centre at z=3) for ground contact."""
     T = _euler(eul["Torso"])
     low = 1e9
+    shape = body_shape(avatar) if avatar else None
+    if shape:
+        corners, parts, th = shape
+        for v in corners:
+            low = min(low, _mv(T, v)[2] + th)
+        for name, (piv, half, cen) in parts.items():
+            M = _mm(T, joint_matrix(name, eul[name]))
+            pw = _mv(T, piv)
+            for sx in (-1, 1):
+                for sy in (-1, 1):
+                    for sz in (-1, 1):
+                        v = (cen[0] + sx * half[0], cen[1] + sy * half[1], cen[2] + sz * half[2])
+                        low = min(low, _mv(M, v)[2] + pw[2] + th)
+        return low
     # torso box 2 x 1 x 2
     for sx in (-1, 1):
         for sy in (-0.5, 0.5):

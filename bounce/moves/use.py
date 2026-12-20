@@ -41,11 +41,19 @@ def alive_layer(a, t0, t1, deg=1.6):
     return t1
 
 
-def lie(a, t, x, y, z=0.0, yaw=0.0, dur=0.45, face=None):
+def lie(a, t, x, y, z=0.0, yaw=0.0, dur=0.45, face=None, belly=False):
     """Lie flat on the back at (x, y) on a surface z high (floor 0, mattress top ~2.5), head toward `yaw`
-    (yaw 0 = head at -y). Arms rest at the sides, a slight head lift so the face reads from a high camera."""
+    (yaw 0 = head at -y). Arms rest at the sides, a slight head lift so the face reads from a high camera.
+    belly=True: lie on the tummy instead, head toward the facing direction (yaw 0 = head at +y, toward the
+    lens), head lifted to look ahead and arms forward under the chin (a nap with the chin on a pillow)."""
     if face:
         a.face(t, face)
+    if belly:
+        a.move(t, dur, {"root.x": x, "root.y": y, "root.z": z, "root.yaw": yaw, "torso.pitch": 90.0,
+                        "torso.roll": 0.0, "torso.twist": 0.0, "head.nod": -70.0, "head.turn": 0.0, "head.tilt": 0.0,
+                        "larm.swing": 150.0, "rarm.swing": 150.0, "larm.raise": 18.0, "rarm.raise": 18.0,
+                        "lleg.swing": 0.0, "rleg.swing": 0.0, "lleg.raise": 4.0, "rleg.raise": 4.0}, ease="smooth")
+        return t + dur
     a.move(t, dur, {"root.x": x, "root.y": y, "root.z": z, "root.yaw": yaw, "torso.pitch": -90.0,
                     "torso.roll": 0.0, "torso.twist": 0.0, "head.nod": -12.0, "head.turn": 0.0, "head.tilt": 0.0,
                     "larm.swing": 0.0, "rarm.swing": 0.0, "larm.raise": 6.0, "rarm.raise": 6.0,

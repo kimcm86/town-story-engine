@@ -449,8 +449,10 @@ A second style for original preschool (3-6) animal-friend stories. Same pipeline
 - **Set** `kids_meadow` (look `kids`: pastel sky, warm soft light, low contrast): cream clearing at the origin, a
   winding path to a red-capped mushroom house (-9, -26), lollipop trees, bushes, hills, flowers. No extras: use
   `"life": [0, 0]` (the crowd pool is Roblox kids).
-- **Soft landings:** kids avatars never get the cracked pit on jumps and landings (only below 0.6 studs of real
-  sinking, and then a soft green hole without broken chunks). Dust puffs stay (they are soft).
+- **Soft landings:** kids avatars never get a pit or hole (2026-12-20: a floor sit drops the root about a stud,
+  which used to draw a green hole). Dust puffs stay (they are soft).
+- **Already lying:** `{"do": "sleep", "x", "y", "z", "yaw", "dur": 0.01}` starts a beat lying down (no lie-down
+  motion replayed when a sleeper continues into the next beat).
 - **Pace:** slower than the Roblox shorts: about 2.5 words per second, shots up to 3 s, one simple idea (sharing,
   colours, counting, feelings) per story, a warm ending. Upload as "made for kids".
 
