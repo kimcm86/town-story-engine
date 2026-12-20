@@ -96,8 +96,9 @@ class FaceCtl:
         lo = min(lo, up + 3)                       # the lower lid never passes the upper one
         shut = lo >= up - 1 and "cap_L" in self.obs   # lids met: show the smooth shut-eye patch instead
         for sd in "LR":
-            for nm in ("eye_", "lidU_", "lidD_"):
-                self.obs[nm + sd].hide_render = shut
+            for nm in ("eye_", "lidU_", "lidD_", "rim_"):
+                if nm + sd in self.obs:
+                    self.obs[nm + sd].hide_render = shut
             for nm in ("cap_", "capline_"):
                 if nm + sd in self.obs:
                     self.obs[nm + sd].hide_render = not shut

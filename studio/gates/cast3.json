@@ -1,82 +1,86 @@
 {
- "name": "cast3",
- "kind": "character",
- "started": "2026-12-20 10:27",
- "loops": [
-  {
-   "n": 1,
-   "gate": "character_review",
-   "reason": "참고 사진 대비 약 70%. 1) 눈 감으면 공 껍데기 눈꺼풀+이음선이 보임 2) 옆모습에서 눈알이 머리 밖으로 튀어나옴 3) 입꼬리 주름·입 주변 이음선(nubi, mellow) 4) mellow가 곰처럼 보임 5) 머리가 참고보다 작고 팔다리가 가늘어 귀여움이 약함",
-   "fix_at": "build",
-   "at": "2026-12-20 10:27",
-   "meeting": "studio/meetings/2026-12-20-cast3-character_review-loop1.md"
+  "name": "cast3",
+  "kind": "character",
+  "started": "2026-12-20 10:27",
+  "loops": [
+    {
+      "n": 1,
+      "gate": "character_review",
+      "reason": "참고 사진 대비 약 70%. 1) 눈 감으면 공 껍데기 눈꺼풀+이음선이 보임 2) 옆모습에서 눈알이 머리 밖으로 튀어나옴 3) 입꼬리 주름·입 주변 이음선(nubi, mellow) 4) mellow가 곰처럼 보임 5) 머리가 참고보다 작고 팔다리가 가늘어 귀여움이 약함",
+      "fix_at": "build",
+      "at": "2026-12-20 10:27",
+      "meeting": "studio/meetings/2026-12-20-cast3-character_review-loop1.md"
+    },
+    {
+      "n": 2,
+      "gate": "character_review",
+      "reason": "약 75%로 좋아졌지만: 1) 눈 둘레에 들쭉날쭉한 흰 테두리(가까운 장면에서 보임) 2) 옆모습에서 눈 흰자가 아직 머리 밖으로 튀어나옴(moko, lolo, nubi) 3) nubi 눈 감으면 주황 얼룩 원판이 눈을 덮음 4) mellow 머리가 옆·뒤에서 네모 상자처럼 보이고 앞에서는 아직 곰처럼 보임",
+      "fix_at": "build",
+      "at": "2026-12-20 11:40",
+      "meeting": "studio/meetings/2026-12-20-cast3-character_review-loop2.md"
+    },
+    {
+      "n": 3,
+      "gate": "character_review",
+      "reason": "약 78%. 남은 문제: 1) moko 옆모습 눈 흰자가 아직 윤곽 밖으로 보임 2) 감은 눈 주변에 둥근 패치 경계선(moko, lolo) 3) mellow가 하마처럼 보이고 눈가에 긁힌 듯한 주름 4) 줄 선 사진에서 눈이 정면이 아닌 옆을 봄",
+      "fix_at": "build",
+      "at": "2026-12-20 14:11",
+      "meeting": "studio/meetings/2026-12-20-cast3-character_review-loop3.md"
+    }
+  ],
+  "escalate": null,
+  "gates": {
+    "concept": {
+      "status": "pass",
+      "attempts": 1,
+      "note": "대표님 참고 사진(파오파오·토끼·진저브레드) 느낌: 조각한 3D, 공 쌓기 금지",
+      "at": "2026-12-20 10:27"
+    },
+    "build": {
+      "status": "pass",
+      "attempts": 4,
+      "note": "대표님 수정 요청 반영: lolo 작은 구슬 눈(B안), 시선 정면, 감은 눈 경계선, moko 옆모습, mellow 카피바라 쪽으로",
+      "at": "2026-12-20 15:46"
+    },
+    "bugcheck": {
+      "status": "pass",
+      "attempts": 4,
+      "note": "회귀 렌더 3종 오류 0, 컴파일 통과",
+      "at": "2026-12-20 15:46"
+    },
+    "character_review": {
+      "status": "pass",
+      "attempts": 4,
+      "note": "lolo·moko·nubi 합격. mellow는 옆·비스듬히는 카피바라, 정면은 돼지·곰처럼 보일 수 있음 → 대표님 판단에 표시",
+      "at": "2026-12-20 15:46"
+    },
+    "copyright": {
+      "status": "pass",
+      "attempts": 1,
+      "note": "이름 4개 기존 검색 확인 완료(nubi, mellow 변경 반영). 모양: 흔한 동물 귀여움 요소만 사용, 특정 캐릭터 고유 특징(색 조합, 옷, 소품) 겹침 없음. 상표 검색은 채널·상품 사용 전 별도",
+      "at": "2026-12-20 15:46"
+    },
+    "legal": {
+      "status": "skip",
+      "attempts": 1,
+      "note": "법 조항·사실 주장이 없는 캐릭터 디자인이라 해당 없음",
+      "at": "2026-12-20 15:46"
+    },
+    "gm_test": {
+      "status": "pass",
+      "attempts": 1,
+      "note": "총괄 직접 확인: 단체·여러 각도·표정·동작 사진, One Cookie 장면에 넣어 렌더 오류 0. 참고 사진 대비 약 80%",
+      "at": "2026-12-20 15:46"
+    },
+    "ceo": {
+      "status": "redo",
+      "attempts": 0,
+      "note": ""
+    }
   },
-  {
-   "n": 2,
-   "gate": "character_review",
-   "reason": "약 75%로 좋아졌지만: 1) 눈 둘레에 들쭉날쭉한 흰 테두리(가까운 장면에서 보임) 2) 옆모습에서 눈 흰자가 아직 머리 밖으로 튀어나옴(moko, lolo, nubi) 3) nubi 눈 감으면 주황 얼룩 원판이 눈을 덮음 4) mellow 머리가 옆·뒤에서 네모 상자처럼 보이고 앞에서는 아직 곰처럼 보임",
-   "fix_at": "build",
-   "at": "2026-12-20 11:40",
-   "meeting": "studio/meetings/2026-12-20-cast3-character_review-loop2.md"
-  },
-  {
-   "n": 3,
-   "gate": "character_review",
-   "reason": "약 78%. 남은 문제: 1) moko 옆모습 눈 흰자가 아직 윤곽 밖으로 보임 2) 감은 눈 주변에 둥근 패치 경계선(moko, lolo) 3) mellow가 하마처럼 보이고 눈가에 긁힌 듯한 주름 4) 줄 선 사진에서 눈이 정면이 아닌 옆을 봄",
-   "fix_at": "build",
-   "at": "2026-12-20 14:11",
-   "meeting": "studio/meetings/2026-12-20-cast3-character_review-loop3.md"
+  "ceo_decision": {
+    "at": "2026-12-20 15:05",
+    "status": "changes",
+    "note": "lolo 눈동자/눈 크기 작게"
   }
- ],
- "escalate": null,
- "gates": {
-  "concept": {
-   "status": "pass",
-   "attempts": 1,
-   "note": "대표님 참고 사진(파오파오·토끼·진저브레드) 느낌: 조각한 3D, 공 쌓기 금지",
-   "at": "2026-12-20 10:27"
-  },
-  "build": {
-   "status": "redo",
-   "attempts": 3,
-   "note": "",
-   "at": "2026-12-20 14:11"
-  },
-  "bugcheck": {
-   "status": "redo",
-   "attempts": 3,
-   "note": "",
-   "at": "2026-12-20 14:11"
-  },
-  "character_review": {
-   "status": "fail",
-   "attempts": 3,
-   "note": "약 78%. 남은 문제: 1) moko 옆모습 눈 흰자가 아직 윤곽 밖으로 보임 2) 감은 눈 주변에 둥근 패치 경계선(moko, lolo) 3) mellow가 하마처럼 보이고 눈가에 긁힌 듯한 주름 4) 줄 선 사진에서 눈이 정면이 아닌 옆을 봄"
-  },
-  "copyright": {
-   "status": "redo",
-   "attempts": 0,
-   "note": ""
-  },
-  "legal": {
-   "status": "redo",
-   "attempts": 0,
-   "note": ""
-  },
-  "gm_test": {
-   "status": "redo",
-   "attempts": 0,
-   "note": ""
-  },
-  "ceo": {
-   "status": "redo",
-   "attempts": 0,
-   "note": ""
-  }
- },
- "ceo_decision": {
-  "at": "2026-12-20 15:05",
-  "status": "changes",
-  "note": "lolo 눈동자/눈 크기 작게"
- }
 }

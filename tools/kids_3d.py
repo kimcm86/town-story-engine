@@ -838,7 +838,9 @@ def build(name):
         lframe.parent, lframe.location, lframe.rotation_euler = att["Head"], c, Lm.to_euler()
         lframe.scale = (r, r * EFLAT, r)
         ob.parent = lframe
-        ob.rotation_euler = Lm.inverted().to_euler()           # the iris still looks straight ahead
+        # gaze: the iris sits near the middle of the lens, turned a little toward straight ahead (0 = along the
+        # lens, 1 = exactly forward, which on a turned lens slides the iris far to one side)
+        ob.rotation_euler = Matrix.Identity(3).to_quaternion().slerp(Lm.inverted().to_quaternion(), e.get("gaze", 0.3)).to_euler()
         for up in (1, -1):
             LV, LQ, LC = [], [], []
             for ro in (1.045, 1.015):
@@ -890,9 +892,9 @@ def build(name):
         cn_ /= np.linalg.norm(cn_, axis=1, keepdims=True)
         CS0 = CS
         lsc = min(1.0, max(0.85, r / 0.45))                        # lifts scale down with small eyes
-        CS = CS + cn_ * (0.03 * lsc - (0.03 * lsc + 0.014) * smoothstep(1.16, 1.42, rr_))[:, None]   # the border dives under the skin
+        CS = CS + cn_ * (0.012 - 0.03 * smoothstep(1.1, 1.42, rr_))[:, None]   # the border dives under the skin
         # a very low lid mound, so the shut eye catches light like a lid and not like a flat sticker
-        A_, s_ = 0.05, 0.62
+        A_, s_ = 0.03, 0.62
         rad_ = np.concatenate([[np.zeros(3)], np.array([Lf[:, 0] * math.cos(2 * math.pi * i / NU) + Lf[:, 2] * math.sin(2 * math.pi * i / NU)
                                                        for _ro in rho[1:] for i in range(NU)])])
         eb_ = np.exp(-(rr_ / s_) ** 2)
@@ -934,7 +936,7 @@ def build(name):
             rstar = 0.5 * rstar + 0.25 * (np.roll(rstar, 1) + np.roll(rstar, -1))
         # (the ring also stands a little proud, like a soft lid edge, so in profile the eye stays inside the head line)
         prof_ = [(-0.13, -0.09), (-0.10, -0.04), (-0.075, -0.005 * lsc), (-0.05, 0.012 * lsc), (-0.025, 0.02 * lsc),
-                 (0.02, 0.023 * lsc), (0.08, 0.021 * lsc), (0.16, 0.014 * lsc), (0.25, 0.005 * lsc), (0.36, -0.016)]
+                 (0.02, 0.023 * lsc), (0.08, 0.021 * lsc), (0.16, 0.014 * lsc), (0.25, 0.004 * lsc), (0.31, -0.01), (0.38, -0.035)]
         RP = np.array([c + rdir[i] * (rstar[i] + dr_) * r for dr_, _l in prof_ for i in range(NR)])
         RS0 = onto_face(RP)
         rn_ = grad(face_f, RS0)
@@ -957,7 +959,7 @@ def build(name):
         lr_ = np.linalg.norm(((LP - c) @ Lf)[:, [0, 2]], axis=1) / r
         ln_ = grad(face_f, LP)
         ln_ /= np.linalg.norm(ln_, axis=1, keepdims=True)
-        LP = LP + ln_ * (0.03 * lsc + 0.004) + fy_[None] * (A_ * r * np.exp(-(lr_ / s_) ** 2))[:, None]
+        LP = LP + ln_ * 0.016 + fy_[None] * (A_ * r * np.exp(-(lr_ / s_) ** 2))[:, None]
         tan = np.gradient(LP, axis=0)
         tan /= np.linalg.norm(tan, axis=1, keepdims=True)
         nb_ = np.cross(tan, fy_[None])
@@ -1182,7 +1184,7 @@ def nubi():
                  paints=[ell((-0.44, 0.68, 1.72), (0.3, 0.3, 0.07), op="paint", col="#FFF3E0", edge=0.01),
                          ell((-0.12, 0.72, 1.95), (0.3, 0.3, 0.06), op="paint", col="#FFF3E0", edge=0.01)])
     return dict(role="kids cast 3: cream puppy (bouncy, brave)", main=cream, surface="fur", prims=P, paints=paints,
-                eyes=dict(x=0.47, z=3.56, r=0.34, iris="#2F7FD6"),
+                eyes=dict(x=0.52, z=3.56, r=0.31, iris="#2F7FD6"),
                 brow=dict(col="#A9683A"),
                 mouth=dict(z=2.93, W=0.27, H=0.14, D=0.3, curve=0.1),
                 rigid=[dict(name="nose", pos=(0, 0, 3.24), on_surface=True, lift=-0.02, r=(0.15, 0.09, 0.105),
@@ -1238,10 +1240,18 @@ def moko():
                   col=stitch, part="Torso", rough=0.3) for i, sx in enumerate((-1, 1))]
     return dict(role="kids cast 3: mint baby dinosaur (big-hearted, clumsy)", main=mint, surface="skin", prims=P,
                 paints=paints,
-                eyes=dict(x=0.5, z=3.62, r=0.34, iris="#F0A21A", lash="#1F4A3C"),
+                eyes=dict(x=0.54, z=3.62, r=0.3, iris="#F0A21A", lash="#1F4A3C"),
                 brow=dict(col="#3FA583", w=0.17),
                 mouth=dict(z=2.92, W=0.36, H=0.14, D=0.34, curve=0.12),
                 rigid=rigid, garments=[overalls])
+
+
+# lolo's eyes were tried three ways for the CEO's note (smaller, more axolotl): see studio/reviews/img/cast3-lolo-eyes.jpg
+LOLO_EYES = {
+    "A": dict(x=0.74, z=3.5, r=0.19, iris="#4A2F86", lash="#6A2147"),                     # small eye, violet iris
+    "B": dict(x=0.78, z=3.5, r=0.145, iris="#241538", iris_frac=0.86, lash="#3A1830"),    # dark bead eye
+    "C": dict(x=0.7, z=3.5, r=0.26, iris="#2E1C4E", iris_frac=0.34, lash="#6A2147"),      # bigger eye, tiny dark iris
+}
 
 
 def lolo():
@@ -1251,16 +1261,16 @@ def lolo():
          ell((0, 0.1, 1.36), (0.56, 0.5, 0.52), part="Torso", k=0.2, tag="torso"),
          ell((0, 0.0, 2.2), (0.46, 0.4, 0.42), part="Torso", k=0.25, tag="torso"),
          # head: wide and a little flat, with a broad smiling snout and a soft chin
-         ell((0, 0.0, 3.36), (1.2, 0.95, 0.86), part="Head", k=0.1, tag="head"),
+         ell((0, 0.0, 3.32), (1.34, 0.95, 0.74), part="Head", k=0.1, tag="head"),
          ell((0, 0.12, 2.98), (0.84, 0.7, 0.46), part="Head", k=0.25, tag="head"),
          ell((0, 0.5, 3.16), (0.86, 0.62, 0.48), part="Head", k=0.3, tag="muzzle")]
     for sx in (-1, 1):
         P.append(ell((sx * 0.7, 0.35, 3.05), (0.42, 0.42, 0.36), part="Head", k=0.22, tag="head"))
         P.append(ell((sx * 0.13, 1.13, 3.3), (0.035, 0.06, 0.03), part="Head", op="sub", k=0.03))    # nostril dimples
         # gill stalks: up, out, down; each a curved soft stalk with little frill buds
-        for (a, ln) in ((52, 0.78), (12, 0.84), (-28, 0.7)):
+        for (a, ln) in ((52, 0.9), (12, 0.96), (-28, 0.8)):
             ca, sa = math.cos(math.radians(a)), math.sin(math.radians(a))
-            b0 = np.array([sx * 1.02, -0.18, 3.5 + 0.2 * sa])
+            b0 = np.array([sx * 1.14, -0.18, 3.44 + 0.2 * sa])
             b1 = b0 + np.array([sx * ca * ln * 0.55, -0.12, sa * ln * 0.55])
             b2 = b0 + np.array([sx * ca * ln, -0.36, sa * ln + 0.1])
             P += [cone(b0, b1, 0.15, 0.12, flat=(1, 0.6, 1), part="Head", col=gill, k=0.1, tag="gill"),
@@ -1291,9 +1301,9 @@ def lolo():
     rigid = [dict(name="dress_button_%d" % i, pos=(0, 0.6, z), on_surface=True, lift=0.06, r=(0.06, 0.03, 0.06),
                   col="#59C3C3", part="Torso", rough=0.3) for i, z in enumerate((2.0, 1.72))]
     return dict(role="kids cast 3: pink axolotl (curious, giggly)", main=pink, surface="skin", prims=P, paints=paints,
-                eyes=dict(x=0.6, z=3.52, r=0.32, iris="#8B62E0", lash="#6A2147"),
+                eyes=LOLO_EYES[os.environ.get("K3D_LOLO", "B")],
                 brow=dict(col="#E0649A", w=0.15, t=0.04),
-                mouth=dict(z=2.98, W=0.4, H=0.12, D=0.32, curve=0.13),
+                mouth=dict(z=2.98, W=0.5, H=0.12, D=0.32, curve=0.15),
                 rigid=rigid, garments=[dress])
 
 
@@ -1306,20 +1316,21 @@ def mellow():
          ell((0, 0.12, 1.3), (0.8, 0.7, 0.6), part="Torso", k=0.2, tag="torso"),
          ell((0, 0.0, 2.15), (0.66, 0.56, 0.48), part="Torso", k=0.3, tag="torso"),
          # head: a round skull flowing into a long, blunt, forward snout (all round shapes, no flat faces)
-         ell((0, -0.2, 3.5), (0.9, 0.84, 0.76), part="Head", k=0.1, tag="head"),
-         box((0, 0.55, 3.2), (0.46, 0.75, 0.42), 0.38, part="Head", k=0.18, tag="muzzle"),
+         ell((0, -0.2, 3.42), (0.9, 0.86, 0.66), part="Head", k=0.1, tag="head"),         # flat-topped
+         box((0, 0.62, 3.2), (0.44, 0.8, 0.42), 0.3, part="Head", k=0.1, tag="muzzle"),          # long soft block
          ell((0, 0.25, 3.0), (0.7, 0.8, 0.38), part="Head", k=0.3, tag="head")]                   # soft jaw
     for sx in (-1, 1):
-        P += [ell((sx * 0.6, -0.5, 4.06), (0.15, 0.1, 0.15), rot=(0, 0, sx * 25), part="Head", col=dark, k=0.06,
+        P += [ell((sx * 0.6, -0.5, 3.92), (0.15, 0.1, 0.15), rot=(0, 0, sx * 25), part="Head", col=dark, k=0.06,
                   tag="ear")]
     P += limbs(arm_r=0.25, leg_r=0.36, foot=(0.33, 0.44, 0.19), hand_col=dark, foot_col=dark, arm_out=0.56,
                leg_x=0.47) + neck(0.5)
     paints = [ell((0, 0.6, 1.36), (0.6, 0.5, 0.62), op="paint", col=light, edge=0.12, alpha=0.85),
               hpaint((0, 0.95, 2.9), (0.6, 0.7, 0.36), light, 0.2, 0.7)]                         # pale chin, very soft edge
+    paints.append(hpaint((0, 1.4, 3.47), (0.27, 0.17, 0.15), "#7A4E33", 0.04, 0.95))         # brown nose pad on the blunt end
     paints += blush(0.78, 0.5, 3.2, "#F58A7A", 0.4, r=(0.22, 0.4, 0.14))
     for sx in (-1, 1):
-        paints.append(hpaint((sx * 0.6, -0.42, 4.06), (0.07, 0.1, 0.08), "#F2B7A0", 0.02))      # inner ear
-        paints.append(hpaint((sx * 0.16, 1.2, 3.5), (0.05, 0.12, 0.075), "#3A2216", 0.025, rot=(0, sx * 20, 0)))       # nostrils
+        paints.append(hpaint((sx * 0.6, -0.42, 3.92), (0.07, 0.1, 0.08), "#F2B7A0", 0.02))      # inner ear
+        paints.append(hpaint((sx * 0.12, 1.42, 3.47), (0.04, 0.1, 0.055), "#2E1A10", 0.02))       # nostrils
     green = "#6FA868"
     jumper = dict(
         name="jumper", kind="knit", col=green, over=["torso", "shoulder", "upperarm"], thick=0.06,
@@ -1330,13 +1341,13 @@ def mellow():
                 ell((0, 0.05, 2.56), (0.66, 0.66, 0.16), op="paint", col="#5A8F55", edge=0.012),
                 ell((0, 0.85, 1.75), (0.16, 0.3, 0.16), op="paint", col="#FFE27A", edge=0.012)],    # a yellow dot
         box=((-1.6, -1.1, 1.0), (1.6, 1.2, 2.7)))
-    rigid = [dict(name="flower", pos=(0.42, 0, 4.08), on_surface=True, lift=0.02, r=(1, 1, 1), flower=0.1,
+    rigid = [dict(name="flower", pos=(0.42, 0, 3.95), on_surface=True, lift=0.02, r=(1, 1, 1), flower=0.1,
                   col="#FFF6FA", col2="#FFD84D")]
     return dict(role="kids cast 3: caramel capybara (calm, wise)", main=car, surface="fur", prims=P, paints=paints,
-                eyes=dict(x=0.5, z=3.92, r=0.2, iris="#7A4A22", follow=0.85),
+                eyes=dict(x=0.58, z=3.86, r=0.17, iris="#7A4A22", follow=0.85, flat=0.42),
                 brow=dict(col="#7A4E2C", up=1.3, w=0.13, t=0.04),
-                mouth=dict(z=3.0, W=0.24, H=0.1, D=0.28, curve=0.08),
-                face=dict(lid_drop=20),
+                mouth=dict(z=2.98, W=0.26, H=0.1, D=0.28, curve=0.08),
+                face=dict(lid_drop=30),
                 rigid=rigid, garments=[jumper])
 
 

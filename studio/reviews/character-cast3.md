@@ -177,3 +177,52 @@ Still open after loop 2:
 - Shoulders pinch with raised arms; no cloth folds; fur is a shader; no fingers.
 
 Honest score against the references after loop 2: about 78% (loop 1: about 75%).
+
+## Loop 3 (CEO change request, 2026-12-20)
+
+CEO note: lolo needs smaller pupils or smaller eyes so it reads more clearly as an axolotl. Same files, nothing
+committed.
+
+**lolo (top priority).** Three eye variants were built and rendered side by side in `img/cast3-lolo-eyes.jpg`:
+- A: small eye with a violet iris.
+- B: small dark bead eye with a highlight (**chosen**).
+- C: bigger eye with a tiny dark iris (reads as startled; rejected).
+B is the clearest axolotl: small, dark, bead-like eyes set wide apart. With it, the head is broader and flatter
+(1.34 wide, 0.74 high, was 1.2 / 0.86), the gill stalks are longer and sit further out, and the smile is wider.
+The variants stay selectable in the builder (`K3D_LOLO=A|B|C`, default B). Trade-off, honestly: bead eyes carry
+less expression than the big eyes did; lolo's feelings now read mostly from the brows, lids and mouth.
+
+**From the loop 2 review:**
+1. Gaze: the iris used to be pushed fully "straight ahead" on a lens that is turned sideways, which slid it to one
+   side. It now sits near the middle of the lens with a slight toe-in (`gaze`, default 0.3). In the lineup and the
+   3/4 views the characters look at the camera / ahead.
+2. Shut-eye outline on moko and lolo: the shut-eye patch sits lower again (0.012, was 0.03), its lid mound is
+   smaller, and the rim ring is hidden while the eye is shut. No round outline in the sleep close-ups.
+3. moko profile: the eyes were so close together that there was no skin between them, so in profile the eye itself
+   was the outline. moko's and nubi's eyes are a little smaller and further apart, which leaves a bridge of skin;
+   the outline at eye height is now skin and the eye sits inside it. A sliver of the near eye's rim is still close
+   to the edge.
+4. mellow: flat-topped skull, a long, soft, rectangular snout (longer face), a brown nose pad with nostrils on the
+   blunt end, smaller eyes with a half-lidded default (`lid_drop` 30). The scratch-like creases at the inner eye
+   corners were the eye socket cutting through the hollow between skull and snout; the eye is thicker and sits
+   higher and further out now, and they are gone in the renders. Honest view: the side and 3/4 views read as a
+   capybara. From the front the flat nose pad with two nostrils can read as pig-like, the snout edges catch a pale
+   rim of light, and the small high eyes are hard to read at a distance.
+
+The expression sheet and the first angle are framed a little wider than before, so that wide-set eyes stay in frame.
+
+Checks run in loop 3: all four build; lineup, 4 angles, 6 expressions, 4 poses each through the real renderer; cast 3
+in `one_cookie` segment 15 (frames 20-23), cast 1 `one_cookie` segment 15 (frames 20-21) and Roblox `demo`
+segment 0 frame 3 render with no traceback; changed Python files compile. Not run: `make_video.py cast` /
+thumbnails with kids3d, a full episode, `check`/`preview`.
+
+Render cost (540x960, 16 samples, three Blender processes side by side): cast 3 about 19 s per frame, cast 1 about
+15 s per frame.
+
+Still open after loop 3:
+- mellow front view (pig-like nose pad, pale snout edges, small eyes); soft chin fold on mellow's and nubi's sad face.
+- A faint rim outline shows around nubi's eyes in the sad and angry close-ups.
+- Half-open mouths can show small corner folds; lolo's open mouth has a glossy double lower-lip edge.
+- Shoulders pinch with raised arms; no cloth folds; fur is a shader; no fingers.
+
+Honest score against the references after loop 3: about 80% (loop 2: about 78%).
