@@ -1,0 +1,74 @@
+{
+  "name": "nubi_ball",
+  "kind": "episode",
+  "started": "2026-12-20 16:08",
+  "loops": [],
+  "escalate": null,
+  "gates": {
+    "idea": {
+      "status": "pass",
+      "attempts": 1,
+      "note": "7번 'Where Is Nubi's Ball?' 승인. 소품: soccer_ball 손에 드는 소품 등록 필요(영상개발팀). 공은 굴러가지 않음: 처음부터 잃어버린 상태로 시작",
+      "at": "2026-12-20 16:08"
+    },
+    "script": {
+      "status": "pass",
+      "attempts": 1,
+      "note": "scripts/nubi_ball.txt 119단어 (약 48초)",
+      "at": "2026-12-20 16:09"
+    },
+    "pass1": {
+      "status": "pass",
+      "attempts": 1,
+      "note": "1차 내용 검수 통과 (studio/reviews/nubi_ball-pass1.md). 공은 손 소품 ball, 첫 줄은 not_shown",
+      "at": "2026-12-20 16:09"
+    },
+    "voice": {
+      "status": "pass",
+      "attempts": 1,
+      "note": "edge Ava 0.95, 40.7s, 119 words, unaligned 0",
+      "at": "2026-12-20 16:10"
+    },
+    "staging": {
+      "status": "pass",
+      "attempts": 1,
+      "note": "check 0 problems; waivers: ball (lost, lines 1-2), give ('give up'); new props big_tree, ball",
+      "at": "2026-12-20 16:16"
+    },
+    "render": {
+      "status": "pending",
+      "attempts": 0,
+      "note": ""
+    },
+    "bugcheck": {
+      "status": "pending",
+      "attempts": 0,
+      "note": ""
+    },
+    "pass2": {
+      "status": "pending",
+      "attempts": 0,
+      "note": ""
+    },
+    "copyright": {
+      "status": "pending",
+      "attempts": 0,
+      "note": ""
+    },
+    "legal": {
+      "status": "pending",
+      "attempts": 0,
+      "note": ""
+    },
+    "gm_test": {
+      "status": "pending",
+      "attempts": 0,
+      "note": ""
+    },
+    "ceo": {
+      "status": "pending",
+      "attempts": 0,
+      "note": ""
+    }
+  }
+}

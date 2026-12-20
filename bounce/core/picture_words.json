@@ -871,7 +871,8 @@
     "ball"
    ],
    "need": [
-    "prop:soccer_ball"
+    "prop:soccer_ball",
+    "held:ball"
    ]
   },
   {

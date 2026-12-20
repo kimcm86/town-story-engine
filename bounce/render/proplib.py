@@ -410,6 +410,25 @@ def microphone(k):
     k.sphere(0.2, (0, 0.25, 4.65), "#9ca3af", rough=0.3)
 
 
+def ball(k):
+    """A small soccer ball for kids' hands (two hands, held in front, like big_cookie). 2026-12-20, nubi_ball."""
+    r = 0.42
+    k.sphere(r, (0, 0, 0), "#f8fafc", rough=0.4)
+    for i in range(12):
+        th = math.acos(1 - 2 * (i + 0.5) / 12)
+        ph = math.pi * (1 + 5 ** 0.5) * i
+        x, y, z = math.sin(th) * math.cos(ph), math.sin(th) * math.sin(ph), math.cos(th)
+        k.sphere(0.085, (0.39 * x, 0.39 * y, 0.39 * z), "#111827", rough=0.4)
+
+
+def big_tree(k):
+    """A big soft lollipop tree for the kids meadow (somewhere to look behind). 2026-12-20, nubi_ball."""
+    k.cyl(0.5, 4.0, (0, 0, 2.0), "#a47551", r2=0.4, sides=20, rough=0.9, bevel=0.0)
+    k.sphere(2.4, (0, 0, 5.8), "#9fdcb6", scale=(1, 1, 0.9), rough=0.9)
+    for (x, y, z, r) in ((-1.6, 0.4, 4.9, 1.3), (1.6, 0.2, 5.0, 1.25), (0.3, 1.2, 6.9, 1.2)):
+        k.sphere(r, (x, y, z), "#b5e6c8", rough=0.9)
+
+
 def soccer_ball(k):
     k.sphere(0.65, (0, 0, 0.65), "#f8fafc", rough=0.4)
     for i in range(12):                                   # small dark patches spread over the whole ball
@@ -651,7 +670,7 @@ def finish_ribbon(k):
 BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and name in (
     "controller mug knife soda toothbrush ticket remote remote_floor cookie big_cookie cookie_piece cookie_pieces pizza_slice homework homework_desk lamp "
     "lamp_broken mud cookie_jar plates_broken plate_stack tray pizza_box nest night_light console skateboard bike "
-    "swing_set bleachers stairs marker pool_noodle oven_mitt mailbag microphone soccer_ball cereal_bowl wedding_arch "
+    "swing_set bleachers stairs marker pool_noodle oven_mitt mailbag microphone soccer_ball ball big_tree cereal_bowl wedding_arch "
     "rocking_chair shelf_photo sandbox slide jungle_gym exam_bed medical_cabinet maze_door maze_slab door_leaf "
     "statue_broken puddle fallen_slab map_paper map_stack map_pile pizza_box_open finish_ribbon").split()}
 

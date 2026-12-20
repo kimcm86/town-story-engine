@@ -24,6 +24,7 @@ PROPS = {
     "cookie_piece": dict(size=(0.6, 0.85, 0.2), hand=True),
     "cookie_pieces": dict(size=(1.6, 1.6, 0.2), hand=True, grip=(0.0, 0.25, -1.15), hold_rot=(180.0, 0.0, 0.0)),
     "pizza_slice":  dict(size=(1.0, 1.4, 0.15), hand=True),
+    "ball":         dict(size=(0.84, 0.84, 0.84), hand=True, grip=(0.0, 0.25, -1.15), hold_rot=(0.0, 0.0, 0.0)),
     "homework":     dict(size=(1.3, 1.7, 0.12), hand=True),
     "phone":        dict(size=(0.55, 0.12, 0.95), hand=True),          # built in blender_render._hand_item
     "camera":       dict(size=(1.0, 0.6, 0.65), hand=True),
@@ -53,6 +54,7 @@ PROPS = {
     "mailbag":      dict(size=(1.5, 0.6, 1.4), hand=True),
     "microphone":   dict(size=(1.2, 1.2, 4.9)),
     "soccer_ball":  dict(size=(1.3, 1.3, 1.3)),
+    "big_tree":     dict(size=(4.8, 4.8, 8.0)),
     "cereal_bowl":  dict(size=(1.6, 1.6, 0.7)),
     "wedding_arch": dict(size=(8.0, 1.0, 7.8)),
     "rocking_chair": dict(size=(2.2, 2.8, 4.0)),
