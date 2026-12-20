@@ -10,6 +10,14 @@
       "fix_at": "staging",
       "at": "2026-12-20 18:23",
       "meeting": "studio/meetings/2026-12-20-nubi_ball-pass2-loop1.md"
+    },
+    {
+      "n": 2,
+      "gate": "pass2",
+      "reason": "loop 2: 6 shots too far (groups b2 b13 b17 b18, lolo+slide b5, mellow reveal b11): faces tiny, half the frame empty grass",
+      "fix_at": "staging",
+      "at": "2026-12-20 20:54",
+      "meeting": "studio/meetings/2026-12-20-nubi_ball-pass2-loop2.md"
     }
   ],
   "escalate": null,
@@ -40,26 +48,26 @@
     },
     "staging": {
       "status": "pass",
-      "attempts": 2,
-      "note": "loop1 fixes: groups in one diagonal, kids ground contact uses real body (no burying), tummy nap pose, give hold until w4, slide/tree framing; check 0",
-      "at": "2026-12-20 18:32"
+      "attempts": 3,
+      "note": "loop 2: groups tightened, b2 framed at arrival, b5 two shots, b11 mellow-only; check 0; probe frames OK",
+      "at": "2026-12-20 20:54"
     },
     "render": {
       "status": "redo",
-      "attempts": 1,
+      "attempts": 2,
       "note": "",
-      "at": "2026-12-20 18:23"
+      "at": "2026-12-20 20:54"
     },
     "bugcheck": {
       "status": "redo",
-      "attempts": 1,
+      "attempts": 2,
       "note": "",
-      "at": "2026-12-20 18:23"
+      "at": "2026-12-20 20:54"
     },
     "pass2": {
       "status": "fail",
-      "attempts": 1,
-      "note": "화면 검수 1회차: 1) 단체 장면(b2,b9,b10,b13,b17,b18) 캐릭터가 너무 작고 아래 절반이 빈 잔디 2) 멜로우가 장면마다 다시 눕는 동작 반복(b12,b13), 누운 모습이 등/엉덩이만 보여 '머리 밑 공'이 안 읽힘 3) 누비가 바닥에 앉을 때 초록 구멍이 생김 4) b7 가까운 장면이 머리·입을 잘라냄 5) b3 나무가 머리 뒤에 겹쳐 '뒤를 본다'가 안 읽힘 6) b5 미끄럼틀이 빨간 판으로만 보임 7) b16 건네주는 장면에 멜로우가 안 보임 8) 마지막 장면이 멀고 작아 감동이 약함 9) b14 일어날 때 잠깐 뒤돌아봄"
+      "attempts": 2,
+      "note": "loop 2: 6 shots too far (groups b2 b13 b17 b18, lolo+slide b5, mellow reveal b11): faces tiny, half the frame empty grass"
     },
     "copyright": {
       "status": "redo",

@@ -27,10 +27,10 @@ beats=[
    [F("nubi","sad"),{"who":"nubi","do":"look","turn":-25,"at":"w1"},{"who":"nubi","do":"look","turn":25,"at":"w4"}],
    [sh("nubi","close",az=-10)],[TREE,SLIDE],not_shown={"ball":"he is asking where it is: it is still lost"}),
  # 2 friends run in from behind, line up in a diagonal
- B(2,{"nubi":[1.2,1.5,0],"moko":[-2.5,-6.5,-5],"lolo":[-5.5,-10,-10]},
+ B(2,{"nubi":[1.2,1.5,0],"moko":[-1.8,-4.5,-5],"lolo":[-4.5,-7.6,-10]},
    [{"who":"moko","do":"run","to":[-1.2,-1.5],"at":0},{"who":"lolo","do":"run","to":[-3.6,-4.5],"at":0},
     F("nubi","sad"),F("moko","happy","w3"),F("lolo","happy","w3"),F("nubi","happy","w4")],
-   [sh(["nubi","moko","lolo"],"medium","chest",az=15,world_az=True)],[TREE,SLIDE]),
+   [sh(["nubi","moko","lolo"],"medium","chest",az=15,world_az=True,pose_at="w3")],[TREE,SLIDE]),
  # 3 moko beside the tree trunk, peeks around it
  B(3,{"moko":[-5.4,-6.0,0]},
    [{"who":"moko","do":"hop","at":0},{"who":"moko","do":"look","turn":-35,"at":"w2"},F("moko","confused","w2")],
@@ -41,7 +41,7 @@ beats=[
  # 5 lolo bends to look under the slide (slide seen side-on behind her)
  B(5,{"lolo":[5.0,-4.5,10]},
    [{"who":"lolo","do":"hop","at":0},{"who":"lolo","do":"look","turn":-25,"nod":20,"at":"w2"},F("lolo","confused","w2")],
-   [sh(["lolo","prop:slide"],"medium","chest",az=-40,world_az=True)],[TREE,SLIDE]),
+   [sh(["lolo","prop:slide"],"medium","chest",az=-40,world_az=True),sh("lolo","medium","chest",az=-40,at="w2",world_az=True)],[TREE,SLIDE]),
  B(6,{"lolo":[5.0,-5.0,20]},
    [F("lolo","sad"),{"who":"lolo","do":"look","turn":20,"at":"w2"}],
    [sh("lolo","close",az=15,world_az=True)],[TREE,SLIDE]),
@@ -65,10 +65,10 @@ beats=[
    [sh(["nubi","moko","lolo"],"medium","chest",az=0,world_az=True)],[TREE,SLIDE]),
  # 11 the reveal: mellow asleep in the sandbox, seen from a high camera
  B(11,{"mellow":[-2,-3,0]},
-   [LIE(0.01)],[sh(["mellow","prop:sandbox"],"medium","shoulder",az=10,world_az=True)],[SAND,PILLOW]),
+   [LIE(0.01)],[sh("mellow","medium","shoulder",az=10,world_az=True)],[SAND,PILLOW]),
  B(12,{"mellow":[-2,-3,0]},[LIE(0.01)],[sh(["mellow","prop:ball"],"close","shoulder",az=-15,world_az=True)],[SAND,PILLOW]),
- B(13,{"mellow":[-2,-3,0],"nubi":[4.0,2.0,35],"moko":[6.0,-1.5,35],"lolo":[8.0,-5.0,35]},
-   [LIE(0.01),{"who":"nubi","do":"shock","at":"w1"},F("nubi","joy","w2"),F("moko","joy","w2"),F("lolo","grin","w5")],
+ B(13,{"mellow":[-2,-3,0],"nubi":[4.0,2.0,35],"moko":[5.6,-1.5,35],"lolo":[7.2,-5.0,35]},
+   [LIE(0.01),F("nubi","shock","w1"),F("nubi","joy","w2"),F("moko","joy","w2"),F("lolo","grin","w5")],
    [sh(["mellow","prop:ball"],"medium","shoulder",az=-25,world_az=True),
     sh(["nubi","moko","lolo"],"medium","chest",az=-20,at="w3",world_az=True)],[SAND,PILLOW]),
  # 14 mellow wakes: sits up facing the lens, stretches
@@ -85,12 +85,12 @@ beats=[
    [{"who":"mellow","do":"hold","item":"ball","at":0,"until":"w4"},F("mellow","happy"),{"who":"mellow","do":"give","to":"nubi","item":"ball","at":"w4"},
     F("nubi","joy","w4")],
    [sh("mellow","medium","shoulder",az=0,world_az=True),sh("nubi","medium","shoulder",az=-20,at="w2",world_az=True)],[SAND]),
- B(17,{"nubi":[2.6,1.5,-5],"moko":[0.0,-0.6,0],"lolo":[-2.6,-2.7,5],"mellow":[-5.2,-4.8,10]},
+ B(17,{"nubi":[2.1,1.8,-5],"moko":[0.3,0.1,0],"lolo":[-1.5,-1.5,5],"mellow":[-3.9,-3.0,10]},
    [{"who":"nubi","do":"hold","item":"ball","at":0},F("nubi","joy"),{"who":"nubi","do":"jump","at":"w1"},
     F("moko","joy","w4"),F("lolo","joy","w4"),F("mellow","happy","w4")],
    [sh("nubi","medium","shoulder",az=10),sh(["nubi","moko","lolo","mellow"],"medium","chest",az=15,at="w4",world_az=True)],[SAND]),
  # 18 warm ending: all four together, happy hops
- B(18,{"nubi":[2.6,1.5,-5],"moko":[0.0,-0.6,0],"lolo":[-2.6,-2.7,5],"mellow":[-5.2,-4.8,10]},
+ B(18,{"nubi":[2.1,1.8,-5],"moko":[0.3,0.1,0],"lolo":[-1.5,-1.5,5],"mellow":[-3.9,-3.0,10]},
    [{"who":"nubi","do":"hold","item":"ball","at":0},{"who":"moko","do":"hop","at":"w1"},{"who":"lolo","do":"wave","at":"w2"},
     {"who":"mellow","do":"wave","at":"w3"},{"who":"nubi","do":"hop","at":"w4"},
     F("moko","joy"),F("lolo","joy"),F("mellow","happy"),F("nubi","joy")],
