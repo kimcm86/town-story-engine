@@ -1,6 +1,6 @@
 """Kids-animation style, cast 3 (2026-12-20): sculpted 3D characters ("kids3d").
 
-    /opt/blender/blender-gl -b --python tools/kids_3d.py -- [moko lolo mellow nubi]
+    /opt/blender/blender-gl -b --python tools/kids_3d.py -- [moko lolo mellow nubi | cast 4 names]
 
 Why: cast 2 (tools/kids_cast2.py) stacked ellipsoids, so every joint showed a ball seam and the face was a
 flat decal. Here each character is ONE continuous surface:
@@ -397,7 +397,8 @@ def mat_surface(name, kind="fur", color=None):
     nt.links.new(rest.outputs["Vector"], noise.inputs["Vector"])
     bump = nt.nodes.new("ShaderNodeBump")
     p = dict(fur=(0.5, 0.30, 140.0, 0.22, 0.012), skin=(0.22, 0.16, 60.0, 0.05, 0.006),
-             cloth=(0.35, 0.2, 260.0, 0.35, 0.01), knit=(0.35, 0.22, 30.0, 0.3, 0.012))[kind]
+             cloth=(0.35, 0.2, 260.0, 0.35, 0.01), knit=(0.35, 0.22, 30.0, 0.3, 0.012),
+             spine=(0.25, 0.07, 90.0, 0.12, 0.008))[kind]        # spine (cast 4): matte, almost no fuzz rim
     rim_tint, rim_amt, nscale, bstr, bdist = p
     noise.inputs["Scale"].default_value = nscale
     noise.inputs["Detail"].default_value = 3.0
@@ -432,6 +433,8 @@ def mat_surface(name, kind="fur", color=None):
     elif kind == "skin":
         _set(b, Roughness=0.42, Sheen_Weight=0.35, Sheen_Roughness=0.3, Subsurface_Weight=0.25,
              Subsurface_Scale=0.1, Coat_Weight=0.15, Coat_Roughness=0.3, Specular_IOR_Level=0.4)
+    elif kind == "spine":
+        _set(b, Roughness=0.62, Sheen_Weight=0.12, Sheen_Roughness=0.5, Specular_IOR_Level=0.3)
     else:
         _set(b, Roughness=0.85, Sheen_Weight=0.7, Sheen_Roughness=0.5, Specular_IOR_Level=0.2)
     if "Subsurface Radius" in b.inputs:
@@ -517,6 +520,12 @@ def build(name):
         if q.part == "Head":
             q.fn = (lambda p, f0=q.fn: hs * f0((p - HO) / hs + HO))
             q.lo, q.hi = HO + (q.lo - HO) * hs, HO + (q.hi - HO) * hs
+
+    for g_ in spec.get("garments", []):           # head wear (cast 4): garment shapes marked part="Head" grow with it
+        for q in [q for k_ in ("extra", "extra_after", "region", "paints") for q in g_.get(k_, [])]:
+            if q.part == "Head":
+                q.fn = (lambda p, f0=q.fn: hs * f0((p - HO) / hs + HO))
+                q.lo, q.hi = HO + (q.lo - HO) * hs, HO + (q.hi - HO) * hs
 
     def hp(p):
         return HO + (np.array(p, float) - HO) * hs
@@ -1352,6 +1361,12 @@ def mellow():
 
 
 CAST = {"moko": moko, "lolo": lolo, "mellow": mellow, "nubi": nubi}
+
+# cast 4 (ten more friends) lives in tools/kids_3d_cast4.py and uses the shapes and helpers above
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import kids_3d_cast4  # noqa: E402
+
+CAST.update(kids_3d_cast4.register(sys.modules[__name__]))
 
 if __name__ == "__main__":
     args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
