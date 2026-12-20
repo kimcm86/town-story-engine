@@ -9,6 +9,10 @@ Every report: `studio/reviews/<episode>-<kind>.md`, in Korean, in this order:
 **결론 한 줄 (통과 / 수정 필요 / 반려) → 근거 → 남은 문제 → 다음 할 일.** Write "확인 못 함" for anything not
 checked. A report with open problems can never say 통과.
 
+After every report, record the gate: 통과 → `python tools/studio_gate.py pass <name> <gate>`; 수정 필요 / 반려 →
+`python tools/studio_gate.py fail <name> <gate> --reason "..."` (this starts the fix loop: meeting → fix → every later
+review again). A bug noticed during any review → `python tools/studio_gate.py bug <name> --reason "..."`.
+
 ## Pass 1: content (`-pass1.md`)
 - [ ] 40 s or longer (words / 2.5 ≥ 40, or measured voice length)
 - [ ] Hook in line 1, then problem, try, twist, warm ending, one-line lesson

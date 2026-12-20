@@ -229,6 +229,9 @@ const AUTO = [
  ['meeting', '연구개발부가 새 캐릭터 사진을 가져왔어요. 다 같이 의견을 모아요.'],
  ['study',   '실수 기록(lessons.md)에 새 내용이 생겼어요. 팀장들과 함께 읽어요.'],
  ['meeting', '다음 40초 에피소드를 정할 시간이에요. 전체 회의!'],
+ ['meeting', '저작권 검토에서 문제가 나왔어요. 회의로 원인을 찾고 고친 뒤, 검수부터 다시 돌아요.'],
+ ['meeting', '버그 점검에서 빈 화면 1건이 나왔어요. 고치고 반성 기록에 남긴 뒤 다시 검수해요.'],
+ ['meeting', '법률 검증에서 원문과 다른 문장이 나왔어요. 대본을 고치고 모든 검수를 다시 해요.'],
 ];
 let autoK = 0, nextAuto = 35, endAt = null;
 const notice = document.getElementById('notice');
@@ -460,8 +463,9 @@ const INBOX = [
 const BADGE = {run:['b-run','진행 중'], wait:['b-wait','결재 대기'], done:['b-done','완료'], hold:['b-hold','대기']};
 document.getElementById('inbox').innerHTML = INBOX.map(([s, t, d]) =>
   `<div class="item"><span class="badge ${BADGE[s][0]}">${BADGE[s][1]}</span><b>${t}</b><p>${d}</p></div>`).join('');
-const FLOW = [['아이디어 제안'],['팀장 검토'],['총괄 승인',1],['대본 40초+'],['장면·렌더'],['1차 검수 (내용)',1],['2차 검수 (화면)',1],['저작권',1],['법률 검증',1],['총괄 테스트',1],['대표님 결재',1]];
+const FLOW = [['아이디어 제안'],['팀장 검토'],['총괄 승인',1],['대본 40초+'],['1차 검수 (내용)',1],['장면·렌더'],['버그 점검 0건',1],['2차 검수 (화면)',1],['저작권',1],['법률 검증',1],['총괄 테스트',1],['대표님 결재',1]];
 document.getElementById('flow').innerHTML = FLOW.map(([t, gt], i) => `${i ? '<i>→</i>' : ''}<span class="${gt ? 'g' : ''}">${t}</span>`).join('');
+document.getElementById('flow').insertAdjacentHTML('afterend', '<p class="hint" style="margin:10px 0 0">↺ <b>되돌이 루프</b>: 어느 관문이든 실패하거나 버그가 나오면 회의 → 원인 검토 → 수정 → 고친 단계부터 모든 관문을 다시 통과해야 해요. 같은 관문이 3번 실패하면 대표님께 먼저 보고해요. 버그는 매번 반성 기록에 남아요.</p>');
 const RULES = ['아이디어가 생명: 누구나 제안 → 팀장 검토 → 총괄팀장 승인 후 바로 진행','필요하면 언제든 전체 회의','인기 있는 방식을 고르되, 경쟁이 덜한 틈새와 여러 방안도 함께','개발이 끝나면 검수는 두 번: 1차 내용, 2차 실제 화면','연구개발부는 조회수 높이는 방법을 연구하고 캐릭터팀과 새 캐릭터를 토론','총괄팀장이 직접 테스트해 승인, 수정 요청, 반려','법률검증팀(총괄 직속)이 조항을 원문과 한 줄씩 대조 → 팀장들과 재확인 → 총괄 보고','저작권 문제없게 검토','총괄이 확인한 것만 대표님께 최종 결재','총괄팀장은 꾸준히 공부하고 팀장 스터디로 팀장을 키운다'];
 document.getElementById('rules').innerHTML = RULES.map(t => `<li>${t}</li>`).join('');
 

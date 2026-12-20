@@ -10,6 +10,16 @@ Rules: `STUDIO.md`. Staging rules: `bounce/STORY_PIPELINE.md` section 8. Team le
 
 ## 0. Before anything
 - Read `studio/archive/lessons.md`. Every lesson applies to this episode.
+- Start the gate record: `python tools/studio_gate.py start <name>`. After each step below, record it:
+  `python tools/studio_gate.py pass <name> <gate>` (the tool refuses to skip a gate).
+
+## The fix loop (always)
+- Any gate that fails (review finding, copyright, legal, GM test, CEO): `python tools/studio_gate.py fail <name> <gate>
+  --reason "..." [--fix-at <step>]`. It writes a meeting note in `studio/meetings/`: fill in cause, decision and owner,
+  call the team leads (meeting), fix, then walk EVERY gate again from the fix point, in order, until all pass.
+- Any bug found at any moment: `python tools/studio_gate.py bug <name> --reason "..."` (same loop; it is also written
+  to lessons.md). Fill in cause and prevention after the meeting.
+- The same gate failing 3 times: report to the user (대표님) before trying again.
 - Note the episode in `studio/archive/episodes.md` with status "기획".
 
 ## 1. Idea (gate: 총괄 승인)
@@ -35,6 +45,7 @@ Rules: `STUDIO.md`. Staging rules: `bounce/STORY_PIPELINE.md` section 8. Team le
 - Fix only changed segments with `bounce/tools/story_render.py <clip> --segs a,b`.
 
 ## 5. Reviews (studio-review skill)
+- First the bug gate: `python tools/bug_check.py <name> --preview --record` must report 0 bugs (it loops back by itself if not).
 - Pass 2 (screen) on every `sheet_*.jpg` + ffprobe. Fix, then look again from the start.
 - Copyright report, then legal report if any legal point came up. Missing report = no sign-off.
 

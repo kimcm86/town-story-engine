@@ -1,0 +1,231 @@
+"""Studio gates with a fix loop (대표님 지시 2026-12-20).
+
+Every episode (or character set) walks the gates in order. A gate can only pass when every gate before it passed.
+When a gate FAILS (copyright problem, legal problem, failed test, review finding...):
+  1. a meeting note is created in studio/meetings/ (what happened, cause, decision, who fixes, what is re-checked),
+  2. the work goes back to the step that has to be fixed (--fix-at, decided in the meeting),
+  3. that step and EVERY gate after it are reset, so the fix is reviewed again: pass 1, pass 2, copyright, legal,
+     GM test... all run again, in order. That is the loop.
+  4. the same gate failing 3 times is escalated: the GM reports to the CEO before trying again.
+Bugs (대표님 지시 2026-12-20: "버그도 항상 점검 수정"):
+  * the "bugcheck" gate runs tools/bug_check.py after every render / build; it must find 0 bugs to pass,
+  * a bug found at ANY time, in any step, is reported with `bug`: it loops back like a failed gate (meeting note,
+    fix, every later gate again) and is always written to studio/archive/lessons.md.
+
+    python tools/studio_gate.py start <name> [--kind episode|character]
+    python tools/studio_gate.py status <name>
+    python tools/studio_gate.py pass <name> <gate> [--note "..."]
+    python tools/studio_gate.py skip <name> <gate> --note "why it does not apply"     (legal only)
+    python tools/studio_gate.py fail <name> <gate> --reason "..." [--fix-at <gate>]
+    python tools/studio_gate.py bug <name> --reason "..." [--fix-at <gate>]        (any time, any step)
+    python tools/studio_gate.py list
+
+State: studio/gates/<name>.json. Meeting notes: studio/meetings/<date>-<name>-<gate>-loop<N>.md.
+"""
+import argparse
+import datetime as dt
+import json
+import os
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+GDIR = os.path.join(ROOT, "studio", "gates")
+MDIR = os.path.join(ROOT, "studio", "meetings")
+
+GATES = {
+    "episode": ["idea", "script", "pass1", "voice", "staging", "render", "bugcheck", "pass2", "copyright", "legal",
+                "gm_test", "ceo"],
+    "character": ["concept", "build", "bugcheck", "character_review", "copyright", "legal", "gm_test", "ceo"],
+}
+KO = {"idea": "아이디어 승인", "script": "대본 (40초 이상)", "pass1": "1차 검수 (내용)", "voice": "목소리 (40초 이상)",
+      "staging": "장면 배치 (check 0건)", "render": "렌더", "pass2": "2차 검수 (화면)", "copyright": "저작권 검토",
+      "legal": "법률 검증", "gm_test": "총괄 테스트", "ceo": "대표님 결재", "concept": "캐릭터 기획",
+      "build": "캐릭터 제작", "character_review": "캐릭터 검토", "bugcheck": "버그 점검 (0건)", "bug": "버그 신고"}
+# where a failure is usually fixed, if the meeting does not decide otherwise
+DEFAULT_FIX = {"pass1": "script", "pass2": "staging", "copyright": "script", "legal": "script", "gm_test": "staging",
+               "ceo": "script", "voice": "script", "staging": "staging", "render": "staging",
+               "character_review": "build", "bugcheck": "staging"}
+BUG_FIX = {"episode": "staging", "character": "build"}
+SKIPPABLE = {"legal"}
+ESCALATE_AFTER = 3
+
+
+def now():
+    return dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).strftime("%Y-%m-%d %H:%M")
+
+
+def path(name):
+    return os.path.join(GDIR, name + ".json")
+
+
+def load(name):
+    p = path(name)
+    if not os.path.exists(p):
+        sys.exit("'%s' 기록이 없어요. 먼저: python tools/studio_gate.py start %s" % (name, name))
+    return json.load(open(p, encoding="utf8"))
+
+
+def save(st):
+    os.makedirs(GDIR, exist_ok=True)
+    json.dump(st, open(path(st["name"]), "w", encoding="utf8"), ensure_ascii=False, indent=2)
+
+
+def order(st):
+    return GATES[st["kind"]]
+
+
+def next_gate(st):
+    for g in order(st):
+        if st["gates"][g]["status"] not in ("pass", "skip"):
+            return g
+    return None
+
+
+def show(st):
+    mark = {"pass": "통과", "skip": "해당 없음", "pending": "대기", "fail": "실패", "redo": "다시 해야 함"}
+    print("%s (%s) · 되돌이 %d번" % (st["name"], st["kind"], len(st["loops"])))
+    for g in order(st):
+        s = st["gates"][g]
+        extra = (" · 시도 %d번" % s["attempts"]) if s["attempts"] > 1 else ""
+        note = (" · " + s["note"]) if s.get("note") else ""
+        print("  %-18s %-8s%s%s" % (KO[g], mark[s["status"]], extra, note))
+    g = next_gate(st)
+    if g is None:
+        print("다음: 모든 관문 통과. 끝!")
+    else:
+        print("다음 할 일: %s" % KO[g])
+    if st.get("escalate"):
+        print("주의: %s 이(가) %d번 실패했어요. 대표님께 먼저 보고하세요." % (KO[st["escalate"]], ESCALATE_AFTER))
+
+
+def check_order(st, gate):
+    if gate not in order(st):
+        sys.exit("모르는 관문: %s (가능: %s)" % (gate, ", ".join(order(st))))
+    g = next_gate(st)
+    if g != gate:
+        sys.exit("순서가 아니에요. 지금은 '%s' 차례예요. 건너뛸 수 없어요." % (KO[g] if g else "끝"))
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("cmd", choices=["start", "status", "pass", "skip", "fail", "bug", "list"])
+    ap.add_argument("name", nargs="?")
+    ap.add_argument("gate", nargs="?")
+    ap.add_argument("--kind", default="episode", choices=list(GATES))
+    ap.add_argument("--note", default="")
+    ap.add_argument("--reason", default="")
+    ap.add_argument("--fix-at", default=None)
+    a = ap.parse_args()
+
+    if a.cmd == "list":
+        for f in sorted(os.listdir(GDIR)) if os.path.isdir(GDIR) else []:
+            if f.endswith(".json"):
+                st = json.load(open(os.path.join(GDIR, f), encoding="utf8"))
+                g = next_gate(st)
+                print("%-24s 다음: %-16s 되돌이 %d번" % (st["name"], KO[g] if g else "끝", len(st["loops"])))
+        return
+    if not a.name:
+        sys.exit("이름이 필요해요.")
+
+    if a.cmd == "start":
+        if os.path.exists(path(a.name)):
+            sys.exit("이미 있어요: python tools/studio_gate.py status %s" % a.name)
+        st = dict(name=a.name, kind=a.kind, started=now(), loops=[], escalate=None,
+                  gates={g: dict(status="pending", attempts=0, note="") for g in GATES[a.kind]})
+        save(st)
+        show(st)
+        return
+
+    st = load(a.name)
+    if a.cmd == "status":
+        show(st)
+        return
+
+    if a.cmd == "bug":                    # any time, any step: no order check
+        gate = "bug"
+        s = dict(status="fail", attempts=0, note="")
+        if st["kind"] == "character" and a.fix_at is None:
+            a.fix_at = BUG_FIX["character"]
+        a.fix_at = a.fix_at or BUG_FIX[st["kind"]]
+    else:
+        gate = a.gate
+        if not gate:
+            sys.exit("관문 이름이 필요해요.")
+        check_order(st, gate)
+        s = st["gates"][gate]
+    s["attempts"] += 1
+
+    if a.cmd in ("pass", "skip"):
+        if a.cmd == "skip" and gate not in SKIPPABLE:
+            sys.exit("'%s'은(는) 건너뛸 수 없어요." % KO[gate])
+        if a.cmd == "skip" and not a.note:
+            sys.exit("해당 없는 이유를 --note 로 적어 주세요.")
+        if st.get("escalate") == gate or (gate == "bugcheck" and st.get("escalate") == "bug"):
+            st["escalate"] = None
+        s.update(status=a.cmd, note=a.note, at=now())
+        save(st)
+        show(st)
+        return
+
+    # fail -> meeting note, loop back, reset everything after the fix point
+    if not a.reason:
+        sys.exit("실패 이유를 --reason 으로 적어 주세요.")
+    fix_at = a.fix_at or DEFAULT_FIX.get(gate, gate)
+    if fix_at not in order(st) or (gate != "bug" and order(st).index(fix_at) > order(st).index(gate)):
+        sys.exit("--fix-at 은 '%s'와 같거나 앞의 관문이어야 해요." % KO[gate])
+    if gate == "bug":                     # every bug goes to the lessons file, always
+        lp = os.path.join(ROOT, "studio", "archive", "lessons.md")
+        txt = open(lp, encoding="utf8").read() if os.path.exists(lp) else ""
+        if "## 버그 기록" not in txt:
+            txt += ("\n## 버그 기록 (tools/studio_gate.py bug 가 자동으로 적음, 원인·재발 방지는 회의 뒤 채우기)\n\n"
+                    "| 날짜 | 작품 | 버그 | 되돌아간 곳 | 원인 | 재발 방지 |\n|---|---|---|---|---|---|\n")
+        txt = txt.rstrip("\n") + "\n| %s | %s | %s | %s | (회의 뒤) | (회의 뒤) |\n" % (
+            now(), a.name, a.reason.replace("|", "/"), KO[fix_at])
+        open(lp, "w", encoding="utf8").write(txt)
+    n = len(st["loops"]) + 1
+    fails_here = sum(1 for lp in st["loops"] if lp["gate"] == gate) + 1
+    for g in order(st)[order(st).index(fix_at):]:
+        st["gates"][g]["status"] = "redo"
+        st["gates"][g]["note"] = ""
+    if gate != "bug":
+        s.update(status="fail", note=a.reason)
+    os.makedirs(MDIR, exist_ok=True)
+    mname = "%s-%s-%s-loop%d.md" % (now()[:10], a.name, gate, n)
+    st["loops"].append(dict(n=n, gate=gate, reason=a.reason, fix_at=fix_at, at=now(), meeting="studio/meetings/" + mname))
+    if fails_here >= ESCALATE_AFTER:
+        st["escalate"] = gate
+    redo = [KO[g] for g in order(st)[order(st).index(fix_at):]]
+    with open(os.path.join(MDIR, mname), "w", encoding="utf8") as f:
+        f.write("""# 수정 회의: %s · %s 실패 (되돌이 %d번째)
+
+- 날짜: %s
+- 진행: 총괄팀장 · 참석: 관련 팀장 전원 (%s 담당, %s 담당, 검토부서)
+
+## 1. 무슨 일
+%s
+
+## 2. 원인 (왜 앞 단계에서 못 잡았나)
+- (회의에서 적기)
+
+## 3. 결정
+- 고칠 곳: **%s** 단계부터 다시
+- 고칠 내용: (회의에서 적기)
+- 담당: (팀장 이름)
+
+## 4. 다시 하는 검수 (순서대로, 하나도 건너뛰지 않음)
+%s
+
+## 5. 재발 방지
+- studio/archive/lessons.md 에 한 줄 추가 (같은 실수가 두 번째면 체크리스트에도 추가)
+%s""" % (a.name, KO[gate], n, now(), KO[gate], KO[fix_at], a.reason, KO[fix_at],
+         "\n".join("%d. %s" % (i + 1, r) for i, r in enumerate(redo)),
+         ("\n**%s이(가) %d번째 실패: 다시 하기 전에 대표님께 보고**\n" % (KO[gate], fails_here))
+         if fails_here >= ESCALATE_AFTER else ""))
+    save(st)
+    print("실패 기록: %s → 회의록 studio/meetings/%s" % (KO[gate], mname))
+    print("되돌아가는 곳: %s. 다시 하는 순서: %s" % (KO[fix_at], " → ".join(redo)))
+    show(st)
+
+
+if __name__ == "__main__":
+    main()
