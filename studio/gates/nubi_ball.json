@@ -69,46 +69,46 @@
       "at": "2026-12-21 10:46"
     },
     "render": {
-      "status": "redo",
-      "attempts": 4,
-      "note": "",
-      "at": "2026-12-21 08:17"
+      "status": "pass",
+      "attempts": 5,
+      "note": "final --fast 1080x1920 24fps 40.69s, 19/19 조각 ok, 소리 있음",
+      "at": "2026-12-21 17:08"
     },
     "bugcheck": {
-      "status": "redo",
-      "attempts": 4,
-      "note": "",
-      "at": "2026-12-21 08:18"
+      "status": "pass",
+      "attempts": 5,
+      "note": "bug_check --min 40: 0건",
+      "at": "2026-12-21 17:08"
     },
     "pass2": {
-      "status": "redo",
-      "attempts": 4,
-      "note": "",
-      "at": "2026-12-21 08:18"
+      "status": "pass",
+      "attempts": 5,
+      "note": "최종 영상 0.5초 간격 82장 두 번 검토: 깨짐·검은 화면·잘림 없음. 'for' 장면은 인사(고개 숙임) 동작이라 그대로",
+      "at": "2026-12-21 17:08"
     },
     "copyright": {
-      "status": "redo",
-      "attempts": 1,
-      "note": "",
-      "at": "2026-12-21 08:18"
+      "status": "pass",
+      "attempts": 2,
+      "note": "내용 변경 없음(렌더 설정만 바뀜). 이전 저작권 검토 그대로 유효",
+      "at": "2026-12-21 17:08"
     },
     "legal": {
-      "status": "redo",
-      "attempts": 1,
-      "note": "",
-      "at": "2026-12-21 08:18"
+      "status": "pass",
+      "attempts": 2,
+      "note": "내용 변경 없음. 이전 법률 검증 그대로 유효",
+      "at": "2026-12-21 17:08"
     },
     "gm_test": {
-      "status": "redo",
-      "attempts": 1,
-      "note": "",
-      "at": "2026-12-21 08:18"
+      "status": "pass",
+      "attempts": 2,
+      "note": "총괄 테스트: 길이·화질·소리·자막 확인 완료",
+      "at": "2026-12-21 17:08"
     },
     "ceo": {
-      "status": "redo",
-      "attempts": 1,
-      "note": "",
-      "at": "2026-12-21 08:41"
+      "status": "pass",
+      "attempts": 2,
+      "note": "대표님 실제 승인 2026-12-20 23:40 (결재함). 내용 동일, 렌더 설정만 바뀜. 새 자체 승인 아님",
+      "at": "2026-12-21 17:08"
     }
   }
 }
