@@ -62,7 +62,7 @@ ol{margin:0;padding-left:22px}ol li{margin:4px 0}
 <main>
 <header class="top">
   <div><h1>키즈 스튜디오 사무실</h1>
-  <p class="sub">상시 운영 · 직원 <span id="count">0</span>명 · 방 21곳 · <span id="clock">-</span></p></div>
+  <p class="sub">상시 운영 · 직원 <span id="count">0</span>명 · 방 19곳 · <span id="clock">-</span></p></div>
   <span class="pill">실제 작업 중</span>
 </header>
 <div class="layout">
@@ -160,12 +160,8 @@ const ROOMS = [
  // 배경·소품 제작부 (2026-12-21): the new bottom row
  {id:'art',  n:'배경·소품 기획팀',x:16, y:410,w:79, h:120,row:3, floor:'art', wall:'#b8553f', file:'art-director-lead',
   lead:'배경·소품 제작부장 겸 아트 디렉터 (Fable)', job:['다음 편에 필요한 배경·소품 기획서','색 계획: 배경은 친구들보다 흐리게','자료 목록 관리, 다시 쓰기','CC0 자료는 저작권팀 통과 뒤에만'], out:['studio/assets/briefs/','studio/assets/catalog.md']},
- {id:'setb', n:'배경제작팀', x:95, y:410,w:79, h:120,row:3, floor:'art', wall:'#b8553f', file:'set-build-lead',
-  lead:'배경제작팀장 (Fable)', job:['회색 모형 → 카메라 테스트 → 세부 → 재질 → 꾸미기','눈 언덕 → 바닷가 → 침실','친구들과 함께 6방향 테스트 그림'], out:['bounce/render/setlib/']},
- {id:'propb',n:'소품제작팀', x:174,y:410,w:80, h:120,row:3, floor:'art', wall:'#b8553f', file:'prop-build-lead',
-  lead:'소품제작팀장 (Fable)', job:['손 소품, 큰 소품, 움직이는 소품','디딤돌 → 우산 → 썰매 → 눈사람 …','작은 친구·큰 친구 손에 쥐어 보기'], out:['bounce/render/proplib.py','bounce/core/propinfo.py']},
- {id:'fxb',  n:'효과제작팀', x:254,y:410,w:80, h:120,row:3, floor:'art', wall:'#b8553f', file:'fx-build-lead',
-  lead:'효과제작팀장 (Fable)', job:['눈 내리기, 비 내리기부터','물 튀기기, 반짝이, 색종이, 비누방울','친구 얼굴 앞은 비우기, 번적임 없음','렌더 시간 재기'], out:['studio/reviews/asset-build-fx.md']},
+ {id:'make', n:'배경·소품·효과 제작실',x:95, y:410,w:239,h:120,row:3, floor:'art', wall:'#b8553f', file:'set-build-lead',
+  lead:'배경제작팀장 · 소품제작팀장 · 효과제작팀장 (팀마다 2명, Fable)', job:['배경제작팀: 회색 모형 → 카메라 테스트 → 세부 → 재질 → 꾸미기 (눈 언덕 → 바닷가 → 침실)','소품제작팀: 디딤돌 → 우산 → 썰매 → 눈사람 …, 작은·큰 친구 손에 쥐어 보기','효과제작팀: 눈·비 내리기부터, 얼굴 앞은 비우고 번쩍임 없음, 렌더 시간 재기','한 방에 모여 있어 바로바로 상의 (눈 언덕 + 눈 효과 + 썰매)'], out:['bounce/render/setlib/','bounce/render/proplib.py','studio/reviews/asset-build-*.md']},
  {id:'rva',  n:'배경·소품검수팀',x:334,y:410,w:78,h:120,row:3, floor:'check', wall:'#a8457f', file:'asset-review-lead',
   lead:'배경·소품검수팀장 (검토부서, Opus)', job:['검수 도구 asset_check 0건','크기·실루엣·카메라·키즈 안전 눈 검수','휴대폰 크기로 확인'], out:['studio/reviews/asset-review-*.md']},
 ];
@@ -175,8 +171,9 @@ const RM = Object.fromEntries(ROOMS.map(r => [r.id, r]));
 /* ---------------- staff ---------------- */
 const TC = {ceo:'#e0b040',gm:'#e8604c',legal:'#8a63d2',plan:'#3f8efc',script:'#3f8efc',rndv:'#20b39a',rndc:'#20b39a',
             prod:'#f08a24',sound:'#f08a24',rvc:'#d65aa0',rvv:'#d65aa0',copy:'#6b7b8c',grow:'#8bc34a',arch:'#c9c4b8',
-            art:'#e2725b',setb:'#e2725b',propb:'#e2725b',fxb:'#e2725b',rva:'#d65aa0'};
+            art:'#e2725b',make:'#e2725b',rva:'#d65aa0'};
 const SUB = '#c9c4b8';
+const FILE_OF = {'소품제작팀장':'prop-build-lead','효과제작팀장':'fx-build-lead'};
 const STAFF_DEF = {
  ceo:[['대표님','대표 (최종 결재)']],
  gm:[['총괄팀장','총괄'],['테스트 보조','서브 에이전트',1]],
@@ -193,9 +190,7 @@ const STAFF_DEF = {
  copy:[['저작권팀장','팀장'],['비교 조사','팀원']],
  grow:[['성장팀장','팀장'],['썸네일 담당','팀원']],
  art:[['아트 디렉터','팀장'],['자료 담당','팀원']],
- setb:[['배경제작팀장','팀장'],['모양·꾸미기 담당','팀원'],['재질·조명 담당','팀원']],
- propb:[['소품제작팀장','팀장'],['손·큰 소품 담당','팀원'],['움직이는 소품 담당','팀원']],
- fxb:[['효과제작팀장','팀장'],['날씨·물 담당','팀원'],['반짝이 담당','팀원']],
+ make:[['배경제작팀장','팀장'],['소품제작팀장','팀장'],['효과제작팀장','팀장'],['배경 담당','팀원'],['소품 담당','팀원'],['효과 담당','팀원']],
  rva:[['배경·소품검수팀장','팀장'],['눈 검수 담당','팀원']],
 };
 // what is really happening right now (yellow ! over the head)
@@ -337,11 +332,9 @@ const COLLAB = {
  rvv:[['prod','고칠 장면 알려주기'],['script','어려운 대사 알려주기'],['gm','2차 검수 결과 보고']],
  copy:[['legal','조항 같이 대조'],['rndc','이름·색이 겹치는지 의견'],['grow','제목·썸네일 문구 확인']],
  grow:[['plan','인기 주제 공유'],['prod','썸네일용 장면 요청'],['copy','썸네일 문구 확인 요청']],
- art:[['plan','다음 편에 필요한 장소·물건 묻기'],['copy','만들기 전에 닮은 작품 확인'],['setb','눈 언덕 기획서 전달'],['propb','소품 기획서 전달'],['gm','배경·소품 계획 보고']],
- setb:[['rva','회색 모형 사진 미리 보여 주기'],['fxb','눈 언덕에 맞는 눈 효과 상의'],['art','팔레트 확인'],['prod','장면 배치에 쓰는 법 설명']],
- propb:[['rva','디딤돌 테스트 사진 보여 주기'],['rndv','우산 드는 동작 문의'],['copy','눈사람 바꿀 점 확인'],['art','크기 기준 확인']],
- fxb:[['rndv','렌더 코드 바꾼 곳 공유'],['setb','눈 언덕에 눈 효과 맞추기'],['rva','얼굴 가림 확인 요청'],['prod','plan.json에 효과 쓰는 법']],
- rva:[['setb','고칠 점 전달'],['propb','고칠 점 전달'],['fxb','효과 검수 결과'],['copy','검수 결과 공유']],
+ art:[['plan','다음 편에 필요한 장소·물건 묻기'],['copy','만들기 전에 닮은 작품 확인'],['make','기획서 전달'],['gm','배경·소품 계획 보고']],
+ make:[['rva','회색 모형·디딤돌 사진 미리 보여 주기'],['rndv','우산 드는 동작·효과 렌더 코드 공유'],['copy','눈사람 바꿀 점 확인'],['art','팔레트와 크기 기준 확인'],['prod','장면 배치·plan.json에 쓰는 법 설명']],
+ rva:[['make','고칠 점 전달'],['art','검수 결과로 기획서 보완'],['copy','검수 결과 공유']],
 };
 let commsN = 0;
 const commsEl = document.getElementById('comms');
@@ -478,8 +471,8 @@ function furniture(r) {
   if (r.floor === 'check') { P(x + w - 16, y + 9, 10, 7, '#f2b134'); P(x + w - 14, y + 10, 3, 5, '#e8604c'); P(x + w - 10, y + 10, 3, 5, '#3f8efc'); }
   if (r.id === 'rvv' || r.id === 'grow' || r.id === 'plan') plant(x + w - 8, y + h - 8);
   if (r.floor === 'art') {                       // easel with a little picture, paint pots
-    P(x + w - 18, y + 12, 12, 10, '#fffdf6'); P(x + w - 16, y + 17, 8, 3, r.id === 'fxb' ? '#9fd3ff' : '#8fd18a');
-    P(x + w - 14, y + 14, 3, 3, r.id === 'fxb' ? '#ffffff' : '#ff9e7a'); P(x + w - 13, y + 22, 1, 6, '#8b5a2b');
+    P(x + w - 18, y + 12, 12, 10, '#fffdf6'); P(x + w - 16, y + 17, 8, 3, '#8fd18a');
+    P(x + w - 14, y + 14, 3, 3, '#ff9e7a'); P(x + w - 13, y + 22, 1, 6, '#8b5a2b');
     P(x + 6, y + h - 10, 4, 4, '#e8604c'); P(x + 11, y + h - 10, 4, 4, '#3f8efc'); P(x + 16, y + h - 10, 4, 4, '#ffd23f'); }
 }
 let T = 0, sel = null, selRoom = null;
@@ -566,7 +559,7 @@ const who = document.getElementById('who');
 let lastWho = '';
 function showWho(p) {
   const r = RM[p.room], where = RM[p.where];
-  const html = `<h3>${p.name}</h3><div class="role">${r.n} · ${p.role}${r.file && p.lead ? ` · <code>.claude/agents/${r.file}.md</code>` : ''}</div>
+  const html = `<h3>${p.name}</h3><div class="role">${r.n} · ${p.role}${r.file && p.lead ? ` · <code>.claude/agents/${FILE_OF[p.name] || r.file}.md</code>` : ''}</div>
    <div class="doing">${p.doing}${p.where !== p.room && p.state !== 'walk' ? ` (지금 ${where.n})` : ''}</div>`;
   if (html !== lastWho) { who.innerHTML = html; lastWho = html; }
 }
