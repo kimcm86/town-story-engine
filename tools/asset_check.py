@@ -41,9 +41,15 @@ def free_gb():
     return 99.0
 
 
-def wait_memory(need=5.0, max_wait=3600):
+def video_rendering():
+    """Video renders come first: asset tests wait while make_video.py is drawing a video."""
+    r = subprocess.run(["pgrep", "-f", "make_video.py (preview|final)"], capture_output=True)
+    return r.returncode == 0
+
+
+def wait_memory(need=5.0, max_wait=4 * 3600):
     t0 = time.time()
-    while free_gb() < need:
+    while free_gb() < need or video_rendering():
         if time.time() - t0 > max_wait:
             return False
         time.sleep(30)
@@ -121,10 +127,16 @@ def render(kind, name, args):
         scene = os.path.join(B, "scenes", "proptest.py")
         env.update(ONLY=name, SET=args.set, HOLDER=args.holder)
     if not wait_memory():
-        return None, "메모리가 5GB 이상 비지 않아 그림을 못 그림 (다른 렌더가 끝난 뒤 다시)"
+        return None, "영상 렌더 중이거나 메모리가 5GB 이상 비지 않아 4시간 동안 그림을 못 그림 (다른 렌더가 끝난 뒤 다시)"
     cmd = [sys.executable, os.path.join(B, "run.py"), scene, "--fps", "24", "--res", "540x960", "--samples", "8",
            "--quality", "preview", "--out", out]
-    r = subprocess.run(cmd, env=env, capture_output=True, text=True)
+    import fcntl                       # one Blender test at a time across all teams
+    lock = open(os.path.join(os.path.dirname(SCRATCH.rstrip("/")) or "/tmp", "asset_blender.lock"), "w")
+    fcntl.flock(lock, fcntl.LOCK_EX)
+    try:
+        r = subprocess.run(cmd, env=env, capture_output=True, text=True)
+    finally:
+        fcntl.flock(lock, fcntl.LOCK_UN)
     log = (r.stdout or "") + (r.stderr or "")
     open(os.path.join(out, "render.log"), "w").write(log)
     if r.returncode != 0 or "Traceback" in log:

@@ -128,3 +128,16 @@
 | 2026-12-21 19:22 | 인계 | mellow_race | 영상제작팀 | 영상검토팀 | 버그 점검 (0건) 통과 → 다음: 2차 검수 (화면). bug_check --min 40 --preview: 0건 |
 | 2026-12-21 19:23 | 되돌림 | mellow_race | 영상검토팀 | 영상제작팀 | 2차 검수 (화면): 화면 검토: b4 'smiles' 멜로우 얼굴이 왼쪽 끝에서 반쯤 잘림, b7 'swings' 모코 얼굴이 화면 밖으로 나감, b18 결승 리본이 친구들 얼굴(입 높이)을 가로지름 → 장면 배치 (check 0건)부터 다시 (회의록 2026-12-21-mellow_race-pass2-loop2.md) |
 | 2026-12-21 19:24 | 인계 | mellow_race | 영상제작팀 | 영상제작팀 | 장면 배치 (check 0건) 통과 → 다음: 렌더. b4·b7 가까이→중간 크기, b18 리본 장면 높은 카메라 (리본이 얼굴을 가리지 않게). check 0건. 누비 새 옷 적용 |
+| 2026-12-21 19:24 | 인계 | kids_snow_hill | 배경·소품 기획팀 | 배경제작팀/소품제작팀 | 배경·소품 기획서 통과 → 다음: 배경·소품 제작. 기획서 studio/assets/briefs/kids_snow_hill.md, 대표님 묶음 승인 2026-12-21 (items/asset-plan-1) |
+| 2026-12-21 19:24 | 인계 | kids_beach | 배경·소품 기획팀 | 배경제작팀/소품제작팀 | 배경·소품 기획서 통과 → 다음: 배경·소품 제작. 기획서 studio/assets/briefs/kids_beach.md, 대표님 묶음 승인 2026-12-21 (items/asset-plan-1) |
+| 2026-12-21 19:24 | 인계 | kids_bedroom | 배경·소품 기획팀 | 배경제작팀/소품제작팀 | 배경·소품 기획서 통과 → 다음: 배경·소품 제작. 기획서 studio/assets/briefs/kids_bedroom.md, 대표님 묶음 승인 2026-12-21 (items/asset-plan-1) |
+| 2026-12-21 19:24 | 인계 | stepping_stones | 배경·소품 기획팀 | 배경제작팀/소품제작팀 | 배경·소품 기획서 통과 → 다음: 배경·소품 제작. 기획서 studio/assets/briefs/stepping_stones.md, 대표님 묶음 승인 2026-12-21 (items/asset-plan-1) |
+| 2026-12-21 19:24 | 인계 | umbrella | 배경·소품 기획팀 | 배경제작팀/소품제작팀 | 배경·소품 기획서 통과 → 다음: 배경·소품 제작. 기획서 studio/assets/briefs/umbrella.md, 대표님 묶음 승인 2026-12-21 (items/asset-plan-1) |
+| 2026-12-21 19:24 | 인계 | sled | 배경·소품 기획팀 | 배경제작팀/소품제작팀 | 배경·소품 기획서 통과 → 다음: 배경·소품 제작. 기획서 studio/assets/briefs/sled.md, 대표님 묶음 승인 2026-12-21 (items/asset-plan-1) |
+| 2026-12-21 19:24 | 인계 | snowman | 배경·소품 기획팀 | 배경제작팀/소품제작팀 | 배경·소품 기획서 통과 → 다음: 배경·소품 제작. 기획서 studio/assets/briefs/snowman.md, 대표님 묶음 승인 2026-12-21 (items/asset-plan-1) |
+| 2026-12-21 19:24 | 인계 | sand_bucket | 배경·소품 기획팀 | 배경제작팀/소품제작팀 | 배경·소품 기획서 통과 → 다음: 배경·소품 제작. 기획서 studio/assets/briefs/sand_bucket.md, 대표님 묶음 승인 2026-12-21 (items/asset-plan-1) |
+| 2026-12-21 19:24 | 인계 | sandcastle | 배경·소품 기획팀 | 배경제작팀/소품제작팀 | 배경·소품 기획서 통과 → 다음: 배경·소품 제작. 기획서 studio/assets/briefs/sandcastle.md, 대표님 묶음 승인 2026-12-21 (items/asset-plan-1) |
+| 2026-12-21 19:24 | 인계 | star_plush | 배경·소품 기획팀 | 배경제작팀/소품제작팀 | 배경·소품 기획서 통과 → 다음: 배경·소품 제작. 기획서 studio/assets/briefs/star_plush.md, 대표님 묶음 승인 2026-12-21 (items/asset-plan-1) |
+| 2026-12-21 19:24 | 인계 | birthday_cake | 배경·소품 기획팀 | 배경제작팀/소품제작팀 | 배경·소품 기획서 통과 → 다음: 배경·소품 제작. 기획서 studio/assets/briefs/birthday_cake.md, 대표님 묶음 승인 2026-12-21 (items/asset-plan-1) |
+| 2026-12-21 19:24 | 인계 | balloon | 배경·소품 기획팀 | 배경제작팀/소품제작팀 | 배경·소품 기획서 통과 → 다음: 배경·소품 제작. 기획서 studio/assets/briefs/balloon.md, 대표님 묶음 승인 2026-12-21 (items/asset-plan-1) |
+| 2026-12-21 19:24 | 인계 | gift_box | 배경·소품 기획팀 | 배경제작팀/소품제작팀 | 배경·소품 기획서 통과 → 다음: 배경·소품 제작. 기획서 studio/assets/briefs/gift_box.md, 대표님 묶음 승인 2026-12-21 (items/asset-plan-1) |

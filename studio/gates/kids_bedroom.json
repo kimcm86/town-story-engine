@@ -1,0 +1,50 @@
+{
+  "name": "kids_bedroom",
+  "kind": "asset",
+  "started": "2026-12-21 19:24",
+  "loops": [],
+  "escalate": null,
+  "gates": {
+    "brief": {
+      "status": "pass",
+      "attempts": 1,
+      "note": "기획서 studio/assets/briefs/kids_bedroom.md, 대표님 묶음 승인 2026-12-21 (items/asset-plan-1)",
+      "at": "2026-12-21 19:24"
+    },
+    "asset_build": {
+      "status": "pending",
+      "attempts": 0,
+      "note": ""
+    },
+    "asset_check": {
+      "status": "pending",
+      "attempts": 0,
+      "note": ""
+    },
+    "asset_review": {
+      "status": "pending",
+      "attempts": 0,
+      "note": ""
+    },
+    "copyright": {
+      "status": "pending",
+      "attempts": 0,
+      "note": ""
+    },
+    "legal": {
+      "status": "pending",
+      "attempts": 0,
+      "note": ""
+    },
+    "gm_test": {
+      "status": "pending",
+      "attempts": 0,
+      "note": ""
+    },
+    "ceo": {
+      "status": "pending",
+      "attempts": 0,
+      "note": ""
+    }
+  }
+}
