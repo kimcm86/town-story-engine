@@ -26,6 +26,14 @@
       "fix_at": "concept",
       "at": "2026-12-21 11:51",
       "meeting": "studio/meetings/2026-12-21-cast4-ceo-loop3.md"
+    },
+    {
+      "n": 4,
+      "gate": "character_review",
+      "reason": "loop4: duru 파란 조끼가 pado 하늘색 윗옷과 겹침 → 조끼 색 변경(산딸기/자두빛 또는 크림 뜨개)",
+      "fix_at": "build",
+      "at": "2026-12-21 13:27",
+      "meeting": "studio/meetings/2026-12-21-cast4-character_review-loop4.md"
     }
   ],
   "escalate": null,
@@ -37,21 +45,21 @@
       "at": "2026-12-21 13:25"
     },
     "build": {
-      "status": "pass",
+      "status": "redo",
       "attempts": 4,
-      "note": "Fable 재빌드, 렌더 32장 ok",
+      "note": "",
       "at": "2026-12-21 13:25"
     },
     "bugcheck": {
-      "status": "pass",
+      "status": "redo",
       "attempts": 4,
-      "note": "사진 7장 재촬영·확인, pose 검은 띠 고침",
+      "note": "",
       "at": "2026-12-21 13:25"
     },
     "character_review": {
-      "status": "redo",
-      "attempts": 3,
-      "note": "",
+      "status": "fail",
+      "attempts": 4,
+      "note": "loop4: duru 파란 조끼가 pado 하늘색 윗옷과 겹침 → 조끼 색 변경(산딸기/자두빛 또는 크림 뜨개)",
       "at": "2026-12-21 10:41"
     },
     "copyright": {
@@ -73,9 +81,9 @@
       "at": "2026-12-21 10:41"
     },
     "ceo": {
-      "status": "fail",
+      "status": "redo",
       "attempts": 1,
-      "note": "대표님 수정 지시: 코알라 hodu 빼기, 거북이 친구 추가, 옷 안 입은 친구들에게 귀여운 옷"
+      "note": ""
     }
   }
 }

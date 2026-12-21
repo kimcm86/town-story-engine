@@ -97,3 +97,59 @@
 - https://pbskids.org/donkeyhodie
 - https://www.wikipedia.org/wiki/List_of_fictional_bears
 - https://www.wikipedia.org/wiki/Cultural_depictions_of_koalas
+
+---
+
+## 재확인 2 (2026-12-21, 거북이·옷)
+
+**결론 한 줄:** cast 4 **통과**. 거북이 이름은 **duru를 1순위로 추천**합니다 (tumi는 쓰지 말 것). 거북이 모습과 새 옷 6벌 모두 유명 캐릭터 대표 옷과 겹치지 않습니다. hodu(코알라)는 보관이라 이번 판정에서 뺍니다.
+
+### 어떻게 봤나
+- 다시 찍은 사진 3장을 직접 봄: `cast4-lineup.jpg`, `cast4-angles.jpg`(3/4 앞·옆·뒤), `cast4-expressions.jpg`(joy, sad, shock, sleep).
+- 이름 검색: "Duru/Noru/Tumi turtle cartoon character kids", "두루 거북이 캐릭터 애니메이션", "노루 캐릭터 애니메이션 유아", "투미 캐릭터 애니메이션", "Duru brand trademark", "Doru Turkish film kids animation", "카투리 병아리 이름 두리". 모양: "Franklin turtle outfit".
+- 코드·Blender·`studio_gate.py`·git은 건드리지 않음.
+
+### 1. 거북이 이름
+
+| 이름 후보 | 검색 결과 | 위험 | 판단 |
+|---|---|---|---|
+| **duru (두루)** | "Duru" 거북이·유아 캐릭터 **없음** (영어·한국어). Fable이 말한 터키 영화 "Doru"(2017, 2022 속편)는 **말(망아지)** 주인공이고 철자도 다름. 상표: 미국에 "DURU"가 **터키 식품(불구르)·비누** 쪽으로 등록돼 있음 (장난감·영상 쪽은 검색에서 못 봄). 한국어 "두루"는 "두루두루(골고루)"라는 좋은 뜻의 일반 낱말. "아기공룡 둘리(Dooly)"와 소리가 조금 비슷하지만 이름·동물(공룡)이 다름. EBS 카투리의 "두리"는 검색으로 **확인 못 함** | 낮음 | **1순위 추천** |
+| noru (노루) | 거북이·유아 캐릭터 없음. 일본 거북이 인형 "Norun Zoku"(산에이 보에키)가 있으나 이름 다름 | 낮음 (저작권) | 2순위. 다만 한국어 "노루"는 **사슴과 동물 이름**이라 한국 아이들이 "거북이인데 노루?"로 헷갈림. 권하지 않음 |
+| tumi (투미) | 거북이 캐릭터 없음. 그런데 **TUMI는 유명 가방 브랜드 상표**이고, 한국어 "투미하다"는 **'어리석고 둔하다'는 나쁜 뜻**. 느린 거북이에게 붙이면 놀림처럼 들림. 비슷한 소리: Tomy(곰), TOMTOMI(유아 브랜드) | **높음** | **쓰지 말 것** |
+
+### 2. 거북이 모습 (duru)
+
+| 본 것 | 비교 | 위험 |
+|---|---|---|
+| 올리브색 몸, 꿀색 등딱지 + 캐러멜 테두리 + 등에 크림색 꽃무늬, 크림 배딱지, 앞이 열린 파란 조끼, 큰 3D 눈, 분홍 볼 | **프랭클린**(초록 + **빨간 모자**·빨간 목수건, 노랑·황갈 등딱지): 모자·목수건 없음, 등 꽃무늬는 우리만의 특징. **닌자 거북이**(눈가리개 띠·무기·벨트) 없음. **쿠파**(가시 등딱지·뿔·빨간 머리) 없음. **꼬부기**(하늘색 몸·갈색 등·말린 꼬리) 아님. **크러쉬/새미**(바다거북, 지느러미 팔, 옷 없음) 아님. 뽀로로·핑크퐁 친구 중 이 모습의 거북이는 찾지 못함 | 낮음 |
+
+(권고) 앞으로 빨간 모자·빨간 목수건(프랭클린), 눈가리개 띠(닌자 거북이)는 넣지 않기. "느리지만 꾸준함"은 이솝 우화(공공 영역) 소재라 문제없음.
+
+### 3. 새 옷 6벌
+
+| 캐릭터 | 새 옷 (사진 확인) | 비교 | 위험 |
+|---|---|---|---|
+| tali | 청록 바탕 흰 물방울 원피스 | 물방울 원피스의 대표는 미니 마우스(**빨강/분홍 + 흰 물방울 + 머리 리본**). 청록색이고 리본 없음 | 낮음 |
+| pipo | 산호색 롬퍼 + 파란 멜빵 | 노란 병아리 + 빨간 옷 조합의 유명 캐릭터를 찾지 못함. 마리오(파란 멜빵바지 + 빨간 셔츠)와 색 배치가 반대이고 사람·모자 없음 | 낮음 |
+| tori | 민트 셔츠 + 분홍 앞치마 | Mrs. Tiggy-Winkle(흰 앞치마·두건·줄무늬 치마)과 다름. 1차 권고(흰 두건·빨래 역할 피하기) 그대로 | 낮음 |
+| bomi | 크림·귤색 가로줄 티 + 주황 반바지 | 가로줄 대표 캐릭터 월리(**빨강·흰** + 털모자·안경), 찰리 브라운(**지그재그**)과 다름 | 낮음 |
+| wobi | 살구색 뜨개 조끼 + 노란 나비넥타이 | 곰돌이 푸 Owl(갈색, 옷 거의 없음), PJ Masks Owlette(빨강 가면·망토)와 겹침 없음 | 낮음 |
+| somi | 연보라 망토(케이프) + 흰 털 + 연보라 리본 | Lambie(분홍 발레 치마), 숀(옷 없음), 슈퍼히어로 망토(빨강·로고) 겹침 없음 | 낮음 |
+
+### 판정
+| 묶음 | 판정 |
+|---|---|
+| cast 4 (tali, miso, pipo, tori, bomi, tavi, wobi, pado, somi, duru) | **통과** (이름은 duru 확정 조건, tumi 사용 금지) |
+| cast 5 (sori) | 통과 (1차 그대로) |
+
+### 남은 문제
+- **상표 검색은 아직 안 함.** 채널 이름·굿즈 전에 KIPRIS·USPTO·WIPO 검색 필요. 특히 **DURU는 미국에 식품·비누 상표가 있음** (다른 상품류라 영상 출연에는 문제가 작지만, 거북이 굿즈를 낼 때는 법률검증팀 확인 필요).
+- 확인 못 함: EBS 카투리 "두리"가 실제 있는지. duru의 동작 사진(pose/verbs)·휴대폰 크기 사진은 이번에 보지 않음.
+
+### 참고한 검색 결과
+- Doru (말, 터키 애니): https://watch.plex.tv/movie/doru , https://tv.apple.com/tr/movie/doru-macera-orman%C4%B1/umc.cmc.4cbc4ecbiw1glb5439v6s5pmr
+- DURU 상표: https://trademarkdir.com/trademark/duru-76564590 , https://markinton.com/trademark/duru-87287082
+- Norun Zoku 거북이 인형: https://japan-figure.com/products/norun-tribe-turtle-plush-toy-total-length-9cm
+- Tomy, TOMTOMI: https://welcon.kocca.kr/en/directory/content/tomy-english-3d--7801 , https://welcon.kocca.kr/en/directory/content/tomtomi--7774
+- 프랭클린: https://nickjr.fandom.com/wiki/Franklin_(character)
+- 거북이 캐릭터 목록: https://EN.wikipedia.com/wiki/List_of_fictional_turtles
