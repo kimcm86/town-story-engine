@@ -8,10 +8,10 @@ shaders, one outfit each. This file only holds the ten designs; kids_3d.py calls
 
   tali  giraffe   sand yellow, chestnut patches, a long neck that bends with the head, teal dotted neckerchief
   miso  cat       slate tuxedo cat with white muzzle, chest and socks, sunflower vest
-  pipo  chick     lemon yellow, orange beak and feet, feather tuft, blue backpack
-  tori  hedgehog  cream face and tummy, soft brown spines over head and back, raspberry apron
+  pipo  chick     pale lemon, small pointed orange beak, one soft head curl, blue backpack
+  tori  hedgehog  cream face and tummy, long snout, brown spines round the face and down the back, tan limbs, raspberry apron
   bomi  elephant  periwinkle blue, raised trunk, big pink-lined ears, tangerine shorts with one strap
-  tavi  fox       orange with white cheeks and tail tip, dark socks, navy hoodie
+  tavi  fox       orange, long white muzzle and chin, big white tail tip, dark socks, navy hoodie
   wobi  owl       plum with a cream face disc, ear tufts, wings, yellow bow tie
   pado  frog      lime green, eyes on top of the head, wide mouth, red striped tee
   somi  lamb      white wool cloud around a peach face, droopy ears, lavender ribbon
@@ -196,14 +196,18 @@ def miso():
 
 def pipo():
     """Chick: round and lemon yellow, an orange beak that opens (it is the mouth), feather tuft, wings, thin legs."""
-    yellow, orange, tuft, light = "#FFDC57", "#FF9838", "#FFC42E", "#FFF2B0"
+    # review loop 1: paler lemon (away from tali's sand yellow), a small pointed beak, one soft curl + a short one
+    yellow, orange, tuft, light = "#FFF38C", "#FF9838", "#FFE352", "#FFFCE2"
     P = [K.ell((0, 0.02, 1.48), (0.76, 0.68, 0.8), part="Torso", tag="torso"),
          K.ell((0, 0.16, 1.34), (0.66, 0.6, 0.56), part="Torso", k=0.2, tag="torso"),
          K.ell((0, 0.0, 2.2), (0.5, 0.42, 0.42), part="Torso", k=0.25, tag="torso")]
     P += skull(1.06, 0.98, 0.96, z=3.44, jaw=(0.95, 0.74, 0.56))
-    P.append(K.ell((0, 1.02, 3.1), (0.3, 0.3, 0.2), part="Head", col=orange, k=0.06, tag="muzzle"))
-    for (x0, x1, z1, y1) in ((0, 0, 4.78, -0.22), (0.12, 0.34, 4.64, -0.28), (-0.12, -0.34, 4.64, -0.28)):
-        P.append(K.cone((x0, -0.05, 4.3), (x1, y1, z1), 0.13, 0.055, part="Head", col=tuft, k=0.05, tag="tuft"))
+    P.append(K.cone((0, 0.86, 3.13), (0, 1.36, 3.04), 0.2, 0.03, flat=(1, 1, 0.82), part="Head", col=orange, k=0.04,
+                    tag="muzzle"))
+    curl = [((0.02, -0.05, 4.28), 0.18), ((0.05, -0.1, 4.56), 0.16), ((0.22, -0.12, 4.74), 0.13), ((0.42, -0.1, 4.66), 0.08)]
+    for (a, ra), (b, rb) in zip(curl, curl[1:]):
+        P.append(K.cone(a, b, ra, rb, part="Head", col=tuft, k=0.05, tag="tuft"))
+    P.append(K.cone((-0.12, -0.05, 4.28), (-0.3, -0.1, 4.5), 0.14, 0.07, part="Head", col=tuft, k=0.05, tag="tuft"))
     P += limbs(wing=True, leg_col=orange, arm_r=0.22, leg_r=0.2, hand=(0.19, 0.3, 0.3), foot=(0.3, 0.42, 0.16),
                toes=3, foot_col=orange, toe_col=orange) + K.neck(0.38)
     P.append(K.cone((0, -0.55, 1.0), (0, -0.95, 1.26), 0.2, 0.07, part="Torso", k=0.1, tag="tail"))
@@ -222,27 +226,39 @@ def pipo():
     return dict(role="kids cast 4: lemon chick (tiny, brave, loud)", main=yellow, surface="fur", prims=P,
                 paints=paints,
                 eyes=dict(x=0.52, z=3.58, r=0.3, iris="#4A2E1C", lash="#5A3A12"),
-                brow=dict(col="#D9A21E"),
-                mouth=dict(z=3.08, W=0.2, H=0.085, D=0.22, curve=0.05),
+                brow=dict(col="#D9B02A"),
+                mouth=dict(z=3.07, W=0.13, H=0.06, D=0.2, curve=0.03),
                 mouth_col="#B33A2A", line_col="#B4561A",
                 garments=[backpack])
 
 
 def tori():
     """Hedgehog: cream face and tummy; a hood of soft, chunky brown spines over the head and down the back."""
-    cream, spine, paw = "#F5DFC3", "#7E5840", "#DDB590"
+    # review loop 1 (it read as a human baby): a longer pointed snout with a big nose, spines that go on round the
+    # face edge (a ruff, not a fringe), light-brown arms and legs
+    cream, spine, paw, limb = "#F5DFC3", "#7E5840", "#A97F60", "#C69A78"
     P = torso(0.7, 0.6) + skull(1.04, 0.95, 0.93)
-    P += [K.ell((0, 0.8, 3.1), (0.36, 0.56, 0.3), part="Head", k=0.22, tag="muzzle"),
-          K.ell((0, 1.3, 3.17), (0.16, 0.14, 0.14), part="Head", k=0.1, tag="muzzle")]
+    P += [K.ell((0, 0.9, 3.08), (0.4, 0.7, 0.32), part="Head", k=0.22, tag="muzzle"),
+          K.ell((0, 1.5, 3.19), (0.18, 0.17, 0.16), part="Head", k=0.1, tag="muzzle")]
     # the spines are their own mesh (a "garment") with a matte material: on fur, the fuzz rim light turned every
     # spine that points at the camera into a pale ring
     hc, hr = (0, -0.3, 3.56), (1.2, 0.95, 1.02)
-    S, tips = [K.ell(hc, hr, part="Head", k=0.08)], []
+    S, tips = [K.ell(hc, hr, part="Head", k=0.08),
+               K.ell((0, -0.12, 3.12), (1.2, 0.72, 0.66), part="Head", k=0.1)], []          # the ruff behind the cheeks
     for n in fib(86):
         if n[1] < 0.2 and n[2] > -0.42:
             tip = on_ell(hc, hr, n, 1.0) + n * 0.3
             S.append(K.cone(on_ell(hc, hr, n, 0.82), tip, 0.2, 0.05, part="Head", k=0.05))
             tips.append(paint(tip, (0.13, 0.13, 0.13), "#D9B48C", 0.05, head=True))
+    for i in range(15):                              # a ring of spines round the face, leaning forward (not at the ears)
+        a = math.radians(-133 + i * 19)
+        if 62 < abs(math.degrees(a)) < 88:
+            continue
+        t = math.radians(24)
+        n = np.array([math.sin(a) * math.cos(t), math.sin(t), math.cos(a) * math.cos(t)])
+        tip = on_ell(hc, hr, n, 1.0) + n * 0.3
+        S.append(K.cone(on_ell(hc, hr, n, 0.8), tip, 0.2, 0.05, part="Head", k=0.05))
+        tips.append(paint(tip, (0.13, 0.13, 0.13), "#D9B48C", 0.05, head=True))
     bc, br = (0, -0.28, 1.55), (0.8, 0.6, 0.86)
     S.append(K.ell(bc, br, part="Torso", k=0.1))
     for n in fib(64):
@@ -253,7 +269,7 @@ def tori():
     spines = dict(name="spines", kind="spine", col=spine, over=[], vox=0.024, extra=S, paints=tips)
     for sx in (-1, 1):
         P.append(K.ell((sx * 0.99, 0.3, 3.78), (0.2, 0.12, 0.2), part="Head", col=paw, k=0.06, tag="ear"))
-    P += limbs(hand_col=paw, foot_col=paw) + K.neck(0.38)
+    P += limbs(hand_col=paw, foot_col=paw, arm_col=limb, leg_col=limb, shoulder_col=limb) + K.neck(0.38)
     paints = [paint((0, 0.55, 1.4), (0.5, 0.42, 0.6), "#FFF3E0", 0.08, 0.9)]
     paints += K.blush(0.84, 0.8, 3.12, "#FF8FA0", 0.5)
     for sx in (-1, 1):
@@ -267,7 +283,7 @@ def tori():
                  paints=[pbox((0, 0.86, 1.32), (0.27, 0.2, 0.17), "#FFF6EA"),
                          pbox((0, 0.6, 0.93), (0.6, 0.6, 0.04), "#FFF6EA")],
                  box=((-1.2, -1.0, 0.8), (1.2, 1.2, 2.7)))
-    rigid = [dict(name="nose", pos=(0, 0, 3.19), on_surface=True, lift=-0.03, r=(0.13, 0.1, 0.11), col="#3A2620")]
+    rigid = [dict(name="nose", pos=(0, 0, 3.21), on_surface=True, lift=-0.04, r=(0.19, 0.15, 0.16), col="#3A2620")]
     return dict(role="kids cast 4: hedgehog (careful, kind, loves snacks)", main=cream, surface="fur", prims=P,
                 paints=paints,
                 eyes=dict(x=0.51, z=3.6, r=0.3, iris="#A85A26", lash="#3A2416"),
@@ -284,8 +300,9 @@ def bomi():
           K.cone((0, 1.22, 3.22), (0, 1.55, 3.5), 0.2, 0.155, part="Head", k=0.06, tag="muzzle")]
     for sx in (-1, 1):
         P.append(K.ell((sx * 1.38, -0.12, 3.52), (0.6, 0.15, 0.72), rot=(0, 0, sx * 15), part="Head", k=0.12, tag="ear"))
-    P += [K.cone((0, -0.6, 1.15), (0, -0.92, 0.92), 0.12, 0.08, part="Torso", k=0.1, tag="tail"),
-          K.ell((0, -0.98, 0.86), (0.13, 0.14, 0.15), part="Torso", col=dark, k=0.05, tag="tail")]
+    # the tail starts above the waistband (review loop 1: it used to poke through the shorts)
+    P += [K.cone((0, -0.55, 1.66), (0, -0.92, 1.5), 0.11, 0.075, part="Torso", k=0.1, tag="tail"),
+          K.ell((0, -0.99, 1.45), (0.13, 0.14, 0.15), part="Torso", col=dark, k=0.05, tag="tail")]
     P += limbs(arm_r=0.26, leg_r=0.37, hand=(0.25, 0.27, 0.25), foot=(0.35, 0.42, 0.22), arm_out=0.52, leg_x=0.47)
     P += K.neck(0.42)
     paints = [paint((0, 0.6, 1.4), (0.55, 0.45, 0.6), light, 0.1, 0.85),
@@ -315,22 +332,27 @@ def bomi():
 
 
 def tavi():
-    """Fox: orange, white cheeks with fluff, tall dark-tipped ears, big bushy tail with a white tip, dark socks."""
+    """Fox: orange, long muzzle (white below), tall dark-tipped ears, big bushy tail with a white tip, dark socks."""
     orange, white, dark = "#F28A3C", "#FFF6EA", "#5B3A2E"
-    P = torso(0.66, 0.58) + skull(1.04, 0.95, 0.92)
-    P.append(K.ell((0, 0.82, 3.08), (0.4, 0.55, 0.3), part="Head", k=0.22, tag="muzzle"))
+    # review loop 1 (it read as a red panda): a long muzzle, a face that narrows down to it (narrow jaw, small
+    # cheeks, orange cheek tufts high up), white only on the muzzle, chin and chest, a big white tail tip to one side
+    P = torso(0.66, 0.58) + skull(1.04, 0.95, 0.92, jaw=(0.74, 0.7, 0.58), cheek=0)
+    P += [K.ell((0, 0.92, 3.04), (0.37, 0.72, 0.28), part="Head", k=0.22, tag="muzzle"),
+          K.ell((0, 1.46, 3.12), (0.19, 0.18, 0.15), part="Head", k=0.1, tag="muzzle")]
     for sx in (-1, 1):
-        P += [K.cone((sx * 0.8, 0.25, 3.12), (sx * 1.3, 0.12, 2.98), 0.32, 0.07, flat=(1, 0.55, 1), part="Head",
-                     col=white, k=0.14, tag="head"),
+        P += [K.ell((sx * 0.5, 0.5, 3.04), (0.3, 0.3, 0.27), part="Head", k=0.22, tag="head"),
+              K.cone((sx * 0.82, 0.2, 3.34), (sx * 1.3, 0.08, 3.2), 0.3, 0.06, flat=(1, 0.55, 1), part="Head",
+                     k=0.14, tag="head"),
               K.cone((sx * 0.6, -0.05, 4.0), (sx * 0.94, -0.12, 4.86), 0.4, 0.08, flat=(1, 0.5, 1), part="Head",
                      k=0.1, tag="ear")]
     P += limbs(arm_r=0.22, leg_r=0.31, hand_col=dark, foot_col=dark) + K.neck(0.37)
-    P += [K.cone((0, -0.45, 1.05), (0, -0.95, 1.25), 0.2, 0.34, part="Torso", k=0.12, tag="tail"),
-          K.ell((0, -1.2, 1.6), (0.42, 0.5, 0.58), rot=(30, 0, 0), part="Torso", k=0.2, tag="tail"),
-          K.ell((0, -1.44, 2.0), (0.3, 0.36, 0.4), rot=(30, 0, 0), part="Torso", col=white, k=0.1, tag="tail")]
+    P += [K.cone((0, -0.45, 1.05), (0.5, -0.95, 1.28), 0.2, 0.36, part="Torso", k=0.12, tag="tail"),
+          K.cone((0.5, -0.95, 1.28), (1.08, -1.05, 1.88), 0.36, 0.46, part="Torso", k=0.12, tag="tail"),
+          K.cone((1.12, -1.05, 1.95), (1.42, -1.0, 2.5), 0.46, 0.2, part="Torso", col=white, k=0.08, tag="tail")]
     paints = [paint((0, 0.5, 1.5), (0.42, 0.4, 0.6), white, 0.06),
-              paint((0, 0.95, 2.95), (0.8, 0.62, 0.4), white, 0.08, head=True)]
-    paints += K.blush(0.84, 0.82, 3.12, "#FF8FA0", 0.5)
+              paint((0, 1.2, 2.86), (0.42, 0.75, 0.3), white, 0.05, head=True),           # muzzle sides and under
+              paint((0, 0.62, 2.68), (0.46, 0.45, 0.26), white, 0.06, head=True)]         # chin
+    paints += K.blush(0.76, 0.74, 3.14, "#FF8FA0", 0.5)
     for sx in (-1, 1):
         paints += [paint((sx * 0.93, -0.12, 4.86), (0.27, 0.3, 0.3), dark, 0.06, head=True),
                    paint((sx * 0.72, 0.14, 4.28), (0.17, 0.12, 0.3), "#FFE1C4", 0.03, head=True)]
@@ -344,12 +366,12 @@ def tavi():
                           pbox((0, 0.84, 1.45), (0.32, 0.2, 0.16), "#28446F")]
                   + [paint((sx * 0.13, 0.62, 2.2), (0.03, 0.3, 0.17), "#FFFDF5", 0.008) for sx in (-1, 1)],
                   box=((-1.6, -1.1, 1.0), (1.6, 1.2, 2.8)))
-    rigid = [dict(name="nose", pos=(0, 0, 3.2), on_surface=True, lift=-0.02, r=(0.13, 0.09, 0.1), col="#2B1B1E")]
+    rigid = [dict(name="nose", pos=(0, 0, 3.14), on_surface=True, lift=-0.03, r=(0.16, 0.12, 0.125), col="#2B1B1E")]
     return dict(role="kids cast 4: orange fox (quick, full of ideas)", main=orange, surface="fur", prims=P,
                 paints=paints,
                 eyes=dict(x=0.5, z=3.58, r=0.29, iris="#C9891B", lash="#3A2014"),
                 brow=dict(col="#B85F1F"),
-                mouth=dict(z=2.93, W=0.25, H=0.12, D=0.28, curve=0.1),
+                mouth=dict(z=2.9, W=0.23, H=0.11, D=0.28, curve=0.09),
                 rigid=rigid, garments=[hoodie])
 
 

@@ -63,9 +63,7 @@ def sori():
     # inner ears (front side only)
     paints += [paint((0.5, 0.0, 4.6), (0.15, 0.16, 0.36), pink, 0.03, head=True, rot=(0, 12, 0)),
                paint((0.6, -0.04, 5.02), (0.19, 0.16, 0.36), pink, 0.03, head=True, rot=(0, 7, 0)),
-               paint((-0.52, 0.0, 4.52), (0.15, 0.16, 0.32), pink, 0.03, head=True, rot=(0, -14, 0)),
-
-               paint((0, 1.1, 2.93), (0.12, 0.2, 0.06), "#EBD6CB", 0.03, 0.45, head=True)]       # shade behind the teeth
+               paint((-0.52, 0.0, 4.52), (0.15, 0.16, 0.32), pink, 0.03, head=True, rot=(0, -14, 0))]
     for sx in (-1, 1):
         for (x, z) in ((0.25, 3.12), (0.35, 3.03), (0.23, 2.98)):                              # whisker dots
             paints.append(paint((sx * x, 1.12, z), (0.027, 0.2, 0.027), "#D2B29C", 0.008, head=True))
@@ -86,8 +84,10 @@ def sori():
                  box=((-1.3, -1.1, 0.95), (1.3, 1.25, 2.8)))
     rigid = [dict(name="nose", pos=(0, 0, 3.22), on_surface=True, lift=-0.02, r=(0.105, 0.07, 0.075), col="#F2809A",
                   rough=0.3)]
-    rigid += [dict(name="tooth_%d" % i, pos=(sx * 0.054, 0, 2.99), on_surface=True, uncut=True, lift=0.008,
-                   r=(0.052, 0.033, 0.06), col="#FFFFFF", rough=0.25) for i, sx in enumerate((-1, 1))]
+    # front teeth: blender/kids3d.py FaceCtl shows pieces named "tooth_*" only while the mouth is open (review loop 1:
+    # on a shut mouth they sat on top of the mouth line)
+    rigid += [dict(name="tooth_%d" % i, pos=(sx * 0.056, 0, 2.985), on_surface=True, uncut=True, lift=0.008,
+                   r=(0.054, 0.033, 0.066), col="#FFFFFF", rough=0.25) for i, sx in enumerate((-1, 1))]
     rigid += [dict(name="button", pos=(0, 0.6, 2.02), on_surface=True, lift=0.075, r=(0.075, 0.035, 0.075),
                    col="#FF7A5C", part="Torso", rough=0.3)]
     return dict(role="kids cast 5: white rabbit (gentle listener and little gardener; shy first, then hops for joy)", main=fur,

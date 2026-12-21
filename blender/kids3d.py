@@ -56,6 +56,7 @@ class FaceCtl:
         self.name, self.obs = name, obs
         self.lid_drop = (opts or {}).get("lid_drop", 0.0)      # sleepy-eyed characters: upper lid sits lower
         self.lid_scale = (opts or {}).get("lid_scale", 1.0)    # deep-set eyes show a smaller cap: lid angles shrink
+        self.teeth = [ob for k, ob in obs.items() if k.startswith("tooth_")]   # rigid front teeth (sori): open mouth only
         self.track = None
         self.apply_values(EXPR["neutral"])
 
@@ -113,6 +114,12 @@ class FaceCtl:
         kb = self.obs["body"].data.shape_keys.key_blocks
         for kname, val in zip(KEYS, v[5:]):
             kb[kname].value = val
+        if self.teeth:                              # teeth grow in as the mouth opens, gone while it is shut
+            t = max(0.0, min(1.0, ((1.0 - v[5]) + v[6] - 0.25) / 0.25))
+            t = t * t * (3 - 2 * t)
+            for ob in self.teeth:
+                ob.hide_render = t < 0.02
+                ob.scale = (max(t, 0.001),) * 3
         cap = self.obs.get("mouthcap")              # fully shut: smooth patch over the lips (the cut mouth hides under it)
         if cap is not None:
             shut_m = v[5] >= 0.97 and v[6] < 0.05

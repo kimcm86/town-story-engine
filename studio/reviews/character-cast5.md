@@ -76,7 +76,7 @@
 | neutral, smug, evil, blushing, sleep (다문 웃는 입) | 입선 아래 앞니가 살짝 보임 | 앞니 없음 |
 | happy, joy, grin, talk, love, cry, sob, shock, scream, terror, furious, dizzy, pain (벌린 입) | 앞니 보임 | 앞니 보임 (그대로) |
 
-**다시 찍은 사진 (같은 파일 이름):** `studio/reviews/img/cast5-expressions.jpg` (25개 전부), `cast5-angles.jpg`, `cast5-lineup.jpg`, 그리고 가장 가까운 장면이 들어 있는 `cast5-verbs.jpg`, `cast5-thumb-360x640.jpg` (run, sit, 가까운 장면, 단체 칸만 다시 찍음. 나머지 칸은 전과 같은 사진).
+**다시 찍은 사진 (같은 파일 이름):** `studio/reviews/img/cast5-expressions.jpg` (25개 전부), `cast5-angles.jpg`, `cast5-lineup.jpg`, 그리고 가장 가까운 장면이 들어 있는 `cast5-verbs.jpg`, `cast5-thumb-360x640.jpg` (verbs에서 run, sit, sit+lolo waves, 가까운 장면만, thumb는 3장 모두 다시 찍음. verbs의 나머지 칸은 전과 같은 사진).
 
 **남은 문제 (솔직하게):**
 - teary, worried, confused는 입이 "거의 다문" 값이라 입선이 조금 두껍고 어둡게 보입니다. 이것은 앞니가 아니라 엔진의 입 모양 때문이고, cast 3(lolo teary)도 같은 모습입니다. 이번에는 고치지 않았습니다 (cast 3을 바꾸지 말라는 조건).

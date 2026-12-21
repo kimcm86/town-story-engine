@@ -21,16 +21,16 @@
       "at": "2026-12-20 17:20"
     },
     "build": {
-      "status": "redo",
-      "attempts": 1,
-      "note": "",
-      "at": "2026-12-20 19:36"
+      "status": "pass",
+      "attempts": 2,
+      "note": "검토 1회차 수정(Fable): tori·tavi·pipo·bomi / sori 앞니는 입 벌릴 때만",
+      "at": "2026-12-21 09:14"
     },
     "bugcheck": {
-      "status": "redo",
-      "attempts": 1,
-      "note": "",
-      "at": "2026-12-21 08:16"
+      "status": "pass",
+      "attempts": 2,
+      "note": "컴파일 통과, 다시 찍은 사진 오류 0, cast3 엔진 전후 픽셀 차이 0",
+      "at": "2026-12-21 09:14"
     },
     "character_review": {
       "status": "fail",
