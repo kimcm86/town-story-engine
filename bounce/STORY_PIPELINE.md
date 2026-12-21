@@ -478,3 +478,18 @@ which stays for the videos that already use it. Report and pictures: `studio/rev
 - They are the default kids cast. Cast 1 (bibi, toto, sunny, moss) stays only for the One Cookie archive.
 - Render cost is about 1.2x cast 1 per frame.
 - Known limits: no fingers, fur is a shader, no cloth folds, and mellow's front view is weaker than his side views.
+
+### Kids cast 4 + cast 5: approved (2026-12-21)
+
+- The CEO approved 11 more friends (same `style: kids3d`, same rig, verbs and faces as cast 3). Built by the same
+  command (`tools/kids_3d.py` loads `tools/kids_3d_cast4.py` and `tools/kids_3d_cast5.py`).
+  tali (giraffe, teal polka-dot dress), miso (tuxedo cat, yellow jacket), pipo (chick, coral romper), tori (hedgehog,
+  mint shirt + apron), bomi (blue elephant, striped tee), tavi (fox, navy hoodie), wobi (purple owl, apricot knit vest),
+  pado (frog, sky-blue top), somi (sheep, lilac cape), duru (turtle, raspberry vest, honey shell), sori (white rabbit).
+- Archived: hodu (koala; rebuild only with `KIDS3D_ARCHIVED=1`). Never put it in a video.
+- Casting (STUDIO.md): not fixed at four; a lead, supporting friends and background friends; 2-3 big per scene.
+- Keep apart in one shot when you can: duru / pado / moko (all green); duru / tori (both raspberry pink).
+- Notes: wobi not in front of the purple trees; duru's arms may brush the shell rim when running (check by eye);
+  never give duru a red cap/scarf or eye mask, or pado red-white stripes (copyright review).
+- Reports: `studio/reviews/character-cast4.md`, `character-cast5.md`, `character-review-cast4-cast5.md`,
+  `copyright-cast4-cast5.md`.

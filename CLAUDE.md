@@ -68,7 +68,8 @@ python new_character.py ...                          make a character (see CHARA
 - **Roblox** "In this town..." shorts: the rules below.
 - **Kids animation** (original animal friends on the `kids_meadow` set): STORY_PIPELINE section 8. Since 2026-12-20
   the approved cast is **cast 3**: moko (mint dino), lolo (pink axolotl, small bead eyes), mellow (capybara), nubi
-  (cream puppy), sculpted 3D (`style: kids3d`, built by `tools/kids_3d.py`). bibi, toto, sunny, moss are archived.
+  (cream puppy), sculpted 3D (`style: kids3d`, built by `tools/kids_3d.py`). Since 2026-12-21 also approved: tali, miso, pipo, tori, bomi, tavi, wobi,
+  pado, somi, duru (cast 4) and sori (cast 5); see STORY_PIPELINE 8. bibi, toto, sunny, moss, hodu are archived.
   Character design work always uses the Fable model. Gentle, slower, kid-safe, no Roblox characters or extras in it.
 
 ## Rules for every video (the house style)
