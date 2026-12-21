@@ -51,3 +51,9 @@
 
 
 - (2026-12-20) 결재함에 올릴 때 status를 "pending"으로 써서 대표님 화면에 "결재 대기 1"만 뜨고 항목이 안 보였다. 결재함이 아는 값은 wait/approved/changes/rejected뿐. 올린 뒤 db에서 status가 "wait"인지 꼭 확인.
+
+## 버그 기록 (tools/studio_gate.py bug 가 자동으로 적음, 원인·재발 방지는 회의 뒤 채우기)
+
+| 날짜 | 작품 | 버그 | 되돌아간 곳 | 원인 | 재발 방지 |
+|---|---|---|---|---|---|
+| 2026-12-21 09:06 | mellow_race | voice: 실패한 첫 시도가 빈 vo_raw.mp3를 남겨 다음 시도가 실패. make_video.py voice가 빈 파일을 지우게 고침 | 장면 배치 (check 0건) | (회의 뒤) | (회의 뒤) |

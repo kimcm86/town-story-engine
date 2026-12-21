@@ -2,7 +2,16 @@
   "name": "mellow_race",
   "kind": "episode",
   "started": "2026-12-21 08:45",
-  "loops": [],
+  "loops": [
+    {
+      "n": 1,
+      "gate": "bug",
+      "reason": "voice: 실패한 첫 시도가 빈 vo_raw.mp3를 남겨 다음 시도가 실패. make_video.py voice가 빈 파일을 지우게 고침",
+      "fix_at": "staging",
+      "at": "2026-12-21 09:06",
+      "meeting": "studio/meetings/2026-12-21-mellow_race-bug-loop1.md"
+    }
+  ],
   "escalate": null,
   "gates": {
     "idea": {
@@ -18,52 +27,54 @@
       "at": "2026-12-21 08:45"
     },
     "pass1": {
-      "status": "pending",
-      "attempts": 0,
-      "note": ""
+      "status": "pass",
+      "attempts": 1,
+      "note": "대표님 대본 승인(11줄 Just one jump!). 21줄, 장면마다 보여줄 수 있음(9줄 그네는 앉기, 19줄 리본은 함께 점프)",
+      "at": "2026-12-21 09:03"
     },
     "voice": {
-      "status": "pending",
-      "attempts": 0,
-      "note": ""
+      "status": "pass",
+      "attempts": 1,
+      "note": "edge AndrewNeural, 44.1초, 단어 125(맞춤 1개 빠짐)",
+      "at": "2026-12-21 09:06"
     },
     "staging": {
-      "status": "pending",
+      "status": "redo",
       "attempts": 0,
       "note": ""
     },
     "render": {
-      "status": "pending",
+      "status": "redo",
       "attempts": 0,
       "note": ""
     },
     "bugcheck": {
-      "status": "pending",
+      "status": "redo",
       "attempts": 0,
       "note": ""
     },
     "pass2": {
-      "status": "pending",
+      "status": "redo",
       "attempts": 0,
       "note": ""
     },
     "copyright": {
-      "status": "pending",
+      "status": "redo",
       "attempts": 0,
       "note": ""
     },
     "legal": {
-      "status": "pending",
+      "status": "redo",
       "attempts": 0,
       "note": ""
     },
     "gm_test": {
-      "status": "pending",
+      "status": "redo",
       "attempts": 0,
       "note": ""
     },
     "ceo": {
-      "status": "pending",
+      "status": "redo",
       "attempts": 0,
       "note": ""
     }
