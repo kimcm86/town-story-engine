@@ -56,6 +56,8 @@ python new_character.py ...                          make a character (see CHARA
      captions out of sync with the picture; `ffprobe`: 1080x1920, 24 fps, right length, an audio stream.
   2. Fix what pass 1 found, then pass 2: look at every sheet again from the start (fixes can break other shots).
   Tell the user what each pass found and fixed. You cannot hear audio: ask them to listen.
+- **Always put every finished video in the CEO approval box (결재함)** (this user, 2026-12-21): previews and
+  finals alike, as soon as the review gates pass, without being asked. Then tell the user it is there.
 
 ## Studio (this user, 2026-12-19)
 
