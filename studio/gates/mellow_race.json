@@ -39,9 +39,10 @@
       "at": "2026-12-21 09:06"
     },
     "staging": {
-      "status": "redo",
-      "attempts": 0,
-      "note": ""
+      "status": "pass",
+      "attempts": 1,
+      "note": "check 0, 면제 없음. 21장면 미리 그려 확인, b2·b11·b13·b15 얼굴 잘림/뒷모습 고침. 그네 흔들림·물 튐·리본 끊김은 없음",
+      "at": "2026-12-21 09:38"
     },
     "render": {
       "status": "redo",

@@ -1,0 +1,1697 @@
+{
+ "cast": {
+  "nubi": "nubi",
+  "moko": "moko",
+  "lolo": "lolo",
+  "mellow": "mellow"
+ },
+ "beats": [
+  {
+   "text": "\"Ready, set, go!\" shouts Nubi.",
+   "set": "kids_meadow",
+   "life": [
+    0,
+    0
+   ],
+   "place": {
+    "nubi": [
+     5.6,
+     0.4,
+     0
+    ],
+    "moko": [
+     0.2,
+     -2.0,
+     0
+    ],
+    "lolo": [
+     -1.8,
+     -5.6,
+     0
+    ],
+    "mellow": [
+     -3.4,
+     -9.2,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "nubi",
+     "do": "run",
+     "to": [
+      2.6,
+      1.6
+     ],
+     "at": 0
+    },
+    {
+     "who": "nubi",
+     "do": "face",
+     "face": "joy",
+     "at": 0.3
+    },
+    {
+     "who": "moko",
+     "do": "face",
+     "face": "grin",
+     "at": 0
+    },
+    {
+     "who": "lolo",
+     "do": "face",
+     "face": "grin",
+     "at": 0
+    },
+    {
+     "who": "mellow",
+     "do": "face",
+     "face": "happy",
+     "at": 0
+    },
+    {
+     "who": "nubi",
+     "do": "run",
+     "to": [
+      2.6,
+      16
+     ],
+     "at": "w2"
+    },
+    {
+     "who": "moko",
+     "do": "run",
+     "to": [
+      0.2,
+      12.4
+     ],
+     "at": "w2+0.15"
+    },
+    {
+     "who": "lolo",
+     "do": "run",
+     "to": [
+      -1.8,
+      8.8
+     ],
+     "at": "w2+0.3"
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": [
+      "nubi",
+      "moko"
+     ],
+     "size": "medium",
+     "height": "chest",
+     "az": 10,
+     "world_az": true,
+     "pose_at": 0.7
+    },
+    {
+     "at": "w3",
+     "on": "nubi",
+     "size": "medium",
+     "height": "shoulder",
+     "az": 0,
+     "world_az": true,
+     "follow": true
+    }
+   ],
+   "sfx": [
+    [
+     "whoosh",
+     "w2",
+     0.6
+    ]
+   ]
+  },
+  {
+   "text": "Moko, Lolo, and Nubi zoom off fast.",
+   "set": "kids_meadow",
+   "life": [
+    0,
+    0
+   ],
+   "place": {
+    "nubi": [
+     2.6,
+     -2.0,
+     0
+    ],
+    "moko": [
+     0.0,
+     -5.6,
+     0
+    ],
+    "lolo": [
+     -2.6,
+     -9.2,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "nubi",
+     "do": "run",
+     "to": [
+      2.6,
+      44
+     ],
+     "at": 0
+    },
+    {
+     "who": "moko",
+     "do": "run",
+     "to": [
+      0.0,
+      40.4
+     ],
+     "at": 0
+    },
+    {
+     "who": "lolo",
+     "do": "run",
+     "to": [
+      -2.6,
+      36.8
+     ],
+     "at": 0
+    },
+    {
+     "who": "nubi",
+     "do": "face",
+     "face": "joy",
+     "at": 0
+    },
+    {
+     "who": "moko",
+     "do": "face",
+     "face": "grin",
+     "at": 0
+    },
+    {
+     "who": "lolo",
+     "do": "face",
+     "face": "joy",
+     "at": 0
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": [
+      "nubi",
+      "moko",
+      "lolo"
+     ],
+     "size": "medium",
+     "height": "chest",
+     "az": 10,
+     "world_az": true,
+     "follow": true
+    },
+    {
+     "at": "w6",
+     "on": [
+      "prop:finish_ribbon"
+     ],
+     "size": 0.4,
+     "height": "shoulder",
+     "az": 0,
+     "world_az": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "finish_ribbon",
+     "name": "finish ribbon",
+     "pos": [
+      0,
+      47,
+      0
+     ],
+     "scale": 1.4
+    }
+   ],
+   "sfx": [
+    [
+     "whoosh",
+     0.1,
+     0.5
+    ]
+   ]
+  },
+  {
+   "text": "Mellow walks slowly, step, step, step.",
+   "set": "kids_meadow",
+   "life": [
+    0,
+    0
+   ],
+   "place": {
+    "mellow": [
+     0,
+     0,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "mellow",
+     "do": "face",
+     "face": "happy",
+     "at": 0
+    },
+    {
+     "who": "mellow",
+     "do": "walk",
+     "to": [
+      0,
+      2.2
+     ],
+     "at": "w1"
+    },
+    {
+     "who": "mellow",
+     "do": "walk",
+     "to": [
+      0,
+      4.6
+     ],
+     "at": "w3"
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": "mellow",
+     "size": "medium",
+     "height": "shoulder",
+     "az": 30,
+     "world_az": true,
+     "follow": true
+    },
+    {
+     "at": "w3",
+     "on": "mellow",
+     "size": "medium",
+     "height": "shoulder",
+     "az": -35,
+     "world_az": true,
+     "follow": true
+    }
+   ],
+   "sfx": [
+    [
+     "step_grass",
+     "w3",
+     0.6
+    ],
+    [
+     "step_grass",
+     "w4",
+     0.6
+    ],
+    [
+     "step_grass",
+     "w5",
+     0.6
+    ]
+   ]
+  },
+  {
+   "text": "\"Hurry, Mellow!\" calls Nubi.",
+   "set": "kids_meadow",
+   "life": [
+    0,
+    0
+   ],
+   "place": {
+    "nubi": [
+     0,
+     0,
+     180
+    ]
+   },
+   "do": [
+    {
+     "who": "nubi",
+     "do": "wave",
+     "at": 0.1,
+     "face": "joy"
+    },
+    {
+     "who": "nubi",
+     "do": "hop",
+     "at": "w2"
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": "nubi",
+     "size": "close",
+     "height": "shoulder",
+     "az": 200,
+     "world_az": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "finish_ribbon",
+     "name": "finish ribbon",
+     "pos": [
+      -1.0,
+      16,
+      0
+     ],
+     "scale": 1.4
+    }
+   ]
+  },
+  {
+   "text": "Mellow smiles, \"Step, step, step.\"",
+   "set": "kids_meadow",
+   "life": [
+    0,
+    0
+   ],
+   "place": {
+    "mellow": [
+     0,
+     0,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "mellow",
+     "do": "face",
+     "face": "happy",
+     "at": "w1"
+    },
+    {
+     "who": "mellow",
+     "do": "walk",
+     "to": [
+      0,
+      3.0
+     ],
+     "at": "w2"
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": "mellow",
+     "size": "close",
+     "height": "shoulder",
+     "az": 35,
+     "world_az": true
+    },
+    {
+     "at": "w2",
+     "on": "mellow",
+     "size": "medium",
+     "height": "shoulder",
+     "az": -30,
+     "world_az": true,
+     "follow": true
+    }
+   ],
+   "sfx": [
+    [
+     "step_grass",
+     "w2",
+     0.6
+    ],
+    [
+     "step_grass",
+     "w3",
+     0.6
+    ],
+    [
+     "step_grass",
+     "w4",
+     0.6
+    ]
+   ]
+  },
+  {
+   "text": "Then Lolo sees a big puddle.",
+   "set": "kids_meadow",
+   "life": [
+    0,
+    0
+   ],
+   "place": {
+    "lolo": [
+     -3.5,
+     -3.5,
+     -45
+    ]
+   },
+   "do": [
+    {
+     "who": "lolo",
+     "do": "run",
+     "to": [
+      0,
+      0
+     ],
+     "at": 0
+    },
+    {
+     "who": "lolo",
+     "do": "look",
+     "turn": -15,
+     "nod": 25,
+     "at": "w2"
+    },
+    {
+     "who": "lolo",
+     "do": "shock",
+     "at": "w4"
+    },
+    {
+     "who": "lolo",
+     "do": "face",
+     "face": "joy",
+     "at": "w4"
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": "lolo",
+     "size": 0.45,
+     "height": "shoulder",
+     "az": -15,
+     "world_az": true,
+     "pose_at": "w3"
+    }
+   ],
+   "props": [
+    {
+     "prop": "puddle",
+     "name": "puddle",
+     "pos": [
+      0.6,
+      2.4,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "text": "\"Just one splash!\" says Lolo.",
+   "set": "kids_meadow",
+   "life": [
+    0,
+    0
+   ],
+   "place": {
+    "lolo": [
+     0,
+     0,
+     0
+    ],
+    "mellow": [
+     -5.0,
+     -11.0,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "lolo",
+     "do": "face",
+     "face": "joy",
+     "at": 0
+    },
+    {
+     "who": "lolo",
+     "do": "hop",
+     "at": "w1"
+    },
+    {
+     "who": "lolo",
+     "do": "hop",
+     "at": "w3"
+    },
+    {
+     "who": "mellow",
+     "do": "walk",
+     "to": [
+      -3.0,
+      -8.0
+     ],
+     "at": 0
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": "lolo",
+     "size": "medium",
+     "height": "shoulder",
+     "az": 15,
+     "world_az": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "puddle",
+     "name": "puddle",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "hit_soft_light",
+     "w1+0.3",
+     0.5
+    ],
+    [
+     "hit_soft_light",
+     "w3+0.3",
+     0.5
+    ]
+   ]
+  },
+  {
+   "text": "Moko sees the swings.",
+   "set": "kids_meadow",
+   "life": [
+    0,
+    0
+   ],
+   "place": {
+    "moko": [
+     0,
+     0,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "moko",
+     "do": "hop",
+     "at": 0
+    },
+    {
+     "who": "moko",
+     "do": "look",
+     "turn": 25,
+     "at": "w1"
+    },
+    {
+     "who": "moko",
+     "do": "face",
+     "face": "joy",
+     "at": "w2"
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": "moko",
+     "size": "close",
+     "height": "shoulder",
+     "az": -25,
+     "world_az": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "swing_set",
+     "name": "swing",
+     "pos": [
+      -7.0,
+      -8.0,
+      0
+     ],
+     "yaw": 20
+    }
+   ]
+  },
+  {
+   "text": "\"Just one swing!\" says Moko.",
+   "set": "kids_meadow",
+   "life": [
+    0,
+    0
+   ],
+   "place": {
+    "moko": [
+     -2.2,
+     1.4,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "moko",
+     "do": "sit",
+     "on": "swing1",
+     "at": 0
+    },
+    {
+     "who": "moko",
+     "do": "face",
+     "face": "joy",
+     "at": "w1"
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": {
+      "x": -1.2,
+      "y": 0.3
+     },
+     "size": 0.8,
+     "height": "shoulder",
+     "az": 15,
+     "world_az": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "swing_set",
+     "name": "swing",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "yaw": 0
+    }
+   ]
+  },
+  {
+   "text": "Nubi sees the sandbox.",
+   "set": "kids_meadow",
+   "life": [
+    0,
+    0
+   ],
+   "place": {
+    "nubi": [
+     0,
+     0,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "nubi",
+     "do": "hop",
+     "at": 0
+    },
+    {
+     "who": "nubi",
+     "do": "look",
+     "turn": 25,
+     "nod": 15,
+     "at": "w1"
+    },
+    {
+     "who": "nubi",
+     "do": "face",
+     "face": "joy",
+     "at": "w2"
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": "nubi",
+     "size": "close",
+     "height": "shoulder",
+     "az": -20,
+     "world_az": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "sandbox",
+     "name": "sandbox",
+     "pos": [
+      -4.0,
+      -6.5,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "text": "\"Just one jump!\" says Nubi.",
+   "set": "kids_meadow",
+   "life": [
+    0,
+    0
+   ],
+   "place": {
+    "nubi": [
+     0,
+     0,
+     0
+    ],
+    "mellow": [
+     -8.0,
+     -12.0,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "nubi",
+     "do": "face",
+     "face": "joy",
+     "at": 0
+    },
+    {
+     "who": "nubi",
+     "do": "jump",
+     "at": "w2-0.1"
+    },
+    {
+     "who": "mellow",
+     "do": "walk",
+     "to": [
+      -5.0,
+      -9.0
+     ],
+     "at": 0
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": "nubi",
+     "size": "medium",
+     "height": "shoulder",
+     "az": 15,
+     "world_az": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "sandbox",
+     "name": "sandbox",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "text": "Mellow keeps going, step, step, step.",
+   "set": "kids_meadow",
+   "life": [
+    0,
+    0
+   ],
+   "place": {
+    "mellow": [
+     0,
+     0,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "mellow",
+     "do": "face",
+     "face": "happy",
+     "at": 0
+    },
+    {
+     "who": "mellow",
+     "do": "walk",
+     "to": [
+      0,
+      2.4
+     ],
+     "at": "w1"
+    },
+    {
+     "who": "mellow",
+     "do": "walk",
+     "to": [
+      0,
+      5.0
+     ],
+     "at": "w3"
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": "mellow",
+     "size": "medium",
+     "height": "shoulder",
+     "az": -35,
+     "world_az": true,
+     "follow": true
+    },
+    {
+     "at": "w3",
+     "on": "mellow",
+     "size": "medium",
+     "height": "shoulder",
+     "az": 50,
+     "world_az": true,
+     "follow": true
+    }
+   ],
+   "sfx": [
+    [
+     "step_grass",
+     "w3",
+     0.6
+    ],
+    [
+     "step_grass",
+     "w4",
+     0.6
+    ],
+    [
+     "step_grass",
+     "w5",
+     0.6
+    ]
+   ]
+  },
+  {
+   "text": "He walks right past all three friends.",
+   "set": "kids_meadow",
+   "life": [
+    0,
+    0
+   ],
+   "place": {
+    "lolo": [
+     -2.4,
+     -6.0,
+     0
+    ],
+    "moko": [
+     -4.0,
+     -9.6,
+     0
+    ],
+    "nubi": [
+     -5.6,
+     -13.2,
+     0
+    ],
+    "mellow": [
+     1.0,
+     -5.0,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "mellow",
+     "do": "walk",
+     "to": [
+      1.0,
+      1.0
+     ],
+     "at": 0
+    },
+    {
+     "who": "mellow",
+     "do": "face",
+     "face": "happy",
+     "at": 0
+    },
+    {
+     "who": "lolo",
+     "do": "hop",
+     "at": 0.2
+    },
+    {
+     "who": "moko",
+     "do": "hop",
+     "at": 0.6
+    },
+    {
+     "who": "nubi",
+     "do": "jump",
+     "at": 0.9
+    },
+    {
+     "who": "lolo",
+     "do": "face",
+     "face": "joy",
+     "at": 0
+    },
+    {
+     "who": "moko",
+     "do": "face",
+     "face": "joy",
+     "at": 0
+    },
+    {
+     "who": "nubi",
+     "do": "face",
+     "face": "joy",
+     "at": 0
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": [
+      "mellow",
+      "lolo"
+     ],
+     "size": "medium",
+     "height": "shoulder",
+     "az": 10,
+     "world_az": true,
+     "pose_at": 0.4
+    },
+    {
+     "at": "w4",
+     "on": "mellow",
+     "size": "medium",
+     "height": "shoulder",
+     "az": -20,
+     "world_az": true,
+     "follow": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "puddle",
+     "name": "puddle",
+     "pos": [
+      -2.4,
+      -6.0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "text": "Look, Mellow is at the finish line first!",
+   "set": "kids_meadow",
+   "life": [
+    0,
+    0
+   ],
+   "place": {
+    "mellow": [
+     -3.6,
+     -5.0,
+     -56
+    ]
+   },
+   "do": [
+    {
+     "who": "mellow",
+     "do": "walk",
+     "to": [
+      0.8,
+      -1.8
+     ],
+     "at": 0
+    },
+    {
+     "who": "mellow",
+     "do": "turn",
+     "yaw": 180,
+     "at": "w3-0.1"
+    },
+    {
+     "who": "mellow",
+     "do": "pose",
+     "pose": "both_arms_up",
+     "face": "joy",
+     "at": "w6"
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": "mellow",
+     "size": "medium",
+     "height": "shoulder",
+     "az": -100,
+     "world_az": true,
+     "follow": true
+    },
+    {
+     "at": "w4+0.15",
+     "on": "mellow",
+     "size": "close",
+     "height": "shoulder",
+     "az": 195,
+     "world_az": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "finish_ribbon",
+     "name": "finish ribbon",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "scale": 1.0
+    }
+   ],
+   "sfx": [
+    [
+     "sparkle",
+     "w6",
+     0.6
+    ]
+   ]
+  },
+  {
+   "text": "His friends gasp, \"Mellow is winning!\"",
+   "set": "kids_meadow",
+   "life": [
+    0,
+    0
+   ],
+   "place": {
+    "nubi": [
+     1.2,
+     1.5,
+     0
+    ],
+    "moko": [
+     -1.2,
+     -1.5,
+     5
+    ],
+    "lolo": [
+     -3.6,
+     -4.5,
+     10
+    ]
+   },
+   "do": [
+    {
+     "who": "nubi",
+     "do": "shock",
+     "at": "w2"
+    },
+    {
+     "who": "moko",
+     "do": "shock",
+     "at": "w2+0.1"
+    },
+    {
+     "who": "lolo",
+     "do": "shock",
+     "at": "w2+0.2"
+    },
+    {
+     "who": "nubi",
+     "do": "face",
+     "face": "shock",
+     "at": "w2"
+    },
+    {
+     "who": "moko",
+     "do": "face",
+     "face": "shock",
+     "at": "w2"
+    },
+    {
+     "who": "lolo",
+     "do": "face",
+     "face": "shock",
+     "at": "w2"
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": [
+      "nubi",
+      "moko",
+      "lolo"
+     ],
+     "size": "medium",
+     "height": "chest",
+     "az": 0,
+     "world_az": true
+    }
+   ]
+  },
+  {
+   "text": "But Mellow stops at the ribbon and waits.",
+   "set": "kids_meadow",
+   "life": [
+    0,
+    0
+   ],
+   "place": {
+    "mellow": [
+     0.8,
+     -1.8,
+     180
+    ]
+   },
+   "do": [
+    {
+     "who": "mellow",
+     "do": "face",
+     "face": "happy",
+     "at": 0
+    },
+    {
+     "who": "mellow",
+     "do": "look",
+     "turn": 25,
+     "at": "w3"
+    },
+    {
+     "who": "mellow",
+     "do": "look",
+     "turn": -25,
+     "at": "w6"
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": "mellow",
+     "size": "medium",
+     "height": "shoulder",
+     "az": 170,
+     "world_az": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "finish_ribbon",
+     "name": "finish ribbon",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "scale": 1.0
+    }
+   ]
+  },
+  {
+   "text": "\"Come on, friends, let's finish together!\"",
+   "set": "kids_meadow",
+   "life": [
+    0,
+    0
+   ],
+   "place": {
+    "mellow": [
+     0.8,
+     -1.8,
+     180
+    ]
+   },
+   "do": [
+    {
+     "who": "mellow",
+     "do": "wave",
+     "at": 0.05,
+     "face": "joy"
+    },
+    {
+     "who": "mellow",
+     "do": "wave",
+     "side": "l",
+     "at": "w3"
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": "mellow",
+     "size": "medium",
+     "height": "shoulder",
+     "az": 200,
+     "world_az": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "finish_ribbon",
+     "name": "finish ribbon",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "scale": 1.0
+    }
+   ]
+  },
+  {
+   "text": "Moko, Lolo, and Nubi run to Mellow.",
+   "set": "kids_meadow",
+   "life": [
+    0,
+    0
+   ],
+   "place": {
+    "nubi": [
+     2.6,
+     -2.0,
+     0
+    ],
+    "moko": [
+     0.0,
+     -5.6,
+     0
+    ],
+    "lolo": [
+     -2.6,
+     -9.2,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "nubi",
+     "do": "run",
+     "to": [
+      2.6,
+      26
+     ],
+     "at": 0
+    },
+    {
+     "who": "moko",
+     "do": "run",
+     "to": [
+      0.0,
+      22.4
+     ],
+     "at": 0
+    },
+    {
+     "who": "lolo",
+     "do": "run",
+     "to": [
+      -2.6,
+      18.8
+     ],
+     "at": 0
+    },
+    {
+     "who": "nubi",
+     "do": "face",
+     "face": "joy",
+     "at": 0
+    },
+    {
+     "who": "moko",
+     "do": "face",
+     "face": "joy",
+     "at": 0
+    },
+    {
+     "who": "lolo",
+     "do": "face",
+     "face": "joy",
+     "at": 0
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": [
+      "nubi",
+      "moko",
+      "lolo"
+     ],
+     "size": "medium",
+     "height": "chest",
+     "az": 10,
+     "world_az": true,
+     "follow": true
+    }
+   ]
+  },
+  {
+   "text": "One, two, three, they all jump across together!",
+   "set": "kids_meadow",
+   "life": [
+    0,
+    0
+   ],
+   "place": {
+    "mellow": [
+     -4.5,
+     -1.4,
+     0
+    ],
+    "nubi": [
+     -1.5,
+     -5.0,
+     0
+    ],
+    "moko": [
+     1.5,
+     -1.4,
+     0
+    ],
+    "lolo": [
+     4.5,
+     -5.0,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "mellow",
+     "do": "face",
+     "face": "joy",
+     "at": 0
+    },
+    {
+     "who": "nubi",
+     "do": "face",
+     "face": "joy",
+     "at": 0
+    },
+    {
+     "who": "moko",
+     "do": "face",
+     "face": "joy",
+     "at": 0
+    },
+    {
+     "who": "lolo",
+     "do": "face",
+     "face": "joy",
+     "at": 0
+    },
+    {
+     "who": "mellow",
+     "do": "jump",
+     "dy": 6.0,
+     "at": "w5-0.1"
+    },
+    {
+     "who": "nubi",
+     "do": "jump",
+     "dy": 6.0,
+     "at": "w5-0.1"
+    },
+    {
+     "who": "moko",
+     "do": "jump",
+     "dy": 6.0,
+     "at": "w5-0.1"
+    },
+    {
+     "who": "lolo",
+     "do": "jump",
+     "dy": 6.0,
+     "at": "w5-0.1"
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": [
+      "prop:finish_ribbon"
+     ],
+     "size": "medium",
+     "height": "shoulder",
+     "az": 0,
+     "world_az": true
+    },
+    {
+     "at": "w6+0.1",
+     "on": [
+      "mellow",
+      "nubi"
+     ],
+     "size": "medium",
+     "height": "shoulder",
+     "az": 0,
+     "world_az": true,
+     "pose_at": "w7"
+    }
+   ],
+   "props": [
+    {
+     "prop": "finish_ribbon",
+     "name": "finish ribbon",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "scale": 1.4
+    }
+   ],
+   "sfx": [
+    [
+     "sparkle",
+     "w5+0.3",
+     0.7
+    ],
+    [
+     "whoosh",
+     "w5",
+     0.5
+    ]
+   ]
+  },
+  {
+   "text": "Everyone cheers and hugs Mellow.",
+   "set": "kids_meadow",
+   "life": [
+    0,
+    0
+   ],
+   "place": {
+    "mellow": [
+     1.0,
+     1.6,
+     0
+    ],
+    "nubi": [
+     -1.0,
+     0.6,
+     0
+    ],
+    "moko": [
+     -2.6,
+     -3.0,
+     0
+    ],
+    "lolo": [
+     -5.0,
+     -6.6,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "mellow",
+     "do": "face",
+     "face": "joy",
+     "at": 0
+    },
+    {
+     "who": "nubi",
+     "do": "hug",
+     "to": "mellow",
+     "at": "w3"
+    },
+    {
+     "who": "moko",
+     "do": "jump",
+     "at": "w1"
+    },
+    {
+     "who": "lolo",
+     "do": "jump",
+     "at": "w1+0.15"
+    },
+    {
+     "who": "moko",
+     "do": "face",
+     "face": "joy",
+     "at": 0
+    },
+    {
+     "who": "lolo",
+     "do": "face",
+     "face": "joy",
+     "at": 0
+    },
+    {
+     "who": "nubi",
+     "do": "face",
+     "face": "joy",
+     "at": 0
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": [
+      "nubi",
+      "moko",
+      "lolo",
+      "mellow"
+     ],
+     "size": "medium",
+     "height": "shoulder",
+     "az": 15,
+     "world_az": true
+    },
+    {
+     "at": "w3-0.2",
+     "on": [
+      "mellow",
+      "nubi"
+     ],
+     "size": "medium",
+     "height": "shoulder",
+     "az": 15,
+     "world_az": true,
+     "pose_at": "w4"
+    }
+   ]
+  },
+  {
+   "text": "Slow or fast, finishing together is the best!",
+   "set": "kids_meadow",
+   "life": [
+    0,
+    0
+   ],
+   "place": {
+    "nubi": [
+     2.1,
+     1.8,
+     -5
+    ],
+    "moko": [
+     0.3,
+     -1.4,
+     0
+    ],
+    "mellow": [
+     -1.5,
+     -4.6,
+     5
+    ],
+    "lolo": [
+     -3.9,
+     -7.8,
+     10
+    ]
+   },
+   "do": [
+    {
+     "who": "moko",
+     "do": "hop",
+     "at": "w1"
+    },
+    {
+     "who": "lolo",
+     "do": "hop",
+     "at": "w2"
+    },
+    {
+     "who": "nubi",
+     "do": "hop",
+     "at": "w3"
+    },
+    {
+     "who": "mellow",
+     "do": "pose",
+     "pose": "both_arms_up",
+     "face": "joy",
+     "at": "w4"
+    },
+    {
+     "who": "moko",
+     "do": "face",
+     "face": "joy",
+     "at": 0
+    },
+    {
+     "who": "lolo",
+     "do": "face",
+     "face": "joy",
+     "at": 0
+    },
+    {
+     "who": "mellow",
+     "do": "face",
+     "face": "happy",
+     "at": 0
+    },
+    {
+     "who": "nubi",
+     "do": "face",
+     "face": "joy",
+     "at": 0
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": [
+      "nubi",
+      "moko",
+      "lolo",
+      "mellow"
+     ],
+     "size": "medium",
+     "height": "chest",
+     "az": 15,
+     "world_az": true
+    },
+    {
+     "at": "w4",
+     "on": "mellow",
+     "size": "close",
+     "height": "shoulder",
+     "az": 30,
+     "world_az": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "finish_ribbon",
+     "name": "finish ribbon",
+     "pos": [
+      -0.5,
+      -13.0,
+      0
+     ],
+     "scale": 1.4
+    }
+   ]
+  }
+ ]
+}
