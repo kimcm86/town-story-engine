@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>대표님 결재함</title>
+<meta name="claude:search" content="스튜디오 결재함. 올라온 영상, 배경, 소품, 캐릭터를 사진과 영상으로 보고 승인, 수정 요청, 반려를 누르는 어두운 색 페이지. 의견을 적을 수 있고 결과가 저장된다.">
 <style>
 :root{--bg:#17181b;--card:#222327;--line:#34363c;--ink:#f3efe6;--dim:#a5a29a;--accent:#ffcf5a;--ok:#2f8f55;--chg:#d98a1c;--no:#c9473d;--field:#2c2d32}
 *{box-sizing:border-box}
@@ -33,6 +34,7 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outl
 .pics{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin:10px 0}
 .pics button{padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#000;cursor:zoom-in}
 .pics img{display:block;width:100%;height:auto}
+.vid video{display:block;width:100%;max-width:360px;max-height:80vh;margin:10px auto;border-radius:12px;background:#000}
 .pics figcaption{font-size:12px;color:var(--dim);padding:4px 2px 0}
 details{background:var(--field);border-radius:12px;padding:8px 12px;margin:8px 0}
 summary{cursor:pointer;font-weight:600}
@@ -90,6 +92,8 @@ const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls)
 const fmt = t => { try { return new Intl.DateTimeFormat('ko-KR', {timeZone:'Asia/Seoul', month:'long', day:'numeric', hour:'numeric', minute:'2-digit'}).format(new Date(t)); } catch (e) { return ''; } };
 const safeImg = s => typeof s === 'string' && /^img\/[\w.-]+\.(jpg|png)$/.test(s) ? s : null;
 
+const safeVid = s => typeof s === 'string' && /^video\/[\w.-]+\.mp4$/.test(s) ? s : null;
+
 const zoom = document.getElementById('zoom'), zoomImg = document.getElementById('zoomImg');
 document.getElementById('zoomClose').onclick = () => zoom.close();
 zoom.addEventListener('click', e => { if (e.target === zoom) zoom.close(); });
@@ -103,6 +107,7 @@ function build(it) {
   c._title = c.appendChild(el('h2'));
   c._from = c.appendChild(el('p', 'from'));
   c._summary = c.appendChild(el('p', 'summary'));
+  c._vid = c.appendChild(el('div', 'vid'));
   c._pics = c.appendChild(el('div', 'pics'));
   c._details = c.appendChild(el('div'));
   c._gm = c.appendChild(el('div', 'gm'));
@@ -130,6 +135,11 @@ function fill(c, it) {
   c._title.textContent = it.title || '';
   c._from.textContent = (it.from || '') + (it.submitted ? ' · 올린 날 ' + it.submitted : '');
   c._summary.textContent = it.summary || '';
+  const vid = safeVid(it.video);                 // a finished clip, played right in the card
+  if (c._vidKey !== vid) {
+    c._vidKey = vid; c._vid.replaceChildren();
+    if (vid) { const v = el('video'); v.controls = true; v.playsInline = true; v.preload = 'metadata'; v.src = vid; v.setAttribute('aria-label', '영상: ' + (it.title || '')); c._vid.appendChild(v); }
+  }
   const picKey = JSON.stringify(it.pics || []);
   if (c._picKey !== picKey) {
     c._picKey = picKey; c._pics.replaceChildren();
