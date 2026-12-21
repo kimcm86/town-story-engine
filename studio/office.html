@@ -159,7 +159,7 @@ const ROOMS = [
   lead:'성장·썸네일팀장', job:['제목, 설명, 태그, 썸네일','조회수 반응 기록과 분석','낚시성 제목 금지'], out:['studio/archive/episodes.md']},
  // 배경·소품팀 (2026-12-21): the bottom row, one big room
  {id:'asset', n:'배경·소품팀', x:16, y:410,w:396,h:120,row:3, floor:'art', wall:'#b8553f', file:'art-director-lead',
-  lead:'배경·소품팀장 (아트 디렉터) · 부팀장 (제작 총괄) · 팀원 8명 (만들기는 Fable, 검수는 Opus)', job:['기획: 다음 편에 필요한 배경·소품 기획서, 색 계획, 자료 목록','배경: 회색 모형 → 카메라 테스트 → 세부 → 재질 → 꾸미기 (눈 언덕 → 바닷가 → 침실)','소품: 디딤돌 → 우산 → 썰매 → 눈사람 …, 작은·큰 친구 손에 쥐어 보기','효과: 눈·비 내리기부터, 얼굴 앞은 비우고 번쩍임 없음','검수: asset_check 0건 + 두 번 보기 + 휴대폰 크기 (만든 사람과 다른 눈, Opus)'], out:['studio/assets/','bounce/render/setlib/','bounce/render/proplib.py','studio/reviews/asset-*.md']},
+  lead:'배경·소품팀장 (아트 디렉터) · 부팀장 (제작 총괄) · 팀원 8명 (만들기는 Fable, 검수는 Opus)', job:['팀장: 방향·우선순위 정하기, 기획서 승인, 최종 확인·품질 책임, 총괄팀장 보고·팀장 회의','부팀장: 매일 일 나눠 주기·마감 관리, Blender 차례, 검수 전 1차 확인, 팀원 돕기, 팀장 대행','기획: 다음 편에 필요한 배경·소품 기획서, 색 계획, 자료 목록','배경: 회색 모형 → 카메라 테스트 → 세부 → 재질 → 꾸미기 (눈 언덕 → 바닷가 → 침실)','소품: 디딤돌 → 우산 → 썰매 → 눈사람 …, 작은·큰 친구 손에 쥐어 보기','효과: 눈·비 내리기부터, 얼굴 앞은 비우고 번쩍임 없음','검수: asset_check 0건 + 두 번 보기 + 휴대폰 크기 (만든 사람과 다른 눈, Opus)'], out:['studio/assets/','bounce/render/setlib/','bounce/render/proplib.py','studio/reviews/asset-*.md']},
 ];
 ROOMS.forEach(r => { r.dx = r.x + Math.floor(r.w / 2); });
 const RM = Object.fromEntries(ROOMS.map(r => [r.id, r]));
