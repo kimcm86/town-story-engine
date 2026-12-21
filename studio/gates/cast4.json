@@ -31,22 +31,22 @@
   "escalate": null,
   "gates": {
     "concept": {
-      "status": "redo",
-      "attempts": 1,
-      "note": "",
-      "at": "2026-12-20 17:20"
+      "status": "pass",
+      "attempts": 2,
+      "note": "대표님 수정: hodu 보관, 거북이 duru 추가, 6명 옷",
+      "at": "2026-12-21 13:25"
     },
     "build": {
-      "status": "redo",
-      "attempts": 3,
-      "note": "",
-      "at": "2026-12-21 10:40"
+      "status": "pass",
+      "attempts": 4,
+      "note": "Fable 재빌드, 렌더 32장 ok",
+      "at": "2026-12-21 13:25"
     },
     "bugcheck": {
-      "status": "redo",
-      "attempts": 3,
-      "note": "",
-      "at": "2026-12-21 10:40"
+      "status": "pass",
+      "attempts": 4,
+      "note": "사진 7장 재촬영·확인, pose 검은 띠 고침",
+      "at": "2026-12-21 13:25"
     },
     "character_review": {
       "status": "redo",

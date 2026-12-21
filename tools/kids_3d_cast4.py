@@ -1,23 +1,25 @@
 """Kids-animation style, cast 4 (2026-12-20): ten more sculpted animal friends, built by tools/kids_3d.py.
 
-    /opt/blender/blender-gl -b --python tools/kids_3d.py -- tali miso pipo tori bomi tavi wobi pado somi hodu
+    /opt/blender/blender-gl -b --python tools/kids_3d.py -- tali miso pipo tori bomi tavi wobi pado somi duru
 
 Same method, proportions, eye style and materials as cast 3 (moko, lolo, mellow, nubi): one continuous
 distance-field body on the six R6 joints, real eyes with lids, a mouth cavity with shape keys, fur/skin/cloth
 shaders, one outfit each. This file only holds the ten designs; kids_3d.py calls register() and adds them to CAST.
 
-  tali  giraffe   sand yellow, chestnut patches, a long neck that bends with the head, teal dotted neckerchief
+  tali  giraffe   sand yellow, chestnut patches, a long neck that bends with the head, teal dotted dress + neckerchief
   miso  cat       slate tuxedo cat with white muzzle, chest and socks, sunflower vest
-  pipo  chick     pale lemon, small pointed orange beak, one soft head curl, blue backpack
-  tori  hedgehog  cream face and tummy, long snout, brown spines round the face and down the back, tan limbs, raspberry apron
-  bomi  elephant  periwinkle blue, raised trunk, big pink-lined ears, tangerine shorts with one strap
+  pipo  chick     pale lemon, small pointed orange beak, one soft head curl, coral romper, blue backpack
+  tori  hedgehog  cream face and tummy, long snout, brown spines round the face and down the back, tan limbs, mint shirt + raspberry apron
+  bomi  elephant  periwinkle blue, raised trunk, big pink-lined ears, striped tee + tangerine shorts
   tavi  fox       orange, long white muzzle and chin, big white tail tip, dark socks, navy hoodie
-  wobi  owl       plum with a cream face disc, ear tufts, wings, yellow bow tie
+  wobi  owl       plum with a cream face disc, ear tufts, wings, apricot knitted vest + yellow bow tie
   pado  frog      lime green, eyes on top of the head, wide mouth, plain sky-blue vest with a lily-pad pocket
-  somi  lamb      white wool cloud around a peach face, droopy ears, lavender ribbon
-  hodu  koala     soft grey, big fluffy ears, big dark nose, calm eyes, a eucalyptus-leaf hair clip
+  somi  lamb      white wool cloud around a peach face, droopy ears, lavender capelet + ribbon
+  duru  turtle    olive skin, honey shell with a caramel rim and a cream flower of scutes, open blue vest
 
-All ten are original designs (see studio/reviews/character-cast4.md).
+CEO changes 2026-12-21: the koala (hodu) left the cast (its design stays below, in ARCHIVED, and its files stay in
+assets/avatars_classic/hodu); the turtle duru joined; tali, pipo, tori, bomi, wobi and somi got real outfits.
+All designs are original (see studio/reviews/character-cast4.md).
 """
 import math
 
@@ -30,7 +32,13 @@ def register(k3d):
     global K
     K = k3d
     return {"tali": tali, "miso": miso, "pipo": pipo, "tori": tori, "bomi": bomi, "tavi": tavi, "wobi": wobi,
-            "pado": pado, "somi": somi, "hodu": hodu}
+            "pado": pado, "somi": somi, "duru": duru}
+
+
+def archived():
+    """Designs that left the cast (not built by default, not in CAST). To rebuild one for an old picture:
+    KIDS3D_ARCHIVED=1 blender -b --python tools/kids_3d.py -- hodu"""
+    return {"hodu": hodu}
 
 
 # ------------------------------------------------------------------ shared pieces
@@ -144,12 +152,23 @@ def tali():
                     paints=[paint((x, 0.62, z), (0.055, 0.3, 0.055), "#FFFDF2", 0.01)
                             for (x, z) in ((-0.14, 2.42), (0.14, 2.42), (0.0, 2.24), (-0.28, 2.58), (0.28, 2.58), (0.0, 2.6),
                                            (0.0, 2.04))])
+    # CEO loop (2026-12-21): a real outfit. A teal dress with white dots (the kerchief stays: it hides the neck seam)
+    dots = [(x, y, z) for z, n, o in ((1.9, 8, 0.0), (1.55, 9, 0.5), (1.22, 10, 0.0))
+            for (x, y) in [(math.sin((i + o) * 2 * math.pi / n), math.cos((i + o) * 2 * math.pi / n)) for i in range(n)]]
+    dress = dict(name="dress", kind="cloth", col=teal, over=["torso", "shoulder"], thick=0.05,
+                 extra=[K.cone((0, 0.02, 1.75), (0, 0.02, 1.0), 0.6, 0.96, k=0.25)],
+                 region=[K.box((0, 0, 1.8), (0.93, 1.6, 0.85), 0.05, op="add", k=0.04),
+                         K.ell((0, 0.03, 2.62), (0.5, 0.5, 0.3), op="sub", k=0.04)],
+                 paints=[pbox((0, 0, 1.02), (1.6, 1.6, 0.06), "#FFFDF2")]
+                 + [K.cone((x * 0.3, y * 0.3, z), (x * 1.3, y * 1.3, z), 0.075, 0.075, op="paint", col="#FFFDF2",
+                           edge=0.012, part="Torso") for (x, y, z) in dots],
+                 box=((-1.3, -1.3, 0.8), (1.3, 1.3, 2.7)))
     return dict(role="kids cast 4: sand-yellow giraffe (gentle, tall helper)", main=sand, surface="fur", prims=P,
                 paints=paints, head_scale=1.2,
                 eyes=dict(x=0.51, z=4.36, r=0.27, iris="#7A4A22", lash="#3A2416"),
                 brow=dict(col="#B37A3A"),
                 mouth=dict(z=3.6, W=0.3, H=0.11, D=0.28, curve=0.1),
-                garments=[kerchief])
+                garments=[dress, kerchief])
 
 
 def miso():
@@ -214,7 +233,17 @@ def pipo():
     paints = [paint((0, 0.55, 1.4), (0.5, 0.42, 0.58), light, 0.08, 0.85)]
     paints += K.blush(0.84, 0.82, 3.1, "#FF8A70", 0.5)
     blue = "#3D8FE0"
-    backpack = dict(name="backpack", kind="cloth", col=blue, over=["torso", "shoulder"], thick=0.05,
+    # CEO loop (2026-12-21): a real outfit. A sleeveless coral romper with a white collar and pocket
+    coral = "#FF7A62"
+    romper = dict(name="romper", kind="cloth", col=coral, over=["torso"], thick=0.05,
+                  region=[K.box((0, 0, 1.52), (1.2, 1.2, 0.8), 0.1, op="add", k=0.04),
+                          K.ell((0, 0.08, 2.64), (0.45, 0.47, 0.3), op="sub", k=0.04)],
+                  extra_after=[K.box((0, 0.74, 1.3), (0.22, 0.08, 0.13), 0.05, k=0.03)],
+                  paints=[pbox((0, 0, 0.78), (1.4, 1.4, 0.07), "#E85F4A"),
+                          pbox((0, 0.86, 1.3), (0.24, 0.2, 0.15), "#FFFDF2")]
+                  + [paint((sx * 0.27, 0.4, 2.36), (0.3, 0.4, 0.19), "#FFFDF2", 0.012, rot=(0, sx * 16, 0)) for sx in (-1, 1)],
+                  box=((-1.2, -1.1, 0.6), (1.2, 1.2, 2.75)))
+    backpack = dict(name="backpack", kind="cloth", col=blue, over=["torso", "shoulder"], thick=0.095,
                     region=[K.union(K.box((0.34, 0, 2.0), (0.08, 1.3, 0.8), 0.03), K.box((-0.34, 0, 2.0), (0.08, 1.3, 0.8), 0.03),
                                     k=0.02, op="add"),
                             K.box((0, 0, 0.95), (1.5, 1.5, 0.3), 0.02, op="sub", k=0.03)],
@@ -229,7 +258,7 @@ def pipo():
                 brow=dict(col="#D9B02A"),
                 mouth=dict(z=3.07, W=0.13, H=0.06, D=0.2, curve=0.03),
                 mouth_col="#B33A2A", line_col="#B4561A",
-                garments=[backpack])
+                garments=[romper, backpack])
 
 
 def tori():
@@ -275,7 +304,14 @@ def tori():
     for sx in (-1, 1):
         paints.append(paint((sx * 1.0, 0.4, 3.78), (0.1, 0.1, 0.1), "#F2B7A0", 0.02, head=True))
     berry = "#D9537F"
-    apron = dict(name="apron", kind="cloth", col=berry, over=["torso"], thick=0.055,
+    # CEO loop (2026-12-21): a real outfit. A mint shirt with sleeves under the apron
+    mint = "#9FDDC6"
+    shirt = dict(name="shirt", kind="cloth", col=mint, over=["torso", "shoulder", "upperarm"], thick=0.045,
+                 region=[K.box((0, 0, 1.6), (1.8, 1.6, 0.86), 0.05, op="add", k=0.04),
+                         K.ell((0, 0.05, 2.64), (0.47, 0.47, 0.2), op="sub", k=0.04)] + sleeve_cuts(x0=1.12, x1=1.34),
+                 paints=[pbox((0, 0, 0.8), (1.8, 1.6, 0.06), "#74C7AB")],
+                 box=((-1.6, -1.1, 0.55), (1.6, 1.2, 2.8)))
+    apron = dict(name="apron", kind="cloth", col=berry, over=["torso"], thick=0.1,
                  region=[K.union(K.box((0, 0.6, 1.45), (0.5, 0.6, 0.55), 0.12), K.box((0, 0, 1.56), (1.2, 1.2, 0.07), 0.03),
                                  K.box((0.27, 0.3, 2.2), (0.055, 0.6, 0.4), 0.02), K.box((-0.27, 0.3, 2.2), (0.055, 0.6, 0.4), 0.02),
                                  k=0.03, op="add")],
@@ -289,7 +325,7 @@ def tori():
                 eyes=dict(x=0.51, z=3.6, r=0.3, iris="#A85A26", lash="#3A2416"),
                 brow=dict(col="#8A6248"),
                 mouth=dict(z=2.95, W=0.24, H=0.1, D=0.26, curve=0.09),
-                rigid=rigid, garments=[apron, spines])
+                rigid=rigid, garments=[shirt, apron, spines])
 
 
 def bomi():
@@ -316,19 +352,24 @@ def bomi():
             paints.append(paint((sx * 0.49 + o * 0.2, 0.62 - abs(o) * 0.05, 0.1), (0.085, 0.06, 0.08), "#FFFDF5", 0.015))
     orange = "#FF9F45"
     shorts = dict(name="shorts", kind="cloth", col=orange, over=["torso", "leg"], thick=0.055,
-                  region=[K.union(K.box((0, 0, 1.0), (1.3, 1.3, 0.45), 0.06), K.box((0.3, 0, 2.0), (0.085, 1.3, 0.75), 0.04),
-                                  k=0.04, op="add"),
+                  region=[K.box((0, 0, 1.0), (1.3, 1.3, 0.45), 0.06, op="add", k=0.04),
                           K.box((0, 0, 0.2), (1.5, 1.5, 0.36), 0.02, op="sub", k=0.03)],
                   paints=[pbox((0, 0, 1.4), (1.3, 1.3, 0.04), "#E8822A"), pbox((0, 0, 0.6), (1.3, 1.3, 0.045), "#E8822A")],
                   box=((-1.3, -1.1, 0.4), (1.3, 1.2, 2.8)))
-    rigid = [dict(name="button", pos=(0.3, 0.6, 1.52), on_surface=True, lift=0.07, r=(0.08, 0.035, 0.08),
-                  col="#FFF3C4", part="Torso", rough=0.3)]
+    # CEO loop (2026-12-21): a real outfit. A cream tee with tangerine stripes over the shorts (the strap is gone)
+    tee = dict(name="tee", kind="cloth", col="#FFF4D6", over=["torso", "shoulder"], thick=0.075,
+               region=[K.box((0, 0, 1.9), (1.04, 1.6, 0.62), 0.08, op="add", k=0.04),
+                       K.ell((0, 0.05, 2.64), (0.5, 0.5, 0.22), op="sub", k=0.04)],
+               paints=[pbox((0, 0, z), (1.8, 1.6, 0.055), orange) for z in (1.4, 1.68, 1.96, 2.24)]
+               + [K.torus((0, 0.05, 2.5), 0.52, 0.07, scale=(1, 1, 1.4), op="paint", col="#E8822A", edge=0.012, part="Torso")],
+               box=((-1.4, -1.1, 1.0), (1.4, 1.25, 2.8)))
+    rigid = []
     return dict(role="kids cast 4: periwinkle baby elephant (strong, soft-hearted)", main=blue, surface="skin", prims=P,
                 paints=paints,
                 eyes=dict(x=0.57, z=3.64, r=0.3, iris="#3D5FA8", lash="#2C3A66"),
                 brow=dict(col="#6F86BF"),
                 mouth=dict(z=2.8, W=0.25, H=0.1, D=0.26, curve=0.1),
-                rigid=rigid, garments=[shorts])
+                rigid=rigid, garments=[shorts, tee])
 
 
 def tavi():
@@ -400,17 +441,26 @@ def wobi():
     paints += K.blush(0.9, 0.8, 3.16, "#FF8FA0", 0.5)
     bow = "#FFC93C"
     bowtie = dict(name="bowtie", kind="cloth", col=bow, over=[], vox=0.025,
-                  extra=[K.ell((0, 0.56, 2.3), (0.09, 0.09, 0.09), k=0.0)]
-                  + [K.cone((sx * 0.05, 0.56, 2.3), (sx * 0.36, 0.5, 2.3), 0.05, 0.18, flat=(1, 0.5, 1), k=0.03)
+                  extra=[K.ell((0, 0.6, 2.36), (0.09, 0.09, 0.09), k=0.0)]
+                  + [K.cone((sx * 0.05, 0.6, 2.36), (sx * 0.36, 0.54, 2.36), 0.05, 0.18, flat=(1, 0.5, 1), k=0.03)
                      for sx in (-1, 1)],
-                  paints=[paint((0, 0.56, 2.3), (0.1, 0.2, 0.1), "#F2A51E", 0.01)])
+                  paints=[paint((0, 0.6, 2.36), (0.1, 0.2, 0.1), "#F2A51E", 0.01)])
+    # CEO loop (2026-12-21): a real outfit. A sleeveless apricot knitted vest with a V neck under the bow tie
+    apricot, trim = "#FFB07A", "#F08A4B"
+    vneck = K.cone((0, 0.75, 2.75), (0, 0.75, 1.95), 0.36, 0.05, op="sub", k=0.04)
+    knitvest = dict(name="knitvest", kind="knit", col=apricot, over=["torso"], thick=0.06,
+                    region=[K.box((0, 0, 1.6), (1.3, 1.6, 0.86), 0.08, op="add", k=0.04), vneck],
+                    paints=[pbox((0, 0, 0.82), (1.8, 1.6, 0.075), trim),
+                            K.cone((0, 0.75, 2.75), (0, 0.75, 1.95), 0.44, 0.13, op="paint", col=trim, edge=0.012,
+                                   part="Torso")],
+                    box=((-1.3, -1.1, 0.55), (1.3, 1.25, 2.8)))
     return dict(role="kids cast 4: plum owl (thoughtful, asks why)", main=plum, surface="fur", prims=P,
                 paints=paints,
                 eyes=dict(x=0.5, z=3.62, r=0.34, iris="#F2B01E", lash="#2E2050"),
                 brow=dict(col="#5A4390", up=1.22),
                 mouth=dict(z=3.06, W=0.17, H=0.075, D=0.2, curve=0.03),
                 mouth_col="#B33A2A", line_col="#B4561A",
-                garments=[bowtie])
+                garments=[knitvest, bowtie])
 
 
 def pado():
@@ -457,9 +507,9 @@ def somi():
     wool, face, hoof, pink = "#FFFAF0", "#F6D2BC", "#9A7466", "#F2A9B4"
     P = torso(0.66, 0.56, col=wool)
     tc, tr = (0, 0.02, 1.5), (0.7, 0.6, 0.78)
-    for n in fib(46):
-        if abs(n[2]) < 0.86:
-            P.append(K.ell(on_ell(tc, tr, n, 0.93), (0.25, 0.25, 0.25), part="Torso", col=wool, k=0.05, tag="torso"))
+    for n in fib(46):                               # wool bobbles (CEO loop: only below the capelet)
+        if -0.86 < n[2] < 0.2:
+            P.append(K.ell(on_ell(tc, tr, n, 0.93), (0.25, 0.25, 0.25), part="Torso", col=wool, k=0.05, tag="wool"))
     P += skull(1.02, 0.94, 0.92)
     P.append(K.ell((0, 0.8, 3.08), (0.42, 0.36, 0.3), part="Head", k=0.22, tag="muzzle"))
     hc, hr = (0, -0.25, 3.6), (1.08, 0.9, 0.93)
@@ -474,6 +524,9 @@ def somi():
     P.append(K.ell((0, -0.74, 1.15), (0.25, 0.25, 0.25), part="Torso", col=wool, k=0.06, tag="tail"))
     P += limbs(arm_r=0.215, leg_r=0.3, col=face, hand_col=hoof, foot_col=hoof, shoulder_col=wool)
     P += K.neck(0.38, col=wool)
+    for sx in (-1, 1):                              # CEO loop: woolly cuffs at the wrists and ankles
+        P += [K.ell((sx * 1.15, 0.09, 1.38), (0.29, 0.29, 0.17), part=K.side(sx) + " Arm", col=wool, k=0.05, tag="cuff"),
+              K.ell((sx * 0.45, 0.03, 0.47), (0.38, 0.38, 0.19), part=K.side(sx) + " Leg", col=wool, k=0.05, tag="cuff")]
     paints = K.blush(0.82, 0.82, 3.12, "#FF8FA0", 0.5)
     for sx in (-1, 1):
         paints.append(paint((sx * 1.32, 0.3, 3.5), (0.26, 0.1, 0.12), pink, 0.02, head=True, rot=(0, sx * 22, 0)))
@@ -483,6 +536,15 @@ def somi():
                          K.cone((0.55, 0.42, 4.5), (0.9, 0.36, 4.56), 0.06, 0.2, flat=(1, 0.5, 1), part="Head", k=0.03),
                          K.cone((0.45, 0.42, 4.5), (0.12, 0.4, 4.6), 0.06, 0.2, flat=(1, 0.5, 1), part="Head", k=0.03)],
                   paints=[paint((0.5, 0.42, 4.5), (0.11, 0.2, 0.11), "#9A7DD6", 0.01, head=True)])
+    # CEO loop (2026-12-21): a real outfit. A lavender capelet over the shoulders with two cream pom-poms
+    cape = dict(name="capelet", kind="cloth", col=lav, over=["torso", "shoulder", "upperarm"], thick=0.085,
+                region=[K.cone((0, 0, 2.75), (0, 0, 1.5), 0.45, 1.42, op="add", k=0.04),
+                        K.box((0, 0, 2.2), (2.0, 2.0, 0.72), 0.03, op="add", k=0.04),
+                        K.ell((0, 0.05, 2.66), (0.45, 0.45, 0.2), op="sub", k=0.04)],
+                extra_after=[K.ell((sx * 0.13, 0.52, 2.2 - 0.06 * (sx > 0)), (0.115, 0.115, 0.115), k=0.02) for sx in (-1, 1)],
+                paints=[K.torus((0, 0.05, 2.5), 0.5, 0.07, scale=(1, 1, 1.4), op="paint", col="#9A7DD6", edge=0.012, part="Torso")]
+                + [paint((sx * 0.13, 0.58, 2.2 - 0.06 * (sx > 0)), (0.13, 0.13, 0.13), "#FFFAF0", 0.01) for sx in (-1, 1)],
+                box=((-1.7, -1.2, 1.1), (1.7, 1.3, 2.85)))
     rigid = [dict(name="nose", pos=(0, 0, 3.2), on_surface=True, lift=-0.02, r=(0.095, 0.06, 0.065), col="#E88FA0",
                   rough=0.3)]
     return dict(role="kids cast 4: woolly lamb (cuddly, shares everything)", main=face, surface="fur", prims=P,
@@ -490,8 +552,58 @@ def somi():
                 eyes=dict(x=0.5, z=3.56, r=0.29, iris="#7A68B8", lash="#5A4038"),
                 brow=dict(col="#C49A84"),
                 mouth=dict(z=2.93, W=0.22, H=0.11, D=0.26, curve=0.09),
-                rigid=rigid, garments=[ribbon])
+                rigid=rigid, garments=[cape, ribbon])
 
+
+def duru():
+    """Turtle (CEO loop 2026-12-21): olive skin, a round smooth head, a cream tummy plate with seams, a big honey
+    shell on the back whose caramel rim shows all round the body from the front, a cream flower of scutes on the
+    back, an open cornflower-blue vest."""
+    olive, dark, cream, seam = "#B7C76A", "#8FA44C", "#FFF1BE", "#E2C678"
+    P = torso(0.72, 0.62) + skull(1.02, 0.95, 0.92, cheek=0.4)
+    P.append(K.ell((0, 0.74, 3.1), (0.56, 0.46, 0.36), part="Head", k=0.25, tag="muzzle"))       # short blunt snout
+    P += limbs(arm_r=0.245, leg_r=0.35, foot=(0.33, 0.42, 0.2)) + K.neck(0.4)
+    P.append(K.cone((0, -0.6, 0.72), (0, -1.28, 0.5), 0.17, 0.05, part="Torso", k=0.1, tag="tail"))
+    paints = [paint((0, 0.55, 1.45), (0.52, 0.45, 0.7), cream, 0.03),
+              paint((0, 0.95, 2.86), (0.62, 0.55, 0.26), cream, 0.1, 0.85, head=True)]             # pale chin
+    paints += [pbox((0, 0.6, z), (0.6, 0.4, 0.02), seam) for z in (1.22, 1.55, 1.88)]             # tummy plate seams
+    paints.append(pbox((0, 0.6, 1.5), (0.02, 0.4, 0.75), seam))
+    paints += K.blush(0.84, 0.8, 3.1, "#FF8F9A", 0.5)
+    for sx in (-1, 1):
+        paints.append(paint((sx * 0.15, 1.2, 3.3), (0.04, 0.1, 0.035), "#6F8338", 0.012, head=True))     # nostrils
+        for (x, y, z, r) in ((1.02, 0.0, 1.9, 0.13), (1.2, 0.1, 1.5, 0.11), (0.62, 0.1, 0.55, 0.13), (0.3, 0.2, 0.42, 0.1)):
+            paints.append(paint((sx * x, y, z), (r,) * 3, dark, 0.02, 0.8))                        # scale spots on the limbs
+        for (x, y, z, r) in ((0.55, -0.35, 4.2, 0.15), (0.2, -0.1, 4.36, 0.11), (0.85, -0.5, 3.9, 0.12)):
+            paints.append(paint((sx * x, y, z), (r,) * 3, dark, 0.02, 0.7, head=True))             # and on the crown
+    honey, rim, petal = "#F6BC55", "#E39A3A", "#FFEDB0"
+    sc = (0, -0.6, 1.58)
+    scutes = [paint((0, -1.3, 1.58), (0.3, 0.4, 0.3), petal, 0.015)]
+    for i in range(6):
+        a = math.radians(i * 60 + 30)
+        scutes.append(paint((0.66 * math.cos(a), -1.1, 1.58 + 0.62 * math.sin(a)), (0.25, 0.5, 0.25), petal, 0.015))
+    shell = dict(name="shell", kind="spine", col=rim, over=[], vox=0.028,
+                 extra=[K.ell(sc, (1.2, 0.72, 1.08), k=0.0),                                         # the dome
+                        K.ell((0, -0.44, 1.58), (1.4, 0.17, 1.2), k=0.06)],                          # the rim
+                 paints=[paint((0, -0.84, 1.58), (1.17, 0.64, 1.05), honey, 0.02)] + scutes)
+    blue, hem = "#6C97F0", "#FFFDF2"
+    opening = K.cone((0, 0.6, 2.75), (0, 0.6, 0.95), 0.2, 0.5, op="sub", k=0.04)
+    vest = dict(name="vest", kind="cloth", col=blue, over=["torso", "shoulder"], thick=0.06,
+                region=[K.box((0, 0, 1.78), (0.98, 1.6, 0.72), 0.08, op="add", k=0.04),
+                        K.ell((0, 0.05, 2.64), (0.47, 0.47, 0.22), op="sub", k=0.04), opening],
+                paints=[pbox((0, 0, 1.13), (1.8, 1.6, 0.06), hem),
+                        K.cone((0, 0.6, 2.75), (0, 0.6, 0.95), 0.26, 0.56, op="paint", col=hem, edge=0.01, part="Torso")],
+                box=((-1.3, -1.1, 0.95), (1.3, 1.25, 2.8)))
+    rigid = [dict(name="vest_button_%d" % i, pos=(sx * 0.5, 0.6, 1.62), on_surface=True, lift=0.075,
+                  r=(0.07, 0.035, 0.07), col="#FFD24A", part="Torso", rough=0.3) for i, sx in enumerate((-1, 1))]
+    return dict(role="kids cast 4: olive turtle (slow and steady, collects pretty pebbles, never gives up)", main=olive,
+                surface="skin", prims=P, paints=paints,
+                eyes=dict(x=0.53, z=3.6, r=0.3, iris="#9A5A1E", lash="#3D4A1E"),
+                brow=dict(col="#8C9A45"),
+                mouth=dict(z=2.9, W=0.34, H=0.12, D=0.3, curve=0.12),
+                rigid=rigid, garments=[vest, shell])
+
+
+# ------------------------------------------------------------------ archived (left the cast 2026-12-21, see archived())
 
 def hodu():
     """Koala: soft grey, big round fluffy ears, a big dark oval nose, calm eyes, a eucalyptus-leaf hair clip.

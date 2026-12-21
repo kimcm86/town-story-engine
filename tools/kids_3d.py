@@ -1367,6 +1367,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kids_3d_cast4  # noqa: E402
 
 CAST.update(kids_3d_cast4.register(sys.modules[__name__]))
+if os.environ.get("KIDS3D_ARCHIVED"):       # designs that left the cast (the koala hodu): only on request
+    CAST.update(kids_3d_cast4.archived())
 
 # cast 5 (the white rabbit) lives in tools/kids_3d_cast5.py
 import kids_3d_cast5  # noqa: E402
