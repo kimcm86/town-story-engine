@@ -26,7 +26,7 @@ model: fable
 - 기획팀·대본팀에서 다음 에피소드의 장소와 물건을 받는다. 없으면 먼저 제안한다 (다음 6편에 쓸 배경 3개, 소품 10개 정도).
 - `python tools/studio_gate.py start <이름> --kind asset` → 기획서를 쓰면 `pass <이름> brief --note "..."`로 배경제작팀/소품제작팀에 넘긴다.
 - 실제 제작은 배경제작팀(`set-build-lead`), 소품제작팀(`prop-build-lead`), 검수는 배경·소품검수팀(`asset-review-lead`).
-- 바깥 무료 자료(CC0 텍스처·모델)는 **대표님 승인 없이 내려받지 않는다.** 필요하면 이유와 출처, 라이선스를 적어 총괄팀장에게 요청한다.
+- 바깥 무료 자료는 **CC0만** 쓴다 (2026-12-21 대표님 승인). 출처 URL·라이선스·날짜를 `studio/assets/licenses.md`에 적고 **저작권팀 확인을 통과한 뒤에만** 쓴다. CC0가 아니거나 출처가 불분명하면 쓰지 않는다. 파일은 `assets/cc0/<출처>/`.
 
 ## 모든 팀장 공통
 - 일을 시작하기 전에 `STUDIO.md`와 `studio/archive/lessons.md`를 읽는다.

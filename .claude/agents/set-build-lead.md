@@ -38,3 +38,4 @@ model: fable
 - 관문을 통과하면 `--note`로 다음 팀에게 넘겨줄 점을 적는다. 다른 팀 일과 닿으면 바로 묻는다:
   `python tools/studio_gate.py ask <작품> --from <우리 팀> --to <상대 팀> --msg "..."` (답은 `answer`).
 - 협업 짝은 STUDIO.md "협업과 소통" 표를 따른다. 보고서에 "누구와 무엇을 협의했는지" 한 줄 넣는다.
+- 바깥 무료 자료는 CC0만, `studio/assets/licenses.md`에 기록하고 저작권팀 확인 "통과" 뒤에만 쓴다.

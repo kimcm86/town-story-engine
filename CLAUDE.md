@@ -66,7 +66,7 @@ python new_character.py ...                          make a character (see CHARA
 - Before any studio work, read `studio/archive/lessons.md`. Kids episodes are **40 s or longer**.
 - Backgrounds and props (2026-12-21): the 배경·소품 제작부 (`art-director-lead`, `set-build-lead`, `prop-build-lead`
   on Fable; `asset-review-lead` on Opus) builds them through `studio_gate.py --kind asset`; review tool
-  `tools/asset_check.py`; library `studio/assets/catalog.md`. No outside downloads without the user's approval.
+  `tools/asset_check.py`; library `studio/assets/catalog.md`. Outside assets: CC0 only, each logged in `studio/assets/licenses.md` and cleared by the copyright team before use (user approved 2026-12-21).
 
 ## Two styles
 
