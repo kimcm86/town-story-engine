@@ -63,10 +63,10 @@
       "at": "2026-12-20 16:10"
     },
     "staging": {
-      "status": "redo",
-      "attempts": 4,
-      "note": "",
-      "at": "2026-12-21 06:20"
+      "status": "pass",
+      "attempts": 5,
+      "note": "장면 그대로 (check 0). 렌더 속도 문제만 고침",
+      "at": "2026-12-21 10:46"
     },
     "render": {
       "status": "redo",
