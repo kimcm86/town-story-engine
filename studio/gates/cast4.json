@@ -18,56 +18,64 @@
       "fix_at": "build",
       "at": "2026-12-21 09:19",
       "meeting": "studio/meetings/2026-12-21-cast4-copyright-loop2.md"
+    },
+    {
+      "n": 3,
+      "gate": "ceo",
+      "reason": "대표님 수정 지시: 코알라 hodu 빼기, 거북이 친구 추가, 옷 안 입은 친구들에게 귀여운 옷",
+      "fix_at": "concept",
+      "at": "2026-12-21 11:51",
+      "meeting": "studio/meetings/2026-12-21-cast4-ceo-loop3.md"
     }
   ],
   "escalate": null,
   "gates": {
     "concept": {
-      "status": "pass",
+      "status": "redo",
       "attempts": 1,
-      "note": "새 친구 10명 기획: tali(기린) miso(턱시도 고양이) pipo(병아리) tori(고슴도치) bomi(코끼리) tavi(여우) wobi(부엉이) pado(개구리) somi(양) nemu(코알라). 펭귄→양, 수달→코알라로 바꿈(새 3종 겹침·유명 펭귄 캐릭터 많음 / 수달은 mellow와 갈색 실루엣 겹침). cast 3과 같은 방식(kids3d)",
+      "note": "",
       "at": "2026-12-20 17:20"
     },
     "build": {
-      "status": "pass",
+      "status": "redo",
       "attempts": 3,
-      "note": "hodu(옛 nemu) 이름·머리핀, pado 민무늬 하늘색 옷으로 재빌드",
+      "note": "",
       "at": "2026-12-21 10:40"
     },
     "bugcheck": {
-      "status": "pass",
+      "status": "redo",
       "attempts": 3,
-      "note": "사진 8장 재촬영, Fable 직접 확인; cast4-pose 아래 검은 띠는 참고",
+      "note": "",
       "at": "2026-12-21 10:40"
     },
     "character_review": {
-      "status": "pass",
+      "status": "redo",
       "attempts": 3,
-      "note": "loop3 통과 ~94%",
+      "note": "",
       "at": "2026-12-21 10:41"
     },
     "copyright": {
-      "status": "pass",
+      "status": "redo",
       "attempts": 2,
-      "note": "hodu 이름 위험 낮음, pado 중간→낮음; 상표검색은 채널/굿즈 전 별도",
+      "note": "",
       "at": "2026-12-21 10:41"
     },
     "legal": {
-      "status": "skip",
+      "status": "redo",
       "attempts": 1,
-      "note": "캐릭터 디자인만, 법률 쟁점 없음(상표검색은 사용 전 별도)",
+      "note": "",
       "at": "2026-12-21 10:41"
     },
     "gm_test": {
-      "status": "pass",
+      "status": "redo",
       "attempts": 1,
-      "note": "lineup·휴대폰 크기 확인: 10종 모두 바로 구별, 귀여움 유지",
+      "note": "",
       "at": "2026-12-21 10:41"
     },
     "ceo": {
-      "status": "redo",
-      "attempts": 0,
-      "note": ""
+      "status": "fail",
+      "attempts": 1,
+      "note": "대표님 수정 지시: 코알라 hodu 빼기, 거북이 친구 추가, 옷 안 입은 친구들에게 귀여운 옷"
     }
   }
 }
