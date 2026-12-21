@@ -57,28 +57,28 @@
       "at": "2026-12-21 13:56"
     },
     "character_review": {
-      "status": "fail",
-      "attempts": 4,
-      "note": "loop4: duru 파란 조끼가 pado 하늘색 윗옷과 겹침 → 조끼 색 변경(산딸기/자두빛 또는 크림 뜨개)",
-      "at": "2026-12-21 10:41"
+      "status": "pass",
+      "attempts": 5,
+      "note": "loop5 통과 ~94%",
+      "at": "2026-12-21 13:56"
     },
     "copyright": {
-      "status": "redo",
-      "attempts": 2,
-      "note": "",
-      "at": "2026-12-21 10:41"
+      "status": "pass",
+      "attempts": 3,
+      "note": "재확인 2 통과: 이름 duru, 모습·옷 6벌 위험 낮음. 조끼 색만 산딸기 분홍으로 바뀜(빨강 아님, 프랭클린 쪽 피함)",
+      "at": "2026-12-21 13:56"
     },
     "legal": {
-      "status": "redo",
-      "attempts": 1,
-      "note": "",
-      "at": "2026-12-21 10:41"
+      "status": "skip",
+      "attempts": 2,
+      "note": "디자인만. DURU 미국 상표(식품·비누)는 굿즈 전 법률검증팀",
+      "at": "2026-12-21 13:56"
     },
     "gm_test": {
-      "status": "redo",
-      "attempts": 1,
-      "note": "",
-      "at": "2026-12-21 10:41"
+      "status": "pass",
+      "attempts": 2,
+      "note": "lineup·휴대폰 크기 확인: duru 거북이로 읽힘, 옷 입은 6명 귀엽고 구별됨",
+      "at": "2026-12-21 13:56"
     },
     "ceo": {
       "status": "redo",
