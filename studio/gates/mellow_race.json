@@ -61,36 +61,40 @@
       "at": "2026-12-22 00:58"
     },
     "render": {
-      "status": "redo",
-      "attempts": 2,
-      "note": "",
-      "at": "2026-12-22 00:11"
+      "status": "pass",
+      "attempts": 3,
+      "note": "리본 6장면 다시 그림(낮은 키즈 리본), 540x960 24fps 44.1s 소리 있음",
+      "at": "2026-12-22 06:18"
     },
     "bugcheck": {
-      "status": "redo",
-      "attempts": 2,
-      "note": "",
-      "at": "2026-12-22 00:11"
+      "status": "pass",
+      "attempts": 3,
+      "note": "bug_check.py 0건",
+      "at": "2026-12-22 06:18"
     },
     "pass2": {
-      "status": "fail",
-      "attempts": 2,
-      "note": "b18 (37~38초) 높은 카메라로 바꾸니 결승 현수막(초록)이 누비·롤로 얼굴을 가리고, 리본이 모코 눈을 가로지르고, 멜로우가 오른쪽에서 잘림. b4·b7은 고쳐짐"
+      "status": "pass",
+      "attempts": 3,
+      "note": "검토 2번(1초 간격 44장 + 리본 장면 가까이 8장): b4·b7 고쳐짐, b18 낮은 키즈 리본으로 얼굴 가림 0, 리본 6장면 모두 배 높이. 버그 0",
+      "at": "2026-12-22 06:18"
     },
     "copyright": {
-      "status": "redo",
-      "attempts": 0,
-      "note": ""
+      "status": "pass",
+      "attempts": 1,
+      "note": "토끼와 거북 뼈대(이솝, 퍼블릭 도메인), 대본·캐릭터·음악·효과음 모두 자체, 바깥 자료 0",
+      "at": "2026-12-22 06:18"
     },
     "legal": {
-      "status": "redo",
-      "attempts": 0,
-      "note": ""
+      "status": "pass",
+      "attempts": 1,
+      "note": "유아 안전 내용, 실존 상표·인물 없음. 올릴 때 아동용·AI 콘텐츠 표시 안내",
+      "at": "2026-12-22 06:18"
     },
     "gm_test": {
-      "status": "redo",
-      "attempts": 0,
-      "note": ""
+      "status": "pass",
+      "attempts": 1,
+      "note": "휴대폰 크기, 소리 끔(모든 단어 자막), 첫 1초 출발 장면, 44.1초 통과",
+      "at": "2026-12-22 06:18"
     },
     "ceo": {
       "status": "redo",
