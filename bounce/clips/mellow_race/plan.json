@@ -216,7 +216,7 @@
     {
      "at": "w6",
      "on": [
-      "prop:finish_ribbon"
+      "prop:finish_ribbon_low"
      ],
      "size": 0.4,
      "height": "shoulder",
@@ -226,7 +226,7 @@
    ],
    "props": [
     {
-     "prop": "finish_ribbon",
+     "prop": "finish_ribbon_low",
      "name": "finish ribbon",
      "pos": [
       0,
@@ -361,7 +361,7 @@
    ],
    "props": [
     {
-     "prop": "finish_ribbon",
+     "prop": "finish_ribbon_low",
      "name": "finish ribbon",
      "pos": [
       -1.0,
@@ -1066,7 +1066,7 @@
    ],
    "props": [
     {
-     "prop": "finish_ribbon",
+     "prop": "finish_ribbon_low",
      "name": "finish ribbon",
      "pos": [
       0,
@@ -1204,7 +1204,7 @@
    ],
    "props": [
     {
-     "prop": "finish_ribbon",
+     "prop": "finish_ribbon_low",
      "name": "finish ribbon",
      "pos": [
       0,
@@ -1255,7 +1255,7 @@
    ],
    "props": [
     {
-     "prop": "finish_ribbon",
+     "prop": "finish_ribbon_low",
      "name": "finish ribbon",
      "pos": [
       0,
@@ -1436,10 +1436,13 @@
     {
      "at": 0,
      "on": [
-      "prop:finish_ribbon"
+      "nubi",
+      "moko",
+      "lolo",
+      "mellow"
      ],
      "size": "medium",
-     "height": "high",
+     "height": "chest",
      "az": 0,
      "world_az": true
     },
@@ -1458,7 +1461,7 @@
    ],
    "props": [
     {
-     "prop": "finish_ribbon",
+     "prop": "finish_ribbon_low",
      "name": "finish ribbon",
      "pos": [
       0,
@@ -1682,7 +1685,7 @@
    ],
    "props": [
     {
-     "prop": "finish_ribbon",
+     "prop": "finish_ribbon_low",
      "name": "finish ribbon",
      "pos": [
       -0.5,

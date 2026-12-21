@@ -7,7 +7,7 @@ ALL = ["nubi", "moko", "lolo", "mellow"]
 
 
 def RIB(x=0.0, y=0.0, scale=1.0, **k):
-    d = {"prop": "finish_ribbon", "name": "finish ribbon", "pos": [x, y, 0], "scale": scale}; d.update(k); return d
+    d = {"prop": "finish_ribbon_low", "name": "finish ribbon", "pos": [x, y, 0], "scale": scale}; d.update(k); return d
 
 
 def PUD(x, y):
@@ -51,7 +51,7 @@ beats = [
     F("nubi", "joy"), F("moko", "grin"), F("lolo", "joy")],
    [sh(["nubi", "moko", "lolo"], "medium", "chest", az=10, follow=True),
     # from beyond the finish ribbon: the three zoom toward it, faces to the lens, seen through the tape
-    sh(["prop:finish_ribbon"], 0.4, "shoulder", az=0, at="w6")],
+    sh(["prop:finish_ribbon_low"], 0.4, "shoulder", az=0, at="w6")],
    [RIB(0, 47, scale=1.4)], sfx=[["whoosh", 0.1, 0.5]]),
  # 2 Mellow walks slowly, step, step, step (3/4 view)
  B(2, {"mellow": [0, 0, 0]},
@@ -131,11 +131,11 @@ beats = [
    [R("nubi", [2.6, 26], 0), R("moko", [0.0, 22.4], 0), R("lolo", [-2.6, 18.8], 0),
     F("nubi", "joy"), F("moko", "joy"), F("lolo", "joy")],
    [sh(["nubi", "moko", "lolo"], "medium", "chest", az=10, follow=True)]),
- # 18 One, two, three: all four jump across the ribbon together (seen through the ribbon, then landed)
+ # 18 One, two, three: all four hop over the low kids ribbon together (front: tape below the faces, then landed)
  B(18, {"mellow": [-4.5, -1.4, 0], "nubi": [-1.5, -5.0, 0], "moko": [1.5, -1.4, 0], "lolo": [4.5, -5.0, 0]},
    [F("mellow", "joy"), F("nubi", "joy"), F("moko", "joy"), F("lolo", "joy")] +
    [{"who": w, "do": "jump", "dy": dy, "at": "w5-0.1"} for w, dy in (("mellow", 6.0), ("nubi", 6.0), ("moko", 6.0), ("lolo", 6.0))],
-   [sh(["prop:finish_ribbon"], "medium", "high", az=0), sh(["mellow", "nubi"], "medium", az=0, at="w6+0.1", pose_at="w7")],
+   [sh(ALL, "medium", "chest", az=0), sh(["mellow", "nubi"], "medium", az=0, at="w6+0.1", pose_at="w7")],
    [RIB(0, 0, scale=1.4)], sfx=[["sparkle", "w5+0.3", 0.7], ["whoosh", "w5", 0.5]]),
  # 19 everyone cheers and hugs Mellow
  B(19, {"mellow": [1.0, 1.6, 0], "nubi": [-1.0, 0.6, 0], "moko": [-2.6, -3.0, 0], "lolo": [-5.0, -6.6, 0]},

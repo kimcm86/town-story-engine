@@ -76,6 +76,7 @@ PROPS = {
     "map_pile":     dict(size=(3.0, 2.0, 0.4)),
     "pizza_box_open": dict(size=(2.4, 2.4, 2.6), hand=True),
     "finish_ribbon": dict(size=(8.4, 0.6, 4.8)),
+    "finish_ribbon_low": dict(size=(8.4, 0.6, 4.8)),     # kids: tape at 0.95 (belly height at scale 1.4)
     # kids asset batch 1 (2026-12-21)
     # stepping_stones: spots = the five stone tops (x, y, z) in prop space, left to right: hop targets (the engine
     # does not read them yet; proptest stands friends on them). test_with: props proptest lays under the stones.

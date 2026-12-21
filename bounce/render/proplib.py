@@ -657,14 +657,89 @@ def pizza_box_open(k):
         k.box((0.12, 0.12, 0.06), (x, y, 0.35), "#b45309", rough=0.9, bevel=0.0)
 
 
-def finish_ribbon(k):
+def finish_ribbon(k, tape_z=2.7):
     """Two posts with a finish banner on top and a ribbon across (race finish line)."""
     for x in (-4.0, 4.0):
         k.box((0.35, 0.35, 4.6), (x, 0, 2.3), "#f8fafc", rough=0.5, bevel=0.05)
     k.box((8.4, 0.2, 1.0), (0, 0, 4.3), "#16a34a", rough=0.6, bevel=0.05)
-    k.box((8.0, 0.06, 0.14), (0, 0, 2.7), "#ef4444", rough=0.6, bevel=0.0)
+    k.box((8.0, 0.06, 0.14), (0, 0, tape_z), "#ef4444", rough=0.6, bevel=0.0)
     for x in range(-3, 4):
         k.box((0.45, 0.22, 0.45), (x * 1.1, 0.02, 4.3), "#111827" if x % 2 else "#ffffff", rough=0.6, bevel=0.0)
+
+
+def finish_ribbon_low(k):
+    """Kids finish line: the same gate with the tape at belly height of a kids friend (at scale 1.4), so a
+    friend can hop over it and a front camera sees the tape below the faces, the banner above the heads."""
+    finish_ribbon(k, tape_z=0.95)
+
+
+def stepping_stones(k):
+    """Five smooth, low pebbles in a gentle zigzag along x (hop across a puddle, count 1-5). Only 0.14 high:
+    jump / hop land at z = 0, so taller stones would swallow the feet. Spots: propinfo."""
+    cols = ("#AEB2BD", "#BDBBB0", "#A8B4BC")                                   # quiet greys, not candy pastels
+    for i, (x, y, r, sq, yaw, mx, my, mr) in enumerate(((-4.4, 0.35, 0.80, 0.90, 20, 0.42, 0.22, 0.20),
+                                                        (-2.2, -0.35, 0.84, 0.92, -35, -0.40, 0.25, 0.15),
+                                                        (0.0, 0.35, 0.78, 0.94, 60, 0.30, -0.36, 0.22),
+                                                        (2.2, -0.35, 0.85, 0.90, 10, -0.44, -0.20, 0.17),
+                                                        (4.4, 0.35, 0.80, 0.93, -50, 0.10, 0.46, 0.19))):
+        ob = k.sphere(r, (x, y, 0.03), cols[i % 3], scale=(1.0, sq, 0.11 / r), rough=0.75)
+        ob.rotation_euler = (0, 0, math.radians(yaw))
+        d = min(0.9, math.hypot(mx, my) / (r * sq))                             # one moss patch near an edge
+        k.sphere(mr, (x + mx, y + my, 0.03 + 0.11 * math.sqrt(1 - d * d) - 0.012), "#A9DDB0",
+                 scale=(1.0, 0.8, 0.14), rough=0.95)
+
+
+def _canopy(k, R, H, z0, color, flip=False, ribs=8, seg=48, rings=9, rough=0.55):
+    """An open umbrella dome: rim at z0 (radius R), top at z0 + H, the rim lifts a little between the ribs."""
+    bm = bmesh.new()
+    top = bm.verts.new((0, 0, z0 + H))
+    rows = []
+    for j in range(1, rings + 1):
+        t = j / rings
+        ph = t * math.pi / 2
+        row = []
+        for i in range(seg):
+            a = 2 * math.pi * i / seg
+            w = abs(math.sin(ribs * a / 2)) * t ** 3
+            r = R * math.sin(ph) * (1 - 0.05 * w)
+            row.append(bm.verts.new((r * math.cos(a), r * math.sin(a), z0 + H * math.cos(ph) + 0.14 * w)))
+        rows.append(row)
+    for i in range(seg):
+        f = (top, rows[0][i], rows[0][(i + 1) % seg])
+        bm.faces.new(f[::-1] if flip else f)
+    for j in range(rings - 1):
+        for i in range(seg):
+            f = (rows[j][i], rows[j + 1][i], rows[j + 1][(i + 1) % seg], rows[j][(i + 1) % seg])
+            bm.faces.new(f[::-1] if flip else f)
+    return k._ob(bm, color, (0, 0, 0), (0, 0, 0), rough, 0.0, 0.0, True)
+
+
+def umbrella(k):
+    """An open round sunflower-yellow umbrella: bead tips (nothing pointed), chunky coral J handle. Plain, no print.
+    Hand prop for a RAISED arm (see propinfo): the fist holds the thick grip just above the hook (z about 0.55)."""
+    yel, cream, coral = "#FFD24D", "#FFF3DF", "#FF8A7A"
+    R, z0, H = 1.34, 2.15, 0.70
+    _canopy(k, R, H, z0, yel)
+    _canopy(k, R - 0.035, H - 0.035, z0 + 0.005, cream, flip=True, rough=0.8)           # the inside
+    for i in range(8):                                                                   # a bead on every rib end
+        a = 2 * math.pi * i / 8
+        k.sphere(0.11, (R * math.cos(a), R * math.sin(a), z0), coral, rough=0.45)
+    k.sphere(0.12, (0, 0, z0 + H + 0.03), coral, rough=0.45)                             # top bead
+    k.cyl(0.075, 2.0, (0, 0, 1.85), coral, sides=12, bevel=0.0)                          # shaft
+    k.cyl(0.14, 0.55, (0, 0, 0.60), coral, sides=16, bevel=0.06)                         # grip (the fist goes here)
+    for i in range(25):                                                                  # J hook, curls to the front
+        a = math.pi + math.pi * i / 24
+        k.sphere(0.14, (0, 0.2 + 0.2 * math.cos(a), 0.34 + 0.2 * math.sin(a)), coral, rough=0.45)
+    k.sphere(0.155, (0, 0.4, 0.4), coral, rough=0.45)                                    # round hook end
+
+
+def umbrella_down(k):
+    """The same umbrella set down on the grass: resting on its rim and top bead, the cream inside toward +y."""
+    from mathutils import Matrix
+    umbrella(k)
+    M = Matrix.Translation((0, 1.05, 2.86)) @ Matrix.Rotation(math.radians(149.6), 4, "X")
+    for ob in k.root.children:
+        ob.matrix_basis = M @ ob.matrix_basis
 
 
 BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and name in (
@@ -672,7 +747,8 @@ BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and name 
     "lamp_broken mud cookie_jar plates_broken plate_stack tray pizza_box nest night_light console skateboard bike "
     "swing_set bleachers stairs marker pool_noodle oven_mitt mailbag microphone soccer_ball ball big_tree cereal_bowl wedding_arch "
     "rocking_chair shelf_photo sandbox slide jungle_gym exam_bed medical_cabinet maze_door maze_slab door_leaf "
-    "statue_broken puddle fallen_slab map_paper map_stack map_pile pizza_box_open finish_ribbon").split()}
+    "statue_broken puddle fallen_slab map_paper map_stack map_pile pizza_box_open finish_ribbon finish_ribbon_low "
+    "stepping_stones umbrella umbrella_down").split()}
 
 
 def build(name, parent=None):

@@ -80,6 +80,14 @@ def _visible_prop(p, t):
     return vis
 
 
+# Props that are an open frame: (part, lo, hi) boxes in prop space at scale 1 (yaw 0). Anything seen through the
+# opening does not count as blocked; the bars do (proplib.finish_ribbon: posts at x +-4, banner 3.8-4.8).
+_GATE = [("left post", (-4.2, -0.2, 0.0), (-3.8, 0.2, 4.6)), ("right post", (3.8, -0.2, 0.0), (4.2, 0.2, 4.6)),
+         ("banner", (-4.2, -0.1, 3.8), (4.2, 0.1, 4.8))]
+_OPEN_PARTS = {"finish_ribbon": _GATE + [("tape", (-4.0, -0.03, 2.63), (4.0, 0.03, 2.77))],
+               "finish_ribbon_low": _GATE + [("tape", (-4.0, -0.03, 0.88), (4.0, 0.03, 1.02))]}
+
+
 def _prop_boxes(S, t):
     out = []
     for p in S.props:
@@ -89,6 +97,13 @@ def _prop_boxes(S, t):
             if abs(((yaw + 45) % 180) - 45) > 45:          # turned ~90 deg: swap the footprint
                 sx, sy = sy, sx
             if sz < 0.3:                       # flat things on the floor (mud, paper) never block
+                continue
+            parts = _OPEN_PARTS.get(p.get("prop"))
+            if parts and abs(((yaw + 45) % 180) - 45) <= 45:   # open frame (finish gate): only its bars block
+                sc = p.get("scale", 1.0)
+                for nm_, (ax, ay, az_), (bx, by, bz) in parts:
+                    out.append(((p.get("name") or "prop") + " " + nm_ + "@(%.0f,%.0f)" % (x, y),
+                                [x + ax * sc, y + ay * sc, z + az_ * sc], [x + bx * sc, y + by * sc, z + bz * sc]))
                 continue
             out.append(((p.get("name") or "prop") + "@(%.0f,%.0f)" % (x, y), [x - sx / 2, y - sy / 2, z], [x + sx / 2, y + sy / 2, z + sz]))
     return out
