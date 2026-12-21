@@ -1,0 +1,11 @@
+{
+  "use": "kids style: snowy hill, winter, snow, sled, snowman, snow house, cold day, playing in the snow (pastel, soft)",
+  "look": "kids",
+  "surface": "grass",
+  "ambience": null,
+  "stage": [-10, -6, 10, 6],
+  "lanes": [],
+  "spots": [],
+  "places": {"sled_top": [20, -33, 6], "sled_end": [8, -3, 0], "snowman": [-8, -5, 0]},
+  "notes": "surface: the engine has no 'snow' footsteps yet (grass is the softest existing); ask the video dev team"
+}

@@ -12,9 +12,10 @@
       "at": "2026-12-21 19:24"
     },
     "asset_build": {
-      "status": "pending",
-      "attempts": 0,
-      "note": ""
+      "status": "pass",
+      "attempts": 1,
+      "note": "모양 완성(노란 지붕, 구슬, 산호 J 손잡이, 무늬 없음) + umbrella_down(내려놓은 모습, 기획서 밖 추가). 든 모습은 확인 못 함: 팔 올려 들기 값은 계산으로만 맞춤. asset_check 숫자는 0건이지만 검수 도구 관문은 넘기지 않음. 보고서 reviews/asset-build-umbrella.md",
+      "at": "2026-12-22 00:47"
     },
     "asset_check": {
       "status": "pending",
