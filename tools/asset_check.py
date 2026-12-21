@@ -89,7 +89,7 @@ def check_prop_files(name):
     src = open(os.path.join(B, "render", "proplib.py"), encoding="utf8").read()
     if not re.search(r"^def %s\(k\):" % re.escape(name), src, re.M):
         probs.append("proplib.py에 만드는 함수 def %s(k) 없음" % name)
-    reg = re.search(r"BUILDERS = .*?\(\s*(.*?)\)\.split\(\)", src, re.S)
+    reg = re.search(r"name in \(\s*(.*?)\)\.split\(\)", src, re.S)
     if reg and name not in re.findall(r"[a-z0-9_]+", reg.group(1)):
         probs.append("proplib.py BUILDERS 목록에 이름이 없음")
     info = propinfo.PROPS.get(name)

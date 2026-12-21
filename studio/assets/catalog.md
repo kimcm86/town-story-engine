@@ -7,6 +7,9 @@
 | 이름 | 쓰임 | 상태 | 쓰인 편 |
 |---|---|---|---|
 | kids_meadow | 초원, 버섯집, 롤리팝 나무, 놀이터 | 승인 | one_cookie, nubi_ball, mellow_race |
+| kids_snow_hill | 눈 언덕, 둥근 눈 집, 썰매 비탈, 눈 모자 나무 (기획서: briefs/kids_snow_hill.md) | 기획 | - |
+| kids_beach | 얕은 바닷가, 모래, 파라솔, 둥근 오두막 (briefs/kids_beach.md) | 기획 | - |
+| kids_bedroom | 실내 잠자리 방, 침대, 달 창, 등, 깔개 (briefs/kids_bedroom.md) | 기획 | - |
 
 ## 다른 배경 (로블록스 스타일, 키즈에는 쓰지 않음)
 
@@ -16,13 +19,6 @@ dining_room, doctor_office, map_room, maze_aerial, maze_deadend, maze_exit, maze
 
 | 이름 | 크기 (스터드) | 손 소품 | 키즈 | 상태 |
 |---|---|---|---|---|
-| items | ? |  |  | 승인(기존) |
-| if | ? |  |  | 승인(기존) |
-| callable | ? |  |  | 승인(기존) |
-| fn | ? |  |  | 승인(기존) |
-| and | ? |  |  | 승인(기존) |
-| name | ? |  |  | 승인(기존) |
-| in | ? |  |  | 승인(기존) |
 | controller | (1.4, 0.8, 0.45) | O |  | 승인(기존) |
 | mug | (0.9, 0.7, 0.9) | O |  | 승인(기존) |
 | knife | (0.25, 2.0, 0.12) | O |  | 승인(기존) |
@@ -82,3 +78,15 @@ dining_room, doctor_office, map_room, maze_aerial, maze_deadend, maze_exit, maze
 | map_pile | (3.0, 2.0, 0.4) |  |  | 승인(기존) |
 | pizza_box_open | (2.4, 2.4, 2.6) | O |  | 승인(기존) |
 | finish_ribbon | (8.4, 0.6, 4.8) |  | O | 승인(기존) |
+| sled | (1.8, 3.4, 0.9) |  | 예정 | 기획 (briefs/sled.md; 움직임: 미끄러짐) |
+| snowman | (2.8, 2.8, 4.4) |  | 예정 | 기획 (briefs/snowman.md) |
+| stepping_stones | (9.4, 2.6, 0.35) |  | 예정 | 기획 (briefs/stepping_stones.md; 돌 5개) |
+| umbrella | (2.8, 2.8, 2.9) | O | 예정 | 기획 (briefs/umbrella.md; 움직임: 기울이기) |
+| sand_bucket | (1.0, 1.0, 1.2) | O | 예정 | 기획 (briefs/sand_bucket.md) |
+| sandcastle | (3.6, 3.2, 3.2) |  | 예정 | 기획 (briefs/sandcastle.md; 2단계: sandcastle_washed) |
+| star_plush | (1.2, 0.5, 1.2) | O | 예정 | 기획 (briefs/star_plush.md) |
+| birthday_cake | (2.2, 2.2, 3.1) |  | 예정 | 기획 (briefs/birthday_cake.md; 탁자 포함) |
+| balloon | (1.1, 1.1, 3.0) | O | 예정 | 기획 (briefs/balloon.md; 움직임: 흔들림) |
+| gift_box | (1.1, 1.1, 1.3) | O | 예정 | 기획 (briefs/gift_box.md) |
+
+2026-12-21 추가: 위 10개와 키즈 배경 3개는 첫 제작 계획(`plan-2026-12-21.md`)의 기획 단계. 크기는 계획 값이며 제작 뒤 `propinfo.py` 값으로 고친다.
