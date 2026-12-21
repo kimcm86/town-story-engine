@@ -26,6 +26,14 @@
       "fix_at": "staging",
       "at": "2026-12-21 06:20",
       "meeting": "studio/meetings/2026-12-21-nubi_ball-pass2-loop3.md"
+    },
+    {
+      "n": 4,
+      "gate": "bug",
+      "reason": "final 렌더가 CPU에서 장당 ~3분(전체 ~23시간 예상). make_video final --fast 추가: 장당 ~17초, 그림 거의 같음",
+      "fix_at": "staging",
+      "at": "2026-12-21 10:46",
+      "meeting": "studio/meetings/2026-12-21-nubi_ball-bug-loop4.md"
     }
   ],
   "escalate": null,
@@ -55,51 +63,51 @@
       "at": "2026-12-20 16:10"
     },
     "staging": {
-      "status": "pass",
+      "status": "redo",
       "attempts": 4,
-      "note": "loop 3: b5 close on lolo+slide az-32, b13 friends az-14; check 0",
+      "note": "",
       "at": "2026-12-21 06:20"
     },
     "render": {
-      "status": "pass",
+      "status": "redo",
       "attempts": 4,
-      "note": "preview 5 (loop 3)",
+      "note": "",
       "at": "2026-12-21 08:17"
     },
     "bugcheck": {
-      "status": "pass",
+      "status": "redo",
       "attempts": 4,
-      "note": "0 bugs, 540x960 24fps 40.7s audio",
+      "note": "",
       "at": "2026-12-21 08:18"
     },
     "pass2": {
-      "status": "pass",
+      "status": "redo",
       "attempts": 4,
-      "note": "preview 5 전체 시트 2회: b5 lolo+미끄럼틀 크게, b13 친구 셋 크게. 얼굴·잘림·빈 화면·자막 싱크 이상 없음",
+      "note": "",
       "at": "2026-12-21 08:18"
     },
     "copyright": {
-      "status": "pass",
+      "status": "redo",
       "attempts": 1,
-      "note": "오리지널 이야기·대본, 승인된 cast3 캐릭터, 음악은 엔진 합성 배경음, 효과음 자체 에셋, 목소리 edge-tts. 다른 작품 이름·장면 인용 없음",
+      "note": "",
       "at": "2026-12-21 08:18"
     },
     "legal": {
-      "status": "pass",
+      "status": "redo",
       "attempts": 1,
-      "note": "아동용 안전 내용(위험 행동·광고·개인정보 없음). 업로드 시 YouTube '아동용' 설정과 AI 합성 표시 필요(대표님 수동 업로드)",
+      "note": "",
       "at": "2026-12-21 08:18"
     },
     "gm_test": {
-      "status": "pass",
+      "status": "redo",
       "attempts": 1,
-      "note": "휴대폰 크기: 얼굴·자막 읽힘. 소리 끔: 모든 단어 자막. 첫 3초: 누비 뛰어들며 'Oh no!' 놀람. 40.7초",
+      "note": "",
       "at": "2026-12-21 08:18"
     },
     "ceo": {
-      "status": "pass",
+      "status": "redo",
       "attempts": 1,
-      "note": "대표님 승인 (결재함, 2026-12-20 23:40 UTC)",
+      "note": "",
       "at": "2026-12-21 08:41"
     }
   }
