@@ -45,16 +45,16 @@
       "at": "2026-12-21 13:25"
     },
     "build": {
-      "status": "redo",
-      "attempts": 4,
-      "note": "",
-      "at": "2026-12-21 13:25"
+      "status": "pass",
+      "attempts": 5,
+      "note": "duru 조끼 산딸기 분홍 #C8508C",
+      "at": "2026-12-21 13:56"
     },
     "bugcheck": {
-      "status": "redo",
-      "attempts": 4,
-      "note": "",
-      "at": "2026-12-21 13:25"
+      "status": "pass",
+      "attempts": 5,
+      "note": "14장 재촬영 ok, lineup·thumb 확인",
+      "at": "2026-12-21 13:56"
     },
     "character_review": {
       "status": "fail",

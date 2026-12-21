@@ -558,7 +558,7 @@ def somi():
 def duru():
     """Turtle (CEO loop 2026-12-21): olive skin, a round smooth head, a cream tummy plate with seams, a big honey
     shell on the back whose caramel rim shows all round the body from the front, a cream flower of scutes on the
-    back, an open cornflower-blue vest."""
+    back, an open berry-pink vest."""
     olive, dark, cream, seam = "#B7C76A", "#8FA44C", "#FFF1BE", "#E2C678"
     P = torso(0.72, 0.62) + skull(1.02, 0.95, 0.92, cheek=0.4)
     P.append(K.ell((0, 0.74, 3.1), (0.56, 0.46, 0.36), part="Head", k=0.25, tag="muzzle"))       # short blunt snout
@@ -585,7 +585,8 @@ def duru():
                  extra=[K.ell(sc, (1.2, 0.72, 1.08), k=0.0),                                         # the dome
                         K.ell((0, -0.44, 1.58), (1.4, 0.17, 1.2), k=0.06)],                          # the rim
                  paints=[paint((0, -0.84, 1.58), (1.17, 0.64, 1.05), honey, 0.02)] + scutes)
-    blue, hem = "#6C97F0", "#FFFDF2"
+    # review loop 4 (2026-12-21): berry pink, not blue (a green head over a blue top read as pado at phone size)
+    blue, hem = "#C8508C", "#FFF4D6"
     opening = K.cone((0, 0.6, 2.75), (0, 0.6, 0.95), 0.2, 0.5, op="sub", k=0.04)
     vest = dict(name="vest", kind="cloth", col=blue, over=["torso", "shoulder"], thick=0.06,
                 region=[K.box((0, 0, 1.78), (0.98, 1.6, 0.72), 0.08, op="add", k=0.04),
@@ -594,7 +595,7 @@ def duru():
                         K.cone((0, 0.6, 2.75), (0, 0.6, 0.95), 0.26, 0.56, op="paint", col=hem, edge=0.01, part="Torso")],
                 box=((-1.3, -1.1, 0.95), (1.3, 1.25, 2.8)))
     rigid = [dict(name="vest_button_%d" % i, pos=(sx * 0.5, 0.6, 1.62), on_surface=True, lift=0.075,
-                  r=(0.07, 0.035, 0.07), col="#FFD24A", part="Torso", rough=0.3) for i, sx in enumerate((-1, 1))]
+                  r=(0.07, 0.035, 0.07), col="#FFF4D6", part="Torso", rough=0.3) for i, sx in enumerate((-1, 1))]
     return dict(role="kids cast 4: olive turtle (slow and steady, collects pretty pebbles, never gives up)", main=olive,
                 surface="skin", prims=P, paints=paints,
                 eyes=dict(x=0.53, z=3.6, r=0.3, iris="#9A5A1E", lash="#3D4A1E"),

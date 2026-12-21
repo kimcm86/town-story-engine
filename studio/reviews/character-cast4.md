@@ -222,6 +222,8 @@ nubi가 나오는 영상이 렌더 중이라 **파일은 건드리지 않았습�
 `cast4-lineup.jpg`(코알라 자리에 duru), `cast4-angles.jpg`, `cast4-expressions.jpg`, `cast4-silhouette.jpg`, `cast4-thumb-360x640.jpg`, `cast4-pose.jpg`, `cast4-verbs.jpg`.
 `cast4-pose.jpg` 맨 아래의 검은 띠는 없앴습니다 (누운 사진 칸의 높이를 사진에 맞춤).
 
+**검토 되돌이 4회차 (2026-12-21):** duru의 조끼를 파랑에서 **산딸기 분홍(#C8508C, 크림색 테두리와 단추)**으로 바꿨습니다. 초록 머리 + 파란 윗옷이 휴대폰 크기에서 pado와 한 덩어리로 보인다는 지적 때문입니다. duru만 다시 만들었고, duru가 나오는 사진(lineup, thumb, expressions, angles, pose, verbs)을 다시 찍었습니다. silhouette는 색이 없어 그대로입니다. 이름은 저작권팀이 **duru로 확정**했습니다 (tumi는 금지). 위 2절 표의 "수레국화 파랑 조끼"는 이 줄로 대체됩니다.
+
 ### 6. 직접 확인한 것
 
 | 확인한 것 | 결과 |
