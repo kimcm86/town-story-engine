@@ -1162,7 +1162,7 @@ def hpaint(c, r, col, edge=0.05, alpha=1.0, rot=(0, 0, 0)):
 # ------------------------------------------------------------------ the four friends
 
 def nubi():
-    """Cream puppy: floppy caramel ears, a caramel patch over one eye, red knitted scarf."""
+    """Cream puppy: floppy caramel ears, a caramel patch over one eye, red knitted scarf, mustard overall shorts."""
     cream, car, pad, white = "#F8E4C4", "#D08A52", "#F2B0A0", "#FCF2E2"
     P = [ell((0, 0.02, 1.5), (0.7, 0.6, 0.8), part="Torso", tag="torso"),
          ell((0, 0.14, 1.38), (0.6, 0.55, 0.55), part="Torso", k=0.2, tag="torso"),
@@ -1192,13 +1192,32 @@ def nubi():
                         cone((-0.3, 0.52, 2.38), (-0.12, 0.7, 2.0), 0.13, 0.15, flat=(1, 0.5, 1), k=0.06)],
                  paints=[ell((-0.44, 0.68, 1.72), (0.3, 0.3, 0.07), op="paint", col="#FFF3E0", edge=0.01),
                          ell((-0.12, 0.72, 1.95), (0.3, 0.3, 0.06), op="paint", col="#FFF3E0", edge=0.01)])
+    # CEO request (2026-12-21): nubi gets clothes. Short mustard overall shorts with a round bib, a cream chest
+    # pocket and two cream buttons (shorter and rounder than moko's blue overalls); the red scarf stays on top
+    mustard, seam, pcream = "#E8B13A", "#C58F22", "#FFF4D6"
+    shorts = dict(
+        name="shorts", kind="cloth", col=mustard, over=["torso", "leg"], thick=0.055,
+        region=[union(box((0, 0, 1.1), (1.2, 1.2, 0.5), 0.06),                                  # shorts + waist
+                      box((0, 0.5, 1.8), (0.52, 0.5, 0.38), 0.24),                               # round bib
+                      box((0, -0.5, 1.78), (0.3, 0.5, 0.26), 0.16),                              # back panel
+                      box((0.34, 0.0, 2.25), (0.085, 1.2, 0.5), 0.04),                           # straps
+                      box((-0.34, 0.0, 2.25), (0.085, 1.2, 0.5), 0.04), k=0.04, op="add"),
+                box((0, 0, 0.34), (1.5, 1.5, 0.36), 0.02, op="sub", k=0.03),                     # short legs
+                cone((0, -0.42, 1.0), (0, -0.98, 1.56), 0.21, 0.17, op="sub", k=0.03)],          # a hole for the tail
+        extra_after=[box((0.13, 0.69, 1.74), (0.19, 0.08, 0.13), 0.05, k=0.03)],                # chest pocket (clear of the scarf end)
+        paints=[box((0.13, 0.8, 1.74), (0.21, 0.22, 0.15), 0.01, op="paint", col=pcream, edge=0.01),
+                box((0, 0, 1.5), (1.2, 1.2, 0.03), 0.01, op="paint", col=seam, edge=0.01),
+                box((0, 0, 0.74), (1.2, 1.2, 0.045), 0.01, op="paint", col=seam, edge=0.01)],
+        box=((-1.3, -1.0, 0.4), (1.3, 1.2, 2.8)))
+    rigid = [dict(name="nose", pos=(0, 0, 3.24), on_surface=True, lift=-0.02, r=(0.15, 0.09, 0.105), col="#2B1B1E")]
+    rigid += [dict(name="button_%d" % i, pos=(sx * 0.33, 0.6, 2.0), on_surface=True, lift=0.07, r=(0.075, 0.035, 0.075),
+                   col=pcream, part="Torso", rough=0.3) for i, sx in enumerate((-1, 1))]
     return dict(role="kids cast 3: cream puppy (bouncy, brave)", main=cream, surface="fur", prims=P, paints=paints,
                 eyes=dict(x=0.52, z=3.56, r=0.31, iris="#2F7FD6"),
                 brow=dict(col="#A9683A"),
                 mouth=dict(z=2.93, W=0.27, H=0.14, D=0.3, curve=0.1),
-                rigid=[dict(name="nose", pos=(0, 0, 3.24), on_surface=True, lift=-0.02, r=(0.15, 0.09, 0.105),
-                            col="#2B1B1E")],
-                garments=[scarf])
+                rigid=rigid,
+                garments=[shorts, scarf])
 
 
 def moko():

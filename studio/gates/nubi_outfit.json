@@ -1,0 +1,56 @@
+{
+  "name": "nubi_outfit",
+  "kind": "character",
+  "started": "2026-12-21 17:38",
+  "loops": [],
+  "escalate": null,
+  "gates": {
+    "concept": {
+      "status": "pass",
+      "attempts": 1,
+      "note": "대표님 지시: 누비 옷 입히기. 겨자색 멜빵 반바지 + 크림 주머니·단추 2, 빨간 목도리 유지",
+      "at": "2026-12-21 17:38"
+    },
+    "build": {
+      "status": "pass",
+      "attempts": 1,
+      "note": "Fable이 만듦. 시험 이름 nubi_new (실제 nubi 파일은 mellow_race 렌더 끝난 뒤 교체)",
+      "at": "2026-12-21 17:38"
+    },
+    "bugcheck": {
+      "status": "pass",
+      "attempts": 1,
+      "note": "꼬리 구멍·목도리·5가지 자세 뚫림 없음, Traceback 0. 남은 점: 정면에서 단추 1개만 보임",
+      "at": "2026-12-21 17:38"
+    },
+    "character_review": {
+      "status": "pass",
+      "attempts": 1,
+      "note": "Opus 검수 94점, 꼭 고칠 것 0. 권장: 목도리가 단추 1개 가림",
+      "at": "2026-12-21 17:41"
+    },
+    "copyright": {
+      "status": "pass",
+      "attempts": 1,
+      "note": "위험 낮음. Rubble/미니언즈/루퍼트 비교, 겹침 없음. 상표검색은 굿즈 전에",
+      "at": "2026-12-21 17:41"
+    },
+    "legal": {
+      "status": "pass",
+      "attempts": 1,
+      "note": "아동 안전, 실존 상표·로고 없음",
+      "at": "2026-12-21 17:41"
+    },
+    "gm_test": {
+      "status": "pass",
+      "attempts": 1,
+      "note": "정면·단체 사진 확인: 누비로 바로 알아봄, 모코와 구별됨",
+      "at": "2026-12-21 17:41"
+    },
+    "ceo": {
+      "status": "pending",
+      "attempts": 0,
+      "note": ""
+    }
+  }
+}
