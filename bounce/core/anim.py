@@ -693,6 +693,7 @@ class Scene:
         self.prepare()
         n = int(round(self.duration * fps))
         frames = []
+        fx_heads = getattr(self, "fx_heads", False) or any(e.get("kind") in ("snow", "rain") for e in self.effects)
         for i in range(n):
             t = i / fps
             fr = dict(t=round(t, 5), actors={}, cam=self.camera_at(t).sample(t),
@@ -727,6 +728,9 @@ class Scene:
                         else:
                             break
                     fr["actors"][a.name]["bug"] = round(g, 4)
+            if fx_heads:                                              # head centres for render/fxlib.py
+                fr["heads"] = {a.name: [round(v, 3) for v in a.bounds(t)["head"]] for a in self.actors
+                               if a.visible_at(t) and not getattr(a, "extra", False)}
             frames.append(fr)
         _hide_blocking_extras(self, frames)
         extra = {"look": self.look} if self.look else {}

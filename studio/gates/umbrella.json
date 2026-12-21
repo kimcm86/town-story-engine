@@ -2,7 +2,24 @@
   "name": "umbrella",
   "kind": "asset",
   "started": "2026-12-21 19:24",
-  "loops": [],
+  "loops": [
+    {
+      "n": 1,
+      "gate": "asset_review",
+      "reason": "지붕 2.9가 머리보다 작아 든 친구 머리도 다 못 덮고 '우산 아래 얼굴 두세 개'(기획서 핵심) 불가 → 큰 우산(한도 예외) 또는 기획 변경을 팀장이 결정; sori 귀가 지붕 뚫음(고치거나 사용 제한 기록)",
+      "fix_at": "asset_build",
+      "at": "2026-12-22 01:42",
+      "meeting": "studio/meetings/2026-12-22-umbrella-asset_review-loop1.md"
+    },
+    {
+      "n": 2,
+      "gate": "asset_review",
+      "reason": "큰 우산 자체는 좋음. 1) 같이 서는 자리가 proptest에만 숫자로 있고 앞자리(nubi)는 머리 반이 지붕 밖 → propinfo에 자리 남기고 안으로 당겨 다시 찍기 2) asset_check big_hand 예외가 상한·승인 없이 크기 검사를 끔 → 상한+허용 목록 3) umbrella_down 커졌는데 기획·검수 없음 → catalog에 미검수 표시",
+      "fix_at": "asset_build",
+      "at": "2026-12-22 06:23",
+      "meeting": "studio/meetings/2026-12-22-umbrella-asset_review-loop2.md"
+    }
+  ],
   "escalate": null,
   "gates": {
     "brief": {
@@ -12,38 +29,39 @@
       "at": "2026-12-21 19:24"
     },
     "asset_build": {
-      "status": "pass",
-      "attempts": 1,
-      "note": "모양 완성(노란 지붕, 구슬, 산호 J 손잡이, 무늬 없음) + umbrella_down(내려놓은 모습, 기획서 밖 추가). 든 모습은 확인 못 함: 팔 올려 들기 값은 계산으로만 맞춤. asset_check 숫자는 0건이지만 검수 도구 관문은 넘기지 않음. 보고서 reviews/asset-build-umbrella.md",
-      "at": "2026-12-22 00:47"
+      "status": "redo",
+      "attempts": 2,
+      "note": "",
+      "at": "2026-12-22 06:19"
     },
     "asset_check": {
-      "status": "pending",
-      "attempts": 0,
-      "note": ""
+      "status": "redo",
+      "attempts": 2,
+      "note": "",
+      "at": "2026-12-22 06:19"
     },
     "asset_review": {
-      "status": "pending",
-      "attempts": 0,
-      "note": ""
+      "status": "fail",
+      "attempts": 2,
+      "note": "큰 우산 자체는 좋음. 1) 같이 서는 자리가 proptest에만 숫자로 있고 앞자리(nubi)는 머리 반이 지붕 밖 → propinfo에 자리 남기고 안으로 당겨 다시 찍기 2) asset_check big_hand 예외가 상한·승인 없이 크기 검사를 끔 → 상한+허용 목록 3) umbrella_down 커졌는데 기획·검수 없음 → catalog에 미검수 표시"
     },
     "copyright": {
-      "status": "pending",
+      "status": "redo",
       "attempts": 0,
       "note": ""
     },
     "legal": {
-      "status": "pending",
+      "status": "redo",
       "attempts": 0,
       "note": ""
     },
     "gm_test": {
-      "status": "pending",
+      "status": "redo",
       "attempts": 0,
       "note": ""
     },
     "ceo": {
-      "status": "pending",
+      "status": "redo",
       "attempts": 0,
       "note": ""
     }

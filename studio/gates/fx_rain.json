@@ -12,39 +12,46 @@
       "at": "2026-12-21 19:37"
     },
     "asset_build": {
-      "status": "pending",
-      "attempts": 0,
-      "note": ""
+      "status": "pass",
+      "attempts": 1,
+      "note": "비 효과 완성 (빗줄기 + 땅 동그라미). plan beat에 \"fx\": [{\"type\": \"rain\"}]. 하늘은 맑은 그대로, 소리 없음, 우산 아래 비 막기는 아직 없음 (보고서 reviews/asset-build-fx.md)",
+      "at": "2026-12-22 01:28"
     },
     "asset_check": {
-      "status": "pending",
-      "attempts": 0,
-      "note": ""
+      "status": "pass",
+      "attempts": 1,
+      "note": "asset_check 0건 (2026-12-22 검수 권장 고친 뒤 다시 그림: kids_meadow light·medium). 렌더 +0.12초/장(+1%). 얼굴 둘레 바뀜 최대 light 0.6%, medium 1.4% (기준 4%; 고치기 전 medium 1.9%). 사진 reviews/img/asset-fx_rain*-sheet.jpg, -phone.jpg. 비 light는 휴대폰에서 은은함: 중요한 장면은 medium",
+      "at": "2026-12-22 01:28"
     },
     "asset_review": {
-      "status": "pending",
-      "attempts": 0,
-      "note": ""
+      "status": "pass",
+      "attempts": 1,
+      "note": "검수 통과 84점: 부드러운 비, 얼굴 깨끗. 권장: 낮은 넓은 장면 빗줄기 생김선, 웅덩이 위 동그라미, 우산 아래 비 막기(E6·E7 전) (reviews/asset-review-fx.md)",
+      "at": "2026-12-22 01:33"
     },
     "copyright": {
-      "status": "pending",
-      "attempts": 0,
-      "note": ""
+      "status": "pass",
+      "attempts": 1,
+      "note": "닮음 없음(둥근 점 눈/짧은 줄 비, 결정·얼굴·반짝임 없음). 바깥 자료 0: 코드만(math, bpy, numpy), licenses.md 0건. 보고서 studio/reviews/copyright-fx_snow-fx_rain.md",
+      "at": "2026-12-22 06:21"
     },
     "legal": {
-      "status": "pending",
-      "attempts": 0,
-      "note": ""
+      "status": "pass",
+      "attempts": 1,
+      "note": "법률 검증 통과: 깜빡임·번쩍임 없음(부드러운 낙하, 번개 없음), 상표·글자 없음, 아이 안전(무서운 표현 없음). 바깥 자료 0",
+      "at": "2026-12-22 06:21"
     },
     "gm_test": {
-      "status": "pending",
-      "attempts": 0,
-      "note": ""
+      "status": "pass",
+      "attempts": 1,
+      "note": "총괄 테스트 통과: 사진 직접 확인, 얼굴 깨끗, 휴대폰 크기에서도 잘 보임, 기존 영상 check 0건. 권장: 비 장면은 흐린 하늘·어두운 조명과 같이 쓸 것(맑은 하늘에 비는 어색함)",
+      "at": "2026-12-22 06:21"
     },
     "ceo": {
-      "status": "pending",
-      "attempts": 0,
-      "note": ""
+      "status": "pass",
+      "attempts": 1,
+      "note": "대표님 승인 (결재함 2026-12-21 21:2x UTC)",
+      "at": "2026-12-22 06:25"
     }
   }
 }

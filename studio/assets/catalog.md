@@ -15,6 +15,17 @@
 
 dining_room, doctor_office, map_room, maze_aerial, maze_deadend, maze_exit, maze_gate, maze_hall, north_pole, playground
 
+## 화면 효과 (효과제작팀)
+
+plan.json의 beat에 `"fx": [{"type": "snow", "amount": "light"}]` 한 줄. 쓰는 법: `bounce/STORY_PIPELINE.md` "Screen effects". 검수: `python tools/asset_check.py fx <이름> --render`.
+
+| 이름 | 무엇 | 양 | 상태 | 쓰인 편 |
+|---|---|---|---|---|
+| fx_snow (`snow`) | 크고 둥근 눈송이가 천천히 흔들리며 내림. 앞·중간·뒤 3층, 얼굴 앞은 비움 | light, medium | 승인 (2026-12-21) (보고서 reviews/asset-build-fx.md, 사진 reviews/img/asset-fx_snow*-sheet.jpg·-phone.jpg; kids_meadow·kids_snow_hill에서 확인) | - |
+| fx_rain (`rain`) | 짧고 부드러운 하늘색 빗줄기 + 땅에 작은 동그라미. 번개·어두워짐 없음 | light, medium | 승인 (2026-12-21) (보고서 reviews/asset-build-fx.md, 사진 reviews/img/asset-fx_rain*-sheet.jpg·-phone.jpg; kids_meadow에서 확인) | - |
+
+나중에 할 것 (검수 권장, 2026-12-22): ① 비 동그라미가 물웅덩이(`puddle`)·디딤돌 위에서도 보이게 높이 맞추기 (지금은 평평한 한 높이라 웅덩이 밑에 숨음, E6 전에). ② 우산 아래 비 막기 (E7 "One Umbrella" 전에). ③ 언덕 세트에서는 동그라미가 떠 보일 수 있어 `"ripples": false`. ④ 흐린 하늘·빗소리는 다른 팀과 함께.
+
 ## 소품
 
 | 이름 | 크기 (스터드) | 손 소품 | 키즈 | 상태 |
@@ -80,9 +91,9 @@ dining_room, doctor_office, map_room, maze_aerial, maze_deadend, maze_exit, maze
 | finish_ribbon | (8.4, 0.6, 4.8) |  | O | 승인(기존) |
 | sled | (1.8, 3.4, 0.9) |  | 예정 | 기획 (briefs/sled.md; 움직임: 미끄러짐) |
 | snowman | (2.8, 2.8, 4.4) |  | 예정 | 기획 (briefs/snowman.md) |
-| stepping_stones | (9.4, 2.6, 0.35) |  | 예정 | 검수 (briefs/stepping_stones.md; 돌 5개, 점프 자리 `spots`; 보고서 reviews/asset-build-stepping_stones.md) |
-| umbrella | (2.9, 2.9, 3.0) | O | 예정 | 제작 (briefs/umbrella.md; 모양 완성, **든 모습은 확인 못 함**: 팔 올려 들기 기능 대기. 보고서 reviews/asset-build-umbrella.md) |
-| umbrella_down | (2.9, 2.9, 2.9) |  | 예정 | 제작 (umbrella를 풀밭에 내려놓은 모습. 모양 확인용 겸 '날아간 우산' 장면용. 기획서에 없던 추가) |
+| stepping_stones | (10.5, 2.5, 0.17) |  | 예정 | 승인 (2026-12-21) (briefs/stepping_stones.md; 돌 5개, 점프 자리 `spots`, 물은 puddle 3개 겹쳐 놓기 `test_with`; 보고서 reviews/asset-build-stepping_stones.md) |
+| umbrella | (6.1, 6.1, 5.25) | O (큰 손 소품, `big_hand`) | 예정 | 검수 (briefs/umbrella.md; **같이 쓰는 큰 우산**, 지붕 폭 약 6. 팔을 올려 머리 위로 듦 = `hold_pose`. 작은 우산(폭 2.9)은 이것으로 **바꿈**, 따로 두지 않음. 보고서 reviews/asset-build-umbrella.md) |
+| umbrella_down | (6.1, 5.2, 5.4) |  | 예정 | 제작 (큰 우산을 풀밭에 내려놓은 모습. '날아간 우산' 장면용. 기획서에 없던 추가, 팀장 확인 필요) |
 | sand_bucket | (1.0, 1.0, 1.2) | O | 예정 | 기획 (briefs/sand_bucket.md) |
 | sandcastle | (3.6, 3.2, 3.2) |  | 예정 | 기획 (briefs/sandcastle.md; 2단계: sandcastle_washed) |
 | star_plush | (1.2, 0.5, 1.2) | O | 예정 | 기획 (briefs/star_plush.md) |

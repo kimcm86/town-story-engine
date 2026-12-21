@@ -673,20 +673,36 @@ def finish_ribbon_low(k):
     finish_ribbon(k, tape_z=0.95)
 
 
+def _pebble(k, r, h, loc, color, sq=1.0, yaw=0.0, rough=0.75, seg=28, rings=8):
+    """A smooth flat-topped pebble: radius r (y squashed by sq), top at loc z + h, round shoulders, no edges."""
+    bm = bmesh.new()
+    top = bm.verts.new((0, 0, h))
+    rows = []
+    for j in range(1, rings + 1):
+        u = math.sin(math.pi / 2 * j / rings)
+        z = h * (1 - u ** 4) ** 0.5 if j < rings else -0.06
+        rows.append([bm.verts.new((r * u * math.cos(2 * math.pi * i / seg), r * sq * u * math.sin(2 * math.pi * i / seg), z))
+                     for i in range(seg)])
+    for i in range(seg):
+        bm.faces.new((top, rows[0][i], rows[0][(i + 1) % seg]))
+    for j in range(rings - 1):
+        for i in range(seg):
+            bm.faces.new((rows[j][i], rows[j + 1][i], rows[j + 1][(i + 1) % seg], rows[j][(i + 1) % seg]))
+    return k._ob(bm, color, loc, (0, 0, yaw), rough, 0.0, 0.0, True)
+
+
 def stepping_stones(k):
-    """Five smooth, low pebbles in a gentle zigzag along x (hop across a puddle, count 1-5). Only 0.14 high:
-    jump / hop land at z = 0, so taller stones would swallow the feet. Spots: propinfo."""
+    """Five smooth, low pebbles in a gentle zigzag along x (hop across a puddle, count 1-5). Only 0.17 high:
+    jump / hop land at z = 0, so taller stones would swallow the feet; flat tops stay above a puddle's ripples.
+    Spots: propinfo."""
     cols = ("#AEB2BD", "#BDBBB0", "#A8B4BC")                                   # quiet greys, not candy pastels
-    for i, (x, y, r, sq, yaw, mx, my, mr) in enumerate(((-4.4, 0.35, 0.80, 0.90, 20, 0.42, 0.22, 0.20),
-                                                        (-2.2, -0.35, 0.84, 0.92, -35, -0.40, 0.25, 0.15),
-                                                        (0.0, 0.35, 0.78, 0.94, 60, 0.30, -0.36, 0.22),
-                                                        (2.2, -0.35, 0.85, 0.90, 10, -0.44, -0.20, 0.17),
-                                                        (4.4, 0.35, 0.80, 0.93, -50, 0.10, 0.46, 0.19))):
-        ob = k.sphere(r, (x, y, 0.03), cols[i % 3], scale=(1.0, sq, 0.11 / r), rough=0.75)
-        ob.rotation_euler = (0, 0, math.radians(yaw))
-        d = min(0.9, math.hypot(mx, my) / (r * sq))                             # one moss patch near an edge
-        k.sphere(mr, (x + mx, y + my, 0.03 + 0.11 * math.sqrt(1 - d * d) - 0.012), "#A9DDB0",
-                 scale=(1.0, 0.8, 0.14), rough=0.95)
+    for i, (x, y, r, sq, yaw, mx, my, mr) in enumerate(((-4.4, 0.35, 0.80, 0.90, 20, 0.40, 0.20, 0.20),
+                                                        (-2.2, -0.35, 0.84, 0.92, -35, -0.38, 0.24, 0.15),
+                                                        (0.0, 0.35, 0.78, 0.94, 60, 0.28, -0.34, 0.22),
+                                                        (2.2, -0.35, 0.85, 0.90, 10, -0.42, -0.18, 0.17),
+                                                        (4.4, 0.35, 0.80, 0.93, -50, 0.10, 0.42, 0.19))):
+        _pebble(k, r, 0.17, (x, y, 0.0), cols[i % 3], sq=sq, yaw=yaw)
+        k.sphere(mr, (x + mx, y + my, 0.16), "#A9DDB0", scale=(1.0, 0.8, 0.12), rough=0.95)   # one moss patch
 
 
 def _canopy(k, R, H, z0, color, flip=False, ribs=8, seg=48, rings=9, rough=0.55):
@@ -714,29 +730,36 @@ def _canopy(k, R, H, z0, color, flip=False, ribs=8, seg=48, rings=9, rough=0.55)
     return k._ob(bm, color, (0, 0, 0), (0, 0, 0), rough, 0.0, 0.0, True)
 
 
-def umbrella(k):
-    """An open round sunflower-yellow umbrella: bead tips (nothing pointed), chunky coral J handle. Plain, no print.
-    Hand prop for a RAISED arm (see propinfo): the fist holds the thick grip just above the hook (z about 0.55)."""
+def _umbrella_parts(k, R, z0, H, br, shaft_r):
+    """Open umbrella: canopy radius R, rim at z0, dome height H, rim beads br; the grip and J hook never change."""
     yel, cream, coral = "#FFD24D", "#FFF3DF", "#FF8A7A"
-    R, z0, H = 1.34, 2.15, 0.70
-    _canopy(k, R, H, z0, yel)
-    _canopy(k, R - 0.035, H - 0.035, z0 + 0.005, cream, flip=True, rough=0.8)           # the inside
+    seg, rings = (64, 12) if R > 2 else (48, 9)
+    _canopy(k, R, H, z0, yel, seg=seg, rings=rings)
+    _canopy(k, R - 0.04, H - 0.04, z0 + 0.005, cream, flip=True, seg=seg, rings=rings, rough=0.8)    # the inside
     for i in range(8):                                                                   # a bead on every rib end
         a = 2 * math.pi * i / 8
-        k.sphere(0.11, (R * math.cos(a), R * math.sin(a), z0), coral, rough=0.45)
-    k.sphere(0.12, (0, 0, z0 + H + 0.03), coral, rough=0.45)                             # top bead
-    k.cyl(0.075, 2.0, (0, 0, 1.85), coral, sides=12, bevel=0.0)                          # shaft
+        k.sphere(br, (R * math.cos(a), R * math.sin(a), z0), coral, rough=0.45)
+    k.sphere(br + 0.02, (0, 0, z0 + H + 0.04), coral, rough=0.45)                        # top bead
+    k.cyl(shaft_r, z0 + H - 0.8, (0, 0, (z0 + H + 0.8) / 2), coral, sides=12, bevel=0.0)  # shaft
     k.cyl(0.14, 0.55, (0, 0, 0.60), coral, sides=16, bevel=0.06)                         # grip (the fist goes here)
-    for i in range(25):                                                                  # J hook, curls to the front
+    for i in range(25):                              # J hook: curls to +x = out to the holder's side, not at the face
         a = math.pi + math.pi * i / 24
-        k.sphere(0.14, (0, 0.2 + 0.2 * math.cos(a), 0.34 + 0.2 * math.sin(a)), coral, rough=0.45)
-    k.sphere(0.155, (0, 0.4, 0.4), coral, rough=0.45)                                    # round hook end
+        k.sphere(0.14, (0.2 + 0.2 * math.cos(a), 0, 0.34 + 0.2 * math.sin(a)), coral, rough=0.45)
+    k.sphere(0.155, (0.4, 0, 0.4), coral, rough=0.45)                                    # round hook end
+
+
+def umbrella(k):
+    """A BIG open sunflower-yellow umbrella to share (two or three friends fit under it): round dome, bead tips
+    (nothing pointed), chunky coral J handle. Plain, no print. Held overhead on a RAISED arm (propinfo hold_pose):
+    the fist holds the thick grip just above the hook (z about 0.55). Where the friends stand: propinfo under_spots."""
+    _umbrella_parts(k, 3.08, 3.15, 2.0, 0.15, 0.09)
 
 
 def umbrella_down(k):
-    """The same umbrella set down on the grass: resting on its rim and top bead, the cream inside toward +y."""
+    """NOT REVIEWED, do not use in a video (catalog). A small (2.9 wide) umbrella set down on the grass, the cream
+    inside toward +y: the first, small umbrella model, kept at its original size."""
     from mathutils import Matrix
-    umbrella(k)
+    _umbrella_parts(k, 1.34, 2.15, 0.70, 0.11, 0.075)
     M = Matrix.Translation((0, 1.05, 2.86)) @ Matrix.Rotation(math.radians(149.6), 4, "X")
     for ob in k.root.children:
         ob.matrix_basis = M @ ob.matrix_basis

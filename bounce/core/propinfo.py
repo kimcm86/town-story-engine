@@ -79,18 +79,23 @@ PROPS = {
     "finish_ribbon_low": dict(size=(8.4, 0.6, 4.8)),     # kids: tape at 0.95 (belly height at scale 1.4)
     # kids asset batch 1 (2026-12-21)
     # stepping_stones: spots = the five stone tops (x, y, z) in prop space, left to right: hop targets (the engine
-    # does not read them yet; proptest stands friends on them). test_with: props proptest lays under the stones.
-    "stepping_stones": dict(size=(10.5, 2.5, 0.14),
-                            spots=((-4.4, 0.35, 0.14), (-2.2, -0.35, 0.14), (0.0, 0.35, 0.14), (2.2, -0.35, 0.14),
-                                   (4.4, 0.35, 0.14)),
-                            test_with=(("puddle", -2.2, 0.0), ("puddle", 2.2, 0.0))),
-    # umbrella: made for a RAISED right arm (kids heads are too big for the forward tool hold: the canopy would
-    # cut through the face). grip / hold_rot put it upright with the fist on the thick grip when the arm is at
-    # hold_pose; hold_rot y > 0 would lean it in toward the head. hold_pose is data for the engine team: "hold"
-    # and proptest do not read it yet (2026-12-21), so in a plan use hold with "arm": "down" plus a kept pose.
-    "umbrella":     dict(size=(2.9, 2.9, 3.0), hand=True, grip=(0.0, -0.114, 0.433), hold_rot=(192.0, 0.0, 0.0),
-                         hold_pose={"rarm.swing": 168, "rarm.raise": 0}),
-    "umbrella_down": dict(size=(2.9, 2.9, 2.9)),
+    # does not read them yet; proptest stands friends on them). test_with: the recommended water under the stones
+    # (prop, dx, dy[, dz]): three overlapping puddles, so all five stones are over water; proptest lays them out.
+    "stepping_stones": dict(size=(10.5, 2.5, 0.17),
+                            spots=((-4.4, 0.35, 0.17), (-2.2, -0.35, 0.17), (0.0, 0.35, 0.17), (2.2, -0.35, 0.17),
+                                   (4.4, 0.35, 0.17)),
+                            test_with=(("puddle", -3.3, 0.0), ("puddle", 0.0, 0.0, 0.006), ("puddle", 3.3, 0.0))),
+    # umbrella: the BIG shared one (canopy 6 wide: two or three friends under it). big_hand=True: a hand prop that
+    # is allowed past the 3-stud hand limit; tools/asset_check.py also needs its name on the approved list there.
+    # Made for a right arm raised up and forward (kids heads are too big for the forward tool hold): grip / hold_rot put it upright
+    # with the fist on the thick grip when the arm is at hold_pose (plan "hold" and proptest use it); hold_rot y
+    # leans it in over the holder's head. under_spots: where friends stand to share it, (dx, dy) from the holder
+    # in the holder's own frame (+x = the holder's right, the umbrella hand; +y = in front): whole head under the
+    # canopy. Put a long-eared friend (sori) on the first spot. The engine does not read them yet; proptest does.
+    "umbrella":     dict(size=(6.5, 6.5, 5.35), hand=True, big_hand=True, grip=(0.037, -0.354, 0.218),
+                         hold_rot=(220.0, 5.0, 0.0), hold_pose={"rarm.swing": 135, "rarm.raise": 0},
+                         under_spots=((2.5, 0.7), (0.4, 2.6))),
+    "umbrella_down": dict(size=(2.9, 2.9, 2.9)),          # not reviewed: do not use in a video (catalog)
 }
 HAND = {k for k, v in PROPS.items() if v.get("hand")}
 

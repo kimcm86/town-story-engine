@@ -12,39 +12,46 @@
       "at": "2026-12-21 19:37"
     },
     "asset_build": {
-      "status": "pending",
-      "attempts": 0,
-      "note": ""
+      "status": "pass",
+      "attempts": 1,
+      "note": "눈 효과 완성. plan beat에 \"fx\": [{\"type\": \"snow\", \"amount\": \"light|medium\"}]. 새 파일 render/fxlib.py, core/fx.py, scenes/fxtest.py; sets.py·anim.py·plan_story.py·asset_check.py 조금 고침 (보고서 reviews/asset-build-fx.md). 움직이는 영상으로는 아직 못 봄",
+      "at": "2026-12-22 01:28"
     },
     "asset_check": {
-      "status": "pending",
-      "attempts": 0,
-      "note": ""
+      "status": "pass",
+      "attempts": 1,
+      "note": "asset_check 0건 (2026-12-22 검수 권장 고친 뒤 다시 그림: kids_meadow light·medium, kids_snow_hill light). 렌더 +0.11초/장(+1%). 얼굴 둘레 바뀜 최대 light 1.2%, medium 2.1% (기준 4%; 고치기 전 그림은 light 3.2%, medium 3.5%였고 처음 적은 '1.3% 이하'는 틀린 값). 사진 reviews/img/asset-fx_snow*-sheet.jpg, -phone.jpg",
+      "at": "2026-12-22 01:28"
     },
     "asset_review": {
-      "status": "pending",
-      "attempts": 0,
-      "note": ""
+      "status": "pass",
+      "attempts": 1,
+      "note": "검수 통과 91점: 둥근 송이, 얼굴 깨끗, 결정성·기존 영상 무변경 확인. 권장: 넓은 렌즈 반복 상자 키우기, 입력 검사 (reviews/asset-review-fx.md)",
+      "at": "2026-12-22 01:33"
     },
     "copyright": {
-      "status": "pending",
-      "attempts": 0,
-      "note": ""
+      "status": "pass",
+      "attempts": 1,
+      "note": "닮음 없음(둥근 점 눈/짧은 줄 비, 결정·얼굴·반짝임 없음). 바깥 자료 0: 코드만(math, bpy, numpy), licenses.md 0건. 보고서 studio/reviews/copyright-fx_snow-fx_rain.md",
+      "at": "2026-12-22 06:21"
     },
     "legal": {
-      "status": "pending",
-      "attempts": 0,
-      "note": ""
+      "status": "pass",
+      "attempts": 1,
+      "note": "법률 검증 통과: 깜빡임·번쩍임 없음(부드러운 낙하, 번개 없음), 상표·글자 없음, 아이 안전(무서운 표현 없음). 바깥 자료 0",
+      "at": "2026-12-22 06:21"
     },
     "gm_test": {
-      "status": "pending",
-      "attempts": 0,
-      "note": ""
+      "status": "pass",
+      "attempts": 1,
+      "note": "총괄 테스트 통과: 사진 직접 확인, 얼굴 깨끗, 휴대폰 크기에서도 잘 보임, 기존 영상 check 0건. 권장: 비 장면은 흐린 하늘·어두운 조명과 같이 쓸 것(맑은 하늘에 비는 어색함)",
+      "at": "2026-12-22 06:21"
     },
     "ceo": {
-      "status": "pending",
-      "attempts": 0,
-      "note": ""
+      "status": "pass",
+      "attempts": 1,
+      "note": "대표님 승인 (결재함 2026-12-21 21:2x UTC)",
+      "at": "2026-12-22 06:25"
     }
   }
 }

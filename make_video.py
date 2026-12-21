@@ -174,6 +174,7 @@ def cmd_check(a):
             msgs.append("bodies overlap: %s + %s at %.2fs (%.2f studs)" % (x, y, t, ov))
         import shot_check                     # camera + extras/creature checks (OLD_VIDEO_ISSUES.md 10-18)
         msgs += shot_check.check(S)
+        msgs += ["FX: " + m for m in getattr(S, "fx_problems", [])]      # screen effects (core/fx.py)
         cuts = sorted([c[0] for c in S.cuts] + [S.duration])
         for c0, c1 in zip(cuts, cuts[1:]):
             if c1 - c0 > 3.05:

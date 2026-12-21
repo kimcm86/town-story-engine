@@ -19,6 +19,7 @@ Effects (keyed per frame at build time, see build_effects):
     sparkle  t, pos, size=0.8, hold=3 (frames), n=1, area=0 (studs), every=4.5 (frames between stars)
     impact   t, pos, radius=1.6, n=7, style="burst" (radial strokes facing camera) | "ground" (arcs on floor), frames=2
     flash    handled in tools/post.py (t, color="#ffffff", half=3 frames, peak=1.0)
+    snow, rain   screen effects (weather) moved every frame by render/fxlib.py; put on a scene with core/fx.py
 """
 import math
 import os
@@ -1469,7 +1470,16 @@ def build_effects(data):
                     sc = rad * (1.0 + 0.45 * j / max(1, frames - 1))
                     ob.scale = (sc, sc, sc)
                     ob.keyframe_insert("scale", frame=f0 + j)
+    global _FXLIB
+    if any(e.get("kind") in ("snow", "rain") for e in data.get("effects", [])):   # screen effects: render/fxlib.py
+        import fxlib
+        if fxlib.build(data):
+            _FXLIB = fxlib
+
+
+_FXLIB = None      # set only when the bake has a snow / rain effect; scenes without one never load fxlib
 
 
 def update_effects(frame, data, fr):
-    pass
+    if _FXLIB is not None:
+        _FXLIB.update(frame, data, fr)

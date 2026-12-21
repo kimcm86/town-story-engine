@@ -196,6 +196,44 @@ model can be a prop: `S.props.append(dict(kind="model", id=..., pos=..., yaw=...
 Preview models with `python bounce/tools/model_preview.py out.png <id> ...`; the catalogue is in
 `assets/models/*/model.json`.
 
+### Screen effects: snow and rain (효과제작팀, 2026-12-21)
+
+Weather that fills the camera's view. One line in `plan.json`, per beat:
+
+```json
+{"text": "It is snowing!", "set": "kids_meadow", "fx": [{"type": "snow", "amount": "light"}]}
+{"text": "Oh no, rain!",   "set": "kids_meadow", "fx": [{"type": "rain", "amount": "medium"}]}
+```
+
+- `type`: `snow` (big round soft flakes, slow sway) | `rain` (short soft pastel streaks + small ripple rings on
+  the ground). `amount`: `light` (default) | `medium`. Kids rule: no lightning, no flashing, the picture is not
+  darkened.
+- Put the same `fx` on every beat of the rainy / snowy scene: the effect is a function of the video's own clock, so
+  it carries on across beats and cuts without a jump. To set it for the whole video, put `"fx": [...]` once at the
+  top of the plan (next to `"cast"`); a beat with `"fx": []` then has none (e.g. indoors).
+- Start or stop inside a beat: `"at": "w3"`, `"until": "w9"` (word or seconds, like actions). It grows in and
+  shrinks out over 0.6 s, never pops. To start in the middle of one beat and carry on into the next: `"at"` on the
+  starting beat only, the same `fx` **without** `"at"` on the following beats. An `"at"` / `"until"` in the plan's
+  top-level default applies to every beat separately (rarely what you want).
+- Which amount: rain `light` is very faint at phone size: when the rain matters to the story use `medium`. On a
+  white snow set the flakes are faint in front of the snow (they read against the sky): prefer `medium` there.
+- `python make_video.py check <name>` lists wrong `fx` entries (`FX: ...`): not a list, unknown type / amount / key,
+  `until` before `at`, the same effect twice. A wrong entry is left out of the picture until it is fixed.
+- Not there yet (planned): rain does not stop under an umbrella; the ground rings lie flat at one height, so they
+  hide under a `puddle` prop and do not follow hills (use `"ripples": false` on hilly sets).
+- Other keys: `"ripples": false` (rain without rings, e.g. on snow), `"ground": 0.0` (height of the ground the
+  rings lie on), `"seed": 7` (another pattern).
+- Faces stay clear automatically: anything between the camera and a friend's head shrinks away near the head.
+  Things only exist inside the picture, in 3 depth layers (near, middle, far).
+- Cost on this CPU-only computer (540x960 preview, measured 2026-12-21): about +0.1 s per picture, 0-3 % (a picture
+  takes 10-16 s). Numbers: `studio/reviews/asset-fx_snow-check.md` / `asset-fx_rain-check.md`.
+- Sound is separate: add rain / wind sounds with `"sfx"` if the sound team has them. Wet ground or a grey sky is not
+  part of the effect.
+- Code: `core/fx.py` (plan side), `render/fxlib.py` (pictures), test scene `scenes/fxtest.py`.
+  Check: `python tools/asset_check.py fx snow --render` (draws 12 pictures with and without, compares them: visible,
+  not covering, faces clear, same brightness, render time).
+- In a scene script: `import fx; fx.add(S, {"type": "snow"}, abs0=<start time in the video>)`.
+
 ### Sound in the story
 
 Only the accents go in the story: `sfx(S, t, "sparkle" | "ding" | "boing" | "rise" | "thud" | "fire_alarm", gain, dur=None)`.

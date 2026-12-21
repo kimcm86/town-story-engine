@@ -10,6 +10,22 @@
       "fix_at": "asset_build",
       "at": "2026-12-22 00:51",
       "meeting": "studio/meetings/2026-12-22-stepping_stones-asset_review-loop1.md"
+    },
+    {
+      "n": 2,
+      "gate": "asset_review",
+      "reason": "돌은 통과 수준(0.17 발 묻힘 안 보임). 다만 test_with 웅덩이 2개(x=±2.2)면 돌 5개 중 2개만 물 위, 3번 돌은 마른 땅: 웅덩이 3개 겹쳐(-3.3,0,3.3) 배치 바꾸고 3·4번 사진만 다시",
+      "fix_at": "asset_build",
+      "at": "2026-12-22 01:16",
+      "meeting": "studio/meetings/2026-12-22-stepping_stones-asset_review-loop2.md"
+    },
+    {
+      "n": 3,
+      "gate": "gm_test",
+      "reason": "총괄 테스트: 5번 사진(pipo·tali가 돌 위에 섬)에서 돌 5개가 친구·웅덩이와 떨어져 앞쪽 풀밭에 따로 있고, 친구는 웅덩이 위에 서 있음. 테스트 장면 배치 버그로 보임. 6·7번(발 가까이)도 다시 확인 필요",
+      "fix_at": "asset_build",
+      "at": "2026-12-22 01:43",
+      "meeting": "studio/meetings/2026-12-22-stepping_stones-gm_test-loop3.md"
     }
   ],
   "escalate": null,
@@ -21,41 +37,46 @@
       "at": "2026-12-21 19:24"
     },
     "asset_build": {
-      "status": "redo",
-      "attempts": 1,
-      "note": "",
-      "at": "2026-12-22 00:47"
+      "status": "pass",
+      "attempts": 4,
+      "note": "총괄 테스트 되돌이: 돌은 그대로. proptest가 돌을 한 벌 더 놓던 것을 없앰. 5번 사진에 돌 줄 하나, 친구가 웅덩이 속 돌 위에 섬(조금 위에서 찍음)",
+      "at": "2026-12-22 06:19"
     },
     "asset_check": {
-      "status": "redo",
-      "attempts": 1,
-      "note": "",
-      "at": "2026-12-22 00:47"
+      "status": "pass",
+      "attempts": 4,
+      "note": "asset_check --render --holder pipo,tali 0건, 그림 7장 새로",
+      "at": "2026-12-22 06:19"
     },
     "asset_review": {
-      "status": "fail",
-      "attempts": 1,
-      "note": "점프 착지가 z=0이라 높이 0.35 돌에 발이 묻힘(0.12로 낮추거나 착지 높이 지원) + 돌 5개·puddle 위·친구가 선 사진 없음, 다시 찍기"
+      "status": "pass",
+      "attempts": 4,
+      "note": "총괄 테스트 지적(따로 놓인 돌 줄)은 테스트 장면 문제였고 고쳐짐. 돌 그대로, 5개 모두 물 위. 세기 장면은 비스듬히 위에서(정면이면 발밑 돌이 가려짐). 실제 jump는 아직 안 봄",
+      "at": "2026-12-22 06:22"
     },
     "copyright": {
-      "status": "redo",
-      "attempts": 0,
-      "note": ""
+      "status": "pass",
+      "attempts": 2,
+      "note": "재검토 통과: 돌 코드 그대로, 테스트 배치·사진만 바뀜. 새 닮음 없음, 바깥 자료 0(licenses.md 0건). 보고서 studio/reviews/copyright-stepping_stones.md 재검토 절",
+      "at": "2026-12-22 06:24"
     },
     "legal": {
-      "status": "redo",
-      "attempts": 0,
-      "note": ""
+      "status": "pass",
+      "attempts": 2,
+      "note": "법률 재검증 통과: 글자·상표 없음, 위험 행동 미화 없음(얕은 웅덩이·낮은 돌), 바깥 자료 0",
+      "at": "2026-12-22 06:24"
     },
     "gm_test": {
-      "status": "redo",
-      "attempts": 0,
-      "note": ""
+      "status": "pass",
+      "attempts": 2,
+      "note": "총괄 재테스트 통과: 5번 사진에 돌 한 줄만, pipo·tali가 양 끝 돌 위, 6번 발이 돌 위. 권장: 영상에서는 비스듬히 위에서 찍기(정면은 돌이 발에 가려짐)",
+      "at": "2026-12-22 06:24"
     },
     "ceo": {
-      "status": "redo",
-      "attempts": 0,
-      "note": ""
+      "status": "pass",
+      "attempts": 1,
+      "note": "대표님 승인 (결재함 2026-12-21 21:2x UTC)",
+      "at": "2026-12-22 06:25"
     }
   }
 }

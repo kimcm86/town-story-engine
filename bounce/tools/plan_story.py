@@ -862,10 +862,11 @@ def build_beat(plan, i):
         bus_pass(S, at(b["bus"]), direction=b.get("bus_dir", 1))
     for name, tt, g in b.get("sfx", []):
         S.effect(at(tt), "sfx", name=name, gain=g)
-    for sp in (b["fx"] if "fx" in b else plan.p.get("fx")) or []:   # screen effects (snow, rain): core/fx.py
+    if (b["fx"] if "fx" in b else plan.p.get("fx")):               # screen effects (snow, rain): core/fx.py
         import fx as FX
-        FX.add(S, sp, abs0=T0, t0=at(sp["at"]) if isinstance(sp, dict) and "at" in sp else 0.0,
-               t1=at(sp["until"]) if isinstance(sp, dict) and "until" in sp else None)
+        FX.from_plan(S, b["fx"] if "fx" in b else plan.p.get("fx"), at, T0)
+        for m in S.fx_problems:                                    # make_video check lists these; a render says so
+            print("beat %d fx problem (effect left out): %s" % (i, m), file=sys.stderr)
     # shots
     group = list(actors.values())
     if b.get("shots"):

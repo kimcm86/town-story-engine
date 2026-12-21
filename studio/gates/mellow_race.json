@@ -97,9 +97,10 @@
       "at": "2026-12-22 06:18"
     },
     "ceo": {
-      "status": "redo",
-      "attempts": 0,
-      "note": ""
+      "status": "pass",
+      "attempts": 1,
+      "note": "대표님 미리보기 승인 (결재함 21:21 UTC). 다음: 1080 final",
+      "at": "2026-12-22 06:25"
     }
   }
 }
