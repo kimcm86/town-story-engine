@@ -39,14 +39,16 @@
       "at": "2026-12-21 09:16"
     },
     "copyright": {
-      "status": "redo",
-      "attempts": 0,
-      "note": ""
+      "status": "pass",
+      "attempts": 1,
+      "note": "이름 sori 같은 이름 토끼 캐릭터 없음. 모양 위험 낮음(X자 입·점 눈 금지 유지). 상표 검색은 채널·상품 사용 전 별도",
+      "at": "2026-12-21 09:19"
     },
     "legal": {
-      "status": "redo",
-      "attempts": 0,
-      "note": ""
+      "status": "skip",
+      "attempts": 1,
+      "note": "법 조항·사실 주장이 없는 캐릭터 디자인이라 해당 없음",
+      "at": "2026-12-21 09:19"
     },
     "gm_test": {
       "status": "redo",

@@ -10,6 +10,14 @@
       "fix_at": "build",
       "at": "2026-12-21 08:16",
       "meeting": "studio/meetings/2026-12-21-cast4-character_review-loop1.md"
+    },
+    {
+      "n": 2,
+      "gate": "copyright",
+      "reason": "nemu: Sony 'Nemu the Night Owl Bear'과 이름·잠옷 모자·졸린 성격 겹침(높음). pado: 빨강·흰 줄무늬 셔츠가 케로피를 떠올림(중간)",
+      "fix_at": "build",
+      "at": "2026-12-21 09:19",
+      "meeting": "studio/meetings/2026-12-21-cast4-copyright-loop2.md"
     }
   ],
   "escalate": null,
@@ -21,27 +29,27 @@
       "at": "2026-12-20 17:20"
     },
     "build": {
-      "status": "pass",
+      "status": "redo",
       "attempts": 2,
-      "note": "검토 1회차 수정(Fable): tori·tavi·pipo·bomi / sori 앞니는 입 벌릴 때만",
+      "note": "",
       "at": "2026-12-21 09:14"
     },
     "bugcheck": {
-      "status": "pass",
+      "status": "redo",
       "attempts": 2,
-      "note": "컴파일 통과, 다시 찍은 사진 오류 0, cast3 엔진 전후 픽셀 차이 0",
+      "note": "",
       "at": "2026-12-21 09:14"
     },
     "character_review": {
-      "status": "pass",
+      "status": "redo",
       "attempts": 2,
-      "note": "재검토 통과 약 94%. tori·tavi·pipo 고침 확인. 권고: wobi 보라 나무 앞 피하기, 동작 사진 다시 찍기",
+      "note": "",
       "at": "2026-12-21 09:16"
     },
     "copyright": {
-      "status": "redo",
-      "attempts": 0,
-      "note": ""
+      "status": "fail",
+      "attempts": 1,
+      "note": "nemu: Sony 'Nemu the Night Owl Bear'과 이름·잠옷 모자·졸린 성격 겹침(높음). pado: 빨강·흰 줄무늬 셔츠가 케로피를 떠올림(중간)"
     },
     "legal": {
       "status": "redo",
