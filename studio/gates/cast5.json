@@ -51,9 +51,10 @@
       "at": "2026-12-21 09:19"
     },
     "gm_test": {
-      "status": "redo",
-      "attempts": 0,
-      "note": ""
+      "status": "pass",
+      "attempts": 1,
+      "note": "pose 재촬영 확인, 다문 입 앞니 없음",
+      "at": "2026-12-21 10:41"
     },
     "ceo": {
       "status": "redo",

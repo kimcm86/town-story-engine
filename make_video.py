@@ -10,7 +10,7 @@
                                                                 (incl. extras/creatures), hook motion, cut rate,
                                                                 camera (back of head, blocked, tiny, edge, inside)
     python make_video.py preview <name>                         540x960 render + contact sheets (fast)
-    python make_video.py final <name>                           1080x1920 final -> bounce/clips/<name>/out.mp4
+    python make_video.py final <name> [--fast]                  1080x1920 final -> bounce/clips/<name>/out.mp4
     python make_video.py cast                                   list the characters you can use
     python make_video.py demo [--final]                         make the built-in test video (checks everything works)
     python make_video.py post <name>                            redo grade / captions / sound mix only
@@ -242,6 +242,7 @@ def main():
     ap.add_argument("--jobs", default=None)
     ap.add_argument("--redo", action="store_true", help="voice: make a new voice even if one exists")
     ap.add_argument("--final", action="store_true", help="demo: full quality 1080x1920")
+    ap.add_argument("--fast", action="store_true", help="final: 1080x1920 with lighter lighting (much faster without a GPU)")
     a = ap.parse_args()
     if a.cmd == "cast":
         return cmd_cast()
@@ -263,7 +264,10 @@ def main():
         _render(a, ["--res", "540x960", "--samples", "8", "--jobs", "4"])
         subprocess.run([sys.executable, os.path.join(B, "tools", "frame_qc.py"), clip_dir(a.name)])
     elif a.cmd == "final":
-        _render(a, ["--res", "1080x1920", "--samples", "24", "--quality", "final", "--jobs", a.jobs])
+        if a.fast:   # 1080x1920 with the lighter lighting: looks almost the same, about 3-4x faster on a CPU-only computer
+            _render(a, ["--res", "1080x1920", "--samples", "12", "--quality", "preview", "--jobs", a.jobs])
+        else:
+            _render(a, ["--res", "1080x1920", "--samples", "24", "--quality", "final", "--jobs", a.jobs])
     elif a.cmd == "dub":
         cmd_dub(a)
     elif a.cmd == "post":

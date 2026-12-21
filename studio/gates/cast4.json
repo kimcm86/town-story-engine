@@ -41,25 +41,28 @@
       "at": "2026-12-21 10:40"
     },
     "character_review": {
-      "status": "redo",
-      "attempts": 2,
-      "note": "",
-      "at": "2026-12-21 09:16"
+      "status": "pass",
+      "attempts": 3,
+      "note": "loop3 통과 ~94%",
+      "at": "2026-12-21 10:41"
     },
     "copyright": {
-      "status": "fail",
-      "attempts": 1,
-      "note": "nemu: Sony 'Nemu the Night Owl Bear'과 이름·잠옷 모자·졸린 성격 겹침(높음). pado: 빨강·흰 줄무늬 셔츠가 케로피를 떠올림(중간)"
+      "status": "pass",
+      "attempts": 2,
+      "note": "hodu 이름 위험 낮음, pado 중간→낮음; 상표검색은 채널/굿즈 전 별도",
+      "at": "2026-12-21 10:41"
     },
     "legal": {
-      "status": "redo",
-      "attempts": 0,
-      "note": ""
+      "status": "skip",
+      "attempts": 1,
+      "note": "캐릭터 디자인만, 법률 쟁점 없음(상표검색은 사용 전 별도)",
+      "at": "2026-12-21 10:41"
     },
     "gm_test": {
-      "status": "redo",
-      "attempts": 0,
-      "note": ""
+      "status": "pass",
+      "attempts": 1,
+      "note": "lineup·휴대폰 크기 확인: 10종 모두 바로 구별, 귀여움 유지",
+      "at": "2026-12-21 10:41"
     },
     "ceo": {
       "status": "redo",

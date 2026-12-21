@@ -65,3 +65,35 @@
 - 양: https://otakumode.com/shop/label/Hitsuji no Wooly
 - 코알라 목록: https://www.wikipedia.org/wiki/Cultural_depictions_of_koalas
 - 흰 토끼: https://en.wikipedia.com/wiki/Sugar_Bunnies , https://wikipedia.com/wiki/List_of_fictional_rabbits
+
+---
+
+## 재확인 (2026-12-21)
+
+**결론 한 줄:** cast 4 **통과**. nemu → hodu 이름 변경과 잠옷 모자 제거, pado 줄무늬 셔츠 교체를 사진으로 확인했고, 새로 생긴 닮음 위험은 없습니다.
+
+### 어떻게 봤나
+- 다시 찍은 사진 3장을 직접 봄: `cast4-lineup.jpg`, `cast4-angles.jpg`(앞 3/4·옆·뒤), `cast4-expressions.jpg`(joy, sad, shock, sleep).
+- "Hodu" 이름 검색 3번 (영어 "Hodu character brand mascot", "Hodu kids animation toy character", 한국어 "호두 캐릭터 애니메이션 곰"). 1차 때 "Hodu koala cartoon character" 검색 결과도 함께 봄.
+- 코드·Blender·`studio_gate.py`·git은 건드리지 않음.
+
+| 이름 | 이름 검색 결과 | 모양 비교 결과 | 위험 | 고칠 점 |
+|---|---|---|---|---|
+| hodu (코알라, 옛 nemu) | "Hodu"/"호두" 이름의 유명 유아 캐릭터·브랜드 마스코트·곰/코알라 캐릭터 **찾지 못함**. 비슷한 소리: 핑크퐁 "Hogi"(이름 다름), PBS "Donkey Hodie"(당나귀, 이름 다름). "호두"는 한국에서 흔한 반려동물·일반 낱말이라 독점성이 약함 | 회색 코알라 + 큰 둥근 귀 + 큰 까만 코 + **유칼립투스 잎 두 장 머리핀(V자) + 노란 구슬**. 잠옷 모자·별 무늬 없음 → Sony Nemu의 대표 특징과 겹침 사라짐. 유명 코알라(Blinky Bill 빨간 멜빵바지, We Bare Bears의 Nom Nom, Kai-Lan의 Tolee, 꼬마 코알라 Roobear)와 옷·소품 겹침 없음. 머리 위 잎 한 장은 너구리 둔갑 잎(동물의 숲·폼포코) 느낌이 날 수 있으나, 잎이 두 장 V자 + 구슬 핀이고 동물이 코알라라 문제 없음 | 낮음 | 없음. (권고) 이야기에서 머리 위 잎으로 "변신"하는 장면은 쓰지 않기 |
+| pado (개구리) | 1차와 같음 (같은 이름의 개구리 캐릭터 없음) | 빨강·흰 줄무늬가 **하늘색 민무늬 윗옷 + 초록 연잎 그림 주머니**로 바뀜 (앞·옆·뒤, 표정 4개 모두 확인). 주황 홍채 유지 → 케로피(점 눈, 빨강·흰 줄무늬 상품)와 닮는 요소가 개구리 기본 모양(머리 위 눈, 넓은 입, 볼)만 남음. 이는 흔한 개구리 요소. 다른 유명 개구리(커밋 뾰족 깃, Kaeloo, 개구리 왕자 왕관)와도 겹침 없음 | 낮음 (중간에서 내려감) | 없음. (권고) 앞으로 빨강·흰 줄무늬 옷, 빨간 나비넥타이, 점 눈으로 되돌리지 않기 |
+
+### 판정
+| 묶음 | 판정 |
+|---|---|
+| cast 4 | **통과** (11명 중 cast 4 10명 모두 낮음) |
+| cast 5 | 통과 (1차 그대로) |
+
+### 남은 문제
+- **상표 검색은 아직 안 함.** 채널 이름·굿즈에 hodu 등 캐릭터 이름을 쓰기 전에 KIPRIS·USPTO·WIPO 상표 검색을 따로 해야 함 (특히 "호두"는 한국에서 식품·상품 이름으로 많이 쓰여 상표 등록이 있을 수 있음 → 법률검증팀).
+- 확인 못 함: hodu·pado의 동작 사진(pose/verbs)과 휴대폰 크기 사진은 이번에 다시 보지 않음. 동작 사진을 새로 찍으면 옷·잎 핀이 잘 보이는지만 가볍게 확인.
+
+### 참고한 검색 결과
+- https://www.target.com/p/pinkfong-hogi-plush-toy-12-stuffed-animal/-/A-1002196416
+- https://pbskids.org/donkeyhodie
+- https://www.wikipedia.org/wiki/List_of_fictional_bears
+- https://www.wikipedia.org/wiki/Cultural_depictions_of_koalas
