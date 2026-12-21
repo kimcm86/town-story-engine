@@ -28,7 +28,7 @@ def build():
         k += 1
     for j, item in enumerate(HAND):
         x, y = j * 6.0 - 30, -60.0
-        a = S.actor("h%d" % j, avatar="red", x=x, y=y, yaw=0)
+        a = S.actor("h%d" % j, avatar=os.environ.get("HOLDER", "red"), x=x, y=y, yaw=0)   # HOLDER=nubi for kids
         A.pose(a, 0.0, {"rarm.swing": 75, "rarm.raise": -10})
         a.held = [[item, 0.0, S.duration]]
         C.shot(S, k / 24, a, size="close", height="chest", az=-35, move="hold", pose_t=S.duration)

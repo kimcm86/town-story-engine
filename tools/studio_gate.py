@@ -36,21 +36,28 @@ GATES = {
     "episode": ["idea", "script", "pass1", "voice", "staging", "render", "bugcheck", "pass2", "copyright", "legal",
                 "gm_test", "ceo"],
     "character": ["concept", "build", "bugcheck", "character_review", "copyright", "legal", "gm_test", "ceo"],
+    # backgrounds (sets) and props, 2026-12-21: brief -> build -> tool check -> asset review -> ...
+    "asset": ["brief", "asset_build", "asset_check", "asset_review", "copyright", "legal", "gm_test", "ceo"],
 }
 KO = {"idea": "아이디어 승인", "script": "대본 (40초 이상)", "pass1": "1차 검수 (내용)", "voice": "목소리 (40초 이상)",
       "staging": "장면 배치 (check 0건)", "render": "렌더", "pass2": "2차 검수 (화면)", "copyright": "저작권 검토",
       "legal": "법률 검증", "gm_test": "총괄 테스트", "ceo": "대표님 결재", "concept": "캐릭터 기획",
-      "build": "캐릭터 제작", "character_review": "캐릭터 검토", "bugcheck": "버그 점검 (0건)", "bug": "버그 신고"}
+      "build": "캐릭터 제작", "character_review": "캐릭터 검토", "bugcheck": "버그 점검 (0건)", "bug": "버그 신고",
+      "brief": "배경·소품 기획서", "asset_build": "배경·소품 제작", "asset_check": "검수 도구 (asset_check 0건)",
+      "asset_review": "배경·소품 검수"}
 # where a failure is usually fixed, if the meeting does not decide otherwise
 DEFAULT_FIX = {"pass1": "script", "pass2": "staging", "copyright": "script", "legal": "script", "gm_test": "staging",
                "ceo": "script", "voice": "script", "staging": "staging", "render": "staging",
-               "character_review": "build", "bugcheck": "staging"}
-BUG_FIX = {"episode": "staging", "character": "build"}
+               "character_review": "build", "bugcheck": "staging",
+               "asset_check": "asset_build", "asset_review": "asset_build"}
+BUG_FIX = {"episode": "staging", "character": "build", "asset": "asset_build"}
 # which team owns each gate (for hand-off notes)
 OWNER = {"idea": "기획팀", "script": "대본팀", "pass1": "영상검토팀", "voice": "사운드팀", "staging": "영상제작팀",
          "render": "영상제작팀", "bugcheck": "영상제작팀", "pass2": "영상검토팀", "copyright": "저작권팀",
          "legal": "법률검증팀", "gm_test": "총괄팀장", "ceo": "대표님", "concept": "캐릭터개발팀",
-         "build": "캐릭터개발팀", "character_review": "캐릭터검토팀"}
+         "build": "캐릭터개발팀", "character_review": "캐릭터검토팀",
+         "brief": "배경·소품 기획팀", "asset_build": "배경제작팀/소품제작팀", "asset_check": "배경·소품검수팀",
+         "asset_review": "배경·소품검수팀"}
 COMMS = os.path.join(ROOT, "studio", "comms.md")
 
 
