@@ -64,8 +64,9 @@ python new_character.py ...                          make a character (see CHARA
 - The kids work runs as a studio: org chart, approval flow and rules in **STUDIO.md** (Korean). Team leads are
   subagents in `.claude/agents/`. Records: `studio/` (lessons, episodes, idea box, meetings, reviews, study).
 - Before any studio work, read `studio/archive/lessons.md`. Kids episodes are **40 s or longer**.
-- Backgrounds and props (2026-12-21): the 배경·소품 제작부 (`art-director-lead`, `set-build-lead`, `prop-build-lead`
-  on Fable; `asset-review-lead` on Opus) builds them through `studio_gate.py --kind asset`; review tool
+- Backgrounds, props and effects (2026-12-21): one team in one room, the 배경·소품팀 (10: team lead =
+  `art-director-lead`, deputy = `set-build-lead`, plus `prop-build-lead` and `fx-build-lead` roles on Fable;
+  `asset-review-lead` on Opus) builds them through `studio_gate.py --kind asset`; review tool
   `tools/asset_check.py`; library `studio/assets/catalog.md`. Outside assets: CC0 only, each logged in `studio/assets/licenses.md` and cleared by the copyright team before use (user approved 2026-12-21).
 
 ## Two styles

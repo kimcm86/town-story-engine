@@ -56,8 +56,8 @@ OWNER = {"idea": "기획팀", "script": "대본팀", "pass1": "영상검토팀",
          "render": "영상제작팀", "bugcheck": "영상제작팀", "pass2": "영상검토팀", "copyright": "저작권팀",
          "legal": "법률검증팀", "gm_test": "총괄팀장", "ceo": "대표님", "concept": "캐릭터개발팀",
          "build": "캐릭터개발팀", "character_review": "캐릭터검토팀",
-         "brief": "배경·소품 기획팀", "asset_build": "배경제작팀/소품제작팀", "asset_check": "배경·소품검수팀",
-         "asset_review": "배경·소품검수팀"}
+         "brief": "배경·소품팀(기획)", "asset_build": "배경·소품팀(제작)", "asset_check": "배경·소품팀(검수)",
+         "asset_review": "배경·소품팀(검수)"}
 COMMS = os.path.join(ROOT, "studio", "comms.md")
 
 

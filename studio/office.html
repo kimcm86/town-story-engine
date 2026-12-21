@@ -62,13 +62,13 @@ ol{margin:0;padding-left:22px}ol li{margin:4px 0}
 <main>
 <header class="top">
   <div><h1>키즈 스튜디오 사무실</h1>
-  <p class="sub">상시 운영 · 직원 <span id="count">0</span>명 · 방 19곳 · <span id="clock">-</span></p></div>
+  <p class="sub">상시 운영 · 직원 <span id="count">0</span>명 · 방 17곳 · <span id="clock">-</span></p></div>
   <span class="pill">실제 작업 중</span>
 </header>
 <div class="layout">
 <section class="left">
   <div class="tabs" role="group" aria-label="보기"><button data-speed aria-pressed="false">2배속</button>
-    <p class="now">새로 생긴 <b>배경·소품 제작부</b>(맨 아래쪵 줄)가 눈 언덕·디딤돌·우산·눈과 비 효과를 만드는 중. 머리 위 <b style="color:var(--accent)">!</b> = 지금 실제로 일하는 직원.</p></div>
+    <p class="now">새로 생긴 <b>배경·소품팀</b>(맨 아래 큰 방)가 눈 언덕·디딤돌·우산·눈과 비 효과를 만드는 중. 머리 위 <b style="color:var(--accent)">!</b> = 지금 실제로 일하는 직원.</p></div>
   <div class="notice" id="notice" aria-live="polite">총괄팀장: 모두 자리에서 일하는 중이에요. 필요하면 제가 회의를 열게요.</div>
   <div class="wrap"><canvas id="office" width="1248" height="1608" aria-label="위에서 내려다본 사무실. 직원을 누르면 지금 하는 일이 나옵니다."></canvas></div>
   <p class="hint">직원을 누르면 지금 하는 일, 방을 누르면 그 팀이 하는 일이 나와요. 회의와 스터디는 총괄팀장이 필요할 때 알아서 열어요.</p>
@@ -96,7 +96,7 @@ ol{margin:0;padding-left:22px}ol li{margin:4px 0}
     <div class="legend">
       <span style="--c:#e0b040">대표님</span><span style="--c:#e8604c">총괄팀장</span><span style="--c:#8a63d2">법률검증</span>
       <span style="--c:#3f8efc">기획·대본</span><span style="--c:#20b39a">연구개발부</span><span style="--c:#f08a24">제작·사운드</span>
-      <span style="--c:#d65aa0">검토부서</span><span style="--c:#6b7b8c">저작권</span><span style="--c:#8bc34a">성장</span><span style="--c:#e2725b">배경·소품 제작부</span><span style="--c:#c9c4b8">서브 에이전트</span>
+      <span style="--c:#d65aa0">검토부서</span><span style="--c:#6b7b8c">저작권</span><span style="--c:#8bc34a">성장</span><span style="--c:#e2725b">배경·소품팀</span><span style="--c:#c9c4b8">서브 에이전트</span>
     </div>
   </details>
 
@@ -157,13 +157,9 @@ const ROOMS = [
   lead:'저작권팀장', job:['유명 작품과 캐릭터·이름·음악이 닮지 않았는지','소리·글꼴·텍스처 라이선스','모르면 사용 불가'], out:['studio/reviews/*-copyright.md']},
  {id:'grow', n:'성장팀',     x:334,y:270,w:78, h:120,row:2, floor:'check', wall:'#5f8f2e', file:'growth-lead',
   lead:'성장·썸네일팀장', job:['제목, 설명, 태그, 썸네일','조회수 반응 기록과 분석','낚시성 제목 금지'], out:['studio/archive/episodes.md']},
- // 배경·소품 제작부 (2026-12-21): the new bottom row
- {id:'art',  n:'배경·소품 기획팀',x:16, y:410,w:79, h:120,row:3, floor:'art', wall:'#b8553f', file:'art-director-lead',
-  lead:'배경·소품 제작부장 겸 아트 디렉터 (Fable)', job:['다음 편에 필요한 배경·소품 기획서','색 계획: 배경은 친구들보다 흐리게','자료 목록 관리, 다시 쓰기','CC0 자료는 저작권팀 통과 뒤에만'], out:['studio/assets/briefs/','studio/assets/catalog.md']},
- {id:'make', n:'배경·소품·효과 제작실',x:95, y:410,w:239,h:120,row:3, floor:'art', wall:'#b8553f', file:'set-build-lead',
-  lead:'배경제작팀장 · 소품제작팀장 · 효과제작팀장 (팀마다 2명, Fable)', job:['배경제작팀: 회색 모형 → 카메라 테스트 → 세부 → 재질 → 꾸미기 (눈 언덕 → 바닷가 → 침실)','소품제작팀: 디딤돌 → 우산 → 썰매 → 눈사람 …, 작은·큰 친구 손에 쥐어 보기','효과제작팀: 눈·비 내리기부터, 얼굴 앞은 비우고 번쩍임 없음, 렌더 시간 재기','한 방에 모여 있어 바로바로 상의 (눈 언덕 + 눈 효과 + 썰매)'], out:['bounce/render/setlib/','bounce/render/proplib.py','studio/reviews/asset-build-*.md']},
- {id:'rva',  n:'배경·소품검수팀',x:334,y:410,w:78,h:120,row:3, floor:'check', wall:'#a8457f', file:'asset-review-lead',
-  lead:'배경·소품검수팀장 (검토부서, Opus)', job:['검수 도구 asset_check 0건','크기·실루엣·카메라·키즈 안전 눈 검수','휴대폰 크기로 확인'], out:['studio/reviews/asset-review-*.md']},
+ // 배경·소품팀 (2026-12-21): the bottom row, one big room
+ {id:'asset', n:'배경·소품팀', x:16, y:410,w:396,h:120,row:3, floor:'art', wall:'#b8553f', file:'art-director-lead',
+  lead:'배경·소품팀장 (아트 디렉터) · 부팀장 (제작 총괄) · 팀원 8명 (만들기는 Fable, 검수는 Opus)', job:['기획: 다음 편에 필요한 배경·소품 기획서, 색 계획, 자료 목록','배경: 회색 모형 → 카메라 테스트 → 세부 → 재질 → 꾸미기 (눈 언덕 → 바닷가 → 침실)','소품: 디딤돌 → 우산 → 썰매 → 눈사람 …, 작은·큰 친구 손에 쥐어 보기','효과: 눈·비 내리기부터, 얼굴 앞은 비우고 번쩍임 없음','검수: asset_check 0건 + 두 번 보기 + 휴대폰 크기 (만든 사람과 다른 눈, Opus)'], out:['studio/assets/','bounce/render/setlib/','bounce/render/proplib.py','studio/reviews/asset-*.md']},
 ];
 ROOMS.forEach(r => { r.dx = r.x + Math.floor(r.w / 2); });
 const RM = Object.fromEntries(ROOMS.map(r => [r.id, r]));
@@ -171,9 +167,9 @@ const RM = Object.fromEntries(ROOMS.map(r => [r.id, r]));
 /* ---------------- staff ---------------- */
 const TC = {ceo:'#e0b040',gm:'#e8604c',legal:'#8a63d2',plan:'#3f8efc',script:'#3f8efc',rndv:'#20b39a',rndc:'#20b39a',
             prod:'#f08a24',sound:'#f08a24',rvc:'#d65aa0',rvv:'#d65aa0',copy:'#6b7b8c',grow:'#8bc34a',arch:'#c9c4b8',
-            art:'#e2725b',make:'#e2725b',rva:'#d65aa0'};
+            asset:'#e2725b'};
 const SUB = '#c9c4b8';
-const FILE_OF = {'소품제작팀장':'prop-build-lead','효과제작팀장':'fx-build-lead'};
+const FILE_OF = {'부팀장':'set-build-lead'};
 const STAFF_DEF = {
  ceo:[['대표님','대표 (최종 결재)']],
  gm:[['총괄팀장','총괄'],['테스트 보조','서브 에이전트',1]],
@@ -189,17 +185,16 @@ const STAFF_DEF = {
  rvv:[['영상검토팀장','팀장'],['내용 검토','팀원'],['형식 검사','서브 에이전트',1]],
  copy:[['저작권팀장','팀장'],['비교 조사','팀원']],
  grow:[['성장팀장','팀장'],['썸네일 담당','팀원']],
- art:[['아트 디렉터','팀장'],['자료 담당','팀원']],
- make:[['배경제작팀장','팀장'],['소품제작팀장','팀장'],['효과제작팀장','팀장'],['배경 담당','팀원'],['소품 담당','팀원'],['효과 담당','팀원']],
- rva:[['배경·소품검수팀장','팀장'],['눈 검수 담당','팀원']],
+ asset:[['배경·소품팀장','팀장'],['부팀장','부팀장'],['소품 담당 (움직이는 것)','팀원'],['효과 담당 (최적화·반짝이)','팀원'],['검수 담당 (도구)','팀원'],
+        ['자료 담당','팀원'],['배경 담당','팀원'],['소품 담당 (손·큰 것)','팀원'],['효과 담당 (날씨·물)','팀원'],['검수 담당 (눈)','팀원']],
 };
 // what is really happening right now (yellow ! over the head)
 const REAL = {
- '배경제작팀장':'실제 작업 (Fable): 새 배경 눈 언덕(kids_snow_hill) 만드는 중. 회색 모형 → 카메라 테스트 → 세부 → 색',
- '소품제작팀장':'실제 작업 (Fable): 디딤돌 다음 우산 만드는 중. 소리·멜로우 손에 쥐어 보기',
- '효과제작팀장':'실제 작업 (Fable): 눈 내리기·비 내리기 효과 만드는 중. 친구 얼굴 앞은 비우고 렌더 시간 재기',
+ '부팀장':'실제 작업 (Fable, 제작 총괄): 새 배경 눈 언덕(kids_snow_hill) 만드는 중. 회색 모형 → 카메라 테스트 → 세부 → 색',
+ '소품 담당 (움직이는 것)':'실제 작업 (Fable): 디딤돌 다음 우산 만드는 중. 소리·멜로우 손에 쥐어 보기',
+ '효과 담당 (최적화·반짝이)':'실제 작업 (Fable): 눈 내리기·비 내리기 효과 만드는 중. 친구 얼굴 앞은 비우고 렌더 시간 재기',
  '렌더 담당':'실제 작업: Step, Step, Mellow! 미리보기 다시 그리는 중 (장면 3곳 고침, 새 옷 누비)',
- '총괄팀장':'실제 작업: 배경·소품 제작부 진행 확인, 멜로우 미리보기가 끝나면 두 번 검토 후 결재함',
+ '총괄팀장':'실제 작업: 배경·소품팀 진행 확인, 멜로우 미리보기가 끝나면 두 번 검토 후 결재함',
 };
 const HAIR = ['#2b1d14','#4a2f1d','#1c1c22','#6b4423','#a0522d','#3b2a20','#d8b26a'];
 const SKIN = ['#f4cfae','#eebf98','#d9a27a','#f7d9bd','#c98d64'];
@@ -210,7 +205,7 @@ function seatsFor(r, n) {
   if (r.id === 'ceo') return [{x:r.dx, y:r.y + 56, desk:{x:r.dx - 11, y:r.y + 36, w:22, big:1}}];
   if (r.id === 'gm') return [{x:r.dx, y:r.y + 56, desk:{x:r.dx - 11, y:r.y + 36, w:22, big:1}}, {x:r.x + r.w - 12, y:r.y + 92, desk:null}];
   if (r.id === 'arch') return [{x:r.x + 16, y:r.y + 96, desk:null}];
-  const s = [], cols = n > 4 ? [r.x + 14, r.dx, r.x + r.w - 14] : [r.x + 18, r.x + r.w - 18], rows = r.row === 0 ? [r.y + 66, r.y + 98] : [r.y + 50, r.y + 92];
+  const s = [], cols = n > 6 ? [0, 1, 2, 3, 4].map(i => r.x + 22 + i * (r.w - 44) / 4) : n > 4 ? [r.x + 14, r.dx, r.x + r.w - 14] : [r.x + 18, r.x + r.w - 18], rows = r.row === 0 ? [r.y + 66, r.y + 98] : [r.y + 50, r.y + 92];
   for (let i = 0; i < n; i++) { const cx = cols[i % cols.length], cy = rows[Math.floor(i / cols.length)]; s.push({x:cx, y:cy, desk:{x:cx - 9, y:cy - 18, w:18}}); }
   return s;
 }
@@ -219,7 +214,7 @@ Object.entries(STAFF_DEF).forEach(([rid, list]) => {
   const r = RM[rid], seats = seatsFor(r, list.length);
   list.forEach(([name, role, sub], i) => {
     const st = seats[i];
-    staff.push({name, role, room:rid, where:rid, sub:!!sub, lead:role === '팀장' || role === '총괄',
+    staff.push({name, role, room:rid, where:rid, sub:!!sub, lead:role === '팀장' || role === '부팀장' || role === '총괄',
       shirt: sub ? SUB : TC[rid], hair: pick(HAIR), skin: pick(SKIN),
       seat:{x:st.x, y:st.y}, desk:st.desk, x:st.x, y:st.y, path:[], state:'work', wait:1 + rnd() * 8,
       face:'down', step:0, doing:'', real:REAL[name] || null});
@@ -332,9 +327,7 @@ const COLLAB = {
  rvv:[['prod','고칠 장면 알려주기'],['script','어려운 대사 알려주기'],['gm','2차 검수 결과 보고']],
  copy:[['legal','조항 같이 대조'],['rndc','이름·색이 겹치는지 의견'],['grow','제목·썸네일 문구 확인']],
  grow:[['plan','인기 주제 공유'],['prod','썸네일용 장면 요청'],['copy','썸네일 문구 확인 요청']],
- art:[['plan','다음 편에 필요한 장소·물건 묻기'],['copy','만들기 전에 닮은 작품 확인'],['make','기획서 전달'],['gm','배경·소품 계획 보고']],
- make:[['rva','회색 모형·디딤돌 사진 미리 보여 주기'],['rndv','우산 드는 동작·효과 렌더 코드 공유'],['copy','눈사람 바꿀 점 확인'],['art','팔레트와 크기 기준 확인'],['prod','장면 배치·plan.json에 쓰는 법 설명']],
- rva:[['make','고칠 점 전달'],['art','검수 결과로 기획서 보완'],['copy','검수 결과 공유']],
+ asset:[['plan','다음 편에 필요한 장소·물건 묻기'],['copy','만들기 전에 닮은 작품 확인'],['rndv','우산 드는 동작·효과 렌더 코드 공유'],['prod','장면 배치·plan.json에 쓰는 법 설명'],['gm','배경·소품 진행 보고']],
 };
 let commsN = 0;
 const commsEl = document.getElementById('comms');
@@ -605,7 +598,7 @@ document.getElementById('flow').insertAdjacentHTML('afterend', '<p class="hint" 
 const RULES = ['아이디어가 생명: 누구나 제안 → 팀장 검토 → 총괄팀장 승인 후 바로 진행','회의는 꼭 필요할 때만: 새 아이디어는 팀장이 듣고 판단 → 팀장끼리 공유 → 총괄 확인 (전체 회의 남발 금지)','인기 있는 방식을 고르되, 경쟁이 덜한 틈새와 여러 방안도 함께','개발이 끝나면 검수는 두 번: 1차 내용, 2차 실제 화면','연구개발부는 조회수 높이는 방법을 연구하고 캐릭터팀과 새 캐릭터를 토론','총괄팀장이 직접 테스트해 승인, 수정 요청, 반려','법률검증팀(총괄 직속)이 조항을 원문과 한 줄씩 대조 → 팀장들과 재확인 → 총괄 보고','저작권 문제없게 검토','총괄이 확인한 것만 대표님께 최종 결재','총괄팀장은 꾸준히 공부하고 팀장 스터디로 팀장을 키운다'];
 document.getElementById('rules').innerHTML = RULES.map(t => `<li>${t}</li>`).join('');
 
-selRoom = RM.art; showRoom(RM.art);
+selRoom = RM.asset; showRoom(RM.asset);
 requestAnimationFrame(loop);
 })();
 </script>
