@@ -29,16 +29,16 @@
       "at": "2026-12-20 17:20"
     },
     "build": {
-      "status": "redo",
-      "attempts": 2,
-      "note": "",
-      "at": "2026-12-21 09:14"
+      "status": "pass",
+      "attempts": 3,
+      "note": "hodu(옛 nemu) 이름·머리핀, pado 민무늬 하늘색 옷으로 재빌드",
+      "at": "2026-12-21 10:40"
     },
     "bugcheck": {
-      "status": "redo",
-      "attempts": 2,
-      "note": "",
-      "at": "2026-12-21 09:14"
+      "status": "pass",
+      "attempts": 3,
+      "note": "사진 8장 재촬영, Fable 직접 확인; cast4-pose 아래 검은 띠는 참고",
+      "at": "2026-12-21 10:40"
     },
     "character_review": {
       "status": "redo",

@@ -1,6 +1,6 @@
 """Kids-animation style, cast 4 (2026-12-20): ten more sculpted animal friends, built by tools/kids_3d.py.
 
-    /opt/blender/blender-gl -b --python tools/kids_3d.py -- tali miso pipo tori bomi tavi wobi pado somi nemu
+    /opt/blender/blender-gl -b --python tools/kids_3d.py -- tali miso pipo tori bomi tavi wobi pado somi hodu
 
 Same method, proportions, eye style and materials as cast 3 (moko, lolo, mellow, nubi): one continuous
 distance-field body on the six R6 joints, real eyes with lids, a mouth cavity with shape keys, fur/skin/cloth
@@ -13,9 +13,9 @@ shaders, one outfit each. This file only holds the ten designs; kids_3d.py calls
   bomi  elephant  periwinkle blue, raised trunk, big pink-lined ears, tangerine shorts with one strap
   tavi  fox       orange, long white muzzle and chin, big white tail tip, dark socks, navy hoodie
   wobi  owl       plum with a cream face disc, ear tufts, wings, yellow bow tie
-  pado  frog      lime green, eyes on top of the head, wide mouth, red striped tee
+  pado  frog      lime green, eyes on top of the head, wide mouth, plain sky-blue vest with a lily-pad pocket
   somi  lamb      white wool cloud around a peach face, droopy ears, lavender ribbon
-  nemu  koala     soft grey, big fluffy ears, big dark nose, sleepy eyes, blue nightcap
+  hodu  koala     soft grey, big fluffy ears, big dark nose, calm eyes, a eucalyptus-leaf hair clip
 
 All ten are original designs (see studio/reviews/character-cast4.md).
 """
@@ -30,7 +30,7 @@ def register(k3d):
     global K
     K = k3d
     return {"tali": tali, "miso": miso, "pipo": pipo, "tori": tori, "bomi": bomi, "tavi": tavi, "wobi": wobi,
-            "pado": pado, "somi": somi, "nemu": nemu}
+            "pado": pado, "somi": somi, "hodu": hodu}
 
 
 # ------------------------------------------------------------------ shared pieces
@@ -433,17 +433,23 @@ def pado():
             paints.append(paint((sx * x, y, z), (r,) * 3, dark, 0.02, 0.8, head=True))
         for (x, y, z, r) in ((0.4, -0.5, 1.9, 0.12), (0.5, -0.4, 1.3, 0.14)):
             paints.append(paint((sx * x, y, z), (r,) * 3, dark, 0.02, 0.8))
-    tee = dict(name="tee", kind="cloth", col="#FFFDF5", over=["torso", "shoulder", "upperarm"], thick=0.055,
-               region=[K.box((0, 0, 1.85), (1.8, 1.6, 0.68), 0.05, op="add", k=0.04),
-                       K.ell((0, 0.05, 2.62), (0.48, 0.48, 0.22), op="sub", k=0.04)] + sleeve_cuts(1.76, 1.04, 1.28),
-               paints=[pbox((0, 0, z), (1.8, 1.6, 0.06), "#E8483F", 0.01) for z in (1.25, 1.5, 1.75, 2.0, 2.25, 2.5)],
-               box=((-1.6, -1.1, 1.0), (1.6, 1.2, 2.7)))
+    # copyright loop (2026-12-21): no red, no stripes (the red-and-white striped tee was too close to a famous frog)
+    sky, hem, pad = "#7CC8F0", "#4FA3D8", "#3F9A4A"
+    vest = dict(name="vest", kind="cloth", col=sky, over=["torso", "shoulder"], thick=0.055,
+                region=[K.box((0, 0, 1.8), (0.97, 1.6, 0.72), 0.08, op="add", k=0.04),
+                        K.ell((0, 0.05, 2.62), (0.48, 0.48, 0.22), op="sub", k=0.04)],
+                paints=[pbox((0, 0, 1.15), (1.8, 1.6, 0.065), hem),
+                        paint((0.3, 0.7, 1.62), (0.3, 0.4, 0.26), pad, 0.01),                    # lily-pad pocket
+                        paint((0.3, 0.7, 1.62), (0.22, 0.42, 0.18), "#6CC56A", 0.01),
+                        K.cone((0.34, 0.3, 1.68), (0.62, 0.3, 1.96), 0.02, 0.1, flat=(1, 0.1, 1), op="paint", col=sky,
+                               edge=0.008, part="Torso")],                                         # its notch
+                box=((-1.3, -1.1, 0.95), (1.3, 1.25, 2.8)))
     return dict(role="kids cast 4: lime frog (jumpy, cheerful, loves rain)", main=green, surface="skin", prims=P,
                 paints=paints,
                 eyes=dict(x=0.6, z=3.98, r=0.25, iris="#E0861E", lash="#2E5E1E"),
                 brow=dict(col="#4F9A2E", up=1.12, w=0.16),
                 mouth=dict(z=2.98, W=0.52, H=0.11, D=0.3, curve=0.14),
-                garments=[tee])
+                garments=[vest])
 
 
 def somi():
@@ -487,8 +493,9 @@ def somi():
                 rigid=rigid, garments=[ribbon])
 
 
-def nemu():
-    """Koala: soft grey, big round fluffy ears, a big dark oval nose, sleepy half-lidded eyes, a blue nightcap."""
+def hodu():
+    """Koala: soft grey, big round fluffy ears, a big dark oval nose, calm eyes, a eucalyptus-leaf hair clip.
+    (Copyright loop 2026-12-21: renamed from its first name, and the star nightcap is gone.)"""
     grey, white, nose, paw = "#A7ADBA", "#F7F5F0", "#3B3340", "#8A90A0"
     P = torso(0.74, 0.64) + skull(1.1, 0.97, 0.93)
     P.append(K.ell((0, 0.75, 3.1), (0.44, 0.36, 0.32), part="Head", k=0.25, tag="muzzle"))
@@ -505,24 +512,21 @@ def nemu():
     paints += K.blush(0.86, 0.8, 3.12, "#FF8FA0", 0.5)
     for sx in (-1, 1):
         paints.append(paint((sx * 1.16, 0.16, 4.0), (0.36, 0.18, 0.36), white, 0.07, head=True))
-    blue = "#5B7DB8"
-    cap = dict(name="nightcap", kind="knit", col=blue, over=["head"], thick=0.06, rigid="Head", vox=0.03,
-               region=[K.box((0, 0, 5.14), (2.0, 2.0, 0.96), 0.03, rot=(-7, 0, 0), op="add", k=0.03, part="Head")],
-               # a tall soft cone that flops over to one side, with a pompom
-               extra_after=[K.cone((0.0, -0.05, 4.2), (0.3, -0.1, 4.92), 0.62, 0.3, part="Head", k=0.2),
-                            K.cone((0.3, -0.1, 4.92), (0.92, -0.12, 4.9), 0.3, 0.17, part="Head", k=0.14),
-                            K.ell((1.14, -0.12, 4.76), (0.21, 0.21, 0.21), part="Head", k=0.03)],
-               paints=[K.box((0, 0, 4.25), (2.0, 2.0, 0.08), 0.01, rot=(-7, 0, 0), op="paint", col="#F7F5F0", edge=0.012,
-                             part="Head"),
-                       paint((1.14, -0.12, 4.76), (0.25, 0.25, 0.25), "#F7F5F0", 0.015, head=True)]
-               + [paint((x, y, z), (0.075, 0.075, 0.075), "#FFE27A", 0.012, head=True)
-                  for (x, y, z) in ((0.38, 0.45, 4.5), (-0.32, 0.42, 4.52), (0.05, 0.42, 4.76), (-0.5, -0.2, 4.5),
-                                    (0.62, 0.12, 4.98), (0.0, -0.7, 4.4))])
-    rigid = [dict(name="nose", pos=(0, 0, 3.3), on_surface=True, lift=-0.05, r=(0.2, 0.13, 0.26), col=nose, rough=0.25)]
-    return dict(role="kids cast 4: sleepy koala (slow, dreamy, great hugs)", main=grey, surface="fur", prims=P,
+    leaf, vein = "#6FB79A", "#BFE6CF"
+    base = (0.3, 0.5, 4.18)
+    L = []
+    for mid, tip in (((0.13, 0.49, 4.55), (0.02, 0.45, 4.92)), ((0.6, 0.49, 4.46), (0.88, 0.45, 4.74))):   # a V of two
+        L += [K.cone(base, mid, 0.04, 0.15, flat=(1, 0.35, 1), part="Head", k=0.02),
+              K.cone(mid, tip, 0.15, 0.025, flat=(1, 0.35, 1), part="Head", k=0.02)]
+    clip = dict(name="leafclip", kind="cloth", col=leaf, over=[], vox=0.02, rigid="Head", extra=L,
+                paints=[K.cone(base, tip, 0.02, 0.015, op="paint", col=vein, edge=0.01, part="Head")
+                        for tip in ((0.05, 0.47, 4.8), (0.8, 0.47, 4.66))])
+    rigid = [dict(name="nose", pos=(0, 0, 3.3), on_surface=True, lift=-0.05, r=(0.2, 0.13, 0.26), col=nose, rough=0.25),
+             dict(name="clip", pos=(0.3, 0, 4.18), on_surface=True, lift=0.04, r=(0.1, 0.07, 0.1), col="#FFD24A", rough=0.3)]
+    return dict(role="kids cast 4: cuddly koala (calm, loves leaves and big hugs)", main=grey, surface="fur", prims=P,
                 paints=paints,
                 eyes=dict(x=0.57, z=3.62, r=0.29, iris="#4A342A", lash="#2E2A33"),
                 brow=dict(col="#7E8594"),
                 mouth=dict(z=2.86, W=0.2, H=0.09, D=0.24, curve=0.08),
-                face=dict(lid_drop=12),
-                rigid=rigid, garments=[cap])
+                face=dict(lid_drop=6),
+                rigid=rigid, garments=[clip])

@@ -1,5 +1,5 @@
 {
- "name": "nemu",
+ "name": "hodu",
  "rig": "R6",
  "height": 1.0,
  "style": "kids3d",
@@ -118,7 +118,7 @@
   0.9209411151548428
  ],
  "face": {
-  "lid_drop": 12,
+  "lid_drop": 6,
   "lid_scale": 0.856
  }
 }
