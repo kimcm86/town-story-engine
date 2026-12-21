@@ -33,9 +33,10 @@
       "at": "2026-12-21 09:14"
     },
     "character_review": {
-      "status": "fail",
-      "attempts": 1,
-      "note": "약 85%. tori 사람 아기처럼 보임, tavi 레서판다처럼 보임, pipo 오리 부리(유명 노란 오리 닮을 위험)"
+      "status": "pass",
+      "attempts": 2,
+      "note": "재검토 통과 약 94%. tori·tavi·pipo 고침 확인. 권고: wobi 보라 나무 앞 피하기, 동작 사진 다시 찍기",
+      "at": "2026-12-21 09:16"
     },
     "copyright": {
       "status": "redo",

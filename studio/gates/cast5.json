@@ -33,9 +33,10 @@
       "at": "2026-12-21 09:14"
     },
     "character_review": {
-      "status": "fail",
-      "attempts": 1,
-      "note": "약 88%. sori 다문 입 7개 표정에서 앞니가 입선 위에 붙어 보임(가까운 장면, 휴대폰 크기에서도)"
+      "status": "pass",
+      "attempts": 2,
+      "note": "재검토 통과 약 96%. 다문 입 12개 앞니 없음, 벌린 입 13개 앞니 보임",
+      "at": "2026-12-21 09:16"
     },
     "copyright": {
       "status": "redo",
