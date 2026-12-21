@@ -407,9 +407,9 @@
     {
      "at": 0,
      "on": "mellow",
-     "size": "close",
+     "size": "medium",
      "height": "shoulder",
-     "az": 35,
+     "az": 25,
      "world_az": true
     },
     {
@@ -623,9 +623,9 @@
     {
      "at": 0,
      "on": "moko",
-     "size": "close",
+     "size": "medium",
      "height": "shoulder",
-     "az": -25,
+     "az": -15,
      "world_az": true
     }
    ],
@@ -1439,7 +1439,7 @@
       "prop:finish_ribbon"
      ],
      "size": "medium",
-     "height": "shoulder",
+     "height": "high",
      "az": 0,
      "world_az": true
     },

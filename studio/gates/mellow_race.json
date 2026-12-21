@@ -10,6 +10,14 @@
       "fix_at": "staging",
       "at": "2026-12-21 09:06",
       "meeting": "studio/meetings/2026-12-21-mellow_race-bug-loop1.md"
+    },
+    {
+      "n": 2,
+      "gate": "pass2",
+      "reason": "화면 검토: b4 'smiles' 멜로우 얼굴이 왼쪽 끝에서 반쯤 잘림, b7 'swings' 모코 얼굴이 화면 밖으로 나감, b18 결승 리본이 친구들 얼굴(입 높이)을 가로지름",
+      "fix_at": "staging",
+      "at": "2026-12-21 19:23",
+      "meeting": "studio/meetings/2026-12-21-mellow_race-pass2-loop2.md"
     }
   ],
   "escalate": null,
@@ -40,24 +48,26 @@
     },
     "staging": {
       "status": "pass",
-      "attempts": 1,
-      "note": "check 0, 면제 없음. 21장면 미리 그려 확인, b2·b11·b13·b15 얼굴 잘림/뒷모습 고침. 그네 흔들림·물 튐·리본 끊김은 없음",
-      "at": "2026-12-21 09:38"
+      "attempts": 2,
+      "note": "b4·b7 가까이→중간 크기, b18 리본 장면 높은 카메라 (리본이 얼굴을 가리지 않게). check 0건. 누비 새 옷 적용",
+      "at": "2026-12-21 19:24"
     },
     "render": {
       "status": "redo",
-      "attempts": 0,
-      "note": ""
+      "attempts": 1,
+      "note": "",
+      "at": "2026-12-21 19:22"
     },
     "bugcheck": {
       "status": "redo",
-      "attempts": 0,
-      "note": ""
+      "attempts": 1,
+      "note": "",
+      "at": "2026-12-21 19:22"
     },
     "pass2": {
-      "status": "redo",
-      "attempts": 0,
-      "note": ""
+      "status": "fail",
+      "attempts": 1,
+      "note": "화면 검토: b4 'smiles' 멜로우 얼굴이 왼쪽 끝에서 반쯤 잘림, b7 'swings' 모코 얼굴이 화면 밖으로 나감, b18 결승 리본이 친구들 얼굴(입 높이)을 가로지름"
     },
     "copyright": {
       "status": "redo",

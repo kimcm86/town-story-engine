@@ -65,7 +65,7 @@ beats = [
  # 4 Mellow smiles: step, step, step
  B(4, {"mellow": [0, 0, 0]},
    [F("mellow", "happy", "w1"), Wk("mellow", [0, 3.0], "w2")],
-   [sh("mellow", "close", az=35), sh("mellow", "medium", az=-30, at="w2", follow=True)],
+   [sh("mellow", "medium", az=25), sh("mellow", "medium", az=-30, at="w2", follow=True)],
    sfx=[STEP("w2"), STEP("w3"), STEP("w4")]),
  # 5 Lolo runs, stops, sees the puddle
  B(5, {"lolo": [-3.5, -3.5, -45]},
@@ -80,7 +80,7 @@ beats = [
  # 7 Moko sees the swings (swing set at the frame edge behind him)
  B(7, {"moko": [0, 0, 0]},
    [{"who": "moko", "do": "hop", "at": 0}, {"who": "moko", "do": "look", "turn": 25, "at": "w1"}, F("moko", "joy", "w2")],
-   [sh("moko", "close", az=-25)], [SWING(-7.0, -8.0, 20)]),
+   [sh("moko", "medium", az=-15)], [SWING(-7.0, -8.0, 20)]),
  # 8 "Just one swing!" Moko sits on the swing
  B(8, {"moko": [-2.2, 1.4, 0]},
    [{"who": "moko", "do": "sit", "on": "swing1", "at": 0}, F("moko", "joy", "w1")],
@@ -135,7 +135,7 @@ beats = [
  B(18, {"mellow": [-4.5, -1.4, 0], "nubi": [-1.5, -5.0, 0], "moko": [1.5, -1.4, 0], "lolo": [4.5, -5.0, 0]},
    [F("mellow", "joy"), F("nubi", "joy"), F("moko", "joy"), F("lolo", "joy")] +
    [{"who": w, "do": "jump", "dy": dy, "at": "w5-0.1"} for w, dy in (("mellow", 6.0), ("nubi", 6.0), ("moko", 6.0), ("lolo", 6.0))],
-   [sh(["prop:finish_ribbon"], "medium", "shoulder", az=0), sh(["mellow", "nubi"], "medium", az=0, at="w6+0.1", pose_at="w7")],
+   [sh(["prop:finish_ribbon"], "medium", "high", az=0), sh(["mellow", "nubi"], "medium", az=0, at="w6+0.1", pose_at="w7")],
    [RIB(0, 0, scale=1.4)], sfx=[["sparkle", "w5+0.3", 0.7], ["whoosh", "w5", 0.5]]),
  # 19 everyone cheers and hugs Mellow
  B(19, {"mellow": [1.0, 1.6, 0], "nubi": [-1.0, 0.6, 0], "moko": [-2.6, -3.0, 0], "lolo": [-5.0, -6.6, 0]},
