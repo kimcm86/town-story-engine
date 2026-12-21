@@ -21,7 +21,7 @@
 | 8 | Moko sees the swings. | 모코는 그네를 봐요. |
 | 9 | "Just one swing!" says Moko. | "딱 한 번만 그네!" 모코가 말해요. |
 | 10 | Nubi sees the sandbox. | 누비는 모래놀이터를 봐요. |
-| 11 | "Just one dig!" says Nubi. | "딱 한 번만 파기!" 누비가 말해요. |
+| 11 | "Just one jump!" says Nubi. | "딱 한 번만 파기!" 누비가 말해요. |
 | 12 | Mellow keeps going, step, step, step. | 멜로우는 계속 가요, 한 걸음, 한 걸음, 한 걸음. |
 | 13 | He walks right past all three friends. | 세 친구 옆을 그냥 지나가요. |
 | 14 | Look, Mellow is at the finish line first! | 봐요, 멜로우가 결승선에 1등으로 왔어요! |
