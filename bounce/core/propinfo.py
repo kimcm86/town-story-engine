@@ -76,6 +76,20 @@ PROPS = {
     "map_pile":     dict(size=(3.0, 2.0, 0.4)),
     "pizza_box_open": dict(size=(2.4, 2.4, 2.6), hand=True),
     "finish_ribbon": dict(size=(8.4, 0.6, 4.8)),
+    # kids asset batch 1 (2026-12-21)
+    # stepping_stones: spots = the five stone tops (x, y, z) in prop space, left to right: hop targets (the engine
+    # does not read them yet; proptest stands friends on them). test_with: props proptest lays under the stones.
+    "stepping_stones": dict(size=(10.5, 2.5, 0.14),
+                            spots=((-4.4, 0.35, 0.14), (-2.2, -0.35, 0.14), (0.0, 0.35, 0.14), (2.2, -0.35, 0.14),
+                                   (4.4, 0.35, 0.14)),
+                            test_with=(("puddle", -2.2, 0.0), ("puddle", 2.2, 0.0))),
+    # umbrella: made for a RAISED right arm (kids heads are too big for the forward tool hold: the canopy would
+    # cut through the face). grip / hold_rot put it upright with the fist on the thick grip when the arm is at
+    # hold_pose; hold_rot y > 0 would lean it in toward the head. hold_pose is data for the engine team: "hold"
+    # and proptest do not read it yet (2026-12-21), so in a plan use hold with "arm": "down" plus a kept pose.
+    "umbrella":     dict(size=(2.9, 2.9, 3.0), hand=True, grip=(0.0, -0.114, 0.433), hold_rot=(192.0, 0.0, 0.0),
+                         hold_pose={"rarm.swing": 168, "rarm.raise": 0}),
+    "umbrella_down": dict(size=(2.9, 2.9, 2.9)),
 }
 HAND = {k for k, v in PROPS.items() if v.get("hand")}
 

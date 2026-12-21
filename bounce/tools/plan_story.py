@@ -21,6 +21,7 @@ plan.json
      "life": [4, 2],            extras: walkers, idle groups (default from the set; [0, 0] = nobody)
      "bus": "w2",               a school bus passes behind (school_front)
      "sfx": [["sparkle", "w5", 0.5]],
+     "fx": [{"type": "snow", "amount": "light"}],   screen effects: snow | rain, amount light | medium (core/fx.py)
      "look": "hall_night"}      optional look override
   ]
 }
@@ -590,7 +591,12 @@ def build_beat(plan, i):
             t_end = at(d["until"]) if "until" in d else dur
             item = d.get("item", "phone")
             hold_item(a, item, t, t_end)
-            if item not in ("phone", "camera") and d.get("arm") != "down":   # classic Roblox tool hold
+            own = propinfo.PROPS.get(item, {}).get("hold_pose")      # e.g. umbrella: arm raised overhead
+            if own and d.get("arm") != "down":
+                A.pose(a, t, dict(own), face=d.get("face"))
+                if t_end < dur - 0.2:
+                    A.pose(a, t_end, {k: 0 for k in own})
+            elif item not in ("phone", "camera") and d.get("arm") != "down":   # classic Roblox tool hold
                 A.pose(a, t, {"rarm.swing": 88, "rarm.raise": -4}, face=d.get("face"))
                 if t_end < dur - 0.2:
                     A.pose(a, t_end, {"rarm.swing": 0, "rarm.raise": 0})
@@ -856,6 +862,10 @@ def build_beat(plan, i):
         bus_pass(S, at(b["bus"]), direction=b.get("bus_dir", 1))
     for name, tt, g in b.get("sfx", []):
         S.effect(at(tt), "sfx", name=name, gain=g)
+    for sp in (b["fx"] if "fx" in b else plan.p.get("fx")) or []:   # screen effects (snow, rain): core/fx.py
+        import fx as FX
+        FX.add(S, sp, abs0=T0, t0=at(sp["at"]) if isinstance(sp, dict) and "at" in sp else 0.0,
+               t1=at(sp["until"]) if isinstance(sp, dict) and "until" in sp else None)
     # shots
     group = list(actors.values())
     if b.get("shots"):
