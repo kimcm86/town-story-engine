@@ -666,13 +666,13 @@ def puddle(k):
 def puddle_kids(k):
     """A friendly light-blue puddle for kids scenes (2026-12-22): a soft blob of overlapping rounds, a paler
     sky patch, a little white glint and one faint ripple. Same footprint as puddle (4.4)."""
-    water, pale, edge = "#8fd6f7", "#c4ecfd", "#6fc3ee"
+    water, pale, edge = "#55b4f2", "#8fd3fa", "#3a97e0"        # (mid blues: pale ones bleach out on bright sand)
     for (x, y, r) in ((0.0, 0.0, 1.75), (0.95, 0.5, 1.15), (-1.0, -0.35, 1.1), (0.3, -0.95, 1.0), (-0.45, 0.95, 0.95)):
         k.cyl(r + 0.1, 0.04, (x, y, 0.03), edge, rough=0.25, bevel=0.0, sides=28)        # darker soft rim
         k.cyl(r, 0.05, (x, y, 0.04), water, rough=0.12, bevel=0.0, sides=28)
     k.cyl(1.0, 0.05, (-0.25, 0.3, 0.048), pale, rough=0.1, bevel=0.0, sides=24).scale = (1.25, 0.8, 1.0)
     k.cyl(0.3, 0.05, (0.75, 0.7, 0.052), "#ffffff", rough=0.1, bevel=0.0, sides=16).scale = (1.5, 0.6, 1.0)
-    k.torus(1.25, 0.035, (0.1, -0.1, 0.075), "#dff5ff", rough=0.15)
+    k.torus(1.25, 0.035, (0.1, -0.1, 0.075), "#c9ecff", rough=0.15)
 
 
 def fallen_slab(k):

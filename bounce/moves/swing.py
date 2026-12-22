@@ -73,11 +73,10 @@ def rope_half(avatar, scale=1.0, kind=None):
     want = (head + 0.2) / scale                       # the prop is scaled with the swing set
     if K["low_grip"]:                                 # where a straight arm, a little below level, meets the rope
         sx = abs(parts["Right Arm"][0][0])
-        La = math.sqrt(sum(v * v for v in f0)) * 0.97
-        want = max((head + 0.12) / scale, (sx + 0.9 * La) / scale)
-        reach = (sx + 0.985 * La) / scale
-        ok = [h for h in K["halves"] if want - 1e-6 <= h <= reach] or [h for h in K["halves"] if h <= reach]
-        return ok[0] if ok and ok[0] >= want - 1e-6 else (ok[-1] if ok else K["halves"][0])
+        La = math.sqrt(sum(v * v for v in f0))
+        want = (sx + 0.78 * La) / scale               # arm out and about 35 deg down: fists under the cheeks
+        want = max(want, min(head + 0.08, sx + 0.92 * La) / scale)   # ... and outside a wide head when the arm reaches
+        return min(K["halves"], key=lambda h: abs(h - want))
     for h in K["halves"]:
         if h >= want - 1e-6:
             return h

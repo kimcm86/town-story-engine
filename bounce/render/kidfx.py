@@ -109,25 +109,25 @@ def splash(e, f0, fps, rng):
     spread, hgt = e.get("spread", 2.6), e.get("height", 2.4)
     dur = max(8, int(round(e.get("dur", 0.7) * fps)))
     pos = Vector(e["pos"])
-    drop_m = _water("kid_water_drop", e.get("color", "#a9e2ff"), 0.72, emit=0.45)
-    sheet_m = _water("kid_water_sheet", "#c9eeff", 0.42, emit=0.5)
-    ring_m = _water("kid_water_ring", "#f2fbff", 0.85, emit=0.7, rough=0.3)
+    drop_m = _water("kid_water_drop", e.get("color", "#6cc2f7"), 0.8, emit=0.3)
+    sheet_m = _water("kid_water_sheet", "#7fcdf8", 0.5, emit=0.3)
+    ring_m = _water("kid_water_ring", "#d6f1ff", 0.9, emit=0.5, rough=0.3)
     dm = _drop_mesh()
     # ---- the crown: a ring of drops thrown up and out, every other one higher; a second, smaller ring inside
     crown = []
     for i in range(n):
         a = 2 * math.pi * i / n + rng.uniform(-0.12, 0.12)
         big = i % 2 == 0
-        crown.append((a, spread * rng.uniform(0.5, 0.62) * (1.0 if big else 0.8),
+        crown.append((a, spread * rng.uniform(0.72, 0.85) * (1.0 if big else 0.8),
                       hgt * (rng.uniform(0.8, 1.0) if big else rng.uniform(0.45, 0.6)),
-                      rng.uniform(0.2, 0.27) if big else rng.uniform(0.13, 0.18), 0, int(dur * rng.uniform(0.8, 1.0))))
+                      rng.uniform(0.25, 0.32) if big else rng.uniform(0.16, 0.21), 0, int(dur * rng.uniform(0.8, 1.0))))
     for i in range(max(5, n // 2)):
         a = 2 * math.pi * (i + 0.5) / max(5, n // 2) + rng.uniform(-0.3, 0.3)
-        crown.append((a, spread * rng.uniform(0.2, 0.3), hgt * rng.uniform(0.3, 0.5), rng.uniform(0.11, 0.15),
+        crown.append((a, spread * rng.uniform(0.3, 0.42), hgt * rng.uniform(0.3, 0.5), rng.uniform(0.13, 0.17),
                       max(2, dur // 5), int(dur * 0.6)))
     for i in range(n):                                             # tiny fast droplets
         a = 2 * math.pi * rng.random()
-        crown.append((a, spread * rng.uniform(0.7, 1.05), hgt * rng.uniform(0.25, 0.7), rng.uniform(0.06, 0.09), 0,
+        crown.append((a, spread * rng.uniform(0.9, 1.3), hgt * rng.uniform(0.25, 0.7), rng.uniform(0.07, 0.11), 0,
                       int(dur * rng.uniform(0.55, 0.8))))
     for a, out, top, sz, delay, life in crown:
         ob = _add(dm, drop_m)
@@ -136,7 +136,7 @@ def splash(e, f0, fps, rng):
         prev = None
         for f in range(fs, fs + life + 1):
             u = (f - fs) / life
-            r_ = 0.55 + out * u
+            r_ = 1.0 + out * u                                      # starts outside the feet, not on the body
             p = pos + Vector((math.cos(a) * r_, math.sin(a) * r_, top * 4 * u * (1 - u) + 0.08))
             ob.location = p
             vz = top * 4 * (1 - 2 * u)                              # the point of the drop trails behind it
@@ -155,7 +155,7 @@ def splash(e, f0, fps, rng):
     _life(ob, f0, f0 + life)
     for f in range(f0, f0 + life + 1):
         u = (f - f0) / life
-        r_ = 0.55 + 0.75 * spread * 0.5 * (1 - (1 - u) ** 2)
+        r_ = 0.95 + 0.75 * spread * 0.5 * (1 - (1 - u) ** 2)
         h_ = hgt * 0.42 * math.sin(math.pi * min(1.0, u * 1.15)) ** 0.8
         ob.scale = (r_, r_, max(0.02, h_))
         ob.keyframe_insert("scale", frame=f)
