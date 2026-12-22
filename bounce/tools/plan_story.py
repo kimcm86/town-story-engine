@@ -841,7 +841,7 @@ def build_beat(plan, i):
                     a.move(t - 0.08, 0.08, {"rarm.swing": sw, "rarm.raise": rs, "torso.pitch": 0, "head.nod": 0})   # pop
                     a.move(t, 0.09, {"rarm.swing": sw + 10, "rarm.raise": rs - 4, "torso.pitch": -7, "head.nod": -9,
                                      "larm.raise": 34, "larm.swing": 26})                                # arm up, lean back
-                    a.move(t + 0.09, 0.16, {"rarm.swing": sw - 12, "rarm.raise": rs + 3, "torso.pitch": -3})   # recoil
+                    a.move(t + 0.09, 0.16, {"rarm.swing": sw - 5, "rarm.raise": rs + 3, "torso.pitch": -3})   # recoil
                     a.move(t + 0.25, 0.3, {"rarm.swing": sw + 3, "rarm.raise": rs, "torso.pitch": 0, "head.nod": -4,
                                            "larm.raise": 22, "larm.swing": 14})
                     a.move(t + 0.55, 0.45, {"rarm.swing": sw, "head.nod": 0, "larm.raise": 0, "larm.swing": 0})

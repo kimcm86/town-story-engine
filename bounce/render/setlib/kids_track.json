@@ -174,6 +174,10 @@
  "notes": "surface: no running-track footstep in the engine yet, 'carpet' on the race straight is a soft stand-in (video dev team). Friends widths: lolo 5.4, nubi 3.6, tali 3.3, mellow 3.0, moko 2.8; lanes are 5.5. finish_ribbon_low goes at y 64.",
  "pass_by_things": {
   "note": "things a tracking camera may pass or see slide past beside the lanes (allow them in shot checks); none is in a lane; the slim marker flags hide a runner for a frame or two at most",
+  "start_flag": {
+   "size": [1.4, 0.6, 4.3],
+   "at": [[-13.0, 0.0], [-13.8, -5.0], [20.8, -2.0], [18.6, -7.6]]
+  },
   "marker_flag": {
    "size": [
     0.5,
@@ -195,7 +199,7 @@
     ],
     [
      12.9,
-     16
+     20
     ],
     [
      12.9,

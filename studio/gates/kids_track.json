@@ -33,9 +33,10 @@
       "at": "2026-12-22 18:46"
     },
     "asset_review": {
-      "status": "fail",
-      "attempts": 1,
-      "note": "검수 84점: 먼 언덕 세로 이음매, 출발 장면이 허전하고 움직임 적음"
+      "status": "pass",
+      "attempts": 2,
+      "note": "2차 91점 합격, 권장 수정 반영",
+      "at": "2026-12-22 18:47"
     },
     "copyright": {
       "status": "redo",

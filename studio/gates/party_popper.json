@@ -33,9 +33,10 @@
       "at": "2026-12-22 18:46"
     },
     "asset_review": {
-      "status": "fail",
-      "attempts": 1,
-      "note": "검수 72점: 아이스크림처럼 보임, 색종이가 작고 적음, 탈리 반응 없음"
+      "status": "pass",
+      "attempts": 2,
+      "note": "2차 91점 합격, 권장 수정 반영",
+      "at": "2026-12-22 18:47"
     },
     "copyright": {
       "status": "redo",
