@@ -1131,7 +1131,7 @@ def _kids_cam(S, sh, t, t_end, subj, actors, at):
 
     def fr(size, height, az):
         return C.frame(S, fsub, pose_t, size=size, height=height, az=az, world_az=sh.get("world_az", False),
-                       side=sh.get("side", 0.0), fov=sh.get("fov"))
+                       side=sh.get("side", 0.0), fov=sh.get("fov"), el=sh.get("el"), face_y=sh.get("face_y"))
     s0, h0, a0 = sh.get("size", "medium"), sh.get("height", "chest"), sh.get("az", 0)
     s1, h1 = sh.get("to_size", s0), sh.get("to_height", h0)
     a1 = sh.get("to_az", a0 + sh.get("orbit", 0))
@@ -1175,10 +1175,14 @@ def _run_past_cam(S, sh, t, t_end, lead, subs, waive):
     (xa, ya), (xb, yb) = xy(t), xy(max(t + 0.1, t_end - hold))
     d = math.hypot(xb - xa, yb - ya) or 1.0
     fx, fy = (xb - xa) / d, (yb - ya) / d
-    so = sh.get("side_off", 1.4)
-    hz = lead.bounds(t)["head"][2]
+    bb = lead.bounds(t)
+    half = max(bb["max"][0] - bb["min"][0], bb["max"][1] - bb["min"][1]) / 2
+    so = sh.get("side_off", half + 1.6)                 # beside the path: the runner passes next to the lens
+    if abs(so) < half + 1.0:
+        so = math.copysign(half + 1.0, so)
+    hz = bb["head"][2]
     if toward:
-        pos = (xb - fy * so, yb + fx * so, sh.get("cam_z", 1.5))
+        pos = (xb - fy * so, yb + fx * so, sh.get("cam_z", 2.4))
     else:
         pos = (xa - fx * 5.0 - fy * so, ya - fy * 5.0 + fx * so, sh.get("cam_z", 3.0))
     fov = sh.get("fov", 58.0)
@@ -1189,10 +1193,10 @@ def _run_past_cam(S, sh, t, t_end, lead, subs, waive):
     for i in range(n + 1):
         tt = t + (t_end - t) * i / n
         x, y = xy(tt)
-        tg = (x, y, hz * 0.85)
+        tg = (x, y, hz * 0.7)
         near = math.hypot(x - pos[0], y - pos[1])
-        if toward and (near < 4.0 or frozen):                 # close: stop turning, let it run out of frame
-            if frozen is None:
+        if toward and (near < 9.0 or frozen):      # close: stop turning; the runner leaves past the lens and
+            if frozen is None:                     # the lens keeps the ground and whoever comes behind
                 frozen = tg
             tg = frozen
         dist, az, el = C._orbit_of(pos, tg)

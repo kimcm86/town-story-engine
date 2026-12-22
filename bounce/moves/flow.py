@@ -46,8 +46,8 @@ G_AIR = 45.0         # leap gravity (studs/s2): height 2 -> 0.6 s in the air
 # speed studs/s; step s per step (k/24 s at full speed); lean, pb (pitch bob), roll, twist, arm, arm_fwd,
 # arm_raise, head (constant nod) in deg; bounce studs; amax = largest leg angle on the ground; accel / decel s
 GAITS = dict(
-    run=dict(speed=18.0, step=4 / 24.0, lean=13.0, bounce=0.55, pb=3.0, roll=3.0, twist=9.0, arm=62.0,
-             arm_fwd=24.0, arm_raise=14.0, head=-9.0, amax=50.0, accel=0.30, decel=0.34, squash=0.06),
+    run=dict(speed=18.0, step=4 / 24.0, lean=13.0, bounce=0.8, pb=3.5, roll=3.5, twist=11.0, arm=80.0,
+             arm_fwd=22.0, arm_raise=16.0, knee=24.0, head=-9.0, amax=50.0, accel=0.30, decel=0.34, squash=0.06),
     walk=dict(speed=4.5, step=5 / 24.0, lean=3.0, bounce=0.05, pb=1.2, roll=3.5, twist=6.0, arm=26.0,
               arm_fwd=2.0, arm_raise=5.0, head=-1.0, amax=50.0, accel=0.28, decel=0.32, squash=0.012),
     scurry=dict(speed=11.0, step=3 / 24.0, lean=9.0, bounce=0.16, pb=2.0, roll=2.0, twist=6.0, arm=30.0,
@@ -74,8 +74,20 @@ def traits(name):
     """Per-friend variation (stable, from the name)."""
     s = zlib.crc32(("flow:" + name).encode())
     r = [((s >> k) & 255) / 255.0 for k in (0, 8, 16, 24)]
-    return dict(phase=2.0 * r[0], cad=0.95 + 0.10 * r[1], bounce=0.85 + 0.35 * r[2], arm=0.85 + 0.30 * r[3],
-                arm_fwd=-8.0 + 16.0 * r[1], lag=0.05 + 0.15 * r[2])
+    tr = dict(phase=2.0 * r[0], cad=0.95 + 0.10 * r[1], bounce=0.85 + 0.35 * r[2], arm=0.85 + 0.30 * r[3],
+              arm_fwd=-8.0 + 16.0 * r[1], lag=0.05 + 0.15 * r[2], knee=0.85 + 0.3 * r[0], raise_=0.0, roll=1.0,
+              lean=0.0, tilt=0.0)
+    tr.update(STYLES.get(name, {}))
+    return tr
+
+
+# Run styles of the regular friends (on top of the per-name variation): each one reads differently at phone size.
+STYLES = dict(
+    nubi=dict(arm=1.15, knee=1.15, bounce=1.0, lean=2.0),                  # sprinter: big pumping arms, high knees
+    moko=dict(arm=0.85, raise_=16.0, bounce=1.3, roll=1.8, knee=0.9),      # bouncy stomper: elbows out, rocks
+    lolo=dict(arm=0.6, arm_fwd=-46.0, raise_=22.0, bounce=0.8, lean=5.0, tilt=5.0, knee=1.0),  # arms back, glides
+    mellow=dict(arm=0.9, bounce=0.9, knee=0.8),
+)
 
 
 def leg_len(avatar):
@@ -436,7 +448,7 @@ def chain(a, legs, scene=None, T0=0.0, start="stand", through=False, dur=None, b
         j = int(round((pc - parity) / 2.0)) * 2 + parity      # this foot's own nearest turn
         wb, wf, sc = window(j, lim)
         if -wb <= pc - j <= wf:
-            return sc - s_of_phase(pc), 1.0
+            return sc - s_of_phase(pc), 1.0, 0.0
         c0, c1 = (j, j + 2) if pc > j else (j - 2, j)
         _b0, wf0, s0 = window(c0, lim)
         wb1, _f1, s1 = window(c1, lim)
@@ -448,7 +460,7 @@ def chain(a, legs, scene=None, T0=0.0, start="stand", through=False, dur=None, b
         m0, m1 = max(m0, -0.6 * L), max(m1, -0.6 * L)
         u2, u3 = u * u, u * u * u
         off = (2 * u3 - 3 * u2 + 1) * oa + (u3 - 2 * u2 + u) * m0 + (-2 * u3 + 3 * u2) * ob + (u3 - u2) * m1
-        return off, 0.0
+        return off, 0.0, u
 
     amax = 50.0
 
@@ -472,11 +484,11 @@ def chain(a, legs, scene=None, T0=0.0, start="stand", through=False, dur=None, b
         out = {}
         # ---- torso
         pb = G["pb"] * W * math.cos(2 * math.pi * (pc - 0.08))
-        lean = G["lean"] * W * min(1.3, v / max(1.0, G["speed"]))
+        lean = (G["lean"] + tr["lean"] * run_k) * W * min(1.3, v / max(1.0, G["speed"]))
         if burst_t is not None and tt - burst_t < BURST["time"]:
             lean += BURST["lean"] * W * (1 - _smooth((tt - burst_t) / BURST["time"]))
         pitch = lean + pb
-        roll = -G["roll"] * W * math.cos(math.pi * pc)
+        roll = -G["roll"] * tr["roll"] * W * math.cos(math.pi * pc)
         tw = -G["twist"] * W * math.sin(math.pi * pc)
         # ---- leap weight
         q = 0.0
@@ -506,10 +518,12 @@ def chain(a, legs, scene=None, T0=0.0, start="stand", through=False, dur=None, b
         # ---- legs
         ang = []
         for parity in (0, 1):
-            off, _c = foot(pc, parity)
+            off, _c, us = foot(pc, parity)
             aa = math.degrees(math.asin(max(-0.985, min(0.985, off / L))))
             if abs(aa) > 58:
                 aa = math.copysign(58 + 10 * math.tanh((abs(aa) - 58) / 10), aa)
+            if us > 0:                                 # knee lift: the free leg comes through high and early
+                aa += G.get("knee", 0.0) * tr["knee"] * run_k * math.sin(math.pi * us) ** 2
             ang.append(aa)
         Wl = min(1.0, W * 2.5)
         al, ar = ang[0] * Wl, ang[1] * Wl
@@ -534,7 +548,8 @@ def chain(a, legs, scene=None, T0=0.0, start="stand", through=False, dur=None, b
             busy = abs(actor._raw(g_ + ".swing", tt)) + abs(actor._raw(g_ + ".raise", tt))
             ka = 1.0 - _smooth((busy - 15.0) / 35.0)
             sw = fwd + sgn * A * math.sin(math.pi * ph_a)
-            ra = G["arm_raise"] * W + 4.0 * W * run_k * (0.5 + 0.5 * math.cos(2 * math.pi * ph_a))
+            ra = (G["arm_raise"] + tr["raise_"] * run_k) * W \
+                + 4.0 * W * run_k * (0.5 + 0.5 * math.cos(2 * math.pi * ph_a))
             sw = sw * (1 - q) + q * (150.0 if (g_ == "larm") == lead_l else 120.0)
             ra = ra * (1 - q) + q * 24.0
             out[g_ + ".swing"] = sw * ka
@@ -543,7 +558,7 @@ def chain(a, legs, scene=None, T0=0.0, start="stand", through=False, dur=None, b
         out["head.nod"] = (G["head"] * W * min(1.2, v / max(1.0, G["speed"])) - 0.7 * pb
                            + 2.0 * W * math.cos(2 * math.pi * (pc - 0.3))) * (1 - q) - 10.0 * q
         out["head.turn"] = -0.8 * out["torso.twist"]
-        out["head.tilt"] = -0.5 * out["torso.roll"]
+        out["head.tilt"] = -0.5 * out["torso.roll"] + tr["tilt"] * W * run_k
         # ---- body height: replace the "lowest point on the floor" rule while moving
         p = {c: actor._raw(c, tt) for c in anim.ALL}
         for c_, v_ in out.items():
