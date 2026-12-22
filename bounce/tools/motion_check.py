@@ -8,11 +8,22 @@ What it reports, per story friend with a walk / run / leap verb in the beat (24 
            "through": true), or in the middle of the beat between two moves (fix: one trip, no pause)
   JERK     the root speed changes by more than 10 studs/s from one frame to the next (an instant start or stop),
            the body height jumps more than 1.5 studs in a frame, or a joint turns more than 120 deg in a frame
+  STEPS    (friends with knees: kids3d) more than 4.3 steps a second: legs that flutter (studio/quality-guide.md,
+           "달리기 기준": 3.2-3.8, a sprint up to 4.2). Fix: a lower "speed" / "pace"
+  AIR      in the air for more than half of the time while running (outside leaps and jumps): the feet do not
+           seem to touch the ground. Fix: a lower "speed" / "pace" (normal run 5.2 studs/s)
+  SLIDE    a planted foot moves more than 2 % of the friend's height on the ground during one contact
+The three are measured on the baked frames with the body's real geometry (bounce/tools/gait_stats.py).
 A friend with a "ready" verb may wait at the start; a friend whose trip really ends (no "through") may stand at
 the end when the line does not say running any more is the author's call: add "still_ok": true to the beat.
 """
 import math
+import os
 import re
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import gait_stats  # noqa: E402
 
 MOVE_WORDS = re.compile(r"\b(run|runs|running|ran|race|races|racing|zoom|zooms|dash|dashes|hurry|hurries|rush|"
                         r"rushes|sprint|sprints|chase|chases|jog|jogs|walk|walks|walking|step|steps)\b", re.I)
@@ -21,6 +32,10 @@ STILL_T = 0.25      # s
 JERK_V = 10.0       # studs/s change per frame
 JERK_Z = 1.5        # studs per frame
 JERK_J = 120.0      # deg per frame
+STEPS_MAX = 4.3     # steps a second
+AIR_MAX = 0.5       # part of the running time with no foot on the ground
+SLIDE_MAX = 2.0     # % of the friend's height, per contact
+GAIT_V = 1.2        # studs/s: faster than this = walking or running (the gait is measured there)
 
 
 def opted_in(plan, beat):
@@ -94,4 +109,54 @@ def check(S, beat, fps=24):
                     wj = (dj, k, part)
         if wj[0] > JERK_J:
             out.append("MOTION JERK: %s's %s turns %.0f deg in one frame at %.2f s" % (who, wj[2], wj[0], wj[1] / fps))
+    out += gait(data, movers, fps)
+    return out
+
+
+def gait(data, movers, fps=24):
+    """STEPS / AIR / SLIDE for every mover that has knees, on the stretches where it really walks or runs."""
+    out = []
+    fr = data["frames"]
+    n = len(fr)
+    for who in movers:
+        if who not in fr[0]["actors"]:
+            continue
+        st = [f["actors"][who] for f in fr]
+        sp = [0.0] + [math.dist(st[k]["loc"][:2], st[k - 1]["loc"][:2]) * fps for k in range(1, n)]
+        ok = [v > GAIT_V and st[k].get("vis", True) for k, v in enumerate(sp)]
+        for e in data.get("events", []):                 # leaps and jumps are not a gait
+            if e.get("actor") == who and e.get("name") == "takeoff":
+                t1 = min([x["t"] for x in data["events"] if x.get("actor") == who and x.get("name") == "land"
+                          and x["t"] > e["t"]] or [e["t"] + 0.8])
+                for k in range(max(0, int(e["t"] * fps) - 3), min(n, int(t1 * fps) + 4)):
+                    ok[k] = False
+        worst = dict(steps=0.0, air=0.0, slide=0.0)
+        k = 0
+        while k < n:
+            if not ok[k]:
+                k += 1
+                continue
+            j = k
+            while j < n and ok[j]:
+                j += 1
+            if j - k >= fps // 2:                        # at least half a second of it
+                s_ = gait_stats.stats(data, who, k, j)
+                if s_ is None:
+                    break
+                run_like = s_["air"] > 0.02
+                if len(s_["frames_per_step"]) >= 2:
+                    worst["steps"] = max(worst["steps"], s_["steps_per_s"])
+                if run_like:
+                    worst["air"] = max(worst["air"], s_["air"])
+                worst["slide"] = max(worst["slide"], s_["slide_pct"])
+            k = j
+        if worst["steps"] > STEPS_MAX:
+            out.append("MOTION STEPS: %s takes %.1f steps a second (at most %.1f: slower legs, a lower \"speed\" / "
+                       "\"pace\")" % (who, worst["steps"], STEPS_MAX))
+        if worst["air"] > AIR_MAX:
+            out.append("MOTION AIR: %s is in the air %.0f %% of the run (at most %.0f %%: a lower \"speed\" / "
+                       "\"pace\")" % (who, 100 * worst["air"], 100 * AIR_MAX))
+        if worst["slide"] > SLIDE_MAX:
+            out.append("MOTION SLIDE: a planted foot of %s slides %.1f %% of the body height (at most %.0f %%)"
+                       % (who, worst["slide"], SLIDE_MAX))
     return out

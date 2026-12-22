@@ -671,7 +671,10 @@ the top of plan.json (or in one beat, or `"smooth": true` on one verb). Then:
 - `"from": "moving"` on the first verb: the beat starts at full speed in mid-stride (use it after a cut).
 - `"through": true` on the last verb: no slow-down; the friend runs on past `to` until the beat ends (use it
   before a cut). `to` only gives the direction then. The stride carries across the cut for the same friend.
-- `"pace": 0.6` (x the normal speed) or `"speed": 12` (studs/s). Normal: run 18, walk 4.5, scurry 11.
+- `"pace": 0.6` (x the normal speed) or `"speed": 12` (studs/s). Normal for the kids friends (elbows and knees,
+  see "Joints and the planted-foot run" below): run 5.2, walk 1.9, scurry 4.2. Old rigid bodies: run 18, walk 4.5,
+  scurry 11. Short legs cover little ground: show speed with a tracking camera and a moving background, not with
+  more studs per second.
 - Friends differ by themselves (stride phase, cadence, bounce, arm reach and height), so they never run in step.
 - Arms, legs, lean, head and a small squash are continuous curves; a foot on the ground moves back exactly with
   the ground. An arm that waves, points or holds something keeps out of the arm swing.
@@ -741,6 +744,44 @@ frame), a height pop, or a joint turning more than 120 deg in a frame. `"still_o
 `toward` / `away` waive TINY and EDGE (and BACK for `away`) for that shot only. Running feet kick up small grass
 bits on every step of a smooth run; `"bits": false` on the run verb turns them off.
 For vertical video prefer depth (toward / away) and up-down motion over sideways motion.
+
+**Joints and the planted-foot run (2026-12-22, third pass: "the feet must step on the ground").**
+Every kids3d friend gets elbows, knees and ankles when it is loaded for a render (`blender/kids_joints.py`; the
+character files are not changed, and the standing pose is the approved one). Joint places come from
+`bounce/core/joints.py` for both the Python body maths and Blender.
+
+- New pose channels (degrees, 0 = straight, as before): `larm.elbow`, `rarm.elbow` (forearm folds forward),
+  `lleg.knee`, `rleg.knee` (heel folds back), `lleg.foot`, `rleg.foot` (toes down). `legs.knee`, `arms.elbow`
+  shorthands work. A bake only carries `"bend"` for a friend when one of them is not 0, and the renderer only
+  builds joints when a bake has `"bend"`: old plans bake and render exactly as before. `KIDS_JOINTS=1` / `0`
+  forces joints on / off for a render, `KIDS_FLOP=0` turns the soft parts off, `KIDS_FOOT_SHADOW=0` the contact
+  shadows, `KIDS_FG=0` the blurred foreground plants (use it when the feet must be seen).
+- The ground rule, hand props and hand positions know the bent limbs (`anim.lowest_point(..., bend)`,
+  `anim.limb_point`, `anim.foot_points`): a crouch with bent knees lowers the body by itself.
+- With `"motion": "smooth"`, `walk` / `run` / `scurry` of a jointed friend are built from planted feet
+  (`flow._jointed_layer`): each foot lands heel first, rolls flat, stays nailed to one WORLD spot, rolls onto the
+  toes and pushes off; the hips ride on the path and sink when the knee gives; the legs are solved (two-bone IK)
+  after every other layer, so leaning, looking and gestures do not move a planted foot. Hips and shoulders
+  counter-rotate, the forearms lag behind the upper arms, the head stays level and steady.
+  Step rate: run 3.2-3.8 steps a second (`cad` 3.45 x the friend's own factor, never over `cad_max` 4.0), walk
+  about 2.1-2.7, scurry about 4. Faster `speed` / `pace` makes the steps longer first; `check` complains when
+  the legs would have to flutter.
+- A run that starts from standing dips into the first push; one that ends takes two braking steps, leans back and
+  settles. Each real landing writes a `step` event, so step sounds, grass bits and the contact shadows sit
+  exactly on the contacts. The bake carries `"feet": [[x, y, sole height, planted], ...]` per friend and frame.
+- Personalities are in `flow.STYLES` (cad, sink, lift, elbow, asym, twist ...): nubi eager, moko heavy and
+  bouncy, lolo light and quick, mellow slow and heavy, tali long legs, pipo quick little steps.
+- Soft parts trail behind (ears, tail, gills; spring simulation in the renderer). A character mesh with vertex
+  groups `Left Ear` / `Right Ear` / `Tail` uses those weights; without them a table of capsules per friend
+  (`kids_joints.FLOPS`) is used.
+- `ready`, `resolve`, the leap landing and the splash jump bend knees and elbows for jointed friends.
+- Numbers for any bake: `python3 bounce/tools/gait_stats.py <bake.json> [who]` prints steps a second, the part of
+  the time a foot is planted, frames per contact, sole height while planted, slide per contact, body and head
+  bob, elbow and knee angles.
+- `check` (smooth plans): `MOTION STEPS` = more than 4.3 steps a second, `MOTION AIR` = in the air more than half
+  of a run (leaps and jumps do not count), `MOTION SLIDE` = a planted foot moves more than 2 % of the body height.
+
+The paragraph below describes the old rigid run (bodies without joints).
 
 **Run styles (2026-12-22).** A smooth run pumps the arms wide (about 80 deg each way), lifts the free leg high
 (`knee`), bounces 0.8 studs and squashes a little on each landing. The regular friends each have an own style in

@@ -41,8 +41,33 @@ def splash_jump(a, t, height=2.2, scene=None, to=None, splash=True):
     a.event(t_up, "takeoff")
     a.event(t_land, "land", heavy=1.0)
 
+    import flow as _FLW
+    jn = _FLW.jointed(a)
+
     @a.layer
     def _jump(actor, tt):
+        out = _jump0(actor, tt)
+        if not out or not jn:
+            return out
+        if tt < t_up:                                    # knees and elbows: the legs load, tuck and take the landing
+            u = (tt - t) / CROUCH
+            k = _smooth(u / 0.55) * (1 - 0.35 * _smooth((u - 0.8) / 0.2))
+            out["root.squash"] *= 0.45
+            return _FLW.elbows(32 * k, out=_FLW.crouch(27 * k, out))
+        if tt < t_land:
+            u = (tt - t_up) / air
+            up = min(1.0, u / 0.12)
+            dn = _smooth((u - 0.72) / 0.28)
+            out["lleg.knee"] = 54 * (1 - up) + 66 * up * (1 - dn) + 14 * dn
+            out["rleg.knee"] = 54 * (1 - up) + 40 * up * (1 - dn) + 14 * dn
+            out["lleg.foot"] = out["rleg.foot"] = 26 * up * (1 - dn)
+            return _FLW.elbows(32 * (1 - up) + 14 * up, out=out)
+        u = (tt - t_land) / 0.6
+        w = math.exp(-3.2 * u) * math.cos(6.5 * u) * (1 - u) * _smooth(u / 0.05)
+        out["root.squash"] *= 0.45
+        return _FLW.elbows(26 * (1 - _smooth(u / 0.7)), out=_FLW.crouch(26 * max(0.0, w), out))
+
+    def _jump0(actor, tt):
         if tt <= t or tt >= t_land + 0.6:
             return {}
         if tt < t_up:                                    # crouch: down fast, hold a beat, start to spring

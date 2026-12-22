@@ -53,13 +53,13 @@ G_AIR = 45.0         # leap gravity (studs/s2): height 2 -> 0.6 s in the air
 # at the push-off; flat = the part of the contact with the whole sole down; lean, pb (pitch bob), roll, twist,
 # arm (shoulder swing each way), arm_fwd, arm_raise, arm_twist, elbow, elbow_var, head (deg); accel / decel s.
 GAITS = dict(
-    run=dict(speed=5.2, cad=3.45, cad_max=4.2, front=0.26, back=0.78, hip=0.955, bob=0.035, bob_up=0.085, lift=0.30, heel=12.0,
+    run=dict(speed=5.2, cad=3.45, cad_max=4.0, front=0.26, back=0.78, hip=0.955, bob=0.035, bob_up=0.085, lift=0.30, heel=12.0,
              toe=46.0, flat=0.5, lean=9.0, pb=1.6, roll=1.8, twist=5.0, arm=30.0, arm_fwd=-6.0, arm_raise=2.0,
              arm_twist=18.0, elbow=88.0, elbow_var=14.0, head=-2.0, accel=0.36, decel=0.50, brake=7.0),
     walk=dict(speed=1.9, cad=2.3, cad_max=3.0, front=0.40, back=0.70, hip=0.965, bob=-0.012, lift=0.16, heel=14.0,
               toe=34.0, flat=0.6, lean=2.5, pb=0.8, roll=2.6, twist=4.0, arm=17.0, arm_fwd=0.0, arm_raise=0.0,
               arm_twist=6.0, elbow=24.0, elbow_var=10.0, head=-0.5, accel=0.42, decel=0.50, brake=3.0),
-    scurry=dict(speed=4.2, cad=4.0, cad_max=4.2, front=0.30, back=0.60, hip=0.93, bob=0.03, lift=0.2, heel=8.0,
+    scurry=dict(speed=4.2, cad=3.9, cad_max=4.0, front=0.30, back=0.60, hip=0.93, bob=0.03, lift=0.2, heel=8.0,
                 toe=34.0, flat=0.5, lean=6.0, pb=1.0, roll=1.2, twist=3.0, arm=16.0, arm_fwd=-4.0, arm_raise=4.0,
                 arm_twist=20.0, elbow=96.0, elbow_var=8.0, head=-1.0, accel=0.26, decel=0.34, brake=4.0),
 )
@@ -392,8 +392,9 @@ def chain(a, legs, scene=None, T0=0.0, start="stand", through=False, dur=None, b
         if want < 0.5:
             want += 1.0
     kappa = want / span if span > 1e-6 else 1.0
-    if not 0.6 <= kappa <= 1.6:                        # too short a trip to steer the phase: leave it
-        kappa = 1.0 if through else max(0.6, min(1.6, kappa))
+    k_lo, k_hi = (0.93, 1.07) if jointed else (0.6, 1.6)   # (knees: the step rate must stay natural)
+    if not k_lo <= kappa <= k_hi:                      # too short a trip to steer the phase: leave it
+        kappa = 1.0 if through else max(k_lo, min(k_hi, kappa))
     for i in range(i_free, n):
         ph[i] = base + (ph[i] - base) * kappa
     ph = [p_start + v for v in ph]
@@ -789,6 +790,17 @@ def _jointed_layer(C):
                 hi = mid
         return max(0.03, lo)
 
+    path = C["path"]
+
+    def wpos(sv):
+        """World point and heading (deg) of the path at distance sv, also before its start / past its end."""
+        sc_ = max(0.0, min(path.S, sv))
+        x, y = path.pos(sc_)
+        hd = path.heading(sc_)
+        if sv != sc_:
+            x, y = x - math.sin(math.radians(hd)) * (sv - sc_), y + math.cos(math.radians(hd)) * (sv - sc_)
+        return x, y, hd
+
     turns = {}
 
     def turn(cn):
@@ -808,7 +820,11 @@ def _jointed_layer(C):
             pa_c, pb_c = (pa if moving else max(pa, ph0 - 1e-9)), (pb if through else min(pb, ph1 + 1e-9))
             travel = s_of_phase(pb_c) - s_of_phase(pa_c) if pb_c > pa_c else 0.0
             amp = max(0.0, min(1.0, travel / (0.55 * (G["front"] + G["back"]) * U)))
-            turns[cn] = dict(cn=cn, pa=pa, pb=pb, A=A, G=G, amp=amp, k=k, sc=sc, lf=lf, lb=lb)
+            wx, wy, hd = wpos(sc)
+            hr = math.radians(hd)
+            Pw = (wx - math.sin(hr) * e_[1] + math.cos(hr) * pivs[k][0],
+                  wy + math.cos(hr) * e_[1] + math.sin(hr) * pivs[k][0])        # the ankle's spot in the world
+            turns[cn] = dict(cn=cn, pa=pa, pb=pb, A=A, G=G, amp=amp, k=k, sc=sc, lf=lf, lb=lb, Pw=Pw)
         return turns[cn]
 
     def planted(tj, pc, us):
@@ -838,7 +854,7 @@ def _jointed_layer(C):
         if pa <= pc <= pb:
             us = (pc - tj["pa"]) / (tj["pb"] - tj["pa"])
             y, z, phi = planted(tj, pc, max(0.0, min(1.0, us)))
-            return y, z, phi, 1.0, max(0.0, min(1.0, us))
+            return y, z, phi, 1.0, max(0.0, min(1.0, us)), ((tj, 1.0),)
         j0, j1 = (j, j + 2) if pc > j else (j - 2, j)
         t0_, t1_ = turn(j0), turn(j1)
         qa, qb = t0_["pb"], t1_["pa"]
@@ -848,7 +864,7 @@ def _jointed_layer(C):
             qb = min(qb, ph1)
         if qb - qa < 1e-6:
             y, z, phi = planted(t1_, pc, 0.0)
-            return y, z, phi, 1.0, 0.0
+            return y, z, phi, 1.0, 0.0, ((t1_, 1.0),)
         u = max(0.0, min(1.0, (pc - qa) / (qb - qa)))
         us0 = max(0.0, min(1.0, (qa - t0_["pa"]) / (t0_["pb"] - t0_["pa"])))
         us1 = max(0.0, min(1.0, (qb - t1_["pa"]) / (t1_["pb"] - t1_["pa"])))
@@ -868,7 +884,7 @@ def _jointed_layer(C):
             * (1.0 + 0.10 * _noise(a.name, j1, 1))
         z = z0 + (z1 - z0) * _smooth(u) + lift * math.sin(math.pi * u ** 0.8) ** 2
         phi = p0 * (1 - _smooth(u / 0.5)) + 10.0 * kl * math.sin(math.pi * u) ** 2 + p1 * _smooth((u - 0.55) / 0.45)
-        return y, z, phi, 0.0, u
+        return y, z, phi, 0.0, u, ((t0_, 1.0 - _smooth(u)), (t1_, _smooth(u)))
 
     # ---- step sounds exactly on the contacts, a small puff on a push-off only now and then
     c = math.ceil(ph0 - 0.6)
@@ -979,11 +995,21 @@ def _jointed_layer(C):
             wr *= 1.0 - _smooth((tt - (t_fin + 0.5)) / 0.4)
         mx, my = (hips[0][0] + hips[1][0]) / 2 * wr, (hips[0][1] + hips[1][1]) / 2 * wr
         yw = math.radians(p["root.yaw"])
+        ox, oy = p["root.x"], p["root.y"]                           # the path point the hips ride on
+        s_now = s_of_phase(pc)
         p["root.x"] -= mx * math.cos(yw) - my * math.sin(yw)
         p["root.y"] -= mx * math.sin(yw) + my * math.cos(yw)
         hips = {k: (hips[k][0] - mx, hips[k][1] - my, hips[k][2]) for k in (0, 1)}
         # ---- feet
-        ft = {k: foot(pc, k) for k in (0, 1)}
+        ft = {}
+        for k in (0, 1):                                            # feet are nailed to WORLD spots: seen from
+            ya, za, phi, con, u_, tw_ = foot(pc, k)                 # the body as it stands and faces right now
+            xr = cy_ = 0.0
+            for tj, w_ in tw_:
+                dxw, dyw = tj["Pw"][0] - ox, tj["Pw"][1] - oy
+                xr += w_ * (dxw * math.cos(yw) + dyw * math.sin(yw))
+                cy_ += w_ * ((-dxw * math.sin(yw) + dyw * math.cos(yw)) - (tj["A"] - s_now))
+            ft[k] = (ya + cy_, za, phi, con, u_, xr)
         # ---- hip height: what the gait wants, but never more than a planted leg can reach
         cosv = math.cos(2 * math.pi * (pc - 0.05))
         bob = G["bob"] * U * W * var_b
@@ -1007,9 +1033,9 @@ def _jointed_layer(C):
         tot_pitch = p["torso.pitch"]
         low_feet = []
         for k in (0, 1):
-            ya, za, phi, con, _u = ft[k]
+            ya, za, phi, con, _u, xr = ft[k]
             hy, hzw = hips[k][1], Zr + hzl[k]
-            dx = pivs[k][0] - hips[k][0]                            # the foot stays under where the hip stands
+            dx = xr - hips[k][0]                                    # the foot stays on its spot, also sideways
             dy, dz = ya - hy, hzw - za
             psi = math.atan2(dx, max(0.3 * U, hzw))                  # (the sole, not the ankle, stays put)
             dz = dz / math.cos(psi)
@@ -1045,7 +1071,7 @@ def _jointed_layer(C):
             # sole height above the ground (for the contact shadow): heel or toes, whichever is lower
             hh = za + _rot2(-bh, -h_a, math.radians(-phi))[1]
             tt_ = za + _rot2(bt, -h_a, math.radians(-phi))[1]
-            low_feet.append((pivs[k][0], ya + 0.25 * bt, max(0.0, min(hh, tt_)) + hz * size, con))
+            low_feet.append((xr + mx, ya + my + 0.25 * bt, max(0.0, min(hh, tt_)) + hz * size, con))
         # ---- body height: this layer sets it (the "lowest point on the floor" rule is taken out again)
         g = max(0.0, min(1.0, p["root.ground"]))
         low = anim.lowest_point(anim.joint_eulers(p), actor.avatar, anim.bends(p))
@@ -1073,13 +1099,58 @@ def _jointed_layer(C):
 STICK = dict(sink=0.10, hold=0.34, up=0.50, air=0.30, end=1.12, squash=0.17, hop=0.8)
 
 
+def jointed(a):
+    """True for a friend with elbows and knees (kids3d: core/joints.py)."""
+    return anim.limb_geo(getattr(a, "avatar", a)) is not None
+
+
+def crouch(th, out=None):
+    """Knees give by th degrees with the soles flat and the feet under the hips (thighs forward, shanks back);
+    the body comes down by itself (ground rule). Added to a layer's pose dict."""
+    out = {} if out is None else out
+    for g_ in ("lleg", "rleg"):
+        out[g_ + ".swing"] = out.get(g_ + ".swing", 0.0) + th
+        out[g_ + ".knee"] = out.get(g_ + ".knee", 0.0) + 2 * th
+        out[g_ + ".foot"] = out.get(g_ + ".foot", 0.0) - th
+    return out
+
+
+def elbows(l, r=None, out=None):
+    out = {} if out is None else out
+    out["larm.elbow"] = out.get("larm.elbow", 0.0) + l
+    out["rarm.elbow"] = out.get("rarm.elbow", 0.0) + (l if r is None else r)
+    return out
+
+
 def _stick_landing(a, t_land, size=1.0):
     S_ = STICK
     t_hop = t_land + S_["up"]                          # feet leave the ground
     t_down = t_hop + S_["air"]
+    jn = jointed(a)
 
     @a.layer
     def _stick(actor, tt):
+        out = _stick0(actor, tt)
+        if not out or not jn:
+            return out
+        u = tt - t_land                                # knees and elbows: the legs take the landing
+        if u < S_["up"]:
+            k = _smooth(u / S_["sink"]) * (1.0 - 0.25 * _smooth((u - S_["hold"]) / (S_["up"] - S_["hold"])))
+            out["root.squash"] *= 0.5
+            return elbows(38.0 * k, out=crouch(24.0 * k, out))
+        if u < S_["up"] + S_["air"]:
+            v = (u - S_["up"]) / S_["air"]
+            thr = min(1.0, v / 0.25)
+            out["lleg.knee"] = 48.0 * (1 - thr) + 46.0 * math.sin(math.pi * v)
+            out["rleg.knee"] = 48.0 * (1 - thr) + 30.0 * math.sin(math.pi * v)
+            out["lleg.foot"] = out["rleg.foot"] = 24.0 * thr * (1 - v)          # toes point as the feet leave
+            return elbows(38.0 * (1 - thr) + 16.0 * thr, out=out)
+        w = (u - S_["up"] - S_["air"]) / (S_["end"] - S_["up"] - S_["air"])
+        e = max(0.0, math.exp(-4.0 * w) * math.cos(7.5 * w) * (1 - w))
+        out["root.squash"] *= 0.5
+        return elbows(16.0 * (1 - _smooth(w / 0.8)), out=crouch(16.0 * e, out))
+
+    def _stick0(actor, tt):
         u = tt - t_land
         if u <= 0 or u >= S_["end"]:
             return {}
@@ -1118,6 +1189,7 @@ def ready(a, t, until=None, scene=None):
     rel = until if until is not None else 1e9
     a._flow_ready = (t, rel)
     d = 0.22
+    jn = jointed(a)
 
     @a.layer
     def _ready(actor, tt):
@@ -1127,7 +1199,16 @@ def ready(a, t, until=None, scene=None):
             return {}
         wob = math.sin(2 * math.pi * (tt - t) / 0.5)
         pitch = 24.0 * k
-        return {"torso.pitch": pitch, "head.nod": -20.0 * k, "larm.swing": 46.0 * k, "rarm.swing": -40.0 * k,
-                "arms.raise": 8.0 * k, "lleg.swing": pitch + 14.0 * k, "rleg.swing": pitch - 12.0 * k,
-                "root.squash": (0.07 + 0.012 * wob) * k, "torso.roll": 1.2 * wob * k}
+        out = {"torso.pitch": pitch, "head.nod": -20.0 * k, "larm.swing": 46.0 * k, "rarm.swing": -40.0 * k,
+               "arms.raise": 8.0 * k, "lleg.swing": pitch + 14.0 * k, "rleg.swing": pitch - 12.0 * k,
+               "root.squash": (0.07 + 0.012 * wob) * k, "torso.roll": 1.2 * wob * k}
+        if jn:                                         # knees bent over the toes, fists up: a sprinter's set
+            out["root.squash"] *= 0.4
+            out["larm.swing"], out["rarm.swing"] = 30.0 * k, -34.0 * k
+            out["lleg.swing"] += 20.0 * k
+            out["lleg.knee"], out["lleg.foot"] = 44.0 * k, -22.0 * k
+            out["rleg.swing"] += 12.0 * k
+            out["rleg.knee"], out["rleg.foot"] = 52.0 * k, -8.0 * k
+            elbows(78.0 * k, 70.0 * k, out)
+        return out
     return t + d

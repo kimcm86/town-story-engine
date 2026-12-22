@@ -261,12 +261,15 @@ def flop_keys(rig, frames, name, fps, order, scale=1.0, sub=4):
             tgt = M @ tip
             if x is None or fr.get("cut", 0) != prev_cut or (tgt - prev_tgt).length > 3.0 or not st.get("vis", True):
                 x, v = tgt.copy(), Vector((0, 0, 0))
-                if prevM is not None and fr.get("cut", 0) == prev_cut and (tgt - prev_tgt).length <= 3.0:
-                    v = (tgt - prev_tgt) * fps
+                nx = frames[i + 1]["actors"].get(name) if i + 1 < len(frames) else None
+                if nx is not None and frames[i + 1].get("cut", 0) == fr.get("cut", 0):
+                    v = (frame_mat(nx, fl["parent"]) @ tip - tgt) * fps          # already moving at the cut:
+                    if v.length < 3.0 * fps:                                     # starts trailing, as it will
+                        x = tgt - v * (2 * fl["zeta"] / w)                       # a moment later
             else:
                 for k in range(1, sub + 1):
                     tg = prev_tgt.lerp(tgt, k / sub)
-                    acc = w * w * (tg - x) - 2 * fl["zeta"] * w * (v - (tgt - prev_tgt) * fps * 0.0)
+                    acc = w * w * (tg - x) - 2 * fl["zeta"] * w * v
                     v += acc * dt
                     x += v * dt
             prev_tgt, prevM, prev_cut = tgt, M, fr.get("cut", 0)
@@ -280,7 +283,7 @@ def flop_keys(rig, frames, name, fps, order, scale=1.0, sub=4):
                 ang = q.angle
                 mx = math.radians(fl["max"])
                 if ang > mx:                                         # soft limit
-                    q = Matrix.Rotation(mx + (ang - mx) * 0.0, 3, q.axis).to_quaternion()
+                    q = Matrix.Rotation(mx, 3, q.axis).to_quaternion()
                     x = M @ (fl["root"] + q @ fl["arm"])
                 j.rotation_quaternion = q
             j.keyframe_insert("rotation_quaternion", frame=i + 1)
