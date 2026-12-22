@@ -734,6 +734,10 @@ class Scene:
             frames.append(fr)
         _hide_blocking_extras(self, frames)
         extra = {"look": self.look} if self.look else {}
+        if getattr(self, "abs0", None):                               # the segment's start in the video (set motion)
+            extra["abs0"] = round(float(self.abs0), 5)
+        if getattr(self, "set_motion", True) is False:                # switch the set's own motion off
+            extra["set_motion"] = False
         return dict(name=self.name, fps=fps, set=self.set, frames=frames, **extra, joint_order=JOINT_ORDER,
                     actors={a.name: a.avatar for a in self.actors},
                     captions=self.captions, effects=self.effects, props=self.props, events=self.events(),

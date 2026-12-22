@@ -3,7 +3,20 @@
   "look": "kids",
   "surface": "grass",
   "ambience": null,
-  "stage": [-10, -6, 10, 6],
+  "stage": [
+    -10,
+    -6,
+    10,
+    6
+  ],
   "lanes": [],
-  "spots": []
+  "spots": [],
+  "motion": "sway, clouds, butterflies, chimney smoke; off: plan \"set_motion\": false or SET_MOTION=0",
+  "places": {
+    "house_door": [
+      -8.8,
+      -21.5,
+      0
+    ]
+  }
 }

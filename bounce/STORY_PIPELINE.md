@@ -499,6 +499,15 @@ A second style for original preschool (3-6) animal-friend stories. Same pipeline
 - **Set** `kids_meadow` (look `kids`: pastel sky, warm soft light, low contrast): cream clearing at the origin, a
   winding path to a red-capped mushroom house (-9, -26), lollipop trees, bushes, hills, flowers. No extras: use
   `"life": [0, 0]` (the crowd pool is Roblox kids).
+- **Meadow upgrade (2026-12-22):** same spots (clearing, path, house (-9, -26), the 13 trees). Added: grass tufts,
+  flower groups, pebbles, clustered tree crowns with apples / blossoms, a garden fence, door steps, a chimney,
+  three layers of hills on every side and modelled clouds. Nothing stands in the play zone (the clearing and the
+  strip |x| < 9.5, y -14.5 to 26); around it only low plants (0.6 studs). The house is 0.9 of its old size, but a
+  camera az of -5 to -35 on a friend at the origin still puts its cap behind the head: keep avoiding it.
+- **Set motion:** the meadow moves by itself (grass, flowers and trees sway, clouds drift, two butterflies, chimney
+  smoke), as a pure function of the video's clock (`abs0` in the bake = the beat's start), so cuts and separately
+  rendered beats match. Off: `"set_motion": false` in plan.json (whole plan or one beat), or `SET_MOTION=0` in the
+  environment. Other sets are not affected (a set opts in by appending to `sets.SET_UPDATERS`).
 - **Soft landings:** kids avatars never get a pit or hole (2026-12-20: a floor sit drops the root about a stud,
   which used to draw a green hole). Dust puffs stay (they are soft).
 - **Already lying:** `{"do": "sleep", "x", "y", "z", "yaw", "dur": 0.01}` starts a beat lying down (no lie-down
