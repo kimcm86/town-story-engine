@@ -244,8 +244,8 @@
      "name": "S01",
      "ko": "넓게 · 탈리는 왼쪽 끝, 친구들이 옆으로 나란히 · 천천히 줌인",
      "why": "",
-     "to_size": 0.38,
-     "size": 0.33,
+     "to_size": 0.48,
+     "size": 0.42,
      "height": "chest",
      "az": -30,
      "el": 10,
@@ -754,9 +754,10 @@
      "ko": "얼굴 크게 → 옆으로 돌아 내려가 온몸과 발",
      "why": "",
      "size": 0.6,
-     "to_size": 0.4,
+     "to_size": 0.42,
      "height": "shoulder",
-     "to_height": "ground",
+     "to_height": "chest",
+     "el": 5,
      "az": -14,
      "to_az": -76,
      "over": 1.5,
@@ -885,7 +886,7 @@
       18.0,
       22.0
      ],
-     "height": 2.2
+     "height": 1.5
     },
     {
      "who": "lolo",
@@ -896,7 +897,7 @@
     {
      "who": "lolo",
      "do": "resolve",
-     "at": 1.3,
+     "at": 1.2,
      "face": "grin_open"
     },
     {
@@ -1095,7 +1096,7 @@
      "why": "",
      "size": 0.3,
      "height": "chest",
-     "az": -50.0,
+     "az": -126.0,
      "el": 2,
      "pose_at": 0.45,
      "pass_by": true,
@@ -1134,9 +1135,9 @@
    ],
    "place": {
     "nubi": [
-     0.27,
-     44.5,
-     -70.1
+     3.09,
+     45.44,
+     -71.4
     ]
    },
    "do": [
@@ -1144,8 +1145,8 @@
      "who": "nubi",
      "do": "run",
      "to": [
-      10.5,
-      48.2
+      13.4,
+      48.9
      ],
      "at": 0,
      "speed": 7.5,
@@ -1244,15 +1245,15 @@
     {
      "who": "nubi",
      "do": "sink",
-     "to": 2.6,
+     "to": 3.0,
      "at": 0.56,
-     "dur": 0.2
+     "dur": 0.3
     },
     {
      "who": "nubi",
      "do": "pop",
-     "at": 1.12,
-     "dur": 0.14
+     "at": 1.08,
+     "dur": 0.26
     },
     {
      "who": "nubi",
@@ -1263,8 +1264,14 @@
     {
      "who": "nubi",
      "do": "face",
-     "face": "grin_open",
-     "at": 1.1600000000000001
+     "face": "joy_open",
+     "at": 1.1800000000000002
+    },
+    {
+     "who": "nubi",
+     "do": "face",
+     "face": "joy_open",
+     "at": 1.36
     },
     {
      "who": "mellow",
@@ -1373,7 +1380,8 @@
      "size": 0.42,
      "to_size": 0.56,
      "height": "shoulder",
-     "to_height": "ground",
+     "to_height": "chest",
+     "el": 4,
      "az": -30,
      "to_az": -80,
      "over": 1.0,
@@ -1495,7 +1503,7 @@
     {
      "at": 0,
      "on": {
-      "x": 17.0,
+      "x": 16.5,
       "y": 34.0
      },
      "world_az": true,
@@ -1505,7 +1513,7 @@
      "why": "",
      "size": 0.2,
      "height": "high",
-     "az": -170.0,
+     "az": 178.0,
      "el": 14.0,
      "pass_by": true,
      "ok": [
@@ -1600,11 +1608,12 @@
      "name": "S16",
      "ko": "멜로 뒤 낮게 · 풍선문 가운데 · 천천히 줌인",
      "why": "",
-     "size": 0.5,
-     "to_size": 0.56,
+     "size": 0.62,
+     "to_size": 0.68,
      "height": "ground",
      "az": -168,
      "el": -8,
+     "follow": true,
      "pass_by": true,
      "ok": [
       "BACK"
@@ -1665,7 +1674,7 @@
     {
      "who": "nubi",
      "do": "face",
-     "face": "joy_open",
+     "face": "happy",
      "at": 0
     },
     {
@@ -1764,10 +1773,10 @@
      "name": "S18",
      "ko": "앞에 그네의 모코, 뒤에 웅덩이의 로로",
      "why": "",
-     "size": 0.4,
+     "size": 0.36,
      "height": "shoulder",
-     "az": 6.0,
-     "side": -0.2,
+     "az": -62.0,
+     "side": 0.34,
      "pass_by": true,
      "ok": [
       "BACK",
@@ -1934,10 +1943,10 @@
      "name": "S19",
      "ko": "온몸과 리본 · 낮게 비스듬히 · 멈춘 카메라",
      "why": "",
-     "size": 0.42,
+     "size": 0.4,
      "height": "ground",
-     "az": -62,
-     "el": 3,
+     "az": -28,
+     "el": 2,
      "pose_at": 0.9,
      "pass_by": true,
      "ok": [
@@ -2212,21 +2221,18 @@
      ]
     },
     {
-     "at": "w2-0.1",
-     "on": [
-      "moko",
-      "lolo"
-     ],
+     "at": "w1+0.3",
+     "on": "mellow",
      "world_az": true,
      "cam": "hold",
      "name": "S23",
-     "ko": "리본 앞 비스듬히 · 낮게 · 멈춘 카메라",
+     "ko": "기다리는 멜로 어깨 너머 · 멈춘 카메라",
      "why": "",
-     "pose_at": 2.5,
-     "size": 0.3,
-     "height": "ground",
-     "az": -32,
-     "el": -2,
+     "size": 0.36,
+     "height": "shoulder",
+     "az": -16,
+     "el": 4,
+     "pose_at": "w1+0.3",
      "pass_by": true,
      "ok": [
       "BACK",
@@ -2656,19 +2662,21 @@
      "at": 0,
      "on": [
       "moko",
-      "lolo"
+      "mellow"
      ],
      "world_az": true,
-     "cam": "hold",
-     "name": "S23",
-     "ko": "(같은 컷이 이어짐) 리본 앞 비스듬히 · 낮게 · 멈춘 카메라",
+     "cam": "orbit",
+     "name": "S24",
+     "ko": "가까이 왼쪽 앞에서 → 오른쪽 앞으로 돌며 물러남 (한 컷)",
      "why": "",
-     "cont": true,
+     "size": 0.46,
+     "to_size": 0.3,
+     "az": 48,
+     "to_az": -30,
+     "height": "shoulder",
+     "to_height": "ground",
+     "over": 1.25,
      "pose_at": 0.0,
-     "size": 0.3,
-     "height": "ground",
-     "az": -32,
-     "el": -2,
      "pass_by": true,
      "ok": [
       "BACK",
@@ -2698,31 +2706,31 @@
     [
      "nubi",
      "moko",
-     0,
+     -1.0,
      "end"
     ],
     [
      "moko",
      "mellow",
-     0,
+     -1.0,
      "end"
     ],
     [
      "mellow",
      "lolo",
-     0,
+     -1.0,
      "end"
     ],
     [
      "nubi",
      "mellow",
-     0,
+     -1.0,
      "end"
     ],
     [
      "nubi",
      "lolo",
-     0,
+     -1.0,
      "end"
     ]
    ],
@@ -2768,8 +2776,8 @@
      "who": "moko",
      "do": "walk",
      "to": [
-      -0.2999999999999998,
-      65.7
+      -1.0299999999999998,
+      65.9
      ],
      "at": 0.05,
      "speed": 3.4
@@ -2778,8 +2786,8 @@
      "who": "lolo",
      "do": "walk",
      "to": [
-      4.0,
-      65.7
+      4.73,
+      65.9
      ],
      "at": 0.1,
      "speed": 3.4
@@ -2788,8 +2796,8 @@
      "who": "nubi",
      "do": "run",
      "to": [
-      1.6500000000000001,
-      64.3
+      1.75,
+      64.5
      ],
      "at": 0.0,
      "speed": 7.4
@@ -2797,13 +2805,13 @@
     {
      "who": "moko",
      "do": "turn",
-     "yaw": -90,
+     "yaw": -28,
      "at": 0.6
     },
     {
      "who": "lolo",
      "do": "turn",
-     "yaw": 90,
+     "yaw": 28,
      "at": 0.62
     },
     {
@@ -2811,6 +2819,13 @@
      "do": "turn",
      "yaw": 0,
      "at": 0.85
+    },
+    {
+     "who": "nubi",
+     "do": "climb",
+     "to": 1.9,
+     "dur": 0.3,
+     "at": 0.95
     },
     {
      "who": "mellow",
@@ -2943,13 +2958,13 @@
      "on": "mellow",
      "world_az": true,
      "cam": "zoom_in",
-     "name": "S24",
+     "name": "S25",
      "ko": "넷이 꼭 붙음 · 가슴 위 · 조금 위에서 · 천천히 돌기",
      "why": "",
      "size": 0.3,
      "to_size": 0.42,
      "height": "shoulder",
-     "az": -10,
+     "az": 4,
      "el": 10,
      "pass_by": true,
      "ok": [
@@ -2979,31 +2994,31 @@
     [
      "nubi",
      "moko",
-     0,
+     -1.0,
      "end"
     ],
     [
      "moko",
      "mellow",
-     0,
+     -1.0,
      "end"
     ],
     [
      "mellow",
      "lolo",
-     0,
+     -1.0,
      "end"
     ],
     [
      "nubi",
      "mellow",
-     0,
+     -1.0,
      "end"
     ],
     [
      "nubi",
      "lolo",
-     0,
+     -1.0,
      "end"
     ]
    ],
@@ -3019,18 +3034,18 @@
    ],
    "place": {
     "moko": [
-     -0.2999999999999998,
-     65.7,
-     -90
+     -1.0299999999999998,
+     65.9,
+     -28
     ],
     "lolo": [
-     4.0,
-     65.7,
-     90
+     4.73,
+     65.9,
+     28
     ],
     "nubi": [
-     1.6500000000000001,
-     64.3,
+     1.75,
+     64.5,
      0
     ],
     "mellow": [
@@ -3103,6 +3118,13 @@
       ],
       "head.tilt": 8
      },
+     "at": 0.0
+    },
+    {
+     "who": "nubi",
+     "do": "climb",
+     "to": 1.9,
+     "dur": 0.01,
      "at": 0.0
     },
     {
@@ -3195,12 +3217,12 @@
      "on": "mellow",
      "world_az": true,
      "cam": "hold",
-     "name": "S25",
+     "name": "S26",
      "ko": "얼굴 크게 · 조금 위에서 비스듬히",
      "why": "",
      "size": 0.5,
      "height": "high",
-     "az": -24,
+     "az": 8,
      "el": 16.0,
      "pass_by": true,
      "ok": [
@@ -3216,11 +3238,11 @@
      ],
      "world_az": true,
      "cam": "zoom_out",
-     "name": "S26",
+     "name": "S27",
      "ko": "첫 장면과 같은 구도 · 천천히 줌아웃",
      "why": "",
-     "to_size": 0.45,
-     "size": 0.52,
+     "to_size": 0.62,
+     "size": 0.74,
      "height": "chest",
      "az": -30,
      "el": 10,
@@ -3247,31 +3269,31 @@
     [
      "nubi",
      "moko",
-     0,
+     -1.0,
      "end"
     ],
     [
      "moko",
      "mellow",
-     0,
+     -1.0,
      "end"
     ],
     [
      "mellow",
      "lolo",
-     0,
+     -1.0,
      "end"
     ],
     [
      "nubi",
      "mellow",
-     0,
+     -1.0,
      "end"
     ],
     [
      "nubi",
      "lolo",
-     0,
+     -1.0,
      "end"
     ]
    ],
