@@ -1105,11 +1105,33 @@ def build(name, scene, look=None):
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
         mod.build(rng, lk)
+        global _SET_MOD
+        _SET_MOD = mod
     else:
         _baseplate_set(rng, night)
     global _LOOK_BUILT
     _LOOK_BUILT = lk
     return dict(night=night, look=lk)
+
+
+_SET_MOD = None     # the saved set's module (setlib/<name>.py), when the set is one
+
+
+def ground_kind(x, y, props=()):
+    """What the ground is made of at (x, y): "grass" | "sand" | "track" | "snow" | "water", or None when the set
+    does not say (then effects look as they always did). A saved set answers with its own ground_kind(x, y);
+    a sandbox or a puddle prop standing there (bake "props") comes first."""
+    for p in props or ():
+        if p.get("prop") in ("sandbox", "puddle", "puddle_kids") and not p.get("path"):
+            px, py = p["pos"][0], p["pos"][1]
+            sc = p.get("scale", 1.0)
+            if p["prop"] == "sandbox":
+                if abs(x - px) < 4.4 * sc and abs(y - py) < 4.1 * sc:
+                    return "sand"
+            elif math.hypot(x - px, y - py) < 2.0 * sc:
+                return "water"
+    fn = getattr(_SET_MOD, "ground_kind", None)
+    return fn(x, y) if fn else None
 
 
 def finish(lk):
@@ -1465,11 +1487,26 @@ def build_effects(data):
             n, size = e.get("n", 7), e.get("size", 0.55)
             spread = e.get("spread", 2.0)
             dur = max(4, int(round(e.get("dur", 0.45) * fps)))
+            gk = ground_kind(e["pos"][0], e["pos"][1], data.get("props"))
+            if gk in ("track", "water"):          # rubber track, a puddle: feet kick up nothing (the splash has its own drops)
+                continue
+            if gk == "grass":                     # grass: a few small blades fly up, no cloud
+                import kidfx
+                kidfx.grass_bits(e, f0, fps, rng)
+                continue
+            soft = None
+            if gk in ("sand", "snow"):            # sand / snow: small, light, see-through puffs in the ground's colour
+                import kidfx
+                soft = kidfx._water("puff_" + gk, "#f0dcae" if gk == "sand" else "#f6f9ff", 0.5 if gk == "sand" else 0.65,
+                                    emit=0.25, rough=1.0)
+                size, spread = size * (0.36 if gk == "sand" else 0.45), spread * 0.6
             for i in range(n):
                 bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=1)
                 ob = bpy.context.object
                 bpy.ops.object.shade_smooth()
-                if e.get("color"):                # opt-in tint (sand puff): one material per colour
+                if soft is not None:
+                    ob.data.materials.append(soft)
+                elif e.get("color"):              # opt-in tint (sand puff): one material per colour
                     cm = bpy.data.materials.get("puff_" + e["color"]) or mat("puff_" + e["color"], e["color"],
                                                                              rough=1.0, emit=0.25, spec=0.1)
                     cm["no_haze"] = True

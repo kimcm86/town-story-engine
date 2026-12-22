@@ -496,7 +496,7 @@
    ],
    "props": [
     {
-     "prop": "puddle",
+     "prop": "puddle_kids",
      "name": "puddle",
      "pos": [
       -0.2,
@@ -564,7 +564,7 @@
    ],
    "props": [
     {
-     "prop": "puddle",
+     "prop": "puddle_kids",
      "name": "puddle",
      "pos": [
       0,
@@ -999,7 +999,7 @@
    ],
    "props": [
     {
-     "prop": "puddle",
+     "prop": "puddle_kids",
      "name": "puddle",
      "pos": [
       -2.4,

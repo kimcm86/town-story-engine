@@ -110,16 +110,31 @@ def surprise(a, t, face="surprise", amount=1.0):
 
 def resolve(a, t, face="determined", until=None):
     act = AC.get(a)
+    import flow as _FLW
+    jn = _FLW.jointed(a)
     a.move(t, 0.18, {"arms.raise": (58, 58), "arms.swing": (18, 18), "head.nod": -5})        # 1. hands open wide
     act.stage(t + 0.2, face, lid=0.0, brow=0.0, mouth=0.1)
-    a.move(t + 0.24, 0.16, {"arms.raise": (6, 6), "arms.swing": (64, 64)})                    # 2. fists in front
-    a.move(t + 0.44, 0.18, dict(_pitch(15), **{"head.nod": -11}))                             # 3. crouch
+    if jn:                                                                                    # 2. fists in front
+        a.move(t + 0.24, 0.16, {"arms.raise": (8, 8), "arms.swing": (22, 22), "larm.elbow": 104, "rarm.elbow": 104})
+        cr = dict(_pitch(13), **{"head.nod": -10})                                            # 3. the knees give
+        cr.update({"lleg.swing": cr["lleg.swing"] + 15, "rleg.swing": cr["rleg.swing"] + 15, "lleg.knee": 30,
+                   "rleg.knee": 30, "lleg.foot": -15, "rleg.foot": -15})
+        a.move(t + 0.44, 0.18, cr)
+    else:
+        a.move(t + 0.24, 0.16, {"arms.raise": (6, 6), "arms.swing": (64, 64)})
+        a.move(t + 0.44, 0.18, dict(_pitch(15), **{"head.nod": -11}))                         # 3. crouch
     end = until if until is not None else t + 1.6
-    _squash(a, t + 0.44, end, 0.07)
-    a.move(t + 0.6, 0.16, {"larm.swing": 42, "rarm.swing": -30, "arms.raise": (10, 10)})      # 4. ready to go
+    _squash(a, t + 0.44, end, 0.03 if jn else 0.07)
+    if jn:                                                                                    # 4. ready to go
+        a.move(t + 0.6, 0.16, {"larm.swing": 34, "rarm.swing": -26, "arms.raise": (8, 8), "larm.elbow": 84,
+                               "rarm.elbow": 74})
+    else:
+        a.move(t + 0.6, 0.16, {"larm.swing": 42, "rarm.swing": -30, "arms.raise": (10, 10)})
     if until is not None:
-        _release(a, until, dict(_pitch(0), **{"head.nod": 0, "larm.swing": 0, "rarm.swing": 0, "larm.raise": 0,
-                                               "rarm.raise": 0}))
+        rel = dict(_pitch(0), **{"head.nod": 0, "larm.swing": 0, "rarm.swing": 0, "larm.raise": 0, "rarm.raise": 0})
+        if jn:
+            rel.update({c: 0 for c in ("larm.elbow", "rarm.elbow", "lleg.knee", "rleg.knee", "lleg.foot", "rleg.foot")})
+        _release(a, until, rel)
     return t + 0.76
 
 

@@ -137,6 +137,134 @@ def union(*ps, k=0.03, **kw):
     return Prim(fn, np.min([q.lo for q in ps], 0), np.max([q.hi for q in ps], 0), **kw)
 
 
+def leaf(pts, sx=1, width=((0, 0.14), (0.68, 0.33)), thick=(0.085, 0.05), phi=(10, 32), cup=0.1, lip=0.3,
+         lip_at=0.35, n=90, m=13, shift=0.0, inset=0.0, grow=1.0, t_from=0.0, u_from=-1.0, wrap=0.0, name=None,
+         **kw):
+    """A thin soft flap (floppy ear): a sheet swept along a curve through pts (root -> tip).
+
+    width: half width at the root, then (t, half width) of the widest place; the tip is a round end.
+    thick: half thickness at the root and along the flap.  phi: how far the outer face turns to the front
+    (degrees, root and flap).  cup: the edges bend toward the head; lip: the front edge curls outward again
+    (both in half widths).  shift/inset/grow/t_from/u_from/wrap make the paint twin (the lighter inner side:
+    pushed toward the head, kept off the rim, from u_from across the width, wrapped round the front edge).
+    name: the flap gets its own vertex group and bone of that name (see build)."""
+    P = np.array(pts, float)
+    # Catmull-Rom through the points, resampled evenly along its length
+    Q = np.concatenate([[2 * P[0] - P[1]], P, [2 * P[-1] - P[-2]]])
+    fine = []
+    for i in range(len(P) - 1):
+        p0, p1, p2, p3 = Q[i], Q[i + 1], Q[i + 2], Q[i + 3]
+        for u in np.linspace(0, 1, 24, endpoint=False):
+            fine.append(0.5 * ((2 * p1) + (-p0 + p2) * u + (2 * p0 - 5 * p1 + 4 * p2 - p3) * u * u
+                               + (-p0 + 3 * p1 - 3 * p2 + p3) * u ** 3))
+    fine = np.array(fine + [P[-1]])
+    seg = np.linalg.norm(np.diff(fine, axis=0), axis=1)
+    s = np.concatenate([[0], np.cumsum(seg)])
+    length = float(s[-1])
+    tt = np.linspace(0, 1, n + 1)
+    C = np.stack([np.interp(tt * length, s, fine[:, i]) for i in range(3)], 1)
+    T = np.gradient(C, axis=0)
+    T /= np.linalg.norm(T, axis=1, keepdims=True)
+    w0, (tw, w1) = width[0][1], width[1]
+    wv = np.where(tt < tw, w0 + (w1 - w0) * smoothstep(0.0, tw, tt),
+                  w1 * np.sqrt(np.maximum(1 - ((tt - tw) / (1 - tw)) ** 2, 0.0)))
+    th = thick[1] + (thick[0] - thick[1]) * (1 - smoothstep(0.0, 0.4, tt))
+    ph = np.radians(phi[0] + (phi[1] - phi[0]) * smoothstep(0.1, 0.5, tt))
+    Wd = np.stack([-sx * np.sin(ph), np.cos(ph), np.zeros_like(ph)], 1)
+    Wd -= (Wd * T).sum(1, keepdims=True) * T
+    Wd /= np.linalg.norm(Wd, axis=1, keepdims=True)
+    Nn = sx * np.cross(T, Wd)
+    soft = smoothstep(0.08, 0.4, tt)                    # the root is a plain strap: cup and lip grow in below it
+    us = np.linspace(-1, 1, m)
+    A, B, R, TS = [], [], [], []
+    for i in range(n + 1):
+        if tt[i] < t_from:
+            continue
+        r_ = th[i] * grow
+        half = max(wv[i] - th[i] - inset, 0.0)
+        if wv[i] <= inset + 0.02 and inset > 0:
+            continue
+        bend = (-cup * us ** 2 + lip * np.maximum((us - lip_at) / (1 - lip_at), 0) ** 2) * soft[i] * wv[i]
+        uu = us if u_from <= -1 else u_from + (us + 1) * 0.5 * (1 - u_from)
+        if u_from > -1:
+            bend = (-cup * uu ** 2 + lip * np.maximum((uu - lip_at) / (1 - lip_at), 0) ** 2) * soft[i] * wv[i]
+        off = uu * half + (uu > 0.99) * (inset + wrap * th[i]) * soft[i]
+        rib = C[i] + np.outer(off, Wd[i]) + np.outer(bend - shift * th[i], Nn[i])
+        A += list(rib[:-1])
+        B += list(rib[1:])
+        R += [r_] * (m - 1)
+        TS += [tt[i]] * (m - 1)
+    A, B, R, TS = np.array(A), np.array(B), np.array(R), np.array(TS)
+    BA = B - A
+    L2 = np.maximum((BA * BA).sum(1), 1e-12)
+    lo, hi = np.minimum(A, B).min(0) - R.max(), np.maximum(A, B).max(0) + R.max()
+    MARG = 0.4
+
+    def both(p):
+        d = np.empty(len(p))
+        t = np.zeros(len(p))
+        q = np.maximum(np.maximum(lo - p, p - hi), 0.0)
+        far = np.linalg.norm(q, axis=1)
+        near = far < MARG
+        d[~near] = far[~near]
+        idx = np.nonzero(near)[0]
+        for j in range(0, len(idx), 6000):
+            ii = idx[j:j + 6000]
+            pa = p[ii][:, None, :] - A[None]
+            h = np.clip((pa * BA[None]).sum(2) / L2[None], 0, 1)
+            dd = np.linalg.norm(pa - h[:, :, None] * BA[None], axis=2) - R[None]
+            k_ = dd.argmin(1)
+            d[ii] = dd[np.arange(len(ii)), k_]
+            t[ii] = TS[k_]
+        return d, t
+    q = Prim(lambda p: both(p)[0], lo, hi, **kw)
+    if name:
+        q.flap = dict(name=name, tfn=lambda p: both(p)[1], pivot=C[0].copy(), spine=C.copy(), length=length)
+    return q
+
+
+def tube(pts, radii, n=64, name=None, t0=0.2, **kw):
+    """A round tapering tube along a curve through pts (a tail): radii = (root, tip) or one per point."""
+    P = np.array(pts, float)
+    Q = np.concatenate([[2 * P[0] - P[1]], P, [2 * P[-1] - P[-2]]])
+    fine = []
+    for i in range(len(P) - 1):
+        p0, p1, p2, p3 = Q[i], Q[i + 1], Q[i + 2], Q[i + 3]
+        for u in np.linspace(0, 1, 24, endpoint=False):
+            fine.append(0.5 * ((2 * p1) + (-p0 + p2) * u + (2 * p0 - 5 * p1 + 4 * p2 - p3) * u * u
+                               + (-p0 + 3 * p1 - 3 * p2 + p3) * u ** 3))
+    fine = np.array(fine + [P[-1]])
+    s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(fine, axis=0), axis=1))])
+    tt = np.linspace(0, 1, n + 1)
+    C = np.stack([np.interp(tt * s[-1], s, fine[:, i]) for i in range(3)], 1)
+    rr = np.interp(tt, np.linspace(0, 1, len(radii)), radii)
+    A, B, R, TS = C[:-1], C[1:], 0.5 * (rr[:-1] + rr[1:]), 0.5 * (tt[:-1] + tt[1:])
+    BA = B - A
+    L2 = np.maximum((BA * BA).sum(1), 1e-12)
+    lo, hi = C.min(0) - rr.max(), C.max(0) + rr.max()
+
+    def both(p):
+        d = np.empty(len(p))
+        t = np.zeros(len(p))
+        far = np.linalg.norm(np.maximum(np.maximum(lo - p, p - hi), 0.0), axis=1)
+        near = far < 0.4
+        d[~near] = far[~near]
+        idx = np.nonzero(near)[0]
+        for j in range(0, len(idx), 20000):
+            ii = idx[j:j + 20000]
+            pa = p[ii][:, None, :] - A[None]
+            h = np.clip((pa * BA[None]).sum(2) / L2[None], 0, 1)
+            dd = np.linalg.norm(pa - h[:, :, None] * BA[None], axis=2) - R[None]
+            k_ = dd.argmin(1)
+            d[ii] = dd[np.arange(len(ii)), k_]
+            t[ii] = TS[k_]
+        return d, t
+    q = Prim(lambda p: both(p)[0], lo, hi, **kw)
+    if name:
+        q.flap = dict(name=name, tfn=lambda p: both(p)[1], spine=C.copy(), t0=t0)
+    return q
+
+
 def smin(a, b, k):
     if k <= 0:
         return np.minimum(a, b)
@@ -315,8 +443,8 @@ def set_attr(ob, V, C):
     r.data.foreach_set("vector", np.asarray(V, float).ravel())
 
 
-def set_weights(ob, W):
-    for j, pn in enumerate(PARTS):
+def set_weights(ob, W, names=None):
+    for j, pn in enumerate(names or PARTS):
         vg = ob.vertex_groups.new(name=pn)
         for i in np.nonzero(W[:, j] > 0.004)[0]:
             vg.add([int(i)], float(W[i, j]), "REPLACE")
@@ -606,6 +734,30 @@ def build(name):
     Wt[Wt < 0.01] = 0
     Wt /= Wt.sum(1, keepdims=True)
 
+    # ---- flaps (floppy ears): each gets its own vertex group, 0 at the root -> 1 at the tip, and a bone that
+    # is a child of its part's bone. With the bone at rest the flap follows the head exactly as before.
+    flaps, wnames, Wx = [], list(PARTS), Wt
+    for i, q in enumerate(adds):
+        fl = getattr(q, "flap", None)
+        if not fl:
+            continue
+        inv = (lambda p: (p - HO) / hs + HO) if q.part == "Head" else (lambda p: p)
+        fw = mem[:, i] / mem.sum(1) * smoothstep(fl.get("t0", 0.16), 1.0, fl["tfn"](inv(V)))
+        for _ in range(6):
+            fw = 0.5 * fw + 0.5 * nb_mean(fw[:, None], E, len(V))[:, 0]
+        j = PARTS.index(q.part)
+        fw = np.minimum(np.where(fw < 0.01, 0.0, fw), Wx[:, j])
+        Wx = np.column_stack([Wx, fw])
+        Wx[:, j] -= fw
+        wnames.append(fl["name"])
+        sp = hp(fl["spine"]) if q.part == "Head" else fl["spine"]
+        sp = sp[int(round(fl.get("t0", 0.16) * (len(sp) - 1))):]          # the bone sits where the flap leaves the head
+        flaps.append(dict(name=fl["name"], parent=q.part, pivot=[round(float(v), 4) for v in sp[0]],
+                          tip=[round(float(v), 4) for v in sp[-1]],
+                          length=round(float(np.linalg.norm(np.diff(sp, axis=0), axis=1).sum()), 4),
+                          verts=int((fw > 0).sum())))
+        print("[k3d] %s flap %s: %d verts, pivot %s" % (name, fl["name"], flaps[-1]["verts"], flaps[-1]["pivot"]))
+
     # ---- colours: each shape's own colour, then painted patches, then the mouth
     main = lin(spec["main"])
     cols = np.stack([q.col if q.col is not None else main for q in adds])
@@ -632,7 +784,7 @@ def build(name):
     body = new_obj("body", V, Q, col, m_body)
     fix_normals(body)
     set_attr(body, V, C)
-    set_weights(body, Wt)
+    set_weights(body, Wx, wnames)
 
     # ---- mouth shape keys (the mesh is built with the mouth open = "talk")
     x, y, z = V[:, 0], V[:, 1], V[:, 2]
@@ -807,6 +959,12 @@ def build(name):
         eb.matrix = Matrix.Translation(PIVOT[pn])
         if pn != "Torso":
             eb.parent = arm_d.edit_bones["Torso"]
+    for fl in flaps:                              # flap bones: children of their part, rest = identity at the root
+        eb = arm_d.edit_bones.new(fl["name"])
+        eb.head = fl["pivot"]
+        eb.tail = Vector(fl["pivot"]) + Vector((0, 0.3, 0))
+        eb.matrix = Matrix.Translation(fl["pivot"])
+        eb.parent = arm_d.edit_bones[fl["parent"]]
     bpy.ops.object.mode_set(mode="OBJECT")
     for pn in PARTS:
         mrest = arm_d.bones[pn].matrix_local
@@ -1103,6 +1261,8 @@ def build(name):
               boxes={pn: bbox(Wt[:, PARTS.index(pn)] > 0.5) for pn in PARTS},
               fist=[float(fist[0]), float(fist[1]), hz],
               face=dict(spec.get("face", {}), lid_scale=round(min(1.0, math.degrees(math.atan(1.0 / EMBED)) / 60.0), 3)))
+    if flaps:                                     # secondary-motion hooks: vertex group = bone name, child of "parent"
+        av["flaps"] = {fl["name"]: {k_: v for k_, v in fl.items() if k_ != "name"} for fl in flaps}
     json.dump(av, open(old, "w"), indent=1)
     json.dump(dict(name=name, role=spec["role"], style="kids3d", height=1.0),
               open(os.path.join(SPECS, name + ".json"), "w"), indent=2)
@@ -1171,18 +1331,49 @@ def nubi():
          ell((0, 0.0, 3.46), (1.1, 0.98, 0.95), part="Head", k=0.1, tag="head"),
          ell((0, 0.2, 3.1), (0.95, 0.72, 0.56), part="Head", k=0.25, tag="head"),
          ell((0, 0.8, 3.1), (0.46, 0.4, 0.33), part="Head", k=0.22, tag="muzzle")]
+    ear_in, ear_paints = "#EDB184", []
+    EAR = {1: dict(pts=[(0.7, -0.08, 3.98), (0.89, -0.06, 4.07), (1.07, -0.02, 3.96), (1.2, 0.03, 3.71),
+                        (1.27, 0.07, 3.42), (1.29, 0.1, 3.14), (1.26, 0.12, 2.9)],
+                   kw=dict(width=((0, 0.23), (0.68, 0.37)), phi=(10, 45), cup=0.14, lip=0.08, lip_at=0.5)),
+           -1: dict(pts=[(-0.7, -0.08, 3.97), (-0.9, -0.06, 4.05), (-1.08, -0.01, 3.93), (-1.22, 0.05, 3.68),
+                         (-1.3, 0.1, 3.38), (-1.33, 0.14, 3.1), (-1.32, 0.17, 2.85)],
+                    kw=dict(width=((0, 0.23), (0.7, 0.38)), phi=(10, 50), cup=0.13, lip=0.1, lip_at=0.5))}
     for sx in (-1, 1):
         P += [ell((sx * 0.62, 0.45, 3.02), (0.42, 0.4, 0.36), part="Head", k=0.22, tag="head"),     # cheeks
-              # floppy ears: a root on the skull, then a flat drop hanging beside the cheek
-              ell((sx * 0.86, -0.05, 4.02), (0.3, 0.3, 0.24), part="Head", col=car, k=0.14, tag="ear"),
-              ell((sx * 1.2, -0.02, 3.52), (0.2, 0.36, 0.62), rot=(4, sx * 13, sx * 8), part="Head", col=car,
-                  k=0.16, tag="ear")]
+              ]
+        if os.environ.get("NUBI_EARS") == "bun":          # the first ears (until 2026-12-22): two round drops
+            P += [ell((sx * 0.86, -0.05, 4.02), (0.3, 0.3, 0.24), part="Head", col=car, k=0.14, tag="ear"),
+                  ell((sx * 1.2, -0.02, 3.52), (0.2, 0.36, 0.62), rot=(4, sx * 13, sx * 8), part="Head", col=car,
+                      k=0.16, tag="ear")]
+            continue
+        # CEO request (2026-12-22): natural floppy ears. A thin leaf grows out of the upper side of the head from
+        # a soft low mound, lifts a little (the fold at the root), turns over and falls along the cheek; narrow
+        # at the root, widest in the lower third, round tip, front edge curled out so the lighter inner side
+        # shows. The left ear (x < 0) hangs a touch lower and more open than the right one.
+        e_ = EAR[sx]
+        P += [ell((sx * 0.9, -0.05, 4.01), (0.3, 0.33, 0.15), rot=(0, sx * 44, 0), part="Head", col=car, k=0.16,
+                  tag="ear"),
+              leaf(e_["pts"], sx=sx, part="Head", col=car, k=0.05, tag="ear",
+                   name="Right Ear" if sx > 0 else "Left Ear", **e_["kw"])]
+        ear_paints.append(leaf(e_["pts"], sx=sx, part="Head", op="paint", col=ear_in, edge=0.012, alpha=0.95,
+                               shift=0.6, inset=0.035, grow=0.78, t_from=0.26, u_from=-0.75, wrap=0.6,
+                               **e_["kw"]))
     P += limbs(col=None) + neck(0.38)
-    P += [cone((0, -0.5, 1.05), (0, -0.92, 1.5), 0.15, 0.1, part="Torso", col=car, k=0.1, tag="tail")]
+    # the tail (2026-12-22): grows out of the back through the shorts, slim, tapering, curving up;
+    # caramel from the root, set just under the waistband, leaning a little to one side. NUBI_TAIL=stick builds the first one (a straight brown cone)
+    TAIL = [(0, -0.3, 1.36), (0, -0.6, 1.35), (0.03, -0.84, 1.43), (0.09, -0.98, 1.64), (0.16, -1.0, 1.86),
+            (0.21, -0.93, 2.02)]
+    if os.environ.get("NUBI_TAIL") == "stick":
+        P += [cone((0, -0.5, 1.05), (0, -0.92, 1.5), 0.15, 0.1, part="Torso", col=car, k=0.1, tag="tail")]
+    else:
+        P += [tube(TAIL, (0.175, 0.16, 0.135, 0.115, 0.095, 0.07), part="Torso", col=car, k=0.05, tag="tail", name="Tail",
+                   t0=0.3)]
     paints = [ell((0, 0.5, 1.42), (0.5, 0.4, 0.58), op="paint", col=white, edge=0.08, alpha=0.9),
               hpaint((0.5, 0.9, 3.56), (0.44, 0.5, 0.47), car, 0.11, 0.9, rot=(0, 15, 0)),            # eye patch
               hpaint((0, 1.0, 3.04), (0.5, 0.5, 0.36), white, 0.08, 0.9)]
-    paints += blush(0.84, 0.82, 3.12)
+    paints += blush(0.84, 0.82, 3.12) + ear_paints
+    if os.environ.get("NUBI_TAIL") != "stick":            # caramel all round the root: no skin colour at the tail
+        paints.append(tube(TAIL, (0.3, 0.27, 0.22, 0.2, 0.18, 0.15), op="paint", col=car, edge=0.02))
     for sx in (-1, 1):
         paints += [ell((sx * 0.47, 0.3, 0.0), (0.16, 0.2, 0.06), op="paint", col=pad, edge=0.02)]
     scarf = dict(name="scarf", kind="knit", col="#E2413C", over=[], vox=0.03,
@@ -1203,7 +1394,9 @@ def nubi():
                       box((0.34, 0.0, 2.25), (0.085, 1.2, 0.5), 0.04),                           # straps
                       box((-0.34, 0.0, 2.25), (0.085, 1.2, 0.5), 0.04), k=0.04, op="add"),
                 box((0, 0, 0.34), (1.5, 1.5, 0.36), 0.02, op="sub", k=0.03),                     # short legs
-                cone((0, -0.42, 1.0), (0, -0.98, 1.56), 0.21, 0.17, op="sub", k=0.03)],          # a hole for the tail
+                (cone((0, -0.42, 1.0), (0, -0.98, 1.56), 0.21, 0.17, op="sub", k=0.03)           # a hole for the tail
+                 if os.environ.get("NUBI_TAIL") == "stick" else
+                 tube(TAIL, (0.165, 0.15, 0.125, 0.105, 0.085, 0.06), op="sub", k=0.0))],   # the cloth closes on the tail
         extra_after=[box((0.13, 0.69, 1.74), (0.19, 0.08, 0.13), 0.05, k=0.03)],                # chest pocket (clear of the scarf end)
         paints=[box((0.13, 0.8, 1.74), (0.21, 0.22, 0.15), 0.01, op="paint", col=pcream, edge=0.01),
                 box((0, 0, 1.5), (1.2, 1.2, 0.03), 0.01, op="paint", col=seam, edge=0.01),

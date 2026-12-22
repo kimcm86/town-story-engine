@@ -529,6 +529,11 @@ def track_d(x, y):
     return math.hypot(x - R, y - (Y0 if y < Y0 else Y1)) - R
 
 
+def ground_kind(x, y):
+    """sets.ground_kind: the rubber track (feet kick up nothing there, no air seeds drawn over it) or grass."""
+    return "track" if abs(track_d(x, y)) <= HALF + 0.6 else "grass"
+
+
 def _centre(n_arc=44):
     """The centre line of the bends and the far straight, from the north end of the race straight round to its
     south end: [(x, y, nx, ny)] with (nx, ny) = the outward normal."""
@@ -638,22 +643,93 @@ def _bench(G, y0, y1, M):
         G.blob((-26.6, yc + dy, 1.62), (0.5, 0.5, 0.2), m, 12, 7)
 
 
+def _drape(G, path, y0, y1, th, material, round_y=0.12):
+    """A cloth lying over something: path = [(x, z), ...] is its middle line across, it runs from y0 to y1 and is
+    th thick, with soft long edges."""
+    path = np.asarray(path, np.float32)
+    tan = np.gradient(path, axis=0)
+    tan /= np.maximum(np.linalg.norm(tan, axis=1, keepdims=True), 1e-6)
+    nrm = np.stack([-tan[:, 1], tan[:, 0]], 1)
+    ys = [(y0, 0.0), (y0 + round_y, 1.0), (y1 - round_y, 1.0), (y1, 0.0)]
+    v, q = [], []
+    for (px, pz), (nx, nz) in zip(path, nrm):
+        for sgn in (1.0, -1.0):
+            order = ys if sgn > 0 else ys[::-1]
+            for y, full in order:
+                h = th / 2 * (0.25 + 0.75 * full) * sgn
+                v.append((px + nx * h, y, pz + nz * h))
+    m = 2 * len(ys)
+    for i in range(len(path) - 1):
+        for j in range(m):
+            q.append((i * m + j, i * m + (j + 1) % m, (i + 1) * m + (j + 1) % m, (i + 1) * m + j))
+    last = (len(path) - 1) * m
+    tris = [(0, j + 1, j) for j in range(1, m - 1)] + [(last, last + j, last + j + 1) for j in range(1, m - 1)]
+    G.raw(v, q, tris, material)
+
+
+def _ball(G, c, r, m, band):
+    """A play ball with a stripe round its middle (a plain ball reads as a scoop of ice cream)."""
+    G.blob(c, (r, r, r), m, 14, 9)
+    R = _rot(0.5 + c[0] % 1.0, c[1] % 3.0)
+    th = np.linspace(0, 2 * np.pi, 21)
+    v = [(math.cos(t) * math.cos(e) * r * 1.02, math.sin(t) * math.cos(e) * r * 1.02, math.sin(e) * r * 1.02)
+         for t in th for e in (-0.24, 0.0, 0.24)]                      # a band of the ball's own skin, a hair bigger
+    q = [(i * 3 + j, (i + 1) * 3 + j, (i + 1) * 3 + j + 1, i * 3 + j + 1) for i in range(20) for j in range(2)]
+    G.raw(np.array(v, np.float32) @ R.T + np.array(c, np.float32), q, None, band, shadow=False)
+
+
 def _corner_details(G, M, pastel):
-    """Small lived-in things in the corners (never in the lanes or the camera band): a tub of balls by the first
-    bench, a towel left on the second, a watering can by the hedge flowers."""
+    """Small lived-in things in the corners (never in the lanes or the camera band): a basket of balls by the
+    first bench, a towel left over the second, a watering can by the hedge flowers.
+    Basket: wide and low (wider than it is high), a rolled rim, a handle each side, striped balls heaped in it.
+    Towel: a thin cloth that follows the seat (flat on top, hanging down the front and the back), a stripe near
+    each end, clear of the cushions."""
     bx, by = -26.3, 28.6
-    G.tube([(bx, by, 0.0), (bx, by, 0.95)], [0.62, 0.78], M["c1"], segs=14, cap=0.2)
-    G.tube([(bx, by, 0.9), (bx, by, 1.0)], [0.82, 0.82], M["seat"], segs=14, cap=0.4)
-    for k, (dx, dy, dz) in enumerate(((-0.25, -0.1, 1.05), (0.3, 0.15, 1.0), (0.0, 0.32, 1.25))):
-        G.blob((bx + dx, by + dy, dz), (0.36, 0.36, 0.36), pastel[(3, 5, 2)[k]], 12, 8)
-    G.blob((bx + 1.3, by + 0.5, 0.36), (0.36, 0.36, 0.36), pastel[4], 12, 8)                    # one rolled out
-    _rbox(G, (-26.55, 49.2, 1.5), (0.66, 0.8, 0.06), 0.05, pastel[3], 10, 6)                   # towel on bench 2
-    _rbox(G, (-25.93, 49.2, 1.2), (0.05, 0.8, 0.3), 0.05, pastel[3], 10, 6)
+    G.tube([(bx, by, 0.0), (bx, by, 0.72)], [1.0, 1.22], M["c1"], segs=18, cap=0.05)           # wide low basket
+    ring = [(bx + 1.24 * math.cos(t), by + 1.24 * math.sin(t), 0.74) for t in np.linspace(0, 2 * np.pi, 25)]
+    G.tube(ring, 0.1, M["seat"], segs=6, cap=None)                                             # rolled rim
+    G.blob((bx, by, 0.6), (1.12, 1.12, 0.12), M["seat2"], 16, 5, shadow=False)                 # the inside
+    for s in (-1, 1):                                                                          # a handle each side
+        G.tube([(bx + 0.42 * math.cos(t), by + s * 1.33, 0.72 - 0.3 * math.sin(t)) for t in np.linspace(0, math.pi, 9)],
+               0.065, M["seat"], segs=5)
+    for k, (dx, dy, dz) in enumerate(((-0.5, -0.3, 0.86), (0.45, -0.35, 0.84), (0.05, 0.45, 0.88), (0.0, -0.05, 1.3))):
+        _ball(G, (bx + dx, by + dy, dz), 0.44, pastel[(3, 5, 2, 4)[k]], M["pole"])
+    _ball(G, (bx + 2.1, by + 0.9, 0.44), 0.44, pastel[1], M["pole"])                            # one rolled out
+    ty = 46.2                                                                                  # towel over bench 2
+    xs0, xs1, top = -25.98, -27.22, 1.45
+    path = [(xs0 + 0.05, 0.72), (xs0 + 0.05, top - 0.12), (xs0 - 0.08, top + 0.03), (-26.6, top + 0.035),
+            (xs1 + 0.08, top + 0.03), (xs1 - 0.05, top - 0.12), (xs1 - 0.05, 1.08)]
+    path = [path[0]] + [tuple(p) for p in np.array(path[1:-1])] + [path[-1]]
+    _drape(G, path, ty - 0.75, ty + 0.75, 0.07, pastel[3])
+    for yy in (ty - 0.5, ty + 0.5):                                                            # a stripe near each end
+        _drape(G, [(x + (0.012 if i < 2 else -0.012 if i > 4 else 0.0), z + (0.012 if 1 < i < 5 else 0.0)) for i, (x, z) in enumerate(path)],
+               yy - 0.09, yy + 0.09, 0.075, M["pole"], round_y=0.03)
     wx, wy = -29.6, 62.6                                                                       # watering can
     G.tube([(wx, wy, 0.0), (wx, wy, 0.85)], [0.46, 0.4], pastel[2], segs=12, cap=0.25)
     G.tube([(wx + 0.38, wy, 0.3), (wx + 0.95, wy, 0.95)], [0.11, 0.08], pastel[2], segs=6)
     G.blob((wx + 1.0, wy, 1.0), (0.17, 0.17, 0.12), M["seat"], 8, 5)
     G.tube([(wx - 0.35, wy, 0.75), (wx - 0.75, wy, 0.55), (wx - 0.4, wy, 0.2)], 0.07, pastel[2], segs=6)
+
+
+def _cloth_flag(G, x, y, z_top, L, H, d, m, sway, ph=0.0, nu=12, nv=6):
+    """A cloth flag: one whole edge on the pole at (x, y), z_top down to z_top - H; it reaches L out along d =
+    (dx, dy), ripples like cloth in a light wind, droops a little, and its two free corners are round."""
+    px, py = -d[1], d[0]
+    v, q = [], []
+    for i in range(nu + 1):
+        u = i / nu
+        e = max(0.0, (u - 0.72) / 0.28)
+        half = H / 2 * (1.0 - 0.55 * e ** 2.2)                       # round free corners
+        rip = 0.11 * L * u * math.sin(2 * math.pi * 1.15 * u + ph)
+        for j in range(nv + 1):
+            w = 2.0 * j / nv - 1.0
+            z = z_top - H / 2 - w * half - 0.16 * L * u * u + 0.05 * H * math.sin(2 * math.pi * u + ph) * w
+            v.append((x + d[0] * L * u + px * rip, y + d[1] * L * u + py * rip, z))
+    for i in range(nu):
+        for j in range(nv):
+            a = i * (nv + 1) + j
+            q.append((a, a + nv + 1, a + nv + 2, a + 1))
+    G.raw(v, q, None, m, shadow=False, sway=sway)
 
 
 def _bunting(G, x, M, flags, rng, ys=POLES_Y, top=7.0):
@@ -683,23 +759,26 @@ def _bunting(G, x, M, flags, rng, ys=POLES_Y, top=7.0):
 
 
 def _marker(G, x, y, M, m, rng):
-    """A slim marker flag beside the track: things like this sweep past a tracking camera. 2.6 high, round flag."""
+    """A slim marker flag beside the track: things like this sweep past a tracking camera. 2.6 high, a small
+    cloth flag (one edge on the pole, round free corners)."""
     sw = (0.3, 2.4, 0.07, 0.4 * y)
     G.tube([(x, y, -0.05), (x, y, 2.5)], [0.085, 0.07], M["pole"], segs=6, sway=sw, cap=0.8)
     G.blob((x, y, 0.0), (0.24, 0.24, 0.12), M["pole"], 8, 5)
-    G.blob((x, y + 0.42, 2.12), (0.05, 0.4, 0.34), m, 12, 7, shadow=False, sway=sw)
+    _cloth_flag(G, x, y + 0.06, 2.46, 0.78, 0.62, (0.0, 1.0), m, sw, ph=0.3 * y)
     G.blob((x, y, 2.6), (0.13, 0.13, 0.13), M["bead"], 8, 6, sway=sw)
 
 
 def _start_flag(G, x, y, M, m, m2, rng, h=4.3):
-    """A taller flag beside the start line (both sides): a pole on a round foot with two soft pennants that wave
-    clearly, so the opening shot is alive. Outside the lanes and the starter's place; nothing over a head."""
+    """A taller flag beside the start line (both sides): a pole on a round foot with one cloth flag (one edge on
+    the pole, round free corners, a stripe in a second colour) that waves clearly, so the opening shot is alive.
+    Outside the lanes and the starter's place; nothing over a head."""
     sw = (0.4, h, 0.2, 0.9 * x + 0.4 * y)
     G.tube([(x, y, -0.05), (x, y, h)], [0.11, 0.085], M["pole"], segs=8, sway=sw, cap=0.8)
     G.blob((x, y, 0.0), (0.34, 0.34, 0.16), M["pole"], 10, 5)
     side = 1.0 if x > 0 else -1.0
-    G.blob((x + side * 0.72, y, h - 0.62), (0.7, 0.05, 0.5), m, 14, 8, shadow=False, sway=sw)
-    G.blob((x + side * 0.5, y, h - 1.5), (0.48, 0.05, 0.34), m2, 12, 7, shadow=False, sway=sw)
+    _cloth_flag(G, x + side * 0.08, y, h - 0.08, 1.25, 1.2, (side, 0.0), m, sw, ph=0.7 * x)
+    _cloth_flag(G, x + side * 0.08, y - 0.012, h - 0.08 - 0.42, 1.24, 0.36, (side, 0.0), m2, sw, ph=0.7 * x)   # the stripe
+    _cloth_flag(G, x + side * 0.08, y + 0.012, h - 0.08 - 0.42, 1.24, 0.36, (side, 0.0), m2, sw, ph=0.7 * x)
     G.blob((x, y, h + 0.1), (0.17, 0.17, 0.17), M["bead"], 8, 6, sway=sw)
 
 
@@ -710,9 +789,14 @@ def _arch(G, balloons, pot, rng):
     for k in range(n):
         a = math.pi * k / (n - 1)
         x, z = -hx * math.cos(a), 0.9 + hz * max(0.0, math.sin(a)) ** 0.85
-        r = 1.05 + 0.12 * math.sin(k * 2.3)
+        r = 0.9 + 0.08 * math.sin(k * 2.3)                               # neighbours touch and press a little, no more
         sw = (0.0, 12.0, 0.14, 0.2 * x)
-        G.blob((x, ARCH_Y + 0.25 * math.sin(k * 1.9), z), (r, r, r * 1.08), balloons[k % len(balloons)], 14, 9, sway=sw)
+        by_ = ARCH_Y + 0.25 * math.sin(k * 1.9)
+        G.blob((x, by_, z), (r, r, r * 1.08), balloons[k % len(balloons)], 14, 9, sway=sw)
+        ix, iz = math.cos(a), -max(0.25, math.sin(a))                    # the tied end points into the arch
+        il = math.hypot(ix, iz)
+        G.blob((x + ix / il * r * 1.0, by_, z + iz / il * r * 1.05), (0.17, 0.17, 0.17), balloons[k % len(balloons)], 8, 5,
+               shadow=False, sway=sw)
         if k % 2 == 0:                                                   # a smaller one tucked in front
             a2 = a + 0.05
             G.blob((-hx * math.cos(a2) * 0.985, ARCH_Y - 0.85, 0.9 + hz * max(0.0, math.sin(a2)) ** 0.85 - 0.1), (0.6, 0.6, 0.64),
@@ -725,7 +809,7 @@ def _podium(G, M):
     x, y = PODIUM
     for dx, h, m in ((0.0, 1.15, M["c2"]), (-2.3, 0.8, M["c1"]), (2.3, 0.5, M["c3"])):
         _rbox(G, (x + dx, y, h / 2), (1.12, 1.1, h / 2 + 0.03), 0.22, m, 12, 8)
-        G.blob((x + dx, y - 1.08, h * 0.55), (0.3, 0.08, 0.3), M["seat"], 10, 6)       # a plain round badge, no number
+        G.blob((x + dx, y - 1.115, h * 0.55), (0.3, 0.035, 0.3), M["seat"], 12, 4, shadow=False)   # a flat round badge, no number
 
 
 # ------------------------------------------------------------------ where things may stand
