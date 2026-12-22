@@ -198,6 +198,7 @@ def chain(a, legs, scene=None, T0=0.0, start="stand", through=False, dur=None, b
     t0 = max(0.0, legs[0]["t"])
     tr = traits(a.name)
     L = leg_len(a.avatar)
+    size = getattr(a, "size", 1.0)                   # plan "heights": bounce and leap height grow with the friend
     x0, y0, yaw0 = a.value("root.x", t0), a.value("root.y", t0), a.value("root.yaw", t0)
     legs = [dict(lg) for lg in legs]
     for lg in legs:
@@ -214,8 +215,10 @@ def chain(a, legs, scene=None, T0=0.0, start="stand", through=False, dur=None, b
         px, py = (legs[-2]["to"] if len(legs) > 1 else (x0, y0))
         tx, ty = legs[-1]["to"]
         d = math.hypot(tx - px, ty - py) or 1.0
-        k = max(0.7, 0.1 * legs[-1]["v"]) / d
-        legs.append(dict(legs[-1], kind="run", to=(tx + (tx - px) * k, ty + (ty - py) * k), _after=True))
+        stick = legs[-1].get("land", "stick") != "steps"       # default: hold the landing (soft squash, happy
+        k = (0.45 if stick else max(0.7, 0.1 * legs[-1]["v"])) / d    # bounce-up); "land": "steps" = two small steps
+        legs.append(dict(legs[-1], kind="run", to=(tx + (tx - px) * k, ty + (ty - py) * k), _after=True,
+                         _stick=stick))
     pts = [(x0, y0)] + [tuple(lg["to"]) for lg in legs]
     if through:
         (px, py), (qx, qy) = pts[-2], pts[-1]
@@ -413,6 +416,9 @@ def chain(a, legs, scene=None, T0=0.0, start="stand", through=False, dur=None, b
     a._flow_leaps = getattr(a, "_flow_leaps", []) + [
         dict(t0=ts[lp[0]], t1=ts[min(n - 1, lp[1] + 1)], pos=path.pos(ss[min(n - 1, lp[1] + 1)])) for lp in leaps]
     lead_t = 0.10                                      # the pose starts changing this long before take-off
+    stick_t = None                                     # landing time of a leap that ends the trip and is held
+    if leaps and not through and legs[-1].get("_stick"):
+        stick_t = ts[min(n - 1, leaps[-1][1] + 1)]
 
     win_cache = {}
 
@@ -485,6 +491,8 @@ def chain(a, legs, scene=None, T0=0.0, start="stand", through=False, dur=None, b
         # ---- torso
         pb = G["pb"] * W * math.cos(2 * math.pi * (pc - 0.08))
         lean = (G["lean"] + tr["lean"] * run_k) * W * min(1.3, v / max(1.0, G["speed"]))
+        if legs[gi[i]].get("lean"):                    # "lean": deg on the verb: pulling or pushing something
+            lean += legs[gi[i]]["lean"] * W
         if burst_t is not None and tt - burst_t < BURST["time"]:
             lean += BURST["lean"] * W * (1 - _smooth((tt - burst_t) / BURST["time"]))
         pitch = lean + pb
@@ -506,7 +514,7 @@ def chain(a, legs, scene=None, T0=0.0, start="stand", through=False, dur=None, b
                     hz = lp[2] * 4 * u * (1 - u)
                     q = max(q, min(1.0, 0.5 + u / 0.15 * 0.5) * (1.0 - _smooth((u - 0.82) / 0.18)))
                     sq += -0.07 * math.sin(math.pi * min(1.0, u / 0.5)) * (1 - u)   # stretch on the way up
-                else:
+                elif not stick_t or abs(tb - stick_t) > 1e-6:
                     u = (tt - tb) / 0.4
                     sq += 0.17 * math.exp(-5.0 * u) * math.cos(7.0 * u) * (1 - u)   # landing squash + rebound
         pitch = pitch * (1 - q) + q * 4.0
@@ -540,6 +548,8 @@ def chain(a, legs, scene=None, T0=0.0, start="stand", through=False, dur=None, b
         h = G["bounce"] * tr["bounce"] * W * (0.5 - 0.5 * math.cos(2 * math.pi * pc)) * (1 - q) \
             * min(1.2, v / max(1.0, G["speed"]))
         h += hz
+        if size != 1.0:
+            h *= size
         # ---- arms (an arm that another move holds up keeps out of the swing)
         ph_a = pc - tr["lag"]
         A = G["arm"] * tr["arm"] * W * min(1.15, 0.5 + 0.5 * v / max(1.0, G["speed"]))
@@ -547,6 +557,9 @@ def chain(a, legs, scene=None, T0=0.0, start="stand", through=False, dur=None, b
         for g_, sgn in (("larm", 1.0), ("rarm", -1.0)):
             busy = abs(actor._raw(g_ + ".swing", tt)) + abs(actor._raw(g_ + ".raise", tt))
             ka = 1.0 - _smooth((busy - 15.0) / 35.0)
+            hold_ = getattr(actor, "_arm_hold", None)  # a hand on a rope ("grab"): no swing at all in that arm
+            if hold_ and g_ in hold_ and hold_[g_][0] <= tt <= hold_[g_][1]:
+                ka *= 1.0 - _smooth((tt - hold_[g_][0]) / 0.2)
             sw = fwd + sgn * A * math.sin(math.pi * ph_a)
             ra = (G["arm_raise"] + tr["raise_"] * run_k) * W \
                 + 4.0 * W * run_k * (0.5 + 0.5 * math.cos(2 * math.pi * ph_a))
@@ -574,7 +587,54 @@ def chain(a, legs, scene=None, T0=0.0, start="stand", through=False, dur=None, b
         return out
 
     a.layer(_flow)
+    if stick_t:
+        _stick_landing(a, stick_t, size)
+        return max(t_end, stick_t + STICK["end"])
     return t_end
+
+
+# A leap that ends the trip: the friend HOLDS the landing (soft, deep squash, arms out for balance, head down
+# then up), then a happy little bounce-up with both arms thrown up, and settles. Times in s after the landing.
+STICK = dict(sink=0.10, hold=0.34, up=0.50, air=0.30, end=1.12, squash=0.17, hop=0.8)
+
+
+def _stick_landing(a, t_land, size=1.0):
+    S_ = STICK
+    t_hop = t_land + S_["up"]                          # feet leave the ground
+    t_down = t_hop + S_["air"]
+
+    @a.layer
+    def _stick(actor, tt):
+        u = tt - t_land
+        if u <= 0 or u >= S_["end"]:
+            return {}
+        if u < S_["up"]:                               # sink in fast, hold soft, start to push
+            k = _smooth(u / S_["sink"]) * (1.0 - 0.25 * _smooth((u - S_["hold"]) / (S_["up"] - S_["hold"])))
+            breathe = 0.02 * math.sin(2 * math.pi * (u - S_["sink"]) / 0.5) if u > S_["sink"] else 0.0
+            pitch = 15.0 * k
+            return {"root.squash": (S_["squash"] + breathe) * k, "torso.pitch": pitch, "lleg.swing": pitch,
+                    "rleg.swing": pitch, "legs.raise": 5.0 * k, "head.nod": 16.0 * k * (1 - _smooth(u / S_["hold"])) - 6.0 * k * _smooth(u / S_["hold"]),
+                    "arms.raise": 52.0 * k, "arms.swing": 18.0 * k}
+        if u < S_["up"] + S_["air"]:                   # the happy bounce-up: stretch, arms up
+            v = (u - S_["up"]) / S_["air"]
+            z = S_["hop"] * size * 4 * v * (1 - v)
+            thr = min(1.0, v / 0.25)
+            return {"root.z": z, "root.squash": 0.18 * (1 - thr) - 0.1 * math.sin(math.pi * v),
+                    "torso.pitch": 11.0 * (1 - thr) - 4.0 * math.sin(math.pi * v),
+                    "lleg.swing": 11.0 * (1 - thr) - 4.0 * math.sin(math.pi * v) + 10.0 * math.sin(math.pi * v),
+                    "rleg.swing": 11.0 * (1 - thr) - 4.0 * math.sin(math.pi * v) - 8.0 * math.sin(math.pi * v),
+                    "legs.raise": 5.0 * (1 - thr) + 8.0 * math.sin(math.pi * v),
+                    "head.nod": -6.0 * (1 - thr) - 10.0 * thr,
+                    "arms.swing": 18.0 + (150.0 - 18.0) * _smooth(v / 0.3),      # a wide V beside the big head
+                    "arms.raise": 52.0 + (58.0 - 52.0) * _smooth(v / 0.3)}
+        w = (u - S_["up"] - S_["air"]) / (S_["end"] - S_["up"] - S_["air"])      # small landing, arms come down
+        e = math.exp(-4.0 * w) * math.cos(7.5 * w) * (1 - w)
+        d = 1 - _smooth(w / 0.8)
+        return {"root.squash": 0.1 * e, "torso.pitch": 5.0 * e, "lleg.swing": 5.0 * e, "rleg.swing": 5.0 * e,
+                "head.nod": -10.0 * d + 6.0 * e, "arms.swing": 150.0 * d * d, "arms.raise": 58.0 * d + 14.0 * e}
+
+    a.event(t_hop, "takeoff")
+    a.event(t_down, "land", heavy=0.4)
 
 
 def ready(a, t, until=None, scene=None):

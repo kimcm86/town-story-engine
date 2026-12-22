@@ -44,6 +44,10 @@ PROPS = {
     "bike":         dict(size=(0.7, 4.6, 3.0)),
     "swing_set":    dict(size=(10.0, 4.0, 7.0)),
     "swing_frame":  dict(size=(10.0, 4.0, 7.0)),          # swing_set without seats ("swing" verb, moves/swing.py)
+    # the kids swing (2026-12-22): a frame sized for the big-headed friends (bar 9.9 up, seats 6.2 apart). Use it
+    # instead of swing_set in kids plans; "sit" / "swing" on "swing1" / "swing2" work the same.
+    "swing_set_kids": dict(size=(15.0, 5.6, 10.3)),
+    "swing_frame_kids": dict(size=(15.0, 5.6, 10.3)),
     "bleachers":    dict(size=(12.0, 6.0, 4.5)),
     "stairs":       dict(size=(5.0, 6.0, 3.0)),
     "remote_floor": dict(size=(0.4, 1.3, 0.18)),
@@ -71,6 +75,7 @@ PROPS = {
     "door_leaf":    dict(size=(3.6, 0.4, 5.6)),
     "statue_broken": dict(size=(4.4, 4.4, 8.4)),
     "puddle":       dict(size=(4.4, 4.4, 0.1)),
+    "puddle_kids":  dict(size=(4.6, 4.4, 0.1)),          # light-blue friendly puddle for kids scenes (splash)
     "fallen_slab":  dict(size=(9.0, 7.0, 7.5)),
     "map_paper":    dict(size=(1.5, 0.05, 1.15), hand=True),
     "map_stack":    dict(size=(2.6, 2.0, 9.8)),
@@ -108,16 +113,17 @@ PROPS = {
     # sled (2026-12-22): a long toboggan for THREE friends in a row. seats = (x, y) of each sitter in prop space,
     # FRONT to back (front = +y), seat_h = the seat top. Plan: {"do": "sit", "on": "sled1"} (1 = front); when the
     # sled prop has a "path" the sitter travels with it (STORY_PIPELINE 8, "Sled"). The gaps are the smallest that
-    # keep three big heads apart (checked with pipo, miso, tavi): 2.7 behind seat 1, 3.3 behind seat 2, so the
+    # keep three big heads apart (checked with pipo, miso, tavi): 2.7 behind seat 1, 3.45 behind seat 2 (seat 3 went
+    # 0.15 back after the review: tavi's nose touched the head in front), so the
     # friend with the longest muzzle (tavi) sits LAST or first, never in the middle behind a head.
-    "sled":         dict(size=(2.8, 10.2, 1.4), seats=((0.0, 2.6), (0.0, -0.1), (0.0, -3.4)), seat_h=0.45),
+    "sled":         dict(size=(2.8, 10.2, 1.4), seats=((0.0, 2.6), (0.0, -0.1), (0.0, -3.55)), seat_h=0.45),
     # sled_pull: the same sled, rope pulled out ahead (+y) at fist height 1.19. pull_spots = (x, y, hand): where
     # a friend stands, facing the way the sled is pulled, so that fist is on a rope knot when the arm is at
     # pull_pose (that hand's arm 22 deg out: "rarm.raise" for "r", "larm.raise" for "l"). Two friends share the
     # first knot (left and right of the rope), the third leads at the second knot.
     # Plan: {"prop": "sled_pull", "tow": "tavi"} makes the sled follow that walker (STORY_PIPELINE 8, "Sled").
     # size y is the sled body + the rope ahead (y -5.0 .. 10.75): the origin is the sled's own middle, as "sled".
-    "sled_pull":    dict(size=(2.8, 15.8, 1.4), seats=((0.0, 2.6), (0.0, -0.1), (0.0, -3.4)), seat_h=0.45,
+    "sled_pull":    dict(size=(2.8, 15.8, 1.4), seats=((0.0, 2.6), (0.0, -0.1), (0.0, -3.55)), seat_h=0.45,
                          pull_spots=((-1.6, 6.55, "r"), (1.6, 6.55, "l"), (-1.6, 9.85, "r")), pull_pose=22.0),
     # snowman (2026-12-22): two balls, face toward +y, 4.53 tall. A second, smaller one: "scale": 0.8 on the plan
     # prop entry. Stand white friends (sori, somi, nubi) 2+ studs away; next to it a warm-coloured friend reads best.
@@ -127,6 +133,8 @@ PROPS = {
 for _c in ("red", "blue"):                                # moving seat + two ropes, origin at the top bar;
     for _h in (55, 100, 150, 190):                        # the number = half the rope distance x 100
         PROPS["swing_seat_%s_%d" % (_c, _h)] = dict(size=(_h / 50.0 + 0.3, 0.6, 0.2))
+    for _h in range(150, 261, 10):                        # the same for swing_set_kids (longer ropes)
+        PROPS["swing_seatk_%s_%d" % (_c, _h)] = dict(size=(_h / 50.0 + 0.3, 0.7, 0.2))
 HAND = {k for k, v in PROPS.items() if v.get("hand")}
 
 # Furniture tops per set: name -> (x0, y0, x1, y1, z). A prop "on" one gets z = top and x/y clamped inside.
@@ -147,6 +155,8 @@ SEATS = {
     "map_room": {"chair": (0.0, -6.4, 0.0, 1.6)},
 }
 SWING_SEATS = ((-2.2, 0.0), (2.2, 0.0))       # seat offsets inside a swing_set prop; seat top 1.66
+SWING_SEATS_KIDS = ((-3.1, 0.0), (3.1, 0.0))  # ... inside a swing_set_kids prop; seat top 1.66
+SWING_PROPS = ("swing_set", "swing_set_kids")
 
 
 def seat(set_name, name, props=()):
@@ -155,8 +165,8 @@ def seat(set_name, name, props=()):
     if name.startswith("swing"):
         k = int(name[5:] or 1) - 1
         for p in props:
-            if p.get("prop") == "swing_set":
-                ox, oy = SWING_SEATS[k]
+            if p.get("prop") in SWING_PROPS:
+                ox, oy = (SWING_SEATS_KIDS if p["prop"] == "swing_set_kids" else SWING_SEATS)[k]
                 c, s = math.cos(math.radians(p.get("yaw", 0))), math.sin(math.radians(p.get("yaw", 0)))
                 x, y = p["pos"][0] + ox * c - oy * s, p["pos"][1] + ox * s + oy * c
                 return dict(x=x, y=y, yaw=p.get("yaw", 0), h=1.66)

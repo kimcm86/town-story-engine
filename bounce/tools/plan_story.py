@@ -63,6 +63,7 @@ import use as U  # noqa: E402
 import flow as FLW  # noqa: E402
 import swing as SW  # noqa: E402
 import kidjump as KJ  # noqa: E402
+import heights as HT  # noqa: E402
 
 F = anim.F30
 FPS = 24
@@ -475,12 +476,82 @@ def climb_to(a, t, z, dur=None):
     a.climb_keys.sort(key=lambda k_: k_[0])
 
 
+def _pchip(ts, vs, rest0, rest1):
+    """Slopes of a monotone cubic (pchip: no overshoot) through (ts, vs). rest0 / rest1: zero speed at the first /
+    last key (the prop starts from rest / eases to a stop), else it is already moving there."""
+    n = len(ts)
+    h = [ts[i + 1] - ts[i] for i in range(n - 1)]
+    dl = [(vs[i + 1] - vs[i]) / h[i] for i in range(n - 1)]
+    m = [0.0] * n
+    for i in range(1, n - 1):
+        if dl[i - 1] * dl[i] > 0:
+            w1, w2 = 2 * h[i] + h[i - 1], h[i] + 2 * h[i - 1]
+            m[i] = (w1 + w2) / (w1 / dl[i - 1] + w2 / dl[i])
+    for i, j, rest in ((0, 0, rest0), (n - 1, n - 2, rest1)):
+        if rest or n < 2:
+            continue
+        if n == 2:
+            m[i] = dl[0]
+            continue
+        k = 1 if i == 0 else n - 3                    # one-sided three-point end slope, kept monotone
+        e = ((2 * h[j] + h[k]) * dl[j] - h[j] * dl[k]) / (h[j] + h[k])
+        if e * dl[j] <= 0:
+            e = 0.0
+        elif dl[j] * dl[k] <= 0 and abs(e) > 3 * abs(dl[j]):
+            e = 3 * dl[j]
+        m[i] = e
+    return m
+
+
+def _smooth_path(pr, at):
+    """A plan prop with "path" and "smooth": true -> fn(t) = (x, y, z, yaw, pitch[, scale]): every channel is a
+    smooth no-overshoot curve through the keys instead of straight pieces, so the prop speeds up and slows down
+    gently. It starts from rest and eases to a stop on the last key; "from": "moving" / "through": true keep it
+    moving at the first / last key (a beat that cuts in or out mid-slide). Key times are snapped to frames.
+    The sitters (_prop_at) and the drawn prop (lp["path"], one key per frame) read this same function."""
+    if "_sp" not in pr:
+        pz = (list(pr.get("pos", (0, 0, 0))) + [0.0])[2]
+        ks = {}
+        for k in pr["path"]:                          # (t, x, y, z, yaw, pitch[, scale]); a later key wins a frame
+            row = [float(k[1]), float(k[2]), float(k[4]) if len(k) > 4 else pz, float(k[3]),
+                   float(k[5]) if len(k) > 5 else 0.0] + ([float(k[6])] if len(k) > 6 else [])
+            ks[round(at(k[0]) * FPS) / FPS] = row
+        ts = sorted(ks)
+        nch = min(len(ks[t_]) for t_ in ts)
+        cols = [[ks[t_][c] for t_ in ts] for c in range(nch)]
+        rest0, rest1 = pr.get("from") != "moving", not pr.get("through")
+        ms = [_pchip(ts, col, rest0, rest1) if len(ts) > 1 else [0.0] for col in cols]
+
+        def fn(t):
+            if t <= ts[0]:
+                return tuple(col[0] for col in cols)
+            if t >= ts[-1]:
+                return tuple(col[-1] for col in cols)
+            lo, hi = 0, len(ts) - 1
+            while hi - lo > 1:
+                mid = (lo + hi) // 2
+                if ts[mid] <= t:
+                    lo = mid
+                else:
+                    hi = mid
+            h = ts[hi] - ts[lo]
+            u = (t - ts[lo]) / h
+            u2, u3 = u * u, u * u * u
+            return tuple((2 * u3 - 3 * u2 + 1) * col[lo] + (u3 - 2 * u2 + u) * h * m[lo]
+                         + (-2 * u3 + 3 * u2) * col[hi] + (u3 - u2) * h * m[hi] for col, m in zip(cols, ms))
+        pr["_sp"] = (fn, ts[0], ts[-1])
+    return pr["_sp"]
+
+
 def _prop_at(pr, t, at):
     """(x, y, z, yaw, pitch) of a plan prop entry at segment time t: its "path" keys, linear between them and held
-    before / after (key times snapped to frames, as the renderer keys them), or its fixed "pos" / "yaw"."""
+    before / after (key times snapped to frames, as the renderer keys them), or its fixed "pos" / "yaw".
+    "smooth": true on the prop: the eased curve of _smooth_path instead (the same one the renderer gets)."""
     px, py, pz = (list(pr.get("pos", (0, 0, 0))) + [0.0])[:3]
     if not pr.get("path"):
         return px, py, pz, float(pr.get("yaw", 0)), 0.0
+    if pr.get("smooth"):
+        return _smooth_path(pr, at)[0](t)[:5]
     ks = sorted((round(at(k[0]) * FPS) / FPS, float(k[1]), float(k[2]), float(k[4]) if len(k) > 4 else pz,
                  float(k[3]), float(k[5]) if len(k) > 5 else 0.0) for k in pr["path"])
     if t <= ks[0][0]:
@@ -590,7 +661,8 @@ def _smooth_trips(plan, b, at):
             if v in TRIP_BREAK:
                 cur = None
                 continue
-            if v not in MOVERS_ or "to" not in d or not (all_smooth or d.get("smooth") or v == "leap"):
+            if v not in MOVERS_ or "to" not in d or not (all_smooth or d.get("smooth") or v == "leap"
+                                                         or (v == "walk" and d.get("speed"))):
                 if v in MOVERS_ or v == "carry":
                     cur = None
                     if "to" in d:
@@ -631,7 +703,10 @@ def build_beat(plan, i):
     actors = {}
     for k, name in enumerate(sorted(who)):
         x, y, yaw = (b.get("place", {}).get(name) or [-3.5 * (len(who) - 1) / 2 + 3.5 * k, 0.0, 0.0])[:3]
-        actors[name] = S.actor(name, avatar=cast.get(name, name), x=x, y=y, yaw=yaw)
+        av = cast.get(name, name)
+        if plan.p.get("heights"):                      # friend heights (core/heights.py): opt-in, whole plan
+            av = anim.sized(av, HT.size_of(av))
+        actors[name] = S.actor(name, avatar=av, x=x, y=y, yaw=yaw)
         pl = b.get("place", {}).get(name) or []
         if len(pl) > 3 and pl[3]:                      # 4th value: already sunk this deep (studs)
             actors[name].sink_start = pl[3]
@@ -662,7 +737,8 @@ def build_beat(plan, i):
             tp = trips[id(d)]
             legs = [dict(t=at(v.get("at", 0.0)), to=tuple(v["to"]), kind="leap" if v["do"] == "leap" else "run",
                          gait={"walk": "walk", "scurry": "scurry"}.get(v.get("gait", v["do"]), "run"),
-                         speed=v.get("speed"), pace=v.get("pace", 1.0), height=v.get("height")) for v in tp]
+                         speed=v.get("speed"), pace=v.get("pace", 1.0), height=v.get("height"),
+                         lean=v.get("lean"), land=v.get("land", "stick")) for v in tp]
             for k_, (lg, v) in enumerate(zip(legs, tp)):   # a leap runs like the leg before it
                 if lg["kind"] == "leap" and k_ > 0:
                     lg["gait"] = legs[k_ - 1]["gait"]
@@ -752,14 +828,25 @@ def build_beat(plan, i):
             straighten(a, t + 0.8)
             S.effect(t + 0.7, "sfx", name="boing", gain=0.4)
         elif verb == "jump":
-            J.jump(a, t, dx=d.get("dx", 0.0), dy=d.get("dy", 0.0), height=d.get("height"), scene=S)
+            J.jump(a, t, dx=d.get("dx", 0.0), dy=d.get("dy", 0.0), scene=S,
+                   height=d.get("height") if a.size == 1.0 else (d.get("height") or J.P["clearance"]) * a.size)
         elif verb == "hop":
-            J.hop(a, t, scene=S)
+            J.hop(a, t, scene=S, **({} if a.size == 1.0 else {"height": J.P["hop_height"] * a.size}))
         elif verb == "pose":
             A.pose(a, t, d["pose"], face=d.get("face"))
             reactions.append((t, a))
         elif verb == "look":
-            A.look(a, t, turn=d.get("turn", 0.0), nod=d.get("nod", 0.0))
+            if d.get("to") in actors:                # {"to": "pipo"}: look at that friend's head (eye levels
+                lt, ln = HT.look_at(a, actors[d["to"]], t)       # differ with "heights": down at a small one)
+                A.look(a, t, turn=lt + d.get("turn", 0.0), nod=ln + d.get("nod", 0.0))
+            else:
+                A.look(a, t, turn=d.get("turn", 0.0), nod=d.get("nod", 0.0))
+        elif verb == "grab":                         # {"z": 1.19, "hand": "r"}: that fist to height z (a rope
+            g_ = "larm" if d.get("hand", "r") == "l" else "rarm"       # knot), for a friend of any size; stays
+            A.pose(a, t, {g_ + ".raise": HT.fist_raise(a.avatar, d.get("z", 1.19), a.size)[0]}, face=d.get("face"))
+            if not hasattr(a, "_arm_hold"):
+                a._arm_hold = {}
+            a._arm_hold[g_] = (t, at(d["until"]) if "until" in d else 1e9)   # a smooth walk leaves this arm alone
         elif verb == "nod":
             A.nod(a, t)
         elif verb == "shock":
@@ -872,13 +959,19 @@ def build_beat(plan, i):
             on = d.get("on", "swing1")                # really swings: the seat and ropes move with the friend
             plist = list(S.props) + [p for p in b.get("props", []) if p.get("pos")]
             st_ = propinfo.seat(b.get("set", "baseplate"), on, plist)
-            sc_ = next((p.get("scale", 1.0) for p in plist if p.get("prop") == "swing_set"), 1.0)
+            sp_ = next((p for p in plist if p.get("prop") in propinfo.SWING_PROPS), {})
+            sc_ = sp_.get("scale", 1.0)
             W.release(a, t)
             if d.get("face"):
                 a.face(t, d["face"])
-            info = SW.swing(a, t, st_, scene=S, T0=T0, until=at(d["until"]) if "until" in d else None,
-                            going=bool(d.get("going")), amp=d.get("amp", 26.0), period=d.get("period", 1.5),
-                            scale=sc_)
+            if sp_.get("prop", "swing_set") == "swing_set":
+                info = SW.swing(a, t, st_, scene=S, T0=T0, until=at(d["until"]) if "until" in d else None,
+                                going=bool(d.get("going")), amp=d.get("amp", 26.0), period=d.get("period", 1.5),
+                                scale=sc_)
+            else:                                    # the kids swing: its own arc, period and rope distance
+                info = SW.swing(a, t, st_, scene=S, T0=T0, until=at(d["until"]) if "until" in d else None,
+                                going=bool(d.get("going")), amp=d.get("amp"), period=d.get("period"),
+                                scale=sc_, kind=sp_["prop"])
             swingers[int(on[5:] or 1) - 1] = info
             if not d.get("going"):
                 S.effect(info["t_sit"], "sfx", name="hit_soft_light", gain=0.4)
@@ -1072,19 +1165,21 @@ def build_beat(plan, i):
                 px, py, pz = propinfo.place_on(b.get("set", "baseplate"), pr["on"], pr.get("x"), pr.get("y"))
             else:
                 px, py, pz = (list(pr["pos"]) + [0.0])[:3]
-            if pr["prop"] == "swing_set" and swingers:   # someone swings: still frame + moving seats with ropes
+            if pr["prop"] in propinfo.SWING_PROPS and swingers:   # someone swings: still frame + moving seats with ropes
+                KS_ = SW.KINDS[pr["prop"]]
                 sc_ = pr.get("scale", 1.0)
                 nm = pr.get("name", pr["prop"])
                 said = any(w and re.search(r"\b%s" % re.escape(w), b["text"].lower()) for w in nm.lower().split())
-                S.props.append(dict(kind="lib", prop="swing_frame", name=nm, said=said, pos=(px, py, pz),
+                S.props.append(dict(kind="lib", prop=KS_["frame"], name=nm, said=said, pos=(px, py, pz),
                                     yaw=pr.get("yaw", 0), scale=sc_,
-                                    size=tuple(v * sc_ for v in propinfo.size("swing_frame"))))
+                                    size=tuple(v * sc_ for v in propinfo.size(KS_["frame"]))))
                 for k_ in (0, 1):
                     info = swingers.get(k_)
                     if info is None:
                         st_ = propinfo.seat(b.get("set", "baseplate"), "swing%d" % (k_ + 1), [dict(pr, pos=(px, py, pz))])
-                        info = dict(theta=lambda _t: 0.0, half=0.55, seat=(st_["x"], st_["y"], st_["yaw"]), scale=sc_)
-                    sp = "swing_seat_%s_%d" % ("red" if k_ == 0 else "blue", int(round(info["half"] * 100)))
+                        info = dict(theta=lambda _t: 0.0, half=1.9 if pr["prop"] != "swing_set" else 0.55,
+                                    seat=(st_["x"], st_["y"], st_["yaw"]), scale=sc_, kind=pr["prop"])
+                    sp = KS_["seat_prop"] % ("red" if k_ == 0 else "blue", int(round(info["half"] * 100)))
                     keys = SW.seat_path(info, dur, FPS)
                     S.props.append(dict(kind="lib", prop=sp, name=None, said=False, pos=tuple(keys[0][1:3]) + (keys[0][4],),
                                         yaw=pr.get("yaw", 0), scale=sc_, size=propinfo.size(sp), path=keys))
@@ -1100,12 +1195,18 @@ def build_beat(plan, i):
                 for k_ in range(len(lp["path"])):    # pad z with the prop's own height so 4-value keys keep it
                     if len(lp["path"][k_]) == 4:
                         lp["path"][k_] = lp["path"][k_] + (pz,)
+                if pr.get("smooth"):                 # eased path: one key per frame from the same curve the
+                    fn_, ta_, tb_ = _smooth_path(pr, at)             # sitters follow (_prop_at)
+                    lp["path"] = []
+                    for q in range(int(round(ta_ * FPS)), int(round(tb_ * FPS)) + 1):
+                        v_ = fn_(q / FPS)            # (x, y, z, yaw, pitch[, scale]) -> (t, x, y, yaw, z, pitch ...)
+                        lp["path"].append((q / FPS, v_[0], v_[1], v_[3], v_[2], v_[4]) + tuple(v_[5:]))
             if pr.get("tow") in actors:      # {"tow": "tavi"}: pulled along by that walker, keeping the distance
                 o = actors[pr["tow"]]        # it has at the beat start (and the walker's "climb" height)
                 ox, oy, oz = o.value("root.x", 0.0), o.value("root.y", 0.0), _climb_z(o, 0.0)
-                n_ = max(1, int(round(dur * 12)))
-                lp["path"] = [(q / 12.0, px + o.value("root.x", q / 12.0) - ox, py + o.value("root.y", q / 12.0) - oy,
-                               float(pr.get("yaw", 0)), pz + _climb_z(o, q / 12.0) - oz, float(pr.get("pitch", 0)))
+                n_ = max(1, int(round(dur * FPS)))    # one key per frame (was 12 a second: stepped at 24 fps)
+                lp["path"] = [(q / FPS, px + o.value("root.x", q / FPS) - ox, py + o.value("root.y", q / FPS) - oy,
+                               float(pr.get("yaw", 0)), pz + _climb_z(o, q / FPS) - oz, float(pr.get("pitch", 0)))
                               for q in range(n_ + 1)]
             if pr.get("show") is not None or pr.get("hide") is not None:      # {"show": "w3", "hide": "w9"}
                 sh = at(pr["show"]) if pr.get("show") is not None else 0.0
@@ -1243,10 +1344,10 @@ def _kids_cam(S, sh, t, t_end, subj, actors, at):
         return cam
     fsub = subj
     if sh.get("part") in PARTS_BOX and lead is not None:      # a small box at the feet / hand / face
-        z0, z1, wd, _ = PARTS_BOX[sh["part"]]
+        z0, z1, wd = (v * lead.size for v in PARTS_BOX[sh["part"]][:3])     # grows with the friend ("heights")
         w_ = lead.world(pose_t)
         yw = w_["yaw"]
-        ox = 1.1 if sh["part"] == "hand" else 0.0             # the right hand
+        ox = 1.1 * lead.size if sh["part"] == "hand" else 0.0  # the right hand
         px = w_["loc"][0] + ox * math.cos(yw)
         py = w_["loc"][1] + ox * math.sin(yw)
         fsub = dict(pos=(px, py, w_["loc"][2] + z0), size=(wd, wd, z1 - z0), yaw=math.degrees(yw))

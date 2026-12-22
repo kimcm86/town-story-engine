@@ -597,8 +597,25 @@ exactly as before.
   that friend rises to 4.8 along the walk. `"dur": 0` sets the height at once (a beat that starts on the hill);
   `"dur": 2` changes it in 2 s. A towed prop rises with its walker; give it `"pitch": 18` to tip the nose up.
   Heights come from the table above (the snow is 7 % lower 1.6 studs to the side of the run's middle).
-- **Limits.** A sitter on a towed sled does not follow it (seats follow `path` only). Walk arms still swing a
-  little, so the fist slides on the rope knot. `climb` does not know the ground: the plan gives the heights.
+- **Limits.** A sitter on a towed sled does not follow it (seats follow `path` only). `climb` does not know the
+  ground: the plan gives the heights.
+- **Sled motion fixes (2026-12-22, after the review).**
+  - Smooth start and stop on a `path`: `"smooth": true` on the prop. Every channel becomes a smooth curve through
+    the keys (no overshoot), one key per frame; the sled starts from rest at the first key and eases to a stop on
+    the last one. `"from": "moving"` / `"through": true` keep it moving at the first / last key (a beat that cuts in
+    or out mid-slide). The sitters and the drawn sled read the same curve, so nobody leaves the seat. The keys still
+    set the speed: space them evenly for a steady slide and give the last piece about twice the time for its
+    distance, e.g. `[1.5, 11.6, -12.0, 21.8, 0.05, 0], [2.375, 10.25, -8.62, 21.8, 0.05, 0]` stops in 0.9 s.
+    Use key times that are whole frames (multiples of 1/24 s). Without `"smooth"` a path is linear, as before.
+  - Pulling speed: `"speed": 3.5` (studs/s) on a `walk` makes it a smooth walk at that speed (also in a plan
+    without `"motion": "smooth"`); pulling is 3-4, a normal walk 4.5. `"lean": 9` leans the body into the pull.
+    The old walk without `speed` is about 12 studs/s.
+  - Fist on the rope: `{"who": "tavi", "do": "grab", "z": 1.19, "hand": "r", "at": 0.05}` instead of the `pose`
+    line: the arm goes out until the fist is at the knot height (for any friend size) and the smooth walk no longer
+    swings that arm (`"until"` lets go).
+  - `tow` now follows its walker on every frame (24 a second; it was 12 and looked stepped).
+  - Seat 3 is 0.15 further back (y -3.55), so the last friend's nose is clear of the head in front.
+  - Not done here: the snow hill and the sled's path table (they follow with the new slope).
 
 ### Kids motion kit: smooth running, swinging, jumps, open-eyed joy, camera moves (2026-12-22)
 
@@ -697,3 +714,48 @@ lolo = arms swept back, leaning, head tilted, mellow = small and soft. Add a lin
 Wider arms need lanes about 4.8 studs apart, or `check` reports overlapping bodies.
 Camera extras on kids camera shots: `"el": 10` (lens height angle, more ground and less sky), `"face_y"`.
 Stagger starts (`"at": "w2"`, `"w2+0.12"`, `"w2+0.22"`) so friends do not move in unison.
+
+### Friend heights (2026-12-22, CEO: "a moderate difference only")
+
+Opt-in: `"heights": true` at the top of plan.json. Without it every friend keeps the one body size, exactly as before.
+The one table is `bounce/core/heights.py` `SIZES` (x the body size, scaled about the feet; looks and proportions stay):
+tali 1.12, bomi 1.08, mellow 1.05, moko 1.03, tavi 1.03, miso 1.0, somi 1.0, nubi 0.98, lolo 0.97, duru 0.97,
+sori 0.95, wobi 0.95, pado 0.94, tori 0.92, pipo 0.90. `python3 bounce/core/heights.py` prints head tops, eye levels
+and the values below for every friend.
+
+What follows the size by itself: the drawn body, feet on the ground, leg length and stride of the smooth walk / run
+(a foot on the ground stays locked to the ground), run bounce, jump / hop / splash / leap heights (x size), sitting on
+chairs, the floor, sled seats and the swing (bottom on the seat, hands on the ropes, ropes clear of the head), the
+boxes `check` and the cameras use (head and face height, `part` close-ups), snow / rain head positions. Held props keep
+their own size and stay on the fist.
+
+Two verbs that make differently sized friends agree (both also work without `heights`):
+
+- `{"who": "tali", "do": "look", "to": "pipo", "at": "w3"}`: the head turns and nods to that friend's eye level, so a
+  tall friend looks down and a small one looks up. `"turn"` / `"nod"` add to it (e.g. `"turn": -24` cheats the face
+  back toward the lens). Turn the body most of the way first (`turn`), the head does the rest (up to 70 deg).
+- `{"who": "tavi", "do": "grab", "z": 1.19, "hand": "r", "at": 0.1}`: that arm goes out until the fist is at height z
+  (the sled rope knot is at 1.19): use it instead of the fixed `pose` `rarm.raise: 22` when pulling the sled.
+
+By hand (the engine does not place friends): umbrella `under_spots` move out a little with a bigger holder:
+`heights.under_spots("tali")`; the canopy hangs from the holder's fist, so a small holder with a tall friend under it
+needs the straight-down test picture again. Restage old plans before turning `heights` on: bigger bodies can block a
+lens or touch a neighbour (`check` reports it). The old snappy `walk` (no `"motion": "smooth"`) never fitted kids legs
+(it steps with Roblox leg length): use smooth motion with heights.
+
+### Kids motion polish (2026-12-22, second pass)
+
+- **Splash.** Use the prop `puddle_kids` (friendly light blue, soft blob shape) in kids scenes; `puddle` is the dark
+  maze puddle. The `splash` effect is now a little crown: translucent light-blue drops thrown up in a ring (every
+  other one higher), a low water sheet that opens under them, tiny droplets, one wide ripple at once and a second
+  small ripple 0.3 s later (`bounce/render/kidfx.py`). The landing squash is softer and reads for 4-5 frames.
+  `{"prop": "puddle_kids", "name": "puddle", "pos": [0, 0, 0]}` + `{"who": "lolo", "do": "splash", "at": "w1"}`
+- **Swing.** Use the prop `swing_set_kids` in kids scenes: a frame sized for the friends (bar 9.9 up, 15 wide, seats
+  at x -3.1 / +3.1 of the prop, round honey-wood posts). `sit` / `swing` on `"swing1"` / `"swing2"` work as before;
+  stand the friend 1.5 studs in front of the seat. On this swing both hands hold the ropes out to the sides, a
+  little below the shoulders and outside the cheeks, so both show from the front and from 3/4; the ropes are set
+  at that reach for each friend. The arc is wider and slower (27 deg on the longer ropes, period 2.0 s) and lingers
+  a little at each end. `"amp"` / `"period"` still override. The old `swing_set` keeps its own size and motion.
+- **Leap.** A `leap` that ends the trip now HOLDS the landing: a soft deep squash with the arms out for balance
+  (0.5 s), then a happy bounce-up with both arms thrown up, and it settles. `"land": "steps"` on the leap gives the
+  old two small steps instead. A leap followed by another `run` verb runs on as before.
