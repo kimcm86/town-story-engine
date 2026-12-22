@@ -754,5 +754,42 @@ os.makedirs(outdir, exist_ok=True)
 scene.render.filepath = os.path.join(outdir, "")
 scene.render.use_file_extension = True
 print("LOOK", LOOK["name"], "quality", QUALITY, "dof", "auto" if DOF == 0 else DOF)
-bpy.ops.render.render(animation=True)
+if GREY and os.environ.get("GREY_BENCH"):          # measure the options on this computer (software GL differs a lot)
+    import time as _time
+    sh_ = scene.display.shading
+    scene.render.filepath = os.path.join(outdir, "bench")
+    def _time_it(tag):
+        ts = []
+        for _f in (3, 4, 5):
+            scene.frame_set(_f)
+            _t = _time.time()
+            bpy.ops.render.render(write_still=True)
+            ts.append(_time.time() - _t)
+        print("BENCH %-34s %.2f s per frame" % (tag, min(ts)), flush=True)
+    for aa in ("5", "OFF"):
+        for shd in (True, False):
+            for cav in (True, False):
+                scene.display.render_aa = aa
+                sh_.show_shadows, sh_.show_cavity = shd, cav
+                _time_it("workbench aa=%s shadow=%d cavity=%d" % (aa, shd, cav))
+    sh_.show_object_outline = False
+    _time_it("workbench bare, no outline")
+    sh_.light = "FLAT"
+    _time_it("workbench bare flat")
+    _t = _time.time()
+    scene.frame_set(8)
+    print("BENCH frame_set only %.2f" % (_time.time() - _t), flush=True)
+    sys.exit(0)
+PICK = opt("--pick", None)              # "3,17,40": only these frames (storyboard pictures)
+if PICK:
+    import time as _time
+    for _f in [int(v) for v in PICK.split(",")]:
+        scene.frame_set(_f)
+        scene.render.filepath = os.path.join(outdir, "%04d" % _f)
+        bpy.ops.render.render(write_still=True)
+else:
+    import time as _time
+    _t0 = _time.time()
+    bpy.ops.render.render(animation=True)
+    print("RENDER_SECONDS %.2f FRAMES %d" % (_time.time() - _t0, len(range(scene.frame_start, scene.frame_end + 1, scene.frame_step))))
 print("RENDERED", scene.frame_start, scene.frame_end, "->", outdir)
