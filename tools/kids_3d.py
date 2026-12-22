@@ -138,7 +138,7 @@ def union(*ps, k=0.03, **kw):
 
 
 def leaf(pts, sx=1, width=((0, 0.14), (0.68, 0.33)), thick=(0.085, 0.05), phi=(10, 32), cup=0.1, lip=0.3,
-         lip_at=0.35, n=140, m=5, shift=0.0, inset=0.0, grow=1.0, t_from=0.0, u_from=-1.0, wrap=0.0, name=None,
+         lip_at=0.35, n=100, m=9, shift=0.0, inset=0.0, grow=1.0, t_from=0.0, u_from=-1.0, wrap=0.0, name=None,
          **kw):
     """A thin soft flap (floppy ear): a sheet swept along a curve through pts (root -> tip).
 
@@ -1332,12 +1332,12 @@ def nubi():
          ell((0, 0.2, 3.1), (0.95, 0.72, 0.56), part="Head", k=0.25, tag="head"),
          ell((0, 0.8, 3.1), (0.46, 0.4, 0.33), part="Head", k=0.22, tag="muzzle")]
     ear_in, ear_paints = "#EDB184", []
-    EAR = {1: dict(pts=[(0.7, -0.08, 3.98), (0.89, -0.06, 4.1), (1.07, -0.02, 3.96), (1.2, 0.03, 3.71),
+    EAR = {1: dict(pts=[(0.7, -0.08, 3.98), (0.89, -0.06, 4.07), (1.07, -0.02, 3.96), (1.2, 0.03, 3.71),
                         (1.27, 0.07, 3.42), (1.29, 0.1, 3.14), (1.26, 0.12, 2.9)],
-                   kw=dict(width=((0, 0.15), (0.68, 0.37)), phi=(10, 45), cup=0.14, lip=0.13, lip_at=0.5)),
-           -1: dict(pts=[(-0.7, -0.08, 3.97), (-0.9, -0.06, 4.08), (-1.08, -0.01, 3.93), (-1.22, 0.05, 3.68),
+                   kw=dict(width=((0, 0.23), (0.68, 0.37)), phi=(10, 45), cup=0.14, lip=0.08, lip_at=0.5)),
+           -1: dict(pts=[(-0.7, -0.08, 3.97), (-0.9, -0.06, 4.05), (-1.08, -0.01, 3.93), (-1.22, 0.05, 3.68),
                          (-1.3, 0.1, 3.38), (-1.33, 0.14, 3.1), (-1.32, 0.17, 2.85)],
-                    kw=dict(width=((0, 0.15), (0.7, 0.38)), phi=(10, 50), cup=0.13, lip=0.16, lip_at=0.5))}
+                    kw=dict(width=((0, 0.23), (0.7, 0.38)), phi=(10, 50), cup=0.13, lip=0.1, lip_at=0.5))}
     for sx in (-1, 1):
         P += [ell((sx * 0.62, 0.45, 3.02), (0.42, 0.4, 0.36), part="Head", k=0.22, tag="head"),     # cheeks
               ]
@@ -1351,7 +1351,7 @@ def nubi():
         # at the root, widest in the lower third, round tip, front edge curled out so the lighter inner side
         # shows. The left ear (x < 0) hangs a touch lower and more open than the right one.
         e_ = EAR[sx]
-        P += [ell((sx * 0.84, -0.08, 4.0), (0.25, 0.22, 0.13), rot=(0, sx * 42, 0), part="Head", col=car, k=0.16,
+        P += [ell((sx * 0.9, -0.05, 4.01), (0.3, 0.33, 0.15), rot=(0, sx * 44, 0), part="Head", col=car, k=0.16,
                   tag="ear"),
               leaf(e_["pts"], sx=sx, part="Head", col=car, k=0.05, tag="ear",
                    name="Right Ear" if sx > 0 else "Left Ear", **e_["kw"])]
@@ -1359,21 +1359,19 @@ def nubi():
                                shift=0.6, inset=0.035, grow=0.78, t_from=0.26, u_from=-0.75, wrap=0.6,
                                **e_["kw"]))
     P += limbs(col=None) + neck(0.38)
-    # the tail (2026-12-22): grows out of the body through the shorts, thick at the root, tapering, curving up;
-    # body cream that turns caramel toward the tip. NUBI_TAIL=stick builds the first one (a straight brown cone)
-    TAIL = [(0, -0.3, 1.0), (0, -0.62, 1.02), (0, -0.9, 1.17), (0.02, -1.05, 1.43), (0.05, -1.06, 1.7),
-            (0.08, -0.98, 1.9)]
+    # the tail (2026-12-22): grows out of the back through the shorts, slim, tapering, curving up;
+    # caramel from the root, set just under the waistband, leaning a little to one side. NUBI_TAIL=stick builds the first one (a straight brown cone)
+    TAIL = [(0, -0.3, 1.36), (0, -0.6, 1.35), (0.03, -0.84, 1.43), (0.09, -0.98, 1.64), (0.16, -1.0, 1.86),
+            (0.21, -0.93, 2.02)]
     if os.environ.get("NUBI_TAIL") == "stick":
         P += [cone((0, -0.5, 1.05), (0, -0.92, 1.5), 0.15, 0.1, part="Torso", col=car, k=0.1, tag="tail")]
     else:
-        P += [tube(TAIL, (0.2, 0.16, 0.14, 0.12, 0.1, 0.075), part="Torso", k=0.07, tag="tail", name="Tail",
+        P += [tube(TAIL, (0.14, 0.135, 0.125, 0.11, 0.092, 0.07), part="Torso", col=car, k=0.04, tag="tail", name="Tail",
                    t0=0.3)]
     paints = [ell((0, 0.5, 1.42), (0.5, 0.4, 0.58), op="paint", col=white, edge=0.08, alpha=0.9),
               hpaint((0.5, 0.9, 3.56), (0.44, 0.5, 0.47), car, 0.11, 0.9, rot=(0, 15, 0)),            # eye patch
               hpaint((0, 1.0, 3.04), (0.5, 0.5, 0.36), white, 0.08, 0.9)]
     paints += blush(0.84, 0.82, 3.12) + ear_paints
-    if os.environ.get("NUBI_TAIL") != "stick":
-        paints.append(ell((0.07, -1.02, 1.86), (0.3, 0.3, 0.4), op="paint", col=car, edge=0.2))
     for sx in (-1, 1):
         paints += [ell((sx * 0.47, 0.3, 0.0), (0.16, 0.2, 0.06), op="paint", col=pad, edge=0.02)]
     scarf = dict(name="scarf", kind="knit", col="#E2413C", over=[], vox=0.03,
@@ -1396,10 +1394,10 @@ def nubi():
                 box((0, 0, 0.34), (1.5, 1.5, 0.36), 0.02, op="sub", k=0.03),                     # short legs
                 (cone((0, -0.42, 1.0), (0, -0.98, 1.56), 0.21, 0.17, op="sub", k=0.03)           # a hole for the tail
                  if os.environ.get("NUBI_TAIL") == "stick" else
-                 tube(TAIL, (0.235, 0.19, 0.17, 0.15, 0.13, 0.11), op="sub", k=0.02))],
+                 tube(TAIL, (0.175, 0.17, 0.16, 0.145, 0.127, 0.105), op="sub", k=0.02))],
         extra_after=[box((0.13, 0.69, 1.74), (0.19, 0.08, 0.13), 0.05, k=0.03)],                # chest pocket (clear of the scarf end)
         paints=([] if os.environ.get("NUBI_TAIL") == "stick" else                                  # hem round the tail
-                [tube(TAIL, (0.28, 0.235, 0.215, 0.195, 0.175, 0.155), op="paint", col=seam, edge=0.01)]) +
+                [tube(TAIL, (0.225, 0.22, 0.21, 0.195, 0.177, 0.155), op="paint", col=seam, edge=0.01)]) +
                [box((0.13, 0.8, 1.74), (0.21, 0.22, 0.15), 0.01, op="paint", col=pcream, edge=0.01),
                 box((0, 0, 1.5), (1.2, 1.2, 0.03), 0.01, op="paint", col=seam, edge=0.01),
                 box((0, 0, 0.74), (1.2, 1.2, 0.045), 0.01, op="paint", col=seam, edge=0.01)],
