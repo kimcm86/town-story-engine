@@ -46,7 +46,7 @@ SEAT = (SWG[0], SWG[1] - 3.1)       # swing2 with yaw -90: the sitter faces east
 MOKO_SW = [SEAT[0] - 1.5, SEAT[1], -90]
 N = [0]
 # the opening picture, used again for the last one (loop): tali big in front, the friends side by side behind
-OPEN = dict(size=0.33, height="chest", az=-56, el=10, pass_by=True)
+OPEN = dict(size=0.33, height="chest", az=-30, el=10, pass_by=True)
 
 
 def B(i, place, do, shots, props=(), **kw):
@@ -57,7 +57,7 @@ def B(i, place, do, shots, props=(), **kw):
 
 
 def sh(on, ko, why, at=0, **k):
-    N[0] += 1
+    N[0] += 0 if k.get("cont") else 1
     d = {"at": at, "on": on, "world_az": True, "cam": "hold", "name": "S%02d" % N[0], "ko": ko, "why": why}
     d.update(k)
     return d
@@ -109,11 +109,21 @@ CONTACT = [["nubi", "moko", 0, "end"], ["moko", "mellow", 0, "end"], ["mellow", 
 MV, TH = {"from": "moving"}, {"from": "moving", "through": True}
 SWINGING = {"who": "moko", "do": "swing", "on": "swing2", "at": 0, "going": True, "face": "joy_open"}
 
+FINISH = [2.0, 62.0, 3.0]                  # where the friends look when Mellow is at the ribbon
+MX = FIN["mellow"]
+HUG = {"moko": [MX - 2.15, 65.7, -90], "lolo": [MX + 2.15, 65.7, 90], "nubi": [MX + float(os.environ.get("NBX", -0.2)), float(os.environ.get("NBY", 64.3)), 0], "mellow": [MX, 65.7, 0]}
+ALLC = [[a_, b_, 0, "end"] for a_, b_ in (("nubi", "moko"), ("moko", "mellow"), ("mellow", "lolo"), ("nubi", "mellow"), ("nubi", "lolo"))]
+ARMS = {"arms.swing": [88, 88], "arms.raise": [-30, -30], "arms.twist": [0, 0], "head.tilt": 8}
+SWING_P = float(os.environ.get("SWING_P", 1.648))      # one full back-and-forth inside the swing shot
+START = dict(size=0.3, height="chest", az=-30, el=-4, side=-0.3, pass_by=True, ok=["BACK", "EDGE", "BLOCK", "TINY"])
+ROW = dict(size=float(os.environ.get("ROW_SIZE", 0.3)), height="ground", az=-32, el=-2, pass_by=True, ok=["BACK", "BLOCK", "EDGE", "TINY"])
+ROW_ON = ["moko", "lolo"]
+
 beats = [
  # 0 ------------------------------------------------------------------ act 1: the start
  B(0, {"moko": [LX["moko"], -1.7, 0], "lolo": [LX["lolo"], -1.7, 0], "mellow": [LX["mellow"], -1.9, 0],
-       "nubi": [-13.6, -4.6, -64], "tali": TALI0},
-   [R("nubi", [LX["nubi"], -1.7], 0, speed=9.0), {"who": "nubi", "do": "ready", "at": 0.85},
+       "nubi": [-12.9, -4.2, -64], "tali": TALI0},
+   [R("nubi", [LX["nubi"], -1.7], 0, speed=7.5), {"who": "nubi", "do": "ready", "at": 0.85},
     HOP("moko", 0.02, "determined"), {"who": "moko", "do": "ready", "at": 0.6},
     HOP("lolo", 0.2, "grin_open"), {"who": "lolo", "do": "ready", "at": 0.8},
     F("nubi", "grin_open"), F("moko", "determined"), F("lolo", "grin_open"), F("mellow", "happy"),
@@ -125,10 +135,9 @@ beats = [
     R("lolo", [LX["lolo"], 40], "w4+0.13", through=True, speed=7.0),
     {"who": "mellow", "do": "eyes_open", "at": "w4-0.1"}, LOOK("mellow", "ahead", "w4+0.1"),
     Wk("mellow", [LX["mellow"], 30], "w4+0.12", through=True)],
-   [sh(["tali", "moko"], "탈리와 폭죽통 앞에 크게 · 뒤에 나란한 친구들", "첫 장부터 움직인다: 누비가 늦게 뛰어들고, 모코와 로로는 폴짝 뛰고 웅크리고, 멜로만 느긋하게 손을 흔든다 = 이 편의 규칙이 한 장에",
+   [sh(["tali", "moko"], "넓게 · 탈리는 왼쪽 끝, 친구들이 옆으로 나란히 · 천천히 줌인", "",
        cam="zoom_in", to_size=0.38, **OPEN),
-    sh("tali", "허리 위 · 아래에서 올려다봄 · 위쪽을 비워 둠", "팡!(1.90초) 종이가 얼굴 반대쪽 위로 퍼진다. 탈리는 눈을 뜨고 웃는다 (깜빡이지 않음)",
-       at="w2", size=0.32, height="chest", az=18, el=-5, side=0.3, face_y=0.5, pass_by=True)],
+    sh("tali", "탈리 허리 위(왼쪽) · 낮게 · 멈춘 카메라, 뒤에 트랙", "", at="w2", **START)],
    sfx=[["whoosh", "w4+0.05", 0.5]], acting={"listen": False}),
  # 1
  B(1, {"nubi": [LX["nubi"], 0.9, 0], "moko": [LX["moko"], 0.5, 0], "lolo": [LX["lolo"], 0.1, 0],
@@ -141,9 +150,8 @@ beats = [
     {"who": "tali", "do": "eyes_open", "at": 0},
     LOOK("tali", "mellow", 1.2), LOOK("mellow", "ahead", 0), {"who": "mellow", "do": "blink", "at": 0.9},
     Wk("mellow", [LX["mellow"], 30], 0, **TH)],
-   [sh("tali", "탈리 어깨 너머 · 멈춘 카메라", "이 편의 규칙이 한 장에: 떨어지는 종이 너머로 셋은 휙 달려 나가고 멜로만 걷는다",
-       size=0.3, height="shoulder", az=-132, el=15, side=0.3, pass_by=True, ok=["BACK", "EDGE", "TINY", "BLOCK"]),
-    sh("moko", "얼굴 → 넓게 · 앞에서 물러나며 줌아웃", "달리는 얼굴(눈 뜬 웃음)에서 뒤로 빠지면 뒤에 혼자 남은 멜로가 드러난다: 누가 앞이고 누가 뒤인지",
+   [sh("tali", "(같은 컷이 이어짐)", "", cont=True, **START),
+    sh("moko", "얼굴 → 넓게 · 앞에서 물러나며 줌아웃 · 살짝 기울임", "",
        at="w1+0.25", cam="track_front", size=0.5, to_size=0.2, height="chest", az=-20, el=5, follow=True, pass_by=True, roll=3, to_roll=7)],
    acting={"listen": False}),
  # 2
@@ -151,9 +159,9 @@ beats = [
    [Wk("mellow", [LX["mellow"], 30], 0, **TH), F("mellow", "happy"),
     {"who": "tali", "do": "wave", "at": 0.15, "face": "joy_open"}, LOOK("tali", "mellow", 0),
     {"who": "mellow", "do": "blink", "at": 0.5}],
-   [sh("mellow", "무릎 위 · 앞에서 함께 물러남", "혼자 남았는데도 편안한 얼굴. 뒤에서 탈리가 손을 흔들어 준다",
-       cam="track_front", size=0.42, height="shoulder", az=28, follow=True, pass_by=True),
-    sh("mellow", "발 아주 가까이 · 옆에서 따라감", "'스텝, 스텝, 스텝' 말마다 앞쪽 발이 땅을 딛는다 (이 편의 리듬)",
+   [sh("mellow", "온몸 · 앞에서 함께 물러남 (넓게)", "",
+       cam="track_front", size=0.3, height="chest", az=-28, el=4, follow=True, pass_by=True),
+    sh("mellow", "발 아주 가까이 · 옆에서 따라감", "",
        at="w3-0.25", cam="track_side", part="feet", size=0.17, az=-78, el=2, follow=True, pass_by=True, ok=["BACK", "EDGE"])],
    acting={"listen": False}),
  # 3
@@ -162,131 +170,128 @@ beats = [
     {"who": "nubi", "do": "wave", "at": 0.05, "face": "joy_open"}, HOP("nubi", "w1-0.1"),
     {"who": "nubi", "do": "turn", "yaw": 0, "at": "w2+0.15"},
     R("nubi", [LX["nubi"], 70], "w3-0.05", through=True)],
-   [sh("nubi", "가슴 위 · 정면 · 살짝 줌인", "앞서가던 누비가 돌아서서 폴짝 뛰며 부른다. 뒤로 모코와 로로는 계속 달려 풍선문 쪽으로 작아진다",
+   [sh("nubi", "가슴 위 · 정면 · 살짝 줌인", "",
        cam="zoom_in", size=0.5, to_size=0.58, height="shoulder", az=200, side=-0.12, pass_by=True)],
    still_ok=True, acting={"listen": False}),
- # 4
+ # 4  one shot: the smile, then the camera swings round to the side and down to the feet
  B(4, {"mellow": [LX["mellow"], MY[4], 0]},
    [Wk("mellow", [LX["mellow"], 40], 0, **TH), F("mellow", "happy"),
     F("mellow", "proud", "w1"), {"who": "mellow", "do": "nod", "at": "w1+0.1"},
     {"who": "mellow", "do": "eyes_open", "at": 0, "until": "w1"}],
-   [sh("mellow", "얼굴 가까이 · 앞에서 함께 물러남", "서두르지 않는 마음: 빙그레 웃고 고개를 끄덕인다",
-       cam="track_front", size=0.5, height="shoulder", az=14, follow=True, pass_by=True),
-    sh("mellow", "온몸 · 낮게 · 옆에서 따라감", "발과 땅이 보인다. 작은 걸음이 또박또박, 트랙 줄이 천천히 지나간다",
-       at="w2-0.25", cam="track_side", size=0.5, height="ground", az=-72, el=5, follow=True, pass_by=True, ok=["BACK"])]),
+   [sh("mellow", "얼굴 크게 → 옆으로 돌아 내려가 온몸과 발", "",
+       cam="orbit", size=0.6, to_size=0.4, height="shoulder", to_height="ground", az=-14, to_az=-76, over=1.5,
+       follow=True, pass_by=True, ok=["BACK"])]),
  # 5 ------------------------------------------------------------------ act 2: three little detours
- B(5, {"lolo": FROM([4.6, 9.6], [14.6, 20.2], 1.6)},
+ B(5, {"lolo": FROM([4.6, 9.6], [14.6, 20.2], 1.62)},
    [R("lolo", [14.6, 20.2], 0, **TH), F("lolo", "joy_open"),
     LOOK("lolo", "prop:puddle", "w2-0.1"), F("lolo", "wide", "w2"), F("lolo", "grin_open", "w4")],
-   [sh("lolo", "얼굴 가까이 · 앞에서 물러남", "달리던 로로의 눈이 옆으로: 무엇을 봤을까?",
-       cam="track_front", size=0.5, height="shoulder", az=-45, follow=True, pass_by=True),
-    sh("prop:puddle", "웅덩이 앞에 크게 · 낮게 · 멈춘 카메라", "본 것을 보여 준다: 반짝이는 웅덩이, 로로가 그쪽으로 달려와 커진다",
-       at="w3", size=0.34, height="ground", az=-55, el=9, pass_by=True)],
+   [sh("prop:puddle", "웅덩이 앞에 크게 · 낮게 · 멈춘 카메라", "",
+       size=0.26, height="ground", az=-55, el=9, pass_by=True, ok=["TINY", "EDGE"])],
    props=[PUDDLE]),
- # 6  gag 1: low, the drops come at the lens
- B(6, {"lolo": [14.9, 20.4, -52], "mellow": [LX["mellow"], MY[6], 0]},
-   [R("lolo", [16.2, 21.1], 0, **MV), {"who": "lolo", "do": "splash", "at": 0.22, "to": list(PUD), "height": 2.4},
-    F("lolo", "joy_open"), {"who": "lolo", "do": "resolve", "at": 1.35, "face": "grin_open"},
+ # 6  gag 1: low and close, the splash early
+ B(6, {"lolo": [15.6, 20.9, -60], "mellow": [LX["mellow"], MY[6], 0]},
+   [{"who": "lolo", "do": "splash", "at": 0.0, "to": list(PUD), "height": 2.2},
+    F("lolo", "joy_open"), {"who": "lolo", "do": "resolve", "at": 1.3, "face": "grin_open"},
     Wk("mellow", [LX["mellow"], 40], 0, **TH), F("mellow", "happy")],
-   [sh({"x": PUD[0], "y": PUD[1]}, "온몸 · 아주 낮게 · 물방울이 렌즈 쪽으로", "웅크림 → 높이 뛰기 → 첨벙! 바로 한 번 더 할 자세. 멀리 뒤 트랙에 멜로가 지나간다",
-       size=0.38, height="ground", az=-76, el=1, pass_by=True)],
+   [sh({"x": PUD[0], "y": PUD[1]}, "온몸 · 아주 낮고 가깝게 · 멈춘 카메라", "",
+       size=0.46, height="ground", az=-76, el=1, pass_by=True)],
    props=[PUDDLE], still_ok=True, acting={"listen": False}),
  # 7
  B(7, {"moko": FROM([6.0, 23.5], [15.2, 30.6], 1.4)},
    [R("moko", [15.2, 30.6], 0, **TH), F("moko", "grin_open"),
     LOOK("moko", "prop:swing", 0.1), F("moko", "wide", "w1"), F("moko", "joy_open", "w3")],
-   [sh("moko", "뒤에서 · 멀어지며 작아짐", "모코의 눈으로 본다: 커다란 그네가 앞에 있고 모코가 그쪽으로 달려간다",
-       cam="away", pass_by=True, cam_z=3.4)],
+   [sh("moko", "뒤에서 · 멀어지며 작아짐", "", cam="away", pass_by=True, cam_z=3.4)],
    props=[SWING]),
- # 8  gag 2: a still wide camera, moko swings out of the picture and back
+ # 8  gag 2: seen from an angle, one full back-and-forth, forward = toward the lens
  B(8, {"moko": MOKO_SW, "mellow": [LX["mellow"], MY[8], 0]},
-   [{"who": "moko", "do": "swing", "on": "swing2", "at": 0.05, "face": "joy_open"},
+   [{"who": "moko", "do": "swing", "on": "swing2", "at": 0, "going": True, "amp": 31, "period": SWING_P, "face": "joy_open"},
     Wk("mellow", [LX["mellow"], 60], 0, **TH), F("mellow", "happy")],
-   [sh({"x": SEAT[0], "y": SEAT[1]}, "멈춘 카메라 · 그네가 렌즈 쪽으로 왔다 갔다", "폴짝 앉아 민다. 모코가 화면 밖으로 휙 나갔다 들어온다. 뒤에서는 멜로가 또박또박",
-       size=0.36, height="ground", az=-90, el=2, pass_by=True)],
+   [sh("moko", "비스듬한 앞 · 낮게 · 멈춘 카메라", "",
+       size=float(os.environ.get("SW_S", 0.3)), height="chest", az=float(os.environ.get("SW_A", -50)), el=2, pose_at=float(os.environ.get("SW_T", 0.45)), pass_by=True, ok=["EDGE", "BACK", "BLOCK"])],
    props=[SWING], still_ok=True, acting={"listen": False}),
  # 9
  B(9, {"nubi": FROM([0.0, 44.4], [10.5, 48.2], 1.45)},
    [R("nubi", [10.5, 48.2], 0, **TH), F("nubi", "joy_open"),
     LOOK("nubi", "prop:sandbox", "w1-0.1"), F("nubi", "wide", "w1"), F("nubi", "grin_open", "w3")],
-   [sh("nubi", "가슴 위 → 얼굴 · 앞에서 물러나며 줌인", "맨 앞의 누비까지! 눈이 커지고 입꼬리가 올라간다",
-       cam="track_front", size=0.42, to_size=0.56, height="shoulder", az=-62, follow=True, pass_by=True, roll=-4),
-    sh("prop:sandbox", "모래밭 크게 (0.4초)", "본 것: 폭신한 모래밭", at="w3+0.1", size=0.5, height="ground", az=-70, el=10, pass_by=True)],
+   [sh("prop:sandbox", "모래밭 앞에 크게 · 낮게 · 멈춘 카메라", "",
+       size=0.4, height="ground", az=-70, el=8, pass_by=True, ok=["TINY", "EDGE"])],
    props=[SAND]),
- # 10  gag 3: jump, only the ears over the rim, then the face
- B(10, {"nubi": [10.8, 48.3, -70], "mellow": [LX["mellow"], MY[10], 0]},
-   [R("nubi", [13.3, 48.9], 0, **MV), {"who": "nubi", "do": "leap", "to": [SND[0] - 0.4, SND[1]], "at": 0.3, "height": 2.6},
-    F("nubi", "joy_open"), Wk("mellow", [LX["mellow"], 60], 0, **TH), F("mellow", "happy")],
-   [sh({"x": SND[0], "y": SND[1]}, "모래밭 턱 높이 · 멈춘 카메라", "달려와 폴짝 → 모래 턱 뒤로 귀만 쏙 → 얼굴이 쑥. 뒤 트랙에 멜로",
-       size=0.34, height="ground", az=-105, el=0, pass_by=True)],
+ # 10  gag 3: leap in, down into the sand (only the top of the head and the ears), pop up
+ B(10, {"nubi": [15.7, 49.25, -84], "mellow": [LX["mellow"], MY[10], 0]},
+   [{"who": "nubi", "do": "leap", "to": [SND[0] - 0.4, SND[1]], "at": 0.0, "height": 1.7},
+    {"who": "nubi", "do": "sink", "to": float(os.environ.get("SINK", 2.6)), "at": float(os.environ.get("SINK_T", 0.56)), "dur": 0.2},
+    {"who": "nubi", "do": "pop", "at": float(os.environ.get("SINK_T", 0.56)) + 0.56, "dur": 0.14},
+    F("nubi", "joy_open"), F("nubi", "grin_open", float(os.environ.get("SINK_T", 0.56)) + 0.6),
+    Wk("mellow", [LX["mellow"], 60], 0, **TH), F("mellow", "happy")],
+   [sh({"x": SND[0], "y": SND[1]}, "모래 턱 높이 · 멈춘 카메라", "",
+       size=0.36, height="ground", az=-96, el=0, pass_by=True)],
    props=[SAND], still_ok=True, acting={"listen": False}),
- # 11
- B(11, {"mellow": [LX["mellow"], MY[11], 0], "nubi": [SND[0] - 0.4, SND[1], 0]},
-   [Wk("mellow", [LX["mellow"], 70], 0, **TH), F("mellow", "happy"),
-    HOP("nubi", 0.3), HOP("nubi", 1.3),
-    LOOK("mellow", "nubi", 0.15, until="w2", then="ahead"), {"who": "mellow", "do": "nod", "at": "w1"}],
-   [sh("mellow", "무릎 위 · 앞에서 물러남", "신나게 노는 친구에게 고개만 끄덕, 걸음은 그대로",
-       cam="track_front", size=0.4, height="shoulder", az=-32, follow=True, pass_by=True),
-    sh("mellow", "발과 땅 · 낮게 · 옆에서 따라감", "다시 '스텝, 스텝, 스텝': 말마다 발이 딛는다. 뒤에서 누비는 모래에서 폴짝폴짝",
-       at="w3-0.25", cam="track_side", size=0.34, height="ground", az=80, el=4, follow=True, pass_by=True, ok=["BACK"])],
-   props=[SAND], acting={"listen": False}),
- # 12
- B(12, {"mellow": [7.4, MY[12], 16], "nubi": [SND[0] - 0.4, SND[1], 0], "moko": MOKO_SW, "lolo": [PUD[0], PUD[1], 0]},
-   [Wk("mellow", [5.2, 60.0], 0, **TH), F("mellow", "proud"), SWINGING,
-    HOP("nubi", 0.25), HOP("nubi", 1.15),
-    {"who": "lolo", "do": "splash", "at": 0.3, "height": 1.8}, F("lolo", "joy_open")],
-   [sh("mellow", "가슴 위 → 넓게 · 물러나며 줌아웃", "멜로 뒤로 모래밭의 누비, 그네의 모코, 웅덩이의 로로가 차례로 드러난다: 셋을 다 지나쳤다!",
-       cam="track_front", size=0.46, to_size=0.27, height="shoulder", az=72, el=8, follow=True, pass_by=True)],
+ # 11  one shot: the nod, then down to the feet
+ B(11, {"mellow": [LX["mellow"], MY[11], 0]},
+   [Wk("mellow", [LX["mellow"], 70], 0, **TH), F("mellow", "happy"), {"who": "mellow", "do": "nod", "at": "w1"}],
+   [sh("mellow", "무릎 위 → 옆으로 돌아 내려가 발과 땅", "",
+       cam="orbit", size=0.42, to_size=0.56, height="shoulder", to_height="ground", az=-30, to_az=-80, over=1.0,
+       follow=True, pass_by=True, ok=["BACK", "EDGE"])],
+   acting={"listen": False}),
+ # 12  from behind the puddle, high: the three playgrounds one above the other, Mellow far ahead at the arch
+ B(12, {"mellow": [7.4, MY[12], 16], "nubi": [SND[0] - 0.4, SND[1], 170], "moko": MOKO_SW, "lolo": [PUD[0], PUD[1], 170]},
+   [Wk("mellow", [5.2, 60.0], 0, **TH), F("mellow", "proud"), dict(SWINGING, amp=30, period=SWING_P),
+    HOP("nubi", 0.2), HOP("nubi", 1.0),
+    {"who": "lolo", "do": "splash", "at": 0.1, "height": 2.2}, F("lolo", "joy_open"), F("nubi", "joy_open")],
+   [sh({"x": float(os.environ.get("P12X", 17.0)), "y": float(os.environ.get("P12Y", 34.0))}, "웅덩이 뒤 높은 곳에서 · 놀이터 셋이 위아래로 겹침 · 멈춘 카메라", "",
+       size=float(os.environ.get("P12S", 0.2)), height="high", az=float(os.environ.get("P12A", -170)), el=float(os.environ.get("P12E", 14)),
+       pass_by=True, ok=["BACK", "TINY", "EDGE", "BLOCK"])],
    props=PLAY, acting={"listen": False}),
  # 13 ------------------------------------------------------------------ act 3: the finish
  B(13, {"mellow": [4.6, MY[13], 22]},
-   [Wk("mellow", [FIN["mellow"] + 0.3, 62.0], 0, **MV), F("mellow", "happy"), LOOK("mellow", "prop:finish ribbon", 0.5)],
-   [sh("mellow", "멜로 뒤 낮게 · 풍선문 올려다봄 → 줌인", "'봐!': 커다란 풍선문과 리본 앞에 멜로 혼자. 결승이 어디이고 누가 먼저인지 한 장에",
-       cam="zoom_in", size=0.24, to_size=0.33, height="ground", az=158, el=-6, pass_by=True, ok=["BACK"])],
+   [Wk("mellow", [MX + 0.3, 62.0], 0, **MV), F("mellow", "happy"), LOOK("mellow", "prop:finish ribbon", 0.5)],
+   [sh("mellow", "멜로 뒤 낮게 · 풍선문 가운데 · 천천히 줌인", "",
+       cam="zoom_in", size=0.5, to_size=0.56, height="ground", az=-168, el=-8, pass_by=True, ok=["BACK"])],
    props=[RIB]),
- # 14
- B(14, {"nubi": [SND[0] - 0.4, SND[1], 52], "moko": MOKO_SW, "lolo": [PUD[0], PUD[1], 30]},
-   [dict(SWINGING, amp=12, until=0.5, face="happy"),
-    F("nubi", "joy_open"), {"who": "nubi", "do": "surprise", "at": 0.02, "then": "joy_open", "then_at": 0.75},
-    {"who": "moko", "do": "surprise", "at": 0.5, "then": "joy_open", "then_at": 1.3},
-    F("lolo", "joy_open"), {"who": "lolo", "do": "surprise", "at": 1.1, "then": "joy_open", "then_at": 1.75},
+ # 14  the gasp: still playing -> freeze -> big eyes, round mouth -> then the smile
+ B(14, {"nubi": [SND[0] - 0.4, SND[1], 52], "moko": MOKO_SW, "lolo": [PUD[0], PUD[1], 15]},
+   [dict(SWINGING, amp=16, period=SWING_P, until=1.0, face="joy_open"),
+    F("nubi", "joy_open"), LOOK("nubi", FINISH, 0.05),
+    {"who": "nubi", "do": "surprise", "at": 0.12, "then": "joy_open", "then_at": 0.8},
+    LOOK("moko", FINISH, 0.8), {"who": "moko", "do": "surprise", "at": 0.95, "then": "joy_open", "then_at": 1.5},
+    F("lolo", "grin_open"), LOOK("lolo", FINISH, 0.85),
+    {"who": "lolo", "do": "surprise", "at": 1.03, "then": "joy_open", "then_at": 1.56},
     {"who": "nubi", "do": "eyes_open", "at": 0}, {"who": "moko", "do": "eyes_open", "at": 0}, {"who": "lolo", "do": "eyes_open", "at": 0}],
-   [sh("nubi", "얼굴 가까이 (0.6초)", "헉! 놀람 1: 눈꺼풀 → 큰 눈 → 입. 샘내지 않고 기뻐하는 놀람", cam="zoom_in", size=0.56, to_size=0.64, height="shoulder", az=52, pass_by=True),
-    sh("moko", "얼굴 가까이 (0.6초)", "놀람 2: 그네가 느려지며", at=0.66, size=0.5, height="shoulder", az=-90, pass_by=True),
-    sh("lolo", "가슴 위 (0.6초)", "놀람 3: 짧은 세 컷의 리듬으로 '멜로가 이긴다!'", at=1.27, size=0.58, height="shoulder", az=30, pass_by=True)],
+   [sh("nubi", "얼굴 가까이 (0.9초) · 살짝 줌인", "", cam="zoom_in", size=0.56, to_size=0.62, height="shoulder", az=52, pass_by=True),
+    sh("moko", "앞에 그네의 모코, 뒤에 웅덩이의 로로", "", at=0.9, size=0.4, height="shoulder", az=float(os.environ.get("G_AZ", 6)), side=float(os.environ.get("G_SIDE", -0.2)),
+       pass_by=True, ok=["BACK", "EDGE", "BLOCK"])],
    props=PLAY, acting={"listen": False},
-   not_shown={"gasp": "the gasp is the acting kit's staged surprise (lids, eyes, brows, mouth), one friend after the other"}),
- # 15
- B(15, {"mellow": [FIN["mellow"] + 0.2, MY[15], 4]},
-   [Wk("mellow", [FIN["mellow"], 62.3], 0, **MV), F("mellow", "happy"),
-    LOOK("mellow", "prop:finish ribbon", 0.2, until="w6"), LOOK("mellow", [6.0, 40.0, 3.0], "w7+0.3"),
-    {"who": "mellow", "do": "turn", "yaw": 180, "at": "w7+0.75"}, F("mellow", "concern", "w6"), F("mellow", "happy", "w7+0.6")],
-   [sh("mellow", "온몸과 리본 · 아주 낮게 옆에서 · 멈춘 카메라", "한 걸음만 더 가면 1등. 그런데 발이 리본 앞에서 멈춘다",
-       size=0.42, height="ground", az=66, el=3, pose_at=0.9, pass_by=True, ok=["BACK"]),
-    sh("mellow", "얼굴 크게 · 리본 너머 정면 · 멈춘 카메라 1.7초", "조용한 쉼. 리본을 보다가 눈이 먼저, 고개가 다음, 몸이 마지막에 돌아선다: 기다리기로 한다",
-       at="w3+0.05", size=0.5, height="shoulder", az=-10, pose_at="w4", pass_by=True),
-    sh("mellow", "돌아서는 멜로 · 친구들 쪽에서", "뒤를 본 멜로가 우리 쪽(친구들 쪽)으로 돌아선다: 얼굴이 다시 보인다",
-       at="w7+0.62", size=0.5, height="shoulder", az=172, pose_at="w7+1.3", pass_by=True, ok=["BACK"])],
-   props=[RIB], still_ok=True),
- # 16
- B(16, {"mellow": [FIN["mellow"], 62.3, 180]},
-   [{"who": "mellow", "do": "wave", "at": 0.05, "face": "joy_open"}, {"who": "mellow", "do": "reach", "to": [4.0, 45.0], "at": "w3"}],
-   [sh("mellow", "얼굴 크게 · 천천히 줌인", "이 편의 마음: '같이 들어가자!' 손을 내민다. 따뜻한 얼굴을 가장 크게",
-       cam="zoom_in", size=0.5, to_size=0.62, height="shoulder", az=172, pass_by=True)],
+   not_shown={"gasp": "the gasp is the acting kit's staged surprise (lids, eyes, brows, mouth)"}),
+ # 15  looks at the ribbon -> the friends laugh and hop far behind him -> he looks back
+ B(15, {"mellow": [MX + 0.2, MY[15], 4], "nubi": [SND[0] - 0.4, SND[1], 52], "moko": MOKO_SW},
+   [Wk("mellow", [MX, 62.3], 0, **MV), F("mellow", "happy"),
+    LOOK("mellow", "prop:finish ribbon", 0.2, until="w7+0.55"), F("mellow", "concern", "w6"),
+    dict(SWINGING, amp=24, period=SWING_P), HOP("nubi", "w7+0.3"), HOP("nubi", "w7+0.85"), F("nubi", "joy_open"),
+    LOOK("mellow", [SND[0], SND[1], 3.0], "w7+0.62"), F("mellow", "happy", "w7+0.9")],
+   [sh("mellow", "온몸과 리본 · 낮게 비스듬히 · 멈춘 카메라", "",
+       size=0.42, height="ground", az=-62, el=3, pose_at=0.9, pass_by=True, ok=["BACK"]),
+    sh("mellow", "가슴 위 · 리본 너머 · 멀리 뒤에 놀이터 · 멈춘 카메라", "",
+       at="w6+0.2", size=0.46, height="shoulder", az=58, pose_at="w7", pass_by=True, ok=["BACK"])],
+   props=[RIB] + PLAY, still_ok=True, acting={"listen": False}),
+ # 16  one shot: he turns round to us, waves, reaches out
+ B(16, {"mellow": [MX, 62.3, 4]},
+   [{"who": "mellow", "do": "turn", "yaw": 180, "at": 0.0}, F("mellow", "joy_open"),
+    {"who": "mellow", "do": "wave", "at": 0.55, "face": "joy_open"}, {"who": "mellow", "do": "reach", "to": [4.0, 45.0], "at": "w3"}],
+   [sh("mellow", "친구들 쪽에서 · 가슴 위 → 얼굴 · 천천히 줌인", "",
+       cam="zoom_in", size=0.46, to_size=0.6, height="shoulder", az=172, pose_at=0.6, pass_by=True, ok=["BACK"])],
    props=[RIB], still_ok=True),
  # 17
- B(17, {"nubi": FROM([1.5, 44.5], [FIN["nubi"], 61.9], 2.25, 7.8 * VK), "moko": FROM([6.0, 43.0], [FIN["moko"], 61.9], 2.3, 8.4 * VK),
-        "lolo": FROM([10.0, 41.5], [FIN["lolo"], 61.9], 2.3, 8.6 * VK), "mellow": [FIN["mellow"], 62.3, 180]},
-   [R("nubi", [FIN["nubi"], 61.9], 0, speed=7.8, **MV), R("moko", [FIN["moko"], 61.9], 0, speed=8.4, **MV),
-    R("lolo", [FIN["lolo"], 61.9], 0, speed=8.6, **MV),
+ B(17, {"nubi": FROM([1.5, 44.5], [FIN["nubi"], 61.9], 2.25, 7.6 * VK), "moko": FROM([6.0, 43.0], [FIN["moko"], 61.9], 2.3, 7.8 * VK),
+        "lolo": FROM([10.0, 41.5], [FIN["lolo"], 61.9], 2.3, 8.0 * VK), "mellow": [MX, 62.3, 180]},
+   [R("nubi", [FIN["nubi"], 61.9], 0, speed=7.6, **MV), R("moko", [FIN["moko"], 61.9], 0, speed=7.8, **MV),
+    R("lolo", [FIN["lolo"], 61.9], 0, speed=8.0, **MV),
     F("nubi", "joy_open"), F("moko", "grin_open"), F("lolo", "joy_open"), F("mellow", "joy_open"),
     {"who": "mellow", "do": "wave", "at": 0.1, "face": "joy_open"}, {"who": "mellow", "do": "turn", "yaw": 0, "at": "w5"}],
-   [sh("moko", "온몸 · 낮게 · 비스듬히 앞에서 따라감 · 기울임", "발이 땅을 차고 나간다. 세 친구가 앞뒤로 겹쳐 달린다 (눈 뜬 웃음)",
-       cam="track_front", size=0.3, height="ground", az=-48, el=4, follow=True, pass_by=True, roll=4, to_roll=7, ok=["BACK", "EDGE", "BLOCK"]),
-    sh(["nubi", "moko", "mellow", "lolo"], "멜로 쪽에서 · 달려와 커짐", "기다리는 멜로 쪽에서 본다: 친구들이 점점 커지며 도착해 나란히 선다",
-       at="w3+0.1", size=0.3, height="shoulder", az=-28, el=5, pose_at="w6+0.3", pass_by=True, ok=["BACK", "BLOCK", "TINY", "EDGE"])],
+   [sh("moko", "셋이 앞뒤로 겹침 · 낮게 · 앞에서 함께 물러남", "",
+       cam="track_front", size=0.3, height="ground", az=float(os.environ.get("R_AZ", -14)), el=4, follow=True, pass_by=True, roll=4, to_roll=7, ok=["BACK", "EDGE", "BLOCK"]),
+    sh(ROW_ON, "리본 앞 비스듬히 · 낮게 · 멈춘 카메라", "", at="w2-0.1", pose_at=2.5, **ROW)],
    props=[RIB], acting={"listen": False}, contacts=CONTACT),
- # 18  one (crouch), two (deeper), three (jump!)
+ # 18  one shot, no cut: one (nod), two (crouch), three (jump), wobble, laugh, go to Mellow
  B(18, {k: [FIN[k], 61.9, 0] for k in FIN},
    [{"who": k, "do": "nod", "at": "w0+%.2f" % o} for k, o in (("nubi", 0), ("moko", 0.05), ("mellow", 0.1), ("lolo", 0.03))] +
    [{"who": k, "do": "resolve", "at": "w1%+.2f" % o, "until": "w2-0.05"} for k, o in (("nubi", -0.05), ("moko", 0.0), ("mellow", 0.06), ("lolo", 0.02))] +
@@ -294,34 +299,39 @@ beats = [
     LOOK("nubi", "mellow", 0.1, until="w1", then="ahead"), LOOK("lolo", "mellow", 0.2, until="w1", then="ahead")] +
    [HOP(k, "w2%+.2f" % o, do="jump", dy=3.8, height=h) for k, o, h in
     (("nubi", -0.04, 2.6), ("moko", 0.0, 2.4), ("lolo", -0.02, 2.3), ("mellow", 0.04, 1.9))] +
-   [HOP(k, "w5%+.2f" % o) for k, o in (("nubi", 0.0), ("lolo", 0.2), ("moko", 0.35))],
-   [sh(["nubi", "moko", "mellow", "lolo"], "넷이 비스듬히 나란히 · 가슴 위", "하나에 끄덕, 둘에 웅크림. 서로 눈을 맞춘다",
-       size=0.36, height="shoulder", az=30, pass_by=True, ok=["BLOCK", "EDGE"]),
-    sh(["nubi", "moko", "mellow", "lolo"], "온몸 · 아주 낮게 올려다봄 · 반대쪽 비스듬히", "셋! 넷이 함께 낮은 리본 위로. 멜로의 점프는 작지만 같이 넘는다",
-       at="w2-0.12", size=0.3, height="ground", az=-42, el=-3, pose_at="w2+0.3", pass_by=True, ok=["BLOCK", "EDGE"])],
-   props=[RIB], still_ok=True, acting={"listen": False}, contacts=CONTACT),
- # 19
- B(19, {"nubi": [FIN["nubi"], 65.7, 0], "moko": [FIN["moko"], 65.7, 0], "mellow": [FIN["mellow"], 65.7, 0], "lolo": [FIN["lolo"], 65.7, 0], "tali": [16.5, 65.5, 30]},
-   [HOP("nubi", 0.05), HOP("lolo", 0.2),
-    Wk("nubi", [FIN["moko"] - 1.2, 67.0], 0.7, speed=4.0), Wk("lolo", [FIN["mellow"] + 2.3, 65.9], 0.7, speed=3.0),
-    {"who": "moko", "do": "hug", "to": "mellow", "at": "w3-0.15"}, {"who": "lolo", "do": "lean_in", "to": "mellow", "at": "w3"},
+   [{"who": k, "do": "pose", "pose": {"torso.pitch": pch, "arms.raise": [55, 55], "arms.swing": [20, -20]}, "at": "w3%+.2f" % o}
+    for k, o, pch in (("nubi", 0.0, 14), ("moko", 0.05, -10), ("lolo", 0.02, 12), ("mellow", 0.1, 9))] +
+   [{"who": k, "do": "pose", "pose": "neutral", "at": "w3%+.2f" % (o + 0.3)} for k, o in (("nubi", 0.0), ("moko", 0.05), ("lolo", 0.02), ("mellow", 0.1))] +
+   [LOOK("moko", "mellow", "w4"), LOOK("lolo", "mellow", "w4"), LOOK("nubi", "mellow", "w4"), LOOK("mellow", "moko", "w4", until="w6", then="lolo"),
+    ],
+   [sh(ROW_ON, "(같은 컷이 이어짐) 리본 앞 비스듬히 · 낮게 · 멈춘 카메라", "", cont=True, pose_at=0.0, **ROW)],
+   props=[RIB], still_ok=True, acting={"listen": False}, contacts=ALLC),
+ # 19  arms up, then the hug: Moko and Lolo from the sides, Nubi from behind
+ B(19, {"nubi": [FIN["nubi"], 65.7, 0], "moko": [FIN["moko"], 65.7, 0], "mellow": [MX, 65.7, 0], "lolo": [FIN["lolo"], 65.7, 0], "tali": [16.5, 65.5, 30]},
+   [Wk("moko", HUG["moko"][:2], 0.05, speed=3.4), Wk("lolo", HUG["lolo"][:2], 0.1, speed=3.4), R("nubi", HUG["nubi"][:2], 0.0, speed=7.4),
+    {"who": "moko", "do": "turn", "yaw": -90, "at": 0.6}, {"who": "lolo", "do": "turn", "yaw": 90, "at": 0.62}, {"who": "nubi", "do": "turn", "yaw": 0, "at": 0.85}] +
+   [{"who": k, "do": "pose", "pose": {"arms.raise": [70, 70]}, "at": 0.02} for k in ("mellow",)] +
+   [{"who": k, "do": "pose", "pose": ARMS, "at": "w2%+.2f" % o} for k, o in (("moko", 0.0), ("lolo", 0.06), ("nubi", 0.2))] +
+   [{"who": "mellow", "do": "pose", "pose": {"arms.raise": [38, 38], "head.tilt": -6}, "at": "w2+0.1"},
     F("nubi", "joy_open"), F("moko", "joy_open"), F("lolo", "joy_open"), F("mellow", "joy_open"),
     Wk("tali", TALI1[:2], 0, speed=4.2, **MV), F("tali", "joy_open")],
-   [sh(["moko", "mellow", "lolo"], "붙은 화면 · 천천히 돌기", "폴짝 뛰고 꼭 안는다. 가운데 멜로의 얼굴이 가장 잘 보인다",
-       cam="orbit", size=0.46, height="shoulder", az=26, orbit=-22, pass_by=True, ok=["BACK", "BLOCK", "EDGE"])],
-   props=[RIB], acting={"listen": False}, contacts=CONTACT),
+   [sh("mellow", "넷이 꼭 붙음 · 가슴 위 · 조금 위에서 · 천천히 돌기", "",
+       cam="zoom_in", size=0.3, to_size=float(os.environ.get("HUG_S", 0.42)), height="shoulder", az=-10, el=10, pass_by=True, ok=["BACK", "BLOCK", "EDGE"])],
+   props=[RIB], still_ok=True, acting={"listen": False}, contacts=ALLC),
  # 20
- B(20, {"nubi": [FIN["nubi"], 65.7, 0], "moko": [FIN["moko"], 65.7, 0], "mellow": [FIN["mellow"], 65.7, 0], "lolo": [FIN["lolo"], 65.7, 0], "tali": TALI1},
+ B(20, dict(HUG, tali=TALI1),
+   [{"who": k, "do": "pose", "pose": ARMS, "at": 0.0} for k in ("moko", "lolo", "nubi")] +
    [F("nubi", "joy_open"), F("moko", "joy_open"), F("lolo", "joy_open"), F("mellow", "happy"), F("tali", "joy_open"),
+    {"who": "mellow", "do": "pose", "pose": {"head.tilt": 16, "head.nod": 6}, "at": 0.38},
     {"who": "mellow", "do": "wink", "side": "r", "at": 0.45},
-    HOP("nubi", "w3"), HOP("moko", "w4"),
+    {"who": "mellow", "do": "pose", "pose": "neutral", "at": 1.0},
     {"who": "tali", "do": "wave", "at": "w3+0.1", "face": "joy_open"},
     LOOK("nubi", "mellow", "w7"), LOOK("moko", "mellow", "w7+0.1"), LOOK("lolo", "mellow", "w7+0.2"),
     LOOK("mellow", "lolo", "w7", until="w7+0.5", then="moko")],
-   [sh("mellow", "얼굴 가까이", "멜로가 우리에게 윙크: 느려도 괜찮아", size=0.5, height="shoulder", az=10, pass_by=True),
-    sh(["tali", "moko"], "첫 장면과 같은 구도 · 천천히 줌아웃", "앞에 탈리, 옆으로 나란한 친구들: 마지막 0.5초는 서로 바라본다. 다시 틀면 첫 장면으로 이어진다 (폭죽은 터뜨리지 않는다)",
-       at="w3-0.1", cam="zoom_out", to_size=0.33, **dict(OPEN, size=0.4, az=-28))],
-   props=[RIB], still_ok=True, acting={"listen": False}, contacts=CONTACT),
+   [sh("mellow", "얼굴 크게 · 조금 위에서 비스듬히", "", size=0.5, height="high", az=-24, el=float(os.environ.get("WINK_E", 16)), pass_by=True, ok=["EDGE", "BLOCK"]),
+    sh(["tali", "moko"], "첫 장면과 같은 구도 · 천천히 줌아웃", "",
+       at="w3-0.1", cam="zoom_out", to_size=0.45, **dict(OPEN, size=0.52))],
+   props=[RIB], still_ok=True, acting={"listen": False}, contacts=ALLC),
 ]
 assert len(beats) == len(L) == 21
 # what the child feels / what happens, per beat (for the storyboard note and the sheet)

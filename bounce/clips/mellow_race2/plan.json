@@ -36,8 +36,8 @@
      0
     ],
     "nubi": [
-     -13.6,
-     -4.6,
+     -12.9,
+     -4.2,
      -64
     ],
     "tali": [
@@ -55,7 +55,7 @@
       -1.7
      ],
      "at": 0,
-     "speed": 9.0
+     "speed": 7.5
     },
     {
      "who": "nubi",
@@ -242,12 +242,12 @@
      "world_az": true,
      "cam": "zoom_in",
      "name": "S01",
-     "ko": "탈리와 폭죽통 앞에 크게 · 뒤에 나란한 친구들",
-     "why": "첫 장부터 움직인다: 누비가 늦게 뛰어들고, 모코와 로로는 폴짝 뛰고 웅크리고, 멜로만 느긋하게 손을 흔든다 = 이 편의 규칙이 한 장에",
+     "ko": "넓게 · 탈리는 왼쪽 끝, 친구들이 옆으로 나란히 · 천천히 줌인",
+     "why": "",
      "to_size": 0.38,
      "size": 0.33,
      "height": "chest",
-     "az": -56,
+     "az": -30,
      "el": 10,
      "pass_by": true
     },
@@ -257,15 +257,20 @@
      "world_az": true,
      "cam": "hold",
      "name": "S02",
-     "ko": "허리 위 · 아래에서 올려다봄 · 위쪽을 비워 둠",
-     "why": "팡!(1.90초) 종이가 얼굴 반대쪽 위로 퍼진다. 탈리는 눈을 뜨고 웃는다 (깜빡이지 않음)",
-     "size": 0.32,
+     "ko": "탈리 허리 위(왼쪽) · 낮게 · 멈춘 카메라, 뒤에 트랙",
+     "why": "",
+     "size": 0.3,
      "height": "chest",
-     "az": 18,
-     "el": -5,
-     "side": 0.3,
-     "face_y": 0.5,
-     "pass_by": true
+     "az": -30,
+     "el": -4,
+     "side": -0.3,
+     "pass_by": true,
+     "ok": [
+      "BACK",
+      "EDGE",
+      "BLOCK",
+      "TINY"
+     ]
     }
    ],
    "props": [],
@@ -437,20 +442,21 @@
      "on": "tali",
      "world_az": true,
      "cam": "hold",
-     "name": "S03",
-     "ko": "탈리 어깨 너머 · 멈춘 카메라",
-     "why": "이 편의 규칙이 한 장에: 떨어지는 종이 너머로 셋은 휙 달려 나가고 멜로만 걷는다",
+     "name": "S02",
+     "ko": "(같은 컷이 이어짐)",
+     "why": "",
+     "cont": true,
      "size": 0.3,
-     "height": "shoulder",
-     "az": -132,
-     "el": 15,
-     "side": 0.3,
+     "height": "chest",
+     "az": -30,
+     "el": -4,
+     "side": -0.3,
      "pass_by": true,
      "ok": [
       "BACK",
       "EDGE",
-      "TINY",
-      "BLOCK"
+      "BLOCK",
+      "TINY"
      ]
     },
     {
@@ -458,9 +464,9 @@
      "on": "moko",
      "world_az": true,
      "cam": "track_front",
-     "name": "S04",
-     "ko": "얼굴 → 넓게 · 앞에서 물러나며 줌아웃",
-     "why": "달리는 얼굴(눈 뜬 웃음)에서 뒤로 빠지면 뒤에 혼자 남은 멜로가 드러난다: 누가 앞이고 누가 뒤인지",
+     "name": "S03",
+     "ko": "얼굴 → 넓게 · 앞에서 물러나며 줌아웃 · 살짝 기울임",
+     "why": "",
      "size": 0.5,
      "to_size": 0.2,
      "height": "chest",
@@ -541,12 +547,13 @@
      "on": "mellow",
      "world_az": true,
      "cam": "track_front",
-     "name": "S05",
-     "ko": "무릎 위 · 앞에서 함께 물러남",
-     "why": "혼자 남았는데도 편안한 얼굴. 뒤에서 탈리가 손을 흔들어 준다",
-     "size": 0.42,
-     "height": "shoulder",
-     "az": 28,
+     "name": "S04",
+     "ko": "온몸 · 앞에서 함께 물러남 (넓게)",
+     "why": "",
+     "size": 0.3,
+     "height": "chest",
+     "az": -28,
+     "el": 4,
      "follow": true,
      "pass_by": true
     },
@@ -555,9 +562,9 @@
      "on": "mellow",
      "world_az": true,
      "cam": "track_side",
-     "name": "S06",
+     "name": "S05",
      "ko": "발 아주 가까이 · 옆에서 따라감",
-     "why": "'스텝, 스텝, 스텝' 말마다 앞쪽 발이 땅을 딛는다 (이 편의 리듬)",
+     "why": "",
      "part": "feet",
      "size": 0.17,
      "az": -78,
@@ -667,9 +674,9 @@
      "on": "nubi",
      "world_az": true,
      "cam": "zoom_in",
-     "name": "S07",
+     "name": "S06",
      "ko": "가슴 위 · 정면 · 살짝 줌인",
-     "why": "앞서가던 누비가 돌아서서 폴짝 뛰며 부른다. 뒤로 모코와 로로는 계속 달려 풍선문 쪽으로 작아진다",
+     "why": "",
      "size": 0.5,
      "to_size": 0.58,
      "height": "shoulder",
@@ -742,28 +749,17 @@
      "at": 0,
      "on": "mellow",
      "world_az": true,
-     "cam": "track_front",
-     "name": "S08",
-     "ko": "얼굴 가까이 · 앞에서 함께 물러남",
-     "why": "서두르지 않는 마음: 빙그레 웃고 고개를 끄덕인다",
-     "size": 0.5,
+     "cam": "orbit",
+     "name": "S07",
+     "ko": "얼굴 크게 → 옆으로 돌아 내려가 온몸과 발",
+     "why": "",
+     "size": 0.6,
+     "to_size": 0.4,
      "height": "shoulder",
-     "az": 14,
-     "follow": true,
-     "pass_by": true
-    },
-    {
-     "at": "w2-0.25",
-     "on": "mellow",
-     "world_az": true,
-     "cam": "track_side",
-     "name": "S09",
-     "ko": "온몸 · 낮게 · 옆에서 따라감",
-     "why": "발과 땅이 보인다. 작은 걸음이 또박또박, 트랙 줄이 천천히 지나간다",
-     "size": 0.5,
-     "height": "ground",
-     "az": -72,
-     "el": 5,
+     "to_height": "ground",
+     "az": -14,
+     "to_az": -76,
+     "over": 1.5,
      "follow": true,
      "pass_by": true,
      "ok": [
@@ -784,8 +780,8 @@
    ],
    "place": {
     "lolo": [
-     6.37,
-     11.47,
+     6.26,
+     11.36,
      -43.3
     ]
    },
@@ -830,31 +826,21 @@
    "shots": [
     {
      "at": 0,
-     "on": "lolo",
-     "world_az": true,
-     "cam": "track_front",
-     "name": "S10",
-     "ko": "얼굴 가까이 · 앞에서 물러남",
-     "why": "달리던 로로의 눈이 옆으로: 무엇을 봤을까?",
-     "size": 0.5,
-     "height": "shoulder",
-     "az": -45,
-     "follow": true,
-     "pass_by": true
-    },
-    {
-     "at": "w3",
      "on": "prop:puddle",
      "world_az": true,
      "cam": "hold",
-     "name": "S11",
+     "name": "S08",
      "ko": "웅덩이 앞에 크게 · 낮게 · 멈춘 카메라",
-     "why": "본 것을 보여 준다: 반짝이는 웅덩이, 로로가 그쪽으로 달려와 커진다",
-     "size": 0.34,
+     "why": "",
+     "size": 0.26,
      "height": "ground",
      "az": -55,
      "el": 9,
-     "pass_by": true
+     "pass_by": true,
+     "ok": [
+      "TINY",
+      "EDGE"
+     ]
     }
    ],
    "props": [
@@ -880,9 +866,9 @@
    ],
    "place": {
     "lolo": [
-     14.9,
-     20.4,
-     -52
+     15.6,
+     20.9,
+     -60
     ],
     "mellow": [
      8.25,
@@ -893,24 +879,13 @@
    "do": [
     {
      "who": "lolo",
-     "do": "run",
-     "to": [
-      16.2,
-      21.1
-     ],
-     "at": 0,
-     "speed": 7.5,
-     "from": "moving"
-    },
-    {
-     "who": "lolo",
      "do": "splash",
-     "at": 0.22,
+     "at": 0.0,
      "to": [
       18.0,
       22.0
      ],
-     "height": 2.4
+     "height": 2.2
     },
     {
      "who": "lolo",
@@ -921,7 +896,7 @@
     {
      "who": "lolo",
      "do": "resolve",
-     "at": 1.35,
+     "at": 1.3,
      "face": "grin_open"
     },
     {
@@ -952,10 +927,10 @@
      },
      "world_az": true,
      "cam": "hold",
-     "name": "S12",
-     "ko": "온몸 · 아주 낮게 · 물방울이 렌즈 쪽으로",
-     "why": "웅크림 → 높이 뛰기 → 첨벙! 바로 한 번 더 할 자세. 멀리 뒤 트랙에 멜로가 지나간다",
-     "size": 0.38,
+     "name": "S09",
+     "ko": "온몸 · 아주 낮고 가깝게 · 멈춘 카메라",
+     "why": "",
+     "size": 0.46,
      "height": "ground",
      "az": -76,
      "el": 1,
@@ -1038,9 +1013,9 @@
      "on": "moko",
      "world_az": true,
      "cam": "away",
-     "name": "S13",
+     "name": "S10",
      "ko": "뒤에서 · 멀어지며 작아짐",
-     "why": "모코의 눈으로 본다: 커다란 그네가 앞에 있고 모코가 그쪽으로 달려간다",
+     "why": "",
      "pass_by": true,
      "cam_z": 3.4
     }
@@ -1084,7 +1059,10 @@
      "who": "moko",
      "do": "swing",
      "on": "swing2",
-     "at": 0.05,
+     "at": 0,
+     "going": true,
+     "amp": 31,
+     "period": 1.648,
      "face": "joy_open"
     },
     {
@@ -1109,20 +1087,23 @@
    "shots": [
     {
      "at": 0,
-     "on": {
-      "x": 20.0,
-      "y": 32.4
-     },
+     "on": "moko",
      "world_az": true,
      "cam": "hold",
-     "name": "S14",
-     "ko": "멈춘 카메라 · 그네가 렌즈 쪽으로 왔다 갔다",
-     "why": "폴짝 앉아 민다. 모코가 화면 밖으로 휙 나갔다 들어온다. 뒤에서는 멜로가 또박또박",
-     "size": 0.36,
-     "height": "ground",
-     "az": -90,
+     "name": "S11",
+     "ko": "비스듬한 앞 · 낮게 · 멈춘 카메라",
+     "why": "",
+     "size": 0.3,
+     "height": "chest",
+     "az": -50.0,
      "el": 2,
-     "pass_by": true
+     "pose_at": 0.45,
+     "pass_by": true,
+     "ok": [
+      "EDGE",
+      "BACK",
+      "BLOCK"
+     ]
     }
    ],
    "props": [
@@ -1199,33 +1180,21 @@
    "shots": [
     {
      "at": 0,
-     "on": "nubi",
-     "world_az": true,
-     "cam": "track_front",
-     "name": "S15",
-     "ko": "가슴 위 → 얼굴 · 앞에서 물러나며 줌인",
-     "why": "맨 앞의 누비까지! 눈이 커지고 입꼬리가 올라간다",
-     "size": 0.42,
-     "to_size": 0.56,
-     "height": "shoulder",
-     "az": -62,
-     "follow": true,
-     "pass_by": true,
-     "roll": -4
-    },
-    {
-     "at": "w3+0.1",
      "on": "prop:sandbox",
      "world_az": true,
      "cam": "hold",
-     "name": "S16",
-     "ko": "모래밭 크게 (0.4초)",
-     "why": "본 것: 폭신한 모래밭",
-     "size": 0.5,
+     "name": "S12",
+     "ko": "모래밭 앞에 크게 · 낮게 · 멈춘 카메라",
+     "why": "",
+     "size": 0.4,
      "height": "ground",
      "az": -70,
-     "el": 10,
-     "pass_by": true
+     "el": 8,
+     "pass_by": true,
+     "ok": [
+      "TINY",
+      "EDGE"
+     ]
     }
    ],
    "props": [
@@ -1251,9 +1220,9 @@
    ],
    "place": {
     "nubi": [
-     10.8,
-     48.3,
-     -70
+     15.7,
+     49.25,
+     -84
     ],
     "mellow": [
      8.25,
@@ -1264,30 +1233,38 @@
    "do": [
     {
      "who": "nubi",
-     "do": "run",
-     "to": [
-      13.3,
-      48.9
-     ],
-     "at": 0,
-     "speed": 7.5,
-     "from": "moving"
-    },
-    {
-     "who": "nubi",
      "do": "leap",
      "to": [
       18.1,
       49.5
      ],
-     "at": 0.3,
-     "height": 2.6
+     "at": 0.0,
+     "height": 1.7
+    },
+    {
+     "who": "nubi",
+     "do": "sink",
+     "to": 2.6,
+     "at": 0.56,
+     "dur": 0.2
+    },
+    {
+     "who": "nubi",
+     "do": "pop",
+     "at": 1.12,
+     "dur": 0.14
     },
     {
      "who": "nubi",
      "do": "face",
      "face": "joy_open",
      "at": 0
+    },
+    {
+     "who": "nubi",
+     "do": "face",
+     "face": "grin_open",
+     "at": 1.1600000000000001
     },
     {
      "who": "mellow",
@@ -1317,12 +1294,12 @@
      },
      "world_az": true,
      "cam": "hold",
-     "name": "S17",
-     "ko": "모래밭 턱 높이 · 멈춘 카메라",
-     "why": "달려와 폴짝 → 모래 턱 뒤로 귀만 쏙 → 얼굴이 쑥. 뒤 트랙에 멜로",
-     "size": 0.34,
+     "name": "S13",
+     "ko": "모래 턱 높이 · 멈춘 카메라",
+     "why": "",
+     "size": 0.36,
      "height": "ground",
-     "az": -105,
+     "az": -96,
      "el": 0,
      "pass_by": true
     }
@@ -1357,11 +1334,6 @@
      8.25,
      47.1,
      0
-    ],
-    "nubi": [
-     18.1,
-     49.5,
-     0
     ]
    },
    "do": [
@@ -1384,36 +1356,6 @@
      "at": 0
     },
     {
-     "who": "nubi",
-     "do": "hop",
-     "at": 0.3
-    },
-    {
-     "who": "nubi",
-     "do": "face",
-     "face": "joy_open",
-     "at": 0.36
-    },
-    {
-     "who": "nubi",
-     "do": "hop",
-     "at": 1.3
-    },
-    {
-     "who": "nubi",
-     "do": "face",
-     "face": "joy_open",
-     "at": 1.36
-    },
-    {
-     "who": "mellow",
-     "do": "look_at",
-     "target": "nubi",
-     "at": 0.15,
-     "until": "w2",
-     "then": "ahead"
-    },
-    {
      "who": "mellow",
      "do": "nod",
      "at": "w1"
@@ -1424,46 +1366,26 @@
      "at": 0,
      "on": "mellow",
      "world_az": true,
-     "cam": "track_front",
-     "name": "S18",
-     "ko": "무릎 위 · 앞에서 물러남",
-     "why": "신나게 노는 친구에게 고개만 끄덕, 걸음은 그대로",
-     "size": 0.4,
+     "cam": "orbit",
+     "name": "S14",
+     "ko": "무릎 위 → 옆으로 돌아 내려가 발과 땅",
+     "why": "",
+     "size": 0.42,
+     "to_size": 0.56,
      "height": "shoulder",
-     "az": -32,
-     "follow": true,
-     "pass_by": true
-    },
-    {
-     "at": "w3-0.25",
-     "on": "mellow",
-     "world_az": true,
-     "cam": "track_side",
-     "name": "S19",
-     "ko": "발과 땅 · 낮게 · 옆에서 따라감",
-     "why": "다시 '스텝, 스텝, 스텝': 말마다 발이 딛는다. 뒤에서 누비는 모래에서 폴짝폴짝",
-     "size": 0.34,
-     "height": "ground",
-     "az": 80,
-     "el": 4,
+     "to_height": "ground",
+     "az": -30,
+     "to_az": -80,
+     "over": 1.0,
      "follow": true,
      "pass_by": true,
      "ok": [
-      "BACK"
+      "BACK",
+      "EDGE"
      ]
     }
    ],
-   "props": [
-    {
-     "prop": "sandbox",
-     "name": "sandbox",
-     "pos": [
-      18.5,
-      49.5,
-      0
-     ]
-    }
-   ],
+   "props": [],
    "acting": {
     "listen": false
    },
@@ -1486,7 +1408,7 @@
     "nubi": [
      18.1,
      49.5,
-     0
+     170
     ],
     "moko": [
      18.5,
@@ -1496,7 +1418,7 @@
     "lolo": [
      18.0,
      22.0,
-     0
+     170
     ]
    },
    "do": [
@@ -1524,38 +1446,46 @@
      "on": "swing2",
      "at": 0,
      "going": true,
-     "face": "joy_open"
+     "face": "joy_open",
+     "amp": 30,
+     "period": 1.648
     },
     {
      "who": "nubi",
      "do": "hop",
-     "at": 0.25
+     "at": 0.2
     },
     {
      "who": "nubi",
      "do": "face",
      "face": "joy_open",
-     "at": 0.31
+     "at": 0.26
     },
     {
      "who": "nubi",
      "do": "hop",
-     "at": 1.15
+     "at": 1.0
     },
     {
      "who": "nubi",
      "do": "face",
      "face": "joy_open",
-     "at": 1.21
+     "at": 1.06
     },
     {
      "who": "lolo",
      "do": "splash",
-     "at": 0.3,
-     "height": 1.8
+     "at": 0.1,
+     "height": 2.2
     },
     {
      "who": "lolo",
+     "do": "face",
+     "face": "joy_open",
+     "at": 0
+    },
+    {
+     "who": "nubi",
      "do": "face",
      "face": "joy_open",
      "at": 0
@@ -1564,19 +1494,26 @@
    "shots": [
     {
      "at": 0,
-     "on": "mellow",
+     "on": {
+      "x": 17.0,
+      "y": 34.0
+     },
      "world_az": true,
-     "cam": "track_front",
-     "name": "S20",
-     "ko": "가슴 위 → 넓게 · 물러나며 줌아웃",
-     "why": "멜로 뒤로 모래밭의 누비, 그네의 모코, 웅덩이의 로로가 차례로 드러난다: 셋을 다 지나쳤다!",
-     "size": 0.46,
-     "to_size": 0.27,
-     "height": "shoulder",
-     "az": 72,
-     "el": 8,
-     "follow": true,
-     "pass_by": true
+     "cam": "hold",
+     "name": "S15",
+     "ko": "웅덩이 뒤 높은 곳에서 · 놀이터 셋이 위아래로 겹침 · 멈춘 카메라",
+     "why": "",
+     "size": 0.2,
+     "height": "high",
+     "az": -170.0,
+     "el": 14.0,
+     "pass_by": true,
+     "ok": [
+      "BACK",
+      "TINY",
+      "EDGE",
+      "BLOCK"
+     ]
     }
    ],
    "props": [
@@ -1660,14 +1597,14 @@
      "on": "mellow",
      "world_az": true,
      "cam": "zoom_in",
-     "name": "S21",
-     "ko": "멜로 뒤 낮게 · 풍선문 올려다봄 → 줌인",
-     "why": "'봐!': 커다란 풍선문과 리본 앞에 멜로 혼자. 결승이 어디이고 누가 먼저인지 한 장에",
-     "size": 0.24,
-     "to_size": 0.33,
+     "name": "S16",
+     "ko": "멜로 뒤 낮게 · 풍선문 가운데 · 천천히 줌인",
+     "why": "",
+     "size": 0.5,
+     "to_size": 0.56,
      "height": "ground",
-     "az": 158,
-     "el": -6,
+     "az": -168,
+     "el": -8,
      "pass_by": true,
      "ok": [
       "BACK"
@@ -1710,7 +1647,7 @@
     "lolo": [
      18.0,
      22.0,
-     30
+     15
     ]
    },
    "do": [
@@ -1720,9 +1657,10 @@
      "on": "swing2",
      "at": 0,
      "going": true,
-     "face": "happy",
-     "amp": 12,
-     "until": 0.5
+     "face": "joy_open",
+     "amp": 16,
+     "period": 1.648,
+     "until": 1.0
     },
     {
      "who": "nubi",
@@ -1732,30 +1670,60 @@
     },
     {
      "who": "nubi",
+     "do": "look_at",
+     "target": [
+      2.0,
+      62.0,
+      3.0
+     ],
+     "at": 0.05
+    },
+    {
+     "who": "nubi",
      "do": "surprise",
-     "at": 0.02,
+     "at": 0.12,
      "then": "joy_open",
-     "then_at": 0.75
+     "then_at": 0.8
+    },
+    {
+     "who": "moko",
+     "do": "look_at",
+     "target": [
+      2.0,
+      62.0,
+      3.0
+     ],
+     "at": 0.8
     },
     {
      "who": "moko",
      "do": "surprise",
-     "at": 0.5,
+     "at": 0.95,
      "then": "joy_open",
-     "then_at": 1.3
+     "then_at": 1.5
     },
     {
      "who": "lolo",
      "do": "face",
-     "face": "joy_open",
+     "face": "grin_open",
      "at": 0
     },
     {
      "who": "lolo",
+     "do": "look_at",
+     "target": [
+      2.0,
+      62.0,
+      3.0
+     ],
+     "at": 0.85
+    },
+    {
+     "who": "lolo",
      "do": "surprise",
-     "at": 1.1,
+     "at": 1.03,
      "then": "joy_open",
-     "then_at": 1.75
+     "then_at": 1.56
     },
     {
      "who": "nubi",
@@ -1779,40 +1747,33 @@
      "on": "nubi",
      "world_az": true,
      "cam": "zoom_in",
-     "name": "S22",
-     "ko": "얼굴 가까이 (0.6초)",
-     "why": "헉! 놀람 1: 눈꺼풀 → 큰 눈 → 입. 샘내지 않고 기뻐하는 놀람",
+     "name": "S17",
+     "ko": "얼굴 가까이 (0.9초) · 살짝 줌인",
+     "why": "",
      "size": 0.56,
-     "to_size": 0.64,
+     "to_size": 0.62,
      "height": "shoulder",
      "az": 52,
      "pass_by": true
     },
     {
-     "at": 0.66,
+     "at": 0.9,
      "on": "moko",
      "world_az": true,
      "cam": "hold",
-     "name": "S23",
-     "ko": "얼굴 가까이 (0.6초)",
-     "why": "놀람 2: 그네가 느려지며",
-     "size": 0.5,
+     "name": "S18",
+     "ko": "앞에 그네의 모코, 뒤에 웅덩이의 로로",
+     "why": "",
+     "size": 0.4,
      "height": "shoulder",
-     "az": -90,
-     "pass_by": true
-    },
-    {
-     "at": 1.27,
-     "on": "lolo",
-     "world_az": true,
-     "cam": "hold",
-     "name": "S24",
-     "ko": "가슴 위 (0.6초)",
-     "why": "놀람 3: 짧은 세 컷의 리듬으로 '멜로가 이긴다!'",
-     "size": 0.58,
-     "height": "shoulder",
-     "az": 30,
-     "pass_by": true
+     "az": 6.0,
+     "side": -0.2,
+     "pass_by": true,
+     "ok": [
+      "BACK",
+      "EDGE",
+      "BLOCK"
+     ]
     }
    ],
    "props": [
@@ -1849,7 +1810,7 @@
     "listen": false
    },
    "not_shown": {
-    "gasp": "the gasp is the acting kit's staged surprise (lids, eyes, brows, mouth), one friend after the other"
+    "gasp": "the gasp is the acting kit's staged surprise (lids, eyes, brows, mouth)"
    },
    "feel": "헉! (기쁜 놀람)",
    "act_ko": "누비 → 모코 → 로로 차례로 놀란다 (눈꺼풀 → 큰 눈 → 입 → 몸). 그네가 느려진다"
@@ -1866,6 +1827,16 @@
      2.0500000000000003,
      60.8,
      4
+    ],
+    "nubi": [
+     18.1,
+     49.5,
+     52
+    ],
+    "moko": [
+     18.5,
+     32.4,
+     -90
     ]
    },
    "do": [
@@ -1891,23 +1862,7 @@
      "do": "look_at",
      "target": "prop:finish ribbon",
      "at": 0.2,
-     "until": "w6"
-    },
-    {
-     "who": "mellow",
-     "do": "look_at",
-     "target": [
-      6.0,
-      40.0,
-      3.0
-     ],
-     "at": "w7+0.3"
-    },
-    {
-     "who": "mellow",
-     "do": "turn",
-     "yaw": 180,
-     "at": "w7+0.75"
+     "until": "w7+0.55"
     },
     {
      "who": "mellow",
@@ -1916,10 +1871,58 @@
      "at": "w6"
     },
     {
+     "who": "moko",
+     "do": "swing",
+     "on": "swing2",
+     "at": 0,
+     "going": true,
+     "face": "joy_open",
+     "amp": 24,
+     "period": 1.648
+    },
+    {
+     "who": "nubi",
+     "do": "hop",
+     "at": "w7+0.3"
+    },
+    {
+     "who": "nubi",
+     "do": "face",
+     "face": "joy_open",
+     "at": "w7+0.36"
+    },
+    {
+     "who": "nubi",
+     "do": "hop",
+     "at": "w7+0.85"
+    },
+    {
+     "who": "nubi",
+     "do": "face",
+     "face": "joy_open",
+     "at": "w7+0.91"
+    },
+    {
+     "who": "nubi",
+     "do": "face",
+     "face": "joy_open",
+     "at": 0
+    },
+    {
+     "who": "mellow",
+     "do": "look_at",
+     "target": [
+      18.5,
+      49.5,
+      3.0
+     ],
+     "at": "w7+0.62"
+    },
+    {
      "who": "mellow",
      "do": "face",
      "face": "happy",
-     "at": "w7+0.6"
+     "at": "w7+0.9"
     }
    ],
    "shots": [
@@ -1928,12 +1931,12 @@
      "on": "mellow",
      "world_az": true,
      "cam": "hold",
-     "name": "S25",
-     "ko": "온몸과 리본 · 아주 낮게 옆에서 · 멈춘 카메라",
-     "why": "한 걸음만 더 가면 1등. 그런데 발이 리본 앞에서 멈춘다",
+     "name": "S19",
+     "ko": "온몸과 리본 · 낮게 비스듬히 · 멈춘 카메라",
+     "why": "",
      "size": 0.42,
      "height": "ground",
-     "az": 66,
+     "az": -62,
      "el": 3,
      "pose_at": 0.9,
      "pass_by": true,
@@ -1942,31 +1945,17 @@
      ]
     },
     {
-     "at": "w3+0.05",
+     "at": "w6+0.2",
      "on": "mellow",
      "world_az": true,
      "cam": "hold",
-     "name": "S26",
-     "ko": "얼굴 크게 · 리본 너머 정면 · 멈춘 카메라 1.7초",
-     "why": "조용한 쉼. 리본을 보다가 눈이 먼저, 고개가 다음, 몸이 마지막에 돌아선다: 기다리기로 한다",
-     "size": 0.5,
+     "name": "S20",
+     "ko": "가슴 위 · 리본 너머 · 멀리 뒤에 놀이터 · 멈춘 카메라",
+     "why": "",
+     "size": 0.46,
      "height": "shoulder",
-     "az": -10,
-     "pose_at": "w4",
-     "pass_by": true
-    },
-    {
-     "at": "w7+0.62",
-     "on": "mellow",
-     "world_az": true,
-     "cam": "hold",
-     "name": "S27",
-     "ko": "돌아서는 멜로 · 친구들 쪽에서",
-     "why": "뒤를 본 멜로가 우리 쪽(친구들 쪽)으로 돌아선다: 얼굴이 다시 보인다",
-     "size": 0.5,
-     "height": "shoulder",
-     "az": 172,
-     "pose_at": "w7+1.3",
+     "az": 58,
+     "pose_at": "w7",
      "pass_by": true,
      "ok": [
       "BACK"
@@ -1983,9 +1972,40 @@
       0
      ],
      "scale": 1.6
+    },
+    {
+     "prop": "puddle_kids",
+     "name": "puddle",
+     "pos": [
+      18.0,
+      22.0,
+      0
+     ]
+    },
+    {
+     "prop": "swing_set_kids",
+     "name": "swing",
+     "pos": [
+      20.0,
+      35.5,
+      0
+     ],
+     "yaw": -90
+    },
+    {
+     "prop": "sandbox",
+     "name": "sandbox",
+     "pos": [
+      18.5,
+      49.5,
+      0
+     ]
     }
    ],
    "still_ok": true,
+   "acting": {
+    "listen": false
+   },
    "feel": "왜 멈추지? (조용한 궁금함)",
    "act_ko": "리본 앞에서 발이 멈춘다. 리본을 본다. 0.7초 조용한 쉼. 눈 → 고개 → 몸 순서로 뒤돌아본다"
   },
@@ -2000,14 +2020,26 @@
     "mellow": [
      1.85,
      62.3,
-     180
+     4
     ]
    },
    "do": [
     {
      "who": "mellow",
+     "do": "turn",
+     "yaw": 180,
+     "at": 0.0
+    },
+    {
+     "who": "mellow",
+     "do": "face",
+     "face": "joy_open",
+     "at": 0
+    },
+    {
+     "who": "mellow",
      "do": "wave",
-     "at": 0.05,
+     "at": 0.55,
      "face": "joy_open"
     },
     {
@@ -2026,14 +2058,18 @@
      "on": "mellow",
      "world_az": true,
      "cam": "zoom_in",
-     "name": "S28",
-     "ko": "얼굴 크게 · 천천히 줌인",
-     "why": "이 편의 마음: '같이 들어가자!' 손을 내민다. 따뜻한 얼굴을 가장 크게",
-     "size": 0.5,
-     "to_size": 0.62,
+     "name": "S21",
+     "ko": "친구들 쪽에서 · 가슴 위 → 얼굴 · 천천히 줌인",
+     "why": "",
+     "size": 0.46,
+     "to_size": 0.6,
      "height": "shoulder",
      "az": 172,
-     "pass_by": true
+     "pose_at": 0.6,
+     "pass_by": true,
+     "ok": [
+      "BACK"
+     ]
     }
    ],
    "props": [
@@ -2061,18 +2097,18 @@
    ],
    "place": {
     "nubi": [
-     1.07,
-     45.59,
+     0.9,
+     46.0,
      21.6
     ],
     "moko": [
-     5.56,
-     44.06,
+     5.03,
+     45.33,
      22.6
     ],
     "lolo": [
-     9.75,
-     42.6,
+     9.45,
+     43.95,
      12.7
     ],
     "mellow": [
@@ -2090,7 +2126,7 @@
       61.9
      ],
      "at": 0,
-     "speed": 7.8,
+     "speed": 7.6,
      "from": "moving"
     },
     {
@@ -2101,7 +2137,7 @@
       61.9
      ],
      "at": 0,
-     "speed": 8.4,
+     "speed": 7.8,
      "from": "moving"
     },
     {
@@ -2112,7 +2148,7 @@
       61.9
      ],
      "at": 0,
-     "speed": 8.6,
+     "speed": 8.0,
      "from": "moving"
     },
     {
@@ -2158,12 +2194,12 @@
      "on": "moko",
      "world_az": true,
      "cam": "track_front",
-     "name": "S29",
-     "ko": "온몸 · 낮게 · 비스듬히 앞에서 따라감 · 기울임",
-     "why": "발이 땅을 차고 나간다. 세 친구가 앞뒤로 겹쳐 달린다 (눈 뜬 웃음)",
+     "name": "S22",
+     "ko": "셋이 앞뒤로 겹침 · 낮게 · 앞에서 함께 물러남",
+     "why": "",
      "size": 0.3,
      "height": "ground",
-     "az": -48,
+     "az": -14.0,
      "el": 4,
      "follow": true,
      "pass_by": true,
@@ -2176,29 +2212,27 @@
      ]
     },
     {
-     "at": "w3+0.1",
+     "at": "w2-0.1",
      "on": [
-      "nubi",
       "moko",
-      "mellow",
       "lolo"
      ],
      "world_az": true,
      "cam": "hold",
-     "name": "S30",
-     "ko": "멜로 쪽에서 · 달려와 커짐",
-     "why": "기다리는 멜로 쪽에서 본다: 친구들이 점점 커지며 도착해 나란히 선다",
+     "name": "S23",
+     "ko": "리본 앞 비스듬히 · 낮게 · 멈춘 카메라",
+     "why": "",
+     "pose_at": 2.5,
      "size": 0.3,
-     "height": "shoulder",
-     "az": -28,
-     "el": 5,
-     "pose_at": "w6+0.3",
+     "height": "ground",
+     "az": -32,
+     "el": -2,
      "pass_by": true,
      "ok": [
       "BACK",
       "BLOCK",
-      "TINY",
-      "EDGE"
+      "EDGE",
+      "TINY"
      ]
     }
    ],
@@ -2504,83 +2538,143 @@
     },
     {
      "who": "nubi",
-     "do": "hop",
-     "at": "w5+0.00"
+     "do": "pose",
+     "pose": {
+      "torso.pitch": 14,
+      "arms.raise": [
+       55,
+       55
+      ],
+      "arms.swing": [
+       20,
+       -20
+      ]
+     },
+     "at": "w3+0.00"
+    },
+    {
+     "who": "moko",
+     "do": "pose",
+     "pose": {
+      "torso.pitch": -10,
+      "arms.raise": [
+       55,
+       55
+      ],
+      "arms.swing": [
+       20,
+       -20
+      ]
+     },
+     "at": "w3+0.05"
+    },
+    {
+     "who": "lolo",
+     "do": "pose",
+     "pose": {
+      "torso.pitch": 12,
+      "arms.raise": [
+       55,
+       55
+      ],
+      "arms.swing": [
+       20,
+       -20
+      ]
+     },
+     "at": "w3+0.02"
+    },
+    {
+     "who": "mellow",
+     "do": "pose",
+     "pose": {
+      "torso.pitch": 9,
+      "arms.raise": [
+       55,
+       55
+      ],
+      "arms.swing": [
+       20,
+       -20
+      ]
+     },
+     "at": "w3+0.10"
     },
     {
      "who": "nubi",
-     "do": "face",
-     "face": "joy_open",
-     "at": "w5+0.06"
-    },
-    {
-     "who": "lolo",
-     "do": "hop",
-     "at": "w5+0.20"
-    },
-    {
-     "who": "lolo",
-     "do": "face",
-     "face": "joy_open",
-     "at": "w5+0.26"
+     "do": "pose",
+     "pose": "neutral",
+     "at": "w3+0.30"
     },
     {
      "who": "moko",
-     "do": "hop",
-     "at": "w5+0.35"
+     "do": "pose",
+     "pose": "neutral",
+     "at": "w3+0.35"
+    },
+    {
+     "who": "lolo",
+     "do": "pose",
+     "pose": "neutral",
+     "at": "w3+0.32"
+    },
+    {
+     "who": "mellow",
+     "do": "pose",
+     "pose": "neutral",
+     "at": "w3+0.40"
     },
     {
      "who": "moko",
-     "do": "face",
-     "face": "joy_open",
-     "at": "w5+0.41"
+     "do": "look_at",
+     "target": "mellow",
+     "at": "w4"
+    },
+    {
+     "who": "lolo",
+     "do": "look_at",
+     "target": "mellow",
+     "at": "w4"
+    },
+    {
+     "who": "nubi",
+     "do": "look_at",
+     "target": "mellow",
+     "at": "w4"
+    },
+    {
+     "who": "mellow",
+     "do": "look_at",
+     "target": "moko",
+     "at": "w4",
+     "until": "w6",
+     "then": "lolo"
     }
    ],
    "shots": [
     {
      "at": 0,
      "on": [
-      "nubi",
       "moko",
-      "mellow",
       "lolo"
      ],
      "world_az": true,
      "cam": "hold",
-     "name": "S31",
-     "ko": "넷이 비스듬히 나란히 · 가슴 위",
-     "why": "하나에 끄덕, 둘에 웅크림. 서로 눈을 맞춘다",
-     "size": 0.36,
-     "height": "shoulder",
-     "az": 30,
-     "pass_by": true,
-     "ok": [
-      "BLOCK",
-      "EDGE"
-     ]
-    },
-    {
-     "at": "w2-0.12",
-     "on": [
-      "nubi",
-      "moko",
-      "mellow",
-      "lolo"
-     ],
-     "world_az": true,
-     "cam": "hold",
-     "name": "S32",
-     "ko": "온몸 · 아주 낮게 올려다봄 · 반대쪽 비스듬히",
-     "why": "셋! 넷이 함께 낮은 리본 위로. 멜로의 점프는 작지만 같이 넘는다",
+     "name": "S23",
+     "ko": "(같은 컷이 이어짐) 리본 앞 비스듬히 · 낮게 · 멈춘 카메라",
+     "why": "",
+     "cont": true,
+     "pose_at": 0.0,
      "size": 0.3,
      "height": "ground",
-     "az": -42,
-     "el": -3,
-     "pose_at": "w2+0.3",
+     "az": -32,
+     "el": -2,
      "pass_by": true,
      "ok": [
+      "BACK",
       "BLOCK",
-      "EDGE"
+      "EDGE",
+      "TINY"
      ]
     }
    ],
@@ -2615,6 +2709,18 @@
     ],
     [
      "mellow",
+     "lolo",
+     0,
+     "end"
+    ],
+    [
+     "nubi",
+     "mellow",
+     0,
+     "end"
+    ],
+    [
+     "nubi",
      "lolo",
      0,
      "end"
@@ -2659,58 +2765,135 @@
    },
    "do": [
     {
-     "who": "nubi",
-     "do": "hop",
-     "at": 0.05
-    },
-    {
-     "who": "nubi",
-     "do": "face",
-     "face": "joy_open",
-     "at": 0.11
-    },
-    {
-     "who": "lolo",
-     "do": "hop",
-     "at": 0.2
-    },
-    {
-     "who": "lolo",
-     "do": "face",
-     "face": "joy_open",
-     "at": 0.26
-    },
-    {
-     "who": "nubi",
+     "who": "moko",
      "do": "walk",
      "to": [
-      -3.05,
-      67.0
+      -0.2999999999999998,
+      65.7
      ],
-     "at": 0.7,
-     "speed": 4.0
+     "at": 0.05,
+     "speed": 3.4
     },
     {
      "who": "lolo",
      "do": "walk",
      "to": [
-      4.15,
-      65.9
+      4.0,
+      65.7
      ],
-     "at": 0.7,
-     "speed": 3.0
+     "at": 0.1,
+     "speed": 3.4
+    },
+    {
+     "who": "nubi",
+     "do": "run",
+     "to": [
+      1.6500000000000001,
+      64.3
+     ],
+     "at": 0.0,
+     "speed": 7.4
     },
     {
      "who": "moko",
-     "do": "hug",
-     "to": "mellow",
-     "at": "w3-0.15"
+     "do": "turn",
+     "yaw": -90,
+     "at": 0.6
     },
     {
      "who": "lolo",
-     "do": "lean_in",
-     "to": "mellow",
-     "at": "w3"
+     "do": "turn",
+     "yaw": 90,
+     "at": 0.62
+    },
+    {
+     "who": "nubi",
+     "do": "turn",
+     "yaw": 0,
+     "at": 0.85
+    },
+    {
+     "who": "mellow",
+     "do": "pose",
+     "pose": {
+      "arms.raise": [
+       70,
+       70
+      ]
+     },
+     "at": 0.02
+    },
+    {
+     "who": "moko",
+     "do": "pose",
+     "pose": {
+      "arms.swing": [
+       88,
+       88
+      ],
+      "arms.raise": [
+       -30,
+       -30
+      ],
+      "arms.twist": [
+       0,
+       0
+      ],
+      "head.tilt": 8
+     },
+     "at": "w2+0.00"
+    },
+    {
+     "who": "lolo",
+     "do": "pose",
+     "pose": {
+      "arms.swing": [
+       88,
+       88
+      ],
+      "arms.raise": [
+       -30,
+       -30
+      ],
+      "arms.twist": [
+       0,
+       0
+      ],
+      "head.tilt": 8
+     },
+     "at": "w2+0.06"
+    },
+    {
+     "who": "nubi",
+     "do": "pose",
+     "pose": {
+      "arms.swing": [
+       88,
+       88
+      ],
+      "arms.raise": [
+       -30,
+       -30
+      ],
+      "arms.twist": [
+       0,
+       0
+      ],
+      "head.tilt": 8
+     },
+     "at": "w2+0.20"
+    },
+    {
+     "who": "mellow",
+     "do": "pose",
+     "pose": {
+      "arms.raise": [
+       38,
+       38
+      ],
+      "head.tilt": -6
+     },
+     "at": "w2+0.1"
     },
     {
      "who": "nubi",
@@ -2757,20 +2940,17 @@
    "shots": [
     {
      "at": 0,
-     "on": [
-      "moko",
-      "mellow",
-      "lolo"
-     ],
+     "on": "mellow",
      "world_az": true,
-     "cam": "orbit",
-     "name": "S33",
-     "ko": "붙은 화면 · 천천히 돌기",
-     "why": "폴짝 뛰고 꼭 안는다. 가운데 멜로의 얼굴이 가장 잘 보인다",
-     "size": 0.46,
+     "cam": "zoom_in",
+     "name": "S24",
+     "ko": "넷이 꼭 붙음 · 가슴 위 · 조금 위에서 · 천천히 돌기",
+     "why": "",
+     "size": 0.3,
+     "to_size": 0.42,
      "height": "shoulder",
-     "az": 26,
-     "orbit": -22,
+     "az": -10,
+     "el": 10,
      "pass_by": true,
      "ok": [
       "BACK",
@@ -2791,6 +2971,7 @@
      "scale": 1.6
     }
    ],
+   "still_ok": true,
    "acting": {
     "listen": false
    },
@@ -2812,6 +2993,18 @@
      "lolo",
      0,
      "end"
+    ],
+    [
+     "nubi",
+     "mellow",
+     0,
+     "end"
+    ],
+    [
+     "nubi",
+     "lolo",
+     0,
+     "end"
     ]
    ],
    "feel": "꼭 안아 주기 (따뜻함)",
@@ -2825,23 +3018,23 @@
     0
    ],
    "place": {
-    "nubi": [
-     -5.4,
-     65.7,
-     0
-    ],
     "moko": [
-     -1.85,
+     -0.2999999999999998,
      65.7,
+     -90
+    ],
+    "lolo": [
+     4.0,
+     65.7,
+     90
+    ],
+    "nubi": [
+     1.6500000000000001,
+     64.3,
      0
     ],
     "mellow": [
      1.85,
-     65.7,
-     0
-    ],
-    "lolo": [
-     5.4,
      65.7,
      0
     ],
@@ -2852,6 +3045,66 @@
     ]
    },
    "do": [
+    {
+     "who": "moko",
+     "do": "pose",
+     "pose": {
+      "arms.swing": [
+       88,
+       88
+      ],
+      "arms.raise": [
+       -30,
+       -30
+      ],
+      "arms.twist": [
+       0,
+       0
+      ],
+      "head.tilt": 8
+     },
+     "at": 0.0
+    },
+    {
+     "who": "lolo",
+     "do": "pose",
+     "pose": {
+      "arms.swing": [
+       88,
+       88
+      ],
+      "arms.raise": [
+       -30,
+       -30
+      ],
+      "arms.twist": [
+       0,
+       0
+      ],
+      "head.tilt": 8
+     },
+     "at": 0.0
+    },
+    {
+     "who": "nubi",
+     "do": "pose",
+     "pose": {
+      "arms.swing": [
+       88,
+       88
+      ],
+      "arms.raise": [
+       -30,
+       -30
+      ],
+      "arms.twist": [
+       0,
+       0
+      ],
+      "head.tilt": 8
+     },
+     "at": 0.0
+    },
     {
      "who": "nubi",
      "do": "face",
@@ -2884,31 +3137,24 @@
     },
     {
      "who": "mellow",
+     "do": "pose",
+     "pose": {
+      "head.tilt": 16,
+      "head.nod": 6
+     },
+     "at": 0.38
+    },
+    {
+     "who": "mellow",
      "do": "wink",
      "side": "r",
      "at": 0.45
     },
     {
-     "who": "nubi",
-     "do": "hop",
-     "at": "w3"
-    },
-    {
-     "who": "nubi",
-     "do": "face",
-     "face": "joy_open",
-     "at": "w3+0.06"
-    },
-    {
-     "who": "moko",
-     "do": "hop",
-     "at": "w4"
-    },
-    {
-     "who": "moko",
-     "do": "face",
-     "face": "joy_open",
-     "at": "w4+0.06"
+     "who": "mellow",
+     "do": "pose",
+     "pose": "neutral",
+     "at": 1.0
     },
     {
      "who": "tali",
@@ -2949,13 +3195,18 @@
      "on": "mellow",
      "world_az": true,
      "cam": "hold",
-     "name": "S34",
-     "ko": "얼굴 가까이",
-     "why": "멜로가 우리에게 윙크: 느려도 괜찮아",
+     "name": "S25",
+     "ko": "얼굴 크게 · 조금 위에서 비스듬히",
+     "why": "",
      "size": 0.5,
-     "height": "shoulder",
-     "az": 10,
-     "pass_by": true
+     "height": "high",
+     "az": -24,
+     "el": 16.0,
+     "pass_by": true,
+     "ok": [
+      "EDGE",
+      "BLOCK"
+     ]
     },
     {
      "at": "w3-0.1",
@@ -2965,13 +3216,13 @@
      ],
      "world_az": true,
      "cam": "zoom_out",
-     "name": "S35",
+     "name": "S26",
      "ko": "첫 장면과 같은 구도 · 천천히 줌아웃",
-     "why": "앞에 탈리, 옆으로 나란한 친구들: 마지막 0.5초는 서로 바라본다. 다시 틀면 첫 장면으로 이어진다 (폭죽은 터뜨리지 않는다)",
-     "to_size": 0.33,
-     "size": 0.4,
+     "why": "",
+     "to_size": 0.45,
+     "size": 0.52,
      "height": "chest",
-     "az": -28,
+     "az": -30,
      "el": 10,
      "pass_by": true
     }
@@ -3007,6 +3258,18 @@
     ],
     [
      "mellow",
+     "lolo",
+     0,
+     "end"
+    ],
+    [
+     "nubi",
+     "mellow",
+     0,
+     "end"
+    ],
+    [
+     "nubi",
      "lolo",
      0,
      "end"
