@@ -13,6 +13,8 @@ blue-violet ambient, compositor bloom + saturation/contrast grade, distance haze
 --quality  preview (fast, ~0.2 s/frame at 540x960) | final (more shadow rays, raytraced GI, AO). auto = final
           when the width is >= 1080 or --samples >= 32.
 --look  override the set's look. bake.json may also carry "look": "<name>" or {key: value} overrides.
+--grey  workbench | eevee: the fast grey video for judging motion (make_video.py grey): flat colours, no textures,
+          no look extras, no compositor, no blur, a contact shadow under every foot. workbench is the quick one.
 """
 import json
 import math
@@ -53,7 +55,13 @@ frames = data["frames"]
 # per-joint euler order (limbs "XZY" = Roblox CFrame.Angles(raise, twist, swing)); old bakes: all "XYZ"
 JOINT_ORDER = data.get("joint_order", {})
 SET_NAME = data.get("set", "baseplate")
-LOOK = bsets.look_for(SET_NAME, opt("--look", None) or data.get("look"))
+GREY = opt("--grey", None)             # fast grey video: the set's plain look (no air, no foreground plants)
+LOOK = bsets.look_for(SET_NAME, opt("--look", None) or (None if GREY else data.get("look")))
+if GREY:
+    BLUR, DOF = 0.0, -1.0
+    LOOK = dict(LOOK)
+    for _k in ("air", "fg_plants", "cam_rim", "cam_fill", "sun_glow", "dof", "bloom"):
+        LOOK.pop(_k, None)
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
@@ -502,7 +510,8 @@ def build_compositor(lk):
         pass
 
 
-build_compositor(LOOK)
+if not GREY:
+    build_compositor(LOOK)
 
 
 # ------------------------------------------------------------------ DOF
@@ -670,6 +679,77 @@ for ob in list(bpy.data.objects) + [cam.data]:
                             for kp in fc.keyframe_points:
                                 kp.interpolation = "LINEAR"
 
+
+
+def _grey_setup():
+    """Fast grey video: Workbench solid shading (or the lightest EEVEE). Every material becomes one flat colour:
+    friends keep their own colour so they can be told apart, the set goes pale so the friends and the ground lines
+    read; Workbench adds a soft shadow and cavity lines, so feet on the ground are easy to judge."""
+    actor_obs = {ob.name for rig in rigs.values() for ob in rig["collection"].objects}
+    amats = {sl.material.name for n in actor_obs for sl in bpy.data.objects[n].material_slots if sl.material}
+    for m in bpy.data.materials:
+        col = None
+        if m.use_nodes and m.node_tree:
+            for nd in m.node_tree.nodes:
+                if nd.type == "BSDF_PRINCIPLED":
+                    bc = nd.inputs["Base Color"]
+                    if not bc.is_linked:
+                        col = list(bc.default_value)[:3]
+                    else:                                   # textured / mixed: the first plain colour feeding it
+                        src = bc.links[0].from_node
+                        for inp in src.inputs:
+                            if inp.type == "RGBA" and not inp.is_linked:
+                                col = list(inp.default_value)[:3]
+                                break
+                        if col is None and src.type == "TEX_IMAGE" and src.image and src.image.size[0]:
+                            px = src.image.pixels
+                            n_ = len(px) // 4                # average of a few pixels
+                            pick = [px[4 * (k * max(1, n_ // 23)) :][:3] for k in range(1, 22)]
+                            col = [sum(c[j] for c in pick) / len(pick) for j in range(3)]
+                    break
+                if nd.type == "EMISSION" and not nd.inputs["Color"].is_linked:
+                    col = list(nd.inputs["Color"].default_value)[:3]
+        if col is None:
+            col = list(m.diffuse_color)[:3]
+        if m.name not in amats:                             # the set: 65 % toward a pale grey
+            g_ = 0.3 * col[0] + 0.59 * col[1] + 0.11 * col[2]
+            col = [0.35 * c + 0.65 * (0.45 + 0.4 * g_) for c in col]
+        m.diffuse_color = (col[0], col[1], col[2], 1.0)
+    if GREY == "eevee":
+        ee.taa_render_samples = 1
+        for attr, val in (("use_raytracing", False), ("use_fast_gi", False), ("shadow_ray_count", 1),
+                          ("shadow_step_count", 2), ("shadow_resolution_scale", 0.25), ("use_volumetric_shadows", False)):
+            try:
+                setattr(ee, attr, val)
+            except Exception:
+                pass
+        return
+    scene.render.engine = "BLENDER_WORKBENCH"
+    sh = scene.display.shading
+    sh.light = "STUDIO"
+    sh.color_type = "MATERIAL"
+    sh.show_shadows = True
+    sh.shadow_intensity = 0.45
+    sh.show_cavity = True
+    sh.cavity_type = "BOTH"
+    sh.show_object_outline = True
+    sh.show_specular_highlight = False
+    sh.show_backface_culling = False
+    scene.display.light_direction = (0.25, 0.35, 0.9)      # high light: the shadow sits right under the feet
+    scene.display.shadow_focus = 0.6
+    scene.display.render_aa = "5"
+    w_ = scene.world or bpy.data.worlds.new("w")
+    scene.world = w_
+    w_.use_nodes = False
+    w_.color = (0.80, 0.86, 0.92)
+    try:
+        scene.render.use_compositing = False
+    except Exception:
+        pass
+
+
+if GREY:
+    _grey_setup()
 os.makedirs(outdir, exist_ok=True)
 scene.render.filepath = os.path.join(outdir, "")
 scene.render.use_file_extension = True
