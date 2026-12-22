@@ -113,7 +113,7 @@ def _lights_update(fr):
         a, e = math.radians(sp.get("side", 38.0)), math.radians(sp.get("elev", 32.0))
         d = (fh * math.cos(a) + rh * side * math.sin(a)) * math.cos(e) + np.array((0, 0, math.sin(e)))
         _aim(ob, d)
-        ob.data.energy = sp["energy"] * (1.0 - sp.get("back", 0.5) * back)
+        ob.data.energy = sp["energy"] * (1.0 - sp.get("back", 0.5) * back - sp.get("front", 0.0) * max(0.0, -float(fh @ sh)))
     if fill:
         ob, sp = fill
         a, e = math.radians(sp.get("side", 28.0)), math.radians(sp.get("elev", 14.0))
