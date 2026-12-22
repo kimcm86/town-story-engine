@@ -107,13 +107,14 @@ LOOKS["kids_golden"] = dict(   # opt-in for outdoor kids sets (plan "look": "kid
     exposure=-0.05, sat=1.1, contrast=0.05, lift=(0.0, 0.0, 0.0),
     bloom=0.32, bloom_threshold=0.92, bloom_size=0.6,
     haze=dict(color="#fff0da", start=38.0, scale=120.0, max=0.55, far=dict(color="#dbe6fb", scale=160.0)),
-    dof=((18.0, 0.0), (10.0, 3.5), (5.5, 6.5)),
-    sun=dict(energy=3.3, elev=32.0, az=-112.0, color="#ffe2b6", angle=5.0),      # low, warm, from behind-left
+    dof=((20.0, 0.0), (14.0, 3.0), (10.0, 4.5), (5.5, 7.5)),
+    sun=dict(energy=3.1, elev=32.0, az=-112.0, color="#ffe2b6", angle=5.0, filter=3.0),      # low, warm, from behind-left
     ambient=dict(color="#d6e2ff", strength=0.85),                                 # sky-blue shade, never dark
     cam_rim=dict(energy=3.6, elev=32.0, side=48.0, color="#ffe9c4", angle=12.0, back=0.5),   # render/looklib.py
     cam_fill=dict(energy=0.8, elev=14.0, side=28.0, color="#fff1e4", angle=40.0, back=0.6),
     air=dict(amount=1.0, wind=(0.55, -0.18, -0.07)),
-    fg_plants=dict(max_h=11.5, top=(0.10, 0.19), depth=(0.22, 0.32)),
+    fg_plants=dict(max_h=16.0, top=(0.07, 0.15), depth=(0.13, 0.20)),
+    sun_glow=dict(color="#fff0cc", strength=0.42, power=7.0, elev=6.0),          # warm sky toward the sun
     sky=[(0.0, "#fff0d6"), (0.07, "#ffeacc"), (0.32, "#bfe2fb"), (1.0, "#8ecaf6")],
     clouds=[(0.5, "#fff1e6"), (0.75, "#fffaf2")])
 SET_LOOK = {"baseplate": "day", "baseplate_night": "night", "driveway": "day", "interior": "interior",
@@ -623,6 +624,14 @@ def sky(scene, kind, lk):
         col = mixc(dot, col, hexcol("#9aa0c8"))
     else:
         col = ramp(z, lk.get("sky") or [(0.0, "#cfe9f6"), (0.06, "#a9d6f6"), (0.25, "#5aa6f2"), (0.7, "#2a78e6")])
+        if lk.get("sun_glow"):            # optional: the sky brightens and warms toward the sun's side
+            sg = lk["sun_glow"]
+            dt = nt.nodes.new("ShaderNodeVectorMath")
+            dt.operation = "DOT_PRODUCT"
+            L(nrm.outputs[0], dt.inputs[0])
+            dt.inputs[1].default_value = light_dir(lk["sun"]["az"], sg.get("elev", 8.0))
+            gl = math("POWER", math("MAXIMUM", dt.outputs["Value"], 0.0), sg.get("power", 3.0))
+            col = mixc(math("MULTIPLY", gl, sg.get("strength", 0.7)), col, hexcol(sg["color"]))
         # cumulus: fbm noise on the dome, thresholded, with a slightly grey-blue underside
         nz = nt.nodes.new("ShaderNodeTexNoise")
         nz.noise_dimensions = "3D"
@@ -657,6 +666,12 @@ def sky(scene, kind, lk):
 
 def math_rad(d):
     return math.radians(d)
+
+
+def light_dir(az, elev):
+    """Unit vector toward a light at (az, elev), same convention as sun()."""
+    a, e = math.radians(az), math.radians(elev)
+    return (-math.sin(a) * math.cos(e), math.cos(a) * math.cos(e), math.sin(e))
 
 
 def sun(energy=2.75, elev=52, az=-38, color="#fff1dc", angle=2.0, shadow=True):
@@ -1066,7 +1081,12 @@ def build(name, scene, look=None):
     sky(scene, "night" if night else "day", lk)
     s = lk["sun"]
     if s["energy"] > 0:
-        sun(s["energy"], s["elev"], s["az"], s["color"], s["angle"], s.get("shadow", True))
+        key = sun(s["energy"], s["elev"], s["az"], s["color"], s["angle"], s.get("shadow", True))
+        if s.get("filter"):                      # optional: wider shadow filter = smoother soft edge, no extra rays
+            try:
+                key.data.shadow_filter_radius = s["filter"]
+            except Exception:
+                pass
     for extra in ("rim", "fill"):               # optional shadowless back light / fill light
         if lk.get(extra):
             r_ = lk[extra]

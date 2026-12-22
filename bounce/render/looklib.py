@@ -4,7 +4,7 @@ Lighting and air R&D 2026-12-22 (look "kids_golden" in sets.py LOOKS). A look op
     cam_rim   dict(energy, elev, side, color, angle)   a thin warm edge of light on heads, ears and shoulders
     cam_fill  dict(energy, elev, side, color, angle, back=0.6)   soft light from the camera side: faces stay bright
     air       dict(amount=1.0, wind=(x, y, z) studs/s)  a few slow drifting seeds and petals
-    fg_plants dict(max_h=11.5, top=(0.10, 0.19), depth=(0.22, 0.32))   soft blurred grass in front of the lens
+    fg_plants dict(max_h=16.0, top=(0.07, 0.15), depth=(0.13, 0.20))   soft blurred grass in front of the lens
 
 How it works
   - cam_rim / cam_fill are shadowless sun lights that follow the camera around the subject (the key sun never
@@ -130,6 +130,7 @@ AIR_LAYERS = [dict(d=(1.6, 4.5), n=1.3, r=0.055, soft=0.5),
               dict(d=(12.0, 30.0), n=7.0, r=0.085, soft=0.3)]
 AIR_KINDS = [("seed", "#fffdf2", "#ffe9b0", 1.25), ("petal", "#ffe3ee", "#ffb9d4", 1.0)]
 FOV_REF, FOV_MAX, HEAD_R = 50.0, 80.0, 2.0
+FACE_R = 1.15           # studs around a head centre that a foreground plant never reaches
 
 
 def _air_build(data, spec):
@@ -225,7 +226,7 @@ def _clump_mesh(name, seed, flowers=True):
     round flower heads. Unit height; the object is scaled per shot."""
     rng = np.random.default_rng([seed, 17])
     mats = [_mat("fg_blade_a", "#6fc777"), _mat("fg_blade_b", "#9ade84"), _mat("fg_blade_c", "#84d38b"),
-            _mat("fg_fl_pink", "#ff9fc4", 0.6), _mat("fg_fl_yellow", "#ffe066", 0.6), _mat("fg_fl_white", "#fff6ea", 0.6)]
+            _mat("fg_fl_pink", "#ffbcd6", 0.6), _mat("fg_fl_yellow", "#ffe89a", 0.6), _mat("fg_fl_white", "#fff6ea", 0.6)]
     vs, fs, mi = [], [], []
     nb = 9
     for k in range(nb):
@@ -248,7 +249,7 @@ def _clump_mesh(name, seed, flowers=True):
     if flowers:
         for k in range(int(rng.integers(1, 3))):
             cx, cz = rng.uniform(-0.25, 0.25), rng.uniform(0.72, 0.98)
-            r = rng.uniform(0.075, 0.105)
+            r = rng.uniform(0.07, 0.095)
             m_ = 3 + int(rng.integers(0, 3))
             b0 = len(vs)
             vs += [(cx - 0.012, 0.0, -1.6), (cx + 0.012, 0.0, -1.6), (cx + 0.012, 0.0, cz), (cx - 0.012, 0.0, cz)]
@@ -280,22 +281,22 @@ def _fg_build(data, spec):
     for i, fr in enumerate(frames):
         cuts.setdefault(fr.get("cut", 0), []).append(i)
     abs0 = float(data.get("abs0", 0.0))
-    top0, top1 = spec.get("top", (0.10, 0.19))
-    dep0, dep1 = spec.get("depth", (0.22, 0.32))
+    top0, top1 = spec.get("top", (0.07, 0.15))
+    dep0, dep1 = spec.get("depth", (0.13, 0.20))
     meshes = [_clump_mesh("fg_clump_%d" % k, k) for k in range(4)]
     shots = {}
     for cut, idx in cuts.items():
         c0 = frames[idx[0]]["cam"]
         pos, fwd, right, up, D = _basis(c0)
         h = 2 * D * math.tan(math.radians(c0["fov"]) / 2)
-        if h > spec.get("max_h", 11.5) or fwd[2] < -0.42 or D < 2.0:          # wides and high shots: none
+        if h > spec.get("max_h", 16.0) or fwd[2] < -0.42 or D < 2.0:          # wides and high shots: none
             continue
         key = int(round((abs0 + frames[idx[0]].get("t", idx[0] / data["fps"])) * 4))   # the same shot -> the same plants
         cands = []                                                             # (frame index, screen x, k)
         mode = _hash(key, 1)
         sides = (-1, 1) if mode < 0.45 else ((-1,) if mode < 0.72 else (1,))
         for sgn in sides:
-            cands.append((idx[0], sgn * (0.30 + 0.16 * _hash(key, sgn + 3)), len(cands)))
+            cands.append((idx[0], sgn * (0.36 + 0.14 * _hash(key, sgn + 3)), len(cands)))
         rh = np.array((fwd[1], -fwd[0], 0.0))
         rh /= max(1e-6, np.linalg.norm(rh))
         d_ref = D * (dep0 + dep1) / 2
@@ -311,9 +312,9 @@ def _fg_build(data, spec):
             c = frames[i]["cam"]
             p_, f_, r_, u_, D_ = _basis(c)
             th = 2 * math.tan(math.radians(c["fov"]) / 2)
-            d = max(1.1, D_ * (dep0 + (dep1 - dep0) * _hash(key, k, 2)))
+            d = max(0.9, D_ * (dep0 + (dep1 - dep0) * _hash(key, k, 2)))
             topf = top0 + (top1 - top0) * _hash(key, k, 4)
-            hgt = 0.42 * d * th                                                # clump height (studs)
+            hgt = 0.27 * d * th                                                # clump height (studs)
             tip = p_ + f_ * d + r_ * ((sxn * aspect + c.get("sx", 0.0)) * d * th) + u_ * ((topf - 0.5 + c.get("sy", 0.0)) * d * th)
             ok = True
             for j in idx[:: max(1, len(idx) // 24)] + idx[-1:]:                # never near a head, in any frame of the shot
@@ -331,9 +332,9 @@ def _fg_build(data, spec):
                     hz = float(rl @ fj)
                     if hz <= z:
                         continue
-                    hr = HEAD_R / (hz * thj)
+                    hr = FACE_R / (hz * thj)
                     hx, hy = float(rl @ rj) / (hz * thj) - cj.get("sx", 0.0), float(rl @ uj) / (hz * thj) - cj.get("sy", 0.0)
-                    if abs(tx - hx) < hr + cr and ty > hy - 1.25 * hr:
+                    if math.hypot(tx - hx, ty - hy) < hr + cr:
                         ok = False
             if not ok:
                 continue
