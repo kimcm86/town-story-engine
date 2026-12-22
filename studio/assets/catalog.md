@@ -6,7 +6,7 @@
 
 | 이름 | 쓰임 | 상태 | 쓰인 편 |
 |---|---|---|---|
-| kids_meadow | 초원, 버섯집, 롤리팝 나무, 놀이터 | 승인 | one_cookie, nubi_ball, mellow_race |
+| kids_meadow | 초원, 버섯집, 가지 있는 나무, 놀이터, 움직이는 풀·구름·나비 (2026-12-22 새로 만듦) | 승인 (새 모습 2026-12-22 승인) | one_cookie, nubi_ball, mellow_race |
 | kids_snow_hill | 눈 언덕, 둥근 눈 집, 썰매 비탈, 눈 모자 나무 (기획서: briefs/kids_snow_hill.md) | 승인 (2026-12-21) | - |
 | kids_beach | 얕은 바닷가, 모래, 파라솔, 둥근 오두막 (briefs/kids_beach.md) | 기획 | - |
 | kids_bedroom | 실내 잠자리 방, 침대, 달 창, 등, 깔개 (briefs/kids_bedroom.md) | 기획 | - |
