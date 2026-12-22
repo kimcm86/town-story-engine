@@ -67,7 +67,7 @@ def cmd_new(a):
         # skeleton: one beat per sentence, to be staged (set, place, do) by the assistant
         sents = re.findall(r"[^.!?]+[.!?\"]*", text)
         beats = [dict(text=s.strip(), set="baseplate", place={}, do=[]) for s in sents if s.strip()]
-        json.dump(dict(cast={}, beats=beats), open(pp, "w", encoding="utf8"), indent=2)
+        json.dump(dict(cast={}, beats=beats, kids_look=plan_story.NEW_PLAN_KIDS_LOOK), open(pp, "w", encoding="utf8"), indent=2)
     print("ready:", d)
     print("next: stage plan.json (sets, places, actions), then: python make_video.py voice", a.name,
           "   (or put your own recording at audio/vo_raw.mp3 first)")

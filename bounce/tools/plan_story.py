@@ -23,7 +23,8 @@ plan.json
      "sfx": [["sparkle", "w5", 0.5]],
      "fx": [{"type": "snow", "amount": "light"}],   screen effects: snow | rain, amount light | medium (core/fx.py)
      "look": "hall_night"}      optional look override
-  ]
+  ],
+  "kids_look": "toon3d"         written by `make_video.py new`: the look of kids_* sets in this plan (see NEW_PLAN_KIDS_LOOK)
 }
 
 "at": "wN" = start of the beat's N-th word (0-based), "wN+0.3" / "wN-0.2" offsets, or seconds from the beat start.
@@ -690,6 +691,12 @@ def _smooth_trips(plan, b, at):
 
 # ------------------------------------------------------------------ build one beat
 
+# THE one setting for the studio's standard look of the kids style (CEO 2026-12-23: look B, "toon3d").
+# `make_video.py new` writes it into a new plan.json as "kids_look"; it applies to every beat on a kids_* set that
+# names no "look" of its own. Plans made before (no "kids_look" in them) render exactly as they did.
+NEW_PLAN_KIDS_LOOK = "toon3d"
+
+
 def build_beat(plan, i):
     global BELLY
     BELLY = plan.p.get("belly", True)
@@ -697,8 +704,11 @@ def build_beat(plan, i):
     f0, f1 = frames_of(b["_t0"], b["_t1"])
     T0 = f0 / FPS
     S = anim.Scene("beat_%02d" % i, duration=(f1 - f0) / FPS, set_name=b.get("set", "baseplate"))
-    if b.get("look", plan.p.get("look")):            # per beat, or once for the whole plan
-        S.look = b.get("look", plan.p.get("look"))
+    look = b.get("look", plan.p.get("look"))         # per beat, or once for the whole plan
+    if not look and str(b.get("set", "")).startswith("kids_"):
+        look = plan.p.get("kids_look")               # new plans: the studio's standard look (NEW_PLAN_KIDS_LOOK)
+    if look:
+        S.look = look
         if S.look == "kids_golden":                  # its drifting air keeps faces clear: needs the head centres
             S.fx_heads = True
     S.abs0 = T0                                # set motion (swaying grass, clouds) follows the video's own clock

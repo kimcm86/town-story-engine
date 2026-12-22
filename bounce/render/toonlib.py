@@ -197,7 +197,7 @@ def _swap_surface(nt, old_bsdf, new_out):
 # ------------------------------------------------------------------ friends: surfaces
 
 def _surface_3d(m, sp, glossy=False):
-    """Clean vinyl-toy surface: the painted colour, a soft light edge, no grain, no weave, no fuzz."""
+    """Clean soft-toy surface: the painted colour, a soft light edge, a faint grain, a dull broad highlight."""
     b, src = _base_of(m)
     if b is None or m.get("toon"):
         return
@@ -205,16 +205,23 @@ def _surface_3d(m, sp, glossy=False):
     col = _hsv(nt, _colour_socket(nt, src), sp["sat"], sp["val"])
     lw = _new(nt, "ShaderNodeLayerWeight")
     lw.inputs["Blend"].default_value = 0.32
-    f = _val(nt, "MULTIPLY", _val(nt, "POWER", lw.outputs["Facing"], 2.2), 0.22, clamp=True)
+    f = _val(nt, "MULTIPLY", _val(nt, "POWER", lw.outputs["Facing"], 2.2), 0.18, clamp=True)
     col = _mixc(nt, f, col, _mixc(nt, 0.55, col, (1, 1, 1, 1)))
     for l in list(b.inputs["Base Color"].links):
         nt.links.remove(l)
     nt.links.new(col, b.inputs["Base Color"])
-    for l in list(b.inputs["Normal"].links):                      # no bump of any kind
-        nt.links.remove(l)
-    vals = dict(Roughness=0.22 if glossy else 0.44)
-    vals.update({"Sheen Weight": 0.0, "Subsurface Weight": 0.0,
-                 "Coat Weight": 0.25 if glossy else 0.0, "Specular IOR Level": 0.5 if glossy else 0.34})
+    for l in list(b.inputs["Normal"].links):                      # the fur / knit grain stays, but faint
+        if l.from_node.type == "BUMP" and not glossy:
+            l.from_node.inputs["Strength"].default_value *= sp.get("grain", 0.45)
+        else:
+            nt.links.remove(l)
+    # not plastic (CEO chose this look, 2026-12-23): no clear coat, a broad dull highlight, a little of the velvet
+    # edge of the fur; only noses and buttons shine
+    r0 = b.inputs["Roughness"].default_value
+    sh0 = b.inputs["Sheen Weight"].default_value if "Sheen Weight" in b.inputs else 0.0
+    vals = dict(Roughness=0.22 if glossy else min(0.8, max(0.6, r0)))
+    vals.update({"Sheen Weight": 0.0 if glossy else 0.3 * sh0, "Subsurface Weight": 0.0,
+                 "Coat Weight": 0.25 if glossy else 0.0, "Specular IOR Level": 0.5 if glossy else 0.2})
     for k, v in vals.items():
         if k in b.inputs:
             b.inputs[k].default_value = v
