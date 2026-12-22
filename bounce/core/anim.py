@@ -706,6 +706,9 @@ class Scene:
                     loc=(x, y, z), yaw=w["yaw"],
                     joints={k: [round(x, 5) for x in v] for k, v in eul.items()},
                     face=a.face_at(t), vis=a.visible_at(t))
+                sq = w["pose"].get("root.squash", 0.0)                # opt-in squash and stretch (moves/flow.py)
+                if abs(sq) > 1e-4:
+                    fr["actors"][a.name]["squash"] = round(max(-0.3, min(0.4, sq)), 4)
                 if getattr(a, "girth_keys", None):                    # belly size 0..1 (plan_story sink/girth)
                     g = 0.0
                     for (t0, val, dur) in sorted(a.girth_keys):
@@ -738,6 +741,9 @@ class Scene:
             extra["abs0"] = round(float(self.abs0), 5)
         if getattr(self, "set_motion", True) is False:                # switch the set's own motion off
             extra["set_motion"] = False
+        pb = [k + 1 for k, (_t, c) in enumerate(sorted(self.cuts, key=lambda x: x[0])) if getattr(c, "pass_by", False)]
+        if pb:                                   # shots where foreground props may pass the lens (opt-in)
+            extra["pass_by"] = pb
         return dict(name=self.name, fps=fps, set=self.set, frames=frames, **extra, joint_order=JOINT_ORDER,
                     actors={a.name: a.avatar for a in self.actors},
                     captions=self.captions, effects=self.effects, props=self.props, events=self.events(),

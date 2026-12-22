@@ -25,6 +25,10 @@ EXPR = {
     "happy": (50, -40, 0, 0.03, -4, 0.3, 0.0, 1.0, 0.0, 0.0),        # soft open smile
     "joy": (40, 42, 0, 0.05, -6, 0.0, 0.7, 1.1, 0.0, 0.0),
     "grin": (38, 40, 0, 0.04, -4, 0.55, 0.0, 1.3, 0.0, 0.0),
+    # big laugh with the eyes OPEN (running, playing, swinging): wide laughing mouth, bright eyes, the lower
+    # lid pushed up a little by the cheeks, brows up. "joy" / "grin" shut the eyes: short laughs only.
+    "joy_open": (56, -30, 0, 0.09, -8, 0.0, 0.75, 1.15, 0.0, 0.0),
+    "grin_open": (52, -34, 0, 0.07, -5, 0.5, 0.0, 1.3, 0.0, 0.0),
     "talk": (50, -52, 0, 0.02, 0, 0.1, 0.0, 0.45, 0.0, 0.15),
     "sad": (38, -54, -24, 0.05, -26, 1.0, 0.0, 0.0, 1.0, 0.0),          # corners well down
     "cry": (-6, -3, -14, 0.0, -22, 0.2, 0.3, 0.0, 1.0, 0.0),

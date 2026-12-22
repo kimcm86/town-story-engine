@@ -28,6 +28,13 @@ def _evidence(b):
                 ev.add("model:" + nm.lower())
         if p.get("prop") in ("homework", "homework_desk"):
             ev.add("prop:homework")
+        if propinfo.PROPS.get(p.get("prop"), {}).get("seats"):       # the sled (2026-12-22): moving = sliding;
+            if p.get("path") or p.get("tow"):                         # a friend sitting on one of its seats rides
+                ev.add("verb:slide_down")
+            for d in b.get("do", []):
+                if d.get("do") == "sit" and re.match(r"(%s|%s)\d+$" % (re.escape(p["prop"]), re.escape(p.get("name", p["prop"]))),
+                                                     str(d.get("on", ""))):
+                    ev.add("verb:ride")
     for d in b.get("do", []):
         v = d.get("do")
         ev.add("verb:" + str(v))
@@ -44,6 +51,12 @@ def _evidence(b):
             ev.add("face:" + d["face"])
         if v == "sit" and str(d.get("on", "")).startswith("swing"):
             ev.update({"verb:swing", "prop:swing"})
+        if v == "swing":                                 # really swinging (moves/swing.py)
+            ev.add("prop:swing")
+        if v in ("splash", "leap"):                      # kids jumps (moves/kidjump.py, flow.py) are jumps
+            ev.update({"verb:jump", "verb:hop"})
+        if v == "leap":
+            ev.add("verb:run")
         if v == "sleep":
             ev.update({"verb:lie", "face:sleep"})
         if v in ("eat", "give") and d.get("item"):

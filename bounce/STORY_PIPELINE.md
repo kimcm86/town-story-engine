@@ -193,9 +193,14 @@ Characters use the furniture and do the thing the line says, instead of standing
 - **Sharing the big `umbrella` (kids, 2026-12-22):** `hold` with `"item": "umbrella"` raises the right arm (the
   prop's `hold_pose`). Friends who share it stand on its two `under_spots` in `core/propinfo.py`, (dx, dy) from the
   holder in the holder's own frame (+x = the holder's right, +y = in front): `(2.4, 0.7)` beside and
-  `(0.6, 2.35)` in front. Only these two spots keep a whole head under the canopy; they are tight, so not closer
-  and not further. Long ears (sori) go on the first spot. The engine does not place anyone: put them there in the
-  plan. Shoot medium or wider, and so that the holder's face shows too. `umbrella_down` is not reviewed: do not use.
+  `(0.6, 2.35)` in front; they are tight, so not closer and not further. All heads are inside the rim from
+  straight above only for the tested combinations: tali holds + sori beside + nubi in front; duru holds + miso
+  beside + somi in front ("One Umbrella" cast). somi never stands beside (ears and wool pass the rim); long ears
+  (sori) stand beside. For any other combination shoot the straight-down test first (proptest `TOP=1`).
+  **At most two whole faces per shot** (the third, usually the holder, is partly hidden; the CEO accepted that
+  faces may be partly hidden): show all three with separate cuts. **sori never holds it** (the shaft touches the
+  cheek); sori under it is fine. The engine does not place anyone: put them there in the plan. Shoot medium or
+  wider. `umbrella_down` is not reviewed: do not use.
 
 Also automatic now: everyone in a beat gets a small always-on drift (no statues between actions), and a held
 reaction `pose` relaxes back to rest after ~1.6 s unless the next action comes first (`"keep": true` holds it,
@@ -500,6 +505,15 @@ A second style for original preschool (3-6) animal-friend stories. Same pipeline
 - **Set** `kids_meadow` (look `kids`: pastel sky, warm soft light, low contrast): cream clearing at the origin, a
   winding path to a red-capped mushroom house (-9, -26), lollipop trees, bushes, hills, flowers. No extras: use
   `"life": [0, 0]` (the crowd pool is Roblox kids).
+- **Meadow upgrade (2026-12-22):** same spots (clearing, path, house (-9, -26), the 13 trees). Added: grass tufts,
+  flower groups, pebbles, clustered tree crowns with apples / blossoms, a garden fence, door steps, a chimney,
+  three layers of hills on every side and modelled clouds. Nothing stands in the play zone (the clearing and the
+  strip |x| < 9.5, y -14.5 to 26); around it only low plants (0.6 studs). The house is 0.9 of its old size, but a
+  camera az of -5 to -35 on a friend at the origin still puts its cap behind the head: keep avoiding it.
+- **Set motion:** the meadow moves by itself (grass, flowers and trees sway, clouds drift, two butterflies, chimney
+  smoke), as a pure function of the video's clock (`abs0` in the bake = the beat's start), so cuts and separately
+  rendered beats match. Off: `"set_motion": false` in plan.json (whole plan or one beat), or `SET_MOTION=0` in the
+  environment. Other sets are not affected (a set opts in by appending to `sets.SET_UPDATERS`).
 - **Soft landings:** kids avatars never get a pit or hole (2026-12-20: a floor sit drops the root about a stud,
   which used to draw a green hole). Dust puffs stay (they are soft).
 - **Already lying:** `{"do": "sleep", "x", "y", "z", "yaw", "dur": 0.01}` starts a beat lying down (no lie-down
@@ -523,7 +537,7 @@ the middle of the start line and the friends run toward +y: lanes x = -8.25, -2.
 y 0 (stand at y -1.7), chequered finish y 64 (put `finish_ribbon_low` there), balloon arch y 68. The starter stands
 at `starter` (14.5, 1.5, yaw 0 .. 25: the popper arm points away from the lanes). Side props (`puddle`, `swing_set` with yaw 90, `sandbox`) go on `side_west_1..3` or
 `side_in_1..3`. Cameras: anywhere in x -23.5 .. 31 (nothing taller than 0.5 except the slim marker flags at
-x +-12.9, listed with everything else a tracking shot passes under `pass_by`); in front of the runners the
+x +-12.9, listed with everything else a tracking shot passes under `pass_by_things`; put `"pass_by": true` on such a shot); in front of the runners the
 straight is clear from y -8 to 110. Whole oval: aim at (25, 32) from about 150 up. Grass, flags, balloons and
 trees sway and clouds drift with the video's clock (`"set_motion": false` switches it off).
 
@@ -555,3 +569,148 @@ which stays for the videos that already use it. Report and pictures: `studio/rev
   never give duru a red cap/scarf or eye mask, or pado red-white stripes (copyright review).
 - Reports: `studio/reviews/character-cast4.md`, `character-cast5.md`, `character-review-cast4-cast5.md`,
   `copyright-cast4-cast5.md`.
+
+### Sled: sitting on a moving prop, pulling it, walking up a hill (2026-12-22)
+
+Three opt-in plan features, made for the `sled` prop on `kids_snow_hill`. A plan that does not use them builds
+exactly as before.
+
+- **Props.** `sled`: a wooden toboggan 10 studs long for three friends in a row, rope hanging at the front.
+  `sled_pull`: the same sled with the rope pulled out ahead. Same origin, so swap them with `show` / `hide`.
+  `snowman`: a two-ball snowman, 4.45 tall; `"scale": 0.8` makes a smaller second one.
+- **Sit on a prop seat, and ride.** A prop whose `propinfo` entry has `seats` takes sitters:
+  `{"who": "pipo", "do": "sit", "on": "sled1"}`. Seat 1 is the front, then 2, then 3. The name before the number is
+  the prop's library name or its plan `name`. The sitter then follows the prop's `path` exactly (place, height,
+  facing), so friends slide down with the sled. `"seated": true` starts already sitting, with no sit-down motion:
+  use it when a beat opens mid-ride. Sitters stay upright while the sled tips with the hill.
+  - Seat order by muzzle: gap 2.7 behind seat 1 and 3.3 behind seat 2. The friend with the longest muzzle (tavi)
+    sits in seat 3 or seat 1, never seat 2. Three heads touch: add
+    `"contacts": [["pipo", "miso", 0, "end"], ["miso", "tavi", 0, "end"]]` so `check` knows it is meant.
+  - Cameras: straight from the front the first head hides the others. Use `az` 25 to 45, or `"height": "high"`.
+- **Empty sled sliding.** Just the prop with a `path` and nobody sitting.
+- **The sled run on `kids_snow_hill`.** Yaw 21.8 all the way (top to foot to `sled_end` is one straight line).
+  Path keys `[t, x, y, yaw, z, pitch]` for a sled going down (nose down = negative pitch):
+
+  | where | x | y | z | pitch |
+  |---|---|---|---|---|
+  | near the top | 18.95 | -30.38 | 5.26 | -16.1 |
+  | | 17.9 | -27.75 | 4.38 | -19.0 |
+  | middle | 16.85 | -25.12 | 3.39 | -20.2 |
+  | | 15.8 | -22.5 | 2.37 | -20.0 |
+  | | 14.75 | -19.88 | 1.41 | -18.2 |
+  | | 13.7 | -17.25 | 0.64 | -13.5 |
+  | foot | 12.65 | -14.62 | 0.23 | -4.1 |
+  | flat | 11.6 | -12.0 | 0.05 | 0 |
+  | `sled_end` | 8.0 | -3.0 | 0.05 | 0 |
+
+  The sled is 10 long and the run about 19, and the hill top is a round dome: the sled does not lie flat on the
+  very top (`sled_top`). Start it at "near the top".
+- **Pull the sled.** `{"prop": "sled_pull", "pos": [...], "yaw": -90, "tow": "tavi"}`: the sled follows that
+  walker, keeping the distance it has when the beat starts. Stand the pullers on `propinfo` `pull_spots` (x, y in
+  the sled's own frame, hand): two share the first rope knot, one leads at the second. Give each a `walk` and,
+  0.1 s after the walk starts, `{"do": "pose", "pose": {"rarm.raise": 22}, "keep": true}` (`larm` for a left-hand
+  spot), which puts the fist on the knot. Add a `contacts` pair for the two who share a knot.
+- **Walk up a hill.** `{"who": "tavi", "do": "climb", "to": 4.8}` before a `walk` in the same beat: the floor under
+  that friend rises to 4.8 along the walk. `"dur": 0` sets the height at once (a beat that starts on the hill);
+  `"dur": 2` changes it in 2 s. A towed prop rises with its walker; give it `"pitch": 18` to tip the nose up.
+  Heights come from the table above (the snow is 7 % lower 1.6 studs to the side of the run's middle).
+- **Limits.** A sitter on a towed sled does not follow it (seats follow `path` only). Walk arms still swing a
+  little, so the fist slides on the rope knot. `climb` does not know the ground: the plan gives the heights.
+
+### Kids motion kit: smooth running, swinging, jumps, open-eyed joy, camera moves (2026-12-22)
+
+All of this is opt-in. A plan that does not use these keys renders exactly as before.
+Test clips: `studio/reviews/motion/`. Report: `studio/reviews/rnd-motion-kids.md`.
+
+**Open-eyed faces** (kids3d friends): `joy_open` = big laugh with open eyes, `grin_open` = toothy grin with open eyes.
+`joy`, `grin` and `blushing` shut the eyes: use them for a laugh of under a second, 2-3 times an episode. Blinks
+still happen on the open faces.
+`{"who": "nubi", "do": "face", "face": "joy_open", "at": 0}`
+
+**Smooth walking and running** (`bounce/moves/flow.py`). Turn it on for the whole plan with `"motion": "smooth"` at
+the top of plan.json (or in one beat, or `"smooth": true` on one verb). Then:
+
+- All `walk` / `run` / `scurry` verbs of one friend in a beat become ONE trip: one speed curve, one stride, rounded
+  corners, no stop between them. A later verb's `at` is met by going a little faster or slower (0.6-1.5 x). A real
+  pause (the next verb starts more than 0.45 s after arrival) still stops and starts again.
+- `"from": "moving"` on the first verb: the beat starts at full speed in mid-stride (use it after a cut).
+- `"through": true` on the last verb: no slow-down; the friend runs on past `to` until the beat ends (use it
+  before a cut). `to` only gives the direction then. The stride carries across the cut for the same friend.
+- `"pace": 0.6` (x the normal speed) or `"speed": 12` (studs/s). Normal: run 18, walk 4.5, scurry 11.
+- Friends differ by themselves (stride phase, cadence, bounce, arm reach and height), so they never run in step.
+- Arms, legs, lean, head and a small squash are continuous curves; a foot on the ground moves back exactly with
+  the ground. An arm that waves, points or holds something keeps out of the arm swing.
+
+```
+{"who": "nubi", "do": "run", "to": [3, 44], "at": 0, "from": "moving", "through": true}
+{"who": "mellow", "do": "walk", "to": [0, 6], "at": "w1", "pace": 0.6}
+```
+
+**Ready and burst start.** `ready` = crouch at the start line (leaning in, one arm forward, a small squash) until
+the friend's next smooth run, which then starts with a burst (fast pick-up, deep lean, dust).
+`{"who": "nubi", "do": "ready", "at": 0.05}` then `{"who": "nubi", "do": "run", "to": [4, 30], "at": "w2", "through": true}`
+
+**Leap (sandbox jump, run -> jump -> run).** A `leap` is part of the trip: the friend keeps its speed, pushes off
+(squash), flies on an arc with split legs and arms up, lands (squash + sand puff) and either runs on (next `run`
+verb) or stops in two small steps. Give `to` = the landing point. With no run before it, it adds its own run-up.
+Options: `"height": 2.3`, `"puff": "sand" | "dust" | "none"`.
+`{"who": "nubi", "do": "run", "to": [-4.6, 0.5], "at": 0.25, "pace": 0.6}`, `{"who": "nubi", "do": "leap", "to": [0, 0.5], "at": 0.9}`
+
+**Splash jump (puddle)** (`bounce/moves/kidjump.py`): crouch (0.3 s from `at`), high jump, landing squash with
+water drops and two rings. Options: `"height": 2.2`, `"to": [x, y]`, `"drops": false`.
+`{"who": "lolo", "do": "splash", "at": "w1", "height": 2.4}`
+
+**Swinging** (`bounce/moves/swing.py`): the friend hops onto the seat with both hands on the ropes and really
+swings; the seat and ropes move with it (the beat's `swing_set` prop is swapped for a still frame and moving
+seats; ropes are set wider than a kids head). Legs out on the way forward, tucked on the way back, growing arc.
+`"going": true` starts the beat already swinging (after a cut); `"amp": 26` (deg), `"period": 1.5` (s),
+`"until": "w6"` lets it die down. Stand the friend about 1.5 studs in front of the seat, facing away from it.
+`{"who": "moko", "do": "swing", "on": "swing1", "at": 0.1, "face": "joy_open"}`
+(`{"do": "sit", "on": "swing1"}` still only sits.)
+
+**Kids camera moves** (smooth ease in and out, no jump at either end). A shot uses them when it has `cam`,
+`to_size`, `to_az`, `to_height`, `part` or `ots`; other shots are unchanged.
+
+| want | shot line |
+|---|---|
+| zoom out / pull back, still following | `{"at": "w2", "on": "nubi", "cam": "zoom_out", "size": "close", "to_size": "wide", "follow": true}` |
+| zoom in to a face or prop | `{"at": 0, "on": "nubi", "cam": "zoom_in", "size": "medium", "to_size": "close"}`, `"on": "prop:puddle"` |
+| side tracking | `{"at": 0, "on": "moko", "cam": "track_side", "size": 0.3, "az": 60, "follow": true}` |
+| front tracking (camera backs away) | `{"at": 0, "on": "nubi", "cam": "track_front", "size": "medium", "follow": true}` |
+| slow orbit | `{"at": 0, "on": ["nubi", "moko"], "cam": "orbit", "orbit": 40}` (or `"az": 20, "to_az": 60`) |
+| low angle looking up | `{"at": "w3", "on": "nubi", "cam": "low", "size": 0.5, "follow": true}` |
+| high / top view | `{"at": 0, "on": ["nubi", "moko", "lolo"], "cam": "high"}`, `"cam": "top"` |
+| over the shoulder | `{"at": 0, "on": "mellow", "ots": "nubi"}` (camera behind nubi, looking at mellow) |
+| extreme close-up of feet / hand / face | `{"at": "w3", "on": "mellow", "part": "feet", "follow": true}`, `"part": "hand"`, `"part": "face"` |
+| close-up of a prop | `{"at": 0, "on": "prop:finish ribbon", "cam": "zoom_in", "size": 0.5, "to_size": 0.9}` |
+
+`"over": 1.2` = seconds the move takes (default: the whole shot), `"settle": 0.25` = seconds held at the end.
+`"follow": true` here rides exactly along the friend's path (no lag), so a runner stays put in the frame.
+One big move per shot. `check` warns (not a problem count) when a kids plan has three shots in a row with the same
+size and direction and no camera move.
+
+**`check` for smooth plans** (`bounce/tools/motion_check.py`, only with `"motion": "smooth"`):
+`MOTION STILL` = the line says run / walk / race ... but a mover stands for more than 0.25 s right after the cut,
+right before the cut or mid-beat; `MOTION JERK` = an instant start or stop (speed change over 10 studs/s in one
+frame), a height pop, or a joint turning more than 120 deg in a frame. `"still_ok": true` on a beat waives STILL.
+
+**More kids camera (2026-12-22, second batch).**
+
+| want | shot line |
+|---|---|
+| friend comes from far and runs out past the lens (size changes a lot in one shot) | `{"at": 0, "on": "nubi", "cam": "toward"}` (still, low camera ahead on the path; aim follows until close; exits about 0.2 s before the cut: `"hold": 0.2`; the camera stands beside the path, head half-width + 1.6 studs away, so the runner passes next to the lens, never over it: `"side_off"`, `"cam_z": 2.4`) |
+| friend runs away and gets small | `{"at": 0, "on": "nubi", "cam": "away"}` |
+| tilted horizon for an exciting shot | `"roll": -8, "to_roll": -16` on any kids camera shot (10-25 deg, eased; leave it out for calm shots) |
+| foreground things sweep past the lens | `"pass_by": true` on a kids camera shot: nothing between lens and friend is hidden in that shot and `check` does not flag BLOCK. Keep any cover of the face to a few frames: look at the frames. |
+
+`toward` / `away` waive TINY and EDGE (and BACK for `away`) for that shot only. Running feet kick up small grass
+bits on every step of a smooth run; `"bits": false` on the run verb turns them off.
+For vertical video prefer depth (toward / away) and up-down motion over sideways motion.
+
+**Run styles (2026-12-22).** A smooth run pumps the arms wide (about 80 deg each way), lifts the free leg high
+(`knee`), bounces 0.8 studs and squashes a little on each landing. The regular friends each have an own style in
+`flow.STYLES`: nubi = sprinter (big arms, high knees), moko = bouncy stomper (elbows out, rocks side to side),
+lolo = arms swept back, leaning, head tilted, mellow = small and soft. Add a line there for a new friend.
+Wider arms need lanes about 4.8 studs apart, or `check` reports overlapping bodies.
+Camera extras on kids camera shots: `"el": 10` (lens height angle, more ground and less sky), `"face_y"`.
+Stagger starts (`"at": "w2"`, `"w2+0.12"`, `"w2+0.22"`) so friends do not move in unison.

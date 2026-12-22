@@ -43,6 +43,7 @@ PROPS = {
     "skateboard":   dict(size=(0.9, 2.8, 0.45)),
     "bike":         dict(size=(0.7, 4.6, 3.0)),
     "swing_set":    dict(size=(10.0, 4.0, 7.0)),
+    "swing_frame":  dict(size=(10.0, 4.0, 7.0)),          # swing_set without seats ("swing" verb, moves/swing.py)
     "bleachers":    dict(size=(12.0, 6.0, 4.5)),
     "stairs":       dict(size=(5.0, 6.0, 3.0)),
     "remote_floor": dict(size=(0.4, 1.3, 0.18)),
@@ -85,16 +86,22 @@ PROPS = {
                             spots=((-4.4, 0.35, 0.17), (-2.2, -0.35, 0.17), (0.0, 0.35, 0.17), (2.2, -0.35, 0.17),
                                    (4.4, 0.35, 0.17)),
                             test_with=(("puddle", -3.3, 0.0), ("puddle", 0.0, 0.0, 0.006), ("puddle", 3.3, 0.0))),
-    # umbrella: the BIG shared one (canopy 6 wide: two or three friends under it). big_hand=True: a hand prop that
-    # is allowed past the 3-stud hand limit; tools/asset_check.py also needs its name on the approved list there.
+    # umbrella: the BIG shared one (canopy 6.5 wide, eight flat panels between eight ribs: two friends under it
+    # besides the holder). big_hand=True: a hand prop that is allowed past the 3-stud hand limit;
+    # tools/asset_check.py also needs its name on the approved list there.
     # Made for a right arm raised up and forward (kids heads are too big for the forward tool hold): grip / hold_rot put it upright
     # with the fist on the thick grip when the arm is at hold_pose (plan "hold" and proptest use it); hold_rot y
     # leans it in over the holder's head. under_spots: where friends stand to share it, (dx, dy) from the holder
-    # in the holder's own frame (+x = the holder's right, the umbrella hand; +y = in front): whole head under the
-    # canopy (checked 2026-12-22 with tali holding, sori and nubi under, straight-down picture: no head part
-    # past the rim). It is tight: three big heads touch, and the front friend's back of the head meets the
-    # holder's nose, so do not move the front spot closer. Put a long-eared friend (sori) on the first spot. The
-    # engine does not read them yet; proptest does.
+    # in the holder's own frame (+x = the holder's right, the umbrella hand; +y = in front): (2.4, 0.7) beside,
+    # (0.6, 2.35) in front. "All heads inside the rim from straight above" holds ONLY for the combinations that
+    # were photographed (2026-12-22), not for any friend on any spot:
+    #   tali holds, sori beside, nubi in front  |  duru holds, miso beside, somi in front (the "One Umbrella" cast)
+    # somi never stands beside (ears and wool pass the rim); long ears (sori) stand beside. Any other combination:
+    # shoot the straight-down picture first (proptest TOP=1). It is tight: three big heads touch, and the front
+    # friend's back of the head meets the holder's nose, so do not move the front spot closer.
+    # Faces: at most TWO whole faces in one shot (the third, usually the holder, is partly hidden; the CEO accepted
+    # that faces may be partly hidden, 2026-12-22). sori never HOLDS it (the shaft touches / cuts into the cheek);
+    # sori under it is fine. The engine does not read under_spots yet; proptest does.
     "umbrella":     dict(size=(6.5, 6.5, 5.35), hand=True, big_hand=True, grip=(0.037, -0.354, 0.218),
                          hold_rot=(214.0, 5.0, 0.0), hold_pose={"rarm.swing": 135, "rarm.raise": 0},
                          under_spots=((2.4, 0.7), (0.6, 2.35))),
@@ -105,8 +112,28 @@ PROPS = {
     "party_popper": dict(size=(1.4, 1.4, 2.5), hand=True, grip=(0.0, 0.0, 0.82), hold_rot=(180.0, 0.0, 0.0),
                          hold_pose={"rarm.swing": 166, "rarm.raise": -38},
                          mouth=(2.61, 0.48, 3.91), aim=(0.4, 0.1, 0.91)),
+    # sled (2026-12-22): a long toboggan for THREE friends in a row. seats = (x, y) of each sitter in prop space,
+    # FRONT to back (front = +y), seat_h = the seat top. Plan: {"do": "sit", "on": "sled1"} (1 = front); when the
+    # sled prop has a "path" the sitter travels with it (STORY_PIPELINE 8, "Sled"). The gaps are the smallest that
+    # keep three big heads apart (checked with pipo, miso, tavi): 2.7 behind seat 1, 3.3 behind seat 2, so the
+    # friend with the longest muzzle (tavi) sits LAST or first, never in the middle behind a head.
+    "sled":         dict(size=(2.8, 10.2, 1.4), seats=((0.0, 2.6), (0.0, -0.1), (0.0, -3.4)), seat_h=0.45),
+    # sled_pull: the same sled, rope pulled out ahead (+y) at fist height 1.19. pull_spots = (x, y, hand): where
+    # a friend stands, facing the way the sled is pulled, so that fist is on a rope knot when the arm is at
+    # pull_pose (that hand's arm 22 deg out: "rarm.raise" for "r", "larm.raise" for "l"). Two friends share the
+    # first knot (left and right of the rope), the third leads at the second knot.
+    # Plan: {"prop": "sled_pull", "tow": "tavi"} makes the sled follow that walker (STORY_PIPELINE 8, "Sled").
+    # size y is the sled body + the rope ahead (y -5.0 .. 10.75): the origin is the sled's own middle, as "sled".
+    "sled_pull":    dict(size=(2.8, 15.8, 1.4), seats=((0.0, 2.6), (0.0, -0.1), (0.0, -3.4)), seat_h=0.45,
+                         pull_spots=((-1.6, 6.55, "r"), (1.6, 6.55, "l"), (-1.6, 9.85, "r")), pull_pose=22.0),
+    # snowman (2026-12-22): two balls, face toward +y, 4.53 tall. A second, smaller one: "scale": 0.8 on the plan
+    # prop entry. Stand white friends (sori, somi, nubi) 2+ studs away; next to it a warm-coloured friend reads best.
+    "snowman":      dict(size=(2.9, 2.9, 4.53)),
     "umbrella_down": dict(size=(2.9, 2.9, 2.9)),          # not reviewed: do not use in a video (catalog)
 }
+for _c in ("red", "blue"):                                # moving seat + two ropes, origin at the top bar;
+    for _h in (55, 100, 150, 190):                        # the number = half the rope distance x 100
+        PROPS["swing_seat_%s_%d" % (_c, _h)] = dict(size=(_h / 50.0 + 0.3, 0.6, 0.2))
 HAND = {k for k, v in PROPS.items() if v.get("hand")}
 
 # Furniture tops per set: name -> (x0, y0, x1, y1, z). A prop "on" one gets z = top and x/y clamped inside.

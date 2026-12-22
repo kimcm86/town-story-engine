@@ -2,7 +2,16 @@
   "name": "snowman",
   "kind": "asset",
   "started": "2026-12-21 19:24",
-  "loops": [],
+  "loops": [
+    {
+      "n": 1,
+      "gate": "asset_review",
+      "reason": "60점. 머리가 모자를 뚫음, 챙이 눈을 가려 화난 얼굴, 목도리가 입을 가림, 목도리 끝이 몸에 묻힘. reviews/asset-review-snowman.md",
+      "fix_at": "asset_build",
+      "at": "2026-12-22 12:12",
+      "meeting": "studio/meetings/2026-12-22-snowman-asset_review-loop1.md"
+    }
+  ],
   "escalate": null,
   "gates": {
     "brief": {
@@ -12,39 +21,46 @@
       "at": "2026-12-21 19:24"
     },
     "asset_build": {
-      "status": "pending",
-      "attempts": 0,
-      "note": ""
+      "status": "pass",
+      "attempts": 2,
+      "note": "모자·챙·눈·입·목도리 고침 (9070a82)",
+      "at": "2026-12-22 12:43"
     },
     "asset_check": {
-      "status": "pending",
-      "attempts": 0,
-      "note": ""
+      "status": "pass",
+      "attempts": 2,
+      "note": "0건",
+      "at": "2026-12-22 12:43"
     },
     "asset_review": {
-      "status": "pending",
-      "attempts": 0,
-      "note": ""
+      "status": "pass",
+      "attempts": 2,
+      "note": "91점 합격 (60→91)",
+      "at": "2026-12-22 12:43"
     },
     "copyright": {
-      "status": "pending",
-      "attempts": 0,
-      "note": ""
+      "status": "pass",
+      "attempts": 1,
+      "note": "고친 모양 재확인 통과. 코는 더 길게 하지 않기",
+      "at": "2026-12-22 12:43"
     },
     "legal": {
-      "status": "pending",
-      "attempts": 0,
-      "note": ""
+      "status": "pass",
+      "attempts": 1,
+      "note": "재확인 통과 (내부 확인)",
+      "at": "2026-12-22 12:43"
     },
     "gm_test": {
-      "status": "pending",
-      "attempts": 0,
-      "note": ""
+      "status": "pass",
+      "attempts": 1,
+      "note": "친구 옆 사진과 휴대폰 크기에서 웃는 얼굴 또렷함. 정면 가까이는 비스듬히 찍기",
+      "at": "2026-12-22 12:43"
     },
     "ceo": {
-      "status": "pending",
-      "attempts": 0,
-      "note": ""
+      "status": "pass",
+      "attempts": 1,
+      "note": "대표님 승인 (결재함, 2026-12-22)",
+      "at": "2026-12-22 12:45"
     }
   }
 }

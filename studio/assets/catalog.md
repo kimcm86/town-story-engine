@@ -6,7 +6,7 @@
 
 | 이름 | 쓰임 | 상태 | 쓰인 편 |
 |---|---|---|---|
-| kids_meadow | 초원, 버섯집, 롤리팝 나무, 놀이터 | 승인 | one_cookie, nubi_ball, mellow_race |
+| kids_meadow | 초원, 버섯집, 가지 있는 나무, 놀이터, 움직이는 풀·구름·나비 (2026-12-22 새로 만듦) | 승인 (새 모습 2026-12-22 승인) | one_cookie, nubi_ball, mellow_race |
 | kids_snow_hill | 눈 언덕, 둥근 눈 집, 썰매 비탈, 눈 모자 나무 (기획서: briefs/kids_snow_hill.md) | 승인 (2026-12-21) | - |
 | kids_track | 운동장 4줄 타원 트랙 (출발선 y 0, 결승선 y 64), 풍선 아치, 벤치, 깃발 줄, 움직이는 풀·나무·구름 (briefs/kids_track.md) | 제작 (검수 전, 2026-12-22) | - |
 | kids_beach | 얕은 바닷가, 모래, 파라솔, 둥근 오두막 (briefs/kids_beach.md) | 기획 | - |
@@ -90,11 +90,12 @@ plan.json의 beat에 `"fx": [{"type": "snow", "amount": "light"}]` 한 줄. 쓰�
 | map_pile | (3.0, 2.0, 0.4) |  |  | 승인(기존) |
 | pizza_box_open | (2.4, 2.4, 2.6) | O |  | 승인(기존) |
 | finish_ribbon | (8.4, 0.6, 4.8) |  | O | 승인(기존) |
-| sled | (1.8, 3.4, 0.9) |  | 예정 | 기획 (briefs/sled.md; 움직임: 미끄러짐) |
-| snowman | (2.8, 2.8, 4.4) |  | 예정 | 기획 (briefs/snowman.md) |
+| sled | (2.8, 10.2, 1.4) |  | 예정 | 제작 (2026-12-22) (briefs/sled.md "결정으로 바뀐 것"; **친구 셋이 한 줄로 앉는 긴 나무 썰매**, 몸통 나무색 `#C6A07C` + 크림 테두리·끈. 자리 3개 = `propinfo` `seats` (앞→뒤 y 2.6, -0.1, -3.4, 앉는 면 0.45). plan: `{"do":"sit","on":"sled1"}` (1=앞), 썰매에 `path`가 있으면 앉은 친구가 같이 간다; `"seated": true` = 이미 앉아 있음. 주둥이가 긴 tavi는 3번(맨 뒤)이나 1번. 셋이 앉으면 `contacts` 필요. 카메라는 비스듬히(az 25~45)나 위에서. 쓰는 법: STORY_PIPELINE 8 "Sled"; 보고서 reviews/asset-build-sled.md) |
+| sled_pull | (2.8, 15.8, 1.4) |  | 예정 | 제작 (2026-12-22) (sled와 같은 썰매, **끈을 앞으로 뽑은 모습** (끌 때 `show`/`hide`로 바꿔 놓기, 원점 같음). 서는 자리 = `pull_spots` 3곳(첫 매듭 양옆 둘, 둘째 매듭 하나), 잡는 팔 22도 = `pull_pose`. plan: `{"prop":"sled_pull","tow":"tavi"}` = 그 친구를 따라옴, 언덕은 `climb`. sled와 한 묶음으로 검수) |
+| snowman | (2.9, 2.9, 4.53) |  | 예정 | **합격·대표님 승인 2026-12-22 (91점)** (검수 1회차 수정: 모자가 정수리를 다 덮음, 눈·입이 다 보임, 목도리 끝이 몸을 따라 내려옴) (briefs/snowman.md; 두 덩어리, 산호색 털모자 + 크림 방울, 연보라 목도리, 짧고 끝 둥근 당근 코, 산호 장갑, 단추 없음. 작은 눈사람은 `"scale": 0.8`. 흰 친구는 2 스터드 이상 띄우기. 손잡고 나는 장면 금지(저작권 사전 검토). 보고서 reviews/asset-build-snowman.md) |
 | stepping_stones | (10.5, 2.5, 0.17) |  | 예정 | 승인 (2026-12-21) (briefs/stepping_stones.md; 돌 5개, 점프 자리 `spots`, 물은 puddle 3개 겹쳐 놓기 `test_with`; 보고서 reviews/asset-build-stepping_stones.md) |
-| umbrella | (6.5, 6.5, 5.35) | O (큰 손 소품, `big_hand`, 승인 목록 `asset_check.py BIG_HAND_OK`, 한도 6.5) | 예정 | 검수 (briefs/umbrella.md; **같이 쓰는 큰 우산**, 지붕 폭 약 6.5. 팔을 올려 머리 위로 듦 = `hold_pose`. **같이 쓰는 자리 = `propinfo`의 `under_spots`**: 든 친구 기준 오른쪽 옆 (2.4, 0.7), 앞 (0.6, 2.35). 이 두 자리만 머리 전체가 지붕 아래. 귀 긴 친구(sori)는 옆자리. 작은 우산(폭 2.9)은 이것으로 **바꿈**. 보고서 reviews/asset-build-umbrella.md) |
-| umbrella_down | (2.9, 2.9, 2.9) |  |  | **미검수·사용 금지** (기획서에 없던 추가. 2026-12-22 검수에서 통과시키지 않음. 처음의 작은 크기로 되돌려 둠. 쓰려면 팀장 승인 → 기획서 한 줄 → 따로 검수) |
+| umbrella | (6.5, 6.5, 5.35) | O (큰 손 소품, `big_hand`, 승인 목록 `asset_check.py BIG_HAND_OK`, 한도 6.5) | 예정 | **합격·대표님 승인 2026-12-22 (95점)** (briefs/umbrella.md; **같이 쓰는 큰 우산**, 지붕 폭 약 6.5. 팔을 올려 머리 위로 듦 = `hold_pose`. **같이 쓰는 자리 = `propinfo`의 `under_spots`**: 든 친구 기준 오른쪽 옆 (2.4, 0.7), 앞 (0.6, 2.35). **모양(대표님 결정 2026-12-22): 살 8개가 보이는 우산** = 살 사이 천 8쪽이 팽팽하게 펴지고, 살마다 솔기, 물결 테두리와 단, 꼭지 캡, 아래에 살·짧은 받침살·우산대 고리. 노랑 한 색, 무늬 없음. **머리가 모두 지붕 안(바로 위 사진)인 것은 찍어 본 조합뿐**: tali가 들고 sori(옆)+nubi(앞) / duru가 들고 miso(옆)+somi(앞, "One Umbrella" 출연진). somi는 옆자리 금지(귀·양털이 밖으로 나옴), 귀 긴 친구(sori)는 옆자리. 다른 조합은 먼저 바로 위 사진(proptest `TOP=1`)을 찍는다. **한 화면에 온전한 얼굴은 둘까지**(대표님이 얼굴이 조금 가려져도 된다고 하심, 셋은 컷을 나눠 보여 줌). **sori는 우산을 들지 않음**(우산대가 볼에 닿음, 아래에 서는 것은 됨). 작은 우산(폭 2.9)은 이것으로 **바꿈**. 보고서 reviews/asset-build-umbrella.md) |
+| umbrella_down | (2.9, 2.9, 2.9) |  |  | **미검수·사용 금지** (살 없는 옛 매끈한 지붕 그대로, 새 우산 모양은 들어가지 않음. 기획서에 없던 추가. 2026-12-22 검수에서 통과시키지 않음. 처음의 작은 크기로 되돌려 둠. 쓰려면 팀장 승인 → 기획서 한 줄 → 따로 검수) |
 | sand_bucket | (1.0, 1.0, 1.2) | O | 예정 | 기획 (briefs/sand_bucket.md) |
 | sandcastle | (3.6, 3.2, 3.2) |  | 예정 | 기획 (briefs/sandcastle.md; 2단계: sandcastle_washed) |
 | star_plush | (1.2, 0.5, 1.2) | O | 예정 | 기획 (briefs/star_plush.md) |
