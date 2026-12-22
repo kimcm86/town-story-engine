@@ -138,7 +138,7 @@ def union(*ps, k=0.03, **kw):
 
 
 def leaf(pts, sx=1, width=((0, 0.14), (0.68, 0.33)), thick=(0.085, 0.05), phi=(10, 32), cup=0.1, lip=0.3,
-         lip_at=0.35, n=100, m=9, shift=0.0, inset=0.0, grow=1.0, t_from=0.0, u_from=-1.0, wrap=0.0, name=None,
+         lip_at=0.35, n=90, m=13, shift=0.0, inset=0.0, grow=1.0, t_from=0.0, u_from=-1.0, wrap=0.0, name=None,
          **kw):
     """A thin soft flap (floppy ear): a sheet swept along a curve through pts (root -> tip).
 
@@ -1366,12 +1366,14 @@ def nubi():
     if os.environ.get("NUBI_TAIL") == "stick":
         P += [cone((0, -0.5, 1.05), (0, -0.92, 1.5), 0.15, 0.1, part="Torso", col=car, k=0.1, tag="tail")]
     else:
-        P += [tube(TAIL, (0.14, 0.135, 0.125, 0.11, 0.092, 0.07), part="Torso", col=car, k=0.04, tag="tail", name="Tail",
+        P += [tube(TAIL, (0.175, 0.16, 0.135, 0.115, 0.095, 0.07), part="Torso", col=car, k=0.05, tag="tail", name="Tail",
                    t0=0.3)]
     paints = [ell((0, 0.5, 1.42), (0.5, 0.4, 0.58), op="paint", col=white, edge=0.08, alpha=0.9),
               hpaint((0.5, 0.9, 3.56), (0.44, 0.5, 0.47), car, 0.11, 0.9, rot=(0, 15, 0)),            # eye patch
               hpaint((0, 1.0, 3.04), (0.5, 0.5, 0.36), white, 0.08, 0.9)]
     paints += blush(0.84, 0.82, 3.12) + ear_paints
+    if os.environ.get("NUBI_TAIL") != "stick":            # caramel all round the root: no skin colour at the tail
+        paints.append(tube(TAIL, (0.3, 0.27, 0.22, 0.2, 0.18, 0.15), op="paint", col=car, edge=0.02))
     for sx in (-1, 1):
         paints += [ell((sx * 0.47, 0.3, 0.0), (0.16, 0.2, 0.06), op="paint", col=pad, edge=0.02)]
     scarf = dict(name="scarf", kind="knit", col="#E2413C", over=[], vox=0.03,
@@ -1394,11 +1396,9 @@ def nubi():
                 box((0, 0, 0.34), (1.5, 1.5, 0.36), 0.02, op="sub", k=0.03),                     # short legs
                 (cone((0, -0.42, 1.0), (0, -0.98, 1.56), 0.21, 0.17, op="sub", k=0.03)           # a hole for the tail
                  if os.environ.get("NUBI_TAIL") == "stick" else
-                 tube(TAIL, (0.175, 0.17, 0.16, 0.145, 0.127, 0.105), op="sub", k=0.02))],
+                 tube(TAIL, (0.165, 0.15, 0.125, 0.105, 0.085, 0.06), op="sub", k=0.0))],   # the cloth closes on the tail
         extra_after=[box((0.13, 0.69, 1.74), (0.19, 0.08, 0.13), 0.05, k=0.03)],                # chest pocket (clear of the scarf end)
-        paints=([] if os.environ.get("NUBI_TAIL") == "stick" else                                  # hem round the tail
-                [tube(TAIL, (0.225, 0.22, 0.21, 0.195, 0.177, 0.155), op="paint", col=seam, edge=0.01)]) +
-               [box((0.13, 0.8, 1.74), (0.21, 0.22, 0.15), 0.01, op="paint", col=pcream, edge=0.01),
+        paints=[box((0.13, 0.8, 1.74), (0.21, 0.22, 0.15), 0.01, op="paint", col=pcream, edge=0.01),
                 box((0, 0, 1.5), (1.2, 1.2, 0.03), 0.01, op="paint", col=seam, edge=0.01),
                 box((0, 0, 0.74), (1.2, 1.2, 0.045), 0.01, op="paint", col=seam, edge=0.01)],
         box=((-1.3, -1.0, 0.4), (1.3, 1.2, 2.8)))
