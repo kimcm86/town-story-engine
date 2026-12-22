@@ -12,7 +12,7 @@ import os
 import zlib
 
 import bpy
-from mathutils import Vector
+from mathutils import Euler, Vector
 
 PARTS = ["Torso", "Head", "Left Arm", "Right Arm", "Left Leg", "Right Leg"]
 
@@ -50,9 +50,19 @@ EXPR = {
     "evil": (26, -34, 16, -0.06, 20, 1.0, 0.0, 1.2, 0.0, 0.0),
     "blank": (40, -50, 0, 0.0, 0, 1.0, 0.0, 0.1, 0.1, 0.0),
     "confused": (44, -50, -6, 0.06, -10, 0.8, 0.0, 0.0, 0.3, 0.5),
+    # acting kit (2026-12-22, bounce/core/acting.py): soft kid-safe faces for lids-and-brows acting
+    "halflid": (30, -48, 0, 0.0, 0, 1.0, 0.0, 0.6, 0.0, 0.0),           # half-lidded, calm
+    "wide": (66, -66, 0, 0.09, -2, 1.0, 0.0, 0.5, 0.0, 0.0),            # eyes wide open, mouth still shut
+    "surprise": (68, -68, 0, 0.12, -3, 0.0, 0.15, 0.1, 0.0, 0.9),       # wide eyes + round open mouth (gentle shock)
+    "concern": (44, -52, -12, 0.07, -24, 1.0, 0.0, 0.0, 0.45, 0.0),     # worry: inner brow ends up, small frown
+    "determined": (42, -42, 12, -0.03, 20, 1.0, 0.0, 0.55, 0.0, 0.0),   # brows down in the middle, firm small smile
+    "shy": (28, -34, -4, 0.03, -10, 1.0, 0.0, 0.95, 0.0, 0.0),          # half lids, cheeks up, closed smile
+    "proud": (36, -34, 0, 0.06, -4, 1.0, 0.0, 1.25, 0.0, 0.0),          # pleased closed smile, brows up
+    "relief": (34, -40, -4, 0.05, -12, 0.45, 0.0, 0.8, 0.0, 0.1),       # soft eyes, loose open smile
 }
 EXPR = {k: ((v[0] + 10 if v[0] >= 44 else v[0]),) + v[1:] for k, v in EXPR.items()}   # open eyes: lid well up
 KEYS = ("close", "wide", "smile", "sad", "o")
+GAZE_SIGN = (-1.0, 1.0)     # eyeball turn in the head frame: (about z for "right", about x for "up")
 
 
 class FaceCtl:
@@ -62,10 +72,21 @@ class FaceCtl:
         self.lid_scale = (opts or {}).get("lid_scale", 1.0)    # deep-set eyes show a smaller cap: lid angles shrink
         self.teeth = [ob for k, ob in obs.items() if k.startswith("tooth_")]   # rigid front teeth (sori): open mouth only
         self.track = None
+        self.eye0 = {}                                         # acting kit: rest turn of each eyeball (gaze)
+        for sd in "LR":
+            if "eye_" + sd in obs and "lidframe_" + sd in obs:
+                self.eye0[sd] = (obs["eye_" + sd].rotation_euler.to_quaternion(),
+                                 obs["lidframe_" + sd].rotation_euler.to_quaternion())
         self.apply_values(EXPR["neutral"])
 
-    def prepare(self, faces, fps=24):
-        """faces: one expression name (or None) per frame. Builds smoothed values + blinks for every frame."""
+    def prepare(self, faces, fps=24, act=None):
+        """faces: one expression name (or None) per frame. Builds smoothed values + blinks for every frame.
+        act (acting kit, opt-in): per frame None or the finished values from bounce/core/acting.py
+        (the 10 face values + wink + gaze right + gaze up); frames that have them are used as they are."""
+        if act and any(act):
+            base = [list(EXPR.get(f or "neutral", EXPR["neutral"])) for f in faces]
+            self.track = [list(a) if a else b for a, b in zip(act, base)]
+            return
         n = len(faces)
         tr = [list(EXPR.get(f or "neutral", EXPR["neutral"])) for f in faces]
         for _ in range(2):                         # ease between expressions over a few frames
@@ -98,23 +119,31 @@ class FaceCtl:
         if up > 30:
             up -= self.lid_drop
         up, lo = up * self.lid_scale, lo * self.lid_scale
-        lo = min(lo, up + 3)                       # the lower lid never passes the upper one
-        shut = lo >= up - 1 and "cap_L" in self.obs   # lids met: show the smooth shut-eye patch instead
-        for sd in "LR":
-            for nm in ("eye_", "lidU_", "lidD_", "rim_"):
-                if nm + sd in self.obs:
-                    self.obs[nm + sd].hide_render = shut
-            for nm in ("cap_", "capline_"):
-                if nm + sd in self.obs:
-                    self.obs[nm + sd].hide_render = not shut
+        wink = v[10] if len(v) > 10 else 0.0       # acting kit: + shuts the R eye, - the L eye (0..1)
         for sd, sx in (("L", -1), ("R", 1)):
             o = self.obs
-            o["lidU_" + sd].rotation_euler = (math.radians(up), math.radians(-sx * tilt), 0)
-            o["lidD_" + sd].rotation_euler = (math.radians(lo), math.radians(-sx * tilt * 0.3), 0)
+            u_, l_ = up, lo
+            w_ = max(0.0, min(1.0, wink * sx))
+            if w_ > 0:
+                u_, l_ = u_ + w_ * (-8 * self.lid_scale - u_), l_ + w_ * (-5 * self.lid_scale - l_)
+            l_ = min(l_, u_ + 3)                   # the lower lid never passes the upper one
+            shut = l_ >= u_ - 1 and "cap_L" in o   # lids met: show the smooth shut-eye patch instead
+            for nm in ("eye_", "lidU_", "lidD_", "rim_"):
+                if nm + sd in o:
+                    o[nm + sd].hide_render = shut
+            for nm in ("cap_", "capline_"):
+                if nm + sd in o:
+                    o[nm + sd].hide_render = not shut
+            o["lidU_" + sd].rotation_euler = (math.radians(u_), math.radians(-sx * tilt), 0)
+            o["lidD_" + sd].rotation_euler = (math.radians(l_), math.radians(-sx * tilt * 0.3), 0)
             b = o["brow_" + sd]
             base = b["base"]
             b.location = (base[0], base[1], base[2] + bz)
             b.rotation_euler = (0, math.radians(-sx * brot), 0)
+            if len(v) > 12 and sd in self.eye0:    # acting kit: the eyeball turns (deg to the friend's right, up)
+                q0, ql = self.eye0[sd]
+                g = Euler((math.radians(v[12] * GAZE_SIGN[1]), 0.0, math.radians(v[11] * GAZE_SIGN[0])), "XYZ").to_quaternion()
+                o["eye_" + sd].rotation_euler = (ql.inverted() @ g @ ql @ q0).to_euler()
         kb = self.obs["body"].data.shape_keys.key_blocks
         for kname, val in zip(KEYS, v[5:]):
             kb[kname].value = val

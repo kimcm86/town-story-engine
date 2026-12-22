@@ -759,3 +759,61 @@ lens or touch a neighbour (`check` reports it). The old snappy `walk` (no `"moti
 - **Leap.** A `leap` that ends the trip now HOLDS the landing: a soft deep squash with the arms out for balance
   (0.5 s), then a happy bounce-up with both arms thrown up, and it settles. `"land": "steps"` on the leap gives the
   old two small steps instead. A leap followed by another `run` verb runs on as before.
+
+### Eyes open (CEO, 2026-12-22)
+
+`check` reports a problem when a friend keeps a shut-eye face (`joy`, `grin`, `blushing`) longer than 1 s
+(`joy_open` / `grin_open` instead; sleeping is exempt). Plans without `"motion": "smooth"` and `"acting"` get a
+warning only. Blinks: about 0.2 s, every 3-5 s, never all friends together, none on a surprise or a start signal.
+
+### Acting kit: eyes, lids, staged emotions, listening friends (2026-12-22)
+
+Opt-in. A plan without these keys bakes exactly as before. Code: `bounce/core/acting.py` (eyes, lids, staged
+faces, listeners), `bounce/moves/gesture.py` (verbs). Proof: `studio/reviews/motion/acting_proof.mp4`.
+The narrator reads the story, so friends do not lip-sync: eyes, lids, brows, head, body and mouth shape act.
+
+**Turn it on:** `"acting": true` at the top of plan.json (or in one beat). Every kids3d friend in the beat then
+- looks at whoever acts (any verb with `who`) or is named by the narrator, each friend 0.1-0.4 s later than the
+  other; eyes go first, the head follows 0.1 s later, the body twists a little last;
+- blinks in 0.16-0.2 s at its own irregular times, and often with a big change of gaze;
+- tilts the head, leans in a little, nods once in a while; the friend who acts looks at the others in turn.
+`"acting": {"listen": false}` keeps eyes and blinks but no automatic looking. Any acting verb also turns the kit on
+for that one friend. `{"do": "focus", "on": "mellow", "at": "w4"}` (or `"on": "prop:ball"`) says by hand whom
+everybody looks at.
+
+**Staging so faces stay visible:** put the friend who shows or tells 2 studs nearer the camera, the others about
+3 studs to each side with yaw 20-25 toward the middle. A friend straight to the side needs a 90 deg turn and ends
+in profile. The head turns at most 36 deg, the eyes 24, the body 10.
+
+**Which friends can move their pupils:** all kids3d friends have real eyeballs, so nothing in the character
+files changed. It reads well on big eyes (nubi, moko...). mellow's eyes are small and on the sides of the head:
+the turn shows only in a close-up, so he turns the head more. lolo has dark bead eyes with no white: she acts
+with lids and head (`acting.BEAD`, `acting.SMALL`: add a new friend there if needed).
+
+| verb | line | what happens |
+|---|---|---|
+| look | `{"who": "nubi", "do": "look_at", "target": "lolo", "at": "w2", "until": "w5"}` | target: a friend, `"prop:ball"`, `"hand:lolo"` (what lolo holds), `[x, y, z]`, `"camera"`, `{"right": 30, "up": -10}`, `"ahead"`. After `until`: back to whoever acts, or `"then": "mellow"`. `"only": "eyes"` = eyes only |
+| look from one to the other | `{"who": "lolo", "do": "look_at", "targets": ["mellow", "nubi"], "every": 1.2, "at": 0}` | |
+| blink / wink | `{"who": "nubi", "do": "blink", "at": "w3"}`, `{"who": "nubi", "do": "wink", "side": "r", "at": "w3"}` | wink 0.34 s, one eye |
+| half lids | `{"who": "nubi", "do": "lids", "lids": 0.5, "at": "w1", "until": "w3"}` | 0 open ... 1 shut |
+| surprise | `{"who": "nubi", "do": "surprise", "at": "w4", "then": "joy_open", "then_at": "w6"}` | 0.7 s: lids dip -> eyes wide, brows up -> body leans in -> mouth opens, hands up |
+| resolve | `{"who": "nubi", "do": "resolve", "at": "w2", "until": "w4"}` | hands open wide -> fists in front -> crouch -> ready (put a run or jump right after) |
+| worry | `{"who": "mellow", "do": "worry", "at": "w1"}` | inner brows up -> lids -> small frown -> head down, hands together |
+| shy pride | `{"who": "lolo", "do": "shy", "side": "r", "at": "w5", "face": "proud"}` | eyes look away -> half lids and closed smile -> head turns and tilts, hands behind, slow sway (`"hands": false` when the friend holds something) |
+| relief | `{"who": "mellow", "do": "relief", "at": "w3"}` | eyes shut for one breath, shoulders sink -> soft smile -> stands up again |
+| hand to cheek | `{"who": "nubi", "do": "cheek", "side": "r", "at": "w2", "until": "w5"}` | |
+| hands together | `{"who": "mellow", "do": "hands_together", "at": "w2"}` | |
+| hug and turn away | `{"who": "nubi", "do": "hug_turn", "from": "mellow", "at": "w3"}` | hugs the held thing with both arms and turns the body away from that friend |
+| reach out | `{"who": "lolo", "do": "reach", "to": "nubi", "at": "w2", "until": "w4"}` | `to`: friend or `[x, y]` |
+| lean in | `{"who": "mellow", "do": "lean_in", "to": "lolo", "at": "w6", "face": "wide"}` | head first, then the body |
+| arm around a friend | `{"who": "mellow", "do": "arm_around", "to": "lolo", "at": "w2"}` | stand side by side 2.4-2.8 studs apart; the touch is told to `check` |
+| show a held thing | `{"who": "lolo", "do": "present", "at": 0.2}` | after a `hold` with `"arm": "down"` |
+
+`"until"` on a gesture lets go at that time; `"face"` on a gesture brings that face in stages.
+**New faces** (work in any kids3d plan): `halflid`, `wide`, `surprise` (gentle), `concern` (inner brows up),
+`determined`, `shy`, `proud`, `relief`. With acting on, every `face` change is staged a little (lids, then
+brows, then mouth) instead of switching in one step.
+
+Limits: arms are short and rigid, so "hand to cheek" and "hands together" are the nearest reachable pose
+(`gesture._aim` searches it). A listener's lean uses the same channels as walking: use the kit in talking beats,
+not on friends who run in that beat. `resolve` has its own crouch; it does not hand over to `ready`.

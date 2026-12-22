@@ -181,6 +181,13 @@ def cmd_check(a):
             _plan = json.load(open(pp, encoding="utf8"))
             if i < len(_plan.get("beats", [])) and motion_check.opted_in(_plan, _plan["beats"][i]):
                 msgs += motion_check.check(S, _plan["beats"][i])
+            if i < len(_plan.get("beats", [])):      # eyes stay open (CEO 2026-12-22), a problem only in new plans
+                eyes = _shut_eyes(S)
+                if any(_plan["beats"][i].get(k_, _plan.get(k_)) for k_ in ("motion", "acting")):
+                    msgs += eyes
+                else:
+                    for m in eyes:
+                        print("eyes warning: beat %d %s" % (i, m))
         cuts = sorted([c[0] for c in S.cuts] + [S.duration])
         for c0, c1 in zip(cuts, cuts[1:]):
             if c1 - c0 > 3.05:
@@ -211,6 +218,27 @@ def cmd_check(a):
                           "vary size, angle or add a camera move (STORY_PIPELINE 8, kids camera)"
                           % (seq[k - 2][0], seq[k][0], seq[k][1]))
     print("\n%d problem(s)" % bad)
+
+
+def _shut_eyes(S, limit=1.0, fps=24):
+    """Friends that keep a laugh with shut eyes longer than `limit` seconds in one beat (sleeping is fine)."""
+    out = []
+    for a in S.actors:
+        if getattr(a, "extra", False):
+            continue
+        start, worst = None, (0.0, 0.0)
+        for k in range(int(S.duration * fps) + 2):
+            t = k / fps
+            shut = t <= S.duration and a.visible_at(t) and a.face_at(t) in ("joy", "grin", "blushing")
+            if shut and start is None:
+                start = t
+            elif not shut and start is not None:
+                worst = max(worst, (t - start, start))
+                start = None
+        if worst[0] > limit:
+            out.append("EYES: %s keeps the eyes shut for %.1f s from %.1fs (use joy_open / grin_open)"
+                       % (a.name, worst[0], worst[1]))
+    return out
 
 
 def _render(a, extra):
