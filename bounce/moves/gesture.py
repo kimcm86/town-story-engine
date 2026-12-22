@@ -211,13 +211,17 @@ def reach(a, t, xy, until=None, amount=1.0):
     """Reach a hand out toward a point (a friend, a thing)."""
     s, ang = _side_of(a, t, xy)
     arm = "rarm" if s > 0 else "larm"
-    out = max(-20.0, min(70.0, abs(ang))) if abs(ang) < 110 else 40.0
-    pose = dict(_pitch(7 * amount), **{arm + ".swing": 84, arm + ".raise": out * 0.9, "torso.twist": -0.2 * max(-60, min(60, ang))})
+    ar = math.radians(max(-105.0, min(105.0, ang)))
+    sh = AC.avatar_info(a.avatar)["arm"]
+    out = _aim(a, s, (s * abs(sh[0]) + 1.4 * math.sin(ar), 1.4 * math.cos(ar), sh[2] + 0.15))
+    c = max(0.0, math.cos(ar))
+    body = dict(_pitch(7 * amount * c), **{"torso.twist": -0.2 * max(-60, min(60, ang)),
+                                          "torso.roll": 5 * amount * math.sin(ar)})
     a.move(t, 0.16, {arm + ".swing": -12})                           # a small wind-up
-    a.move(t + 0.16, 0.26, {arm + ".swing": 84, arm + ".raise": out * 0.9})
-    a.move(t + 0.2, 0.3, {k: v for k, v in pose.items() if not k.startswith(arm)})
+    a.move(t + 0.16, 0.26, out)
+    a.move(t + 0.2, 0.3, body)
     if until is not None:
-        _release(a, until, pose)
+        _release(a, until, dict(out, **body))
     return t + 0.5
 
 
@@ -249,7 +253,7 @@ def arm_around(a, t, xy, until=None):
 
 def present(a, t, until=None):
     """Hold the thing in the right hand up and out to show it."""
-    pose = {"rarm.swing": 104, "rarm.raise": 8, "head.tilt": -4}
+    pose = {"rarm.swing": 84, "rarm.raise": 16, "head.tilt": -4}      # chest height: the face stays clear
     a.move(t, 0.14, {"rarm.swing": 60})
     a.move(t + 0.14, 0.24, pose)
     if until is not None:
