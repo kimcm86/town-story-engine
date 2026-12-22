@@ -356,6 +356,28 @@ def swing_set(k):
         k.box((1.4, 0.6, 0.12), (x, 0, 1.6), "#ef4444" if x < 0 else "#3b82f6", bevel=0.04)   # seats
 
 
+def swing_frame(k):
+    """swing_set without the seats and ropes (the "swing" verb adds moving swing_seat_* props)."""
+    wood = "#8b5a2b"
+    for x in (-4.8, 4.8):
+        for dy in (-1.6, 1.6):
+            k.box((0.35, 0.35, 7.3), (x, dy * 0.5, 3.4), wood, rot=(math.degrees(math.atan2(dy, 7.0)) * -1, 0, 0),
+                  bevel=0.06)
+    k.box((10.0, 0.4, 0.4), (0, 0, 6.9), wood, bevel=0.06)
+
+
+def _swing_seat(color, half):
+    """One seat board hanging on two ropes. Origin = the pivot on the top bar (z 6.9 in swing_set space), so the
+    prop's pitch swings it. half = half the distance between the ropes (wider than a kids head)."""
+    def build_(k):
+        rope = "#d6c4a8"
+        for dx in (-half, half):
+            k.cyl(0.06, 5.2, (dx, 0, -2.65), rope, sides=8)
+            k.sphere(0.11, (dx, 0, -5.25), rope)                                        # knot under the board
+        k.box((2 * half + 0.3, 0.6, 0.12), (0, 0, -5.3), color, bevel=0.04)
+    return build_
+
+
 def bleachers(k):
     for i in range(4):
         z = 0.9 + i * 1.0
@@ -1019,7 +1041,10 @@ BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and name 
     "swing_set bleachers stairs marker pool_noodle oven_mitt mailbag microphone soccer_ball ball big_tree cereal_bowl wedding_arch "
     "rocking_chair shelf_photo sandbox slide jungle_gym exam_bed medical_cabinet maze_door maze_slab door_leaf "
     "statue_broken puddle fallen_slab map_paper map_stack map_pile pizza_box_open finish_ribbon finish_ribbon_low "
-    "stepping_stones umbrella umbrella_down sled sled_pull snowman").split()}
+    "stepping_stones umbrella umbrella_down sled sled_pull snowman swing_frame").split()}
+for _cn, _cc in (("red", "#ef4444"), ("blue", "#3b82f6")):
+    for _h in (55, 100, 150, 190):
+        BUILDERS["swing_seat_%s_%d" % (_cn, _h)] = _swing_seat(_cc, _h / 100.0)
 
 
 def build(name, parent=None):
