@@ -36,7 +36,7 @@ PUD, SWG, SND = (18.0, 22.0), (20.0, 35.5), (18.5, 49.5)
 LX = dict(nubi=-8.25, moko=-2.75, lolo=2.75, mellow=8.25)
 FIN = dict(nubi=-5.4, moko=-1.85, mellow=1.85, lolo=5.4)       # side by side at the ribbon
 TALI0 = [14.5, 1.5, 15]
-TALI1 = [11.2, 67.2, 15]            # at the end: the same place in the picture as at the start
+TALI1 = [8.8, 67.0, 15]            # at the end: the same place in the picture as at the start
 RIB = {"prop": "finish_ribbon_low", "name": "finish ribbon", "pos": [0, 64, 0], "scale": 1.6}
 PUDDLE = {"prop": "puddle_kids", "name": "puddle", "pos": [PUD[0], PUD[1], 0]}
 SWING = {"prop": "swing_set_kids", "name": "swing", "pos": [SWG[0], SWG[1], 0], "yaw": -90}
@@ -284,7 +284,7 @@ beats = [
    [sh("moko", "온몸 · 낮게 · 비스듬히 앞에서 따라감 · 기울임", "발이 땅을 차고 나간다. 세 친구가 앞뒤로 겹쳐 달린다 (눈 뜬 웃음)",
        cam="track_front", size=0.3, height="ground", az=-48, el=4, follow=True, pass_by=True, roll=4, to_roll=7, ok=["BACK", "EDGE", "BLOCK"]),
     sh(["nubi", "moko", "mellow", "lolo"], "멜로 쪽에서 · 달려와 커짐", "기다리는 멜로 쪽에서 본다: 친구들이 점점 커지며 도착해 나란히 선다",
-       at="w3+0.1", size=0.3, height="shoulder", az=-58, el=5, pose_at="w6+0.3", pass_by=True, ok=["BACK", "BLOCK", "TINY", "EDGE"])],
+       at="w3+0.1", size=0.3, height="shoulder", az=-28, el=5, pose_at="w6+0.3", pass_by=True, ok=["BACK", "BLOCK", "TINY", "EDGE"])],
    props=[RIB], acting={"listen": False}, contacts=CONTACT),
  # 18  one (crouch), two (deeper), three (jump!)
  B(18, {k: [FIN[k], 61.9, 0] for k in FIN},
@@ -296,7 +296,7 @@ beats = [
     (("nubi", -0.04, 2.6), ("moko", 0.0, 2.4), ("lolo", -0.02, 2.3), ("mellow", 0.04, 1.9))] +
    [HOP(k, "w5%+.2f" % o) for k, o in (("nubi", 0.0), ("lolo", 0.2), ("moko", 0.35))],
    [sh(["nubi", "moko", "mellow", "lolo"], "넷이 비스듬히 나란히 · 가슴 위", "하나에 끄덕, 둘에 웅크림. 서로 눈을 맞춘다",
-       size=0.36, height="shoulder", az=62, pass_by=True, ok=["BLOCK", "EDGE"]),
+       size=0.36, height="shoulder", az=30, pass_by=True, ok=["BLOCK", "EDGE"]),
     sh(["nubi", "moko", "mellow", "lolo"], "온몸 · 아주 낮게 올려다봄 · 반대쪽 비스듬히", "셋! 넷이 함께 낮은 리본 위로. 멜로의 점프는 작지만 같이 넘는다",
        at="w2-0.12", size=0.3, height="ground", az=-42, el=-3, pose_at="w2+0.3", pass_by=True, ok=["BLOCK", "EDGE"])],
    props=[RIB], still_ok=True, acting={"listen": False}, contacts=CONTACT),
@@ -320,7 +320,7 @@ beats = [
     LOOK("mellow", "lolo", "w7", until="w7+0.5", then="moko")],
    [sh("mellow", "얼굴 가까이", "멜로가 우리에게 윙크: 느려도 괜찮아", size=0.5, height="shoulder", az=10, pass_by=True),
     sh(["tali", "moko"], "첫 장면과 같은 구도 · 천천히 줌아웃", "앞에 탈리, 옆으로 나란한 친구들: 마지막 0.5초는 서로 바라본다. 다시 틀면 첫 장면으로 이어진다 (폭죽은 터뜨리지 않는다)",
-       at="w3-0.1", cam="zoom_out", to_size=0.33, **dict(OPEN, size=0.4))],
+       at="w3-0.1", cam="zoom_out", to_size=0.33, **dict(OPEN, size=0.4, az=-28))],
    props=[RIB], still_ok=True, acting={"listen": False}, contacts=CONTACT),
 ]
 assert len(beats) == len(L) == 21
