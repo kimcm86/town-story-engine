@@ -79,7 +79,7 @@ b2 = dict(text=TEXT[2], set="kids_meadow", life=[0, 0],
     place={"nubi": [1.2, 4.4, 0], "moko": [1.9, -3.0, 0], "lolo": [3.5, 0.8, 0], "tali": [-3.3, 12.8, -14]},
     props=[{"prop": "soccer_ball", "name": "ball", "pos": [5.0, 8.0, 1.0],
             "path": ball([(-0.15, 3.4, 10.0), (0.15, 3.2, 13.0), (0.38, 3.0, 15.2), (0.55, 2.9, 16.6)], T[3] - T[2],
-                         roll_to=(2.6, 19.2, 1.3))}],
+                         roll_to=(2.5, 17.9, 1.2))}],
     do=[{"who": "tali", "do": "face", "face": "happy", "at": 0},
         {"who": "tali", "do": "look_at", "target": "nubi", "at": 0.05, "until": 1.0},
         {"who": "tali", "do": "surprise", "at": 0.12, "amount": 0.7, "then": "joy_open", "then_at": 0.8},
@@ -102,8 +102,8 @@ b2 = dict(text=TEXT[2], set="kids_meadow", life=[0, 0],
         {"who": "nubi", "do": "look", "turn": -26, "nod": -8, "at": 1.95},
         {"who": "tali", "do": "look", "to": "nubi", "at": 2.0}],
     sfx=[["boing", 0.15, 0.12], ["sparkle", 1.3, 0.4]],
-    shots=[{"at": 0, "on": "nubi", "cam": "zoom_in", "size": 0.32, "to_size": 0.355, "side": -0.02,
-            "height": "chest", "az": 6, "el": 11, "face_y": 0.6, "world_az": True, "pose_at": 2.35}])
+    shots=[{"at": 0, "on": "nubi", "cam": "zoom_in", "size": 0.34, "to_size": 0.375, "side": -0.035,
+            "height": "chest", "az": 6, "el": 11, "face_y": 0.655, "world_az": True, "pose_at": 2.35}])
 
 plan = dict(look="kids_golden", cast={"nubi": "nubi", "moko": "moko", "lolo": "lolo", "tali": "tali"}, motion="smooth", acting=True,
             heights=True, beats=[b0, b1, b2])
