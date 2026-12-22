@@ -72,8 +72,8 @@ class _Lock:
             self.f.close()
 
 
-def _groups(items, frames_of_item, most=300):
-    """Short pieces: a few beats (at most ~300 pictures) per turn at the lock."""
+def _groups(items, frames_of_item, most=560):
+    """Short pieces: a few beats (at most ~560 pictures, about 4 minutes) per turn at the lock."""
     out, cur, n = [], [], 0
     for it in items:
         if cur and n + frames_of_item(it) > most:

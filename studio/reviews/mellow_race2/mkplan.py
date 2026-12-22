@@ -35,7 +35,7 @@ SEAT = (SWG[0], SWG[1] - 3.1)       # swing1 with yaw 90
 MOKO_SW = [SEAT[0] - 1.5, SEAT[1], 90]
 N = [0]
 # the opening picture, used again for the last one (loop): tali big in front, the friends side by side behind
-OPEN = dict(size=0.25, height="chest", az=-30, el=3, pass_by=True)
+OPEN = dict(size=0.33, height="chest", az=-56, el=10, pass_by=True)
 
 
 def B(i, place, do, shots, props=(), **kw):
@@ -99,10 +99,10 @@ beats = [
     R("lolo", [LX["lolo"], 40], "w4+0.13", through=True, speed=7.0),
     {"who": "mellow", "do": "eyes_open", "at": "w4-0.1"}, LOOK("mellow", "ahead", "w4+0.1"),
     Wk("mellow", [LX["mellow"], 30], "w4+0.12", through=True)],
-   [sh(["tali", "lolo"], "탈리와 폭죽통 앞에 크게 · 뒤에 나란한 친구들", "첫 장부터 움직인다: 누비가 늦게 뛰어들고, 모코와 로로는 폴짝 뛰고 웅크리고, 멜로만 느긋하게 손을 흔든다 = 이 편의 규칙이 한 장에",
-       cam="zoom_in", to_size=0.29, **OPEN),
+   [sh(["tali", "moko"], "탈리와 폭죽통 앞에 크게 · 뒤에 나란한 친구들", "첫 장부터 움직인다: 누비가 늦게 뛰어들고, 모코와 로로는 폴짝 뛰고 웅크리고, 멜로만 느긋하게 손을 흔든다 = 이 편의 규칙이 한 장에",
+       cam="zoom_in", to_size=0.38, **OPEN),
     sh("tali", "허리 위 · 아래에서 올려다봄 · 위쪽을 비워 둠", "팡!(1.90초) 종이가 얼굴 반대쪽 위로 퍼진다. 탈리는 눈을 뜨고 웃는다 (깜빡이지 않음)",
-       at="w2", size=0.36, height="chest", az=18, el=-5, side=0.2, face_y=0.45, pass_by=True)],
+       at="w2", size=0.32, height="chest", az=18, el=-5, side=0.3, face_y=0.5, pass_by=True)],
    sfx=[["whoosh", "w4+0.05", 0.5]], acting={"listen": False}),
  # 1
  B(1, {"nubi": [LX["nubi"], 0.9, 0], "moko": [LX["moko"], 0.5, 0], "lolo": [LX["lolo"], 0.1, 0],
@@ -289,8 +289,8 @@ beats = [
     LOOK("tali", "mellow", "w6"), LOOK("nubi", "mellow", "w7"), LOOK("moko", "mellow", "w7+0.1"), LOOK("lolo", "mellow", "w7+0.2"),
     LOOK("mellow", "lolo", "w7", until="w7+0.5", then="moko")],
    [sh("mellow", "얼굴 가까이", "멜로가 우리에게 윙크: 느려도 괜찮아", part="face", size=0.42, az=10, pass_by=True),
-    sh(["tali", "lolo"], "첫 장면과 같은 구도 · 천천히 줌아웃", "앞에 탈리, 옆으로 나란한 친구들: 마지막 0.5초는 서로 바라본다. 다시 틀면 첫 장면으로 이어진다 (폭죽은 터뜨리지 않는다)",
-       at="w3-0.1", cam="zoom_out", to_size=0.25, **dict(OPEN, size=0.3))],
+    sh(["tali", "moko"], "첫 장면과 같은 구도 · 천천히 줌아웃", "앞에 탈리, 옆으로 나란한 친구들: 마지막 0.5초는 서로 바라본다. 다시 틀면 첫 장면으로 이어진다 (폭죽은 터뜨리지 않는다)",
+       at="w3-0.1", cam="zoom_out", to_size=0.33, **dict(OPEN, size=0.4))],
    props=[RIB], still_ok=True, acting={"listen": False}, contacts=CONTACT),
 ]
 assert len(beats) == len(L) == 21

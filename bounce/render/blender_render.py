@@ -739,8 +739,8 @@ def _grey_setup():
         if who is None:                                     # the set: 60 % toward a pale grey
             g_ = 0.3 * col[0] + 0.59 * col[1] + 0.11 * col[2]
             col = [0.4 * c + 0.6 * (0.62 + 0.3 * g_) for c in col]
-        elif max(col) - min(col) < 0.04 and 0.25 < max(col) < 0.9 and who in FRIEND:
-            col = list(FRIEND[who])                          # a grey answer for a friend's skin: use the table
+        elif max(col) - min(col) < 0.22 and max(col) > 0.3 and who in FRIEND:
+            col = [0.8 * f_ + 0.2 * c for f_, c in zip(FRIEND[who], col)]   # pale / grey answer: the friend's own colour
         m.diffuse_color = (col[0], col[1], col[2], 1.0)
     if GREY == "eevee":
         ee.taa_render_samples = 1
@@ -774,7 +774,7 @@ def _grey_setup():
     scene.world = w_
     w_.use_nodes = False
     w_.color = (0.84, 0.90, 0.96)
-    scene.view_settings.exposure = 0.9
+    scene.view_settings.exposure = 0.45
     try:
         scene.render.use_compositing = False
     except Exception:
@@ -839,7 +839,7 @@ def _foot_spots():
             k_ = 0 if h < 0.08 else (1 if h < 0.35 else (2 if h < 0.9 else 3))
             for pl in ob.data.polygons:
                 pl.material_index = k_
-            r_ = 0.62 * sz / (1.0 + 0.9 * h)
+            r_ = 0.8 * sz / (1.0 + 0.9 * h)
             ob.location = (x, y, max(0.0, gz) + 0.035)
             ob.scale = (r_, r_ * 1.25, 1.0)
             ob.rotation_euler = (0.0, 0.0, st["yaw"])
