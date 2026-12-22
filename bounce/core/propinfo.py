@@ -118,9 +118,9 @@ PROPS = {
     # size y is the sled body + the rope ahead (y -5.0 .. 10.75): the origin is the sled's own middle, as "sled".
     "sled_pull":    dict(size=(2.8, 15.8, 1.4), seats=((0.0, 2.6), (0.0, -0.1), (0.0, -3.4)), seat_h=0.45,
                          pull_spots=((-1.6, 6.55, "r"), (1.6, 6.55, "l"), (-1.6, 9.85, "r")), pull_pose=22.0),
-    # snowman (2026-12-22): two balls, face toward +y, 4.45 tall. A second, smaller one: "scale": 0.8 on the plan
+    # snowman (2026-12-22): two balls, face toward +y, 4.53 tall. A second, smaller one: "scale": 0.8 on the plan
     # prop entry. Stand white friends (sori, somi, nubi) 2+ studs away; next to it a warm-coloured friend reads best.
-    "snowman":      dict(size=(2.9, 2.9, 4.45)),
+    "snowman":      dict(size=(2.9, 2.9, 4.53)),
     "umbrella_down": dict(size=(2.9, 2.9, 2.9)),          # not reviewed: do not use in a video (catalog)
 }
 HAND = {k for k, v in PROPS.items() if v.get("hand")}
