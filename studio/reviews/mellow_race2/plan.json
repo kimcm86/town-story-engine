@@ -36,8 +36,8 @@
      0
     ],
     "nubi": [
-     -12.9,
-     -4.2,
+     -11.6,
+     -3.5,
      -64
     ],
     "tali": [
@@ -55,7 +55,7 @@
       -1.7
      ],
      "at": 0,
-     "speed": 7.5
+     "speed": 5.2
     },
     {
      "who": "nubi",
@@ -184,8 +184,9 @@
       40
      ],
      "at": "w4",
-     "speed": 7.5,
-     "through": true
+     "speed": 6.0,
+     "through": true,
+     "start": "stand"
     },
     {
      "who": "moko",
@@ -195,7 +196,7 @@
       40
      ],
      "at": "w4+0.07",
-     "speed": 7.2,
+     "speed": 5.76,
      "through": true
     },
     {
@@ -206,7 +207,7 @@
       40
      ],
      "at": "w4+0.13",
-     "speed": 7.0,
+     "speed": 5.6,
      "through": true
     },
     {
@@ -228,7 +229,7 @@
       30
      ],
      "at": "w4+0.12",
-     "speed": 3.0,
+     "speed": 2.0,
      "through": true
     }
    ],
@@ -330,7 +331,7 @@
       60
      ],
      "at": 0,
-     "speed": 7.5,
+     "speed": 6.0,
      "from": "moving",
      "through": true
     },
@@ -342,7 +343,7 @@
       60
      ],
      "at": 0,
-     "speed": 7.2,
+     "speed": 5.76,
      "from": "moving",
      "through": true
     },
@@ -354,7 +355,7 @@
       60
      ],
      "at": 0,
-     "speed": 7.0,
+     "speed": 5.6,
      "from": "moving",
      "through": true
     },
@@ -431,7 +432,7 @@
       30
      ],
      "at": 0,
-     "speed": 3.0,
+     "speed": 2.0,
      "from": "moving",
      "through": true
     }
@@ -495,7 +496,7 @@
    "place": {
     "mellow": [
      8.25,
-     3.0,
+     4.0,
      0
     ],
     "tali": [
@@ -510,11 +511,22 @@
      "do": "walk",
      "to": [
       8.25,
-      30
+      5.0
      ],
      "at": 0,
-     "speed": 3.0,
+     "speed": 1.45,
      "from": "moving",
+     "through": true
+    },
+    {
+     "who": "mellow",
+     "do": "walk",
+     "to": [
+      8.25,
+      30
+     ],
+     "at": 0.69,
+     "speed": 2.0,
      "through": true
     },
     {
@@ -617,7 +629,7 @@
       70
      ],
      "at": 0,
-     "speed": 7.2,
+     "speed": 5.76,
      "from": "moving",
      "through": true
     },
@@ -629,7 +641,7 @@
       70
      ],
      "at": 0,
-     "speed": 7.0,
+     "speed": 5.6,
      "from": "moving",
      "through": true
     },
@@ -654,7 +666,7 @@
      "who": "nubi",
      "do": "turn",
      "yaw": 0,
-     "at": "w2+0.15"
+     "at": "w1+0.4"
     },
     {
      "who": "nubi",
@@ -663,8 +675,8 @@
       -8.25,
       70
      ],
-     "at": "w3-0.05",
-     "speed": 7.5,
+     "at": "w2+0.3",
+     "speed": 3.2,
      "through": true
     }
    ],
@@ -703,7 +715,7 @@
    "place": {
     "mellow": [
      8.25,
-     12.5,
+     12.0,
      0
     ]
    },
@@ -713,11 +725,22 @@
      "do": "walk",
      "to": [
       8.25,
-      40
+      13.0
      ],
      "at": 0,
-     "speed": 3.0,
+     "speed": 1.14,
      "from": "moving",
+     "through": true
+    },
+    {
+     "who": "mellow",
+     "do": "walk",
+     "to": [
+      8.25,
+      40
+     ],
+     "at": 0.88,
+     "speed": 2.0,
      "through": true
     },
     {
@@ -781,8 +804,8 @@
    ],
    "place": {
     "lolo": [
-     6.26,
-     11.36,
+     7.93,
+     13.13,
      -43.3
     ]
    },
@@ -795,7 +818,7 @@
       20.2
      ],
      "at": 0,
-     "speed": 7.5,
+     "speed": 6.0,
      "from": "moving",
      "through": true
     },
@@ -908,7 +931,7 @@
       40
      ],
      "at": 0,
-     "speed": 3.0,
+     "speed": 2.0,
      "from": "moving",
      "through": true
     },
@@ -965,8 +988,8 @@
    ],
    "place": {
     "moko": [
-     6.89,
-     24.18,
+     8.55,
+     25.47,
      -52.3
     ]
    },
@@ -979,7 +1002,7 @@
       30.6
      ],
      "at": 0,
-     "speed": 7.5,
+     "speed": 6.0,
      "from": "moving",
      "through": true
     },
@@ -1013,12 +1036,17 @@
      "at": 0,
      "on": "moko",
      "world_az": true,
-     "cam": "away",
+     "cam": "hold",
      "name": "S10",
      "ko": "뒤에서 · 멀어지며 작아짐",
      "why": "",
      "pass_by": true,
-     "cam_z": 3.4
+     "size": 0.3,
+     "az": 150,
+     "height": "chest",
+     "ok": [
+      "BACK"
+     ]
     }
    ],
    "props": [
@@ -1051,7 +1079,7 @@
     ],
     "mellow": [
      8.25,
-     33.6,
+     31.5,
      0
     ]
    },
@@ -1074,7 +1102,7 @@
       60
      ],
      "at": 0,
-     "speed": 3.0,
+     "speed": 2.0,
      "from": "moving",
      "through": true
     },
@@ -1135,9 +1163,9 @@
    ],
    "place": {
     "nubi": [
-     3.09,
-     45.44,
-     -71.4
+     6.9,
+     46.58,
+     -72.5
     ]
    },
    "do": [
@@ -1145,11 +1173,11 @@
      "who": "nubi",
      "do": "run",
      "to": [
-      13.4,
-      48.9
+      15.2,
+      49.2
      ],
      "at": 0,
-     "speed": 7.5,
+     "speed": 6.0,
      "from": "moving",
      "through": true
     },
@@ -1181,7 +1209,10 @@
    "shots": [
     {
      "at": 0,
-     "on": "prop:sandbox",
+     "on": {
+      "x": 17.0,
+      "y": 49.4
+     },
      "world_az": true,
      "cam": "hold",
      "name": "S12",
@@ -1227,7 +1258,7 @@
     ],
     "mellow": [
      8.25,
-     42.5,
+     45.5,
      0
     ]
    },
@@ -1239,20 +1270,20 @@
       18.1,
       49.5
      ],
-     "at": 0.0,
+     "at": "w1-0.05",
      "height": 1.7
     },
     {
      "who": "nubi",
      "do": "sink",
      "to": 3.0,
-     "at": 0.56,
+     "at": 0.68,
      "dur": 0.3
     },
     {
      "who": "nubi",
      "do": "pop",
-     "at": 1.08,
+     "at": 1.2000000000000002,
      "dur": 0.26
     },
     {
@@ -1265,13 +1296,13 @@
      "who": "nubi",
      "do": "face",
      "face": "joy_open",
-     "at": 1.1800000000000002
+     "at": 1.3
     },
     {
      "who": "nubi",
      "do": "face",
      "face": "joy_open",
-     "at": 1.36
+     "at": 1.48
     },
     {
      "who": "mellow",
@@ -1281,7 +1312,7 @@
       60
      ],
      "at": 0,
-     "speed": 3.0,
+     "speed": 2.0,
      "from": "moving",
      "through": true
     },
@@ -1339,7 +1370,7 @@
    "place": {
     "mellow": [
      8.25,
-     47.1,
+     48.6,
      0
     ]
    },
@@ -1349,11 +1380,22 @@
      "do": "walk",
      "to": [
       8.25,
-      70
+      49.6
      ],
      "at": 0,
-     "speed": 3.0,
+     "speed": 1.2,
      "from": "moving",
+     "through": true
+    },
+    {
+     "who": "mellow",
+     "do": "walk",
+     "to": [
+      8.25,
+      70
+     ],
+     "at": 0.83,
+     "speed": 2.0,
      "through": true
     },
     {
@@ -1410,7 +1452,7 @@
    "place": {
     "mellow": [
      7.4,
-     52.5,
+     54.0,
      16
     ],
     "nubi": [
@@ -1438,7 +1480,7 @@
       60.0
      ],
      "at": 0,
-     "speed": 3.0,
+     "speed": 2.0,
      "from": "moving",
      "through": true
     },
@@ -1570,7 +1612,7 @@
    "place": {
     "mellow": [
      4.6,
-     56.5,
+     57.6,
      22
     ]
    },
@@ -1583,7 +1625,7 @@
       62.0
      ],
      "at": 0,
-     "speed": 3.0,
+     "speed": 2.0,
      "from": "moving"
     },
     {
@@ -1596,7 +1638,24 @@
      "who": "mellow",
      "do": "look_at",
      "target": "prop:finish ribbon",
-     "at": 0.5
+     "at": 0.3,
+     "until": "w6"
+    },
+    {
+     "who": "mellow",
+     "do": "look_at",
+     "target": [
+      14.0,
+      63.5,
+      3.0
+     ],
+     "at": "w6+0.1"
+    },
+    {
+     "who": "mellow",
+     "do": "face",
+     "face": "proud",
+     "at": "w7-0.1"
     }
    ],
    "shots": [
@@ -1604,19 +1663,22 @@
      "at": 0,
      "on": "mellow",
      "world_az": true,
-     "cam": "zoom_in",
+     "cam": "orbit",
      "name": "S16",
-     "ko": "멜로 뒤 낮게 · 풍선문 가운데 · 천천히 줌인",
+     "ko": "멜로 뒤 낮게, 풍선문 → 옆 앞으로 돌아 얼굴 (한 컷)",
      "why": "",
      "size": 0.62,
-     "to_size": 0.68,
+     "to_size": 0.56,
      "height": "ground",
+     "to_height": "chest",
      "az": -168,
-     "el": -8,
+     "to_az": -25,
+     "el": -6,
      "follow": true,
      "pass_by": true,
      "ok": [
-      "BACK"
+      "BACK",
+      "EDGE"
      ]
     }
    ],
@@ -1654,9 +1716,9 @@
      -90
     ],
     "lolo": [
-     18.0,
-     22.0,
-     15
+     25.2,
+     30.4,
+     -20
     ]
    },
    "do": [
@@ -1767,16 +1829,18 @@
     },
     {
      "at": 0.9,
-     "on": "moko",
+     "on": [
+      "moko",
+      "lolo"
+     ],
      "world_az": true,
      "cam": "hold",
      "name": "S18",
-     "ko": "앞에 그네의 모코, 뒤에 웅덩이의 로로",
+     "ko": "그네의 모코와 옆에 온 로로",
      "why": "",
-     "size": 0.5,
-     "fov": 55,
+     "size": 0.4,
      "height": "shoulder",
-     "az": -11.0,
+     "az": -60.0,
      "side": 0.0,
      "pass_by": true,
      "ok": [
@@ -1835,7 +1899,7 @@
    "place": {
     "mellow": [
      2.0500000000000003,
-     60.8,
+     61.2,
      4
     ],
     "nubi": [
@@ -1858,7 +1922,7 @@
       62.3
      ],
      "at": 0,
-     "speed": 3.0,
+     "speed": 2.0,
      "from": "moving"
     },
     {
@@ -2016,6 +2080,13 @@
    "acting": {
     "listen": false
    },
+   "sfx": [
+    [
+     "amb_playground",
+     "w7+0.25",
+     0.5
+    ]
+   ],
    "feel": "왜 멈추지? (조용한 궁금함)",
    "act_ko": "멜로가 리본 앞에서 멈춘다. 리본을 내려다본다. 멀리 뒤 놀이터에서 누비가 폴짝 뛰고, 멜로가 그쪽으로 고개를 돌린다"
   },
@@ -2107,18 +2178,18 @@
    ],
    "place": {
     "nubi": [
-     0.9,
-     46.0,
+     -0.36,
+     49.18,
      21.6
     ],
     "moko": [
-     5.03,
-     45.33,
+     3.66,
+     48.65,
      22.6
     ],
     "lolo": [
-     9.45,
-     43.95,
+     8.64,
+     47.54,
      12.7
     ],
     "mellow": [
@@ -2136,7 +2207,7 @@
       61.9
      ],
      "at": 0,
-     "speed": 7.6,
+     "speed": 6.0,
      "from": "moving"
     },
     {
@@ -2147,7 +2218,7 @@
       61.9
      ],
      "at": 0,
-     "speed": 7.8,
+     "speed": 6.0,
      "from": "moving"
     },
     {
@@ -2158,7 +2229,7 @@
       61.9
      ],
      "at": 0,
-     "speed": 8.0,
+     "speed": 6.0,
      "from": "moving"
     },
     {
@@ -2666,19 +2737,15 @@
       "mellow"
      ],
      "world_az": true,
-     "cam": "orbit",
+     "cam": "hold",
      "name": "S24",
-     "ko": "가까이 왼쪽 앞에서 → 오른쪽 앞으로 돌며 물러남 (한 컷)",
+     "ko": "넷 온몸 · 비스듬한 앞 · 멈춘 카메라 (한 컷)",
      "why": "",
-     "size": 0.46,
-     "to_size": 0.3,
-     "az": 48,
-     "to_az": -14,
-     "height": "shoulder",
-     "to_height": "chest",
-     "el": 7,
-     "over": 1.25,
-     "pose_at": 0.0,
+     "size": 0.25,
+     "az": -30,
+     "height": "chest",
+     "el": 6,
+     "pose_at": "w2+0.3",
      "pass_by": true,
      "ok": [
       "BACK",
@@ -2802,7 +2869,7 @@
       64.5
      ],
      "at": 0.0,
-     "speed": 7.4
+     "speed": 3.2
     },
     {
      "who": "moko",
@@ -2946,8 +3013,8 @@
      "who": "tali",
      "do": "walk",
      "to": [
-      8.3,
-      67.6
+      9.6,
+      67.9
      ],
      "at": 0,
      "speed": 4.2,
@@ -3062,8 +3129,8 @@
      0
     ],
     "tali": [
-     8.3,
-     67.6,
+     9.6,
+     67.9,
      15
     ]
    },
@@ -3169,7 +3236,7 @@
      "who": "mellow",
      "do": "pose",
      "pose": {
-      "head.tilt": 16,
+      "head.tilt": 22,
       "head.nod": 6
      },
      "at": 0.38
@@ -3240,21 +3307,24 @@
     },
     {
      "at": "w3-0.1",
-     "on": [
-      "tali",
-      "moko"
-     ],
+     "on": "mellow",
      "world_az": true,
      "cam": "zoom_out",
      "name": "S27",
-     "ko": "첫 장면과 같은 구도 · 천천히 줌아웃",
+     "ko": "첫 장면과 같은 쪽에서 · 앞 왼쪽에 탈리 · 천천히 줌아웃",
      "why": "",
-     "to_size": 0.8,
-     "size": 0.95,
+     "to_size": 0.28,
+     "side": 0.17,
+     "size": 0.33,
      "height": "chest",
      "az": -30,
      "el": 10,
-     "pass_by": true
+     "pass_by": true,
+     "ok": [
+      "EDGE",
+      "BLOCK",
+      "BACK"
+     ]
     }
    ],
    "props": [
