@@ -6,6 +6,10 @@ STAND friends (default HOLDER; comma list, e.g. pipo,tali) standing on spots at 
 at; the bare first copy is also seen along its row (every spot in frame). Then: from above, from the side, the friends
 together, and each friend's feet.
 
+ONLY=<one floor prop> with "seats" or "pull_spots" in propinfo (the sled, 2026-12-22) adds two pictures of a second
+copy at the origin with the STAND friends sitting on its seats (front to back) or standing at its rope knots with
+the pulling arm out: 3/4 front and from the side.
+
 A hand prop with its own "hold_pose" in propinfo (e.g. the umbrella, held overhead) is shown the way plan "hold"
 holds it: the arm already in that pose, whole body from the front and from the side; with ONLY=<that prop>,
 HOLDER may be a comma list (nubi,sori,mellow) and every friend gets the two pictures; UNDER=sori,mellow adds
@@ -33,6 +37,10 @@ def build():
     USE = bool(os.environ.get("ONLY")) and len(FLOOR) == 1 and not HAND and bool(propinfo.PROPS[FLOOR[0]].get("spots"))
     if USE:
         n += 4 + len(STAND)
+    _one = propinfo.PROPS[FLOOR[0]] if (os.environ.get("ONLY") and len(FLOOR) == 1 and not HAND) else {}
+    RIDE = bool(_one.get("seats") or _one.get("pull_spots"))     # sled: friends on its seats / at its rope
+    if RIDE:
+        n += 2
     HOLDERS = [w for w in os.environ.get("HOLDER", "red").split(",") if w] or ["red"]
     UNDER = [w for w in os.environ.get("UNDER", "").split(",") if w][:2]
     for item in HAND:
@@ -75,6 +83,32 @@ def build():
             ax, ay = a.ch["root.x"].default, a.ch["root.y"].default
             C.shot(S, k / 24, dict(pos=(ax, ay, -1.1), size=(2.2, 2.2, 1.6)), size="medium", height="chest", az=25,
                    el=10, move="hold")
+            k += 1
+    if RIDE:                                        # a second copy at the origin with the STAND friends in use
+        name = FLOOR[0]
+        sx, sy, sz = _one["size"]
+        S.props.append(dict(kind="lib", prop=name, name=name + "_use", pos=(0.0, 0.0, 0.0), yaw=0, size=(sx, sy, sz)))
+        if _one.get("pull_spots"):                  # standing at the rope, the near arm out to the knot
+            grp = []
+            for w, (px, py, hd) in zip(STAND, _one["pull_spots"]):
+                a = S.actor("p_" + w, avatar=w, x=px, y=py, yaw=0)
+                a.ch[("rarm" if hd == "r" else "larm") + ".raise"].default = _one.get("pull_pose", 22.0)
+                grp.append(a)
+            views = (-50, -85)
+        else:                                       # sitting on the seats, front to back (the plan "seated" pose)
+            grp = []
+            pose = {"torso.pitch": SI.P["sit_pitch"], "legs.swing": 90 + SI.P["sit_pitch"],
+                    "legs.twist": -SI.P["leg_splay"], "arms.raise": SI.P["sit_arms_raise"],
+                    "arms.swing": SI.P["sit_arms_swing"], "head.nod": SI.P["head_rest"]}
+            for w, (px, py) in zip(STAND, _one["seats"]):
+                a = S.actor("r_" + w, avatar=w, x=px, y=py, yaw=0)
+                a.ch["root.z"].default = _one.get("seat_h", 0.0)
+                for c, v in anim._expand(pose).items():
+                    a.ch[c].default = v
+                grp.append(a)
+            views = (-35, -85)
+        for az in views:                            # 3/4 front, then from the side (every friend in the row)
+            C.shot(S, k / 24, grp, size="group", height="shoulder", az=az, move="hold")
             k += 1
     for j, item in enumerate(HAND):
         x, y = j * 6.0 - 30, -60.0

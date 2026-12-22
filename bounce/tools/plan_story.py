@@ -31,8 +31,10 @@ Verbs: walk run scurry carry (to [x,y], "stop": false keeps walking), fall (face
 drop (height: falls out of the sky, impact at "at"), sink (to/by, slam), pop (out of the floor), slide (dist, after a fall), backwards (dist, dur), get_up,
 help_up (target), jump (dx, dy, height), hop, pose (pose, face), look (turn, nod), nod, shock, wave (side),
 point (xy), face (face), turn (yaw), alive (until), hide, show, sfx (name, gain), hold (item), sit (on), stand,
-lie, sleep (on: bed), eat (item, until), ride (to, until), give (to, item),
+lie, sleep (on: bed), eat (item, until), ride (to, until), give (to, item), climb (to z, dur),
 break (item, into: snaps a held item in two hands, e.g. cookie -> cookie_pieces). See STORY_PIPELINE "Using the set".
+Sled kit (STORY_PIPELINE 8, "Sled"): sit "on": "sled1" (a prop seat: rides the prop's path; "seated": true = already
+sitting), a prop with "tow": "<who>" follows that walker, climb raises the floor under a walker (hills).
 Actors with no actions in a beat stay alive (breathing). Shots: omitted -> automatic coverage (a cut every
 <= 2.2 s, size/angle variety, follow on walkers, a low kick shot on every fall, a punch on reactions).
 """
@@ -434,6 +436,113 @@ def sink_to(a, t, depth, dur=0.35):
         girth_to(a, t, depth / GIRTH_AT, dur)            # heavier = bigger belly (and back when lifted)
 
 
+# ---- prop seats, climbing, towing (2026-12-22, the sled; all opt-in: nothing here runs unless a plan asks) ----
+
+def _climb_z(a, t):
+    """Floor height under an actor at t from its "climb" keys [(t, z, dur)]: 0 before the first. dur None = the
+    height changes with the ground the actor covers from that moment to where it ends up (a walk up a hill)."""
+    z = 0.0
+    for (t0, z1, dur) in getattr(a, "climb_keys", []):
+        if t < t0:
+            break
+        if dur is None:
+            x0, y0 = a.value("root.x", t0), a.value("root.y", t0)
+            x1, y1 = a.value("root.x", 1e4), a.value("root.y", 1e4)
+            full = math.hypot(x1 - x0, y1 - y0)
+            u = 1.0 if full < 1e-3 else min(1.0, math.hypot(a.value("root.x", t) - x0, a.value("root.y", t) - y0) / full)
+        else:
+            u = 1.0 if t >= t0 + dur else (t - t0) / dur
+        z = z + (z1 - z) * u
+        if u < 1.0:
+            break
+    return z
+
+
+def climb_to(a, t, z, dur=None):
+    """The actor's floor goes to height z from t: over dur seconds, or (dur None) along the walk that follows."""
+    if not hasattr(a, "climb_keys"):
+        a.climb_keys = []
+
+        @a.layer
+        def _climb(actor, tt):
+            return {"root.z": _climb_z(actor, tt)}
+    a.climb_keys.append((t, float(z), None if dur is None else max(0.0, float(dur))))
+    a.climb_keys.sort(key=lambda k_: k_[0])
+
+
+def _prop_at(pr, t, at):
+    """(x, y, z, yaw, pitch) of a plan prop entry at segment time t: its "path" keys, linear between them and held
+    before / after (key times snapped to frames, as the renderer keys them), or its fixed "pos" / "yaw"."""
+    px, py, pz = (list(pr.get("pos", (0, 0, 0))) + [0.0])[:3]
+    if not pr.get("path"):
+        return px, py, pz, float(pr.get("yaw", 0)), 0.0
+    ks = sorted((round(at(k[0]) * FPS) / FPS, float(k[1]), float(k[2]), float(k[4]) if len(k) > 4 else pz,
+                 float(k[3]), float(k[5]) if len(k) > 5 else 0.0) for k in pr["path"])
+    if t <= ks[0][0]:
+        return ks[0][1:]
+    for k0, k1 in zip(ks, ks[1:]):
+        if t <= k1[0]:
+            u = (t - k0[0]) / max(1e-9, k1[0] - k0[0])
+            return tuple(v0 + (v1 - v0) * u for v0, v1 in zip(k0[1:], k1[1:]))
+    return ks[-1][1:]
+
+
+def _prop_seat(b, on):
+    """"sled2" -> (plan prop entry, seat index) when the beat has a prop called "sled" (its "name" or its library
+    name) whose propinfo entry lists "seats"; else None."""
+    m = re.match(r"(.+?)(\d+)$", str(on))
+    if not m:
+        return None
+    for pr in b.get("props", []):
+        info = propinfo.PROPS.get(pr.get("prop"), {})
+        k = int(m.group(2)) - 1
+        if info.get("seats") and m.group(1) in (pr.get("prop"), pr.get("name")) and 0 <= k < len(info["seats"]):
+            return pr, k
+    return None
+
+
+def _seat_world(pr, k, t, at):
+    """(x, y, z, yaw) of seat k of a plan prop at segment time t (the prop's yaw and pitch applied)."""
+    info = propinfo.PROPS[pr["prop"]]
+    sc = pr.get("scale", 1.0)
+    sx, sy = (v * sc for v in info["seats"][k][:2])
+    h = info.get("seat_h", 0.0) * sc
+    x, y, z, yaw, pitch = _prop_at(pr, t, at)
+    cp, sp = math.cos(math.radians(pitch)), math.sin(math.radians(pitch))
+    ly, lz = sy * cp - h * sp, sy * sp + h * cp
+    cyw, syw = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+    return x + sx * cyw - ly * syw, y + sx * syw + ly * cyw, z + lz, yaw
+
+
+def sit_on_prop(S, a, t, pr, k, at, face=None, seated=False):
+    """Sit on seat k of a library prop (propinfo "seats"); the sitter then travels with the prop's "path" (place,
+    height, facing), exactly: no spring. seated=True: already sitting at t (no sit-down motion)."""
+    x0, y0, z0, yaw0 = _seat_world(pr, k, t, at)
+    h = max(0.0, z0 - _climb_z(a, t))                       # seat height above the sitter's own floor
+    if seated:
+        SI.use_hip_pivot(a)
+        if face:
+            a.face(max(0.0, t - F), face)
+        if t > F:
+            a.hold(t - F)
+        sp = SI.P["sit_pitch"]
+        a.key(t, {"root.x": x0, "root.y": y0, "root.yaw": yaw0, "root.z": h, "torso.pitch": sp,
+                  "legs.swing": 90 + sp, "legs.twist": -SI.P["leg_splay"], "legs.raise": 0,
+                  "arms.raise": SI.P["sit_arms_raise"], "arms.swing": SI.P["sit_arms_swing"],
+                  "head.nod": SI.P["head_rest"]})
+        done = t
+    else:
+        done = SI.sit(a, t, seat=dict(x=x0, y=y0, yaw=yaw0, h=h, box=False), scene=S, face=face)
+
+    @a.layer
+    def _ride(actor, tt):
+        if tt <= t:
+            return {}
+        x, y, z, yaw = _seat_world(pr, k, tt, at)
+        return {"root.x": x - x0, "root.y": y - y0, "root.z": z - z0, "root.yaw": yaw - yaw0}
+    return done
+
+
 def hold_item(a, item, t0, t1):
     if not hasattr(a, "held"):
         a.held = []
@@ -626,6 +735,12 @@ def build_beat(plan, i):
             A.loop(a, t, at(d["until"]) if "until" in d else dur, kind=d.get("kind", "scrub"))
         elif verb == "sit":                          # {"on": "chair2" | "bench1" | "bed" | "swing1" | "floor", "h"}
             on = d.get("on", "floor")
+            ps = _prop_seat(b, on)
+            if ps:                                   # a seat on a library prop ("sled1"): rides along its path
+                done = sit_on_prop(S, a, t, ps[0], ps[1], at, face=d.get("face"), seated=bool(d.get("seated")))
+                SI.sit_idle(a, done, at(d["until"]) if "until" in d else dur)
+                reactions.append((t, a))
+                continue
             if on == "floor":
                 st_ = dict(h=0.0)
             else:
@@ -638,6 +753,8 @@ def build_beat(plan, i):
             reactions.append((t, a))
         elif verb == "stand":
             SI.stand_up(a, t, face=d.get("face"))
+        elif verb == "climb":                        # {"to": z[, "dur": s]}: the floor under this actor goes to
+            climb_to(a, t, d["to"], d.get("dur"))    # height z: in dur s, or (no dur) along the walk after it
         elif verb in ("lie", "sleep"):              # {"x", "y", "z" (bed top 2.5), "yaw"} or {"on": "bed"}
             if d.get("on") == "bed":
                 lx, ly, lz, lyaw = -8.6, -3.6, 2.6, 0.0
@@ -834,6 +951,13 @@ def build_beat(plan, i):
                 for k_ in range(len(lp["path"])):    # pad z with the prop's own height so 4-value keys keep it
                     if len(lp["path"][k_]) == 4:
                         lp["path"][k_] = lp["path"][k_] + (pz,)
+            if pr.get("tow") in actors:      # {"tow": "tavi"}: pulled along by that walker, keeping the distance
+                o = actors[pr["tow"]]        # it has at the beat start (and the walker's "climb" height)
+                ox, oy, oz = o.value("root.x", 0.0), o.value("root.y", 0.0), _climb_z(o, 0.0)
+                n_ = max(1, int(round(dur * 12)))
+                lp["path"] = [(q / 12.0, px + o.value("root.x", q / 12.0) - ox, py + o.value("root.y", q / 12.0) - oy,
+                               float(pr.get("yaw", 0)), pz + _climb_z(o, q / 12.0) - oz, float(pr.get("pitch", 0)))
+                              for q in range(n_ + 1)]
             if pr.get("show") is not None or pr.get("hide") is not None:      # {"show": "w3", "hide": "w9"}
                 sh = at(pr["show"]) if pr.get("show") is not None else 0.0
                 lp["vis"] = [[0.0, sh <= 0.0]] + ([[sh, True]] if sh > 0 else [])

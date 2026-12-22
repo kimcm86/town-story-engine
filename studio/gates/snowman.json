@@ -12,14 +12,16 @@
       "at": "2026-12-21 19:24"
     },
     "asset_build": {
-      "status": "pending",
-      "attempts": 0,
-      "note": ""
+      "status": "pass",
+      "attempts": 1,
+      "note": "두 덩어리, 산호 털모자+크림 방울, 연보라 목도리, 짧고 끝 둥근 당근 코, 단추 없음 (저작권 사전 조건 4개 반영). 크기 (2.9,2.9,4.45). 모자·장갑이 pipo 옷과 같은 산호색: 버터 노랑으로 바꿀지 검수에서 결정. scale 0.8 사진은 안 찍음. 보고서 reviews/asset-build-snowman.md",
+      "at": "2026-12-22 11:54"
     },
     "asset_check": {
-      "status": "pending",
-      "attempts": 0,
-      "note": ""
+      "status": "pass",
+      "attempts": 1,
+      "note": "asset_check --render --holder pipo --set kids_snow_hill 0건, 그림 1장(밝기 0.88, 어두움 0.0%, 형광 0.0%). pipo 옆 정면·비스듬히 사진 img/asset-snowman-use-*.jpg",
+      "at": "2026-12-22 11:54"
     },
     "asset_review": {
       "status": "pending",

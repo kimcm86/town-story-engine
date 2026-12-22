@@ -765,13 +765,158 @@ def umbrella_down(k):
         ob.matrix_basis = M @ ob.matrix_basis
 
 
+def _sweep(k, pts, w, th, color, x=0.0, cr=None, rough=0.6, n=5):
+    """A rounded-rectangle bar (w wide along x, th thick) swept along pts = [(y, z), ...] in the y-z plane:
+    smooth, closed with flat caps, no sharp edge (corner radius cr, default 45 % of the thinner side)."""
+    cr = min(w, th) * 0.45 if cr is None else cr
+    sec = []
+    for cx, cn, a0 in ((w / 2 - cr, th / 2 - cr, 0), (-w / 2 + cr, th / 2 - cr, 90), (-w / 2 + cr, -th / 2 + cr, 180),
+                       (w / 2 - cr, -th / 2 + cr, 270)):
+        for i in range(n + 1):
+            a = math.radians(a0 + 90.0 * i / n)
+            sec.append((cx + cr * math.cos(a), cn + cr * math.sin(a)))
+    bm = bmesh.new()
+    rows = []
+    for i, (y, z) in enumerate(pts):
+        y0, z0 = pts[max(i - 1, 0)]
+        y1, z1 = pts[min(i + 1, len(pts) - 1)]
+        d = math.hypot(y1 - y0, z1 - z0) or 1.0
+        ny, nz = -(z1 - z0) / d, (y1 - y0) / d                      # normal of the path (up on a level run)
+        rows.append([bm.verts.new((x + sx, y + ny * sn, z + nz * sn)) for sx, sn in sec])
+    m = len(sec)
+    for i in range(len(rows) - 1):
+        for j in range(m):
+            bm.faces.new((rows[i][j], rows[i][(j + 1) % m], rows[i + 1][(j + 1) % m], rows[i + 1][j]))
+    bm.faces.new(rows[0])
+    bm.faces.new(rows[-1][::-1])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return k._ob(bm, color, (0, 0, 0), (0, 0, 0), rough, 0.0, 0.0, True)
+
+
+def _rope(k, pts, r, color, step=0.07):
+    """A soft thick rope through pts = [(x, y, z), ...]: a chain of overlapping little balls (no ends, no edges)."""
+    for (x0, y0, z0), (x1, y1, z1) in zip(pts, pts[1:]):
+        d = math.sqrt((x1 - x0) ** 2 + (y1 - y0) ** 2 + (z1 - z0) ** 2)
+        for i in range(max(1, int(d / step))):
+            u = i / max(1, int(d / step))
+            k.sphere(r, (x0 + (x1 - x0) * u, y0 + (y1 - y0) * u, z0 + (z1 - z0) * u), color, rough=0.85)
+    k.sphere(r, pts[-1], color, rough=0.85)
+
+
+SLED_ANCHOR = (1.22, 4.62, 0.80)          # where the rope is tied on, each side of the curl (x mirrored)
+
+
+def _sled_body(k):
+    """The long wooden toboggan without its rope: deck top at z 0.45 from y -5.0 to 4.2, then the deck curls up
+    and back in a round scroll (top 1.4); two chubby runners; cream edge band, cream roll on the curl, six round
+    side bumps (one pair by each seat). No metal, no blade, nothing pointed."""
+    wood, deep, cream = "#C6A07C", "#A47F5F", "#FFF3DF"
+    cy, cz, R = 4.2, 0.325 + 0.42, 0.42
+    arc = [(cy + R * math.cos(math.radians(a)), cz + R * math.sin(math.radians(a))) for a in range(-90, 101, 10)]
+    line = [(-5.0 + 0.2 * i, 0.325) for i in range(46)] + arc[1:]
+    _sweep(k, line, 2.6, 0.25, wood)                                              # deck + curl, one piece
+    _sweep(k, line, 2.74, 0.11, cream, rough=0.7)                                 # cream band along its edge
+    for sx in (-0.45, 0.45):                                                      # two plank lines, curl included
+        _sweep(k, line, 0.07, 0.262, deep, x=sx, cr=0.03, n=2)
+    ty, tz = arc[-1]
+    k.cyl(0.2, 2.74, (0, ty - 0.03, tz), cream, rot=(0, 90, 0), sides=20, rough=0.7, bevel=0.08)   # roll on the curl tip
+    Rr = cz - 0.1
+    run = [(-4.85 + 0.25 * i, 0.1) for i in range(37)] + \
+          [(cy + Rr * math.cos(math.radians(a)), cz + Rr * math.sin(math.radians(a))) for a in range(-80, 11, 10)]
+    for sx in (-1, 1):
+        _sweep(k, run, 0.34, 0.2, deep, x=sx * 0.92)                              # runners (wood, round)
+        k.sphere(0.2, (sx * 0.92, run[-1][0], run[-1][1]), deep, rough=0.6)       # round runner tips
+        k.sphere(0.17, (sx * 0.92, -4.85, 0.1), deep, scale=(1.0, 1.0, 0.6), rough=0.6)
+        for sy in (2.6, -0.1, -3.4):                                              # a round bump beside every seat
+            k.sphere(0.2, (sx * 1.34, sy + 0.2, 0.36), cream, scale=(0.7, 1.5, 0.8), rough=0.7)
+        k.sphere(0.17, (sx * SLED_ANCHOR[0], SLED_ANCHOR[1], SLED_ANCHOR[2]), cream, rough=0.8)   # rope knots
+
+
+def sled(k):
+    """A long wooden toboggan for THREE friends in a row (seats: propinfo "seats", front to back), honey wood with
+    a cream edge, the front curled up in a round scroll (top 1.4: far below a rider's face). Its thick cream rope
+    hangs in a short swag across the front. Rope pulled out to walk with it: sled_pull."""
+    _sled_body(k)
+    ax, ay, az = SLED_ANCHOR
+    _rope(k, [(-ax + 2 * ax * i / 16, ay + 0.55 * math.sin(math.pi * i / 16), az - 0.42 * math.sin(math.pi * i / 16))
+              for i in range(17)], 0.085, "#FFF3DF")
+
+
+SLED_GRIPS = (6.7, 10.0)                  # y of the two grip knots on the pulled-out rope
+SLED_GRIP_Z = 1.19                        # rope height there: a kid's fist with the arm held 22 deg out
+
+
+def sled_pull(k):
+    """The same sled with its rope pulled out straight ahead (+y), level at fist height: two big grip knots and a
+    round end knob. Friends walk beside the rope, the near fist on a knot: two at the first knot (one each
+    side), one at the second (propinfo "pull_spots", "pull_pose"). Swap with sled by show / hide (same origin)."""
+    _sled_body(k)
+    cream = "#FFF3DF"
+    ax, ay, az = SLED_ANCHOR
+    gz = SLED_GRIP_Z
+    for sx in (-1, 1):
+        _rope(k, [(sx * ax, ay, az), (0.0, 5.9, gz)], 0.085, cream)
+    _rope(k, [(0.0, 5.9, gz), (0.0, SLED_GRIPS[-1] + 0.5, gz)], 0.085, cream, step=0.1)
+    for gy in SLED_GRIPS:
+        k.sphere(0.19, (0, gy, gz), cream, scale=(1.0, 1.25, 1.0), rough=0.8)
+    k.sphere(0.2, (0, SLED_GRIPS[-1] + 0.55, gz), cream, rough=0.8)
+
+
+def _ball(k, r, loc, color, scale=(1, 1, 1), rough=0.9, seg=40, rings=24):
+    """A big smooth ball (more faces than Kit.sphere: round outline even close up)."""
+    bm = bmesh.new()
+    bmesh.ops.create_uvsphere(bm, u_segments=seg, v_segments=rings, radius=r)
+    bmesh.ops.scale(bm, vec=scale, verts=bm.verts)
+    return k._ob(bm, color, loc, (0, 0, 0), rough, 0.0, 0.0, True)
+
+
+def snowman(k):
+    """A chubby TWO-ball snowman, a prop and not a character (it never moves or talks): pebble eyes and a pebble
+    smile, a short round-ended carrot nose, a coral knit hat with a cream pom, a lilac scarf, round coral mittens
+    for arms. No buttons, no stick arms, no top hat, no pipe, no broom. Face toward +y. 4.45 tall: a friend's
+    eye height."""
+    snow, shade, coral, cream = "#F7FBFF", "#DCEAF7", "#FF8A7A", "#FFF3DF"
+    lilac, nose, peb = "#B9A5EC", "#FFA552", "#6B5B53"
+    _ball(k, 1.5, (0, 0, 0.0), shade, scale=(1.0, 1.0, 0.1))                      # a little heap of snow under it
+    _ball(k, 1.32, (0, 0, 1.2), snow, scale=(1.0, 1.0, 0.94))                     # body
+    hz = 2.98
+    _ball(k, 0.93, (0, 0, hz), snow)                                             # head
+    # scarf: a soft ring where the balls meet, one end hanging down the front, a little to one side
+    k.torus(0.80, 0.23, (0, 0, 2.3), lilac, seg=40, ring=14, rough=0.9)
+    _sweep(k, [(0.80 + 0.2 * math.sin(i / 8 * 1.2), 2.25 - 0.115 * i) for i in range(9)], 0.5, 0.2, lilac, x=0.42,
+           rough=0.9)
+    # face: two pebble eyes, a five-pebble smile, a SHORT carrot with a round end (not a long cone, not a ball)
+    for sx in (-1, 1):
+        k.sphere(0.115, (sx * 0.32, 0.845, hz + 0.16), peb, scale=(1.0, 0.6, 1.1), rough=0.6)
+    for i in range(5):
+        a = math.radians(-50 + 25 * i)
+        mx, mz = 0.42 * math.sin(a), hz - 0.02 - 0.42 * math.cos(a)
+        my = math.sqrt(max(0.0, 0.93 ** 2 - mx ** 2 - (mz - hz) ** 2))
+        k.sphere(0.06, (mx, my - 0.005, mz), peb, scale=(1.0, 0.6, 1.0), rough=0.6)
+    k.cyl(0.19, 0.4, (0, 1.06, hz - 0.02), nose, rot=(-90, 0, 0), r2=0.13, sides=20, rough=0.7, bevel=0.0)
+    k.sphere(0.135, (0, 1.25, hz - 0.02), nose, rough=0.7)
+    # knit hat: a round cap, a rolled cream brim, a cream pom on top
+    bm = bmesh.new()
+    bmesh.ops.create_uvsphere(bm, u_segments=40, v_segments=24, radius=0.97)
+    bmesh.ops.scale(bm, vec=(1.0, 1.0, 0.92), verts=bm.verts)
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < 0.3], context="VERTS")
+    k._ob(bm, coral, (0, 0, hz + 0.02), (0, 0, 0), 0.9, 0.0, 0.0, True)
+    k.torus(0.93, 0.15, (0, 0, hz + 0.36), cream, seg=40, ring=12, rough=0.9)
+    k.sphere(0.27, (0, 0, hz + 1.2), cream, rough=0.95)
+    # arms: two round mittens resting on the body, each with a small round thumb
+    for sx in (-1, 1):
+        k.sphere(0.36, (sx * 1.26, 0.25, 1.62), coral, scale=(0.75, 1.0, 1.15), rough=0.9)
+        k.sphere(0.15, (sx * 1.22, 0.55, 1.78), coral, rough=0.9)
+        k.torus(0.25, 0.09, (sx * 1.2, 0.2, 1.25), cream, rot=(0, sx * 12, 0), seg=20, ring=8, rough=0.9)   # cuff
+
+
 BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and name in (
     "controller mug knife soda toothbrush ticket remote remote_floor cookie big_cookie cookie_piece cookie_pieces pizza_slice homework homework_desk lamp "
     "lamp_broken mud cookie_jar plates_broken plate_stack tray pizza_box nest night_light console skateboard bike "
     "swing_set bleachers stairs marker pool_noodle oven_mitt mailbag microphone soccer_ball ball big_tree cereal_bowl wedding_arch "
     "rocking_chair shelf_photo sandbox slide jungle_gym exam_bed medical_cabinet maze_door maze_slab door_leaf "
     "statue_broken puddle fallen_slab map_paper map_stack map_pile pizza_box_open finish_ribbon finish_ribbon_low "
-    "stepping_stones umbrella umbrella_down").split()}
+    "stepping_stones umbrella umbrella_down sled sled_pull snowman").split()}
 
 
 def build(name, parent=None):

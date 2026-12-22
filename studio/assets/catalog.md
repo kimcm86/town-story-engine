@@ -89,8 +89,9 @@ plan.json의 beat에 `"fx": [{"type": "snow", "amount": "light"}]` 한 줄. 쓰�
 | map_pile | (3.0, 2.0, 0.4) |  |  | 승인(기존) |
 | pizza_box_open | (2.4, 2.4, 2.6) | O |  | 승인(기존) |
 | finish_ribbon | (8.4, 0.6, 4.8) |  | O | 승인(기존) |
-| sled | (1.8, 3.4, 0.9) |  | 예정 | 기획 (briefs/sled.md; 움직임: 미끄러짐) |
-| snowman | (2.8, 2.8, 4.4) |  | 예정 | 기획 (briefs/snowman.md) |
+| sled | (2.8, 10.2, 1.4) |  | 예정 | 제작 (2026-12-22) (briefs/sled.md "결정으로 바뀐 것"; **친구 셋이 한 줄로 앉는 긴 나무 썰매**, 몸통 나무색 `#C6A07C` + 크림 테두리·끈. 자리 3개 = `propinfo` `seats` (앞→뒤 y 2.6, -0.1, -3.4, 앉는 면 0.45). plan: `{"do":"sit","on":"sled1"}` (1=앞), 썰매에 `path`가 있으면 앉은 친구가 같이 간다; `"seated": true` = 이미 앉아 있음. 주둥이가 긴 tavi는 3번(맨 뒤)이나 1번. 셋이 앉으면 `contacts` 필요. 카메라는 비스듬히(az 25~45)나 위에서. 쓰는 법: STORY_PIPELINE 8 "Sled"; 보고서 reviews/asset-build-sled.md) |
+| sled_pull | (2.8, 15.8, 1.4) |  | 예정 | 제작 (2026-12-22) (sled와 같은 썰매, **끈을 앞으로 뽑은 모습** (끌 때 `show`/`hide`로 바꿔 놓기, 원점 같음). 서는 자리 = `pull_spots` 3곳(첫 매듭 양옆 둘, 둘째 매듭 하나), 잡는 팔 22도 = `pull_pose`. plan: `{"prop":"sled_pull","tow":"tavi"}` = 그 친구를 따라옴, 언덕은 `climb`. sled와 한 묶음으로 검수) |
+| snowman | (2.9, 2.9, 4.45) |  | 예정 | 제작 (2026-12-22) (briefs/snowman.md; 두 덩어리, 산호색 털모자 + 크림 방울, 연보라 목도리, 짧고 끝 둥근 당근 코, 산호 장갑, 단추 없음. 작은 눈사람은 `"scale": 0.8`. 흰 친구는 2 스터드 이상 띄우기. 손잡고 나는 장면 금지(저작권 사전 검토). 보고서 reviews/asset-build-snowman.md) |
 | stepping_stones | (10.5, 2.5, 0.17) |  | 예정 | 승인 (2026-12-21) (briefs/stepping_stones.md; 돌 5개, 점프 자리 `spots`, 물은 puddle 3개 겹쳐 놓기 `test_with`; 보고서 reviews/asset-build-stepping_stones.md) |
 | umbrella | (6.5, 6.5, 5.35) | O (큰 손 소품, `big_hand`, 승인 목록 `asset_check.py BIG_HAND_OK`, 한도 6.5) | 예정 | 검수 (briefs/umbrella.md; **같이 쓰는 큰 우산**, 지붕 폭 약 6.5. 팔을 올려 머리 위로 듦 = `hold_pose`. **같이 쓰는 자리 = `propinfo`의 `under_spots`**: 든 친구 기준 오른쪽 옆 (2.4, 0.7), 앞 (0.6, 2.35). 이 두 자리만 머리 전체가 지붕 아래. 귀 긴 친구(sori)는 옆자리. 작은 우산(폭 2.9)은 이것으로 **바꿈**. 보고서 reviews/asset-build-umbrella.md) |
 | umbrella_down | (2.9, 2.9, 2.9) |  |  | **미검수·사용 금지** (기획서에 없던 추가. 2026-12-22 검수에서 통과시키지 않음. 처음의 작은 크기로 되돌려 둠. 쓰려면 팀장 승인 → 기획서 한 줄 → 따로 검수) |

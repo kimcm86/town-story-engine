@@ -538,3 +538,50 @@ which stays for the videos that already use it. Report and pictures: `studio/rev
   never give duru a red cap/scarf or eye mask, or pado red-white stripes (copyright review).
 - Reports: `studio/reviews/character-cast4.md`, `character-cast5.md`, `character-review-cast4-cast5.md`,
   `copyright-cast4-cast5.md`.
+
+### Sled: sitting on a moving prop, pulling it, walking up a hill (2026-12-22)
+
+Three opt-in plan features, made for the `sled` prop on `kids_snow_hill`. A plan that does not use them builds
+exactly as before.
+
+- **Props.** `sled`: a wooden toboggan 10 studs long for three friends in a row, rope hanging at the front.
+  `sled_pull`: the same sled with the rope pulled out ahead. Same origin, so swap them with `show` / `hide`.
+  `snowman`: a two-ball snowman, 4.45 tall; `"scale": 0.8` makes a smaller second one.
+- **Sit on a prop seat, and ride.** A prop whose `propinfo` entry has `seats` takes sitters:
+  `{"who": "pipo", "do": "sit", "on": "sled1"}`. Seat 1 is the front, then 2, then 3. The name before the number is
+  the prop's library name or its plan `name`. The sitter then follows the prop's `path` exactly (place, height,
+  facing), so friends slide down with the sled. `"seated": true` starts already sitting, with no sit-down motion:
+  use it when a beat opens mid-ride. Sitters stay upright while the sled tips with the hill.
+  - Seat order by muzzle: gap 2.7 behind seat 1 and 3.3 behind seat 2. The friend with the longest muzzle (tavi)
+    sits in seat 3 or seat 1, never seat 2. Three heads touch: add
+    `"contacts": [["pipo", "miso", 0, "end"], ["miso", "tavi", 0, "end"]]` so `check` knows it is meant.
+  - Cameras: straight from the front the first head hides the others. Use `az` 25 to 45, or `"height": "high"`.
+- **Empty sled sliding.** Just the prop with a `path` and nobody sitting.
+- **The sled run on `kids_snow_hill`.** Yaw 21.8 all the way (top to foot to `sled_end` is one straight line).
+  Path keys `[t, x, y, yaw, z, pitch]` for a sled going down (nose down = negative pitch):
+
+  | where | x | y | z | pitch |
+  |---|---|---|---|---|
+  | near the top | 18.95 | -30.38 | 5.26 | -16.1 |
+  | | 17.9 | -27.75 | 4.38 | -19.0 |
+  | middle | 16.85 | -25.12 | 3.39 | -20.2 |
+  | | 15.8 | -22.5 | 2.37 | -20.0 |
+  | | 14.75 | -19.88 | 1.41 | -18.2 |
+  | | 13.7 | -17.25 | 0.64 | -13.5 |
+  | foot | 12.65 | -14.62 | 0.23 | -4.1 |
+  | flat | 11.6 | -12.0 | 0.05 | 0 |
+  | `sled_end` | 8.0 | -3.0 | 0.05 | 0 |
+
+  The sled is 10 long and the run about 19, and the hill top is a round dome: the sled does not lie flat on the
+  very top (`sled_top`). Start it at "near the top".
+- **Pull the sled.** `{"prop": "sled_pull", "pos": [...], "yaw": -90, "tow": "tavi"}`: the sled follows that
+  walker, keeping the distance it has when the beat starts. Stand the pullers on `propinfo` `pull_spots` (x, y in
+  the sled's own frame, hand): two share the first rope knot, one leads at the second. Give each a `walk` and,
+  0.1 s after the walk starts, `{"do": "pose", "pose": {"rarm.raise": 22}, "keep": true}` (`larm` for a left-hand
+  spot), which puts the fist on the knot. Add a `contacts` pair for the two who share a knot.
+- **Walk up a hill.** `{"who": "tavi", "do": "climb", "to": 4.8}` before a `walk` in the same beat: the floor under
+  that friend rises to 4.8 along the walk. `"dur": 0` sets the height at once (a beat that starts on the hill);
+  `"dur": 2` changes it in 2 s. A towed prop rises with its walker; give it `"pitch": 18` to tip the nose up.
+  Heights come from the table above (the snow is 7 % lower 1.6 studs to the side of the run's middle).
+- **Limits.** A sitter on a towed sled does not follow it (seats follow `path` only). Walk arms still swing a
+  little, so the fist slides on the rope knot. `climb` does not know the ground: the plan gives the heights.

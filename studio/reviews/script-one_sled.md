@@ -12,7 +12,7 @@
 |---|---|---|---|
 | 1 | Whoosh! Tavi slides down the snowy hill! | 쌩! 타비가 눈 언덕을 미끄러져 내려와요! | tavi가 썰매 타고 내려옴 (첫 프레임부터 움직임) |
 | 2 | "Again, again!" laughs Tavi. | "또, 또!" 타비가 웃어요. | tavi 가까이, 신난 얼굴 |
-| 3 | But there is only one sled. | 그런데 썰매는 하나뿐이에요. | 빨간 썰매 크게, 뒤에 셋 |
+| 3 | But there is only one sled. | 그런데 썰매는 하나뿐이에요. | 나무 썰매 크게, 뒤에 셋 |
 | 4 | "My turn!" says Pipo. | "내 차례야!" 피포가 말해요. | pipo 가까이 |
 | 5 | "No, my turn!" says Miso. | "아니, 내 차례야!" 미소가 말해요. | miso 가까이 |
 | 6 | Pull, pull, pull! Everyone pulls. | 당겨, 당겨, 당겨! 모두 잡아당겨요. | 셋이 썰매를 서로 당김 (넘어지는 친구 없음) |

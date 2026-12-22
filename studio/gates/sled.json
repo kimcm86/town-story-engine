@@ -12,14 +12,16 @@
       "at": "2026-12-21 19:24"
     },
     "asset_build": {
-      "status": "pending",
-      "attempts": 0,
-      "note": ""
+      "status": "pass",
+      "attempts": 1,
+      "note": "길이 10 나무 썰매(몸통 #C6A07C), 자리 3개 propinfo seats, 끌 때는 sled_pull. 엔진 opt-in 3개(sit on sled1 + seated, tow, climb)와 picture_check 증거 추가, STORY_PIPELINE 8 Sled. mellow_race check 0건. 남은 문제: 썰매가 언덕 꼭대기에 평평하게 안 놓임(배경 담당), 24fps 이어진 움직임은 영상으로 못 봄. 보고서 reviews/asset-build-sled.md",
+      "at": "2026-12-22 11:54"
     },
     "asset_check": {
-      "status": "pending",
-      "attempts": 0,
-      "note": ""
+      "status": "pass",
+      "attempts": 1,
+      "note": "asset_check --render --holder pipo,miso,tavi --set kids_snow_hill 0건, 그림 3장(밝기 0.83~0.87, 어두움 0.0%, 형광 0.0%). sled_pull도 같은 방법 0건 3장. 쓰임 사진 13장 img/asset-sled-use-*.jpg (모음 asset-sled-use-phone.jpg)",
+      "at": "2026-12-22 11:54"
     },
     "asset_review": {
       "status": "pending",
