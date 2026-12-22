@@ -638,6 +638,9 @@ def _apply_frame(scn, *_):
 
 
 bsets.build_effects(data)
+if LOOK.get("toon"):                # cartoon looks (render/toonlib.py): surfaces, eyes, outlines; opt-in only
+    import toonlib
+    toonlib.apply(LOOK, rigs, data, cam)
 bsets.PASS_BY = set(data.get("pass_by", []))
 bsets.precompute_shot_hides(frames, data["fps"])
 HOLE_Z = {}                         # (actor, frame) -> floor height under that actor's hole
