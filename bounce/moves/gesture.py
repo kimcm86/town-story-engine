@@ -21,9 +21,9 @@ import acting as AC  # noqa: E402
 import act as A  # noqa: E402
 
 LC = A.P["leg_comp"]
-VERBS = ("look_at", "blink", "wink", "lids", "focus", "surprise", "resolve", "worry", "shy", "relief", "cheek",
+VERBS = ("look_at", "blink", "eyes_open", "wink", "lids", "focus", "surprise", "resolve", "worry", "shy", "relief", "cheek",
          "hands_together", "hug_turn", "reach", "arm_around", "lean_in", "present")
-QUIET = ("face", "look_at", "blink", "wink", "lids", "focus", "alive", "hide", "show", "sfx", "climb", "look")
+QUIET = ("face", "look_at", "blink", "eyes_open", "wink", "lids", "focus", "alive", "hide", "show", "sfx", "climb", "look")
 
 
 def _pitch(p):
@@ -294,6 +294,8 @@ def verb(S, a, d, t, at, actors, dur):
                 act.look(until, d.get("then"), auto=d.get("then") is None, resume=d.get("then") is None)
     elif v == "blink":
         act.blink(t, d.get("dur", 0.18))
+    elif v == "eyes_open":                                # no automatic blink from `at` to `until` (a look that must
+        act.no_blink.append((t, until if until is not None else dur + 1.0))   # read, the last frames of a shot)
     elif v == "wink":
         act.wink(t, d.get("side", "r"), d.get("dur", 0.34))
     elif v == "lids":                                     # {"lids": 0.5} half shut ... until

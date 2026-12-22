@@ -41,7 +41,7 @@ def bed(d):  # 112 bpm, C major I-V-vi-IV, marimba plucks + soft bass + shaker. 
         for k in (0, 0.5): put(smooth(noise(0.05), 3) * env(0.05, 0.002), (b + k) * beat, 0.05)
         b += 1
     return out[:int(d * SR)]
-vo = load('audio/vo.wav'); n = int(float(sys.argv[1]) * SR) if len(sys.argv) > 1 else len(vo) + int(0.35 * SR); pad = lambda x: np.pad(x, (0, max(0, n - len(x))))[:n]; vo = pad(vo)
+vo = load('audio/vo.wav') if os.path.exists('audio/vo.wav') else np.zeros(SR, dtype=np.float32); n = int(float(sys.argv[1]) * SR) if len(sys.argv) > 1 else len(vo) + int(0.35 * SR); pad = lambda x: np.pad(x, (0, max(0, n - len(x))))[:n]; vo = pad(vo)
 mfile = next((f for f in sorted(glob.glob('audio/music.*'))), None)
 music = pad(np.tile(load(mfile), 1 + n // max(1, len(load(mfile))))) if mfile else bed(n / SR)
 # ---- sound effects: assets/sfx samples first (name_0..k.wav random variant, or name.wav), synth SFX as fallback
@@ -57,7 +57,7 @@ def sample(name, t):
     if not v:
         return None
     return v[int(t * 1000 + 7) % len(v)]
-vr = rms(vo[np.abs(vo) > 0.01])
+vr = rms(vo[np.abs(vo) > 0.01]) if np.any(np.abs(vo) > 0.01) else -20.0      # no voice (a silent scene): a usual voice level as the reference
 K = 10 ** ((vr + 5) / 20) / 0.9           # a gain-1.0 effect peaks ~5 dB over the voice RMS (v2: was +11, too loud)
 sfx = np.zeros(n)
 for ev in (json.load(open('sfx.json')) if os.path.exists('sfx.json') else []):

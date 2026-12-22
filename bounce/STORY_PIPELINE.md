@@ -830,6 +830,7 @@ with lids and head (`acting.BEAD`, `acting.SMALL`: add a new friend there if nee
 | look | `{"who": "nubi", "do": "look_at", "target": "lolo", "at": "w2", "until": "w5"}` | target: a friend, `"prop:ball"`, `"hand:lolo"` (what lolo holds), `[x, y, z]`, `"camera"`, `{"right": 30, "up": -10}`, `"ahead"`. After `until`: back to whoever acts, or `"then": "mellow"`. `"only": "eyes"` = eyes only |
 | look from one to the other | `{"who": "lolo", "do": "look_at", "targets": ["mellow", "nubi"], "every": 1.2, "at": 0}` | |
 | blink / wink | `{"who": "nubi", "do": "blink", "at": "w3"}`, `{"who": "nubi", "do": "wink", "side": "r", "at": "w3"}` | wink 0.34 s, one eye |
+| eyes stay open | `{"who": "nubi", "do": "eyes_open", "at": "w3", "until": "w5"}` | no automatic blink in that window (a look that must read, the last frames before a cut); without `until`: to the end of the beat |
 | half lids | `{"who": "nubi", "do": "lids", "lids": 0.5, "at": "w1", "until": "w3"}` | 0 open ... 1 shut |
 | surprise | `{"who": "nubi", "do": "surprise", "at": "w4", "then": "joy_open", "then_at": "w6"}` | 0.7 s: lids dip -> eyes wide, brows up -> body leans in -> mouth opens, hands up |
 | resolve | `{"who": "nubi", "do": "resolve", "at": "w2", "until": "w4"}` | hands open wide -> fists in front -> crouch -> ready (put a run or jump right after) |
