@@ -8,13 +8,18 @@ Upgrade 2026-12-22 (CEO: "more detail, and it must move"; varied camera framing,
   ground   three soft greens in big patches + small light freckles (shader only), grass tufts in clumps, flowers
            in natural groups (daisies, tulip cups, clover dots), pebbles, a path with a soft two-tone edge and a
            branch to the house door
-  trees    crowns are clusters of round lobes in three tones (light on the sun side, dark below), a trunk with
-           two branches, apples on some, blossoms on others; bushes the same way, some with berries
-  depth    three layers. Front: low grass and flower clumps beside the play strip (wide shots catch them at the
-           frame edges). Middle: trees, bushes, house, garden, also to the sides and beside the camera side.
-           Far: near mounds, middle hills with tiny trees, far blue-lilac hills all the way round (no visible
-           edge of the world from any side, from high up or along a run), puffy modelled clouds; the painted
-           noise clouds are taken off the sky
+  trees    three kinds: lollipop trees whose crowns are clusters of round lobes in three tones with small leaf
+           bunches (light on the sun side, dark below), spreading trees whose trunk forks into three real
+           branches with a leafy cluster each, and slim young trees (SAPLINGS) beside the running strip; apples on
+           some, blossoms on others; bushes the same way, some with berries
+  plants   tall grass, ferns and round rocks in natural families with open running space between them
+  depth    three layers. Front: low grass and flower clumps and the slim young trees beside the play strip (wide
+           and travelling shots catch them at the frame edges; they sweep past a camera that follows a run).
+           Middle: trees, bushes, house, garden, also to the sides and beside the camera side. Far: the ground
+           itself rises in gentle slopes outside the flat middle (ground_z: flat within about 46 studs, 56 toward
+           the camera side), then near mounds, middle hills with tiny trees and a ring of blue-lilac hills on
+           every side (no visible edge of the world from any side, from high up or along a run), puffy modelled
+           clouds high and low and big cloud banks behind the hills; the painted noise clouds are taken off
   house    a little smaller and softer in tone than before (it used to read as a hat behind a friend at the
            origin, lessons 7 and 26), door with a frame, knob and steps, round windows with frames and flower
            boxes, a chimney with smoke, a round-topped garden fence with a gap for the path
@@ -27,6 +32,12 @@ Upgrade 2026-12-22 (CEO: "more detail, and it must move"; varied camera framing,
 Kept free: nothing stands inside the play zone (the clearing, and the strip |x| < 9.5 from y = -14.5 to 26 where
 friends run and props stand); around it, up to about 20 studs, only low grass and small flowers (0.6 studs or
 lower), so cameras can circle. Nothing sharp, nothing dark, no text.
+
+Hiding: this set registers no occluders (sets.occluder), so the engine never hides any of its pieces: the young
+trees and front clumps stay in the picture and may pass in front of the lens on a travelling shot. That is wanted.
+If a shot must not have them in front of a friend, move the camera (they stand at SAPLINGS, 17 studs or more out).
+The set looks after the lens itself: bushes, plant families and young trees within 46 studs shrink on the spot
+when the camera comes closer than about 4 to 8 studs (objects named kids_meadow_fg), so nothing fills the lens.
 """
 import math
 import os
@@ -156,11 +167,14 @@ class Geo:
                 tr.append((c1, (n - 1) * segs + s, (n - 1) * segs + s2))
         self.raw(v, q, tr, material, shadow, sway)
 
-    def build(self):
-        """-> the meshes that sway: [(mesh, rest N x 3, weight N, phase N)]. All objects: self.objects."""
+    def build(self, origin=None):
+        """-> the meshes that sway: [(mesh, rest N x 3, weight N, phase N)]. All objects: self.objects.
+        origin: put the objects' own centre there (so they can shrink on the spot)."""
         sways = []
         for (_mn, shadow, swaying), p in self.parts.items():
             v = np.vstack(p["v"])
+            if origin is not None:
+                v = v - np.array(origin, np.float32)
             q = np.vstack(p["q"]) if p["q"] else np.zeros((0, 4), np.int32)
             t = np.vstack(p["t"]) if p["t"] else np.zeros((0, 3), np.int32)
             me = bpy.data.meshes.new(self.name)
@@ -180,6 +194,8 @@ class Geo:
             me.materials.append(p["m"])
             ob = bpy.data.objects.new(self.name, me)
             bpy.context.scene.collection.objects.link(ob)
+            if origin is not None:
+                ob.location = origin
             if not shadow:
                 ob.visible_shadow = False
             self.objects.append(ob)
@@ -727,7 +743,11 @@ def build(rng, lk):
     rim = S._noise_mat("kid_path_rim", "#f0cfa3", "#e9c596", scale=22.0, rough=0.88, bump=0.0, detail=2)
     leaf = [_tones("kid_leaf_mint", "#8fdcb4", "#b3ecc9", "#74c9a3"), _tones("kid_leaf_peach", "#ffc6a8", "#ffdcc4", "#f5ac90"),
             _tones("kid_leaf_lilac", "#cdb8f2", "#e0d2fa", "#b7a0e6"), _tones("kid_leaf_green", "#7fcf8a", "#a5e19d", "#68bd7f")]
-    trunk = mat("kid_trunk", "#c8946a", 0.8)
+    trunk = S._noise_mat("kid_trunk", "#cf9c72", "#b98558", scale=150.0, rough=0.85, bump=0.0, detail=3)   # blotchy bark
+    knot = mat("kid_trunk_knot", "#ad7a52", 0.85)
+    dapple = mat("kid_dapple", "#74c880", 0.92, spec=0.1)             # soft leaf-shadow patches on the grass
+    toy = dict(ball=mat("kid_toy_ball", "#ffd76a", 0.45), band=mat("kid_toy_band", "#8fc7ff", 0.45),
+               pail=mat("kid_toy_pail", "#9ad8e6", 0.5), wood=mat("kid_toy_wood", "#e0b78c", 0.8), wood_lt=mat("kid_toy_wood_lt", "#f3d9b5", 0.8))
     blades = [mat("kid_blade_a", "#6fc777", 0.9), mat("kid_blade_b", "#9ade84", 0.9), mat("kid_blade_c", "#84d38b", 0.9)]
     stem_g = mat("kid_fl_stem", "#79c97b", 0.85)
     petals = [mat("kid_fl_pink", "#ff9fc4", 0.6), mat("kid_fl_yellow", "#ffe066", 0.6),
@@ -752,6 +772,13 @@ def build(rng, lk):
              fence=mat("kid_fence", "#fff6e8", 0.7), fence_dk=mat("kid_fence_dk", "#f3dcc0", 0.7), petals=petals)
     smoke_m = mat("kid_smoke", "#fbf7ff", 1.0, emit=0.25)
     G = Geo("kids_meadow")
+    groups_lens = []                                       # (Geo, x, y, radius): plants that duck away from the lens
+
+    def lens_group(x, y, rad):
+        g = Geo("kids_meadow_fg")
+        groups_lens.append((g, x, y, rad))
+        return g
+
     _path(G, sand, rim)
     _terrain(G, ground)
     ferns = [mat("kid_fern_a", "#63c79a", 0.85), mat("kid_fern_b", "#7ad3a0", 0.85)]
@@ -785,6 +812,39 @@ def build(rng, lk):
             _fork_tree(G, rng, x, y, s, leaf[kind], trunk, apple if k in (1, 8) else None)
         else:
             _tree(G, rng, x, y, s, leaf[kind], trunk, extra, em)
+    for k, (x, y) in enumerate(TREES + SIDE_TREES[:8] + SAPLINGS):   # bark knots and soft leaf-shadow patches
+        G.dz = 0.0
+        if k < len(TREES):
+            for j in range(2):
+                a = rng.uniform(0.9, 2.3)
+                G.blob((x + math.cos(a) * 0.5, y + math.sin(a) * 0.5, rng.uniform(1.3, 3.4)), (0.2, 0.2, 0.3), knot, 8, 6)
+        if ground_z(x, y) > 0:
+            continue
+        for j in range(4 if k >= len(TREES) + 8 else 9):
+            a, d = rng.uniform(0, 6.28), rng.uniform(1.6, 5.2) * (0.6 if k >= len(TREES) + 8 else 1.0)
+            px, py = x + 1.2 + math.cos(a) * d, y - 0.4 + math.sin(a) * d * 0.8
+            if _in_clearing(px, py, 1.4) or _on_path(px, py, 1.0) or _near_house(px, py, 6.0):
+                continue
+            r = rng.uniform(0.45, 1.1)
+            th = np.linspace(0, 2 * np.pi, 14, endpoint=False) + rng.uniform(0, 3.1)
+            rr = r * (1.0 + 0.18 * np.sin(3 * th + j))
+            v = np.zeros((15, 3), np.float32)
+            v[1:, 0], v[1:, 1] = px + rr * 1.25 * np.cos(th), py + rr * np.sin(th)
+            v[0, 0], v[0, 1] = px, py
+            v[:, 2] = 0.02
+            G.raw(v, None, [(0, 1 + i, 1 + (i + 1) % 14) for i in range(14)], dapple, shadow=False)
+    # ---- "someone plays here": a ball and a pail in the garden, a log seat and a stump under the apple tree
+    G.blob((hx - 4.9, hy + 4.9, 0.62), (0.62, 0.62, 0.62), toy["ball"], 14, 9)
+    G.blob((hx - 4.9, hy + 4.9, 0.62), (0.64, 0.64, 0.2), toy["band"], 14, 5)
+    bx, by = hx - 3.3, hy + 6.5
+    G.tube([(bx, by, 0.0), (bx, by, 0.75)], [0.34, 0.45], toy["pail"], segs=12, cap=0.15)
+    G.tube([(bx + 0.45 * math.cos(t), by, 0.72 + 0.5 * math.sin(t)) for t in np.linspace(0, math.pi, 9)], 0.05, toy["wood_lt"], segs=5)
+    G.tube([(18.0, -11.3, 0.55), (20.4, -10.6, 0.55)], [0.55, 0.55], toy["wood"], segs=12, cap=0.12)
+    for ex, ey in ((17.93, -11.32), (20.47, -10.58)):
+        G.blob((ex, ey, 0.55), (0.1, 0.44, 0.44), toy["wood_lt"], 10, 6, rot=_rot(0, 0.28))
+    G.tube([(21.6, -12.4, 0.0), (21.6, -12.4, 0.6)], [0.62, 0.55], toy["wood"], segs=12, cap=0.1)
+    G.blob((21.6, -12.4, 0.62), (0.46, 0.46, 0.06), toy["wood_lt"], 12, 4)
+    G.blob((21.5, -12.3, 0.95), (0.3, 0.3, 0.3), apple[0], 10, 7)
     for k, (x, y) in enumerate(SIDE_TREES):               # the sides and beside the camera side: runs and turned cameras
         G.dz = ground_z(x, y)
         if k % 3 == 1:
@@ -798,8 +858,7 @@ def build(rng, lk):
         G.dz = ground_z(x, y)
         _tree(G, rng, x, y, rng.uniform(1.0, 1.5), leaf[(k + 2) % 4], trunk, detail=0.5, sway=False)
     for k, (x, y) in enumerate(SAPLINGS):                  # slim young trees beside the running strip
-        G.dz = 0.0
-        _sapling(G, rng, x, y, rng.uniform(0.9, 1.1), leaf[(k * 3 + 1) % 4], trunk)
+        _sapling(lens_group(x, y, 1.8), rng, x, y, rng.uniform(0.9, 1.1), leaf[(k * 3 + 1) % 4], trunk)
 
     # ---- bushes: behind, at the sides, and a few far beside the camera side
     for k in range(44):
@@ -817,8 +876,9 @@ def build(rng, lk):
             s = min(s, 1.0)
             if (x / 17.0) ** 2 + (y / 13.0) ** 2 < 1.0:
                 continue
-        G.dz = ground_z(x, y)
-        _bush(G, rng, x, y, s, leaf[(k + 1) % 4], berry if k % 4 == 0 else (bloss[0] if k % 4 == 2 else None))
+        Gb = lens_group(x, y, 1.8 * s) if math.hypot(x, y) < 46 else G
+        Gb.dz = ground_z(x, y)
+        _bush(Gb, rng, x, y, s, leaf[(k + 1) % 4], berry if k % 4 == 0 else (bloss[0] if k % 4 == 2 else None))
     G.dz = 0.0
     for a, s in ((-1.25, 1.0), (1.2, 0.85)):               # two garden bushes inside the fence
         _bush(G, rng, hx + math.sin(a) * 6.3, hy + math.cos(a) * 6.3, s, leaf[3 if a < 0 else 0], bloss[1] if a < 0 else None)
@@ -881,21 +941,22 @@ def build(rng, lk):
     fams = [(-23.0, -9.0), (22.5, -19.0), (-18.5, -31.0), (27.0, 3.0), (-27.5, 9.0), (-19.0, 20.5), (19.5, 23.0), (9.5, -27.5),
             (-33, -34), (34, -30), (-36, 26), (38, 34), (2, -38), (-12, 40), (14, 43), (-44, -8), (47, -4), (-5, -60), (26, -47)]
     for fi, (fx, fy) in enumerate(fams):
+        Gf = lens_group(fx, fy, 3.6)
         for j in range(rng.randint(4, 6)):
             x, y = fx + rng.gauss(0, 1.5), fy + rng.gauss(0, 1.2)
             if not free_ground(x, y, 0.8) or _low(x, y) and (x / 17.5) ** 2 + (y / 13.5) ** 2 < 1.0 or _near_house(x, y, 9.0):
                 continue
-            G.dz = ground_z(x, y)
+            Gf.dz = ground_z(x, y)
             near = _low(x, y)
             kind = (j + fi) % 3
             if kind == 0:
-                _fern(G, rng, x, y, rng.uniform(0.55, 0.7) if near else rng.uniform(0.9, 1.3), ferns)
+                _fern(Gf, rng, x, y, rng.uniform(0.55, 0.7) if near else rng.uniform(0.9, 1.3), ferns)
             elif kind == 1:
-                _tuft(G, rng, x, y, rng.uniform(0.5, 0.6) if near else rng.uniform(1.2, 1.9), blades)
+                _tuft(Gf, rng, x, y, rng.uniform(0.5, 0.6) if near else rng.uniform(1.2, 1.9), blades)
             else:
                 r = rng.uniform(0.3, 0.45) if near else rng.uniform(0.55, 1.1)
-                G.blob((x, y, r * 0.28), (r * rng.uniform(1.0, 1.35), r, r * 0.7), rock[(j + fi) % 3], 12, 8, rot=_rot(0, rng.uniform(0, 3.1)))
-                G.blob((x + r * 1.05, y + r * 0.3, r * 0.14), (r * 0.5, r * 0.45, r * 0.36), rock[(j + fi + 1) % 3], 10, 6)
+                Gf.blob((x, y, r * 0.28), (r * rng.uniform(1.0, 1.35), r, r * 0.7), rock[(j + fi) % 3], 12, 8, rot=_rot(0, rng.uniform(0, 3.1)))
+                Gf.blob((x + r * 1.05, y + r * 0.3, r * 0.14), (r * 0.5, r * 0.45, r * 0.36), rock[(j + fi + 1) % 3], 10, 6)
     G.dz = 0.0
     for k in range(64):                                   # a soft fringe along the sides of the clearing
         a = 2 * math.pi * k / 64
@@ -958,6 +1019,11 @@ def build(rng, lk):
                    rot=_rot(0, rng.uniform(0, 3.1)))
 
     sways = G.build()
+    lens = []
+    for g, x, y, rad in groups_lens:
+        if g.parts:
+            sways += g.build(origin=(x, y, 0.0))
+            lens.append((g.objects, x, y, rad, [1.0]))
 
     # ---- things that move as objects: clouds, smoke, butterflies
     clouds = []
@@ -1001,6 +1067,15 @@ def build(rng, lk):
 
     def update(t, fr=None):
         """Pose everything for story time t (seconds). t None = motion switched off: the rest pose."""
+        cam = (fr or {}).get("cam") or {}
+        cp, tg = cam.get("pos"), cam.get("target")
+        if cp:                                            # plants never fill the lens: they shrink on the spot near it
+            for objs, x, y, rad, cur in lens:
+                g = _smooth(rad + 2.0, rad + 5.5, math.hypot(cp[0] - x, cp[1] - y))
+                if abs(g - cur[0]) > 1e-4:
+                    cur[0] = g
+                    for o in objs:
+                        o.scale = (g, g, g)
         if t is None:
             if not state["off"]:
                 state["off"] = True
@@ -1025,8 +1100,6 @@ def build(rng, lk):
             root.location = (xx, y, z + 3.0 * math.sin(2 * math.pi * t / LOOP_T + k))
             root.scale = (g, g, g)
         smoke(t)
-        cam = (fr or {}).get("cam") or {}
-        cp, tg = cam.get("pos"), cam.get("target")
         for root, wings, (cx, cy), (ax, ay), ph in flies:
             u = 2 * math.pi * t / LOOP_T + ph
             x, y = cx + ax * math.sin(u), cy + ay * math.sin(2 * u)
@@ -1052,9 +1125,7 @@ def build(rng, lk):
                     g = min(g, _smooth(4.0, 7.0, math.degrees(math.acos(max(-1.0, min(1.0, cosang))))))  # nor by the subject
             root.scale = (g, g, g)
 
-    if os.environ.get("SET_MOTION", "1").lower() in ("0", "off", "false"):
-        update(None)
-    else:
-        update(0.0)
-        if hasattr(S, "SET_UPDATERS"):
-            S.SET_UPDATERS.append(update)
+    update(None if os.environ.get("SET_MOTION", "1").lower() in ("0", "off", "false") else 0.0)
+    state["off"] = False
+    if hasattr(S, "SET_UPDATERS"):                        # sets.update_effects calls it every frame (t None = motion off)
+        S.SET_UPDATERS.append(update)
