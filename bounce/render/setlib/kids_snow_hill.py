@@ -1,9 +1,9 @@
 """kids_snow_hill: daytime snowy hill for the kids-animation style (saved set; metadata in kids_snow_hill.json).
 
 The winter partner of kids_meadow, same round-blob shapes. Actors stand on a flat packed-snow yard at the origin
-(a slightly bluer oval, 11 x 7). Behind them (-y): a plain round snow house with a round door and two warm yellow
-windows at (-9, -26); a gentle sled slope that comes down from its top at (20, -33, z 6) to its foot near
-(13, -15.5), with a smooth blue track and a line of round apricot flags; a small frozen pond at (-22, -16);
+(a slightly bluer oval, 11 x 7). Behind them (-y): a plain round snow house at (-9, -26) with a round door and one small warm
+window (a whole wooden cross in front of the glass); a gentle sled slope that comes down from its top at (20, -33, z 6) to its foot near
+(13, -15.5), with a smooth blue track and a flag line (poles, one sagging rope, half-moon cloth flags); a small frozen pond at (-22, -16);
 lollipop trees in frosty teal wearing snow caps; low snow drifts, a footprint trail to the house and little ice
 pebbles; far behind, round lilac and sky-blue snow hills. Nothing sharp, nothing dark. The camera side (+y) stays
 open, and inside a ring of about 19 studs round the
@@ -27,13 +27,42 @@ class Blobs:
         self.name = name
         self.parts = {}
 
-    def add(self, center, radii, material, segs=20, rings=12):
+    def add(self, center, radii, material, segs=20, rings=12, axes=None):
+        """axes = (ax, ay, az): three unit vectors the blob's own x, y, z point along (a round window that lies
+        flat ON a curved wall, not across it)."""
         bm = self.parts.setdefault(material, bmesh.new())
         geom = bmesh.ops.create_uvsphere(bm, u_segments=segs, v_segments=rings, radius=1.0)
         for v in geom["verts"]:
-            v.co.x = center[0] + v.co.x * radii[0]
-            v.co.y = center[1] + v.co.y * radii[1]
-            v.co.z = center[2] + v.co.z * radii[2]
+            lx, ly, lz = v.co.x * radii[0], v.co.y * radii[1], v.co.z * radii[2]
+            if axes is None:
+                v.co.x, v.co.y, v.co.z = center[0] + lx, center[1] + ly, center[2] + lz
+            else:
+                v.co.x, v.co.y, v.co.z = (center[i] + lx * axes[0][i] + ly * axes[1][i] + lz * axes[2][i] for i in range(3))
+
+    def bar(self, a, b, r, material, segs=8):
+        """A round stick from a to b (window bars, the rope of the flag line)."""
+        from mathutils import Vector
+        bm = self.parts.setdefault(material, bmesh.new())
+        a, b = Vector(a), Vector(b)
+        t = (b - a).normalized()
+        u = t.cross(Vector((0, 0, 1)) if abs(t.z) < 0.9 else Vector((1, 0, 0))).normalized()
+        w = t.cross(u)
+        rows = []
+        for p, k in ((a - t * r * 0.6, 0.55), (a, 1.0), (b, 1.0), (b + t * r * 0.6, 0.55)):
+            rows.append([bm.verts.new(p + (u * math.cos(2 * math.pi * i / segs) + w * math.sin(2 * math.pi * i / segs)) * r * k)
+                         for i in range(segs)])
+        for A, B_ in zip(rows, rows[1:]):
+            for i in range(segs):
+                bm.faces.new((A[i], A[(i + 1) % segs], B_[(i + 1) % segs], B_[i]))
+        bm.faces.new(rows[0][::-1])
+        bm.faces.new(rows[-1])
+
+    def fan(self, pts, material):
+        """A flat piece: pts[0] is the middle, the rest go round it (cloth flags)."""
+        bm = self.parts.setdefault(material, bmesh.new())
+        vs = [bm.verts.new(p) for p in pts]
+        for i in range(1, len(vs) - 1):
+            bm.faces.new((vs[0], vs[i], vs[i + 1]))
 
     def cyl(self, base, r, h, material, segs=14):
         bm = self.parts.setdefault(material, bmesh.new())
@@ -119,6 +148,11 @@ def _on_slope(x, y, pad=0.0):
     return -0.75 - pad / SLOPE_LEN < t < 1.12 + pad / SLOPE_LEN and abs(d) < 10.5 + pad
 
 
+def ground_kind(x, y):
+    """sets.ground_kind: snow everywhere (the pond's ice too)."""
+    return "snow"
+
+
 def _clear(x, y):
     """Keep the stage and the camera side open."""
     return not (-16 < x < 16 and -9 < y < 60)
@@ -136,6 +170,16 @@ def _free(x, y, pad=0.0):
     if ((x - POND[0]) / (8.0 + pad)) ** 2 + ((y - POND[1]) / (5.6 + pad)) ** 2 < 1.0:
         return False
     return True
+
+
+def _drift(B, x, y, rx, rz, m, k):
+    """A snow drift the wind left: wide and low, two or three soft mounds run together, straight on the snow
+    (no darker dish under it: that made a bun on a plate)."""
+    sg = 1 if k % 2 else -1
+    B.add((x, y, 0.0), (rx * 1.3, rx * 1.0, rz * 0.62), m, segs=20, rings=10)
+    B.add((x + sg * rx * 0.95, y + rx * 0.25, 0.0), (rx * 0.85, rx * 0.7, rz * 0.4), m, segs=16, rings=8)
+    if k % 3:
+        B.add((x - sg * rx * 0.8, y - rx * 0.3, 0.0), (rx * 0.7, rx * 0.55, rz * 0.3), m, segs=16, rings=8)
 
 
 def build(rng, lk):
@@ -169,24 +213,36 @@ def build(rng, lk):
     B.add((hx + 0.2, hy + 4.3, 0.0), (2.5, 2.3, 4.1), dome, segs=22, rings=12)      # round porch
     B.add((hx + 0.2, hy + 6.2, 0.0), (1.55, 0.5, 3.5), door, segs=18, rings=12)     # round door, 3.5 high
     B.add((hx + 0.95, hy + 6.62, 1.7), (0.17, 0.12, 0.17), knob, segs=10, rings=6)
-    for sx in (-1, 1):                                                              # warm windows
-        a = math.radians(47) * sx
-        wx, wy = hx + 4.15 * math.sin(a), hy + 4.15 * math.cos(a)
-        B.add((wx, wy, 3.5), (1.15, 0.42, 1.15), drift, segs=16, rings=10)             # soft snow frame
-        nx, ny = math.sin(a), math.cos(a)
-        B.add((wx + 0.12 * nx, wy + 0.12 * ny, 3.5), (0.95, 0.5, 0.95), window, segs=16, rings=10)
-        cx, cy = wx + 0.5 * nx, wy + 0.5 * ny                                           # round window bars + sill snow
-        B.add((cx, cy, 3.5), (0.11, 0.2, 0.92), dome, segs=8, rings=8)
-        B.add((cx, cy, 3.5), (0.92 * abs(ny) + 0.11, 0.92 * abs(nx) + 0.11, 0.11), dome, segs=10, rings=6)
-        B.add((cx, cy, 2.5), (1.25 * abs(ny) + 0.3, 1.25 * abs(nx) + 0.3, 0.3), drift, segs=12, rings=6)
+    # ONE warm window (two round yellow windows over the door made the house a staring face): small, lying flat
+    # on the dome, a soft snow frame round it, a whole wooden cross IN FRONT of the glass, snow on the sill
+    a = math.radians(47)
+    wz = 3.3
+    rho = 5.0 * math.sqrt(1 - (wz / 6.5) ** 2)
+    nh, nz = rho / 25.0, wz / 42.25
+    ln = math.hypot(nh, nz)
+    nh, nz = nh / ln, nz / ln
+    n_ = (nh * math.sin(a), nh * math.cos(a), nz)                                    # out of the wall
+    t_ = (math.cos(a), -math.sin(a), 0.0)                                            # along the wall
+    w_ = (-nz * math.sin(a), -nz * math.cos(a), nh)                                  # up the wall
+    wc = (hx + rho * math.sin(a), hy + rho * math.cos(a), wz)
+    at = lambda dn, dt=0.0, dw=0.0: tuple(wc[i] + n_[i] * dn + t_[i] * dt + w_[i] * dw for i in range(3))
+    axes = (t_, n_, w_)
+    B.add(at(0.0), (0.98, 0.34, 0.98), drift, segs=20, rings=10, axes=axes)          # soft snow frame
+    B.add(at(0.12), (0.7, 0.3, 0.7), window, segs=20, rings=10, axes=axes)           # the glass
+    B.bar(at(0.42, -0.62), at(0.42, 0.62), 0.065, door)                              # the cross, whole, in front
+    B.bar(at(0.42, 0.0, -0.62), at(0.42, 0.0, 0.62), 0.065, door)
+    B.add(at(0.3, 0.0, -0.95), (0.95, 0.42, 0.26), drift, segs=14, rings=6, axes=axes)   # snow on the sill
 
     # ---------------- sled slope, back right ----------------
     B.sheet(2.0, -50.0, 38.0, -11.0, 36, 39, lambda x, y: slope_z(x, y) - 0.04, drift)
 
     B.strip(lambda t, d: (TOP[0] + _DX * t - _UY * d, TOP[1] + _DY * t + _UX * d), -0.04, 1.06, -1.5, 1.5, 40, 4,
             lambda x, y: slope_z(x, y) + 0.05, shade)                                # the smooth sled track
-    B.add((END[0] + _UX * 2.0, END[1] + _UY * 2.0, 0.0), (1.7, 1.9, 0.05), shade, segs=20, rings=6)   # run-out
-    # a line of round flags beside the run (far side from the stage)
+    for kk, (rr, mm) in enumerate(((3.4, mat("snow_runout", "#B4C8E3", 0.9)), (2.2, mat("snow_runout2", "#ABC1DD", 0.9)))):
+        B.add((END[0] + _UX * (1.6 + 0.5 * kk), END[1] + _UY * (1.6 + 0.5 * kk), 0.0), (rr * 0.8, rr, 0.03 + 0.01 * kk), mm,
+              segs=24, rings=6)                                                      # run-out: the track fades out wide
+    # a flag line beside the run (far side from the stage): three poles, ONE sagging rope from top to top, and
+    # half-moon cloth flags hanging from the rope by their straight edge (the same line as on kids_track)
     poles = []
     for t in (0.0, 0.5, 1.0):
         px = TOP[0] + _DX * t + _UY * -5.0
@@ -194,14 +250,25 @@ def build(rng, lk):
         pz = slope_z(px, py)
         B.cyl((px, py, pz - 0.3), 0.16, 3.5, trunk, segs=10)
         B.add((px, py, pz + 3.3), (0.3, 0.3, 0.3), drift, segs=10, rings=6)
+        B.add((px, py, pz), (0.6, 0.6, 0.25), drift, segs=10, rings=6)                 # snow at the foot
         poles.append((px, py, pz + 3.0))
     k = 0
     for (ax, ay, az), (bx, by, bz) in zip(poles, poles[1:]):
+        ln = math.hypot(bx - ax, by - ay)
+        dx, dy = (bx - ax) / ln, (by - ay) / ln
+        rope = [(ax + (bx - ax) * i / 14, ay + (by - ay) * i / 14, az + (bz - az) * i / 14 - 0.9 * 4 * (i / 14) * (1 - i / 14))
+                for i in range(15)]
+        for p, q in zip(rope, rope[1:]):
+            B.bar(p, q, 0.045, door, segs=5)
         for i in range(1, 7):
             u = i / 7
-            sag = 0.9 * 4 * u * (1 - u)
-            B.add((ax + (bx - ax) * u, ay + (by - ay) * u, az + (bz - az) * u - sag - 0.3),
-                  (0.34, 0.12, 0.4), flags[k % 2], segs=10, rings=6)
+            cx, cy = ax + (bx - ax) * u, ay + (by - ay) * u
+            cz = az + (bz - az) * u - 0.9 * 4 * u * (1 - u) - 0.03
+            slope_ = (bz - az) / ln - 0.9 * 4 * (1 - 2 * u) / ln                     # the rope's own tilt here
+            r = 0.5
+            B.fan([(cx, cy, cz)] + [(cx - dx * r * math.cos(th), cy - dy * r * math.cos(th) + 0.02 * math.sin(3 * th),
+                                     cz - slope_ * r * math.cos(th) - r * 1.15 * math.sin(th))
+                                    for th in [math.pi * j / 10 for j in range(11)]], flags[k % 2])
             k += 1
 
     # ---------------- frozen pond, left ----------------
@@ -223,8 +290,8 @@ def build(rng, lk):
         s = rng.uniform(0.85, 1.2)
         B.cyl((x, y, 0.0), 0.55 * s, 5.5 * s, trunk)
         cz = 5.5 * s + 2.4 * s
-        B.add((x, y, cz), (3.0 * s, 3.0 * s, 2.8 * s), leaf[k % len(leaf)], segs=22, rings=12)
-        B.add((x, y, cz + 1.25 * s), (2.55 * s, 2.55 * s, 1.75 * s), drift, segs=20, rings=10)       # snow cap
+        B.add((x, y, cz), (3.0 * s, 3.0 * s, 2.8 * s), leaf[k % len(leaf)], segs=40, rings=20)
+        B.add((x, y, cz + 1.25 * s), (2.55 * s, 2.55 * s, 1.75 * s), drift, segs=40, rings=20)       # snow cap (fine mesh: a smooth edge)
         B.add((x, y, 0.0), (1.5 * s, 1.5 * s, 0.5 * s), drift, segs=14, rings=8)                      # snow at the foot
 
     # ---------------- front layer (y -6 .. -12): cameras circle the friends out to about 18 studs, so inside
@@ -233,8 +300,7 @@ def build(rng, lk):
         B.add((x, y, 0.0), (rx, rx * 0.8, 0.38), drift, segs=18, rings=6)
     for x, y, rx, rz in ((-21.0, -5.0, 2.0, 1.5), (21.0, -4.0, 2.2, 1.4), (22.5, -10.0, 1.6, 1.1),
                          (-17.5, -13.5, 1.8, 1.2), (4.0, -20.5, 2.2, 1.3), (-3.5, -21.0, 1.7, 1.0)):
-        B.add((x, y, 0.0), (rx * 1.12, rx * 0.95, 0.3), shade, segs=18, rings=6)
-        B.add((x, y, 0.0), (rx, rx * 0.8, rz), drift, segs=18, rings=10)
+        _drift(B, x, y, rx, rz, drift, int(x * 3 + y))
     # ---------------- drifts everywhere else (middle layer and sides) ----------------
     for k in range(34):
         a, r = rng.uniform(math.pi * 0.95, math.pi * 2.05), rng.uniform(14, 62)
@@ -242,8 +308,7 @@ def build(rng, lk):
         if not _free(x, y, 1.5) or math.hypot(x, y) < 22:
             continue
         s = rng.uniform(1.0, 2.1)
-        B.add((x, y, 0.0), (1.9 * s, 1.6 * s, 0.3), shade, segs=16, rings=6)
-        B.add((x, y, 0.0), (1.7 * s, 1.4 * s, 1.0 * s), drift, segs=16, rings=10)
+        _drift(B, x, y, 1.7 * s, 1.0 * s, drift, k)
 
     # ---------------- footprint trail from the yard to the snow house door ----------------
     n = 17
@@ -252,7 +317,7 @@ def build(rng, lk):
         x = -1.5 + (hx + 0.2 + 1.5) * t + math.sin(t * math.pi * 2) * 1.6
         y = -7.6 + (hy + 8.0 + 7.6) * t
         side = 0.42 if k % 2 else -0.42
-        B.add((x + side, y, 0.0), (0.3, 0.44, 0.035), shade, segs=10, rings=6)
+        B.add((x + side, y + (0.25 if k % 2 else 0.0), 0.0), (0.27, 0.42, 0.008), shade, segs=12, rings=4)   # flat prints, left / right in turn
 
     # ---------------- little ice pebbles and snow lumps (none on the yard or right before the camera) -------------
     for k in range(150):

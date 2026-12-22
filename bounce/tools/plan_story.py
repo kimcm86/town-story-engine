@@ -932,7 +932,7 @@ def build_beat(plan, i):
             # the fall-back for a pop carried over a cut ("age")
             S.effect(t, "confetti", pos=(round(px + mx * cs - my * sn, 3), round(py + mx * sn + my * cs, 3), round(mz, 3)),
                      aim=(round(ax * cs - ay * sn, 4), round(ax * sn + ay * cs, 4), az), seed=d.get("seed", 7),
-                     n=d.get("n", 110), streamers=d.get("streamers", 12), dur=d.get("dur", 3.6), age=d.get("age", 0.0),
+                     n=d.get("n", 220), streamers=d.get("streamers", 12), dur=d.get("dur", 6.0), age=d.get("age", 0.0),
                      speed=d.get("speed", 1.0), size=d.get("size", 1.0), holder=a.name, mouth_z=info["mouth_z"])
             if not d.get("age"):
                 S.effect(t, "sfx", name=d.get("sfx", "ui_pop"), gain=0.7)

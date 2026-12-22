@@ -186,7 +186,8 @@ Characters use the furniture and do the thing the line says, instead of standing
 
 - **Party popper (kids, 2026-12-22):** `{"who": "tali", "do": "hold", "item": "party_popper", "at": 0}` raises the
   right arm up and out to the holder's side (the prop's `hold_pose`), then `{"who": "tali", "do": "popper", "at": "w0"}`
-  pops it: 110 paper petals and 12 streamers burst up and out of the cone and flutter down for 3.6 s
+  pops it: 220 small paper slips and 12 streamers come out of the cone in one stream (the cone's own loose paper
+  leaves with them: it is almost empty afterwards) and flutter down for 6 s
   (`render/popfx.py`, effect kind `confetti`; seeded, a formula of time, no flash, no smoke) with a soft `ui_pop`
   sound. The friend acts it: a small gather 0.3 s before, arm up, recoil, the open-eyed laugh `pop_joy` (no blink
   while it shows; `"act": false` = effect only). The mouth and the aim are read from the held prop at the pop frame,
@@ -552,8 +553,8 @@ For kids shots of hands, use `"height": "shoulder"`: at "chest" the camera sits 
 
 Pastel sports field with a four-lane oval track (`render/setlib/kids_track.py`, places in its json). The origin is
 the middle of the start line and the friends run toward +y: lanes x = -8.25, -2.75, 2.75, 8.25 (5.5 wide), start
-y 0 (stand at y -1.7), chequered finish y 64 (put `finish_ribbon_low` there), balloon arch y 68. The starter stands
-at `starter` (14.5, 1.5, yaw 0 .. 25: the popper arm points away from the lanes). Side props (`puddle`, `swing_set` with yaw 90, `sandbox`) go on `side_west_1..3` or
+y 0 (stand at y -1.7), chequered finish y 64 (put `finish_ribbon_long` there: one tape across all four lanes, posts at x = +-12; `finish_ribbon_low` is only 8.4 wide), balloon arch y 68. The starter stands
+at `starter` (14.5, 1.5, yaw 0 .. 25: the popper arm points away from the lanes). Side props (`puddle_kids`, never the dark `puddle`; `swing_set_kids` with yaw 90; `sandbox`) go on `side_west_1..3` or
 `side_in_1..3`. Cameras: anywhere in x -23.5 .. 31 (nothing taller than 0.5 except the slim marker flags at
 x +-12.9, listed with everything else a tracking shot passes under `pass_by_things`; put `"pass_by": true` on such a shot); in front of the runners the
 straight is clear from y -8 to 110. Whole oval: aim at (25, 32) from about 150 up. Grass, flags, balloons and
@@ -689,6 +690,12 @@ the friend's next smooth run, which then starts with a burst (fast pick-up, deep
 (squash), flies on an arc with split legs and arms up, lands (squash + sand puff) and either runs on (next `run`
 verb) or stops in two small steps. Give `to` = the landing point. With no run before it, it adds its own run-up.
 Options: `"height": 2.3`, `"puff": "sand" | "dust" | "none"`.
+
+**Dust follows the ground (kids sets, 2026-12-22).** Every `dust` effect (landings, bursts, running feet) is drawn
+by what the ground is at that spot (`sets.ground_kind`: the set's own `ground_kind(x, y)`, a `sandbox` or puddle
+prop first): grass = a few small blades that hop up, no cloud; sand = small pale see-through puffs; the rubber
+track and puddles = nothing; snow = small snow puffs. Other sets are unchanged. The drifting seeds of the
+`kids_golden` look are fewer, smaller and butter yellow, and none is drawn in front of the track.
 `{"who": "nubi", "do": "run", "to": [-4.6, 0.5], "at": 0.25, "pace": 0.6}`, `{"who": "nubi", "do": "leap", "to": [0, 0.5], "at": 0.9}`
 
 **Splash jump (puddle)** (`bounce/moves/kidjump.py`): crouch (0.3 s from `at`), high jump, landing squash with

@@ -2,8 +2,7 @@
 
 ONLY=<one floor prop> whose propinfo entry has "spots" (places to stand on it) also draws a use test (2026-12-22):
 a second copy on the stage (the origin) with its "test_with" props (e.g. puddles under stepping stones) and the
-STAND friends (default HOLDER; comma list, e.g. pipo,tali) standing on spots at z = 0, the height jump / hop land
-at; the bare first copy is also seen along its row (every spot in frame). Then: from above, from the side, the friends
+STAND friends (default HOLDER; comma list, e.g. pipo,tali) standing on the spots (at each spot's own z); the bare first copy is also seen along its row (every spot in frame). Then: from above, from the side, the friends
 together, and each friend's feet.
 
 ONLY=<one floor prop> with "seats" or "pull_spots" in propinfo (the sled, 2026-12-22) adds two pictures of a second
@@ -70,6 +69,8 @@ def build():
         spots = info["spots"]
         pick = [0, len(spots) - 1, len(spots) // 2] if len(spots) >= 3 else list(range(len(spots)))
         actors = [S.actor("s_" + w, avatar=w, x=spots[i][0], y=spots[i][1], yaw=0) for w, i in zip(STAND, pick)]
+        for a_, i in zip(actors, pick):             # on top of the spot (stone tops are above the ground)
+            a_.ch["root.z"].default = spots[i][2] if len(spots[i]) > 2 else 0.0
         box = dict(pos=(0.0, 0.0, 0.0), size=(max(sx, 1.5), max(sy, 1.5), 1.5))
         C.shot(S, k / 24, dict(pos=(-35.0, 0.0, 0.0), size=(max(sx, 1.5), max(sx, 1.5) * 0.5, 1.5), yaw=20), size="wide",
                height="high", az=72, move="hold")            # the bare first copy along its row: every spot

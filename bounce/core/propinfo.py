@@ -83,14 +83,19 @@ PROPS = {
     "pizza_box_open": dict(size=(2.4, 2.4, 2.6), hand=True),
     "finish_ribbon": dict(size=(8.4, 0.6, 4.8)),
     "finish_ribbon_low": dict(size=(8.4, 0.6, 4.8)),     # kids: tape at 0.95 (belly height at scale 1.4)
+    # the tape for the whole kids track (4 lanes): posts at x = +-12.0, outside the lanes; tape 0.95 in the middle
+    "finish_ribbon_long": dict(size=(24.9, 0.9, 2.0)),
     # kids asset batch 1 (2026-12-21)
-    # stepping_stones: spots = the five stone tops (x, y, z) in prop space, left to right: hop targets (the engine
-    # does not read them yet; proptest stands friends on them). test_with: the recommended water under the stones
-    # (prop, dx, dy[, dz]): three overlapping puddles, so all five stones are over water; proptest lays them out.
-    "stepping_stones": dict(size=(10.5, 2.5, 0.17),
-                            spots=((-4.4, 0.35, 0.17), (-2.2, -0.35, 0.17), (0.0, 0.35, 0.17), (2.2, -0.35, 0.17),
-                                   (4.4, 0.35, 0.17)),
-                            test_with=(("puddle", -3.3, 0.0), ("puddle", 0.0, 0.0, 0.006), ("puddle", 3.3, 0.0))),
+    # stepping_stones: spots = the five stone tops (x, y, z) in prop space, left to right: hop targets. The tops are
+    # 0.26 up (2026-12-22: thick enough to stand clear of a kids puddle and of the meadow path), so a friend ON a
+    # stone stands at z = 0.26, not 0 (the engine does not read spots yet: give the hop / stand that height;
+    # proptest stands friends at the spot's z). test_with: the recommended water under the stones
+    # (prop, dx, dy[, dz]): three overlapping kids puddles, so all five stones are over water; proptest lays them out.
+    "stepping_stones": dict(size=(10.5, 2.5, 0.26),
+                            spots=((-4.4, 0.35, 0.26), (-2.2, -0.35, 0.26), (0.0, 0.35, 0.26), (2.2, -0.35, 0.26),
+                                   (4.4, 0.35, 0.26)),
+                            test_with=(("puddle_kids", -3.3, 0.0), ("puddle_kids", 0.0, 0.0, 0.004),
+                                       ("puddle_kids", 3.3, 0.0))),
     # umbrella: the BIG shared one (canopy 6.5 wide, eight flat panels between eight ribs: two friends under it
     # besides the holder). big_hand=True: a hand prop that is allowed past the 3-stud hand limit;
     # tools/asset_check.py also needs its name on the approved list there.

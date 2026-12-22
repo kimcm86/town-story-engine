@@ -11,7 +11,7 @@ def RIB(x=0.0, y=0.0, scale=1.0, **k):
 
 
 def PUD(x, y):
-    return {"prop": "puddle", "name": "puddle", "pos": [x, y, 0]}
+    return {"prop": "puddle_kids", "name": "puddle", "pos": [x, y, 0]}
 
 
 def SWING(x, y, yaw=0):

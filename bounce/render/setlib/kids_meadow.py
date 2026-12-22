@@ -210,6 +210,11 @@ def _in_clearing(x, y, pad=0.0):
     return (x / (11.6 + pad)) ** 2 + (y / (7.6 + pad)) ** 2 < 1.0
 
 
+def ground_kind(x, y):
+    """sets.ground_kind: sand on the clearing and the paths, grass everywhere else."""
+    return "sand" if _in_clearing(x, y, 0.3) or _on_path(x, y, -0.3) else "grass"
+
+
 def _play(x, y):
     """The play zone: friends run here and props stand here. Nothing may stick up."""
     return _in_clearing(x, y, 0.6) or (abs(x) < 9.5 and -14.5 < y < 26.0)
@@ -346,8 +351,9 @@ def _tree(G, rng, x, y, s, tones, trunk, extra=None, extra_mat=None, detail=1.0,
     top = h + 2.4 * s
     sw = (0.0, top + 2.6 * s, 0.26 * s, 0.13 * x + 0.09 * y) if sway else None
     lean = rng.uniform(-0.25, 0.25) * s
-    G.tube([(x, y, -0.1), (x + lean * 0.3, y, h * 0.35), (x + lean * 0.8, y, h * 0.75), (x + lean, y, h + 0.9 * s)],
-           [0.78 * s, 0.56 * s, 0.48 * s, 0.42 * s], trunk, segs=10 if detail >= 1 else 6, sway=sw, cap=None)
+    G.tube([(x, y, -0.15), (x, y, 0.12 * s), (x + lean * 0.05, y, 0.55 * s), (x + lean * 0.3, y, h * 0.35),
+            (x + lean * 0.8, y, h * 0.75), (x + lean, y, h + 0.9 * s)],
+           [1.25 * s, 1.0 * s, 0.74 * s, 0.56 * s, 0.48 * s, 0.42 * s], trunk, segs=14 if detail >= 1 else 6, sway=sw, cap=None)   # the foot spreads into the ground
     cx, cy, cz, r = x + lean, y, top, 2.75 * s
     if detail >= 1:
         for a in (rng.uniform(0.4, 1.2), rng.uniform(2.2, 3.0)):        # two branches into the crown
@@ -496,8 +502,10 @@ def _bush(G, rng, x, y, s, tones, extra_mat=None):
     if extra_mat:
         for k in range(8):
             a, el = rng.uniform(0, 6.28), rng.uniform(0.25, 1.2)
-            G.blob((x + math.cos(a) * math.cos(el) * 1.55 * s, y + math.sin(a) * math.cos(el) * 1.38 * s,
-                    0.45 * s + math.sin(el) * 1.15 * s), (0.2 * s, 0.2 * s, 0.17 * s), extra_mat, 8, 5)
+            bx_, by_, bz_ = (x + math.cos(a) * math.cos(el) * 1.55 * s, y + math.sin(a) * math.cos(el) * 1.38 * s,
+                             0.45 * s + math.sin(el) * 1.15 * s)
+            for dx_, dz_ in ((0.0, 0.0), (0.17 * s, -0.06 * s), (0.07 * s, 0.15 * s)):      # small berries in threes
+                G.blob((bx_ + dx_, by_, bz_ + dz_), (0.115 * s, 0.115 * s, 0.11 * s), extra_mat, 8, 5)
 
 
 def _tuft(G, rng, x, y, hmax, mats, sway=True):
@@ -650,8 +658,16 @@ def _house(G, rng, M):
         G.tube([P(a, -0.95, 4.35, rw + 0.24), P(a, 0.95, 4.35, rw + 0.24)], 0.085, M["frame"], segs=5)
         G.tube([P(a, 0, 3.4, rw + 0.24), P(a, 0, 5.3, rw + 0.24)], 0.085, M["frame"], segs=5)
         G.tube([P(a, -1.0, 3.12, rw + 0.38), P(a, 1.0, 3.12, rw + 0.38)], 0.27, M["door"], segs=8)
-        for k, du in enumerate((-0.7, -0.2, 0.3, 0.75)):
-            G.blob(P(a, du, 3.5, rw + 0.42), (0.21, 0.21, 0.19), M["petals"][(k + (a > 0)) % 4], 8, 5)
+        dv, dt = _daisy()                                 # real little flowers in the box: stem, leaves, a daisy head
+        for k, du in enumerate((-0.72, -0.24, 0.26, 0.74)):
+            top = 3.62 + 0.14 * (k % 2)
+            G.tube([P(a, du, 3.25, rw + 0.4), P(a, du, top, rw + 0.5)], 0.035, M["leaf"], segs=4, shadow=False, cap=None)
+            G.blob(P(a, du - 0.1, 3.42, rw + 0.46), (0.16, 0.1, 0.07), M["leaf"], 8, 4, shadow=False, rot=_rot(0.5, -a))
+            G.blob(P(a, du + 0.12, 3.4, rw + 0.5), (0.15, 0.1, 0.07), M["leaf"], 8, 4, shadow=False, rot=_rot(-0.4, -a))
+            R = _rot(1.0, math.pi - a)                    # the heads look out from the wall and a little up
+            c = np.array(P(a, du, top, rw + 0.52), np.float32)
+            G.raw((dv * 0.26) @ R.T + c, None, dt, M["petals"][(k + (a > 0)) % 4], shadow=False)
+            G.blob(tuple(c + np.array((0, 0, 0.03), np.float32) @ R.T), (0.085, 0.085, 0.06), M["fl_centre"], 8, 5, shadow=False, rot=R)
     # chimney on the cap (back right, so it never sits over the door)
     c0, c1 = (hx + 3.3, hy - 1.2, 8.6), (hx + 3.75, hy - 1.3, 11.15)
     G.tube([c0, c1], [0.8, 0.72], M["chim"], segs=12, cap=None)
@@ -770,7 +786,8 @@ def build(rng, lk):
              window=mat("kid_window", "#ffe9a8", 0.4, emit=0.4), knob=mat("kid_knob", "#ffd76a", 0.4),
              stone=mat("kid_stone", "#d9d3e4", 0.85), stone_lt=mat("kid_stone_lt", "#e8e3ee", 0.85),
              chim=mat("kid_chim", "#f0c9a6", 0.8), chim_lt=mat("kid_chim_lt", "#fff0dc", 0.8), chim_in=mat("kid_chim_in", "#b98f78", 0.9),
-             fence=mat("kid_fence", "#fff6e8", 0.7), fence_dk=mat("kid_fence_dk", "#f3dcc0", 0.7), petals=petals)
+             fence=mat("kid_fence", "#fff6e8", 0.7), fence_dk=mat("kid_fence_dk", "#f3dcc0", 0.7), petals=petals,
+             leaf=mat("kid_box_leaf", "#79c97b", 0.85), fl_centre=centre)
     smoke_m = mat("kid_smoke", "#fbf7ff", 1.0, emit=0.25)
     G = Geo("kids_meadow")
     groups_lens = []                                       # (Geo, x, y, radius): plants that duck away from the lens
@@ -818,7 +835,8 @@ def build(rng, lk):
         if k < len(TREES):
             for j in range(2):
                 a = rng.uniform(0.9, 2.3)
-                G.blob((x + math.cos(a) * 0.5, y + math.sin(a) * 0.5, rng.uniform(1.3, 3.4)), (0.2, 0.2, 0.3), knot, 8, 6)
+                G.blob((x + math.cos(a) * 0.5, y + math.sin(a) * 0.5, rng.uniform(1.3, 3.4)), (0.17, 0.05, 0.25), knot, 10, 6,
+                       shadow=False, rot=_rot(0, a - math.pi / 2))     # a flat knot in the bark, not a bean stuck on
         if ground_z(x, y) > 0:
             continue
         for j in range(4 if k >= len(TREES) + 8 else 9):
