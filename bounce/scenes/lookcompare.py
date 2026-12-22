@@ -5,6 +5,7 @@ The SAME moments in the SAME framing for every look (LOOK=kids_golden | toon3d |
     LOOK=toon3d python bounce/run.py bounce/scenes/lookcompare.py --sheet-only --frames 25-26 ...
         frame 25 = moment 1: four friends outdoors, happily calling and waving at the camera
         frame 26 = moment 2: close-up, nubi surprised and delighted at the ball
+        frame 27 = mellow from the front and three-quarter (his cartoon-look head, CEO 2026-12-22)
     CLIP=1 LOOK=toon2d python bounce/run.py bounce/scenes/lookcompare.py ...
         a 2.5 s test: nubi waves and hops with joy (no running), to judge outline flicker and render time
 
@@ -37,9 +38,9 @@ def _group(S):
     jumping behind) under a high camera: four big faces stacked up the frame instead of a small row.
     Each friend calls in their own way: nubi reaches for us, lolo cups her hands and shouts, mellow gives one
     slow big wave, moko jumps with everything he has. (+x is the LEFT of the picture.)"""
-    nubi = S.actor("nubi", avatar="nubi", x=0.15, y=3.3, yaw=-5)
-    lolo = S.actor("lolo", avatar="lolo", x=2.5, y=0.5, yaw=13)
-    mellow = S.actor("mellow", avatar="mellow", x=-2.6, y=0.3, yaw=-12)
+    nubi = S.actor("nubi", avatar="nubi", x=0.1, y=4.3, yaw=-4)
+    lolo = S.actor("lolo", avatar="lolo", x=2.3, y=0.4, yaw=8)
+    mellow = S.actor("mellow", avatar="mellow", x=-2.45, y=0.2, yaw=-9)
     moko = S.actor("moko", avatar="moko", x=-0.1, y=-3.3, yaw=3)
     # nubi: one curve from the planted right foot up through the body into the waving right hand; the left hand
     # reaches toward the camera, the left leg kicks back; chin up into the lens.
@@ -48,23 +49,23 @@ def _group(S):
                  "lleg.swing": -38, "lleg.raise": 10, "rleg.swing": 8})
     nubi.face(0, "joy_open")
     # lolo: a little hop, both hands cupped beside the mouth, head thrown to one side: "he-e-ey!"
-    lolo.key(0, {"root.z": 0.75, "root.ground": 0.0, "torso.pitch": 10, "torso.roll": 8, "head.nod": -16, "head.tilt": -13,
-                 "head.turn": -8, "larm.swing": 126, "larm.raise": 26, "larm.twist": 34, "rarm.swing": 122, "rarm.raise": 30,
+    lolo.key(0, {"root.z": 1.15, "root.ground": 0.0, "torso.pitch": 8, "torso.roll": 8, "head.nod": -22, "head.tilt": -12,
+                 "head.turn": 0, "larm.swing": 126, "larm.raise": 26, "larm.twist": 34, "rarm.swing": 122, "rarm.raise": 30,
                  "rarm.twist": 30, "lleg.swing": -24, "rleg.swing": 16, "legs.raise": 6})
     lolo.face(0, "joy_open")
     _const(lolo, **{"root.squash": -0.06})
     # mellow: both feet on the ground, weight on one leg, one slow wide wave, the other hand on his tummy.
-    mellow.key(0, {"torso.roll": 7, "torso.pitch": 4, "torso.twist": -6, "head.tilt": 12, "head.nod": -12, "head.turn": 8,
+    mellow.key(0, {"root.z": 0.55, "root.ground": 0.0, "torso.roll": 7, "torso.pitch": 2, "torso.twist": 0, "head.tilt": 10, "head.nod": -27, "head.turn": 0,
                    "larm.swing": 168, "larm.raise": -44, "larm.twist": -8, "rarm.swing": 46, "rarm.raise": 8, "rarm.twist": 52,
                    "rleg.raise": 8, "lleg.raise": 3})
     mellow.face(0, "happy")
     # moko: the top of a big jump, arms flung wide, legs apart, stretched long.
-    moko.key(0, {"root.z": 2.75, "root.ground": 0.0, "torso.roll": -6, "torso.pitch": -5, "head.tilt": 7, "head.nod": 6,
+    moko.key(0, {"root.z": 3.0, "root.ground": 0.0, "torso.roll": -6, "torso.pitch": -5, "head.tilt": 7, "head.nod": 6,
                  "larm.swing": 172, "larm.raise": -50, "rarm.swing": 166, "rarm.raise": -34,
                  "lleg.raise": 28, "rleg.raise": 20, "lleg.swing": 16, "rleg.swing": -20})
     moko.face(0, "joy_open")
     _const(moko, **{"root.squash": -0.1})
-    cam = S.cut(0.0, tx=0.0, ty=0.3, tz=3.85, dist=17.6, az=-2, el=21, fov=46)
+    cam = S.cut(0.0, tx=0.0, ty=0.3, tz=3.9, dist=18.4, az=-2, el=21, fov=46)
     return [nubi, lolo, moko, mellow], cam
 
 
@@ -80,6 +81,18 @@ def _close(S):
                         size=(1.3, 1.3, 1.3)))
     cam = S.cut(T2 - 1e-4, tx=X2 + 0.25, ty=0.9, tz=2.55, dist=9.9, az=-17, el=10, fov=40)
     return n2, cam
+
+
+def _mellow(S):
+    """Moment 3 (CEO: mellow's eyes): mellow from the front and three-quarter, calm, a small wave."""
+    T3 = T2 + 1 / 24
+    m1 = S.actor("mellow_f", avatar="mellow", x=80.0 + 1.75, y=0.0, yaw=4)
+    m2 = S.actor("mellow_q", avatar="mellow", x=80.0 - 1.75, y=0.3, yaw=-42)
+    m1.key(0, {"head.tilt": 5, "head.nod": -3, "rarm.swing": 150, "rarm.raise": -40, "larm.raise": 8})
+    m2.key(0, {"head.tilt": -4, "head.nod": -2, "arms.raise": (8, 8), "torso.roll": -2})
+    m1.face(0, "happy")
+    m2.face(0, "neutral")
+    S.cut(T3 - 1e-4, tx=80.0, ty=0.1, tz=3.3, dist=11.5, az=0, el=5, fov=40)
 
 
 def _clip(S):
@@ -100,7 +113,7 @@ def _clip(S):
 
 def build():
     clip = bool(os.environ.get("CLIP"))
-    S = anim.Scene("lookcompare", duration=2.5 if clip else T2 + 2 / 24, set_name="kids_meadow")
+    S = anim.Scene("lookcompare", duration=2.5 if clip else T2 + 3 / 24, set_name="kids_meadow")
     S.look = os.environ.get("LOOK", "kids_golden")
     S.fx_heads = True
     S.abs0 = 12.0
@@ -109,6 +122,7 @@ def build():
     else:
         _group(S)
         _close(S)
+        _mellow(S)
     return S
 
 

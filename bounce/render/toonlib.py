@@ -212,9 +212,9 @@ def _surface_3d(m, sp, glossy=False):
     nt.links.new(col, b.inputs["Base Color"])
     for l in list(b.inputs["Normal"].links):                      # no bump of any kind
         nt.links.remove(l)
-    vals = dict(Roughness=0.22 if glossy else 0.5)
+    vals = dict(Roughness=0.22 if glossy else 0.44)
     vals.update({"Sheen Weight": 0.0, "Subsurface Weight": 0.0,
-                 "Coat Weight": 0.25 if glossy else 0.0, "Specular IOR Level": 0.5 if glossy else 0.28})
+                 "Coat Weight": 0.25 if glossy else 0.0, "Specular IOR Level": 0.5 if glossy else 0.34})
     for k, v in vals.items():
         if k in b.inputs:
             b.inputs[k].default_value = v
@@ -232,18 +232,77 @@ def _flat_tones(nt, col, sp, L=(-0.42, 0.62, 0.66), edge=0.03, shade=(0.84, 0.76
     return _mixc(nt, _step(nt, d, t1 - edge, t1 + edge), c, col)
 
 
+def palette(cols, extra=(), kmax=9, rad=0.11, min_share=0.0006):
+    """The few real paint colours of a painted mesh (N x 3 linear vertex colours), found by counting: the most
+    common colours first, skipping anything close to one already taken and the in-between colours of a soft
+    edge. toon2d snaps every point to the nearest of them, so soft airbrushed borders (eye patch, belly,
+    blush) become clean drawn shapes. Nothing is stored: it is read from the approved friend at load time."""
+    g = np.sqrt(np.clip(np.asarray(cols, np.float64), 0, 1))
+    q = np.round(g * 20).astype(np.int64)
+    key = q[:, 0] * 441 + q[:, 1] * 21 + q[:, 2]
+    uniq, inv, cnt = np.unique(key, return_inverse=True, return_counts=True)
+    cen = np.zeros((len(uniq), 3))
+    np.add.at(cen, inv, g)
+    cen /= cnt[:, None]
+    picked = [np.sqrt(np.clip(np.asarray(e, np.float64), 0, 1)) for e in extra]
+    n = len(g)
+    for i in np.argsort(-cnt):
+        if cnt[i] < max(10, min_share * n) or len(picked) >= kmax:
+            break
+        c = cen[i]
+        if any(np.linalg.norm(c - p_) < rad for p_ in picked):
+            continue
+        seg = False
+        for a in range(len(picked)):
+            for b in range(a + 1, len(picked)):
+                ab = picked[b] - picked[a]
+                t = float(np.dot(c - picked[a], ab) / max(np.dot(ab, ab), 1e-9))
+                if 0.08 < t < 0.92 and np.linalg.norm(picked[a] + t * ab - c) < 0.05:
+                    seg = True
+        if seg and cnt[i] < 0.03 * n:
+            continue
+        picked.append(c)
+    return [tuple(float(v) for v in p_ ** 2) for p_ in picked]
+
+
+def _snap(nt, col, pal):
+    """Shader: the nearest palette colour (compared in a perceptual-ish space: square roots)."""
+    if not pal or len(pal) < 2:
+        return col
+    gm = _new(nt, "ShaderNodeGamma")
+    nt.links.new(col, gm.inputs["Color"])
+    gm.inputs["Gamma"].default_value = 0.5
+    best_c, best_d = None, None
+    for p_ in pal:
+        dn = _new(nt, "ShaderNodeVectorMath", operation="DISTANCE")
+        nt.links.new(gm.outputs["Color"], dn.inputs[0])
+        dn.inputs[1].default_value = tuple(math.sqrt(max(0.0, v)) for v in p_)
+        d = dn.outputs["Value"]
+        if best_c is None:
+            r = _new(nt, "ShaderNodeRGB")
+            r.outputs[0].default_value = tuple(p_) + (1.0,)
+            best_c, best_d = r.outputs[0], d
+            continue
+        nearer = _val(nt, "LESS_THAN", d, best_d)
+        best_c = _mixc(nt, nearer, best_c, tuple(p_) + (1.0,))
+        best_d = _val(nt, "MINIMUM", d, best_d)
+    return best_c
+
+
 def _emit(nt, col):
     e = _new(nt, "ShaderNodeEmission")
     nt.links.new(col, e.inputs["Color"])
     return e.outputs[0]
 
 
-def _surface_2d(m, sp, tones=True):
+def _surface_2d(m, sp, tones=True, pal=None):
     b, src = _base_of(m)
     if b is None or m.get("toon"):
         return
     nt = m.node_tree
     col = _colour_socket(nt, src)
+    if pal and src[0] == "attr":
+        col = _snap(nt, col, pal)
     col = _flat_tones(nt, col, sp) if tones else _hsv(nt, col, sp.get("sat", 1.0), sp.get("val", 1.0))
     _swap_surface(nt, b, _emit(nt, col))
     m["toon"] = "2d"
@@ -513,8 +572,31 @@ def friend(rig, name, avatar, mode, opts):
                     _eye_material(m, hexc, min(0.9, RI * sp.get("iris_k", 1.0)), mode[-2:], sp)
             eye_m.add(m.name)
     line = S.hexcol(sp["line"])[:3] if sp.get("line") else (0.12, 0.07, 0.06)
+    line = tuple(v * 0.5 for v in line)
+    pals = {}
     if mode == "toon2d":
         _draw_eye_rings(obs, line, sp.get("lash", 1.0))
+        if opts.get("flat_paint", True):                              # the real paint colours of each painted mesh
+            def cols_of(ob):
+                a = ob.data.color_attributes.get("Col") if ob.type == "MESH" else None
+                if a is None:
+                    return None
+                c = np.zeros(len(a.data) * 4, np.float32)
+                a.data.foreach_get("color", c)
+                return c.reshape(-1, 4)[:, :3]
+            SKIN = ("lid", "rim_", "cap", "mouthcap")
+            skin = palette(cols_of(obs["body"]), kmax=sp.get("colours", 9)) if cols_of(obs.get("body", rig["root"])) is not None else []
+            lidc = [cols_of(ob) for b_, ob in obs.items() if b_.startswith("lid") and cols_of(ob) is not None]
+            if lidc and skin:                                         # + the lash colour on the lid edges
+                skin = palette(np.concatenate(lidc), extra=skin, kmax=len(skin) + 1, min_share=0.02)
+            skin = list(skin) + [line]
+            for base, ob in obs.items():
+                c = cols_of(ob)
+                if c is None or not ob.material_slots or ob.material_slots[0].material is None:
+                    continue
+                mn = ob.material_slots[0].material.name
+                pals[mn] = skin if (base == "body" or base.startswith(SKIN)) else palette(c, kmax=6)
+            print("TOON palette", name, {k_: len(v_) for k_, v_ in pals.items()})
     for base, ob in obs.items():
         if ob.type != "MESH":
             continue
@@ -529,7 +611,7 @@ def friend(rig, name, avatar, mode, opts):
             if mode == "toon3d":
                 _surface_3d(m, sp, glossy=base in ("nose",) or base.startswith(("button", "dress_button")))
             else:
-                _surface_2d(m, sp, tones=not base.startswith(("mouthline", "capline", "nose", "tooth")))
+                _surface_2d(m, sp, tones=not base.startswith(("mouthline", "capline", "nose", "tooth")), pal=pals.get(m.name))
     # ---- outlines
     if mode == "toon2d" and opts.get("outline", "hull") == "hull":
         W = opts.get("line_width", 0.036) * sp.get("line_w", 1.0)
@@ -626,6 +708,8 @@ def _freestyle(scene, o):
     vl.use_freestyle = True
     fs = vl.freestyle_settings
     ls = fs.linesets[0] if fs.linesets else fs.linesets.new("toon")
+    if ls.linestyle is None:
+        ls.linestyle = bpy.data.linestyles.new("toon")
     ls.select_silhouette, ls.select_border, ls.select_crease = True, True, False
     ls.select_contour = True
     ls.select_external_contour = False

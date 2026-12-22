@@ -122,13 +122,13 @@ LOOKS["kids_golden"] = dict(   # opt-in for outdoor kids sets (plan "look": "kid
 # plan / bake "look": "toon3d" or "toon2d". The friends themselves are the approved ones; toonlib changes how they
 # are shown (and reads assets/avatars_classic/<name>/toon.json for each friend's own cartoon numbers).
 LOOKS["toon3d"] = dict(        # "만화 같은 3D": clean, bright, front-lit; friends stronger than the set
-    exposure=-0.1, sat=1.12, contrast=0.08, lift=(0.0, 0.0, 0.0),
+    exposure=-0.1, sat=1.18, contrast=0.1, lift=(0.0, 0.0, 0.0),
     bloom=0.1, bloom_threshold=0.97, bloom_size=0.5,
     haze=dict(color="#dff0ff", start=55.0, scale=170.0, max=0.38),
     dof=((20.0, 1.5), (14.0, 4.0), (10.0, 6.0), (5.5, 9.0)),
-    sun=dict(energy=1.9, elev=46.0, az=-38.0, color="#fff3e0", angle=4.0, filter=4.0),      # front, upper left
+    sun=dict(energy=2.25, elev=46.0, az=-38.0, color="#fff1dc", angle=4.0, filter=4.0),     # front, upper left
     fill=dict(energy=0.3, elev=30.0, az=55.0, color="#eaf2ff", angle=40.0),
-    ambient=dict(color="#e6eaff", strength=0.72),
+    ambient=dict(color="#dfe6ff", strength=0.6),
     cam_rim=dict(energy=2.2, elev=34.0, side=46.0, color="#fff6e6", angle=12.0, back=0.5, front=0.8, spec=0.1),
     sky=[(0.0, "#eaf7ff"), (0.05, "#cdeaff"), (0.25, "#8fd0ff"), (1.0, "#5db6f5")],
     clouds=[(0.5, "#f4f8ff"), (0.75, "#ffffff")],
