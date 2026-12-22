@@ -44,6 +44,12 @@ def _evidence(b):
             ev.add("face:" + d["face"])
         if v == "sit" and str(d.get("on", "")).startswith("swing"):
             ev.update({"verb:swing", "prop:swing"})
+        if v == "swing":                                 # really swinging (moves/swing.py)
+            ev.add("prop:swing")
+        if v in ("splash", "leap"):                      # kids jumps (moves/kidjump.py, flow.py) are jumps
+            ev.update({"verb:jump", "verb:hop"})
+        if v == "leap":
+            ev.add("verb:run")
         if v == "sleep":
             ev.update({"verb:lie", "face:sleep"})
         if v in ("eat", "give") and d.get("item"):

@@ -1181,10 +1181,15 @@ def mover_blocks(m, t, cam_pos, target):
 SHOT_HIDE = {}   # ("occ"|"mov", index, cut) -> True: precomputed per shot by precompute_shot_hides()
 
 
+PASS_BY = set()      # cut numbers of shots that asked for "pass_by": nothing in front of the lens is hidden
+
+
 def precompute_shot_hides(frames, fps):
     SHOT_HIDE.clear()
     for i, fr in enumerate(frames):
         cam, cut = fr["cam"], fr.get("cut", 0)
+        if cut in PASS_BY:
+            continue
         tg = cam.get("target")
         if tg is None:
             continue
@@ -1392,7 +1397,13 @@ def build_effects(data):
                 bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=1)
                 ob = bpy.context.object
                 bpy.ops.object.shade_smooth()
-                ob.data.materials.append(puff)
+                if e.get("color"):                # opt-in tint (sand puff): one material per colour
+                    cm = bpy.data.materials.get("puff_" + e["color"]) or mat("puff_" + e["color"], e["color"],
+                                                                             rough=1.0, emit=0.25, spec=0.1)
+                    cm["no_haze"] = True
+                    ob.data.materials.append(cm)
+                else:
+                    ob.data.materials.append(puff)
                 ob.visible_shadow = False
                 a = 2 * math.pi * i / n + rng.uniform(-0.35, 0.35)
                 dirv = Vector((math.cos(a), math.sin(a), 0))
@@ -1470,6 +1481,50 @@ def build_effects(data):
                     sc = rad * (1.0 + 0.45 * j / max(1, frames - 1))
                     ob.scale = (sc, sc, sc)
                     ob.keyframe_insert("scale", frame=f0 + j)
+        elif kind == "splash":                   # puddle jump: drops fly up and out on arcs + two widening rings
+            n = e.get("n", 14)
+            spread, hgt = e.get("spread", 2.6), e.get("height", 2.4)
+            dur = max(6, int(round(e.get("dur", 0.6) * fps)))
+            wat = bpy.data.materials.get("splash_water")
+            if wat is None:
+                wat = mat("splash_water", e.get("color", "#d9f1ff"), rough=0.15, emit=0.55, spec=0.8)
+                wat["no_haze"] = True
+            pos = Vector(e["pos"])
+            for i in range(n):
+                bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=1)
+                ob = bpy.context.object
+                bpy.ops.object.shade_smooth()
+                ob.data.materials.append(wat)
+                ob.visible_shadow = False
+                a = 2 * math.pi * i / n + rng.uniform(-0.3, 0.3)
+                out = spread * rng.uniform(0.45, 1.0)
+                top = hgt * rng.uniform(0.45, 1.0)
+                sz = rng.uniform(0.11, 0.2)
+                life = int(dur * rng.uniform(0.75, 1.0))
+                _key_life(ob, f0, f0 + life)
+                for f in range(f0, f0 + life + 1):
+                    u = (f - f0) / life
+                    ob.location = pos + Vector((math.cos(a) * (0.5 + out * u), math.sin(a) * (0.5 + out * u),
+                                                top * 4 * u * (1 - u) + 0.05))
+                    s_ = sz * (1.0 if u < 0.7 else max(0.15, 1 - (u - 0.7) / 0.3))
+                    ob.scale = (s_, s_, s_ * (1.0 + 0.8 * abs(1 - 2 * u)))      # stretched while fast
+                    ob.keyframe_insert("location", frame=f)
+                    ob.keyframe_insert("scale", frame=f)
+            for j in range(2):
+                bpy.ops.mesh.primitive_torus_add(major_radius=1.0, minor_radius=0.045, major_segments=40,
+                                                 minor_segments=6)
+                ob = bpy.context.object
+                ob.data.materials.append(wat)
+                ob.visible_shadow = False
+                ob.location = pos + Vector((0, 0, 0.03))
+                fs = f0 + j * max(2, dur // 4)
+                life = dur
+                _key_life(ob, fs, fs + life)
+                for f in range(fs, fs + life + 1):
+                    u = (f - fs) / life
+                    r_ = 0.5 + (spread * (1.05 - 0.25 * j)) * _ease_out(u)
+                    ob.scale = (r_, r_, max(0.05, 1.6 * (1 - u)))
+                    ob.keyframe_insert("scale", frame=f)
     global _FXLIB
     if any(e.get("kind") in ("snow", "rain") for e in data.get("effects", [])):   # screen effects: render/fxlib.py
         import fxlib

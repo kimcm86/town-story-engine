@@ -538,3 +538,93 @@ which stays for the videos that already use it. Report and pictures: `studio/rev
   never give duru a red cap/scarf or eye mask, or pado red-white stripes (copyright review).
 - Reports: `studio/reviews/character-cast4.md`, `character-cast5.md`, `character-review-cast4-cast5.md`,
   `copyright-cast4-cast5.md`.
+
+### Kids motion kit: smooth running, swinging, jumps, open-eyed joy, camera moves (2026-12-22)
+
+All of this is opt-in. A plan that does not use these keys renders exactly as before.
+Test clips: `studio/reviews/motion/`. Report: `studio/reviews/rnd-motion-kids.md`.
+
+**Open-eyed faces** (kids3d friends): `joy_open` = big laugh with open eyes, `grin_open` = toothy grin with open eyes.
+`joy`, `grin` and `blushing` shut the eyes: use them for a laugh of under a second, 2-3 times an episode. Blinks
+still happen on the open faces.
+`{"who": "nubi", "do": "face", "face": "joy_open", "at": 0}`
+
+**Smooth walking and running** (`bounce/moves/flow.py`). Turn it on for the whole plan with `"motion": "smooth"` at
+the top of plan.json (or in one beat, or `"smooth": true` on one verb). Then:
+
+- All `walk` / `run` / `scurry` verbs of one friend in a beat become ONE trip: one speed curve, one stride, rounded
+  corners, no stop between them. A later verb's `at` is met by going a little faster or slower (0.6-1.5 x). A real
+  pause (the next verb starts more than 0.45 s after arrival) still stops and starts again.
+- `"from": "moving"` on the first verb: the beat starts at full speed in mid-stride (use it after a cut).
+- `"through": true` on the last verb: no slow-down; the friend runs on past `to` until the beat ends (use it
+  before a cut). `to` only gives the direction then. The stride carries across the cut for the same friend.
+- `"pace": 0.6` (x the normal speed) or `"speed": 12` (studs/s). Normal: run 18, walk 4.5, scurry 11.
+- Friends differ by themselves (stride phase, cadence, bounce, arm reach and height), so they never run in step.
+- Arms, legs, lean, head and a small squash are continuous curves; a foot on the ground moves back exactly with
+  the ground. An arm that waves, points or holds something keeps out of the arm swing.
+
+```
+{"who": "nubi", "do": "run", "to": [3, 44], "at": 0, "from": "moving", "through": true}
+{"who": "mellow", "do": "walk", "to": [0, 6], "at": "w1", "pace": 0.6}
+```
+
+**Ready and burst start.** `ready` = crouch at the start line (leaning in, one arm forward, a small squash) until
+the friend's next smooth run, which then starts with a burst (fast pick-up, deep lean, dust).
+`{"who": "nubi", "do": "ready", "at": 0.05}` then `{"who": "nubi", "do": "run", "to": [4, 30], "at": "w2", "through": true}`
+
+**Leap (sandbox jump, run -> jump -> run).** A `leap` is part of the trip: the friend keeps its speed, pushes off
+(squash), flies on an arc with split legs and arms up, lands (squash + sand puff) and either runs on (next `run`
+verb) or stops in two small steps. Give `to` = the landing point. With no run before it, it adds its own run-up.
+Options: `"height": 2.3`, `"puff": "sand" | "dust" | "none"`.
+`{"who": "nubi", "do": "run", "to": [-4.6, 0.5], "at": 0.25, "pace": 0.6}`, `{"who": "nubi", "do": "leap", "to": [0, 0.5], "at": 0.9}`
+
+**Splash jump (puddle)** (`bounce/moves/kidjump.py`): crouch (0.3 s from `at`), high jump, landing squash with
+water drops and two rings. Options: `"height": 2.2`, `"to": [x, y]`, `"drops": false`.
+`{"who": "lolo", "do": "splash", "at": "w1", "height": 2.4}`
+
+**Swinging** (`bounce/moves/swing.py`): the friend hops onto the seat with both hands on the ropes and really
+swings; the seat and ropes move with it (the beat's `swing_set` prop is swapped for a still frame and moving
+seats; ropes are set wider than a kids head). Legs out on the way forward, tucked on the way back, growing arc.
+`"going": true` starts the beat already swinging (after a cut); `"amp": 26` (deg), `"period": 1.5` (s),
+`"until": "w6"` lets it die down. Stand the friend about 1.5 studs in front of the seat, facing away from it.
+`{"who": "moko", "do": "swing", "on": "swing1", "at": 0.1, "face": "joy_open"}`
+(`{"do": "sit", "on": "swing1"}` still only sits.)
+
+**Kids camera moves** (smooth ease in and out, no jump at either end). A shot uses them when it has `cam`,
+`to_size`, `to_az`, `to_height`, `part` or `ots`; other shots are unchanged.
+
+| want | shot line |
+|---|---|
+| zoom out / pull back, still following | `{"at": "w2", "on": "nubi", "cam": "zoom_out", "size": "close", "to_size": "wide", "follow": true}` |
+| zoom in to a face or prop | `{"at": 0, "on": "nubi", "cam": "zoom_in", "size": "medium", "to_size": "close"}`, `"on": "prop:puddle"` |
+| side tracking | `{"at": 0, "on": "moko", "cam": "track_side", "size": 0.3, "az": 60, "follow": true}` |
+| front tracking (camera backs away) | `{"at": 0, "on": "nubi", "cam": "track_front", "size": "medium", "follow": true}` |
+| slow orbit | `{"at": 0, "on": ["nubi", "moko"], "cam": "orbit", "orbit": 40}` (or `"az": 20, "to_az": 60`) |
+| low angle looking up | `{"at": "w3", "on": "nubi", "cam": "low", "size": 0.5, "follow": true}` |
+| high / top view | `{"at": 0, "on": ["nubi", "moko", "lolo"], "cam": "high"}`, `"cam": "top"` |
+| over the shoulder | `{"at": 0, "on": "mellow", "ots": "nubi"}` (camera behind nubi, looking at mellow) |
+| extreme close-up of feet / hand / face | `{"at": "w3", "on": "mellow", "part": "feet", "follow": true}`, `"part": "hand"`, `"part": "face"` |
+| close-up of a prop | `{"at": 0, "on": "prop:finish ribbon", "cam": "zoom_in", "size": 0.5, "to_size": 0.9}` |
+
+`"over": 1.2` = seconds the move takes (default: the whole shot), `"settle": 0.25` = seconds held at the end.
+`"follow": true` here rides exactly along the friend's path (no lag), so a runner stays put in the frame.
+One big move per shot. `check` warns (not a problem count) when a kids plan has three shots in a row with the same
+size and direction and no camera move.
+
+**`check` for smooth plans** (`bounce/tools/motion_check.py`, only with `"motion": "smooth"`):
+`MOTION STILL` = the line says run / walk / race ... but a mover stands for more than 0.25 s right after the cut,
+right before the cut or mid-beat; `MOTION JERK` = an instant start or stop (speed change over 10 studs/s in one
+frame), a height pop, or a joint turning more than 120 deg in a frame. `"still_ok": true` on a beat waives STILL.
+
+**More kids camera (2026-12-22, second batch).**
+
+| want | shot line |
+|---|---|
+| friend comes from far and runs out past the lens (size changes a lot in one shot) | `{"at": 0, "on": "nubi", "cam": "toward"}` (still, low camera ahead on the path; aim follows until close; exits about 0.2 s before the cut: `"hold": 0.2`, `"side_off": 1.4`, `"cam_z": 1.5`) |
+| friend runs away and gets small | `{"at": 0, "on": "nubi", "cam": "away"}` |
+| tilted horizon for an exciting shot | `"roll": -8, "to_roll": -16` on any kids camera shot (10-25 deg, eased; leave it out for calm shots) |
+| foreground things sweep past the lens | `"pass_by": true` on a kids camera shot: nothing between lens and friend is hidden in that shot and `check` does not flag BLOCK. Keep any cover of the face to a few frames: look at the frames. |
+
+`toward` / `away` waive TINY and EDGE (and BACK for `away`) for that shot only. Running feet kick up small grass
+bits on every step of a smooth run; `"bits": false` on the run verb turns them off.
+For vertical video prefer depth (toward / away) and up-down motion over sideways motion.

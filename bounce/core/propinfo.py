@@ -43,6 +43,7 @@ PROPS = {
     "skateboard":   dict(size=(0.9, 2.8, 0.45)),
     "bike":         dict(size=(0.7, 4.6, 3.0)),
     "swing_set":    dict(size=(10.0, 4.0, 7.0)),
+    "swing_frame":  dict(size=(10.0, 4.0, 7.0)),          # swing_set without seats ("swing" verb, moves/swing.py)
     "bleachers":    dict(size=(12.0, 6.0, 4.5)),
     "stairs":       dict(size=(5.0, 6.0, 3.0)),
     "remote_floor": dict(size=(0.4, 1.3, 0.18)),
@@ -100,6 +101,9 @@ PROPS = {
                          under_spots=((2.4, 0.7), (0.6, 2.35))),
     "umbrella_down": dict(size=(2.9, 2.9, 2.9)),          # not reviewed: do not use in a video (catalog)
 }
+for _c in ("red", "blue"):                                # moving seat + two ropes, origin at the top bar;
+    for _h in (55, 100, 150, 190):                        # the number = half the rope distance x 100
+        PROPS["swing_seat_%s_%d" % (_c, _h)] = dict(size=(_h / 50.0 + 0.3, 0.6, 0.2))
 HAND = {k for k, v in PROPS.items() if v.get("hand")}
 
 # Furniture tops per set: name -> (x0, y0, x1, y1, z). A prop "on" one gets z = top and x/y clamped inside.

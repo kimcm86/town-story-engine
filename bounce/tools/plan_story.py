@@ -33,6 +33,8 @@ help_up (target), jump (dx, dy, height), hop, pose (pose, face), look (turn, nod
 point (xy), face (face), turn (yaw), alive (until), hide, show, sfx (name, gain), hold (item), sit (on), stand,
 lie, sleep (on: bed), eat (item, until), ride (to, until), give (to, item),
 break (item, into: snaps a held item in two hands, e.g. cookie -> cookie_pieces). See STORY_PIPELINE "Using the set".
+Kids motion kit (opt-in, STORY_PIPELINE section 8): "motion": "smooth" + "from": "moving" / "through": true on
+walk / run, ready, leap, splash, swing, faces joy_open / grin_open, smooth camera shots ("cam": zoom_out ...).
 Actors with no actions in a beat stay alive (breathing). Shots: omitted -> automatic coverage (a cut every
 <= 2.2 s, size/angle variety, follow on walkers, a low kick shot on every fall, a punch on reactions).
 """
@@ -56,6 +58,9 @@ import crowd  # noqa: E402
 import setinfo  # noqa: E402
 import propinfo  # noqa: E402
 import use as U  # noqa: E402
+import flow as FLW  # noqa: E402
+import swing as SW  # noqa: E402
+import kidjump as KJ  # noqa: E402
 
 F = anim.F30
 FPS = 24
@@ -448,6 +453,56 @@ def _depth_at(a, t):
     return d
 
 
+# ------------------------------------------------------------------ smooth trips (moves/flow.py)
+
+MOVERS_ = ("walk", "run", "scurry", "leap")
+TRIP_BREAK = ("jump", "hop", "sit", "stand", "fall", "drop", "fall_back", "get_up", "lie", "sleep", "ride", "turn",
+              "swing", "splash", "slide", "backwards", "rock_race", "hug", "high_five", "scoop", "help_up", "ready")
+
+
+def _smooth_trips(plan, b, at):
+    """Group each friend's smooth walk / run / leap verbs into unbroken trips. Smooth = "motion": "smooth" on the
+    plan or the beat, or "smooth": true on the verb (a leap is always smooth). A trip ends at a verb that moves
+    the body another way (jump, sit, turn ...) or where the next verb starts more than 0.45 s after the friend
+    would have arrived (a real pause: stop, then a new trip).
+    -> ({id(first verb): [verbs]}, {id(other verbs in a trip)})"""
+    all_smooth = b.get("motion", plan.p.get("motion")) == "smooth"
+    trips, rest = {}, set()
+    by_who = {}
+    for d in b.get("do", []):
+        if "who" in d:
+            by_who.setdefault(d["who"], []).append(d)
+    for who, ds in by_who.items():
+        ds = sorted(ds, key=lambda d: at(d.get("at", 0.0)))
+        pos = (b.get("place", {}).get(who) or [0.0, 0.0])[:2]
+        cur, arrive = None, 0.0
+        for d in ds:
+            v = d["do"]
+            if v in TRIP_BREAK:
+                cur = None
+                continue
+            if v not in MOVERS_ or "to" not in d or not (all_smooth or d.get("smooth") or v == "leap"):
+                if v in MOVERS_ or v == "carry":
+                    cur = None
+                    if "to" in d:
+                        pos = d["to"]
+                continue
+            t = at(d.get("at", 0.0))
+            G = FLW.GAITS[{"walk": "walk", "scurry": "scurry"}.get(d.get("gait", v), "run")]
+            spd = d.get("speed") or G["speed"] * d.get("pace", 1.0)
+            dist = math.hypot(d["to"][0] - pos[0], d["to"][1] - pos[1])
+            if cur is not None and t - arrive <= 0.45 and not cur[-1].get("through"):
+                cur.append(d)
+                rest.add(id(d))
+                arrive = max(arrive, t) + dist / max(0.5, spd)
+            else:
+                cur = [d]
+                trips[id(d)] = cur
+                arrive = t + 0.15 + dist / max(0.5, spd)
+            pos = d["to"]
+    return trips, rest
+
+
 # ------------------------------------------------------------------ build one beat
 
 def build_beat(plan, i):
@@ -483,9 +538,60 @@ def build_beat(plan, i):
     at = lambda v: _at(b, v, T0)  # noqa: E731
     dur = S.duration
     busy, falls, walkers, reactions = set(), [], [], []
+    falls_soft = []                                  # landings of kids jumps (time, actor)
+    swingers = {}                                    # seat index -> moves/swing.py info ("swing" verb)
+    trips, in_trip = _smooth_trips(plan, b, at)
     for d in b.get("do", []):
         verb = d["do"]
         t = at(d.get("at", 0.0))
+        if id(d) in trips:                           # smooth walking / running (moves/flow.py): one unbroken trip
+            a = actors[d["who"]]
+            busy.add(d["who"])
+            tp = trips[id(d)]
+            legs = [dict(t=at(v.get("at", 0.0)), to=tuple(v["to"]), kind="leap" if v["do"] == "leap" else "run",
+                         gait={"walk": "walk", "scurry": "scurry"}.get(v.get("gait", v["do"]), "run"),
+                         speed=v.get("speed"), pace=v.get("pace", 1.0), height=v.get("height")) for v in tp]
+            for k_, (lg, v) in enumerate(zip(legs, tp)):   # a leap runs like the leg before it
+                if lg["kind"] == "leap" and k_ > 0:
+                    lg["gait"] = legs[k_ - 1]["gait"]
+                if lg["kind"] == "leap":             # landing in a sandbox = on the sand (0.55 up), or "land_z"
+                    lz = v.get("land_z")
+                    for pr in b.get("props", []):
+                        if lz is None and pr.get("prop") == "sandbox" and pr.get("pos"):
+                            sc_ = pr.get("scale", 1.0)
+                            if abs(lg["to"][0] - pr["pos"][0]) < 3.9 * sc_ and abs(lg["to"][1] - pr["pos"][1]) < 3.6 * sc_:
+                                lz = 0.55 * sc_
+                    lg["land_z"] = lz
+            start = "moving" if d.get("from") == "moving" else d.get("start", "stand")
+            if start == "moving" and legs[0]["t"] < 0.06:
+                legs[0]["t"] = 0.0                   # in mid-stride on the very first frame
+            rd = getattr(a, "_flow_ready", None)
+            if rd and rd[1] > t:                     # leaves the "ready" crouch with a burst
+                a._flow_ready = (rd[0], t)
+                start = d.get("start", "burst")
+            n_leaps = len(getattr(a, "_flow_leaps", []))
+            FLW.chain(a, legs, scene=S, T0=T0, start=start, through=bool(tp[-1].get("through")),
+                      bits=d.get("bits", True))
+            walkers.append((t, a))
+            for v, lp in zip([v for v in tp if v["do"] == "leap"], getattr(a, "_flow_leaps", [])[n_leaps:]):
+                lx, ly = lp["pos"]
+                if v.get("puff", "sand") != "none":  # landing puff (sand by default; "puff": "dust" | "none")
+                    S.effect(lp["t1"], "dust", pos=(lx, ly, 0.0), n=9, spread=2.0, size=0.5, dur=0.6,
+                             **({"color": "#e7c98f"} if v.get("puff", "sand") == "sand" else {}))
+                S.effect(lp["t0"], "sfx", name="whoosh", gain=0.35)
+                S.effect(lp["t1"], "sfx", name="hit_soft_light", gain=0.5)
+                reactions.append((lp["t0"], a))
+            continue
+        if id(d) in in_trip:
+            busy.add(d["who"])
+            continue
+        if verb == "ready":                          # crouch at a start line until the next smooth run
+            a = actors[d["who"]]
+            busy.add(d["who"])
+            FLW.ready(a, t, until=at(d["until"]) if "until" in d else None, scene=S)
+            if d.get("face"):
+                a.face(t, d["face"])
+            continue
         if verb == "sfx":
             S.effect(t, "sfx", name=d["name"], gain=d.get("gain", 0.8), dur=d.get("dur"))
             continue
@@ -635,6 +741,29 @@ def build_beat(plan, i):
             if on.startswith("swing"):
                 done = U.hold_ropes(a, done)
             SI.sit_idle(a, done, at(d["until"]) if "until" in d else dur)
+            reactions.append((t, a))
+        elif verb == "splash":                       # puddle jump: crouch, high jump, squash, drops + rings
+            W.release(a, t)                          # {"height": 2.2, "to": [x, y] (optional), "drops": false}
+            tl = KJ.splash_jump(a, t, height=d.get("height", 2.2), scene=S, to=d.get("to"),
+                                splash=d.get("drops", True))
+            if d.get("face"):
+                a.face(t, d["face"])
+            reactions.append((t, a))
+            falls_soft.append((tl, a))
+        elif verb == "swing":                        # {"on": "swing1", "until", "going": true, "amp": 26, "period": 1.5}
+            on = d.get("on", "swing1")                # really swings: the seat and ropes move with the friend
+            plist = list(S.props) + [p for p in b.get("props", []) if p.get("pos")]
+            st_ = propinfo.seat(b.get("set", "baseplate"), on, plist)
+            sc_ = next((p.get("scale", 1.0) for p in plist if p.get("prop") == "swing_set"), 1.0)
+            W.release(a, t)
+            if d.get("face"):
+                a.face(t, d["face"])
+            info = SW.swing(a, t, st_, scene=S, T0=T0, until=at(d["until"]) if "until" in d else None,
+                            going=bool(d.get("going")), amp=d.get("amp", 26.0), period=d.get("period", 1.5),
+                            scale=sc_)
+            swingers[int(on[5:] or 1) - 1] = info
+            if not d.get("going"):
+                S.effect(info["t_sit"], "sfx", name="hit_soft_light", gain=0.4)
             reactions.append((t, a))
         elif verb == "stand":
             SI.stand_up(a, t, face=d.get("face"))
@@ -823,6 +952,23 @@ def build_beat(plan, i):
                 px, py, pz = propinfo.place_on(b.get("set", "baseplate"), pr["on"], pr.get("x"), pr.get("y"))
             else:
                 px, py, pz = (list(pr["pos"]) + [0.0])[:3]
+            if pr["prop"] == "swing_set" and swingers:   # someone swings: still frame + moving seats with ropes
+                sc_ = pr.get("scale", 1.0)
+                nm = pr.get("name", pr["prop"])
+                said = any(w and re.search(r"\b%s" % re.escape(w), b["text"].lower()) for w in nm.lower().split())
+                S.props.append(dict(kind="lib", prop="swing_frame", name=nm, said=said, pos=(px, py, pz),
+                                    yaw=pr.get("yaw", 0), scale=sc_,
+                                    size=tuple(v * sc_ for v in propinfo.size("swing_frame"))))
+                for k_ in (0, 1):
+                    info = swingers.get(k_)
+                    if info is None:
+                        st_ = propinfo.seat(b.get("set", "baseplate"), "swing%d" % (k_ + 1), [dict(pr, pos=(px, py, pz))])
+                        info = dict(theta=lambda _t: 0.0, half=0.55, seat=(st_["x"], st_["y"], st_["yaw"]), scale=sc_)
+                    sp = "swing_seat_%s_%d" % ("red" if k_ == 0 else "blue", int(round(info["half"] * 100)))
+                    keys = SW.seat_path(info, dur, FPS)
+                    S.props.append(dict(kind="lib", prop=sp, name=None, said=False, pos=tuple(keys[0][1:3]) + (keys[0][4],),
+                                        yaw=pr.get("yaw", 0), scale=sc_, size=propinfo.size(sp), path=keys))
+                continue
             nm = pr.get("name", pr["prop"])
             said = any(w and re.search(r"\b%s" % re.escape(w), b["text"].lower()) for w in nm.lower().split())
             lp = dict(kind="lib", prop=pr["prop"], name=nm, said=said, pos=(px, py, pz),
@@ -893,6 +1039,11 @@ def build_beat(plan, i):
                 subj = [_res(n) for n in on] if isinstance(on, list) else (_res(on) if on else group)
             t = at(sh.get("at", 0.0))
             t = 0.0 if t < 0.06 else t
+            if _is_kids_cam(sh):                     # smooth kids camera moves (zoom, track, orbit, body part, ots)
+                later = [at(x.get("at", 0.0)) for x in b["shots"]]
+                t_end = min([x for x in later if x > t + 0.05] + [dur])
+                _kids_cam(S, sh, t, t_end, subj, actors, at)
+                continue
             subj_list = subj if isinstance(subj, list) else [subj]
             others = [x for x in actors.values() if x not in subj_list]
             c = None
@@ -917,6 +1068,153 @@ def build_beat(plan, i):
     else:
         _auto_shots(S, i, group, falls, walkers, reactions, dur)
     return S
+
+
+# ------------------------------------------------------------------ smooth kids camera (2026-12-22)
+
+CAM_KEYS = ("cam", "to_size", "to_az", "to_height", "part", "ots")
+CAM_PRESETS = {
+    # name: defaults (only where the shot does not say)
+    "zoom_out": dict(size="close", to_size="wide"),
+    "zoom_in": dict(size="wide", to_size="close"),
+    "track_side": dict(az=80, follow=True),
+    "track_front": dict(az=0, follow=True),
+    "orbit": dict(orbit=40),
+    "low": dict(height="ground"),
+    "high": dict(height="high"),
+    "top": dict(height="top", size="wide"),
+    "hold": dict(),
+    "toward": dict(),      # still camera ahead on the path: the friend comes from far and runs out past the lens
+    "away": dict(),        # still camera behind the start: the friend runs away and gets small
+}
+CAM_WAIVE = {"toward": ("TINY", "EDGE"), "away": ("TINY", "EDGE", "BACK")}
+PARTS_BOX = {"feet": (0.0, 0.7, 2.6, 1.5), "hand": (2.2, 3.0, 2.2, 1.6), "face": (3.2, 5.6, 3.0, 2.4)}
+
+
+def _is_kids_cam(sh):
+    return any(k in sh for k in CAM_KEYS)
+
+
+def _kids_cam(S, sh, t, t_end, subj, actors, at):
+    """One shot whose camera glides from a start framing to an end framing with ease in and ease out (no speed at
+    the cut and none at the end), optionally riding along with a moving friend.
+      "cam": zoom_out | zoom_in | track_side | track_front | orbit | low | high | top | hold
+      "size" / "to_size", "az" / "to_az" (or "orbit": deg), "height" / "to_height": start / end framing
+      "over": seconds the move takes (default: the whole shot), "settle": seconds held at the end (default 0.25)
+      "follow": true = ride along with the first friend's path (exactly, no lag); "part": feet | hand | face
+      "ots": "<name>" = over that friend's shoulder (camera/shots.py ots), held"""
+    sh = dict(CAM_PRESETS.get(sh.get("cam", "hold"), {}), **sh)
+    pose_t = at(sh["pose_at"]) if "pose_at" in sh else t
+    subs = subj if isinstance(subj, list) else [subj]
+    lead = next((x for x in subs if C._is_actor(x)), None)
+    waive = list(sh.get("ok", [])) + list(CAM_WAIVE.get(sh.get("cam"), ()))
+    if sh.get("cam") in ("toward", "away") and lead is not None:
+        return _run_past_cam(S, sh, t, t_end, lead, subs, waive)
+    if sh.get("ots") in actors and lead is not None:
+        cam = C.ots(S, t, lead, over=actors[sh["ots"]], side=sh.get("ots_side", "right"),
+                    size=sh.get("size", 0.30) if not isinstance(sh.get("size"), str) else 0.30, move="hold")
+        return cam
+    fsub = subj
+    if sh.get("part") in PARTS_BOX and lead is not None:      # a small box at the feet / hand / face
+        z0, z1, wd, _ = PARTS_BOX[sh["part"]]
+        w_ = lead.world(pose_t)
+        yw = w_["yaw"]
+        ox = 1.1 if sh["part"] == "hand" else 0.0             # the right hand
+        px = w_["loc"][0] + ox * math.cos(yw)
+        py = w_["loc"][1] + ox * math.sin(yw)
+        fsub = dict(pos=(px, py, w_["loc"][2] + z0), size=(wd, wd, z1 - z0), yaw=math.degrees(yw))
+        sh.setdefault("size", 0.6)
+        if not sh.get("world_az"):
+            sh = dict(sh, az=sh.get("az", 0) + math.degrees(yw), world_az=True)
+            if "to_az" in sh:
+                sh["to_az"] += math.degrees(yw)
+
+    def fr(size, height, az):
+        return C.frame(S, fsub, pose_t, size=size, height=height, az=az, world_az=sh.get("world_az", False),
+                       side=sh.get("side", 0.0), fov=sh.get("fov"))
+    s0, h0, a0 = sh.get("size", "medium"), sh.get("height", "chest"), sh.get("az", 0)
+    s1, h1 = sh.get("to_size", s0), sh.get("to_height", h0)
+    a1 = sh.get("to_az", a0 + sh.get("orbit", 0))
+    v0, v1 = fr(s0, h0, a0), fr(s1, h1, a1)
+    v0["roll"] = float(sh.get("roll", 0.0))              # tilted horizon for exciting shots (10-25), eased
+    v1["roll"] = float(sh.get("to_roll", v0["roll"]))
+    cam = S.cut(t, **v0)
+    cam.pass_by = bool(sh.get("pass_by"))                # foreground things may sweep past the lens
+    R = C.rig(cam)
+    ta = t + sh.get("lead_in", 0.0)
+    tb = t + sh["over"] if "over" in sh else max(ta + 0.3, t_end - sh.get("settle", 0.25))
+    for n in cam.NAMES:
+        if abs(v1[n] - v0[n]) > 1e-6:
+            cam.ch[n].key(ta, v0[n], "smooth")
+            cam.ch[n].key(tb, v1[n], "smooth")
+    if sh.get("follow") and lead is not None:
+
+        def path(tt):
+            xs = [lead.value("root.x", tt + k) for k in (-0.06, 0.0, 0.06)]
+            ys = [lead.value("root.y", tt + k) for k in (-0.06, 0.0, 0.06)]
+            return sum(xs) / 3, sum(ys) / 3
+        p0 = path(t)
+        R.off(lambda tt: dict(dx=path(tt)[0] - p0[0], dy=path(tt)[1] - p0[1]))
+    cam.info = dict(t=t, kind="shot", subjects=[x for x in subs if C._is_actor(x)], frame=v0, fg=None,
+                    waive=waive + (["BLOCK"] if sh.get("pass_by") else []))
+    return cam
+
+
+def _run_past_cam(S, sh, t, t_end, lead, subs, waive):
+    """A camera that stands still while the friend's size changes a lot: "toward" = it waits ahead on the path,
+    low and a little to the side; the friend comes from far away and runs out past the lens about `hold`
+    (0.2 s) before the cut. "away" = it stands behind the start and watches the friend get small.
+    The aim follows the friend until it is close (toward), so it stays in frame. Options: "side_off" (studs
+    to the side of the path, 1.4), "cam_z" (lens height), "hold", "fov", "roll" / "to_roll"."""
+    C.prepare(S)
+    toward = sh.get("cam") == "toward"
+    hold = sh.get("hold", 0.2)
+
+    def xy(tt):
+        return lead.value("root.x", tt), lead.value("root.y", tt)
+    (xa, ya), (xb, yb) = xy(t), xy(max(t + 0.1, t_end - hold))
+    d = math.hypot(xb - xa, yb - ya) or 1.0
+    fx, fy = (xb - xa) / d, (yb - ya) / d
+    so = sh.get("side_off", 1.4)
+    hz = lead.bounds(t)["head"][2]
+    if toward:
+        pos = (xb - fy * so, yb + fx * so, sh.get("cam_z", 1.5))
+    else:
+        pos = (xa - fx * 5.0 - fy * so, ya - fy * 5.0 + fx * so, sh.get("cam_z", 3.0))
+    fov = sh.get("fov", 58.0)
+    lin = anim.E.get("linear")
+    keys = {n: [] for n in ("tx", "ty", "tz", "dist", "az", "el")}
+    az_prev, frozen = None, None
+    n = max(2, int(round((t_end - t) * 48)))
+    for i in range(n + 1):
+        tt = t + (t_end - t) * i / n
+        x, y = xy(tt)
+        tg = (x, y, hz * 0.85)
+        near = math.hypot(x - pos[0], y - pos[1])
+        if toward and (near < 4.0 or frozen):                 # close: stop turning, let it run out of frame
+            if frozen is None:
+                frozen = tg
+            tg = frozen
+        dist, az, el = C._orbit_of(pos, tg)
+        if az_prev is not None:
+            while az - az_prev > 180:
+                az -= 360
+            while az - az_prev < -180:
+                az += 360
+        az_prev = az
+        for nme, v in zip(("tx", "ty", "tz", "dist", "az", "el"), (tg[0], tg[1], tg[2], dist, az, el)):
+            keys[nme].append((tt, v, lin))
+    first = {nme: keys[nme][0][1] for nme in keys}
+    cam = S.cut(t, fov=fov, roll=float(sh.get("roll", 0.0)), sx=0.0, sy=sh.get("sy", 0.08), **first)
+    for nme in keys:
+        cam.ch[nme].keys = keys[nme]
+    if "to_roll" in sh:
+        cam.ch["roll"].key(t, float(sh.get("roll", 0.0)), "smooth")
+        cam.ch["roll"].key(t_end - hold, float(sh["to_roll"]), "smooth")
+    cam.pass_by = bool(sh.get("pass_by"))
+    cam.info = dict(t=t, kind="shot", subjects=[x for x in subs if C._is_actor(x)], frame=first, fg=None,
+                    waive=waive + (["BLOCK"] if sh.get("pass_by") else []))
+    return cam
 
 
 def _blocked(S, t, others, samples=(0.05, 0.5)):

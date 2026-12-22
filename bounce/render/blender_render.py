@@ -536,6 +536,7 @@ if DOF > 0:
 
 # ------------------------------------------------------------------ keyframes (one per frame for everything)
 dof_log = []
+SQUASHY = {n_ for fr_ in frames for n_, st_ in fr_["actors"].items() if "squash" in st_}
 for i, fr in enumerate(frames):
     f = i + 1
     c = fr["cam"]
@@ -568,6 +569,11 @@ for i, fr in enumerate(frames):
         r.keyframe_insert("rotation_euler", frame=f)
         r.hide_render = not st.get("vis", True)
         r.keyframe_insert("hide_render", frame=f)
+        if name in SQUASHY:                    # squash and stretch from the feet, volume kept (moves/flow.py)
+            q_ = 1.0 - st.get("squash", 0.0)
+            b_ = rig["data"].get("render_scale", 1.0)
+            r.scale = (b_ / math.sqrt(q_), b_ / math.sqrt(q_), b_ * q_)
+            r.keyframe_insert("scale", frame=f)
         for part, e in st["joints"].items():
             j = rig["joints"][part]
             j.rotation_mode = JOINT_ORDER.get(part, "XYZ")
@@ -621,6 +627,7 @@ def _apply_frame(scn, *_):
 
 
 bsets.build_effects(data)
+bsets.PASS_BY = set(data.get("pass_by", []))
 bsets.precompute_shot_hides(frames, data["fps"])
 HOLE_Z = {}                         # (actor, frame) -> floor height under that actor's hole
 for _fi, _fr in enumerate(frames):

@@ -214,6 +214,8 @@ def check(S, fps=12):
                 if not subj.visible_at(t):      # vanished mid-shot (a poof): nothing left to judge
                     continue
                 for m in _shot_problems(S, t, cam, subj, others):
+                    if m.split(":")[0] in info.get("waive", ()):     # opt-in kids camera shots (run past the
+                        continue                                     # lens, run away, pass_by foreground)
                     if len(subs) > 1 and m.startswith(("TINY", "EDGE: %s's head is at" % subj.name)):
                         continue                # group shots: size/edge judged on the group, not each member
                     key = (m.split(":")[0], subj.name, m.split(" ")[1])

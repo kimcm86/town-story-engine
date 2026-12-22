@@ -175,6 +175,11 @@ def cmd_check(a):
         import shot_check                     # camera + extras/creature checks (OLD_VIDEO_ISSUES.md 10-18)
         msgs += shot_check.check(S)
         msgs += ["FX: " + m for m in getattr(S, "fx_problems", [])]      # screen effects (core/fx.py)
+        if os.path.exists(pp):                # smooth-motion rules, only for plans that ask for "motion": "smooth"
+            import motion_check
+            _plan = json.load(open(pp, encoding="utf8"))
+            if i < len(_plan.get("beats", [])) and motion_check.opted_in(_plan, _plan["beats"][i]):
+                msgs += motion_check.check(S, _plan["beats"][i])
         cuts = sorted([c[0] for c in S.cuts] + [S.duration])
         for c0, c1 in zip(cuts, cuts[1:]):
             if c1 - c0 > 3.05:
@@ -188,6 +193,22 @@ def cmd_check(a):
         for m in msgs:
             print("    - " + m)
         bad += len(msgs)
+    if os.path.exists(pp):                  # kids plans: camera variety (a warning, never counted as a problem)
+        _plan = json.load(open(pp, encoding="utf8"))
+        if all(str(b_.get("set", "")).startswith("kids") for b_ in _plan.get("beats", [])):
+            seq = []
+            for i, b_ in enumerate(_plan["beats"]):
+                for sh in b_.get("shots", []):
+                    sz = sh.get("size", "medium")
+                    if not isinstance(sz, str):
+                        sz = "wide" if sz < 0.4 else ("medium" if sz < 0.7 else "close")
+                    seq.append((i, sz, int(round(sh.get("az", 0) / 45.0)), sh.get("height", "chest"),
+                                sh.get("cam") or sh.get("part") or sh.get("ots") or ""))
+            for k in range(2, len(seq)):
+                if seq[k][1:3] == seq[k - 1][1:3] == seq[k - 2][1:3] and not any(q[4] for q in seq[k - 2:k + 1]):
+                    print("camera warning: beats %d-%d have three shots in a row at the same size (%s) and direction: "
+                          "vary size, angle or add a camera move (STORY_PIPELINE 8, kids camera)"
+                          % (seq[k - 2][0], seq[k][0], seq[k][1]))
     print("\n%d problem(s)" % bad)
 
 
