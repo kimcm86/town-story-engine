@@ -28,7 +28,7 @@
       "meeting": "studio/meetings/2026-12-22-umbrella-asset_review-loop3.md"
     }
   ],
-  "escalate": "asset_review",
+  "escalate": null,
   "gates": {
     "brief": {
       "status": "pass",
@@ -37,36 +37,40 @@
       "at": "2026-12-21 19:24"
     },
     "asset_build": {
-      "status": "redo",
-      "attempts": 3,
-      "note": "",
-      "at": "2026-12-22 10:55"
+      "status": "pass",
+      "attempts": 4,
+      "note": "5회차: 대표님 결정대로 살이 보이는 우산(천 8쪽+살 솔기+물결 테두리·단+꼭지 캡, 아래 살·받침살·고리). 크기·색·손잡이·자세 그대로, umbrella_down은 옛 모양 그대로(미검수). 기록 수정: 확인한 조합만(duru+miso 옆+somi 앞 / tali+sori 옆+nubi 앞), 온전한 얼굴 둘까지, sori는 들지 않음. 보고서 reviews/asset-build-umbrella.md 5회차",
+      "at": "2026-12-22 11:49"
     },
     "asset_check": {
-      "status": "redo",
-      "attempts": 3,
-      "note": "",
-      "at": "2026-12-22 10:55"
+      "status": "pass",
+      "attempts": 4,
+      "note": "asset_check prop umbrella --render --holder duru --under miso,somi 0건, 그림 4장(밝기 0.79~0.85, 대비 0.12~0.14, 어두움 0%, 형광 0%). 손으로 찍은 바로 위 사진 img/asset-umbrella-share-duru-miso-somi-top.jpg: 머리 모두 테두리 안. 확인 못 함: plan hold 서기·걷기, 비 효과, umbrella_down 렌더",
+      "at": "2026-12-22 11:49"
     },
     "asset_review": {
-      "status": "fail",
-      "attempts": 3,
-      "note": "재검수 84점: 소미 귀·양털이 우산 밖, 셋이 서면 든 친구 얼굴이 가려짐(한 화면 최대 2명), 소리가 들면 우산대가 볼에 닿음"
+      "status": "pass",
+      "attempts": 4,
+      "note": "95점 합격 (84→90→95). 우산살 끝 흠 고침",
+      "at": "2026-12-22 12:06"
     },
     "copyright": {
-      "status": "redo",
-      "attempts": 0,
-      "note": ""
+      "status": "pass",
+      "attempts": 1,
+      "note": "통과, reviews/copyright-legal-umbrella.md",
+      "at": "2026-12-22 12:06"
     },
     "legal": {
-      "status": "redo",
-      "attempts": 0,
-      "note": ""
+      "status": "pass",
+      "attempts": 1,
+      "note": "통과 (내부 확인, 법률 자문 아님)",
+      "at": "2026-12-22 12:06"
     },
     "gm_test": {
-      "status": "redo",
-      "attempts": 0,
-      "note": ""
+      "status": "pass",
+      "attempts": 1,
+      "note": "휴대폰 크기에서 우산살 보임, 전후 비교 확인. 정면에서 든 친구 얼굴은 가려짐(대표님 허용)",
+      "at": "2026-12-22 12:06"
     },
     "ceo": {
       "status": "redo",

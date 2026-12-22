@@ -85,16 +85,22 @@ PROPS = {
                             spots=((-4.4, 0.35, 0.17), (-2.2, -0.35, 0.17), (0.0, 0.35, 0.17), (2.2, -0.35, 0.17),
                                    (4.4, 0.35, 0.17)),
                             test_with=(("puddle", -3.3, 0.0), ("puddle", 0.0, 0.0, 0.006), ("puddle", 3.3, 0.0))),
-    # umbrella: the BIG shared one (canopy 6 wide: two or three friends under it). big_hand=True: a hand prop that
-    # is allowed past the 3-stud hand limit; tools/asset_check.py also needs its name on the approved list there.
+    # umbrella: the BIG shared one (canopy 6.5 wide, eight flat panels between eight ribs: two friends under it
+    # besides the holder). big_hand=True: a hand prop that is allowed past the 3-stud hand limit;
+    # tools/asset_check.py also needs its name on the approved list there.
     # Made for a right arm raised up and forward (kids heads are too big for the forward tool hold): grip / hold_rot put it upright
     # with the fist on the thick grip when the arm is at hold_pose (plan "hold" and proptest use it); hold_rot y
     # leans it in over the holder's head. under_spots: where friends stand to share it, (dx, dy) from the holder
-    # in the holder's own frame (+x = the holder's right, the umbrella hand; +y = in front): whole head under the
-    # canopy (checked 2026-12-22 with tali holding, sori and nubi under, straight-down picture: no head part
-    # past the rim). It is tight: three big heads touch, and the front friend's back of the head meets the
-    # holder's nose, so do not move the front spot closer. Put a long-eared friend (sori) on the first spot. The
-    # engine does not read them yet; proptest does.
+    # in the holder's own frame (+x = the holder's right, the umbrella hand; +y = in front): (2.4, 0.7) beside,
+    # (0.6, 2.35) in front. "All heads inside the rim from straight above" holds ONLY for the combinations that
+    # were photographed (2026-12-22), not for any friend on any spot:
+    #   tali holds, sori beside, nubi in front  |  duru holds, miso beside, somi in front (the "One Umbrella" cast)
+    # somi never stands beside (ears and wool pass the rim); long ears (sori) stand beside. Any other combination:
+    # shoot the straight-down picture first (proptest TOP=1). It is tight: three big heads touch, and the front
+    # friend's back of the head meets the holder's nose, so do not move the front spot closer.
+    # Faces: at most TWO whole faces in one shot (the third, usually the holder, is partly hidden; the CEO accepted
+    # that faces may be partly hidden, 2026-12-22). sori never HOLDS it (the shaft touches / cuts into the cheek);
+    # sori under it is fine. The engine does not read under_spots yet; proptest does.
     "umbrella":     dict(size=(6.5, 6.5, 5.35), hand=True, big_hand=True, grip=(0.037, -0.354, 0.218),
                          hold_rot=(214.0, 5.0, 0.0), hold_pose={"rarm.swing": 135, "rarm.raise": 0},
                          under_spots=((2.4, 0.7), (0.6, 2.35))),
