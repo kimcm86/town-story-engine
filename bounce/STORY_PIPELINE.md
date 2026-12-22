@@ -620,7 +620,7 @@ frame), a height pop, or a joint turning more than 120 deg in a frame. `"still_o
 
 | want | shot line |
 |---|---|
-| friend comes from far and runs out past the lens (size changes a lot in one shot) | `{"at": 0, "on": "nubi", "cam": "toward"}` (still, low camera ahead on the path; aim follows until close; exits about 0.2 s before the cut: `"hold": 0.2`, `"side_off": 1.4`, `"cam_z": 1.5`) |
+| friend comes from far and runs out past the lens (size changes a lot in one shot) | `{"at": 0, "on": "nubi", "cam": "toward"}` (still, low camera ahead on the path; aim follows until close; exits about 0.2 s before the cut: `"hold": 0.2`; the camera stands beside the path, head half-width + 1.6 studs away, so the runner passes next to the lens, never over it: `"side_off"`, `"cam_z": 2.4`) |
 | friend runs away and gets small | `{"at": 0, "on": "nubi", "cam": "away"}` |
 | tilted horizon for an exciting shot | `"roll": -8, "to_roll": -16` on any kids camera shot (10-25 deg, eased; leave it out for calm shots) |
 | foreground things sweep past the lens | `"pass_by": true` on a kids camera shot: nothing between lens and friend is hidden in that shot and `check` does not flag BLOCK. Keep any cover of the face to a few frames: look at the frames. |
@@ -628,3 +628,11 @@ frame), a height pop, or a joint turning more than 120 deg in a frame. `"still_o
 `toward` / `away` waive TINY and EDGE (and BACK for `away`) for that shot only. Running feet kick up small grass
 bits on every step of a smooth run; `"bits": false` on the run verb turns them off.
 For vertical video prefer depth (toward / away) and up-down motion over sideways motion.
+
+**Run styles (2026-12-22).** A smooth run pumps the arms wide (about 80 deg each way), lifts the free leg high
+(`knee`), bounces 0.8 studs and squashes a little on each landing. The regular friends each have an own style in
+`flow.STYLES`: nubi = sprinter (big arms, high knees), moko = bouncy stomper (elbows out, rocks side to side),
+lolo = arms swept back, leaning, head tilted, mellow = small and soft. Add a line there for a new friend.
+Wider arms need lanes about 4.8 studs apart, or `check` reports overlapping bodies.
+Camera extras on kids camera shots: `"el": 10` (lens height angle, more ground and less sky), `"face_y"`.
+Stagger starts (`"at": "w2"`, `"w2+0.12"`, `"w2+0.22"`) so friends do not move in unison.
