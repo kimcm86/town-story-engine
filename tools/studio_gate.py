@@ -73,6 +73,9 @@ def comm(kind, name, frm, to, msg):
 
 
 SKIPPABLE = {"legal"}
+# words a review note must hold: score, real-world features found (있음/없음), what was actually looked at
+REVIEW_EVIDENCE = {"asset_review": ["점수:", "특징:", "본 것:"], "character_review": ["점수:", "특징:", "본 것:"],
+                   "pass2": ["점수:", "본 것:"], "vp": ["점수:", "본 것:"]}
 ESCALATE_AFTER = 3
 
 
@@ -203,6 +206,13 @@ def main():
     if a.cmd in ("pass", "skip"):
         if a.cmd == "skip" and gate not in SKIPPABLE:
             sys.exit("'%s'은(는) 건너뛸 수 없어요." % KO[gate])
+        # CEO, 2026-12-22 ("검토 철저히 해서 앞으로 실수 안 하도록 해"): no review passes without its evidence
+        need = REVIEW_EVIDENCE.get(gate, []) if a.cmd == "pass" else []
+        need = [w for w in need if w not in a.note]
+        if need:
+            sys.exit("검토 근거가 없어서 통과할 수 없어요. --note 에 꼭 적을 것: %s\n"
+                     "예: \"점수: 92 / 특징: 오각형 있음, 육각형 있음, 꿰맨 선 있음 / 본 것: 가까이, 휴대폰 크기, 이어진 24장\""
+                     % ", ".join(need))
         if a.cmd == "skip" and not a.note:
             sys.exit("해당 없는 이유를 --note 로 적어 주세요.")
         if st.get("escalate") == gate or (gate == "bugcheck" and st.get("escalate") == "bug"):
