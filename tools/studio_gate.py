@@ -26,6 +26,7 @@ import argparse
 import datetime as dt
 import json
 import os
+import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -72,6 +73,7 @@ def comm(kind, name, frm, to, msg):
         f.write("| %s | %s | %s | %s | %s | %s |\n" % (now(), kind, name, frm, to, msg.replace("|", "/").replace("\n", " ")))
 
 
+GAPS = os.path.join(ROOT, "studio", "reviews", "gap-ledger.md")
 SKIPPABLE = {"legal"}
 # words a review note must hold: score, real-world features found (있음/없음), what was actually looked at
 REVIEW_EVIDENCE = {"asset_review": ["점수:", "특징:", "본 것:"], "character_review": ["점수:", "특징:", "본 것:"],
@@ -144,6 +146,37 @@ def check_order(st, gate):
         sys.exit("순서가 아니에요. 지금은 '%s' 차례예요. 건너뛸 수 없어요." % (KO[g] if g else "끝"))
 
 
+def score_gaps(note):
+    """CEO, 2026-12-22: 90 is not the goal, solving the missing points is. Every lost point needs a cause and a fix.
+    Note form: "점수: 92 / 부족: 발그림자 -5 (흐림 → 진하게), 손 -3 (떠 있음 → 손목 돌리기) / 본 것: ..." """
+    m = re.search(r"점수:\s*(\d+)", note)
+    if not m:
+        sys.exit("점수를 숫자로 적어 주세요. 예: 점수: 92")
+    score = int(m.group(1))
+    if not 90 <= score <= 100:
+        sys.exit("%d점은 통과할 수 없어요 (90~100). fail 로 기록하고 부족한 점수의 원인부터 고치세요." % score)
+    gaps = [(what.strip(" ,/"), int(n), why.strip(), fix.strip()) for what, n, why, fix in
+            re.findall(r"([^,/:()]+?)\s*-(\d+)\s*\(([^()]*?)→([^()]*?)\)", note)]
+    lost = sum(g[1] for g in gaps)
+    if lost != 100 - score or any(not g[2] or not g[3] for g in gaps):
+        sys.exit("%d점이면 부족한 %d점을 모두 설명해야 해요 (지금 %d점 설명됨).\n"
+                 "적는 법: 부족: 무엇 -점수 (원인 → 해결), ..." % (score, 100 - score, lost))
+    return gaps
+
+
+def log_gaps(name, gate, gaps):
+    if not gaps:
+        return
+    new = not os.path.exists(GAPS)
+    with open(GAPS, "a", encoding="utf8") as f:
+        if new:
+            f.write("# 100점까지 남은 점수\n\n합격한 뒤에도 남은 점수를 하나씩 없앤다. 다음 작업을 시작할 때 큰 점수부터 고르고, "
+                    "고치면 상태를 '해결'로 바꾼다. 두 작품에서 되풀이된 문제는 먼저 고친다.\n\n"
+                    "| 날짜 | 작품 | 관문 | 부족한 것 | 점수 | 원인 | 해결 방법 | 상태 |\n|---|---|---|---|---|---|---|---|\n")
+        for what, n, why, fix in sorted(gaps, key=lambda g: -g[1]):
+            f.write("| %s | %s | %s | %s | -%d | %s | %s | 남음 |\n" % (now(), name, KO[gate], what, n, why, fix))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=["start", "status", "pass", "skip", "fail", "bug", "list", "ask", "answer"])
@@ -211,14 +244,16 @@ def main():
         need = [w for w in need if w not in a.note]
         if need:
             sys.exit("검토 근거가 없어서 통과할 수 없어요. --note 에 꼭 적을 것: %s\n"
-                     "예: \"점수: 92 / 특징: 오각형 있음, 육각형 있음, 꿰맨 선 있음 / 본 것: 가까이, 휴대폰 크기, 이어진 24장\""
+                     "예: \"점수: 92 / 부족: 광택 -5 (너무 밋밋함 → 빛 반사 추가), 선 -3 (굵음 → 절반으로) / 특징: 오각형 있음, 육각형 있음, 꿰맨 선 있음 / 본 것: 가까이, 휴대폰 크기, 이어진 24장\""
                      % ", ".join(need))
+        gaps = score_gaps(a.note) if a.cmd == "pass" and gate in REVIEW_EVIDENCE else []
         if a.cmd == "skip" and not a.note:
             sys.exit("해당 없는 이유를 --note 로 적어 주세요.")
         if st.get("escalate") == gate or (gate == "bugcheck" and st.get("escalate") == "bug"):
             st["escalate"] = None
         s.update(status=a.cmd, note=a.note, at=now())
         save(st)
+        log_gaps(a.name, gate, gaps)
         nxt = next_gate(st)
         comm("인계", a.name, OWNER.get(gate, gate), OWNER.get(nxt, "끝") if nxt else "끝",
              "%s %s → 다음: %s. %s" % (KO[gate], "통과" if a.cmd == "pass" else "해당 없음", KO[nxt] if nxt else "끝",
