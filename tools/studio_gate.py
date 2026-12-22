@@ -146,14 +146,14 @@ def check_order(st, gate):
         sys.exit("순서가 아니에요. 지금은 '%s' 차례예요. 건너뛸 수 없어요." % (KO[g] if g else "끝"))
 
 
-def score_gaps(note):
+def score_gaps(note, passing=True):
     """CEO, 2026-12-22: 90 is not the goal, solving the missing points is. Every lost point needs a cause and a fix.
     Note form: "점수: 92 / 부족: 발그림자 -5 (흐림 → 진하게), 손 -3 (떠 있음 → 손목 돌리기) / 본 것: ..." """
     m = re.search(r"점수:\s*(\d+)", note)
     if not m:
         sys.exit("점수를 숫자로 적어 주세요. 예: 점수: 92")
     score = int(m.group(1))
-    if not 90 <= score <= 100:
+    if passing and not 90 <= score <= 100:
         sys.exit("%d점은 통과할 수 없어요 (90~100). fail 로 기록하고 부족한 점수의 원인부터 고치세요." % score)
     gaps = [(what.strip(" ,/"), int(n), why.strip(), fix.strip()) for what, n, why, fix in
             re.findall(r"([^,/:()]+?)\s*-(\d+)\s*\(([^()]*?)→([^()]*?)\)", note)]
@@ -266,6 +266,8 @@ def main():
     # fail -> meeting note, loop back, reset everything after the fix point
     if not a.reason:
         sys.exit("실패 이유를 --reason 으로 적어 주세요.")
+    if gate in REVIEW_EVIDENCE:            # 88 is not "2 short of 90": all 12 missing points need a cause and a fix
+        log_gaps(a.name, gate, score_gaps(a.reason, passing=False))
     fix_at = a.fix_at or (BUG_FIX[st["kind"]] if gate in ("vp", "gm_test") else DEFAULT_FIX.get(gate, gate))
     if fix_at not in order(st) or (gate != "bug" and order(st).index(fix_at) > order(st).index(gate)):
         sys.exit("--fix-at 은 '%s'와 같거나 앞의 관문이어야 해요." % KO[gate])
