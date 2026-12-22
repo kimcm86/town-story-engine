@@ -109,4 +109,5 @@ Full rules: **bounce/STORY_PIPELINE.md**. Read it before staging a video. The ma
 | `examples/demo/` | the smallest complete example (script.txt + plan.json) |
 | `assets/` | characters, set models, sounds, textures, fonts |
 - Video quality (CEO, 2026-12-22): kids episodes: previews at 540x960; after the CEO approves the preview, make the finished video at 720x1280 (`python make_video.py final <name> --mid`). Do not make the 1080x1920 render unless the CEO asks. Spend the time on detailed actions instead: open eyes while running/walking/talking (`joy` = closed eyes, short laughs only), and every action the words name must really happen on screen.
+- Hidden friends (CEO, 2026-12-22): in kids episodes a friend may be covered by trees, bushes, grass or another friend; it is natural, not a fault. Only keep a talking face or the key object of the line visible.
 - Goal (CEO, 2026-12-22): high QUALITY animation, not high resolution. Read `studio/quality-guide.md` before animation work, score every video with its table (90+ to submit, no item under 70%), and log the score there.

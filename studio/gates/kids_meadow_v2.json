@@ -1,0 +1,49 @@
+{
+  "name": "kids_meadow_v2",
+  "kind": "asset",
+  "started": "2026-12-22 12:56",
+  "loops": [],
+  "escalate": null,
+  "gates": {
+    "brief": {
+      "status": "pending",
+      "attempts": 0,
+      "note": ""
+    },
+    "asset_build": {
+      "status": "pending",
+      "attempts": 0,
+      "note": ""
+    },
+    "asset_check": {
+      "status": "pending",
+      "attempts": 0,
+      "note": ""
+    },
+    "asset_review": {
+      "status": "pending",
+      "attempts": 0,
+      "note": ""
+    },
+    "copyright": {
+      "status": "pending",
+      "attempts": 0,
+      "note": ""
+    },
+    "legal": {
+      "status": "pending",
+      "attempts": 0,
+      "note": ""
+    },
+    "gm_test": {
+      "status": "pending",
+      "attempts": 0,
+      "note": ""
+    },
+    "ceo": {
+      "status": "pending",
+      "attempts": 0,
+      "note": ""
+    }
+  }
+}
