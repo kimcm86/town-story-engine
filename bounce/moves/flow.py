@@ -595,7 +595,7 @@ def chain(a, legs, scene=None, T0=0.0, start="stand", through=False, dur=None, b
 
 # A leap that ends the trip: the friend HOLDS the landing (soft, deep squash, arms out for balance, head down
 # then up), then a happy little bounce-up with both arms thrown up, and settles. Times in s after the landing.
-STICK = dict(sink=0.10, hold=0.34, up=0.50, air=0.30, end=1.12, squash=0.24, hop=0.62)
+STICK = dict(sink=0.10, hold=0.34, up=0.50, air=0.30, end=1.12, squash=0.17, hop=0.8)
 
 
 def _stick_landing(a, t_land, size=1.0):
@@ -625,13 +625,13 @@ def _stick_landing(a, t_land, size=1.0):
                     "rleg.swing": 11.0 * (1 - thr) - 4.0 * math.sin(math.pi * v) - 8.0 * math.sin(math.pi * v),
                     "legs.raise": 5.0 * (1 - thr) + 8.0 * math.sin(math.pi * v),
                     "head.nod": -6.0 * (1 - thr) - 10.0 * thr,
-                    "arms.swing": 18.0 + (165.0 - 18.0) * _smooth(v / 0.3),
-                    "arms.raise": 52.0 + (26.0 - 52.0) * _smooth(v / 0.3)}
+                    "arms.swing": 18.0 + (150.0 - 18.0) * _smooth(v / 0.3),      # a wide V beside the big head
+                    "arms.raise": 52.0 + (58.0 - 52.0) * _smooth(v / 0.3)}
         w = (u - S_["up"] - S_["air"]) / (S_["end"] - S_["up"] - S_["air"])      # small landing, arms come down
         e = math.exp(-4.0 * w) * math.cos(7.5 * w) * (1 - w)
         d = 1 - _smooth(w / 0.8)
         return {"root.squash": 0.1 * e, "torso.pitch": 5.0 * e, "lleg.swing": 5.0 * e, "rleg.swing": 5.0 * e,
-                "head.nod": -10.0 * d + 6.0 * e, "arms.swing": 165.0 * d * d, "arms.raise": 26.0 * d + 14.0 * e}
+                "head.nod": -10.0 * d + 6.0 * e, "arms.swing": 150.0 * d * d, "arms.raise": 58.0 * d + 14.0 * e}
 
     a.event(t_hop, "takeoff")
     a.event(t_down, "land", heavy=0.4)
