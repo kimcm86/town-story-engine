@@ -706,6 +706,8 @@ class Scene:
                     loc=(x, y, z), yaw=w["yaw"],
                     joints={k: [round(x, 5) for x in v] for k, v in eul.items()},
                     face=a.face_at(t), vis=a.visible_at(t))
+                if getattr(a, "act_fn", None):                        # acting kit (core/acting.py): face values + gaze
+                    fr["actors"][a.name]["act"] = a.act_fn(t)
                 sq = w["pose"].get("root.squash", 0.0)                # opt-in squash and stretch (moves/flow.py)
                 if abs(sq) > 1e-4:
                     fr["actors"][a.name]["squash"] = round(max(-0.3, min(0.4, sq)), 4)

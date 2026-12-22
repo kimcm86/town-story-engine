@@ -1,0 +1,313 @@
+"""Acting verbs for the kids friends: staged emotions and small gestures (opt-in, STORY_PIPELINE 8 "Acting kit").
+
+Faces, lids and eye direction live in core/acting.py; this file keys the body and tells acting.py when each part
+of the face starts. Every emotion grows in steps over about 0.7 s: lids -> eyes / brows -> mouth -> body.
+
+    surprise   lids dip -> eyes wide, brows up -> body leans in -> mouth opens, hands come up
+    resolve    hands open wide -> fists in front -> crouch -> ready (use before a run or a jump)
+    worry      inner brows up -> lids -> small frown -> head down and tilted, hands together
+    shy        eyes look away -> half lids, closed smile -> head turns and tilts, hands behind, a slow sway
+    relief     eyes shut for a breath, shoulders sink -> soft open eyes and smile -> stands up again
+    cheek / hands_together / hug_turn / reach / arm_around / lean_in / present   gestures
+"""
+import math
+import os
+import re
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(os.path.dirname(HERE), "core"))
+import acting as AC  # noqa: E402
+import act as A  # noqa: E402
+
+LC = A.P["leg_comp"]
+VERBS = ("look_at", "blink", "wink", "lids", "focus", "surprise", "resolve", "worry", "shy", "relief", "cheek",
+         "hands_together", "hug_turn", "reach", "arm_around", "lean_in", "present")
+QUIET = ("face", "look_at", "blink", "wink", "lids", "focus", "alive", "hide", "show", "sfx", "climb", "look")
+
+
+def _pitch(p):
+    return {"torso.pitch": p, "lleg.swing": p * LC, "rleg.swing": p * LC}
+
+
+def _release(a, t, pose, dur=0.35):
+    a.move(t, dur, {c: 0.0 for c in pose})
+
+
+def _squash(a, t0, t1, amt, ramp=0.16):
+    """A soft squash (the body sinks a little and widens) from t0 to t1."""
+    @a.layer
+    def _sq(actor, t):
+        k = AC._ss((t - t0) / ramp) * (1 - AC._ss((t - t1) / (ramp * 1.5)))
+        return {"root.squash": amt * k} if k > 0 else {}
+
+
+def _side_of(a, t, xy):
+    """(+1 right / -1 left, angle to the friend's right in deg) of a world point."""
+    ang = A._local_angle(a, t, xy)
+    return (1 if ang >= 0 else -1), ang
+
+
+# ------------------------------------------------------------------ staged emotions
+
+def surprise(a, t, face="surprise", amount=1.0):
+    act = AC.get(a)
+    act.squint(t, t + 0.09, 0.55)                                   # 1. the lids dip
+    act.stage(t + 0.15, face, lid=0.0, brow=0.03, mouth=0.27, d=(0.12, 0.16, 0.22))   # 2. eyes wide ... 4. mouth
+    act.no_blink.append((t - 0.25, t + 1.5))
+    k = amount
+    a.move(t, 0.13, dict(_pitch(-4 * k), **{"head.nod": -3 * k}))    # a tiny pull back
+    a.move(t + 0.27, 0.22, dict(_pitch(9 * k), **{"head.nod": 2 * k}))           # 3. the body leans in
+    a.move(t + 0.42, 0.2, {"arms.raise": (30 * k, 30 * k), "arms.swing": (24 * k, 24 * k)})   # 4. hands come up
+    a.move(t + 0.95, 0.5, dict(_pitch(5 * k), **{"arms.raise": (16 * k, 16 * k), "arms.swing": (14 * k, 14 * k)}))
+    return t + 0.7
+
+
+def resolve(a, t, face="determined", until=None):
+    act = AC.get(a)
+    a.move(t, 0.18, {"arms.raise": (58, 58), "arms.swing": (18, 18), "head.nod": -5})        # 1. hands open wide
+    act.stage(t + 0.2, face, lid=0.0, brow=0.0, mouth=0.1)
+    a.move(t + 0.24, 0.16, {"arms.raise": (6, 6), "arms.swing": (64, 64)})                    # 2. fists in front
+    a.move(t + 0.44, 0.18, dict(_pitch(15), **{"head.nod": -11}))                             # 3. crouch
+    end = until if until is not None else t + 1.6
+    _squash(a, t + 0.44, end, 0.07)
+    a.move(t + 0.6, 0.16, {"larm.swing": 42, "rarm.swing": -30, "arms.raise": (10, 10)})      # 4. ready to go
+    if until is not None:
+        _release(a, until, dict(_pitch(0), **{"head.nod": 0, "larm.swing": 0, "rarm.swing": 0, "larm.raise": 0,
+                                               "rarm.raise": 0}))
+    return t + 0.76
+
+
+def worry(a, t, face="concern", hands=True, until=None):
+    act = AC.get(a)
+    act.stage(t, face, lid=0.14, brow=0.0, mouth=0.34, d=(0.16, 0.2, 0.24))     # brows first, then lids, then mouth
+    a.move(t + 0.28, 0.3, dict(_pitch(4), **{"head.nod": 8, "head.tilt": 5}))
+    pose = dict(_pitch(0), **{"head.nod": 0, "head.tilt": 0})
+    if hands:
+        hands_together(a, t + 0.36)
+        pose.update({"larm.swing": 0, "rarm.swing": 0, "larm.raise": 0, "rarm.raise": 0})
+    if until is not None:
+        _release(a, until, pose)
+    return t + 0.7
+
+
+def shy(a, t, face="shy", side="r", until=None):
+    s = 1 if str(side).lower().startswith("r") else -1
+    act = AC.get(a)
+    act.look(t, {"right": 34 * s, "up": -9}, head=0.5, body=0.2, until=until)   # the eyes look away first
+    act.stage(t + 0.12, face, lid=0.0, brow=0.08, mouth=0.2)
+    a.move(t + 0.3, 0.3, {"head.tilt": 8 * s, "head.nod": 5})
+    a.move(t + 0.36, 0.3, {"arms.swing": (-24, -24), "arms.raise": (5, 5)})       # hands behind the back
+    end = until if until is not None else 1e9
+
+    @a.layer
+    def _sway(actor, tt):
+        k = AC._ss((tt - t - 0.4) / 0.4) * (1 - AC._ss((tt - end) / 0.4))
+        return {"torso.twist": 5.0 * k * math.sin(2 * math.pi * (tt - t) / 1.5)} if k > 0 else {}
+    if until is not None:
+        _release(a, until, {"head.tilt": 0, "head.nod": 0, "larm.swing": 0, "rarm.swing": 0, "larm.raise": 0,
+                            "rarm.raise": 0})
+    return t + 0.7
+
+
+def relief(a, t, face="relief"):
+    act = AC.get(a)
+    act.blink(t + 0.04, 0.46)                                           # eyes shut for one breath out
+    act.no_blink.append((t - 0.3, t + 1.3))
+    a.move(t + 0.04, 0.3, dict(_pitch(6), **{"head.nod": 9, "arms.raise": (7, 7)}))   # shoulders sink
+    _squash(a, t + 0.04, t + 0.5, 0.05, ramp=0.2)
+    act.stage(t + 0.34, face, lid=0.0, brow=-0.12, mouth=0.02)
+    a.move(t + 0.5, 0.4, dict(_pitch(0), **{"head.nod": -3, "head.tilt": 5, "arms.raise": (3, 3)}))
+    return t + 0.9
+
+
+# ------------------------------------------------------------------ gestures
+
+def cheek(a, t, side="r", until=None):
+    """One hand to the cheek, the head rests against it."""
+    s = 1 if str(side).lower().startswith("r") else -1
+    arm = "rarm" if s > 0 else "larm"
+    pose = {arm + ".swing": 14, arm + ".raise": 150, "head.tilt": 9 * s}
+    a.move(t, 0.32, {arm + ".swing": 14, arm + ".raise": 150})
+    a.move(t + 0.14, 0.3, {"head.tilt": 9 * s})
+    if until is not None:
+        _release(a, until, pose)
+    return t + 0.45
+
+
+def hands_together(a, t, until=None):
+    pose = {"larm.swing": 60, "rarm.swing": 60, "larm.raise": -30, "rarm.raise": -30}
+    a.move(t, 0.3, pose)
+    if until is not None:
+        _release(a, until, pose)
+    return t + 0.3
+
+
+def hug_turn(a, t, away_from=None, turn=30.0, until=None):
+    """Hug the held thing to the chest and turn the body away (from the point `away_from`, or to the left)."""
+    s = 1
+    if away_from is not None:
+        s = -_side_of(a, t, away_from)[0]              # +1 = turn to own right
+    hug = {"larm.swing": 76, "rarm.swing": 76, "larm.raise": -32, "rarm.raise": -32}
+    a.move(t, 0.26, hug)
+    a.move(t + 0.12, 0.3, dict(_pitch(6), **{"torso.twist": -16 * s}))
+    yaw0 = a.value("root.yaw", t)
+    a.spring_at(t, "root.yaw", None)
+    a.move(t + 0.2, 0.5, {"root.yaw": yaw0 - turn * s})
+    if until is not None:
+        _release(a, until, dict(hug, **_pitch(0), **{"torso.twist": 0}))
+        a.move(until, 0.45, {"root.yaw": yaw0})
+    return t + 0.7
+
+
+def reach(a, t, xy, until=None, amount=1.0):
+    """Reach a hand out toward a point (a friend, a thing)."""
+    s, ang = _side_of(a, t, xy)
+    arm = "rarm" if s > 0 else "larm"
+    out = max(-20.0, min(70.0, abs(ang))) if abs(ang) < 110 else 40.0
+    pose = dict(_pitch(7 * amount), **{arm + ".swing": 84, arm + ".raise": out * 0.9, "torso.twist": -0.2 * max(-60, min(60, ang))})
+    a.move(t, 0.16, {arm + ".swing": -12})                           # a small wind-up
+    a.move(t + 0.16, 0.26, {arm + ".swing": 84, arm + ".raise": out * 0.9})
+    a.move(t + 0.2, 0.3, {k: v for k, v in pose.items() if not k.startswith(arm)})
+    if until is not None:
+        _release(a, until, pose)
+    return t + 0.5
+
+
+def lean_in(a, t, xy, amount=10.0, until=None):
+    """Lean the whole body toward a point, head first (curious)."""
+    s, ang = _side_of(a, t, xy)
+    c, sn = math.cos(math.radians(max(-90, min(90, ang)))), math.sin(math.radians(max(-90, min(90, ang))))
+    pose = dict(_pitch(amount * c), **{"torso.roll": amount * 0.8 * sn, "lleg.raise": -amount * 0.8 * sn,
+                                      "rleg.raise": amount * 0.8 * sn, "head.nod": 4, "head.tilt": 5 * s})
+    a.move(t, 0.2, {"head.nod": 4, "head.tilt": 5 * s})              # the head goes first
+    a.move(t + 0.1, 0.4, {k: v for k, v in pose.items() if not k.startswith("head")})
+    if until is not None:
+        _release(a, until, pose, dur=0.45)
+    return t + 0.5
+
+
+def arm_around(a, t, xy, until=None):
+    """An arm around the friend standing next to this one (stand about 2.4-2.8 studs apart, side by side)."""
+    s, _ang = _side_of(a, t, xy)
+    arm = "rarm" if s > 0 else "larm"
+    pose = {arm + ".raise": 82, arm + ".swing": -10, "torso.roll": 5 * s, "lleg.raise": -5 * s, "rleg.raise": 5 * s,
+            "head.tilt": 6 * s}
+    a.move(t, 0.34, {arm + ".raise": 82, arm + ".swing": -10})
+    a.move(t + 0.15, 0.35, {k: v for k, v in pose.items() if not k.startswith(arm)})
+    if until is not None:
+        _release(a, until, pose)
+    return t + 0.5
+
+
+def present(a, t, until=None):
+    """Hold the thing in the right hand up and out to show it."""
+    pose = {"rarm.swing": 104, "rarm.raise": 8, "head.tilt": -4}
+    a.move(t, 0.14, {"rarm.swing": 60})
+    a.move(t + 0.14, 0.24, pose)
+    if until is not None:
+        _release(a, until, pose)
+    return t + 0.4
+
+
+# ------------------------------------------------------------------ plan.json glue (called by tools/plan_story.py)
+
+def _xy(d, key, actors, t):
+    v = d.get(key)
+    if isinstance(v, str) and v in actors:
+        return (actors[v].value("root.x", t), actors[v].value("root.y", t))
+    if isinstance(v, (list, tuple)):
+        return (float(v[0]), float(v[1]))
+    return None
+
+
+def verb(S, a, d, t, at, actors, dur):
+    """One acting verb of a plan. Returns the friend it touches as well (arm_around), or None."""
+    v = d["do"]
+    act = AC.get(a)
+    until = at(d["until"]) if "until" in d else None
+    if v == "look_at":
+        if d.get("targets"):                              # look from one to the other: {"targets": [...], "every": 1.2}
+            tt, k = t, 0
+            end = until if until is not None else dur
+            while tt < end - 0.2:
+                act.look(tt, d["targets"][k % len(d["targets"])], head=d.get("head"), body=d.get("body"), until=end)
+                k += 1
+                tt += d.get("every", 1.3)
+        else:
+            eyes = d.get("only") == "eyes"
+            act.look(t, d.get("target"), head=0.0 if eyes else d.get("head"), body=0.0 if eyes else d.get("body"),
+                     until=until, speed=d.get("speed", 1.0))
+            if until is not None and d.get("back", True) and until < dur - 0.2:
+                act.look(until, d.get("then"), auto=d.get("then") is None)
+    elif v == "blink":
+        act.blink(t, d.get("dur", 0.18))
+    elif v == "wink":
+        act.wink(t, d.get("side", "r"), d.get("dur", 0.34))
+    elif v == "lids":                                     # {"lids": 0.5} half shut ... until
+        act.squint(t, until if until is not None else dur, float(d.get("lids", 0.5)))
+    elif v == "focus":
+        pass
+    elif v == "surprise":
+        surprise(a, t, face=d.get("face", "surprise"), amount=d.get("amount", 1.0))
+        if d.get("then"):                                 # e.g. surprised, then happy
+            act.stage(at(d["then_at"]) if "then_at" in d else t + 1.3, d["then"], lid=0.0, brow=0.05, mouth=0.12)
+    elif v == "resolve":
+        resolve(a, t, face=d.get("face", "determined"), until=until)
+    elif v == "worry":
+        worry(a, t, face=d.get("face", "concern"), hands=d.get("hands", True), until=until)
+    elif v == "shy":
+        shy(a, t, face=d.get("face", "shy"), side=d.get("side", "r"), until=until)
+    elif v == "relief":
+        relief(a, t, face=d.get("face", "relief"))
+    elif v == "cheek":
+        cheek(a, t, side=d.get("side", "r"), until=until)
+    elif v == "hands_together":
+        hands_together(a, t, until=until)
+    elif v == "hug_turn":
+        hug_turn(a, t, away_from=_xy(d, "from", actors, t), turn=d.get("turn", 30.0), until=until)
+    elif v == "reach":
+        reach(a, t, _xy(d, "to", actors, t) or (0.0, 8.0), until=until)
+    elif v == "lean_in":
+        lean_in(a, t, _xy(d, "to", actors, t) or (0.0, 8.0), amount=d.get("amount", 10.0), until=until)
+    elif v == "arm_around":
+        arm_around(a, t, _xy(d, "to", actors, t) or (0.0, 8.0), until=until)
+        if d.get("to") in actors:
+            return actors[d["to"]]
+    elif v == "present":
+        present(a, t, until=until)
+    if d.get("face") and v in ("cheek", "hands_together", "hug_turn", "reach", "lean_in", "arm_around", "present"):
+        act.stage(t, d["face"], lid=0.0, brow=0.05, mouth=0.14)
+    return None
+
+
+def finish(plan, b, i, S, actors, at):
+    """End of build_beat: with "acting" on (plan or beat) every kids friend gets eyes, blinks and listening."""
+    opt = b.get("acting", plan.p.get("acting"))
+    if opt:
+        for a in actors.values():
+            if AC.avatar_info(a.avatar)["kids"]:
+                AC.get(a)
+    if not any(hasattr(a, "_act") for a in actors.values()):
+        return
+    opt = opt if isinstance(opt, dict) else {}
+    for a in actors.values():
+        if hasattr(a, "_act"):
+            a._act.auto_blink = opt.get("blink", True)
+    focus = []
+    for d in b.get("do", []):
+        if d.get("do") == "focus":
+            focus.append((at(d.get("at", 0.0)), d.get("on", d.get("who"))))
+        elif d.get("who") in actors and d.get("do") not in QUIET:
+            focus.append((at(d.get("at", 0.0)), d["who"]))
+    words = [re.sub(r"[^a-z0-9]", "", re.sub(r"'s$|’s$", "", w.lower().strip('".,!?;:'))) for w in b["text"].split()]
+    for k, w in enumerate(words):                         # a friend the narrator names
+        if w in actors:
+            focus.append((at("w%d" % k), w))
+    focus.sort(key=lambda f: f[0])
+    calm = []
+    for f in focus:                                       # calm: no new focus within 0.5 s, none twice in a row
+        if calm and (f[1] == calm[-1][1] or f[0] - calm[-1][0] < 0.5):
+            continue
+        calm.append(f)
+    AC.finalize(S, actors, focus=calm, seed=i, listen=bool(b.get("acting", plan.p.get("acting"))) and opt.get("listen", True))

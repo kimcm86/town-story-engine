@@ -37,6 +37,9 @@ Sled kit (STORY_PIPELINE 8, "Sled"): sit "on": "sled1" (a prop seat: rides the p
 sitting), a prop with "tow": "<who>" follows that walker, climb raises the floor under a walker (hills).
 Kids motion kit (opt-in, STORY_PIPELINE section 8): "motion": "smooth" + "from": "moving" / "through": true on
 walk / run, ready, leap, splash, swing, faces joy_open / grin_open, smooth camera shots ("cam": zoom_out ...).
+Acting kit (opt-in, STORY_PIPELINE section 8, "Acting kit"): "acting": true (plan or beat) = eye direction, natural
+blinks and listening friends; verbs look_at, blink, wink, lids, focus, surprise, resolve, worry, shy, relief, cheek,
+hands_together, hug_turn, reach, lean_in, arm_around, present.
 Actors with no actions in a beat stay alive (breathing). Shots: omitted -> automatic coverage (a cut every
 <= 2.2 s, size/angle variety, follow on walkers, a low kick shot on every fall, a punch on reactions).
 """
@@ -63,6 +66,7 @@ import use as U  # noqa: E402
 import flow as FLW  # noqa: E402
 import swing as SW  # noqa: E402
 import kidjump as KJ  # noqa: E402
+import gesture as GS  # noqa: E402
 
 F = anim.F30
 FPS = 24
@@ -707,6 +711,16 @@ def build_beat(plan, i):
         if verb == "sfx":
             S.effect(t, "sfx", name=d["name"], gain=d.get("gain", 0.8), dur=d.get("dur"))
             continue
+        if verb in GS.VERBS:                         # acting kit (moves/gesture.py + core/acting.py), opt-in
+            if d.get("who") in actors:
+                busy.add(d["who"])
+                other = GS.verb(S, actors[d["who"]], d, t, at, actors, dur)
+                if other is not None:
+                    busy.add(other.name)
+                    _contact(S, actors[d["who"]], other, t - 0.3, at(d["until"]) + 0.5 if "until" in d else dur)
+                if verb in ("surprise", "resolve"):
+                    reactions.append((t, actors[d["who"]]))
+            continue
         a = actors[d["who"]]
         busy.add(d["who"])
         if verb in ("walk", "run", "scurry", "carry"):
@@ -1194,6 +1208,7 @@ def build_beat(plan, i):
                 C.punch(c, at(sh["punch"]), sh.get("punch_amount", 0.13))
     else:
         _auto_shots(S, i, group, falls, walkers, reactions, dur)
+    GS.finish(plan, b, i, S, actors, at)             # acting kit: eyes, blinks, listeners (only when asked for)
     return S
 
 

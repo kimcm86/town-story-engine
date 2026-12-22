@@ -581,7 +581,9 @@ for i, fr in enumerate(frames):
             j.keyframe_insert("rotation_euler", frame=f)
 for name, rig in rigs.items():           # kids3d: expressions drive eyelids/brows/mouth shape keys (blender/kids3d.py)
     if rig.get("face_ctl"):
-        rig["face_ctl"].prepare([fr["actors"].get(name, {}).get("face") for fr in frames], data["fps"])
+        _act = [fr["actors"].get(name, {}).get("act") for fr in frames]      # acting kit (core/acting.py), opt-in
+        rig["face_ctl"].prepare([fr["actors"].get(name, {}).get("face") for fr in frames], data["fps"],
+                                **({"act": _act} if any(_act) else {}))
 if dof_log:
     print("DOF (frame, framed h, px, f-stop):", dof_log[:: max(1, len(dof_log) // 8)])
 
