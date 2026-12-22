@@ -98,6 +98,13 @@ PROPS = {
     "umbrella":     dict(size=(6.5, 6.5, 5.35), hand=True, big_hand=True, grip=(0.037, -0.354, 0.218),
                          hold_rot=(214.0, 5.0, 0.0), hold_pose={"rarm.swing": 135, "rarm.raise": 0},
                          under_spots=((2.4, 0.7), (0.6, 2.35))),
+    # party_popper (2026-12-22): a paper confetti popper, the race start signal. Held on a raised right arm, the
+    # mouth up and out to the holder's side (never at a friend or the camera). mouth / aim: where the paper comes
+    # out and which way, in the holder's own frame (+x = the holder's right, +y = in front, z up), measured in
+    # Blender with tali in hold_pose; plan verb "popper" turns them by the holder's yaw for the "confetti" effect.
+    "party_popper": dict(size=(1.4, 1.4, 2.5), hand=True, grip=(0.0, 0.0, 0.82), hold_rot=(180.0, 0.0, 0.0),
+                         hold_pose={"rarm.swing": 125, "rarm.raise": 25},
+                         mouth=(1.5, 1.2, 4.6), aim=(0.4, 0.4, 0.82)),
     "umbrella_down": dict(size=(2.9, 2.9, 2.9)),          # not reviewed: do not use in a video (catalog)
 }
 HAND = {k for k, v in PROPS.items() if v.get("hand")}

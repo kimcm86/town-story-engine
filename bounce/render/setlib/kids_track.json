@@ -1,0 +1,30 @@
+{
+  "use": "kids style: sports field, running track, race, start line, finish line, sports day, relay, cheering (pastel, soft)",
+  "look": "kids",
+  "surface": "grass",
+  "regions": [[[-11.5, -8, 11.5, 72], "carpet"]],
+  "ambience": null,
+  "stage": [-11, -6, 11, 6],
+  "lanes": [],
+  "spots": [],
+  "places": {
+    "start1": [-8.25, -1.7, 0], "start2": [-2.75, -1.7, 0], "start3": [2.75, -1.7, 0], "start4": [8.25, -1.7, 0],
+    "starter": [-14.5, 1.5, -55],
+    "finish": [0, 64, 0],
+    "finish1": [-8.25, 64, 0], "finish2": [-2.75, 64, 0], "finish3": [2.75, 64, 0], "finish4": [8.25, 64, 0],
+    "finish_arch": [0, 68, 0],
+    "side_west_1": [-16.5, 20, 0], "side_west_2": [-18, 36, 0], "side_west_3": [-17, 52, 0],
+    "side_in_1": [17.5, 20, 0], "side_in_2": [19, 36, 0], "side_in_3": [18, 52, 0],
+    "bench1": [-26.6, 19, -90], "bench2": [-26.6, 45, -90],
+    "podium": [25, 77, 0],
+    "oval_centre": [25, 32, 0]
+  },
+  "track": {"run_dir": "+y", "start_y": 0, "finish_y": 64, "lane_x": [-8.25, -2.75, 2.75, 8.25], "lane_width": 5.5,
+            "straight_y": [-8, 72], "far_straight_x": 50, "bend_centres": [[25, -8], [25, 72]]},
+  "camera": {
+    "low_band_x": [-24, 39],
+    "safe": "front of the runners (camera north of them, looking south): only hills behind the heads; side tracking from the west verge (x -13 .. -22, looking east: infield, far straight, trees) or from the infield (x 13 .. 36, looking west: benches, bunting, hedge); low angle anywhere in the band; high / top over the oval centre (25, 32), about 150 up for the whole oval",
+    "avoid": "at the finish do not put a friend exactly between the camera and an arch foot (x +-13.2, y 68); swing_set at side_west_2 is best with yaw 90 (long side along the track)"
+  },
+  "notes": "surface: no running-track footstep in the engine yet, 'carpet' on the race straight is a soft stand-in (video dev team). Friends widths: lolo 5.4, nubi 3.6, tali 3.3, mellow 3.0, moko 2.8; lanes are 5.5. finish_ribbon_low goes at y 64."
+}

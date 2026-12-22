@@ -765,13 +765,40 @@ def umbrella_down(k):
         ob.matrix_basis = M @ ob.matrix_basis
 
 
+def party_popper(k):
+    """A chunky paper party popper (kids): a butter / coral striped cone that opens upward (+z), a cream scalloped
+    rim, paper petals peeking out, a round bottom with a short pull string and a mint bead. No handle, nothing
+    gun-like. Held on a raised arm, mouth up and outward (propinfo hold_pose); the pop itself is the "confetti"
+    effect (render/popfx.py; plan verb "popper")."""
+    butter, coral, cream, mint = "#ffe08a", "#ffab91", "#fff8ee", "#9fe0c0"
+    z0, z1, r0, r1 = 0.62, 2.3, 0.24, 0.6
+    bands = (butter, coral, butter, coral)
+    n = len(bands)
+    for i, c in enumerate(bands):                                    # the cone, in four paper bands
+        a, b = i / n, (i + 1) / n
+        k.cyl(r0 + (r1 - r0) * a, (z1 - z0) / n + 0.01, (0, 0, z0 + (z1 - z0) * (a + b) / 2), c,
+              r2=r0 + (r1 - r0) * b, sides=28, rough=0.75, bevel=0.0)
+    k.sphere(r0 * 1.04, (0, 0, z0), coral, scale=(1, 1, 0.9), rough=0.75)          # round bottom
+    k.torus(r1 + 0.01, 0.085, (0, 0, z1), cream, seg=28, ring=8, rough=0.7)        # soft rim
+    for i in range(9):                                                             # scallops on the rim
+        a = 2 * math.pi * i / 9
+        k.sphere(0.14, ((r1 + 0.03) * math.cos(a), (r1 + 0.03) * math.sin(a), z1 + 0.03), cream, scale=(1, 1, 0.8), rough=0.7)
+    k.cyl(r1 - 0.05, 0.05, (0, 0, z1 - 0.1), "#ffd9c7", sides=24, rough=0.9, bevel=0.0)     # paper inside the mouth
+    for i, c in enumerate(("#ff9fc4", "#9ccfff", "#cdb8f2", mint, "#ffe08a")):     # petals peeking out
+        a = 2 * math.pi * i / 5 + 0.4
+        k.sphere(0.2, (0.3 * math.cos(a), 0.3 * math.sin(a), z1 + 0.02 + 0.03 * (i % 2)), c, scale=(1, 1, 0.55), rough=0.8)
+    k.sphere(0.17, (0, 0, z1 + 0.08), "#fff3f8", scale=(1, 1, 0.6), rough=0.8)
+    k.cyl(0.035, 0.42, (0, 0, z0 - 0.38), cream, sides=8, rough=0.8, bevel=0.0)    # pull string
+    k.sphere(0.13, (0, 0, 0.13), mint, rough=0.5)                                   # bead on the string
+
+
 BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and name in (
     "controller mug knife soda toothbrush ticket remote remote_floor cookie big_cookie cookie_piece cookie_pieces pizza_slice homework homework_desk lamp "
     "lamp_broken mud cookie_jar plates_broken plate_stack tray pizza_box nest night_light console skateboard bike "
     "swing_set bleachers stairs marker pool_noodle oven_mitt mailbag microphone soccer_ball ball big_tree cereal_bowl wedding_arch "
     "rocking_chair shelf_photo sandbox slide jungle_gym exam_bed medical_cabinet maze_door maze_slab door_leaf "
     "statue_broken puddle fallen_slab map_paper map_stack map_pile pizza_box_open finish_ribbon finish_ribbon_low "
-    "stepping_stones umbrella umbrella_down").split()}
+    "stepping_stones umbrella umbrella_down party_popper").split()}
 
 
 def build(name, parent=None):

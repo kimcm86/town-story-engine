@@ -459,6 +459,9 @@ def build_beat(plan, i):
     S = anim.Scene("beat_%02d" % i, duration=(f1 - f0) / FPS, set_name=b.get("set", "baseplate"))
     if b.get("look"):
         S.look = b["look"]
+    S.abs0 = T0                                # set motion (swaying grass, clouds) follows the video's own clock
+    if b.get("set_motion", plan.p.get("set_motion", True)) is False:
+        S.set_motion = False
     cast = plan.p["cast"]
     who = set(b.get("place", {})) | {d["who"] for d in b.get("do", []) if "who" in d}
     actors = {}
@@ -600,6 +603,17 @@ def build_beat(plan, i):
                 A.pose(a, t, {"rarm.swing": 88, "rarm.raise": -4}, face=d.get("face"))
                 if t_end < dur - 0.2:
                     A.pose(a, t_end, {"rarm.swing": 0, "rarm.raise": 0})
+        elif verb == "popper":                       # the held party_popper pops: paper petals fan out and flutter
+            info = propinfo.PROPS["party_popper"]    # down (render/popfx.py). Pair with "hold" of party_popper.
+            px, py, yw = a.value("root.x", t), a.value("root.y", t), math.radians(a.value("root.yaw", t))
+            cs, sn = math.cos(yw), math.sin(yw)
+            mx, my, mz = info["mouth"]
+            ax, ay, az = info["aim"]
+            S.effect(t, "confetti", pos=(round(px + mx * cs - my * sn, 3), round(py + mx * sn + my * cs, 3), mz),
+                     aim=(round(ax * cs - ay * sn, 4), round(ax * sn + ay * cs, 4), az), seed=d.get("seed", 7),
+                     n=d.get("n", 44), dur=d.get("dur", 3.4), age=d.get("age", 0.0))
+            if not d.get("age"):
+                S.effect(t, "sfx", name=d.get("sfx", "ui_pop"), gain=0.7)
         elif verb == "selfie":                       # arm up, flash, click, sinks a notch
             A.pose(a, t - 0.25, {"rarm.swing": 150, "rarm.raise": -12, "head.nod": -12, "larm.swing": 0},
                    face=d.get("face", "smug"))

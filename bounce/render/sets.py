@@ -1475,11 +1475,36 @@ def build_effects(data):
         import fxlib
         if fxlib.build(data):
             _FXLIB = fxlib
+    global _POPFX
+    if any(e.get("kind") == "confetti" for e in data.get("effects", [])):       # party popper: render/popfx.py
+        import popfx
+        if popfx.build(data):
+            _POPFX = popfx
 
 
 _FXLIB = None      # set only when the bake has a snow / rain effect; scenes without one never load fxlib
+_POPFX = None      # set only when the bake has a "confetti" effect (party popper): render/popfx.py
+
+
+# Set-level motion (swaying grass, drifting clouds; kids_meadow 2026-12-22). A saved set may append
+# fn(t, fr) here in its build(): t = absolute story time in seconds (bake "abs0", the beat's start in the video,
+# + the frame's own time), so separate Blender runs draw the same picture at the same story time. Off:
+# SET_MOTION=0 in the environment or "set_motion": false in the bake; the set then gets fn(None, fr) = rest pose.
+SET_UPDATERS = []
+
+
+def set_motion_on(data):
+    if os.environ.get("SET_MOTION", "1").lower() in ("0", "off", "false"):
+        return False
+    return data.get("set_motion", True) is not False
 
 
 def update_effects(frame, data, fr):
     if _FXLIB is not None:
         _FXLIB.update(frame, data, fr)
+    if _POPFX is not None:
+        _POPFX.update(frame, data, fr)
+    if SET_UPDATERS:
+        t = float(data.get("abs0", 0.0)) + float(fr.get("t", (frame - 1) / data["fps"])) if set_motion_on(data) else None
+        for fn in SET_UPDATERS:
+            fn(t, fr)
