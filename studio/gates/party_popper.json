@@ -1,0 +1,62 @@
+{
+  "name": "party_popper",
+  "kind": "asset",
+  "started": "2026-12-22 14:19",
+  "loops": [
+    {
+      "n": 1,
+      "gate": "asset_review",
+      "reason": "검수 72점: 아이스크림처럼 보임, 색종이가 작고 적음, 탈리 반응 없음",
+      "fix_at": "asset_build",
+      "at": "2026-12-22 16:37",
+      "meeting": "studio/meetings/2026-12-22-party_popper-asset_review-loop1.md"
+    }
+  ],
+  "escalate": null,
+  "gates": {
+    "brief": {
+      "status": "pass",
+      "attempts": 1,
+      "note": "studio/assets/briefs/party_popper.md: 종이 고깔 꽃가루 통, 무기 모양 아님, 효과 confetti",
+      "at": "2026-12-22 14:19"
+    },
+    "asset_build": {
+      "status": "pass",
+      "attempts": 2,
+      "note": "2차: 하늘·라일락·흰 종이 고깔+색종이·리본(알·물결 없음), 꽃잎 110+리본 12, 입구는 터지는 프레임의 손 소품에서 읽음, popper 동사가 연기(pop_joy, 깜빡임 없음). 사진 asset-party_popper-pop-medium/lineup.jpg",
+      "at": "2026-12-22 18:46"
+    },
+    "asset_check": {
+      "status": "pass",
+      "attempts": 2,
+      "note": "asset_check prop party_popper --render --holder tali --set kids_track: 0건 (밝기 0.82~0.83, 어두움·형광 0%)",
+      "at": "2026-12-22 18:46"
+    },
+    "asset_review": {
+      "status": "pass",
+      "attempts": 2,
+      "note": "2차 91점 합격, 권장 수정 반영",
+      "at": "2026-12-22 18:47"
+    },
+    "copyright": {
+      "status": "redo",
+      "attempts": 0,
+      "note": ""
+    },
+    "legal": {
+      "status": "redo",
+      "attempts": 0,
+      "note": ""
+    },
+    "gm_test": {
+      "status": "redo",
+      "attempts": 0,
+      "note": ""
+    },
+    "ceo": {
+      "status": "redo",
+      "attempts": 0,
+      "note": ""
+    }
+  }
+}

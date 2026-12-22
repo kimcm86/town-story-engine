@@ -8,6 +8,7 @@
 |---|---|---|---|
 | kids_meadow | 초원, 버섯집, 가지 있는 나무, 놀이터, 움직이는 풀·구름·나비 (2026-12-22 새로 만듦) | 승인 (새 모습 2026-12-22 승인) | one_cookie, nubi_ball, mellow_race |
 | kids_snow_hill | 눈 언덕, 둥근 눈 집, 썰매 비탈, 눈 모자 나무 (기획서: briefs/kids_snow_hill.md) | 승인 (2026-12-21) | - |
+| kids_track | 운동장 4줄 타원 트랙 (출발선 y 0, 결승선 y 64), 풍선 아치, 벤치, 깃발 줄, 움직이는 풀·나무·구름 (briefs/kids_track.md) | 제작 (검수 전, 2026-12-22) | - |
 | kids_beach | 얕은 바닷가, 모래, 파라솔, 둥근 오두막 (briefs/kids_beach.md) | 기획 | - |
 | kids_bedroom | 실내 잠자리 방, 침대, 달 창, 등, 깔개 (briefs/kids_bedroom.md) | 기획 | - |
 
@@ -101,5 +102,6 @@ plan.json의 beat에 `"fx": [{"type": "snow", "amount": "light"}]` 한 줄. 쓰�
 | birthday_cake | (2.2, 2.2, 3.1) |  | 예정 | 기획 (briefs/birthday_cake.md; 탁자 포함) |
 | balloon | (1.1, 1.1, 3.0) | O | 예정 | 기획 (briefs/balloon.md; 움직임: 흔들림) |
 | gift_box | (1.1, 1.1, 1.3) | O | 예정 | 기획 (briefs/gift_box.md) |
+| party_popper | (1.5, 1.5, 2.95) | O | O | 제작 2차 (재검수 전, 2026-12-22). 하늘·라일락 종이 고깔 꽃가루 통, 든 팔은 위·바깥. `popper`가 연기까지. 효과 `confetti`: plan `{"do": "popper"}` (briefs/party_popper.md) |
 
 2026-12-21 추가: 위 10개와 키즈 배경 3개는 첫 제작 계획(`plan-2026-12-21.md`)의 기획 단계. 크기는 계획 값이며 제작 뒤 `propinfo.py` 값으로 고친다.

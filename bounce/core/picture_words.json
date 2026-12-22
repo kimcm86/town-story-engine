@@ -579,7 +579,8 @@
    ],
    "need": [
     "bug:antennae",
-    "verb:pop"
+    "verb:pop",
+    "verb:popper"
    ]
   },
   {

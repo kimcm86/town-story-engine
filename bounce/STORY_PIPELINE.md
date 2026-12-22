@@ -184,6 +184,16 @@ Characters use the furniture and do the thing the line says, instead of standing
 | give | `{"do": "give", "to": "mia", "item": "pizza_slice"}` | they turn to each other, the item changes hands |
 | hold | `{"do": "hold", "item": "controller"}` | classic Roblox tool hold (see Prop library) |
 
+- **Party popper (kids, 2026-12-22):** `{"who": "tali", "do": "hold", "item": "party_popper", "at": 0}` raises the
+  right arm up and out to the holder's side (the prop's `hold_pose`), then `{"who": "tali", "do": "popper", "at": "w0"}`
+  pops it: 110 paper petals and 12 streamers burst up and out of the cone and flutter down for 3.6 s
+  (`render/popfx.py`, effect kind `confetti`; seeded, a formula of time, no flash, no smoke) with a soft `ui_pop`
+  sound. The friend acts it: a small gather 0.3 s before, arm up, recoil, the open-eyed laugh `pop_joy` (no blink
+  while it shows; `"act": false` = effect only). The mouth and the aim are read from the held prop at the pop frame,
+  so any friend at any height works. Options: `seed`, `n`, `streamers`, `speed`, `size`, `dur`, `joy` (seconds of
+  `pop_joy`, 1.0); `"age": 1.2` in the next beat (same place, same seed, `"at": 0`) carries the falling paper over a
+  cut. Frame it with room above and on the holder's right (the burst is about 10 studs high and wide).
+  The paper flies up and to the holder's right: stand the holder so that side is free (kids_track `starter`). The word "pop" counts.
 - **Sharing the big `umbrella` (kids, 2026-12-22):** `hold` with `"item": "umbrella"` raises the right arm (the
   prop's `hold_pose`). Friends who share it stand on its two `under_spots` in `core/propinfo.py`, (dx, dy) from the
   holder in the holder's own frame (+x = the holder's right, +y = in front): `(2.4, 0.7)` beside and
@@ -537,6 +547,17 @@ Give the actor a `hold` of `item` earlier in the beat. Hand items made for it: `
 camera), `cookie_pieces` (four quarters), `cookie_piece` (one quarter: use it for `give` / `eat` afterwards).
 The picture check counts `break` for the words broke/break/pieces. Short (kids) arms keep hand items at the fist.
 For kids shots of hands, use `"height": "shoulder"`: at "chest" the camera sits below a kid's shoulder and looks up.
+
+### Set kids_track (2026-12-22)
+
+Pastel sports field with a four-lane oval track (`render/setlib/kids_track.py`, places in its json). The origin is
+the middle of the start line and the friends run toward +y: lanes x = -8.25, -2.75, 2.75, 8.25 (5.5 wide), start
+y 0 (stand at y -1.7), chequered finish y 64 (put `finish_ribbon_low` there), balloon arch y 68. The starter stands
+at `starter` (14.5, 1.5, yaw 0 .. 25: the popper arm points away from the lanes). Side props (`puddle`, `swing_set` with yaw 90, `sandbox`) go on `side_west_1..3` or
+`side_in_1..3`. Cameras: anywhere in x -23.5 .. 31 (nothing taller than 0.5 except the slim marker flags at
+x +-12.9, listed with everything else a tracking shot passes under `pass_by_things`; put `"pass_by": true` on such a shot); in front of the runners the
+straight is clear from y -8 to 110. Whole oval: aim at (25, 32) from about 150 up. Grass, flags, balloons and
+trees sway and clouds drift with the video's clock (`"set_motion": false` switches it off).
 
 ### Kids cast 2 (2026-12-20)
 New original friends built by `python tools/kids_cast2.py`: **moko** (mint baby dinosaur), **lolo** (pink axolotl),

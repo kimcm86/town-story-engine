@@ -110,6 +110,14 @@ PROPS = {
     "umbrella":     dict(size=(6.5, 6.5, 5.35), hand=True, big_hand=True, grip=(0.037, -0.354, 0.218),
                          hold_rot=(214.0, 5.0, 0.0), hold_pose={"rarm.swing": 135, "rarm.raise": 0},
                          under_spots=((2.4, 0.7), (0.6, 2.35))),
+    # party_popper (2026-12-22): a paper confetti popper, the race start signal. Held on a raised right arm, the
+    # mouth up and out to the holder's side (never at a friend or the camera). mouth_z = the mouth along the prop's
+    # own axis: the renderer reads the real mouth from the held prop at the pop (any friend, any height).
+    # mouth / aim are only the fall-back (a pop that started in an earlier beat): the holder's own frame at
+    # height scale 1 (+x = the holder's right, +y = in front, z up); plan verb "popper" scales and turns them.
+    "party_popper": dict(size=(1.5, 1.5, 2.95), hand=True, grip=(0.0, 0.0, 0.82), hold_rot=(180.0, 0.0, 0.0),
+                         hold_pose={"rarm.swing": 166, "rarm.raise": -38}, mouth_z=2.2,
+                         mouth=(2.58, 0.47, 3.83), aim=(0.4, 0.1, 0.91)),
     # sled (2026-12-22): a long toboggan for THREE friends in a row. seats = (x, y) of each sitter in prop space,
     # FRONT to back (front = +y), seat_h = the seat top. Plan: {"do": "sit", "on": "sled1"} (1 = front); when the
     # sled prop has a "path" the sitter travels with it (STORY_PIPELINE 8, "Sled"). The gaps are the smallest that
@@ -153,6 +161,8 @@ SEATS = {
     "school_front": {"bench": (30.0, 3.9, 0.0, 1.6)},
     "bedroom": {"bed": (-5.9, -3.0, -90.0, 2.5)},
     "map_room": {"chair": (0.0, -6.4, 0.0, 1.6)},
+    # kids_track: the front step of the two spectator benches, facing the track (not photographed with a sitter yet)
+    "kids_track": {"bench1": (-26.6, 19.0, -90.0, 1.45), "bench2": (-26.6, 45.0, -90.0, 1.45)},
 }
 SWING_SEATS = ((-2.2, 0.0), (2.2, 0.0))       # seat offsets inside a swing_set prop; seat top 1.66
 SWING_SEATS_KIDS = ((-3.1, 0.0), (3.1, 0.0))  # ... inside a swing_set_kids prop; seat top 1.66

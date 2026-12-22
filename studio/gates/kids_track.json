@@ -1,0 +1,62 @@
+{
+  "name": "kids_track",
+  "kind": "asset",
+  "started": "2026-12-22 14:19",
+  "loops": [
+    {
+      "n": 1,
+      "gate": "asset_review",
+      "reason": "검수 84점: 먼 언덕 세로 이음매, 출발 장면이 허전하고 움직임 적음",
+      "fix_at": "asset_build",
+      "at": "2026-12-22 16:37",
+      "meeting": "studio/meetings/2026-12-22-kids_track-asset_review-loop1.md"
+    }
+  ],
+  "escalate": null,
+  "gates": {
+    "brief": {
+      "status": "pass",
+      "attempts": 1,
+      "note": "studio/assets/briefs/kids_track.md: 4줄 타원 트랙, 자리·카메라·지나가는 물건 이름 포함",
+      "at": "2026-12-22 14:19"
+    },
+    "asset_build": {
+      "status": "pass",
+      "attempts": 2,
+      "note": "2차: 언덕 거리 번갈아(세로 이음매 없음, 사진 확인), 출발선 폭 1.2, 출발 깃발 4개, 뒤 낮은 덤불·꽃. 출발 2초 영상 studio/reviews/motion/track_start.mp4",
+      "at": "2026-12-22 18:46"
+    },
+    "asset_check": {
+      "status": "pass",
+      "attempts": 2,
+      "note": "asset_check set kids_track --render: 0건 (밝기 0.79~0.82, 어두움·형광 0%)",
+      "at": "2026-12-22 18:46"
+    },
+    "asset_review": {
+      "status": "pass",
+      "attempts": 2,
+      "note": "2차 91점 합격, 권장 수정 반영",
+      "at": "2026-12-22 18:47"
+    },
+    "copyright": {
+      "status": "redo",
+      "attempts": 0,
+      "note": ""
+    },
+    "legal": {
+      "status": "redo",
+      "attempts": 0,
+      "note": ""
+    },
+    "gm_test": {
+      "status": "redo",
+      "attempts": 0,
+      "note": ""
+    },
+    "ceo": {
+      "status": "redo",
+      "attempts": 0,
+      "note": ""
+    }
+  }
+}

@@ -1537,6 +1537,11 @@ def build_effects(data):
         import fxlib
         if fxlib.build(data):
             _FXLIB = fxlib
+    global _POPFX
+    if any(e.get("kind") == "confetti" for e in data.get("effects", [])):       # party popper: render/popfx.py
+        import popfx
+        if popfx.build(data):
+            _POPFX = popfx
 
 
     global _LOOKLIB
@@ -1549,6 +1554,7 @@ def build_effects(data):
 _LOOK_BUILT = None  # the look dict the set was built with (build())
 _LOOKLIB = None     # set only when the look asks for extras; other looks never load looklib
 _FXLIB = None      # set only when the bake has a snow / rain effect; scenes without one never load fxlib
+_POPFX = None      # set only when the bake has a "confetti" effect (party popper): render/popfx.py
 
 
 # Set-level motion (swaying grass, drifting clouds; kids_meadow 2026-12-22). A saved set may append
@@ -1569,6 +1575,8 @@ def update_effects(frame, data, fr):
         _FXLIB.update(frame, data, fr)
     if _LOOKLIB is not None:
         _LOOKLIB.update(frame, data, fr)
+    if _POPFX is not None:
+        _POPFX.update(frame, data, fr)
     if SET_UPDATERS:
         t = float(data.get("abs0", 0.0)) + float(fr.get("t", (frame - 1) / data["fps"])) if set_motion_on(data) else None
         for fn in SET_UPDATERS:

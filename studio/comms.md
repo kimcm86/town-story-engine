@@ -229,6 +229,14 @@
 | 2026-12-22 11:22 | 인계 | one_sled | 사운드팀 | 영상제작팀 | 목소리 (40초 이상) 통과 → 다음: 장면 배치 (check 0건). 대표님 대본 승인 (결재함 2026-12-22 02:20 UTC). edge AndrewNeural, 45.0초, 단어 124(맞춤 1개 빠짐). 목소리는 대표님이 들어 보셔야 함. 장면 배치는 썰매·눈사람 소품 뒤 |
 | 2026-12-22 11:26 | 되돌림 | mellow_race | 대표님 | 대본팀 | 대표님 결재: 대표님 수정 요청 2026-12-22: 동작(그네 등)이 더 디테일해야 함, 달릴 때 눈 감음·눈 감는 장면 많음, 운동장 트랙에서 다른 친구의 출발 신호(팡)로 출발, 달릴 때 줌아웃. 고화질은 필요 없음(540x960이면 충분) → 대본 (40초 이상)부터 다시 (회의록 2026-12-22-mellow_race-ceo-loop5.md) |
 | 2026-12-22 11:28 | 인계 | mellow_race | 대본팀 | 영상검토팀 | 대본 (40초 이상) 통과 → 다음: 1차 검수 (내용). 대표님 승인 계획 (items/mellow_race-plan3): 첫 두 줄만 바꿈, 탈리가 출발 신호. scripts/mellow_race2.txt, 작업 폴더 mellow_race2 |
+| 2026-12-22 14:19 | 인계 | kids_track | 배경·소품팀(기획) | 배경·소품팀(제작) | 배경·소품 기획서 통과 → 다음: 배경·소품 제작. studio/assets/briefs/kids_track.md: 4줄 타원 트랙, 자리·카메라·지나가는 물건 이름 포함 |
+| 2026-12-22 14:19 | 인계 | kids_track | 배경·소품팀(제작) | 배경·소품팀(검수) | 배경·소품 제작 통과 → 다음: 검수 도구 (asset_check 0건). setlib/kids_track.py+json, 약 37만 면, 만들기 약 1초. 사진 studio/reviews/img/asset-kids_track-*.jpg 직접 확인. 같은 시각 두 번 렌더 차이 0 |
+| 2026-12-22 14:19 | 인계 | kids_track | 배경·소품팀(검수) | 배경·소품팀(검수) | 검수 도구 (asset_check 0건) 통과 → 다음: 배경·소품 검수. asset_check set kids_track --render --cast moko,nubi: 0건 (밝기 0.79~0.83, 어두움 0%, 형광 0%) |
+| 2026-12-22 14:19 | 인계 | party_popper | 배경·소품팀(기획) | 배경·소품팀(제작) | 배경·소품 기획서 통과 → 다음: 배경·소품 제작. studio/assets/briefs/party_popper.md: 종이 고깔 꽃가루 통, 무기 모양 아님, 효과 confetti |
+| 2026-12-22 14:19 | 인계 | party_popper | 배경·소품팀(제작) | 배경·소품팀(검수) | 배경·소품 제작 통과 → 다음: 검수 도구 (asset_check 0건). proplib.party_popper + render/popfx.py + plan verb popper. tali 정면·3/4, 터지는 17장 확인. 한 장만 따로 렌더해도 차이 0 |
+| 2026-12-22 14:19 | 인계 | party_popper | 배경·소품팀(검수) | 배경·소품팀(검수) | 검수 도구 (asset_check 0건) 통과 → 다음: 배경·소품 검수. asset_check prop party_popper --render --holder tali --set kids_track: 0건 (밝기 0.81~0.83, 어두움 0%, 형광 0%) |
+| 2026-12-22 16:37 | 되돌림 | kids_track | 배경·소품팀(검수) | 배경·소품팀(제작) | 배경·소품 검수: 검수 84점: 먼 언덕 세로 이음매, 출발 장면이 허전하고 움직임 적음 → 배경·소품 제작부터 다시 (회의록 2026-12-22-kids_track-asset_review-loop1.md) |
+| 2026-12-22 16:37 | 되돌림 | party_popper | 배경·소품팀(검수) | 배경·소품팀(제작) | 배경·소품 검수: 검수 72점: 아이스크림처럼 보임, 색종이가 작고 적음, 탈리 반응 없음 → 배경·소품 제작부터 다시 (회의록 2026-12-22-party_popper-asset_review-loop1.md) |
 | 2026-12-22 11:54 | 인계 | sled | 배경·소품팀(제작) | 배경·소품팀(검수) | 배경·소품 제작 통과 → 다음: 검수 도구 (asset_check 0건). 길이 10 나무 썰매(몸통 #C6A07C), 자리 3개 propinfo seats, 끌 때는 sled_pull. 엔진 opt-in 3개(sit on sled1 + seated, tow, climb)와 picture_check 증거 추가, STORY_PIPELINE 8 Sled. mellow_race check 0건. 남은 문제: 썰매가 언덕 꼭대기에 평평하게 안 놓임(배경 담당), 24fps 이어진 움직임은 영상으로 못 봄. 보고서 reviews/asset-build-sled.md |
 | 2026-12-22 11:54 | 인계 | sled | 배경·소품팀(검수) | 배경·소품팀(검수) | 검수 도구 (asset_check 0건) 통과 → 다음: 배경·소품 검수. asset_check --render --holder pipo,miso,tavi --set kids_snow_hill 0건, 그림 3장(밝기 0.83~0.87, 어두움 0.0%, 형광 0.0%). sled_pull도 같은 방법 0건 3장. 쓰임 사진 13장 img/asset-sled-use-*.jpg (모음 asset-sled-use-phone.jpg) |
 | 2026-12-22 11:54 | 인계 | snowman | 배경·소품팀(제작) | 배경·소품팀(검수) | 배경·소품 제작 통과 → 다음: 검수 도구 (asset_check 0건). 두 덩어리, 산호 털모자+크림 방울, 연보라 목도리, 짧고 끝 둥근 당근 코, 단추 없음 (저작권 사전 조건 4개 반영). 크기 (2.9,2.9,4.45). 모자·장갑이 pipo 옷과 같은 산호색: 버터 노랑으로 바꿀지 검수에서 결정. scale 0.8 사진은 안 찍음. 보고서 reviews/asset-build-snowman.md |
@@ -257,3 +265,9 @@
 | 2026-12-22 13:44 | 인계 | kids_meadow_v2 | 법률검증팀 | 총괄팀장 | 법률 검증 통과 → 다음: 총괄 테스트. 통과 (내부 확인) |
 | 2026-12-22 13:44 | 인계 | kids_meadow_v2 | 총괄팀장 | 대표님 | 총괄 테스트 통과 → 다음: 대표님 결재. 전후 비교 확인, 넓은 화면은 하늘이 절반이라 카메라를 낮게·높게 쓰기 |
 | 2026-12-22 16:22 | 인계 | kids_meadow_v2 | 대표님 | 끝 | 대표님 결재 통과 → 다음: 끝. 대표님 승인 (결재함 2026-12-22) |
+| 2026-12-22 18:46 | 인계 | kids_track | 배경·소품팀(제작) | 배경·소품팀(검수) | 배경·소품 제작 통과 → 다음: 검수 도구 (asset_check 0건). 2차: 언덕 거리 번갈아(세로 이음매 없음, 사진 확인), 출발선 폭 1.2, 출발 깃발 4개, 뒤 낮은 덤불·꽃. 출발 2초 영상 studio/reviews/motion/track_start.mp4 |
+| 2026-12-22 18:46 | 인계 | kids_track | 배경·소품팀(검수) | 배경·소품팀(검수) | 검수 도구 (asset_check 0건) 통과 → 다음: 배경·소품 검수. asset_check set kids_track --render: 0건 (밝기 0.79~0.82, 어두움·형광 0%) |
+| 2026-12-22 18:46 | 인계 | party_popper | 배경·소품팀(제작) | 배경·소품팀(검수) | 배경·소품 제작 통과 → 다음: 검수 도구 (asset_check 0건). 2차: 하늘·라일락·흰 종이 고깔+색종이·리본(알·물결 없음), 꽃잎 110+리본 12, 입구는 터지는 프레임의 손 소품에서 읽음, popper 동사가 연기(pop_joy, 깜빡임 없음). 사진 asset-party_popper-pop-medium/lineup.jpg |
+| 2026-12-22 18:46 | 인계 | party_popper | 배경·소품팀(검수) | 배경·소품팀(검수) | 검수 도구 (asset_check 0건) 통과 → 다음: 배경·소품 검수. asset_check prop party_popper --render --holder tali --set kids_track: 0건 (밝기 0.82~0.83, 어두움·형광 0%) |
+| 2026-12-22 18:47 | 인계 | kids_track | 배경·소품팀(검수) | 저작권팀 | 배경·소품 검수 통과 → 다음: 저작권 검토. 2차 91점 합격, 권장 수정 반영 |
+| 2026-12-22 18:47 | 인계 | party_popper | 배경·소품팀(검수) | 저작권팀 | 배경·소품 검수 통과 → 다음: 저작권 검토. 2차 91점 합격, 권장 수정 반영 |

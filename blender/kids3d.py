@@ -29,6 +29,8 @@ EXPR = {
     # lid pushed up a little by the cheeks, brows up. "joy" / "grin" shut the eyes: short laughs only.
     "joy_open": (56, -30, 0, 0.09, -8, 0.0, 0.75, 1.15, 0.0, 0.0),
     "grin_open": (52, -34, 0, 0.07, -5, 0.5, 0.0, 1.3, 0.0, 0.0),
+    # the moment of a happy surprise (party popper): the open-eyed laugh, and the eyes never blink while it shows
+    "pop_joy": (58, -30, 0, 0.1, -8, 0.0, 0.8, 1.15, 0.0, 0.0),
     "talk": (50, -52, 0, 0.02, 0, 0.1, 0.0, 0.45, 0.0, 0.15),
     "sad": (38, -54, -24, 0.05, -26, 1.0, 0.0, 0.0, 1.0, 0.0),          # corners well down
     "cry": (-6, -3, -14, 0.0, -22, 0.2, 0.3, 0.0, 1.0, 0.0),
@@ -63,6 +65,7 @@ EXPR = {
 EXPR = {k: ((v[0] + 10 if v[0] >= 44 else v[0]),) + v[1:] for k, v in EXPR.items()}   # open eyes: lid well up
 KEYS = ("close", "wide", "smile", "sad", "o")
 GAZE_SIGN = (-1.0, 1.0)     # eyeball turn in the head frame: (about z for "right", about x for "up")
+NO_BLINK = ("pop_joy",)          # faces that hold the eyes open: no automatic blink on these frames
 
 
 class FaceCtl:
@@ -97,6 +100,10 @@ class FaceCtl:
         k = 0
         while t * fps < n - 3:                     # blinks (only while the eyes are open)
             f0 = int(t * fps)
+            if any(faces[min(max(f0 + j, 0), n - 1)] in NO_BLINK for j in range(-2, 7)):
+                k += 1
+                t += 0.5                           # try again a little later
+                continue
             for j, a in enumerate((0.55, 1.0, 1.0, 0.45)):
                 v = tr[min(f0 + j, n - 1)]
                 if v[0] > 30:
