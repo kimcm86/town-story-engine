@@ -28,7 +28,7 @@
       "meeting": "studio/meetings/2026-12-22-umbrella-asset_review-loop3.md"
     }
   ],
-  "escalate": "asset_review",
+  "escalate": null,
   "gates": {
     "brief": {
       "status": "pass",
@@ -49,24 +49,28 @@
       "at": "2026-12-22 11:49"
     },
     "asset_review": {
-      "status": "fail",
-      "attempts": 3,
-      "note": "재검수 84점: 소미 귀·양털이 우산 밖, 셋이 서면 든 친구 얼굴이 가려짐(한 화면 최대 2명), 소리가 들면 우산대가 볼에 닿음"
+      "status": "pass",
+      "attempts": 4,
+      "note": "95점 합격 (84→90→95). 우산살 끝 흠 고침",
+      "at": "2026-12-22 12:06"
     },
     "copyright": {
-      "status": "redo",
-      "attempts": 0,
-      "note": ""
+      "status": "pass",
+      "attempts": 1,
+      "note": "통과, reviews/copyright-legal-umbrella.md",
+      "at": "2026-12-22 12:06"
     },
     "legal": {
-      "status": "redo",
-      "attempts": 0,
-      "note": ""
+      "status": "pass",
+      "attempts": 1,
+      "note": "통과 (내부 확인, 법률 자문 아님)",
+      "at": "2026-12-22 12:06"
     },
     "gm_test": {
-      "status": "redo",
-      "attempts": 0,
-      "note": ""
+      "status": "pass",
+      "attempts": 1,
+      "note": "휴대폰 크기에서 우산살 보임, 전후 비교 확인. 정면에서 든 친구 얼굴은 가려짐(대표님 허용)",
+      "at": "2026-12-22 12:06"
     },
     "ceo": {
       "status": "redo",
