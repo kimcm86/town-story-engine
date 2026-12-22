@@ -117,6 +117,15 @@ bsets.finish(LOOK)
 
 # ------------------------------------------------------------------ actors
 SIZES = {n_: float(v_) for n_, v_ in (data.get("sizes") or {}).items()}
+# elbows / knees / ankles and soft ears and tails (blender/kids_joints.py): only for a bake that bends them
+# (smooth motion kit), so every other bake loads and renders the six rigid bones exactly as before.
+# KIDS_JOINTS=1 forces them on (test: a rest pose must match the picture without them), =0 forces them off.
+BENDY = any("bend" in st_ for fr_ in frames for st_ in fr_["actors"].values())
+if os.environ.get("KIDS_JOINTS"):
+    BENDY = os.environ["KIDS_JOINTS"] != "0"
+if BENDY:
+    import kids3d as _kids3d
+    _kids3d.JOINTS = "noflop" if os.environ.get("KIDS_FLOP") == "0" else True
 rigs = {}
 for name, avatar in data["actors"].items():
     cdir = os.path.join(ROOT, "assets", "avatars_classic", avatar)      # real catalogue shirts/pants
@@ -409,10 +418,78 @@ def _ground_z(x, y):
     best = 0.0
     for dx, dy in ((1.9, 0), (-1.9, 0), (0, 1.9), (0, -1.9)):
         ok, loc, _n, _i, ob, _m = scene.ray_cast(dg, (x + dx, y + dy, 0.6), (0, 0, -1), distance=1.2)
-        if ok and ob is not None and ob.name not in rig_objs and not ob.name.startswith(("pit", "chunk")):
+        if ok and ob is not None and ob.name not in rig_objs and not ob.name.startswith(("pit", "chunk")) \
+                and "_footsh_" not in ob.name:
             best = max(best, loc[2])
     GROUND[key] = best
     return best
+
+# contact shadows (smooth motion kit): a dark soft spot under each foot of a walking / running friend, strongest
+# while the sole is on the ground, fading and shrinking as the foot lifts. Baked "feet": [[x, y, sole height,
+# planted], ...] per friend and frame (bounce/moves/flow.py). KIDS_FOOT_SHADOW=0 switches them off.
+FOOT_SH = {}
+
+
+def _foot_shadow_mat():
+    m = bpy.data.materials.get("foot_contact")
+    if m:
+        return m
+    m = bpy.data.materials.new("foot_contact")
+    m.use_nodes = True
+    try:
+        m.surface_render_method = "BLENDED"
+    except Exception:
+        m.blend_method = "BLEND"
+    nt = m.node_tree
+    nt.nodes.clear()
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    mix = nt.nodes.new("ShaderNodeMixShader")
+    tr = nt.nodes.new("ShaderNodeBsdfTransparent")
+    df = nt.nodes.new("ShaderNodeBsdfDiffuse")
+    df.inputs["Color"].default_value = (0.02, 0.03, 0.06, 1.0)
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    gr = nt.nodes.new("ShaderNodeTexGradient")
+    gr.gradient_type = "SPHERICAL"
+    oi = nt.nodes.new("ShaderNodeObjectInfo")
+    mul = nt.nodes.new("ShaderNodeMath")
+    mul.operation = "MULTIPLY"
+    pw = nt.nodes.new("ShaderNodeMath")
+    pw.operation = "POWER"
+    pw.inputs[1].default_value = 1.6
+    L = nt.links.new
+    L(tc.outputs["Object"], gr.inputs["Vector"])
+    L(gr.outputs["Fac"], pw.inputs[0])
+    L(pw.outputs[0], mul.inputs[0])
+    L(oi.outputs["Alpha"], mul.inputs[1])
+    L(mul.outputs[0], mix.inputs["Fac"])
+    L(tr.outputs[0], mix.inputs[1])
+    L(df.outputs[0], mix.inputs[2])
+    L(mix.outputs[0], out.inputs["Surface"])
+    return m
+
+
+def _foot_shadows(aname):
+    me = bpy.data.meshes.get("foot_contact")
+    if me is None:
+        me = bpy.data.meshes.new("foot_contact")
+        n_ = 20
+        vs_ = [(0.0, 0.0, 0.0)] + [(math.cos(2 * math.pi * k / n_), math.sin(2 * math.pi * k / n_), 0.0) for k in range(n_)]
+        me.from_pydata(vs_, [], [(0, 1 + k, 1 + (k + 1) % n_) for k in range(n_)])
+        me.materials.append(_foot_shadow_mat())
+    obs_ = []
+    for k in range(2):
+        ob = bpy.data.objects.new("%s_footsh_%d" % (aname, k), me)
+        scene.collection.objects.link(ob)
+        ob.visible_shadow = False
+        ob.rotation_mode = "XYZ"
+        obs_.append(ob)
+    FOOT_SH[aname] = obs_
+
+
+if os.environ.get("KIDS_FOOT_SHADOW") != "0":
+    for aname in rigs:
+        if any("feet" in fr["actors"].get(aname, {}) for fr in frames):
+            _foot_shadows(aname)
 
 # face swaps: one image node per head material, swapped by a frame handler
 face_nodes = {}
@@ -544,6 +621,8 @@ if DOF > 0:
     cam.data.dof.aperture_fstop = DOF
 
 # ------------------------------------------------------------------ keyframes (one per frame for everything)
+if BENDY:
+    import kids_joints as _kids_joints
 dof_log = []
 SQUASHY = {n_ for fr_ in frames for n_, st_ in fr_["actors"].items() if "squash" in st_}
 for i, fr in enumerate(frames):
@@ -588,11 +667,30 @@ for i, fr in enumerate(frames):
             j.rotation_mode = JOINT_ORDER.get(part, "XYZ")
             j.rotation_euler = e
             j.keyframe_insert("rotation_euler", frame=f)
+        if rig.get("bend"):
+            _kids_joints.key_bends(rig, st.get("bend"), f)
+        if name in FOOT_SH:
+            k_ = rig["data"].get("render_scale", 1.0)
+            for ob_, ft_ in zip(FOOT_SH[name], st.get("feet") or [None, None]):
+                if ft_ is None or not st.get("vis", True):
+                    ob_.color = (1, 1, 1, 0.0)
+                    ob_.scale = (0.001, 0.001, 1.0)
+                else:
+                    near = max(0.0, 1.0 - ft_[2] / (0.45 * k_))        # 1 on the ground .. 0 well above it
+                    ob_.location = (ft_[0], ft_[1], _ground_z(ft_[0], ft_[1]) + 0.012)
+                    ob_.rotation_euler = (0, 0, st["yaw"])
+                    ob_.scale = (0.46 * k_ * (1.5 - 0.5 * near), 0.62 * k_ * (1.5 - 0.5 * near), 1.0)
+                    ob_.color = (1, 1, 1, 0.62 * near * near)
+                for dp_ in ("location", "rotation_euler", "scale", "color"):
+                    ob_.keyframe_insert(dp_, frame=f)
 for name, rig in rigs.items():           # kids3d: expressions drive eyelids/brows/mouth shape keys (blender/kids3d.py)
     if rig.get("face_ctl"):
         _act = [fr["actors"].get(name, {}).get("act") for fr in frames]      # acting kit (core/acting.py), opt-in
         rig["face_ctl"].prepare([fr["actors"].get(name, {}).get("face") for fr in frames], data["fps"],
                                 **({"act": _act} if any(_act) else {}))
+for name, rig in rigs.items():           # soft parts (ears, tail, gills) follow a beat late
+    if rig.get("flop"):
+        _kids_joints.flop_keys(rig, frames, name, data["fps"], JOINT_ORDER, rig["data"].get("render_scale", 1.0))
 if dof_log:
     print("DOF (frame, framed h, px, f-stop):", dof_log[:: max(1, len(dof_log) // 8)])
 
