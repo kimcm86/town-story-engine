@@ -153,11 +153,6 @@ def _air_build(data, spec):
             for nd in m.node_tree.nodes:
                 if nd.type == "MAP_RANGE":
                     nd.inputs["From Max"].default_value = 0.5 - ly["soft"]
-            if li == 0:                   # the few big soft ones by the lens: smooth, not dithered
-                try:
-                    m.surface_render_method = "BLENDED"
-                except Exception:
-                    pass
             obs.append(fxlib._quad_mesh("air_%s_%d" % (kname, li), n, m))
         layers.append(dict(obs=obs, n=n, P=P, d0=d0, d1=d1, r=ly["r"], base=rng.random((n, 3)) * P, kind=kind,
                            size=0.7 + 0.6 * rng.random(n), ph=rng.random((n, 4)) * 2 * math.pi,
@@ -295,7 +290,8 @@ def _fg_build(data, spec):
     for cut, idx in cuts.items():
         c0 = frames[idx[0]]["cam"]
         pos, fwd, right, up, D = _basis(c0)
-        h = 2 * D * math.tan(math.radians(c0["fov"]) / 2)
+        cm = frames[idx[len(idx) // 2]]["cam"]                                 # the shot's size: its middle frame
+        h = 2 * _basis(cm)[4] * math.tan(math.radians(cm["fov"]) / 2)
         if h > spec.get("max_h", 16.0) or fwd[2] < -0.42 or D < 2.0:          # wides and high shots: none
             continue
         key = int(round((abs0 + frames[idx[0]].get("t", idx[0] / data["fps"])) * 4))   # the same shot -> the same plants
