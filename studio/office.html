@@ -69,7 +69,7 @@ ol{margin:0;padding-left:22px}ol li{margin:4px 0}
 <div class="layout">
 <section class="left">
   <div class="tabs" role="group" aria-label="보기"><button data-speed aria-pressed="false">2배속</button>
-    <p class="now"><b>영상제작팀</b>이 대표님 의견대로 Step, Step, Mellow!를 고치는 중. 눈 뜬 웃는 얼굴과 흔들리는 그네 동작부터 만들어요. 머리 위 <b style="color:var(--accent)">!</b> = 지금 실제로 일하는 직원.</p></div>
+    <p class="now"><b>부대표</b>가 새로 왔어요. 완성 영상 전까지의 검토를 맡아요. 지금은 새 달리기(발 딛기, 팔꿈치와 무릎), 누비 귀, 축구공, 전체 검사, 멜로우 콘티를 만들어요. 머리 위 <b style="color:var(--accent)">!</b> = 지금 실제로 일하는 직원.</p></div>
   <div class="notice" id="notice" aria-live="polite">총괄팀장: 모두 자리에서 일하는 중이에요. 필요하면 제가 회의를 열게요.</div>
   <div class="wrap"><canvas id="office" width="1248" height="1608" aria-label="위에서 내려다본 사무실. 직원을 누르면 지금 하는 일이 나옵니다."></canvas></div>
   <p class="hint">직원을 누르면 지금 하는 일, 방을 누르면 그 팀이 하는 일이 나와요. 회의와 스터디는 총괄팀장이 필요할 때 알아서 열어요.</p>
@@ -127,7 +127,7 @@ const C1 = 120, C2 = 260, C3 = 400; // corridor centre lines
 const CY = {1:C1, 2:C2, 3:C3};
 const ROOMS = [
  {id:'ceo',  n:'대표실',     x:16, y:4,  w:56, h:106, row:0, floor:'carpet', wall:'#7a2e25',
-  lead:'대표님 (사용자)', job:['총괄팀장이 확인한 것만 최종 결재','업로드는 대표님이 직접 (자동 업로드 없음)','소리는 대표님이 직접 들어보고 확인'], out:[]},
+  lead:'대표님 (사용자) · 부대표', job:['대표님: 완성 영상의 최종 승인만','부대표: 콘티, 거친 영상, 캐릭터, 소품, 배경, 계획을 대신 검토하고 결정','업로드는 대표님이 직접 (자동 업로드 없음)','소리는 대표님이 직접 들어보고 확인'], out:[]},
  {id:'gm',   n:'총괄실',     x:72, y:4,  w:70, h:106, row:0, floor:'wood', wall:'#6d4c2e',
   lead:'총괄팀장 (Claude 메인 세션)', job:['업무 지시와 아이디어 승인','완성본을 직접 보고 승인 / 수정 요청 / 반려','조회수 높은 채널 연구, 팀장 스터디'], out:['STUDIO.md','studio/study/']},
  {id:'legal',n:'법률검증팀', x:142,y:4,  w:60, h:106, row:0, floor:'wood', wall:'#5b4a7a', file:'legal-verify-lead',
@@ -172,7 +172,7 @@ const TC = {ceo:'#e0b040',gm:'#e8604c',legal:'#8a63d2',plan:'#3f8efc',script:'#3
 const SUB = '#c9c4b8';
 const FILE_OF = {'부팀장':'set-build-lead'};
 const STAFF_DEF = {
- ceo:[['대표님','대표 (최종 결재)']],
+ ceo:[['대표님','대표 (최종 결재)'],['부대표','부대표 (중간 검토)']],
  gm:[['총괄팀장','총괄'],['테스트 보조','서브 에이전트',1]],
  legal:[['법률검증팀장','팀장'],['조항 대조','팀원'],['원문 확인','서브 에이전트',1]],
  arch:[['기록 정리','서브 에이전트',1]],
@@ -191,8 +191,9 @@ const STAFF_DEF = {
 };
 // what is really happening right now (yellow ! over the head)
 const REAL = {
+ '부대표':'새로 왔어요. 완성 영상 전까지의 모든 검토를 맡아요',
  '렌더 담당':'쉬는 중: 고화질은 만들지 않기로 했어요 (대표님 결정). 다음 미리보기를 기다려요',
- '총괄팀장':'실제 작업: 멜로우 수정 계획을 결재함에 올리고 동작 개발, 썰매, 우산 작업을 챙기는 중',
+ '총괄팀장':'실제 작업: 새 달리기, 누비 귀, 축구공, 전체 검사, 멜로우 콘티를 챙기는 중',
 };
 const HAIR = ['#2b1d14','#4a2f1d','#1c1c22','#6b4423','#a0522d','#3b2a20','#d8b26a'];
 const SKIN = ['#f4cfae','#eebf98','#d9a27a','#f7d9bd','#c98d64'];
@@ -200,7 +201,7 @@ let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 214748364
 const pick = a => a[Math.floor(rnd() * a.length)];
 
 function seatsFor(r, n) {
-  if (r.id === 'ceo') return [{x:r.dx, y:r.y + 56, desk:{x:r.dx - 11, y:r.y + 36, w:22, big:1}}];
+  if (r.id === 'ceo') return [{x:r.dx, y:r.y + 56, desk:{x:r.dx - 11, y:r.y + 36, w:22, big:1}}, {x:r.dx + 14, y:r.y + 88, desk:{x:r.dx + 5, y:r.y + 70, w:18}}];
   if (r.id === 'gm') return [{x:r.dx, y:r.y + 56, desk:{x:r.dx - 11, y:r.y + 36, w:22, big:1}}, {x:r.x + r.w - 12, y:r.y + 92, desk:null}];
   if (r.id === 'arch') return [{x:r.x + 16, y:r.y + 96, desk:null}];
   const s = [], cols = n > 6 ? [0, 1, 2, 3, 4].map(i => r.x + 22 + i * (r.w - 44) / 4) : n > 4 ? [r.x + 14, r.dx, r.x + r.w - 14] : [r.x + 18, r.x + r.w - 18], rows = r.row === 0 ? [r.y + 66, r.y + 98] : [r.y + 50, r.y + 92];
@@ -369,7 +370,7 @@ function setMode(m) {
   staff.forEach(p => { if (p.state === 'talk') { p.state = 'work'; p.wait = 1 + rnd() * 2; } p.talk = null; p.meet = null; });
   if (m === 'work') { staff.forEach(p => { if (p.state !== 'walk') { p.state = 'visit'; p.wait = rnd() * 2; } else p.after = 'visit'; }); return; }
   const roomId = m === 'study' ? 'study' : 'meet';
-  let who = m === 'meeting' ? staff.filter(p => p.room !== 'ceo') : staff.filter(p => p.lead && (m === 'leads' || p.role !== '총괄'));
+  let who = m === 'meeting' ? staff.filter(p => p.name !== '대표님') : staff.filter(p => p.lead && (m === 'leads' || p.role !== '총괄'));
   let k = 0;
   if (m !== 'study') { const gm = staff.find(p => p.role === '총괄'); who = [gm, ...who.filter(p => p !== gm)]; }
   const inGroup = new Set(who); if (m === 'study') inGroup.add(staff.find(p => p.role === '총괄'));
@@ -487,7 +488,7 @@ function person(p) {
     if (p.face === 'left') { P(x - 3, hy + 3, 1, 2, ink); P(x + 1, hy, 4, 6, p.hair); }
     if (p.face === 'right') { P(x + 3, hy + 3, 1, 2, ink); P(x - 4, hy, 4, 6, p.hair); }
   }
-  if (p.room === 'ceo') { P(x - 3, hy - 3, 7, 2, '#ffd23f'); P(x - 3, hy - 5, 1, 2, '#ffd23f'); P(x, hy - 5, 1, 2, '#ffd23f'); P(x + 3, hy - 5, 1, 2, '#ffd23f'); }
+  if (p.name === '대표님') { P(x - 3, hy - 3, 7, 2, '#ffd23f'); P(x - 3, hy - 5, 1, 2, '#ffd23f'); P(x, hy - 5, 1, 2, '#ffd23f'); P(x + 3, hy - 5, 1, 2, '#ffd23f'); }
   else if (p.lead) P(x - 1, by + 1, 2, 2, '#fff3b0');                      // a little badge for leads
   if (p.real && mode === 'work' && p.state !== 'walk' && p.state !== 'talk') {                     // really working on this now
     const ty = hy - 10 + (Math.floor(T * 3) % 2);

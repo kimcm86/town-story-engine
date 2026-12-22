@@ -32,29 +32,30 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GDIR = os.path.join(ROOT, "studio", "gates")
 MDIR = os.path.join(ROOT, "studio", "meetings")
 
+# vp = vice-president (CEO, 2026-12-22): decides everything but finished videos, so only episodes go on to "ceo"
 GATES = {
     "episode": ["idea", "script", "pass1", "voice", "staging", "render", "bugcheck", "pass2", "copyright", "legal",
-                "gm_test", "ceo"],
-    "character": ["concept", "build", "bugcheck", "character_review", "copyright", "legal", "gm_test", "ceo"],
+                "gm_test", "vp", "ceo"],
+    "character": ["concept", "build", "bugcheck", "character_review", "copyright", "legal", "gm_test", "vp"],
     # backgrounds (sets) and props, 2026-12-21: brief -> build -> tool check -> asset review -> ...
-    "asset": ["brief", "asset_build", "asset_check", "asset_review", "copyright", "legal", "gm_test", "ceo"],
+    "asset": ["brief", "asset_build", "asset_check", "asset_review", "copyright", "legal", "gm_test", "vp"],
 }
 KO = {"idea": "아이디어 승인", "script": "대본 (40초 이상)", "pass1": "1차 검수 (내용)", "voice": "목소리 (40초 이상)",
       "staging": "장면 배치 (check 0건)", "render": "렌더", "pass2": "2차 검수 (화면)", "copyright": "저작권 검토",
-      "legal": "법률 검증", "gm_test": "총괄 테스트", "ceo": "대표님 결재", "concept": "캐릭터 기획",
+      "legal": "법률 검증", "gm_test": "총괄 테스트", "vp": "부대표 검토", "ceo": "대표님 결재", "concept": "캐릭터 기획",
       "build": "캐릭터 제작", "character_review": "캐릭터 검토", "bugcheck": "버그 점검 (0건)", "bug": "버그 신고",
       "brief": "배경·소품 기획서", "asset_build": "배경·소품 제작", "asset_check": "검수 도구 (asset_check 0건)",
       "asset_review": "배경·소품 검수"}
 # where a failure is usually fixed, if the meeting does not decide otherwise
 DEFAULT_FIX = {"pass1": "script", "pass2": "staging", "copyright": "script", "legal": "script", "gm_test": "staging",
-               "ceo": "script", "voice": "script", "staging": "staging", "render": "staging",
+               "vp": "staging", "ceo": "script", "voice": "script", "staging": "staging", "render": "staging",
                "character_review": "build", "bugcheck": "staging",
                "asset_check": "asset_build", "asset_review": "asset_build"}
 BUG_FIX = {"episode": "staging", "character": "build", "asset": "asset_build"}
 # which team owns each gate (for hand-off notes)
 OWNER = {"idea": "기획팀", "script": "대본팀", "pass1": "영상검토팀", "voice": "사운드팀", "staging": "영상제작팀",
          "render": "영상제작팀", "bugcheck": "영상제작팀", "pass2": "영상검토팀", "copyright": "저작권팀",
-         "legal": "법률검증팀", "gm_test": "총괄팀장", "ceo": "대표님", "concept": "캐릭터개발팀",
+         "legal": "법률검증팀", "gm_test": "총괄팀장", "vp": "부대표", "ceo": "대표님", "concept": "캐릭터개발팀",
          "build": "캐릭터개발팀", "character_review": "캐릭터검토팀",
          "brief": "배경·소품팀(기획)", "asset_build": "배경·소품팀(제작)", "asset_check": "배경·소품팀(검수)",
          "asset_review": "배경·소품팀(검수)"}
@@ -83,11 +84,20 @@ def path(name):
     return os.path.join(GDIR, name + ".json")
 
 
+def with_vp(st):
+    """Records from before the vice-president: what the CEO already passed stays passed."""
+    if "vp" not in st["gates"]:
+        done = st["gates"].get("ceo", {}).get("status") == "pass"
+        st["gates"]["vp"] = dict(status="pass" if done else "pending", attempts=0,
+                                 note="부대표 자리 전에 대표님이 승인" if done else "")
+    return st
+
+
 def load(name):
     p = path(name)
     if not os.path.exists(p):
         sys.exit("'%s' 기록이 없어요. 먼저: python tools/studio_gate.py start %s" % (name, name))
-    return json.load(open(p, encoding="utf8"))
+    return with_vp(json.load(open(p, encoding="utf8")))
 
 
 def save(st):
@@ -120,7 +130,7 @@ def show(st):
     else:
         print("다음 할 일: %s" % KO[g])
     if st.get("escalate"):
-        print("주의: %s 이(가) %d번 실패했어요. 대표님께 먼저 보고하세요." % (KO[st["escalate"]], ESCALATE_AFTER))
+        print("주의: %s 이(가) %d번 실패했어요. 부대표에게 먼저 보고하세요." % (KO[st["escalate"]], ESCALATE_AFTER))
 
 
 def check_order(st, gate):
@@ -148,7 +158,7 @@ def main():
     if a.cmd == "list":
         for f in sorted(os.listdir(GDIR)) if os.path.isdir(GDIR) else []:
             if f.endswith(".json"):
-                st = json.load(open(os.path.join(GDIR, f), encoding="utf8"))
+                st = with_vp(json.load(open(os.path.join(GDIR, f), encoding="utf8")))
                 g = next_gate(st)
                 print("%-24s 다음: %-16s 되돌이 %d번" % (st["name"], KO[g] if g else "끝", len(st["loops"])))
         return
@@ -211,7 +221,7 @@ def main():
     # fail -> meeting note, loop back, reset everything after the fix point
     if not a.reason:
         sys.exit("실패 이유를 --reason 으로 적어 주세요.")
-    fix_at = a.fix_at or DEFAULT_FIX.get(gate, gate)
+    fix_at = a.fix_at or (BUG_FIX[st["kind"]] if gate in ("vp", "gm_test") else DEFAULT_FIX.get(gate, gate))
     if fix_at not in order(st) or (gate != "bug" and order(st).index(fix_at) > order(st).index(gate)):
         sys.exit("--fix-at 은 '%s'와 같거나 앞의 관문이어야 해요." % KO[gate])
     if gate == "bug":                     # every bug goes to the lessons file, always
@@ -261,7 +271,7 @@ def main():
 - studio/archive/lessons.md 에 한 줄 추가 (같은 실수가 두 번째면 체크리스트에도 추가)
 %s""" % (a.name, KO[gate], n, now(), KO[gate], KO[fix_at], a.reason, KO[fix_at],
          "\n".join("%d. %s" % (i + 1, r) for i, r in enumerate(redo)),
-         ("\n**%s이(가) %d번째 실패: 다시 하기 전에 대표님께 보고**\n" % (KO[gate], fails_here))
+         ("\n**%s이(가) %d번째 실패: 다시 하기 전에 부대표에게 보고**\n" % (KO[gate], fails_here))
          if fails_here >= ESCALATE_AFTER else ""))
     save(st)
     print("실패 기록: %s → 회의록 studio/meetings/%s" % (KO[gate], mname))
