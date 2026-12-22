@@ -2,7 +2,16 @@
   "name": "snowman",
   "kind": "asset",
   "started": "2026-12-21 19:24",
-  "loops": [],
+  "loops": [
+    {
+      "n": 1,
+      "gate": "asset_review",
+      "reason": "60점. 머리가 모자를 뚫음, 챙이 눈을 가려 화난 얼굴, 목도리가 입을 가림, 목도리 끝이 몸에 묻힘. reviews/asset-review-snowman.md",
+      "fix_at": "asset_build",
+      "at": "2026-12-22 12:12",
+      "meeting": "studio/meetings/2026-12-22-snowman-asset_review-loop1.md"
+    }
+  ],
   "escalate": null,
   "gates": {
     "brief": {
@@ -12,39 +21,39 @@
       "at": "2026-12-21 19:24"
     },
     "asset_build": {
-      "status": "pass",
+      "status": "redo",
       "attempts": 1,
-      "note": "두 덩어리, 산호 털모자+크림 방울, 연보라 목도리, 짧고 끝 둥근 당근 코, 단추 없음 (저작권 사전 조건 4개 반영). 크기 (2.9,2.9,4.45). 모자·장갑이 pipo 옷과 같은 산호색: 버터 노랑으로 바꿀지 검수에서 결정. scale 0.8 사진은 안 찍음. 보고서 reviews/asset-build-snowman.md",
+      "note": "",
       "at": "2026-12-22 11:54"
     },
     "asset_check": {
-      "status": "pass",
+      "status": "redo",
       "attempts": 1,
-      "note": "asset_check --render --holder pipo --set kids_snow_hill 0건, 그림 1장(밝기 0.88, 어두움 0.0%, 형광 0.0%). pipo 옆 정면·비스듬히 사진 img/asset-snowman-use-*.jpg",
+      "note": "",
       "at": "2026-12-22 11:54"
     },
     "asset_review": {
-      "status": "pending",
-      "attempts": 0,
-      "note": ""
+      "status": "fail",
+      "attempts": 1,
+      "note": "60점. 머리가 모자를 뚫음, 챙이 눈을 가려 화난 얼굴, 목도리가 입을 가림, 목도리 끝이 몸에 묻힘. reviews/asset-review-snowman.md"
     },
     "copyright": {
-      "status": "pending",
+      "status": "redo",
       "attempts": 0,
       "note": ""
     },
     "legal": {
-      "status": "pending",
+      "status": "redo",
       "attempts": 0,
       "note": ""
     },
     "gm_test": {
-      "status": "pending",
+      "status": "redo",
       "attempts": 0,
       "note": ""
     },
     "ceo": {
-      "status": "pending",
+      "status": "redo",
       "attempts": 0,
       "note": ""
     }
