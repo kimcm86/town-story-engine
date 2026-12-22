@@ -730,8 +730,19 @@ def _canopy(k, R, H, z0, color, flip=False, ribs=8, seg=48, rings=9, rough=0.55)
     return k._ob(bm, color, (0, 0, 0), (0, 0, 0), rough, 0.0, 0.0, True)
 
 
+def _umbrella_handle(k):
+    """The thick grip and J hook, the same on every umbrella."""
+    coral = "#FF8A7A"
+    k.cyl(0.14, 0.55, (0, 0, 0.60), coral, sides=16, bevel=0.06)                         # grip (the fist goes here)
+    for i in range(25):                              # J hook: curls to +x = out to the holder's side, not at the face
+        a = math.pi + math.pi * i / 24
+        k.sphere(0.14, (0.2 + 0.2 * math.cos(a), 0, 0.34 + 0.2 * math.sin(a)), coral, rough=0.45)
+    k.sphere(0.155, (0.4, 0, 0.4), coral, rough=0.45)                                    # round hook end
+
+
 def _umbrella_parts(k, R, z0, H, br, shaft_r):
-    """Open umbrella: canopy radius R, rim at z0, dome height H, rim beads br; the grip and J hook never change."""
+    """The first, SMOOTH-dome open umbrella (now only umbrella_down uses it): canopy radius R, rim at z0, dome
+    height H, rim beads br; the grip and J hook never change."""
     yel, cream, coral = "#FFD24D", "#FFF3DF", "#FF8A7A"
     seg, rings = (64, 12) if R > 2 else (48, 9)
     _canopy(k, R, H, z0, yel, seg=seg, rings=rings)
@@ -741,18 +752,93 @@ def _umbrella_parts(k, R, z0, H, br, shaft_r):
         k.sphere(br, (R * math.cos(a), R * math.sin(a), z0), coral, rough=0.45)
     k.sphere(br + 0.02, (0, 0, z0 + H + 0.04), coral, rough=0.45)                        # top bead
     k.cyl(shaft_r, z0 + H - 0.8, (0, 0, (z0 + H + 0.8) / 2), coral, sides=12, bevel=0.0)  # shaft
-    k.cyl(0.14, 0.55, (0, 0, 0.60), coral, sides=16, bevel=0.06)                         # grip (the fist goes here)
-    for i in range(25):                              # J hook: curls to +x = out to the holder's side, not at the face
-        a = math.pi + math.pi * i / 24
-        k.sphere(0.14, (0.2 + 0.2 * math.cos(a), 0, 0.34 + 0.2 * math.sin(a)), coral, rough=0.45)
-    k.sphere(0.155, (0.4, 0, 0.4), coral, rough=0.45)                                    # round hook end
+    _umbrella_handle(k)
+
+
+def _tube(k, pts, r, color, closed=False, sides=8, rough=0.5):
+    """A round tube along the points (ribs, seams, hems). Open ends get a small cap."""
+    from mathutils import Vector
+    pts = [Vector(p) for p in pts]
+    n = len(pts)
+    bm = bmesh.new()
+    rows = []
+    for j, p in enumerate(pts):
+        a, b = pts[(j - 1) % n if closed else max(j - 1, 0)], pts[(j + 1) % n if closed else min(j + 1, n - 1)]
+        T = (b - a).normalized()
+        U = Vector((0, 0, 1)) if abs(T.z) < 0.95 else Vector((1, 0, 0))
+        N = (U - U.dot(T) * T).normalized()
+        Bn = T.cross(N)
+        rows.append([bm.verts.new(p + r * (math.cos(2 * math.pi * i / sides) * N + math.sin(2 * math.pi * i / sides) * Bn))
+                     for i in range(sides)])
+    for j in range(n if closed else n - 1):
+        A, Bq = rows[j], rows[(j + 1) % n]
+        for i in range(sides):
+            bm.faces.new((A[i], A[(i + 1) % sides], Bq[(i + 1) % sides], Bq[i]))
+    if not closed:
+        bm.faces.new(rows[0][::-1])
+        bm.faces.new(rows[-1])
+    return k._ob(bm, color, (0, 0, 0), (0, 0, 0), rough, 0.0, 0.0, True)
+
+
+def _panel_pt(R, H, z0, a, t, lift, ribs=8):
+    """A point on the ribbed canopy: the ribs follow the round dome, the cloth between two ribs is pulled FLAT
+    (a straight chord, so it sits lower / further in than the dome) and the rim lifts between the rib tips."""
+    half = math.pi / ribs
+    u = (a + half) % (2 * half) - half                     # angle from the nearest rib, -half..half
+    ph = t * math.pi / 2
+    r = R * math.sin(ph) * math.cos(half) / math.cos(abs(u) - half)
+    return (r * math.cos(a), r * math.sin(a), z0 + H * math.cos(ph) + lift * math.sin(abs(u) * ribs / 2) * t ** 3)
+
+
+def _canopy_ribbed(k, R, H, z0, color, flip=False, ribs=8, per=8, rings=12, lift=0.30, rough=0.55):
+    """An open umbrella canopy of flat-pulled panels: every panel is its own smooth piece, so the light breaks
+    along every rib (a crease from the top to the rib tip) and the rim is scalloped."""
+    bm = bmesh.new()
+    for p in range(ribs):
+        a0 = 2 * math.pi * p / ribs
+        top = bm.verts.new((0, 0, z0 + H))
+        rows = [[bm.verts.new(_panel_pt(R, H, z0, a0 + 2 * math.pi / ribs * i / per, j / rings, lift, ribs))
+                 for i in range(per + 1)] for j in range(1, rings + 1)]
+        for i in range(per):
+            f = (top, rows[0][i], rows[0][i + 1])
+            bm.faces.new(f[::-1] if flip else f)
+            for j in range(rings - 1):
+                f = (rows[j][i], rows[j + 1][i], rows[j + 1][i + 1], rows[j][i + 1])
+                bm.faces.new(f[::-1] if flip else f)
+    return k._ob(bm, color, (0, 0, 0), (0, 0, 0), rough, 0.0, 0.0, True)
 
 
 def umbrella(k):
-    """A BIG open sunflower-yellow umbrella to share (two or three friends fit under it): round dome, bead tips
-    (nothing pointed), chunky coral J handle. Plain, no print. Held overhead on a RAISED arm (propinfo hold_pose):
-    the fist holds the thick grip just above the hook (z about 0.55). Where the friends stand: propinfo under_spots."""
-    _umbrella_parts(k, 3.08, 3.15, 2.0, 0.15, 0.09)
+    """A BIG open sunflower-yellow umbrella to share (two or three friends fit under it), built to READ as an
+    umbrella: eight cloth panels pulled flat between eight ribs (a crease and a soft raised seam along every rib,
+    from the top cap to the bead tip), a scalloped, hemmed rim, and under it eight chunky ribs with short
+    stretchers to a runner on the shaft. Bead tips (nothing pointed), chunky coral J handle. Plain, one colour,
+    no print. Held overhead on a RAISED arm (propinfo hold_pose): the fist holds the thick grip just above the
+    hook (z about 0.55). Where the friends stand: propinfo under_spots. Same size as the smooth dome before it."""
+    R, z0, H, br, shaft_r = 3.08, 3.15, 2.0, 0.15, 0.09
+    yel, cream, coral, seam = "#FFD24D", "#FFF3DF", "#FF8A7A", "#F2AE2E"     # seam: a deeper sunflower yellow
+    lift = 0.30
+    _canopy_ribbed(k, R, H, z0, yel, lift=lift)
+    _canopy_ribbed(k, R - 0.04, H - 0.04, z0 + 0.005, cream, flip=True, lift=lift, rough=0.8)       # the inside
+    for i in range(8):
+        a = 2 * math.pi * i / 8
+        ca, sa = math.cos(a), math.sin(a)
+        k.sphere(br, (R * ca, R * sa, z0), coral, rough=0.45)                            # a bead on every rib end
+        def rib(dr, t0, t1, n=14):
+            return [((R + dr) * math.sin(t * math.pi / 2) * ca, (R + dr) * math.sin(t * math.pi / 2) * sa,
+                     z0 + (H + dr) * math.cos(t * math.pi / 2)) for t in (t0 + (t1 - t0) * j / n for j in range(n + 1))]
+        _tube(k, rib(0.0, 0.05, 1.0), 0.05, seam)                                        # raised seam on top
+        _tube(k, rib(-0.075, 0.05, 1.0), 0.05, coral)                                    # the rib underneath
+        tp = 0.33 * math.pi / 2                                                          # short stretcher
+        _tube(k, [(0.12 * ca, 0.12 * sa, z0 + H - 0.85),
+                  ((R - 0.09) * math.sin(tp) * ca, (R - 0.09) * math.sin(tp) * sa, z0 + (H - 0.09) * math.cos(tp))],
+              0.05, coral)
+    k.cyl(0.17, 0.24, (0, 0, z0 + H - 0.85), coral, sides=16, bevel=0.05)                # runner on the shaft
+    _tube(k, [_panel_pt(R, H, z0, 2 * math.pi * i / 96, 1.0, lift) for i in range(96)], 0.04, seam, closed=True)  # rim hem
+    k.sphere(0.36, (0, 0, z0 + H - 0.03), coral, scale=(1, 1, 0.32), rough=0.45)         # top cap
+    k.sphere(br + 0.02, (0, 0, z0 + H + 0.04), coral, rough=0.45)                        # top bead
+    k.cyl(shaft_r, z0 + H - 0.8, (0, 0, (z0 + H + 0.8) / 2), coral, sides=12, bevel=0.0)  # shaft
+    _umbrella_handle(k)
 
 
 def umbrella_down(k):

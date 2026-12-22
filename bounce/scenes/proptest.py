@@ -12,7 +12,8 @@ HOLDER may be a comma list (nubi,sori,mellow) and every friend gets the two pict
 two pictures of the first holder with those friends on the prop's propinfo "under_spots" (sharing an umbrella):
 front and from the side above. TOP=1 adds a third, straight down through a long lens (are the heads inside the
 rim? any head part outside shows past the edge). That one is only grass and canopy when all is well, so
-asset_check (which calls a one-colour picture a problem) does not ask for it: run it by hand."""
+asset_check (which calls a one-colour picture a problem) does not ask for it: run it by hand. LOW=1 adds one from
+below (the underside of the prop, e.g. the umbrella's ribs); also by hand."""
 import math, os, sys
 B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [os.path.join(B, "core"), os.path.join(B, "moves"), os.path.join(B, "camera")]
@@ -37,7 +38,7 @@ def build():
     UNDER = [w for w in os.environ.get("UNDER", "").split(",") if w][:2]
     for item in HAND:
         if propinfo.PROPS[item].get("hold_pose"):
-            n += 2 * (len(HOLDERS) if len(HAND) == 1 else 1) - 1 + ((3 if os.environ.get("TOP") else 2) if len(HAND) == 1 and UNDER and propinfo.PROPS[item].get("under_spots") else 0)
+            n += 2 * (len(HOLDERS) if len(HAND) == 1 else 1) - 1 + ((2 + bool(os.environ.get("TOP")) + bool(os.environ.get("LOW"))) if len(HAND) == 1 and UNDER and propinfo.PROPS[item].get("under_spots") else 0)
     S = anim.Scene("proptest", duration=n / 24, set_name=os.environ.get("SET", "baseplate"))
     k = 0
     for i, name in enumerate(FLOOR):
@@ -103,6 +104,8 @@ def build():
                 views = [(0, None, None), (-40, 14, None)]                    # front, from the side above
                 if os.environ.get("TOP"):                                     # straight down, long lens
                     views.append((0, 86, 9.0))
+                if os.environ.get("LOW"):                                     # from below: the underside (ribs)
+                    views.append((-35, -32, None))
                 for az, el, fv in views:
                     C.shot(S, k / 24, grp, size="group", height="shoulder", az=az, el=el, fov=fv, width=0.55 if fv else None, move="hold")
                     k += 1

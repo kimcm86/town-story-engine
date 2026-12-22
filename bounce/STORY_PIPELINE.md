@@ -187,9 +187,14 @@ Characters use the furniture and do the thing the line says, instead of standing
 - **Sharing the big `umbrella` (kids, 2026-12-22):** `hold` with `"item": "umbrella"` raises the right arm (the
   prop's `hold_pose`). Friends who share it stand on its two `under_spots` in `core/propinfo.py`, (dx, dy) from the
   holder in the holder's own frame (+x = the holder's right, +y = in front): `(2.4, 0.7)` beside and
-  `(0.6, 2.35)` in front. Only these two spots keep a whole head under the canopy; they are tight, so not closer
-  and not further. Long ears (sori) go on the first spot. The engine does not place anyone: put them there in the
-  plan. Shoot medium or wider, and so that the holder's face shows too. `umbrella_down` is not reviewed: do not use.
+  `(0.6, 2.35)` in front; they are tight, so not closer and not further. All heads are inside the rim from
+  straight above only for the tested combinations: tali holds + sori beside + nubi in front; duru holds + miso
+  beside + somi in front ("One Umbrella" cast). somi never stands beside (ears and wool pass the rim); long ears
+  (sori) stand beside. For any other combination shoot the straight-down test first (proptest `TOP=1`).
+  **At most two whole faces per shot** (the third, usually the holder, is partly hidden; the CEO accepted that
+  faces may be partly hidden): show all three with separate cuts. **sori never holds it** (the shaft touches the
+  cheek); sori under it is fine. The engine does not place anyone: put them there in the plan. Shoot medium or
+  wider. `umbrella_down` is not reviewed: do not use.
 
 Also automatic now: everyone in a beat gets a small always-on drift (no statues between actions), and a held
 reaction `pose` relaxes back to rest after ~1.6 s unless the next action comes first (`"keep": true` holds it,
