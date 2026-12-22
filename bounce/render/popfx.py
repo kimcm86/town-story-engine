@@ -34,7 +34,7 @@ NV = 12                 # corners of one paper piece (round at close range)
 SIZE = (0.15, 0.22)     # half-width of a piece, studs, at "size" 1 (was 0.32 .. 0.48: bigger than a friend's ear)
 OUT_T = 0.16            # seconds over which the pieces leave the mouth, one after another
 RIB_N, RIB_LEN = 26, 2.3         # streamer: points along it, its length along the path (studs)
-RIB_R, RIB_TURNS = 0.3, 2.5      # a curled paper ribbon: coil radius (studs), turns along its length
+RIB_R, RIB_TURNS = 0.34, 2.5      # a curled paper ribbon: coil radius (studs), turns along its length
 _FX = []
 
 
@@ -239,16 +239,19 @@ def update(frame, data, fr):
                 e1 = np.cross(d, np.array((0.0, 0.0, 1.0)))
                 e1 = e1 / np.maximum(np.linalg.norm(e1, axis=1), 1e-6)[:, None]
                 e2 = np.cross(d, e1)
-                spd = np.maximum(np.linalg.norm(v0, axis=1) * np.exp(-DRAG * np.maximum(tau0, 0.0)), 1.3)
+                vn = np.maximum(np.linalg.norm(v0, axis=1), 1e-6)
+                e0 = np.exp(-DRAG * np.maximum(tau0, 0.0))
                 sc = _grow(fx, ridx, tau0)
                 open_ = min(1.0, max(age, 0.0) * 5.0)                                   # the coil springs open as it leaves
                 for j in range(RIB_N):                                                  # a fixed length of ribbon behind its head
                     u = j / (RIB_N - 1.0)
-                    c = _place(fx, ridx, tau0 - u * RIB_LEN * fx["big"] / spd)
+                    back = u * RIB_LEN * fx["big"]                                     # this far behind the head, measured ALONG
+                    tb = -np.log(np.minimum(e0 + back * DRAG / vn, 1.0)) / DRAG           # the path (flight, then the slow fall):
+                    c = _place(fx, ridx, np.maximum(tb, tau0 - back / P["vt"][ridx]))    # never a line back to the mouth
                     wig = 2 * np.pi * (RIB_TURNS * u + 0.45 * max(age, 0.0)) + P["ph"][ridx]
                     rad = RIB_R * fx["big"] * (0.55 + 0.45 * u) * open_ * sc
                     c = c + (e1 * np.cos(wig)[:, None] + e2 * np.sin(wig)[:, None]) * rad[:, None]
-                    hw = d * (0.1 * fx["big"] * sc)[:, None]                            # the band's width lies along the coil's axis
+                    hw = d * (0.13 * fx["big"] * sc)[:, None]                            # the band's width lies along the coil's axis
                     rows.append(np.stack([c - hw, c + hw], 1))
                 co = np.stack(rows, 1).reshape(-1, 3)
                 g["rme"].vertices.foreach_set("co", co.astype(np.float32).ravel())

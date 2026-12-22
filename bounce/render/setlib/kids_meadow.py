@@ -933,7 +933,7 @@ def build(rng, lk):
         a = rng.uniform(0, 6.28)
         d = rng.uniform(0.25, 0.75)
         s = None
-        for _try in range(8):                             # two crowns never overlap (2026-12-23): a tree that would
+        for _try in range(16):                            # two crowns never overlap (2026-12-23): a tree that would
             dx, dy = math.cos(a) * d, math.sin(a) * d     # touch another is moved round its hill (no extra random
             if math.hypot(x + dx * rx, y + dy * ry) > math.hypot(x, y):       # numbers: the rest of the set stays)
                 dx, dy = -dx, -dy                         # only on the side that faces the meadow
@@ -941,10 +941,13 @@ def build(rng, lk):
             px, py = x + dx * rx, y + dy * ry
             if s is None:
                 s = rng.uniform(1.6, 2.6)
-            if all(math.hypot(px - qx, py - qy) > 1.9 * (s + qs) for qx, qy, qs in placed):
-                break
+            az_, ds_, top_ = math.atan2(py, px), math.hypot(px, py), z + 3.2 * s
+            if all(abs((az_ - qa + math.pi) % (2 * math.pi) - math.pi) * min(ds_, qd) > 1.8 * (s + qs)
+                   or abs(top_ - qt) > 1.8 * (s + qs) for qa, qd, qt, qs in placed):
+                break                                     # seen from the play zone, no crown stands on another
             a += 0.8
-        placed.append((px, py, s))
+            d = 0.25 + (d - 0.25 + 0.17) % 0.5
+        placed.append((az_, ds_, top_, s))
         G.tube([(px, py, z - 1), (px, py, z + 2.2 * s)], [0.4 * s, 0.3 * s], trunk, segs=5, shadow=False, cap=None)
         G.blob((px, py, z + 3.2 * s), (1.5 * s, 1.5 * s, 1.5 * s), leaf[k % 4][0], 10, 7, shadow=False)
 

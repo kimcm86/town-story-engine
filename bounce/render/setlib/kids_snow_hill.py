@@ -242,12 +242,12 @@ def build(rng, lk):
         h = lambda c: [int(c[i:i + 2], 16) for i in (1, 3, 5)]
         return "#%02X%02X%02X" % tuple(int(round(p + (q - p) * u)) for p, q in zip(h(c0), h(c1)))
     nb = 6                                               # run-out (2026-12-23): the packed track opens out and fades
-    for kk in range(nb):                                 # into the fresh snow, band by band: no rim, no dish
+    for kk in range(nb):                                 # into the ground snow's own tone, band by band: no rim, no dish
         t0_, t1_ = 1.06 + 0.036 * kk, 1.06 + 0.036 * (kk + 1) + 0.002
         wid = lambda t: 1.5 + 1.9 * ((t - 1.06) / (0.036 * nb)) ** 1.4
         B.strip(lambda t, d: (TOP[0] + _DX * t - _UY * d * wid(t), TOP[1] + _DY * t + _UX * d * wid(t)), t0_, t1_, -1.0, 1.0,
                 3, 6, lambda x, y: slope_z(x, y) + 0.05 - 0.006 * (kk + 1),
-                mat("snow_runout%d" % kk, _mix("#A3BBD9", "#D3E1F1", (kk + 1.0) / (nb + 0.4)), 0.9))
+                mat("snow_runout%d" % kk, _mix("#A3BBD9", "#B8CCE5", (kk + 1.0) / nb), 0.9))
     # a flag line beside the run (far side from the stage): three poles, ONE sagging rope from top to top, and
     # half-moon cloth flags hanging from the rope by their straight edge (the same line as on kids_track)
     poles = []
