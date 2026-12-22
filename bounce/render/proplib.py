@@ -958,38 +958,54 @@ def _ball(k, r, loc, color, scale=(1, 1, 1), rough=0.9, seg=40, rings=24):
 
 
 def snowman(k):
-    """A chubby TWO-ball snowman, a prop and not a character (it never moves or talks): pebble eyes and a pebble
-    smile, a short round-ended carrot nose, a coral knit hat with a cream pom, a lilac scarf, round coral mittens
-    for arms. No buttons, no stick arms, no top hat, no pipe, no broom. Face toward +y. 4.45 tall: a friend's
-    eye height."""
+    """A chubby TWO-ball snowman, a prop and not a character (it never moves or talks): pebble eyes and a wide
+    pebble smile (both clear of the hat and the scarf), a short round-ended carrot nose, a coral knit hat that
+    covers the whole crown, with a rolled cream brim and a cream pom, a lilac scarf whose end lies on the body,
+    round coral mittens for arms. No buttons, no stick arms, no top hat, no pipe, no broom. Face toward +y.
+    4.53 tall: a friend's eye height."""
     snow, shade, coral, cream = "#F7FBFF", "#DCEAF7", "#FF8A7A", "#FFF3DF"
     lilac, nose, peb = "#B9A5EC", "#FFA552", "#6B5B53"
+    bz, br, bs, hr = 1.2, 1.32, 0.94, 0.93                                        # body centre, radius, squash; head
     _ball(k, 1.5, (0, 0, 0.0), shade, scale=(1.0, 1.0, 0.1))                      # a little heap of snow under it
-    _ball(k, 1.32, (0, 0, 1.2), snow, scale=(1.0, 1.0, 0.94))                     # body
+    _ball(k, br, (0, 0, bz), snow, scale=(1.0, 1.0, bs))                          # body
     hz = 2.98
-    _ball(k, 0.93, (0, 0, hz), snow)                                             # head
-    # scarf: a soft ring where the balls meet, one end hanging down the front, a little to one side
-    k.torus(0.80, 0.23, (0, 0, 2.3), lilac, seg=40, ring=14, rough=0.9)
-    _sweep(k, [(0.80 + 0.2 * math.sin(i / 8 * 1.2), 2.25 - 0.115 * i) for i in range(9)], 0.5, 0.2, lilac, x=0.42,
-           rough=0.9)
-    # face: two pebble eyes, a five-pebble smile, a SHORT carrot with a round end (not a long cone, not a ball)
+    _ball(k, hr, (0, 0, hz), snow)                                               # head
+
+    def body_r(z):                                                                # body surface radius at height z
+        return br * math.sqrt(max(0.0, 1.0 - ((z - bz) / (br * bs)) ** 2))
+
+    # scarf: a soft ring low on the shoulders (top 2.39: under the smile), a round knot, and one end that lies ON
+    # the body (it follows the surface, 0.08 out) a little to one side, with a round tip
+    k.torus(0.84, 0.22, (0, 0, 2.17), lilac, seg=40, ring=14, rough=0.9)
+    ta = 22.0                                                                     # the end hangs 22 deg to +x
+    tail = [(0.86, 2.22), (0.99, 2.10)] + [(body_r(z) + 0.08, z) for z in (1.98, 1.86, 1.74, 1.62, 1.50, 1.40)]
+    ob = _sweep(k, tail, 0.46, 0.2, lilac, rough=0.9)
+    ob.rotation_euler = (0, 0, -math.radians(ta))
+    sa, ca = math.sin(math.radians(ta)), math.cos(math.radians(ta))
+    ty, tz = tail[-1]
+    k.cyl(0.23, 0.2, (ty * sa, ty * ca, tz), lilac, rot=(90, 0, -ta), sides=24, rough=0.9, bevel=0.08)   # round tip
+    k.sphere(0.21, (1.02 * sa, 1.02 * ca, 2.16), lilac, scale=(1.15, 0.8, 0.95), rough=0.9)              # knot
+    # face: two pebble eyes, a seven-pebble smile, a SHORT carrot with a round end (not a long cone, not a ball)
     for sx in (-1, 1):
-        k.sphere(0.115, (sx * 0.32, 0.845, hz + 0.16), peb, scale=(1.0, 0.6, 1.1), rough=0.6)
-    for i in range(5):
-        a = math.radians(-50 + 25 * i)
-        mx, mz = 0.42 * math.sin(a), hz - 0.02 - 0.42 * math.cos(a)
-        my = math.sqrt(max(0.0, 0.93 ** 2 - mx ** 2 - (mz - hz) ** 2))
+        ez = hz + 0.12
+        ey = math.sqrt(hr ** 2 - 0.32 ** 2 - (ez - hz) ** 2)
+        k.sphere(0.12, (sx * 0.32, ey - 0.01, ez), peb, scale=(1.0, 0.6, 1.1), rough=0.6)
+    for i in range(7):
+        a = math.radians(-60 + 20 * i)
+        mx, mz = 0.37 * math.sin(a), hz - 0.05 - 0.37 * math.cos(a)
+        my = math.sqrt(max(0.0, hr ** 2 - mx ** 2 - (mz - hz) ** 2))
         k.sphere(0.06, (mx, my - 0.005, mz), peb, scale=(1.0, 0.6, 1.0), rough=0.6)
-    k.cyl(0.19, 0.4, (0, 1.06, hz - 0.02), nose, rot=(-90, 0, 0), r2=0.13, sides=20, rough=0.7, bevel=0.0)
-    k.sphere(0.135, (0, 1.25, hz - 0.02), nose, rough=0.7)
-    # knit hat: a round cap, a rolled cream brim, a cream pom on top
+    k.cyl(0.19, 0.5, (0, 1.10, hz - 0.03), nose, rot=(-90, 0, 0), r2=0.12, sides=20, rough=0.7, bevel=0.0)
+    k.sphere(0.125, (0, 1.34, hz - 0.03), nose, rough=0.7)
+    # knit hat: a tall round cap over the whole crown (top 1.09 above the head centre, the head ends at 0.93),
+    # a rolled cream brim high on the forehead (its lower edge is above the eyes), a cream pom on top
     bm = bmesh.new()
-    bmesh.ops.create_uvsphere(bm, u_segments=40, v_segments=24, radius=0.97)
-    bmesh.ops.scale(bm, vec=(1.0, 1.0, 0.92), verts=bm.verts)
-    bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < 0.3], context="VERTS")
+    bmesh.ops.create_uvsphere(bm, u_segments=40, v_segments=24, radius=0.96)
+    bmesh.ops.scale(bm, vec=(1.0, 1.0, 1.115), verts=bm.verts)
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < 0.42], context="VERTS")
     k._ob(bm, coral, (0, 0, hz + 0.02), (0, 0, 0), 0.9, 0.0, 0.0, True)
-    k.torus(0.93, 0.15, (0, 0, hz + 0.36), cream, seg=40, ring=12, rough=0.9)
-    k.sphere(0.27, (0, 0, hz + 1.2), cream, rough=0.95)
+    k.torus(0.86, 0.13, (0, 0, hz + 0.50), cream, seg=40, ring=12, rough=0.9)
+    k.sphere(0.27, (0, 0, hz + 1.28), cream, rough=0.95)
     # arms: two round mittens resting on the body, each with a small round thumb
     for sx in (-1, 1):
         k.sphere(0.36, (sx * 1.26, 0.25, 1.62), coral, scale=(0.75, 1.0, 1.15), rough=0.9)
