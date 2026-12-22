@@ -223,6 +223,48 @@ def leaf(pts, sx=1, width=((0, 0.14), (0.68, 0.33)), thick=(0.085, 0.05), phi=(1
     return q
 
 
+def tube(pts, radii, n=64, name=None, t0=0.2, **kw):
+    """A round tapering tube along a curve through pts (a tail): radii = (root, tip) or one per point."""
+    P = np.array(pts, float)
+    Q = np.concatenate([[2 * P[0] - P[1]], P, [2 * P[-1] - P[-2]]])
+    fine = []
+    for i in range(len(P) - 1):
+        p0, p1, p2, p3 = Q[i], Q[i + 1], Q[i + 2], Q[i + 3]
+        for u in np.linspace(0, 1, 24, endpoint=False):
+            fine.append(0.5 * ((2 * p1) + (-p0 + p2) * u + (2 * p0 - 5 * p1 + 4 * p2 - p3) * u * u
+                               + (-p0 + 3 * p1 - 3 * p2 + p3) * u ** 3))
+    fine = np.array(fine + [P[-1]])
+    s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(fine, axis=0), axis=1))])
+    tt = np.linspace(0, 1, n + 1)
+    C = np.stack([np.interp(tt * s[-1], s, fine[:, i]) for i in range(3)], 1)
+    rr = np.interp(tt, np.linspace(0, 1, len(radii)), radii)
+    A, B, R, TS = C[:-1], C[1:], 0.5 * (rr[:-1] + rr[1:]), 0.5 * (tt[:-1] + tt[1:])
+    BA = B - A
+    L2 = np.maximum((BA * BA).sum(1), 1e-12)
+    lo, hi = C.min(0) - rr.max(), C.max(0) + rr.max()
+
+    def both(p):
+        d = np.empty(len(p))
+        t = np.zeros(len(p))
+        far = np.linalg.norm(np.maximum(np.maximum(lo - p, p - hi), 0.0), axis=1)
+        near = far < 0.4
+        d[~near] = far[~near]
+        idx = np.nonzero(near)[0]
+        for j in range(0, len(idx), 20000):
+            ii = idx[j:j + 20000]
+            pa = p[ii][:, None, :] - A[None]
+            h = np.clip((pa * BA[None]).sum(2) / L2[None], 0, 1)
+            dd = np.linalg.norm(pa - h[:, :, None] * BA[None], axis=2) - R[None]
+            k_ = dd.argmin(1)
+            d[ii] = dd[np.arange(len(ii)), k_]
+            t[ii] = TS[k_]
+        return d, t
+    q = Prim(lambda p: both(p)[0], lo, hi, **kw)
+    if name:
+        q.flap = dict(name=name, tfn=lambda p: both(p)[1], spine=C.copy(), t0=t0)
+    return q
+
+
 def smin(a, b, k):
     if k <= 0:
         return np.minimum(a, b)
@@ -1317,11 +1359,21 @@ def nubi():
                                shift=0.6, inset=0.035, grow=0.78, t_from=0.26, u_from=-0.75, wrap=0.6,
                                **e_["kw"]))
     P += limbs(col=None) + neck(0.38)
-    P += [cone((0, -0.5, 1.05), (0, -0.92, 1.5), 0.15, 0.1, part="Torso", col=car, k=0.1, tag="tail")]
+    # the tail (2026-12-22): grows out of the body through the shorts, thick at the root, tapering, curving up;
+    # body cream that turns caramel toward the tip. NUBI_TAIL=stick builds the first one (a straight brown cone)
+    TAIL = [(0, -0.3, 1.0), (0, -0.62, 1.02), (0, -0.9, 1.17), (0.02, -1.05, 1.43), (0.05, -1.06, 1.7),
+            (0.08, -0.98, 1.9)]
+    if os.environ.get("NUBI_TAIL") == "stick":
+        P += [cone((0, -0.5, 1.05), (0, -0.92, 1.5), 0.15, 0.1, part="Torso", col=car, k=0.1, tag="tail")]
+    else:
+        P += [tube(TAIL, (0.26, 0.2, 0.165, 0.135, 0.105, 0.075), part="Torso", k=0.12, tag="tail", name="Tail",
+                   t0=0.3)]
     paints = [ell((0, 0.5, 1.42), (0.5, 0.4, 0.58), op="paint", col=white, edge=0.08, alpha=0.9),
               hpaint((0.5, 0.9, 3.56), (0.44, 0.5, 0.47), car, 0.11, 0.9, rot=(0, 15, 0)),            # eye patch
               hpaint((0, 1.0, 3.04), (0.5, 0.5, 0.36), white, 0.08, 0.9)]
     paints += blush(0.84, 0.82, 3.12) + ear_paints
+    if os.environ.get("NUBI_TAIL") != "stick":
+        paints.append(ell((0.07, -1.02, 1.86), (0.3, 0.3, 0.4), op="paint", col=car, edge=0.2))
     for sx in (-1, 1):
         paints += [ell((sx * 0.47, 0.3, 0.0), (0.16, 0.2, 0.06), op="paint", col=pad, edge=0.02)]
     scarf = dict(name="scarf", kind="knit", col="#E2413C", over=[], vox=0.03,
@@ -1342,7 +1394,9 @@ def nubi():
                       box((0.34, 0.0, 2.25), (0.085, 1.2, 0.5), 0.04),                           # straps
                       box((-0.34, 0.0, 2.25), (0.085, 1.2, 0.5), 0.04), k=0.04, op="add"),
                 box((0, 0, 0.34), (1.5, 1.5, 0.36), 0.02, op="sub", k=0.03),                     # short legs
-                cone((0, -0.42, 1.0), (0, -0.98, 1.56), 0.21, 0.17, op="sub", k=0.03)],          # a hole for the tail
+                (cone((0, -0.42, 1.0), (0, -0.98, 1.56), 0.21, 0.17, op="sub", k=0.03)           # a hole for the tail
+                 if os.environ.get("NUBI_TAIL") == "stick" else
+                 tube(TAIL, (0.3, 0.235, 0.2, 0.17, 0.14, 0.11), op="sub", k=0.03))],
         extra_after=[box((0.13, 0.69, 1.74), (0.19, 0.08, 0.13), 0.05, k=0.03)],                # chest pocket (clear of the scarf end)
         paints=[box((0.13, 0.8, 1.74), (0.21, 0.22, 0.15), 0.01, op="paint", col=pcream, edge=0.01),
                 box((0, 0, 1.5), (1.2, 1.2, 0.03), 0.01, op="paint", col=seam, edge=0.01),
