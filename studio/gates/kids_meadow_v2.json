@@ -6,39 +6,46 @@
   "escalate": null,
   "gates": {
     "brief": {
-      "status": "pending",
-      "attempts": 0,
-      "note": ""
+      "status": "pass",
+      "attempts": 1,
+      "note": "대표님 지시: 배경 업그레이드 먼저 (2026-12-22), meetings/2026-12-22-upgrade-plan.md",
+      "at": "2026-12-22 13:44"
     },
     "asset_build": {
-      "status": "pending",
-      "attempts": 0,
-      "note": ""
+      "status": "pass",
+      "attempts": 1,
+      "note": "a5c75af, 08919e0",
+      "at": "2026-12-22 13:44"
     },
     "asset_check": {
-      "status": "pending",
-      "attempts": 0,
-      "note": ""
+      "status": "pass",
+      "attempts": 1,
+      "note": "0건",
+      "at": "2026-12-22 13:44"
     },
     "asset_review": {
-      "status": "pending",
-      "attempts": 0,
-      "note": ""
+      "status": "pass",
+      "attempts": 1,
+      "note": "91점 합격, 추천 3가지 반영",
+      "at": "2026-12-22 13:44"
     },
     "copyright": {
-      "status": "pending",
-      "attempts": 0,
-      "note": ""
+      "status": "pass",
+      "attempts": 1,
+      "note": "조건부 통과: 버섯집은 한 채만, 파란 작은 친구·흰 뾰족 모자·지붕 얼굴 금지",
+      "at": "2026-12-22 13:44"
     },
     "legal": {
-      "status": "pending",
-      "attempts": 0,
-      "note": ""
+      "status": "pass",
+      "attempts": 1,
+      "note": "통과 (내부 확인)",
+      "at": "2026-12-22 13:44"
     },
     "gm_test": {
-      "status": "pending",
-      "attempts": 0,
-      "note": ""
+      "status": "pass",
+      "attempts": 1,
+      "note": "전후 비교 확인, 넓은 화면은 하늘이 절반이라 카메라를 낮게·높게 쓰기",
+      "at": "2026-12-22 13:44"
     },
     "ceo": {
       "status": "pending",
