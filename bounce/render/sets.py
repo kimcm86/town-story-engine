@@ -104,18 +104,19 @@ LOOKS["kids"] = dict(          # kids-animation style: pastel, soft shadows, war
     sky=[(0.0, "#fff1dc"), (0.06, "#d9f0ff"), (0.3, "#a9dcff"), (1.0, "#86c8f7")],
     clouds=[(0.5, "#fdf4ff"), (0.75, "#ffffff")])
 LOOKS["kids_golden"] = dict(   # opt-in for outdoor kids sets (plan "look": "kids_golden"): late-afternoon sun, air, depth
-    exposure=-0.05, sat=1.1, contrast=0.05, lift=(0.0, 0.0, 0.0),
+    exposure=-0.05, sat=1.2, contrast=0.07, lift=(0.0, 0.0, 0.0),
     bloom=0.32, bloom_threshold=0.92, bloom_size=0.6,
-    haze=dict(color="#fff0da", start=38.0, scale=120.0, max=0.55, far=dict(color="#dbe6fb", scale=160.0)),
+    haze=dict(color="#ffe6c2", start=58.0, scale=150.0, max=0.42, far=dict(color="#cfe4ff", scale=200.0)),
     dof=((20.0, 0.0), (14.0, 3.0), (10.0, 4.5), (5.5, 7.5)),
-    sun=dict(energy=2.4, elev=32.0, az=-112.0, color="#ffe2b6", angle=3.5, filter=4.0),      # low, warm, from behind-left
-    ambient=dict(color="#dfe5ff", strength=0.8),                                  # sky-blue shade, never dark
-    cam_rim=dict(energy=4.0, elev=32.0, side=44.0, color="#ffe4b4", angle=12.0, back=0.5, front=0.55),   # render/looklib.py
-    cam_fill=dict(energy=0.8, elev=14.0, side=28.0, color="#fff1e4", angle=40.0, back=0.6, front=0.6),
+    sun=dict(energy=1.7, elev=32.0, az=-112.0, color="#ffd7a0", angle=3.5, filter=4.0),     # low, warm, from behind-left
+    fill=dict(energy=0.8, elev=86.0, az=0.0, color="#fff0d2", angle=30.0),        # soft top light: bright ground, faces not hotter
+    ambient=dict(color="#dfe5ff", strength=0.72),                                 # sky-blue shade, never dark
+    cam_rim=dict(energy=4.0, elev=32.0, side=44.0, color="#ffe0a8", angle=12.0, back=0.5, front=0.55, spec=0.15),   # render/looklib.py
+    cam_fill=dict(energy=0.75, elev=14.0, side=28.0, color="#fff1e4", angle=40.0, back=0.6, front=0.85, spec=0.0),
     air=dict(amount=1.0, wind=(0.55, -0.18, -0.07)),
     fg_plants=dict(max_h=16.0, top=(0.07, 0.15), depth=(0.13, 0.20)),
-    sun_glow=dict(color="#fff0cc", strength=0.42, power=7.0, elev=6.0),          # warm sky toward the sun
-    sky=[(0.0, "#fff0d6"), (0.07, "#ffeacc"), (0.32, "#bfe2fb"), (1.0, "#8ecaf6")],
+    sun_glow=dict(color="#ffe9b8", strength=0.35, power=9.0, elev=3.0),           # warm sky low on the sun's side
+    sky=[(0.0, "#ffe3b8"), (0.045, "#ffe9c6"), (0.2, "#a6dbff"), (1.0, "#74bff6")],
     clouds=[(0.5, "#fff1e6"), (0.75, "#fffaf2")])
 SET_LOOK = {"baseplate": "day", "baseplate_night": "night", "driveway": "day", "interior": "interior",
             "school_hall": "hall", "school_hall_night": "hall_night", "cafeteria": "hall", "bedroom": "room",

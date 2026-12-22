@@ -78,6 +78,7 @@ def _cam_light(name, spec, receivers):
     L.angle = math.radians(spec.get("angle", 20.0))
     L.color = S.hexcol(spec["color"])[:3]
     L.use_shadow = False
+    L.specular_factor = spec.get("spec", 1.0)      # low: no wide grey reflection of these lights in the eyes
     ob = bpy.data.objects.new(name, L)
     bpy.context.scene.collection.objects.link(ob)
     ob.rotation_mode = "QUATERNION"
