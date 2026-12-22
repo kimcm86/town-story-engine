@@ -685,35 +685,62 @@ def _grey_setup():
     """Fast grey video: Workbench solid shading (or the lightest EEVEE). Every material becomes one flat colour:
     friends keep their own colour so they can be told apart, the set goes pale so the friends and the ground lines
     read; Workbench adds a soft shadow and cavity lines, so feet on the ground are easy to judge."""
-    actor_obs = {ob.name for rig in rigs.values() for ob in rig["collection"].objects}
-    amats = {sl.material.name for n in actor_obs for sl in bpy.data.objects[n].material_slots if sl.material}
+    FRIEND = dict(nubi=(0.93, 0.85, 0.62), moko=(0.35, 0.80, 0.66), lolo=(0.96, 0.56, 0.72), mellow=(0.70, 0.46, 0.24),
+                  tali=(0.97, 0.78, 0.25))                  # used when a friend's material gives no plain colour
+    mat_owner = {}
+    for n_, rig in rigs.items():
+        for ob in rig["collection"].objects:
+            for sl in getattr(ob, "material_slots", []):
+                if sl.material:
+                    mat_owner[sl.material.name] = n_
+
+    def colour_of(sock, depth=0):
+        """The plain colour that feeds a socket (walks back through mixes, ramps and pictures)."""
+        if depth > 6:
+            return None
+        if not sock.is_linked:
+            v = sock.default_value
+            return list(v)[:3] if hasattr(v, "__len__") and len(v) >= 3 else None
+        nd = sock.links[0].from_node
+        if nd.type == "RGB":
+            return list(nd.outputs[0].default_value)[:3]
+        if nd.type == "VALTORGB":
+            els = [list(e.color)[:3] for e in nd.color_ramp.elements]
+            return [sum(c[j] for c in els) / len(els) for j in range(3)]
+        if nd.type == "TEX_IMAGE" and nd.image and nd.image.size[0]:
+            try:
+                import numpy as np
+                px = np.array(nd.image.pixels[:], dtype=np.float32).reshape(-1, 4)
+                px = px[px[:, 3] > 0.5] if (px[:, 3] > 0.5).any() else px
+                return [float(v) for v in px[:: max(1, len(px) // 4000), :3].mean(0)]
+            except Exception:
+                return None
+        cands = [i_ for i_ in nd.inputs if i_.type == "RGBA"]
+        if nd.type in ("MIX", "MIX_RGB") and len(cands) >= 2:
+            cands = cands[:1] + cands[1:]
+        for i_ in cands:
+            c_ = colour_of(i_, depth + 1)
+            if c_ is not None:
+                return c_
+        return None
+
     for m in bpy.data.materials:
         col = None
         if m.use_nodes and m.node_tree:
             for nd in m.node_tree.nodes:
                 if nd.type == "BSDF_PRINCIPLED":
-                    bc = nd.inputs["Base Color"]
-                    if not bc.is_linked:
-                        col = list(bc.default_value)[:3]
-                    else:                                   # textured / mixed: the first plain colour feeding it
-                        src = bc.links[0].from_node
-                        for inp in src.inputs:
-                            if inp.type == "RGBA" and not inp.is_linked:
-                                col = list(inp.default_value)[:3]
-                                break
-                        if col is None and src.type == "TEX_IMAGE" and src.image and src.image.size[0]:
-                            px = src.image.pixels
-                            n_ = len(px) // 4                # average of a few pixels
-                            pick = [px[4 * (k * max(1, n_ // 23)) :][:3] for k in range(1, 22)]
-                            col = [sum(c[j] for c in pick) / len(pick) for j in range(3)]
+                    col = colour_of(nd.inputs["Base Color"])
                     break
-                if nd.type == "EMISSION" and not nd.inputs["Color"].is_linked:
-                    col = list(nd.inputs["Color"].default_value)[:3]
+                if nd.type == "EMISSION":
+                    col = colour_of(nd.inputs["Color"])
         if col is None:
             col = list(m.diffuse_color)[:3]
-        if m.name not in amats:                             # the set: 65 % toward a pale grey
+        who = mat_owner.get(m.name)
+        if who is None:                                     # the set: 60 % toward a pale grey
             g_ = 0.3 * col[0] + 0.59 * col[1] + 0.11 * col[2]
-            col = [0.35 * c + 0.65 * (0.45 + 0.4 * g_) for c in col]
+            col = [0.4 * c + 0.6 * (0.62 + 0.3 * g_) for c in col]
+        elif max(col) - min(col) < 0.04 and 0.25 < max(col) < 0.9 and who in FRIEND:
+            col = list(FRIEND[who])                          # a grey answer for a friend's skin: use the table
         m.diffuse_color = (col[0], col[1], col[2], 1.0)
     if GREY == "eevee":
         ee.taa_render_samples = 1
@@ -729,7 +756,7 @@ def _grey_setup():
     sh.light = "STUDIO"
     sh.color_type = "MATERIAL"
     sh.show_shadows = True
-    sh.shadow_intensity = 0.45
+    sh.shadow_intensity = 0.3
     sh.show_cavity = True
     sh.cavity_type = "BOTH"
     sh.show_object_outline = True
@@ -737,15 +764,86 @@ def _grey_setup():
     sh.show_backface_culling = False
     scene.display.light_direction = (0.25, 0.35, 0.9)      # high light: the shadow sits right under the feet
     scene.display.shadow_focus = 0.6
-    scene.display.render_aa = "5"
+    # measured here (software GL, 360x640): Workbench with its own shadows 6.5 s a frame, without 0.6 s; 5-sample
+    # anti-aliasing x 3; EEVEE at its lightest 3.5-4.7 s. So: no Workbench shadows, one-pass FXAA, and a dark
+    # contact spot under every foot instead (it shrinks and fades as the foot leaves the ground).
+    sh.show_shadows = False
+    scene.display.render_aa = os.environ.get("GREY_AA", "FXAA")
+    _foot_spots()
     w_ = scene.world or bpy.data.worlds.new("w")
     scene.world = w_
     w_.use_nodes = False
-    w_.color = (0.80, 0.86, 0.92)
+    w_.color = (0.84, 0.90, 0.96)
+    scene.view_settings.exposure = 0.9
     try:
         scene.render.use_compositing = False
     except Exception:
         pass
+
+
+def _foot_spots():
+    """Grey video: a dark round spot on the ground under each sole, from the baked joints (the same maths as the
+    foot lock in moves/flow.py). Full size when the sole is down, small and pale when it is in the air."""
+    sys.path.insert(0, os.path.join(BOUNCE, "core"))
+    import anim as _anim
+    import bmesh
+    me = bpy.data.meshes.new("foot_spot")
+    bm = bmesh.new()
+    bmesh.ops.create_circle(bm, cap_ends=True, segments=16, radius=1.0)
+    bm.to_mesh(me)
+    bm.free()
+    mats = []
+    for k_ in range(4):                                   # darkest = on the ground
+        m_ = bpy.data.materials.new("foot_spot_%d" % k_)
+        g_ = 0.16 + 0.17 * k_
+        m_.diffuse_color = (g_, g_, g_ + 0.03, 1.0)
+        mats.append(m_)
+        me.materials.append(m_)
+    spots = {}
+    for n_ in rigs:
+        for leg in ("Left Leg", "Right Leg"):
+            ob = bpy.data.objects.new("spot_%s_%s" % (n_, leg[0]), me.copy())
+            scene.collection.objects.link(ob)
+            spots[(n_, leg)] = ob
+    shapes = {}
+    for n_, av in data["actors"].items():
+        sz = SIZES.get(n_, 1.0)
+        shp = _anim.body_shape(str(av).split("@")[0])
+        if shp:
+            _c, parts, th = shp
+        else:
+            parts, th = _anim.PARTS, _anim.TORSO_H
+        shapes[n_] = (parts, th, sz)
+
+    def _spots(scn, *_):
+        fr = frames[max(0, min(len(frames) - 1, scn.frame_current - 1))]
+        for (n_, leg), ob in spots.items():
+            st = fr["actors"].get(n_)
+            if not st or not st.get("vis", True) or leg not in st["joints"]:
+                ob.hide_render = True
+                continue
+            parts, th, sz = shapes[n_]
+            q_ = 1.0 - st.get("squash", 0.0)
+            T = _anim._euler(st["joints"]["Torso"], JOINT_ORDER.get("Torso", "XYZ"))
+            piv, half, cen = parts[leg]
+            M = _anim._mm(T, _anim.joint_matrix(leg, st["joints"][leg]))
+            pw = _anim._mv(T, piv)
+            v = _anim._mv(M, (cen[0], 0.0, cen[2] - half[2]))
+            lx, ly, lz = (v[0] + pw[0]) * sz, (v[1] + pw[1]) * sz, (v[2] + pw[2] + th) * sz * q_
+            cy, sy_ = math.cos(st["yaw"]), math.sin(st["yaw"])
+            x = st["loc"][0] + lx * cy - ly * sy_
+            y = st["loc"][1] + lx * sy_ + ly * cy
+            h = max(0.0, st["loc"][2] + lz)
+            gz = 0.0
+            ob.hide_render = False
+            k_ = 0 if h < 0.08 else (1 if h < 0.35 else (2 if h < 0.9 else 3))
+            for pl in ob.data.polygons:
+                pl.material_index = k_
+            r_ = 0.62 * sz / (1.0 + 0.9 * h)
+            ob.location = (x, y, max(0.0, gz) + 0.035)
+            ob.scale = (r_, r_ * 1.25, 1.0)
+            ob.rotation_euler = (0.0, 0.0, st["yaw"])
+    bpy.app.handlers.frame_change_pre.append(_spots)
 
 
 if GREY:
@@ -776,6 +874,18 @@ if GREY and os.environ.get("GREY_BENCH"):          # measure the options on this
     _time_it("workbench bare, no outline")
     sh_.light = "FLAT"
     _time_it("workbench bare flat")
+    scene.render.engine = "BLENDER_EEVEE"
+    ee.taa_render_samples = 1
+    for attr, val in (("use_raytracing", False), ("use_fast_gi", False), ("shadow_ray_count", 1),
+                      ("shadow_step_count", 2), ("shadow_resolution_scale", 0.25)):
+        try:
+            setattr(ee, attr, val)
+        except Exception:
+            pass
+    _time_it("eevee lightest (1 sample)")
+    for l_ in bpy.data.lights:
+        l_.use_shadow = False
+    _time_it("eevee lightest, no shadows")
     _t = _time.time()
     scene.frame_set(8)
     print("BENCH frame_set only %.2f" % (_time.time() - _t), flush=True)

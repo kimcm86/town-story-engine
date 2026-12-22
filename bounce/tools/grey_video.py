@@ -53,9 +53,35 @@ def _story(clip):
 def _blender():
     sys.path.insert(0, ROOT)
     import settings
-    cmd = [settings.blender_exe()]
-    lock = os.environ.get("BLENDER_LOCK")
-    return (["flock", lock] if lock else []) + cmd
+    return [settings.blender_exe()]
+
+
+class _Lock:
+    """One Blender at a time on a shared computer: BLENDER_LOCK=<file> (the same file other jobs flock on)."""
+
+    def __enter__(self):
+        self.f = None
+        if os.environ.get("BLENDER_LOCK"):
+            import fcntl
+            self.f = open(os.environ["BLENDER_LOCK"], "a")
+            fcntl.flock(self.f, fcntl.LOCK_EX)
+        return self
+
+    def __exit__(self, *a):
+        if self.f:
+            self.f.close()
+
+
+def _groups(items, frames_of_item, most=300):
+    """Short pieces: a few beats (at most ~300 pictures) per turn at the lock."""
+    out, cur, n = [], [], 0
+    for it in items:
+        if cur and n + frames_of_item(it) > most:
+            out.append(cur)
+            cur, n = [], 0
+        cur.append(it)
+        n += frames_of_item(it)
+    return out + ([cur] if cur else [])
 
 
 def _bake(story, i, out):
@@ -140,26 +166,34 @@ def grey(clip, beats=None, size="360x640", engine="workbench", redo=False):
         os.remove(f)
     drawn = secs = 0.0
     first = None
+    baked, todo = {}, []
     for i in range(a, b + 1):
         seg = os.path.join(gdir, "segs", "%02d" % i)
         data, h, same = _bake(story, i, seg)
         f0, f1 = story.frames_of(story.SEGMENTS[i][1], story.SEGMENTS[i][2])
         have = sorted(glob.glob(os.path.join(seg, "frames", "*.png")))
         tag = "%s %s %s" % (h, size, engine)
-        if redo or not same or len(have) != f1 - f0 or open(os.path.join(seg, "bake.md5")).read() != h \
-                or not os.path.exists(os.path.join(seg, "done")) or open(os.path.join(seg, "done")).read() != tag:
-            for f in have:
-                os.remove(f)
-            sec, wall = _draw(seg, size, engine, [])
-            open(os.path.join(seg, "bake.md5"), "w").write(h)
-            open(os.path.join(seg, "done"), "w").write(tag)
-            have = sorted(glob.glob(os.path.join(seg, "frames", "*.png")))
-            drawn += len(have)
-            secs += sec or wall
-            print("beat %2d drawn: %d frames, %.2f s per frame (Blender start + set: %.0f s)"
-                  % (i, len(have), (sec or wall) / max(1, len(have)), wall - (sec or wall)), flush=True)
-        else:
-            print("beat %2d unchanged" % i, flush=True)
+        dp = os.path.join(seg, "done")
+        if redo or len(have) != f1 - f0 or not os.path.exists(dp) or open(dp).read() != tag:
+            todo.append(i)
+        baked[i] = (seg, data, tag, f0, f1)
+    for grp in _groups(todo, lambda i: baked[i][4] - baked[i][3]):
+        with _Lock():
+            for i in grp:
+                seg, data, tag, f0, f1 = baked[i]
+                for f in glob.glob(os.path.join(seg, "frames", "*.png")):
+                    os.remove(f)
+                sec, wall = _draw(seg, size, engine, [])
+                open(os.path.join(seg, "bake.md5"), "w").write(tag.split()[0])
+                open(os.path.join(seg, "done"), "w").write(tag)
+                nfr = len(glob.glob(os.path.join(seg, "frames", "*.png")))
+                drawn += nfr
+                secs += sec or wall
+                print("beat %2d drawn: %d frames, %.2f s per frame (Blender start + set: %.0f s)"
+                      % (i, nfr, (sec or wall) / max(1, nfr), wall - (sec or wall)), flush=True)
+    for i in range(a, b + 1):
+        seg, data, tag, f0, f1 = baked[i]
+        have = sorted(glob.glob(os.path.join(seg, "frames", "*.png")))
         sh = shots_of(plan["beats"][i], story, i, data)
         for k, src in enumerate(have[: f1 - f0]):
             t = (f0 + k) / FPS
@@ -240,7 +274,8 @@ def board(clip, size="360x640", engine="workbench"):
                 cmd = _blender() + ["-b", "--python", os.path.join(B, "render", "blender_render.py"), "--",
                                     os.path.join(seg, "bake.json"), bdir, "--res", size, "--samples", "1", "--blur", "0",
                                     "--dof", "-1", "--grey", engine, "--pick", ",".join(str(v) for v in need)]
-                subprocess.run(cmd, capture_output=True, text=True)
+                with _Lock():
+                    subprocess.run(cmd, capture_output=True, text=True)
                 print("beat %2d: %d board picture(s)" % (i, len(need)), flush=True)
         f0 = story.frames_of(story.SEGMENTS[i][1], story.SEGMENTS[i][2])[0]
         for name, ko, why, k0, k1, bf in sh:
