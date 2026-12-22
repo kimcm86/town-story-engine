@@ -69,7 +69,7 @@ ol{margin:0;padding-left:22px}ol li{margin:4px 0}
 <div class="layout">
 <section class="left">
   <div class="tabs" role="group" aria-label="보기"><button data-speed aria-pressed="false">2배속</button>
-    <p class="now"><b>영상제작팀</b>이 Step, Step, Mellow! 저화질 미리보기를 그리는 중. 대표님이 보고 승인하시면 고화질을 이어서 그려요. 머리 위 <b style="color:var(--accent)">!</b> = 지금 실제로 일하는 직원.</p></div>
+    <p class="now"><b>영상제작팀</b>이 Step, Step, Mellow! 저화질 미리보기를 완성해 결재함에 올렸어요. 대표님이 보고 승인하시면 고화질을 그려요. 머리 위 <b style="color:var(--accent)">!</b> = 지금 실제로 일하는 직원.</p></div>
   <div class="notice" id="notice" aria-live="polite">총괄팀장: 모두 자리에서 일하는 중이에요. 필요하면 제가 회의를 열게요.</div>
   <div class="wrap"><canvas id="office" width="1248" height="1608" aria-label="위에서 내려다본 사무실. 직원을 누르면 지금 하는 일이 나옵니다."></canvas></div>
   <p class="hint">직원을 누르면 지금 하는 일, 방을 누르면 그 팀이 하는 일이 나와요. 회의와 스터디는 총괄팀장이 필요할 때 알아서 열어요.</p>
@@ -191,8 +191,8 @@ const STAFF_DEF = {
 };
 // what is really happening right now (yellow ! over the head)
 const REAL = {
- '렌더 담당':'실제 작업: Step, Step, Mellow! 저화질 미리보기(540x960) 그리는 중. 고화질은 대표님 승인을 기다리며 잠시 멈춤',
- '총괄팀장':'실제 작업: 미리보기가 끝나면 두 번 검토하고 결재함에 올리기',
+ '렌더 담당':'실제 작업: Step, Step, Mellow! 미리보기 완성. 고화질은 대표님 승인을 기다리는 중',
+ '총괄팀장':'실제 작업: 미리보기, 썰매 대본, 다음 3편 계획을 결재함에 올리고 결재를 기다리는 중',
 };
 const HAIR = ['#2b1d14','#4a2f1d','#1c1c22','#6b4423','#a0522d','#3b2a20','#d8b26a'];
 const SKIN = ['#f4cfae','#eebf98','#d9a27a','#f7d9bd','#c98d64'];
@@ -579,7 +579,8 @@ const tick = () => clock.textContent = new Intl.DateTimeFormat('ko-KR', {timeZon
 tick(); setInterval(tick, 15000);
 
 const INBOX = [
- ['run','Step, Step, Mellow! (44초)','저화질 미리보기를 다시 그리는 중. 대표님이 보고 승인하시면 고화질(1080x1920)을 이어서 그려요.'],
+ ['hold','Step, Step, Mellow! (44초)','저화질 미리보기 완성, 결재함에 있음. 대표님이 승인하시면 고화질(1080x1920)을 그려요.'],
+ ['hold','One Sled, Three Friends','대본 완성, 1차 검수 통과. 결재함에서 대표님 검토를 기다려요.'],
  ['hold','소품: 큰 우산','재검수에서 78점으로 불합격. 우산 아래 설 자리와 손 크기 검사를 고쳐야 해요. 렌더가 끝나면 이어서 해요.'],
  ['hold','배경·소품 첫 묶음의 나머지','배경 2개(바닷가, 침실)와 소품 8개는 아직 시작 전. 대표님 승인은 받았어요.'],
  ['done','배경: 눈 언덕','대표님 승인. 눈 언덕 에피소드에 쓸 수 있어요.'],

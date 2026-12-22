@@ -449,9 +449,9 @@
    ],
    "place": {
     "lolo": [
-     -3.5,
-     -3.5,
-     -45
+     -1.2,
+     -4.8,
+     -14
     ]
    },
    "do": [
@@ -489,7 +489,7 @@
      "on": "lolo",
      "size": 0.45,
      "height": "shoulder",
-     "az": -15,
+     "az": 8,
      "world_az": true,
      "pose_at": "w3"
     }
@@ -499,7 +499,7 @@
      "prop": "puddle",
      "name": "puddle",
      "pos": [
-      0.6,
+      -0.2,
       2.4,
       0
      ]
@@ -625,7 +625,7 @@
      "on": "moko",
      "size": "medium",
      "height": "shoulder",
-     "az": -15,
+     "az": 12,
      "world_az": true
     }
    ],
@@ -634,7 +634,7 @@
      "prop": "swing_set",
      "name": "swing",
      "pos": [
-      -7.0,
+      -2.2,
       -8.0,
       0
      ],
@@ -677,7 +677,7 @@
       "x": -1.2,
       "y": 0.3
      },
-     "size": 0.8,
+     "size": "medium",
      "height": "shoulder",
      "az": 15,
      "world_az": true
@@ -736,7 +736,7 @@
      "on": "nubi",
      "size": "close",
      "height": "shoulder",
-     "az": -20,
+     "az": 15,
      "world_az": true
     }
    ],
@@ -745,7 +745,7 @@
      "prop": "sandbox",
      "name": "sandbox",
      "pos": [
-      -4.0,
+      3.6,
       -6.5,
       0
      ]
@@ -987,12 +987,14 @@
     },
     {
      "at": "w4",
-     "on": "mellow",
+     "on": [
+      "mellow",
+      "lolo"
+     ],
      "size": "medium",
      "height": "shoulder",
-     "az": -20,
-     "world_az": true,
-     "follow": true
+     "az": 4,
+     "world_az": true
     }
    ],
    "props": [
@@ -1041,8 +1043,14 @@
      "who": "mellow",
      "do": "pose",
      "pose": "both_arms_up",
-     "face": "joy",
+     "face": "happy",
      "at": "w6"
+    },
+    {
+     "who": "mellow",
+     "do": "look",
+     "nod": 4,
+     "at": "w6+0.15"
     }
    ],
    "shots": [
@@ -1059,7 +1067,7 @@
      "at": "w4+0.15",
      "on": "mellow",
      "size": "close",
-     "height": "shoulder",
+     "height": 4.6,
      "az": 195,
      "world_az": true
     }
@@ -1632,7 +1640,7 @@
      "who": "mellow",
      "do": "pose",
      "pose": "both_arms_up",
-     "face": "joy",
+     "face": "happy",
      "at": "w4"
     },
     {
@@ -1658,6 +1666,12 @@
      "do": "face",
      "face": "joy",
      "at": 0
+    },
+    {
+     "who": "mellow",
+     "do": "look",
+     "nod": 4,
+     "at": "w4+0.15"
     }
    ],
    "shots": [
@@ -1678,8 +1692,8 @@
      "at": "w4",
      "on": "mellow",
      "size": "close",
-     "height": "shoulder",
-     "az": 30,
+     "height": 4.6,
+     "az": 45,
      "world_az": true
     }
    ],
