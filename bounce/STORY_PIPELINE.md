@@ -421,6 +421,10 @@ walls with ivy, a real random grid maze, lanterns, moon fills, houses, the tiny 
   - The rest: `statue_broken`, `puddle`, `fallen_slab`, `map_paper` (hand), `map_stack`, `map_pile`,
     `pizza_box_open` (hand), `finish_ribbon`.
   - Every prop takes a `path` of `[t, x, y, yaw, z, pitch]`. Use it for throws, slides and swings.
+  - Balls (`soccer_ball`): `pos` z and path z are the height of the BOTTOM of the ball (0 = touching the ground;
+    in the air z is the gap under it). Add `"roll": true` to the prop and it turns by the distance its path
+    travels, about its centre (one turn per 2 pi r, r = propinfo `roll_r`); yaw and pitch in the keys are then
+    not used. Do not add the radius to z and do not write the pitch by hand.
 - **Verb** `rock_race`: `{"to": [x, y], "dur": 3}`. The person sits in a rocking chair that rocks itself along.
 - **Aerial**: add a beat `"frames": [{"name": "maze_ring", "pos": [0, 0, 0], "size": [470, 470, 36]}]`. It is an
   invisible framing box. Shoot it with `{"on": "prop:maze_ring", "size": "wide", "height": "top"}`.

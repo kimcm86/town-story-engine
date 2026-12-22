@@ -1340,12 +1340,36 @@ def prop(p, fps=24):
         else:
             r = _models().place(p["id"], (x, y, z), yaw=p.get("yaw", 0), scale=p.get("scale", 1.0),
                                 shadows=p.get("shadows", True))
-        for key in p.get("path", []):         # animated prop: keys (t, x, y, yaw[, z, pitch]), linear between
+        piv, roll_r = Vector((0.0, 0.0, 0.0)), None
+        if p.get("kind") == "lib":            # core/propinfo.py "pivot": the point the prop turns about (a ball:
+            from mathutils import Euler, Quaternion                              # its centre, not its bottom)
+            _core = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "core")
+            if _core not in sys.path:
+                sys.path.insert(0, _core)
+            import propinfo
+            piv = Vector(propinfo.pivot(p["prop"])) * p.get("scale", 1.0)
+            roll_r = propinfo.PROPS.get(p["prop"], {}).get("roll_r")
+            if piv.length and not p.get("path"):
+                r.location = Vector((x, y, z)) + piv - r.rotation_euler.to_matrix() @ piv
+        if p.get("roll") and roll_r and p.get("path"):       # "roll": true: turns by the distance travelled
+            q0 = Euler((0, 0, math.radians(p.get("yaw", 0)))).to_quaternion()
+            r.rotation_mode = "QUATERNION"
+            for t, px, py, pz, q in propinfo.roll_path(p["path"], roll_r * p.get("scale", 1.0), fps):
+                rot = Quaternion(q) @ q0
+                r.rotation_quaternion = rot
+                r.location = Vector((px, py, pz)) + q0 @ piv - rot @ piv         # the pivot stays over (x, y)
+                f = int(round(t * fps)) + 1
+                r.keyframe_insert("location", frame=f)
+                r.keyframe_insert("rotation_quaternion", frame=f)
+        for key in ([] if p.get("roll") and roll_r else p.get("path", [])):   # animated prop: keys (t, x, y, yaw[, z, pitch]), linear between
             t, px, py, pyaw = key[:4]
             pz = key[4] if len(key) > 4 else z
             pitch = key[5] if len(key) > 5 else 0.0
             r.location = (px, py, pz)
             r.rotation_euler = (math.radians(pitch), 0, math.radians(pyaw))
+            if piv.length:                    # turn about the pivot, which stays where it is with no pitch
+                r.location = (Vector((px, py, pz)) + Euler((0, 0, math.radians(pyaw))).to_matrix() @ piv
+                              - r.rotation_euler.to_matrix() @ piv)
             f = int(round(t * fps)) + 1
             r.keyframe_insert("location", frame=f)
             r.keyframe_insert("rotation_euler", frame=f)
