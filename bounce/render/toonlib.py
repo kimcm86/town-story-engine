@@ -257,7 +257,7 @@ def palette(cols, extra=(), kmax=9, rad=0.11, min_share=0.0006):
             for b in range(a + 1, len(picked)):
                 ab = picked[b] - picked[a]
                 t = float(np.dot(c - picked[a], ab) / max(np.dot(ab, ab), 1e-9))
-                if 0.08 < t < 0.92 and np.linalg.norm(picked[a] + t * ab - c) < 0.05:
+                if 0.04 < t < 0.96 and np.linalg.norm(picked[a] + t * ab - c) < 0.09:
                     seg = True
         if seg and cnt[i] < 0.03 * n:
             continue
@@ -501,7 +501,7 @@ def _draw_eye_rings(obs, line, upper=1.0):
         ang = 2 * np.pi * np.arange(NR) / NR
         top = np.clip(np.sin(ang) * 1.4 + 0.25, 0.0, 1.0) * upper        # 1 along the upper lid
         for j in range(rows):
-            w = np.ones(NR) if j <= 2 else (0.25 + 0.75 * top if j == 3 else (0.6 * top if j == 4 else np.zeros(NR)))
+            w = np.ones(NR) if j <= 2 else ((top > 0.3).astype(float) if j == 3 else ((top > 0.75).astype(float) if j == 4 else np.zeros(NR)))
             col[j, :, :3] = col[j, :, :3] * (1 - w[:, None]) + np.array(line)[None] * w[:, None]
         a.data.foreach_set("color", col.ravel())
         ob.data.update()

@@ -45,7 +45,7 @@ def _group(S):
     # nubi: one curve from the planted right foot up through the body into the waving right hand; the left hand
     # reaches toward the camera, the left leg kicks back; chin up into the lens.
     nubi.key(0, {"torso.pitch": 14, "torso.roll": -9, "torso.twist": 8, "head.nod": -22, "head.tilt": 10, "head.turn": 4,
-                 "rarm.swing": 164, "rarm.raise": -36, "rarm.twist": 6, "larm.swing": 62, "larm.raise": 34, "larm.twist": -12,
+                 "rarm.swing": 158, "rarm.raise": -58, "rarm.twist": 6, "larm.swing": 62, "larm.raise": 34, "larm.twist": -12,
                  "lleg.swing": -38, "lleg.raise": 10, "rleg.swing": 8})
     nubi.face(0, "joy_open")
     # lolo: a little hop, both hands cupped beside the mouth, head thrown to one side: "he-e-ey!"
@@ -55,17 +55,17 @@ def _group(S):
     lolo.face(0, "joy_open")
     _const(lolo, **{"root.squash": -0.06})
     # mellow: both feet on the ground, weight on one leg, one slow wide wave, the other hand on his tummy.
-    mellow.key(0, {"root.z": 0.55, "root.ground": 0.0, "torso.roll": 7, "torso.pitch": 2, "torso.twist": 0, "head.tilt": 10, "head.nod": -27, "head.turn": 0,
-                   "larm.swing": 168, "larm.raise": -44, "larm.twist": -8, "rarm.swing": 46, "rarm.raise": 8, "rarm.twist": 52,
+    mellow.key(0, {"root.z": 0.55, "root.ground": 0.0, "torso.roll": 7, "torso.pitch": 2, "torso.twist": 0, "head.tilt": 9, "head.nod": -15, "head.turn": 0,
+                   "larm.swing": 160, "larm.raise": -60, "larm.twist": -8, "rarm.swing": 46, "rarm.raise": 8, "rarm.twist": 52,
                    "rleg.raise": 8, "lleg.raise": 3})
     mellow.face(0, "happy")
     # moko: the top of a big jump, arms flung wide, legs apart, stretched long.
     moko.key(0, {"root.z": 3.0, "root.ground": 0.0, "torso.roll": -6, "torso.pitch": -5, "head.tilt": 7, "head.nod": 6,
-                 "larm.swing": 172, "larm.raise": -50, "rarm.swing": 166, "rarm.raise": -34,
+                 "larm.swing": 168, "larm.raise": -60, "rarm.swing": 162, "rarm.raise": -52,
                  "lleg.raise": 28, "rleg.raise": 20, "lleg.swing": 16, "rleg.swing": -20})
     moko.face(0, "joy_open")
     _const(moko, **{"root.squash": -0.1})
-    cam = S.cut(0.0, tx=0.0, ty=0.3, tz=3.9, dist=18.4, az=-2, el=21, fov=46)
+    cam = S.cut(0.0, tx=0.3, ty=0.3, tz=3.9, dist=19.2, az=-2, el=21, fov=46)
     return [nubi, lolo, moko, mellow], cam
 
 
@@ -86,13 +86,13 @@ def _close(S):
 def _mellow(S):
     """Moment 3 (CEO: mellow's eyes): mellow from the front and three-quarter, calm, a small wave."""
     T3 = T2 + 1 / 24
-    m1 = S.actor("mellow_f", avatar="mellow", x=80.0 + 1.75, y=0.0, yaw=4)
-    m2 = S.actor("mellow_q", avatar="mellow", x=80.0 - 1.75, y=0.3, yaw=-42)
-    m1.key(0, {"head.tilt": 5, "head.nod": -3, "rarm.swing": 150, "rarm.raise": -40, "larm.raise": 8})
+    m1 = S.actor("mellow_f", avatar="mellow", x=-34.0 + 1.75, y=8.0, yaw=4)
+    m2 = S.actor("mellow_q", avatar="mellow", x=-34.0 - 1.75, y=8.3, yaw=-42)
+    m1.key(0, {"head.tilt": 5, "head.nod": -3, "rarm.swing": 150, "rarm.raise": -62, "larm.raise": 8})
     m2.key(0, {"head.tilt": -4, "head.nod": -2, "arms.raise": (8, 8), "torso.roll": -2})
     m1.face(0, "happy")
     m2.face(0, "neutral")
-    S.cut(T3 - 1e-4, tx=80.0, ty=0.1, tz=3.3, dist=11.5, az=0, el=5, fov=40)
+    S.cut(T3 - 1e-4, tx=-34.0, ty=8.1, tz=3.2, dist=16.0, az=0, el=5, fov=40)
 
 
 def _clip(S):
