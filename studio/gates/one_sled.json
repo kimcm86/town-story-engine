@@ -1,0 +1,81 @@
+{
+  "name": "one_sled",
+  "kind": "episode",
+  "started": "2026-12-22 09:16",
+  "loops": [
+    {
+      "n": 1,
+      "gate": "pass1",
+      "reason": "14·15줄 누가 왜 기다리는지 소리만으로 모름, 13줄 어색한 영어, 18줄 land 떨어진 느낌",
+      "fix_at": "script",
+      "at": "2026-12-22 09:16",
+      "meeting": "studio/meetings/2026-12-22-one_sled-pass1-loop1.md"
+    }
+  ],
+  "escalate": null,
+  "gates": {
+    "idea": {
+      "status": "pass",
+      "attempts": 1,
+      "note": "대표님이 E1 썰매 이야기를 다음 편으로 고름. 지난 편 주인공 mellow 대신 miso로 캐스팅",
+      "at": "2026-12-22 09:16"
+    },
+    "script": {
+      "status": "pass",
+      "attempts": 2,
+      "note": "9·12·13·14·15·18줄 고침, 124단어",
+      "at": "2026-12-22 09:17"
+    },
+    "pass1": {
+      "status": "pass",
+      "attempts": 2,
+      "note": "2회차 통과. 다음은 대표님 대본 검토: 승인 전 목소리 시작 금지. 썰매·눈사람 소품과 미끄러지기 동작 먼저",
+      "at": "2026-12-22 09:17"
+    },
+    "voice": {
+      "status": "redo",
+      "attempts": 0,
+      "note": ""
+    },
+    "staging": {
+      "status": "redo",
+      "attempts": 0,
+      "note": ""
+    },
+    "render": {
+      "status": "redo",
+      "attempts": 0,
+      "note": ""
+    },
+    "bugcheck": {
+      "status": "redo",
+      "attempts": 0,
+      "note": ""
+    },
+    "pass2": {
+      "status": "redo",
+      "attempts": 0,
+      "note": ""
+    },
+    "copyright": {
+      "status": "redo",
+      "attempts": 0,
+      "note": ""
+    },
+    "legal": {
+      "status": "redo",
+      "attempts": 0,
+      "note": ""
+    },
+    "gm_test": {
+      "status": "redo",
+      "attempts": 0,
+      "note": ""
+    },
+    "ceo": {
+      "status": "redo",
+      "attempts": 0,
+      "note": ""
+    }
+  }
+}

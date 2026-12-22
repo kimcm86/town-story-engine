@@ -12,6 +12,7 @@
 | 6 | Sleepy Mellow | 다 같이 놀고 싶은데 mellow만 자꾸 졸아요 (틈새: 잠자리) | 친구들도 따라 눕더니 다 같이 낮잠 | 쉬는 것도 좋은 거야 | 기획팀 (cast 3) | 보류 |
 | 7 | Where Is Nubi's Ball? | nubi가 공을 잃어버려 친구들이 같이 찾음 (섞은 안: 찾기 놀이 + 반전) | 모래놀이터에서 낮잠 자던 mellow가 공을 베개로 베고 있었음 | 친구는 함께 찾아 줘 | 기획팀 (cast 3) | 승인 |
 | 8 | Step, Step, Mellow! | 결승 리본까지 달리기 경주, 셋은 쌩 달려가고 mellow는 천천히 "step, step, step" (섞은 안: 경주 + 느긋함 + 우정, 1번을 cast 3로 다시 짬) | 셋이 웅덩이·그네·모래놀이터에서 "딱 한 번만!" 노는 사이 mellow가 1등 도착 → 리본 앞에서 친구들을 기다림 | Slow or fast, finishing together is the best! | 기획팀 (cast 3, 2026-12-21) | 승인 대기(대표님 대본 검토) |
+| 9 | One Sled, Three Friends | 눈 언덕에 썰매가 하나뿐, 셋이 서로 타겠다고 당기다 썰매를 놓침 | 먼저 타게 된 pipo가 "셋이 다 탈 수 있어!" 하고 자리를 나눔 | Sharing makes every ride more fun | 배경·소품팀 E1 (tavi, pipo, miso) | 승인 (2026-12-22 대표님이 다음 편으로 고름: 겨울 제철, 눈 배경) |
 
 ### 2026-12-20 첫 cast 3 에피소드: 기획팀장 판단 → 팀장 공유 → 총괄 확인
 

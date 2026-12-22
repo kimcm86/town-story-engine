@@ -58,6 +58,9 @@ python new_character.py ...                          make a character (see CHARA
   Tell the user what each pass found and fixed. You cannot hear audio: ask them to listen.
 - **Always put every finished video in the CEO approval box (결재함)** (this user, 2026-12-21): previews and
   finals alike, as soon as the review gates pass, without being asked. Then tell the user it is there.
+- **Plan ahead and get approval first** (this user, 2026-12-22): before the current work ends, put the plan for the
+  next work (what, order, why, what it needs) in the approval box; start new work only after it is approved. Details:
+  STUDIO.md, "미리 계획해서 결재 받기".
 
 ## Studio (this user, 2026-12-19)
 
