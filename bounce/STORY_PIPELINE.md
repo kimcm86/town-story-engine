@@ -672,7 +672,7 @@ the top of plan.json (or in one beat, or `"smooth": true` on one verb). Then:
 - `"through": true` on the last verb: no slow-down; the friend runs on past `to` until the beat ends (use it
   before a cut). `to` only gives the direction then. The stride carries across the cut for the same friend.
 - `"pace": 0.6` (x the normal speed) or `"speed": 12` (studs/s). Normal for the kids friends (elbows and knees,
-  see "Joints and the planted-foot run" below): run 5.2, walk 1.9, scurry 4.2. Old rigid bodies: run 18, walk 4.5,
+  see "Joints and the planted-foot run" below): run 6.0, walk 1.9, scurry 4.2. Old rigid bodies: run 18, walk 4.5,
   scurry 11. Short legs cover little ground: show speed with a tracking camera and a moving background, not with
   more studs per second.
 - Friends differ by themselves (stride phase, cadence, bounce, arm reach and height), so they never run in step.
@@ -780,6 +780,18 @@ character files are not changed, and the standing pose is the approved one). Joi
   bob, elbow and knee angles.
 - `check` (smooth plans): `MOTION STEPS` = more than 4.3 steps a second, `MOTION AIR` = in the air more than half
   of a run (leaps and jumps do not count), `MOTION SLIDE` = a planted foot moves more than 2 % of the body height.
+
+- Run v4 (2026-12-22, vice-president's seven points): the run is bouncy and leaning. `GAITS["run"]`: `front` /
+  `back` reach 0.36 / 0.86, `lift` 0.40 and `kick` 0.22 (heel folds up behind), `bob` / `bob_up` (body travel about
+  0.26 studs for nubi, 0.33 moko, 0.18 lolo), `squash` 0.05 right after each landing and a stretch in the air,
+  `lean` 11, `twist` 8, `sway` (hips move over the planted foot). A free foot lets go of the hips, so there is a
+  real flight of 2-3 frames; a foot is planted 60-68 % of the time.
+- `head.lift` (studs x the friend's size): the head rides up and down on the neck. The run uses it so the head
+  takes only about a third of the body's bob.
+- Soft parts read `"flaps"` in the friend's avatar.json (`Left Ear`, `Right Ear`, `Tail`: parent, pivot, tip) and
+  use the character's own bones of those names. They trail, swing outward when the body drops
+  (`kids_joints.LIFT`) and settle after a stop. A wave tilts the arm 12 degrees further out for friends with ears.
+- The contact shadow under each foot is small and dark on the ground and grows and fades as the foot lifts.
 
 The paragraph below describes the old rigid run (bodies without joints).
 
