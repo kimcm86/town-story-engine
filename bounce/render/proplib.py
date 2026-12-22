@@ -765,7 +765,8 @@ def _tube(k, pts, r, color, closed=False, sides=8, rough=0.5):
     for j, p in enumerate(pts):
         a, b = pts[(j - 1) % n if closed else max(j - 1, 0)], pts[(j + 1) % n if closed else min(j + 1, n - 1)]
         T = (b - a).normalized()
-        U = Vector((0, 0, 1)) if abs(T.z) < 0.95 else Vector((1, 0, 0))
+        # the side direction is carried along the tube (picking it afresh per point twisted and pinched the ribs)
+        U = Vector((0, 0, 1)) if closed else (N if j else (Vector((0, 0, 1)) if abs(T.z) < 0.95 else Vector((1, 0, 0))))
         N = (U - U.dot(T) * T).normalized()
         Bn = T.cross(N)
         rows.append([bm.verts.new(p + r * (math.cos(2 * math.pi * i / sides) * N + math.sin(2 * math.pi * i / sides) * Bn))
