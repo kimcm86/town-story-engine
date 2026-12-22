@@ -141,8 +141,8 @@ beats = [
     {"who": "tali", "do": "eyes_open", "at": 0},
     LOOK("tali", "mellow", 1.2), LOOK("mellow", "ahead", 0), {"who": "mellow", "do": "blink", "at": 0.9},
     Wk("mellow", [LX["mellow"], 30], 0, **TH)],
-   [sh({"x": 5.0, "y": 4.0}, "앞 위에서 넓게 · 멈춘 카메라", "이 편의 규칙이 한 장에: 셋은 우리 쪽으로 휙 달려오고, 멜로는 걷고, 탈리 위로 종이가 아직 떨어진다",
-       size=0.15, height="high", az=-12, el=16, pass_by=True, ok=["BACK", "EDGE", "TINY", "BLOCK"]),
+   [sh("tali", "탈리 어깨 너머 · 멈춘 카메라", "이 편의 규칙이 한 장에: 떨어지는 종이 너머로 셋은 휙 달려 나가고 멜로만 걷는다",
+       size=0.3, height="shoulder", az=-132, el=15, side=0.3, pass_by=True, ok=["BACK", "EDGE", "TINY", "BLOCK"]),
     sh("moko", "얼굴 → 넓게 · 앞에서 물러나며 줌아웃", "달리는 얼굴(눈 뜬 웃음)에서 뒤로 빠지면 뒤에 혼자 남은 멜로가 드러난다: 누가 앞이고 누가 뒤인지",
        at="w1+0.25", cam="track_front", size=0.5, to_size=0.2, height="chest", az=-20, el=5, follow=True, pass_by=True, roll=3, to_roll=7)],
    acting={"listen": False}),
@@ -154,7 +154,7 @@ beats = [
    [sh("mellow", "무릎 위 · 앞에서 함께 물러남", "혼자 남았는데도 편안한 얼굴. 뒤에서 탈리가 손을 흔들어 준다",
        cam="track_front", size=0.42, height="shoulder", az=28, follow=True, pass_by=True),
     sh("mellow", "발 아주 가까이 · 옆에서 따라감", "'스텝, 스텝, 스텝' 말마다 앞쪽 발이 땅을 딛는다 (이 편의 리듬)",
-       at="w3-0.25", cam="track_side", part="feet", size=0.2, az=-78, el=2, follow=True, pass_by=True, ok=["BACK", "EDGE"])],
+       at="w3-0.25", cam="track_side", part="feet", size=0.17, az=-78, el=2, follow=True, pass_by=True, ok=["BACK", "EDGE"])],
    acting={"listen": False}),
  # 3
  B(3, {"nubi": [LX["nubi"], 33.0, 180], "moko": [LX["moko"], 27.5, 0], "lolo": [LX["lolo"], 25.0, 0]},
@@ -236,7 +236,7 @@ beats = [
     HOP("nubi", 0.25), HOP("nubi", 1.15),
     {"who": "lolo", "do": "splash", "at": 0.3, "height": 1.8}, F("lolo", "joy_open")],
    [sh("mellow", "가슴 위 → 넓게 · 물러나며 줌아웃", "멜로 뒤로 모래밭의 누비, 그네의 모코, 웅덩이의 로로가 차례로 드러난다: 셋을 다 지나쳤다!",
-       cam="track_front", size=0.46, to_size=0.21, height="shoulder", az=72, el=8, follow=True, pass_by=True)],
+       cam="track_front", size=0.46, to_size=0.27, height="shoulder", az=72, el=8, follow=True, pass_by=True)],
    props=PLAY, acting={"listen": False}),
  # 13 ------------------------------------------------------------------ act 3: the finish
  B(13, {"mellow": [4.6, MY[13], 22]},
