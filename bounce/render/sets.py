@@ -108,8 +108,8 @@ LOOKS["kids_golden"] = dict(   # opt-in for outdoor kids sets (plan "look": "kid
     bloom=0.32, bloom_threshold=0.92, bloom_size=0.6,
     haze=dict(color="#fff0da", start=38.0, scale=120.0, max=0.55, far=dict(color="#dbe6fb", scale=160.0)),
     dof=((20.0, 0.0), (14.0, 3.0), (10.0, 4.5), (5.5, 7.5)),
-    sun=dict(energy=2.6, elev=32.0, az=-112.0, color="#ffe2b6", angle=3.5, filter=4.0),      # low, warm, from behind-left
-    ambient=dict(color="#dfe5ff", strength=0.9),                                  # sky-blue shade, never dark
+    sun=dict(energy=2.4, elev=32.0, az=-112.0, color="#ffe2b6", angle=3.5, filter=4.0),      # low, warm, from behind-left
+    ambient=dict(color="#dfe5ff", strength=0.8),                                  # sky-blue shade, never dark
     cam_rim=dict(energy=4.0, elev=32.0, side=44.0, color="#ffe4b4", angle=12.0, back=0.5, front=0.55),   # render/looklib.py
     cam_fill=dict(energy=0.8, elev=14.0, side=28.0, color="#fff1e4", angle=40.0, back=0.6, front=0.6),
     air=dict(amount=1.0, wind=(0.55, -0.18, -0.07)),
