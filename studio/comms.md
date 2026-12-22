@@ -235,3 +235,5 @@
 | 2026-12-22 14:19 | 인계 | party_popper | 배경·소품팀(기획) | 배경·소품팀(제작) | 배경·소품 기획서 통과 → 다음: 배경·소품 제작. studio/assets/briefs/party_popper.md: 종이 고깔 꽃가루 통, 무기 모양 아님, 효과 confetti |
 | 2026-12-22 14:19 | 인계 | party_popper | 배경·소품팀(제작) | 배경·소품팀(검수) | 배경·소품 제작 통과 → 다음: 검수 도구 (asset_check 0건). proplib.party_popper + render/popfx.py + plan verb popper. tali 정면·3/4, 터지는 17장 확인. 한 장만 따로 렌더해도 차이 0 |
 | 2026-12-22 14:19 | 인계 | party_popper | 배경·소품팀(검수) | 배경·소품팀(검수) | 검수 도구 (asset_check 0건) 통과 → 다음: 배경·소품 검수. asset_check prop party_popper --render --holder tali --set kids_track: 0건 (밝기 0.81~0.83, 어두움 0%, 형광 0%) |
+| 2026-12-22 16:37 | 되돌림 | kids_track | 배경·소품팀(검수) | 배경·소품팀(제작) | 배경·소품 검수: 검수 84점: 먼 언덕 세로 이음매, 출발 장면이 허전하고 움직임 적음 → 배경·소품 제작부터 다시 (회의록 2026-12-22-kids_track-asset_review-loop1.md) |
+| 2026-12-22 16:37 | 되돌림 | party_popper | 배경·소품팀(검수) | 배경·소품팀(제작) | 배경·소품 검수: 검수 72점: 아이스크림처럼 보임, 색종이가 작고 적음, 탈리 반응 없음 → 배경·소품 제작부터 다시 (회의록 2026-12-22-party_popper-asset_review-loop1.md) |

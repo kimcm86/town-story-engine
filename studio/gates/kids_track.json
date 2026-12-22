@@ -2,7 +2,16 @@
   "name": "kids_track",
   "kind": "asset",
   "started": "2026-12-22 14:19",
-  "loops": [],
+  "loops": [
+    {
+      "n": 1,
+      "gate": "asset_review",
+      "reason": "검수 84점: 먼 언덕 세로 이음매, 출발 장면이 허전하고 움직임 적음",
+      "fix_at": "asset_build",
+      "at": "2026-12-22 16:37",
+      "meeting": "studio/meetings/2026-12-22-kids_track-asset_review-loop1.md"
+    }
+  ],
   "escalate": null,
   "gates": {
     "brief": {
@@ -12,39 +21,39 @@
       "at": "2026-12-22 14:19"
     },
     "asset_build": {
-      "status": "pass",
+      "status": "redo",
       "attempts": 1,
-      "note": "setlib/kids_track.py+json, 약 37만 면, 만들기 약 1초. 사진 studio/reviews/img/asset-kids_track-*.jpg 직접 확인. 같은 시각 두 번 렌더 차이 0",
+      "note": "",
       "at": "2026-12-22 14:19"
     },
     "asset_check": {
-      "status": "pass",
+      "status": "redo",
       "attempts": 1,
-      "note": "asset_check set kids_track --render --cast moko,nubi: 0건 (밝기 0.79~0.83, 어두움 0%, 형광 0%)",
+      "note": "",
       "at": "2026-12-22 14:19"
     },
     "asset_review": {
-      "status": "pending",
-      "attempts": 0,
-      "note": ""
+      "status": "fail",
+      "attempts": 1,
+      "note": "검수 84점: 먼 언덕 세로 이음매, 출발 장면이 허전하고 움직임 적음"
     },
     "copyright": {
-      "status": "pending",
+      "status": "redo",
       "attempts": 0,
       "note": ""
     },
     "legal": {
-      "status": "pending",
+      "status": "redo",
       "attempts": 0,
       "note": ""
     },
     "gm_test": {
-      "status": "pending",
+      "status": "redo",
       "attempts": 0,
       "note": ""
     },
     "ceo": {
-      "status": "pending",
+      "status": "redo",
       "attempts": 0,
       "note": ""
     }
