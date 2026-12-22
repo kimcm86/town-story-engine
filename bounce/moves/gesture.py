@@ -136,13 +136,14 @@ def worry(a, t, face="concern", hands=True, until=None):
     return t + 0.7
 
 
-def shy(a, t, face="shy", side="r", until=None):
+def shy(a, t, face="shy", side="r", until=None, hands=True):
     s = 1 if str(side).lower().startswith("r") else -1
     act = AC.get(a)
     act.look(t, {"right": 34 * s, "up": -9}, head=0.5, body=0.2, until=until)   # the eyes look away first
     act.stage(t + 0.12, face, lid=0.0, brow=0.08, mouth=0.2)
     a.move(t + 0.3, 0.3, {"head.tilt": 8 * s, "head.nod": 5})
-    a.move(t + 0.36, 0.3, {"arms.swing": (-24, -24), "arms.raise": (5, 5)})       # hands behind the back
+    if hands:                                                                     # hands behind the back
+        a.move(t + 0.36, 0.3, {"arms.swing": (-24, -24), "arms.raise": (5, 5)})
     end = until if until is not None else 1e9
 
     @a.layer
@@ -308,7 +309,7 @@ def verb(S, a, d, t, at, actors, dur):
     elif v == "worry":
         worry(a, t, face=d.get("face", "concern"), hands=d.get("hands", True), until=until)
     elif v == "shy":
-        shy(a, t, face=d.get("face", "shy"), side=d.get("side", "r"), until=until)
+        shy(a, t, face=d.get("face", "shy"), side=d.get("side", "r"), until=until, hands=d.get("hands", True))
     elif v == "relief":
         relief(a, t, face=d.get("face", "relief"))
     elif v == "cheek":

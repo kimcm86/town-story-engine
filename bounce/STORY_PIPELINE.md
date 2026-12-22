@@ -731,7 +731,7 @@ with lids and head (`acting.BEAD`, `acting.SMALL`: add a new friend there if nee
 | surprise | `{"who": "nubi", "do": "surprise", "at": "w4", "then": "joy_open", "then_at": "w6"}` | 0.7 s: lids dip -> eyes wide, brows up -> body leans in -> mouth opens, hands up |
 | resolve | `{"who": "nubi", "do": "resolve", "at": "w2", "until": "w4"}` | hands open wide -> fists in front -> crouch -> ready (put a run or jump right after) |
 | worry | `{"who": "mellow", "do": "worry", "at": "w1"}` | inner brows up -> lids -> small frown -> head down, hands together |
-| shy pride | `{"who": "lolo", "do": "shy", "side": "r", "at": "w5", "face": "proud"}` | eyes look away -> half lids and closed smile -> head turns and tilts, hands behind, slow sway |
+| shy pride | `{"who": "lolo", "do": "shy", "side": "r", "at": "w5", "face": "proud"}` | eyes look away -> half lids and closed smile -> head turns and tilts, hands behind, slow sway (`"hands": false` when the friend holds something) |
 | relief | `{"who": "mellow", "do": "relief", "at": "w3"}` | eyes shut for one breath, shoulders sink -> soft smile -> stands up again |
 | hand to cheek | `{"who": "nubi", "do": "cheek", "side": "r", "at": "w2", "until": "w5"}` | |
 | hands together | `{"who": "mellow", "do": "hands_together", "at": "w2"}` | |
