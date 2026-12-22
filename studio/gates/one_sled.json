@@ -33,9 +33,10 @@
       "at": "2026-12-22 09:17"
     },
     "voice": {
-      "status": "redo",
-      "attempts": 0,
-      "note": ""
+      "status": "pass",
+      "attempts": 1,
+      "note": "대표님 대본 승인 (결재함 2026-12-22 02:20 UTC). edge AndrewNeural, 45.0초, 단어 124(맞춤 1개 빠짐). 목소리는 대표님이 들어 보셔야 함. 장면 배치는 썰매·눈사람 소품 뒤",
+      "at": "2026-12-22 11:22"
     },
     "staging": {
       "status": "redo",
