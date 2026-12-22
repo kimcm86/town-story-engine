@@ -13,6 +13,8 @@ Bugs (대표님 지시 2026-12-20: "버그도 항상 점검 수정"):
     fix, every later gate again) and is always written to studio/archive/lessons.md.
 
     python tools/studio_gate.py start <name> [--kind episode|character]
+        (a new episode walks the professional order: ... voice, storyboard, staging, animatic, blocking, motion,
+         render ...; --old-flow keeps the old one; records made before 2026-12-22 keep theirs)
     python tools/studio_gate.py status <name>
     python tools/studio_gate.py pass <name> <gate> [--note "..."]
     python tools/studio_gate.py skip <name> <gate> --note "why it does not apply"     (legal only)
@@ -41,20 +43,32 @@ GATES = {
     # backgrounds (sets) and props, 2026-12-21: brief -> build -> tool check -> asset review -> ...
     "asset": ["brief", "asset_build", "asset_check", "asset_review", "copyright", "legal", "gm_test", "vp"],
 }
-KO = {"idea": "아이디어 승인", "script": "대본 (40초 이상)", "pass1": "1차 검수 (내용)", "voice": "목소리 (40초 이상)",
+# Professional order (CEO approved 2026-12-22, studio/meetings/2026-12-22-pro-workflow.md): episodes STARTED from now
+# on carry "flow": "pro" in their record and walk these gates. Records without it keep the order above.
+# storyboard (make_video.py board) -> staging (check 0) -> animatic (make_video.py grey + voice; the vice-president
+# looks) -> blocking (big poses) -> motion (grey video + numbers pass) -> only then render.
+FLOWS = {
+    "pro": ["idea", "script", "pass1", "voice", "storyboard", "staging", "animatic", "blocking", "motion", "render",
+            "bugcheck", "pass2", "copyright", "legal", "gm_test", "vp", "ceo"],
+}
+KO = {"storyboard": "콘티 (장면마다 그림 한 장 + 이유)", "animatic": "움직이는 콘티 (목소리 + 회색 영상, 부대표 확인 1)",
+      "blocking": "큰 자세 잡기 (무게·발 딛기·실루엣)", "motion": "움직임 다듬기 (회색 영상 + 숫자 합격, 렌더 전)",
+      "idea": "아이디어 승인", "script": "대본 (40초 이상)", "pass1": "1차 검수 (내용)", "voice": "목소리 (40초 이상)",
       "staging": "장면 배치 (check 0건)", "render": "렌더", "pass2": "2차 검수 (화면)", "copyright": "저작권 검토",
       "legal": "법률 검증", "gm_test": "총괄 테스트", "vp": "부대표 검토", "ceo": "대표님 결재", "concept": "캐릭터 기획",
       "build": "캐릭터 제작", "character_review": "캐릭터 검토", "bugcheck": "버그 점검 (0건)", "bug": "버그 신고",
       "brief": "배경·소품 기획서", "asset_build": "배경·소품 제작", "asset_check": "검수 도구 (asset_check 0건)",
       "asset_review": "배경·소품 검수"}
 # where a failure is usually fixed, if the meeting does not decide otherwise
-DEFAULT_FIX = {"pass1": "script", "pass2": "staging", "copyright": "script", "legal": "script", "gm_test": "staging",
+DEFAULT_FIX = {"storyboard": "storyboard", "animatic": "storyboard", "blocking": "blocking", "motion": "blocking",
+               "pass1": "script", "pass2": "staging", "copyright": "script", "legal": "script", "gm_test": "staging",
                "vp": "staging", "ceo": "script", "voice": "script", "staging": "staging", "render": "staging",
                "character_review": "build", "bugcheck": "staging",
                "asset_check": "asset_build", "asset_review": "asset_build"}
 BUG_FIX = {"episode": "staging", "character": "build", "asset": "asset_build"}
 # which team owns each gate (for hand-off notes)
-OWNER = {"idea": "기획팀", "script": "대본팀", "pass1": "영상검토팀", "voice": "사운드팀", "staging": "영상제작팀",
+OWNER = {"storyboard": "콘티 담당", "animatic": "콘티 담당", "blocking": "영상제작팀", "motion": "영상제작팀",
+         "idea": "기획팀", "script": "대본팀", "pass1": "영상검토팀", "voice": "사운드팀", "staging": "영상제작팀",
          "render": "영상제작팀", "bugcheck": "영상제작팀", "pass2": "영상검토팀", "copyright": "저작권팀",
          "legal": "법률검증팀", "gm_test": "총괄팀장", "vp": "부대표", "ceo": "대표님", "concept": "캐릭터개발팀",
          "build": "캐릭터개발팀", "character_review": "캐릭터검토팀",
@@ -111,7 +125,7 @@ def save(st):
 
 
 def order(st):
-    return GATES[st["kind"]]
+    return FLOWS.get(st.get("flow"), GATES[st["kind"]])
 
 
 def next_gate(st):
@@ -186,6 +200,7 @@ def main():
     ap.add_argument("--note", default="")
     ap.add_argument("--reason", default="")
     ap.add_argument("--fix-at", default=None)
+    ap.add_argument("--old-flow", action="store_true", help="start: an episode in the old order (no storyboard gates)")
     ap.add_argument("--from", dest="frm", default="")
     ap.add_argument("--to", default="")
     ap.add_argument("--msg", default="")
@@ -204,8 +219,10 @@ def main():
     if a.cmd == "start":
         if os.path.exists(path(a.name)):
             sys.exit("이미 있어요: python tools/studio_gate.py status %s" % a.name)
-        st = dict(name=a.name, kind=a.kind, started=now(), loops=[], escalate=None,
-                  gates={g: dict(status="pending", attempts=0, note="") for g in GATES[a.kind]})
+        st = dict(name=a.name, kind=a.kind, started=now(), loops=[], escalate=None)
+        if a.kind == "episode" and not a.old_flow:       # new episodes: the professional order
+            st["flow"] = "pro"
+        st["gates"] = {g: dict(status="pending", attempts=0, note="") for g in order(st)}
         save(st)
         show(st)
         return
