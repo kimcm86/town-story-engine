@@ -66,7 +66,7 @@ def build(data):
             th, az = spread * math.sqrt(rng.random()), rng.uniform(0, 2 * math.pi)
             d = a * math.cos(th) + (u * math.cos(az) + w * math.sin(az)) * math.sin(th)
             rib = i >= n
-            P["v"].append(d * (rng.uniform(9.0, 15.0) if rib else rng.uniform(6.0, 14.0)))
+            P["v"].append(d * (rng.uniform(10.0, 17.0) if rib else rng.uniform(7.0, 16.0)))
             P["vt"].append(rng.uniform(1.5, 2.1) if rib else rng.uniform(1.0, 1.7))
             P["life"].append(dur * rng.uniform(0.72, 1.0))
             P["delay"].append(rng.uniform(0.0, 0.07))

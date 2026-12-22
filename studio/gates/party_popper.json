@@ -1,0 +1,52 @@
+{
+  "name": "party_popper",
+  "kind": "asset",
+  "started": "2026-12-22 14:19",
+  "loops": [],
+  "escalate": null,
+  "gates": {
+    "brief": {
+      "status": "pass",
+      "attempts": 1,
+      "note": "studio/assets/briefs/party_popper.md: 종이 고깔 꽃가루 통, 무기 모양 아님, 효과 confetti",
+      "at": "2026-12-22 14:19"
+    },
+    "asset_build": {
+      "status": "pass",
+      "attempts": 1,
+      "note": "proplib.party_popper + render/popfx.py + plan verb popper. tali 정면·3/4, 터지는 17장 확인. 한 장만 따로 렌더해도 차이 0",
+      "at": "2026-12-22 14:19"
+    },
+    "asset_check": {
+      "status": "pass",
+      "attempts": 1,
+      "note": "asset_check prop party_popper --render --holder tali --set kids_track: 0건 (밝기 0.81~0.83, 어두움 0%, 형광 0%)",
+      "at": "2026-12-22 14:19"
+    },
+    "asset_review": {
+      "status": "pending",
+      "attempts": 0,
+      "note": ""
+    },
+    "copyright": {
+      "status": "pending",
+      "attempts": 0,
+      "note": ""
+    },
+    "legal": {
+      "status": "pending",
+      "attempts": 0,
+      "note": ""
+    },
+    "gm_test": {
+      "status": "pending",
+      "attempts": 0,
+      "note": ""
+    },
+    "ceo": {
+      "status": "pending",
+      "attempts": 0,
+      "note": ""
+    }
+  }
+}

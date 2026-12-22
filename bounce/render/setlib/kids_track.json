@@ -1,30 +1,515 @@
 {
-  "use": "kids style: sports field, running track, race, start line, finish line, sports day, relay, cheering (pastel, soft)",
-  "look": "kids",
-  "surface": "grass",
-  "regions": [[[-11.5, -8, 11.5, 72], "carpet"]],
-  "ambience": null,
-  "stage": [-11, -6, 11, 6],
-  "lanes": [],
-  "spots": [],
-  "places": {
-    "start1": [-8.25, -1.7, 0], "start2": [-2.75, -1.7, 0], "start3": [2.75, -1.7, 0], "start4": [8.25, -1.7, 0],
-    "starter": [-14.5, 1.5, -55],
-    "finish": [0, 64, 0],
-    "finish1": [-8.25, 64, 0], "finish2": [-2.75, 64, 0], "finish3": [2.75, 64, 0], "finish4": [8.25, 64, 0],
-    "finish_arch": [0, 68, 0],
-    "side_west_1": [-16.5, 20, 0], "side_west_2": [-18, 36, 0], "side_west_3": [-17, 52, 0],
-    "side_in_1": [17.5, 20, 0], "side_in_2": [19, 36, 0], "side_in_3": [18, 52, 0],
-    "bench1": [-26.6, 19, -90], "bench2": [-26.6, 45, -90],
-    "podium": [25, 77, 0],
-    "oval_centre": [25, 32, 0]
+ "use": "kids style: sports field, running track, race, start line, finish line, sports day, relay, cheering (pastel, soft)",
+ "look": "kids",
+ "surface": "grass",
+ "regions": [
+  [
+   [
+    -11.5,
+    -8,
+    11.5,
+    72
+   ],
+   "carpet"
+  ]
+ ],
+ "ambience": null,
+ "stage": [
+  -11,
+  -6,
+  11,
+  6
+ ],
+ "lanes": [],
+ "spots": [],
+ "places": {
+  "start1": [
+   -8.25,
+   -1.7,
+   0
+  ],
+  "start2": [
+   -2.75,
+   -1.7,
+   0
+  ],
+  "start3": [
+   2.75,
+   -1.7,
+   0
+  ],
+  "start4": [
+   8.25,
+   -1.7,
+   0
+  ],
+  "starter": [
+   14.5,
+   1.5,
+   15
+  ],
+  "finish": [
+   0,
+   64,
+   0
+  ],
+  "finish1": [
+   -8.25,
+   64,
+   0
+  ],
+  "finish2": [
+   -2.75,
+   64,
+   0
+  ],
+  "finish3": [
+   2.75,
+   64,
+   0
+  ],
+  "finish4": [
+   8.25,
+   64,
+   0
+  ],
+  "finish_arch": [
+   0,
+   68,
+   0
+  ],
+  "side_west_1": [
+   -16.5,
+   20,
+   0
+  ],
+  "side_west_2": [
+   -18,
+   36,
+   0
+  ],
+  "side_west_3": [
+   -17,
+   52,
+   0
+  ],
+  "side_in_1": [
+   17.5,
+   20,
+   0
+  ],
+  "side_in_2": [
+   19,
+   36,
+   0
+  ],
+  "side_in_3": [
+   18,
+   52,
+   0
+  ],
+  "bench1": [
+   -26.6,
+   19,
+   -90
+  ],
+  "bench2": [
+   -26.6,
+   45,
+   -90
+  ],
+  "podium": [
+   25,
+   77,
+   0
+  ],
+  "oval_centre": [
+   25,
+   32,
+   0
+  ],
+  "starter_west": [
+   -14.5,
+   1.5,
+   -90
+  ]
+ },
+ "track": {
+  "run_dir": "+y",
+  "start_y": 0,
+  "finish_y": 64,
+  "lane_x": [
+   -8.25,
+   -2.75,
+   2.75,
+   8.25
+  ],
+  "lane_width": 5.5,
+  "straight_y": [
+   -8,
+   72
+  ],
+  "far_straight_x": 50,
+  "bend_centres": [
+   [
+    25,
+    -8
+   ],
+   [
+    25,
+    72
+   ]
+  ]
+ },
+ "camera": {
+  "low_band_x": [
+   -23.5,
+   31
+  ],
+  "safe": "in front of the runners, backing away north along the whole straight and on under the arch (x -11 .. 11 is clear from y -8 to 110): only hills behind the heads; side tracking from the west verge (camera x -13 .. -23, looking east: marker flags slide past in front, infield trees, flag line and far straight behind) or from the infield (camera x 13 .. 30, looking west: marker flags, benches, bunting, hedge, small trees); low angle anywhere in the band; high / top over the oval centre (25, 32), about 150 up for the whole oval",
+  "avoid": "at the finish do not put a friend exactly between the camera and an arch foot (x +-13.2, y 68); swing_set at side_west_2 is best with yaw 90 (long side along the track)",
+  "starter": "the starter stands on the infield side (14.5, 1.5), facing the camera side (yaw 0 .. 25) and looking at the runners with her head: the popper arm (her right) then points away from the lanes, and the paper flies up and to her right (+x), never at a friend or over her face. On the west spot (-14.5, 1.5) use yaw -150 .. -180 (her back to a front camera) or shoot it from the south."
+ },
+ "notes": "surface: no running-track footstep in the engine yet, 'carpet' on the race straight is a soft stand-in (video dev team). Friends widths: lolo 5.4, nubi 3.6, tali 3.3, mellow 3.0, moko 2.8; lanes are 5.5. finish_ribbon_low goes at y 64.",
+ "pass_by": {
+  "note": "things a tracking camera may pass or see slide past beside the lanes (allow them in shot checks); none is in a lane; the slim marker flags hide a runner for a frame or two at most",
+  "marker_flag": {
+   "size": [
+    0.5,
+    0.9,
+    2.7
+   ],
+   "at": [
+    [
+     -12.9,
+     24
+    ],
+    [
+     -12.9,
+     40
+    ],
+    [
+     -12.9,
+     52
+    ],
+    [
+     12.9,
+     16
+    ],
+    [
+     12.9,
+     32
+    ],
+    [
+     12.9,
+     48
+    ]
+   ]
   },
-  "track": {"run_dir": "+y", "start_y": 0, "finish_y": 64, "lane_x": [-8.25, -2.75, 2.75, 8.25], "lane_width": 5.5,
-            "straight_y": [-8, 72], "far_straight_x": 50, "bend_centres": [[25, -8], [25, 72]]},
-  "camera": {
-    "low_band_x": [-24, 39],
-    "safe": "front of the runners (camera north of them, looking south): only hills behind the heads; side tracking from the west verge (x -13 .. -22, looking east: infield, far straight, trees) or from the infield (x 13 .. 36, looking west: benches, bunting, hedge); low angle anywhere in the band; high / top over the oval centre (25, 32), about 150 up for the whole oval",
-    "avoid": "at the finish do not put a friend exactly between the camera and an arch foot (x +-13.2, y 68); swing_set at side_west_2 is best with yaw 90 (long side along the track)"
+  "edge_grass": {
+   "size": [
+    0.6,
+    0.6,
+    0.36
+   ],
+   "at": "both edges of the straight, x +-12.2, every 1.5 studs (not at the start or finish line)"
   },
-  "notes": "surface: no running-track footstep in the engine yet, 'carpet' on the race straight is a soft stand-in (video dev team). Friends widths: lolo 5.4, nubi 3.6, tali 3.3, mellow 3.0, moko 2.8; lanes are 5.5. finish_ribbon_low goes at y 64."
+  "infield_small_tree": {
+   "size": [
+    3.5,
+    3.5,
+    6.5
+   ],
+   "at": [
+    [
+     34.5,
+     8
+    ],
+    [
+     37.3,
+     19
+    ],
+    [
+     33.8,
+     29
+    ],
+    [
+     37.5,
+     41
+    ],
+    [
+     34,
+     53
+    ],
+    [
+     37,
+     63
+    ]
+   ]
+  },
+  "infield_flag_line": {
+   "size": [
+    0.5,
+    24,
+    4.9
+   ],
+   "at": [
+    [
+     36,
+     22
+    ],
+    [
+     36,
+     34
+    ],
+    [
+     36,
+     46
+    ]
+   ]
+  },
+  "infield_bush": {
+   "size": [
+    3,
+    3,
+    1.8
+   ],
+   "at": [
+    [
+     33,
+     14
+    ],
+    [
+     37.6,
+     26
+    ],
+    [
+     33.2,
+     46.5
+    ],
+    [
+     37.8,
+     50
+    ],
+    [
+     36,
+     58
+    ]
+   ]
+  },
+  "west_bush": {
+   "size": [
+    2.5,
+    2.5,
+    1.6
+   ],
+   "at": [
+    [
+     -24.8,
+     -9
+    ],
+    [
+     -25,
+     6.5
+    ],
+    [
+     -24.9,
+     31
+    ],
+    [
+     -25.2,
+     33.6
+    ],
+    [
+     -24.8,
+     57.5
+    ],
+    [
+     -24.6,
+     66
+    ],
+    [
+     -25.5,
+     76
+    ]
+   ]
+  },
+  "bench": {
+   "size": [
+    3,
+    14,
+    2.4
+   ],
+   "at": [
+    [
+     -27.4,
+     19
+    ],
+    [
+     -27.4,
+     45
+    ]
+   ]
+  },
+  "bunting_pole": {
+   "size": [
+    0.5,
+    0.5,
+    7.4
+   ],
+   "at": [
+    [
+     -29.8,
+     8
+    ],
+    [
+     -29.8,
+     20
+    ],
+    [
+     -29.8,
+     32
+    ],
+    [
+     -29.8,
+     44
+    ],
+    [
+     -29.8,
+     56
+    ]
+   ]
+  },
+  "hedge": {
+   "size": [
+    4,
+    110,
+    3.2
+   ],
+   "at": [
+    [
+     -32,
+     41
+    ]
+   ]
+  },
+  "west_small_tree": {
+   "size": [
+    4,
+    4,
+    7.5
+   ],
+   "at": [
+    [
+     -36.5,
+     3
+    ],
+    [
+     -37.5,
+     29
+    ],
+    [
+     -36,
+     61
+    ],
+    [
+     -38,
+     80
+    ]
+   ]
+  },
+  "finish_arch": {
+   "size": [
+    28.5,
+    2.5,
+    12.6
+   ],
+   "at": [
+    [
+     0,
+     68
+    ]
+   ]
+  },
+  "podium": {
+   "size": [
+    7,
+    2.3,
+    1.2
+   ],
+   "at": [
+    [
+     25,
+     77
+    ]
+   ]
+  },
+  "sapling": {
+   "size": [
+    2.6,
+    2.6,
+    6.0
+   ],
+   "at": [
+    [
+     -24.2,
+     13
+    ],
+    [
+     -24.4,
+     61
+    ],
+    [
+     -24.3,
+     84
+    ],
+    [
+     32,
+     23.5
+    ],
+    [
+     32.4,
+     39.5
+    ],
+    [
+     31.8,
+     57
+    ],
+    [
+     32.2,
+     3
+    ]
+   ]
+  },
+  "corner_details": {
+   "size": [
+    2,
+    2,
+    1.5
+   ],
+   "at": [
+    [
+     -26.3,
+     28.6
+    ],
+    [
+     -26.5,
+     49.2
+    ],
+    [
+     -29.6,
+     62.6
+    ]
+   ],
+   "what": "tub of balls, towel on bench 2, watering can"
+  },
+  "bend_hedge": {
+   "size": [
+    2.5,
+    2.5,
+    1.5
+   ],
+   "at": "outside both bends, 4.6 from the track edge (not within |x| < 14)"
+  }
+ }
 }

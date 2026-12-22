@@ -229,3 +229,9 @@
 | 2026-12-22 11:22 | 인계 | one_sled | 사운드팀 | 영상제작팀 | 목소리 (40초 이상) 통과 → 다음: 장면 배치 (check 0건). 대표님 대본 승인 (결재함 2026-12-22 02:20 UTC). edge AndrewNeural, 45.0초, 단어 124(맞춤 1개 빠짐). 목소리는 대표님이 들어 보셔야 함. 장면 배치는 썰매·눈사람 소품 뒤 |
 | 2026-12-22 11:26 | 되돌림 | mellow_race | 대표님 | 대본팀 | 대표님 결재: 대표님 수정 요청 2026-12-22: 동작(그네 등)이 더 디테일해야 함, 달릴 때 눈 감음·눈 감는 장면 많음, 운동장 트랙에서 다른 친구의 출발 신호(팡)로 출발, 달릴 때 줌아웃. 고화질은 필요 없음(540x960이면 충분) → 대본 (40초 이상)부터 다시 (회의록 2026-12-22-mellow_race-ceo-loop5.md) |
 | 2026-12-22 11:28 | 인계 | mellow_race | 대본팀 | 영상검토팀 | 대본 (40초 이상) 통과 → 다음: 1차 검수 (내용). 대표님 승인 계획 (items/mellow_race-plan3): 첫 두 줄만 바꿈, 탈리가 출발 신호. scripts/mellow_race2.txt, 작업 폴더 mellow_race2 |
+| 2026-12-22 14:19 | 인계 | kids_track | 배경·소품팀(기획) | 배경·소품팀(제작) | 배경·소품 기획서 통과 → 다음: 배경·소품 제작. studio/assets/briefs/kids_track.md: 4줄 타원 트랙, 자리·카메라·지나가는 물건 이름 포함 |
+| 2026-12-22 14:19 | 인계 | kids_track | 배경·소품팀(제작) | 배경·소품팀(검수) | 배경·소품 제작 통과 → 다음: 검수 도구 (asset_check 0건). setlib/kids_track.py+json, 약 37만 면, 만들기 약 1초. 사진 studio/reviews/img/asset-kids_track-*.jpg 직접 확인. 같은 시각 두 번 렌더 차이 0 |
+| 2026-12-22 14:19 | 인계 | kids_track | 배경·소품팀(검수) | 배경·소품팀(검수) | 검수 도구 (asset_check 0건) 통과 → 다음: 배경·소품 검수. asset_check set kids_track --render --cast moko,nubi: 0건 (밝기 0.79~0.83, 어두움 0%, 형광 0%) |
+| 2026-12-22 14:19 | 인계 | party_popper | 배경·소품팀(기획) | 배경·소품팀(제작) | 배경·소품 기획서 통과 → 다음: 배경·소품 제작. studio/assets/briefs/party_popper.md: 종이 고깔 꽃가루 통, 무기 모양 아님, 효과 confetti |
+| 2026-12-22 14:19 | 인계 | party_popper | 배경·소품팀(제작) | 배경·소품팀(검수) | 배경·소품 제작 통과 → 다음: 검수 도구 (asset_check 0건). proplib.party_popper + render/popfx.py + plan verb popper. tali 정면·3/4, 터지는 17장 확인. 한 장만 따로 렌더해도 차이 0 |
+| 2026-12-22 14:19 | 인계 | party_popper | 배경·소품팀(검수) | 배경·소품팀(검수) | 검수 도구 (asset_check 0건) 통과 → 다음: 배경·소품 검수. asset_check prop party_popper --render --holder tali --set kids_track: 0건 (밝기 0.81~0.83, 어두움 0%, 형광 0%) |
