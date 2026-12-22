@@ -21,16 +21,16 @@
       "at": "2026-12-22 14:19"
     },
     "asset_build": {
-      "status": "redo",
-      "attempts": 1,
-      "note": "",
-      "at": "2026-12-22 14:19"
+      "status": "pass",
+      "attempts": 2,
+      "note": "2차: 하늘·라일락·흰 종이 고깔+색종이·리본(알·물결 없음), 꽃잎 110+리본 12, 입구는 터지는 프레임의 손 소품에서 읽음, popper 동사가 연기(pop_joy, 깜빡임 없음). 사진 asset-party_popper-pop-medium/lineup.jpg",
+      "at": "2026-12-22 18:46"
     },
     "asset_check": {
-      "status": "redo",
-      "attempts": 1,
-      "note": "",
-      "at": "2026-12-22 14:19"
+      "status": "pass",
+      "attempts": 2,
+      "note": "asset_check prop party_popper --render --holder tali --set kids_track: 0건 (밝기 0.82~0.83, 어두움·형광 0%)",
+      "at": "2026-12-22 18:46"
     },
     "asset_review": {
       "status": "fail",
