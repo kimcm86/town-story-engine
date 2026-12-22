@@ -33,18 +33,18 @@ def ball(touch, t_end, roll_to=None):
     return keys
 
 b0 = dict(text=TEXT[0], set="kids_meadow", life=[0, 0],
-    place={"nubi": [1.6, -12.0, 0]},
-    props=[{"prop": "soccer_ball", "name": "ball", "pos": [4.6, -21.0, 2.0],
-            "path": ball([(-0.3, 3.4, -24.4), (0.2, 3.7, -16.6), (0.75, 3.6, -8.0), (1.2, 2.5, -1.4), (1.6, 2.2, 4.0),
-                          (1.95, 2.0, 8.4), (2.3, 2.0, 12.0)], T[1] - T[0])}],
+    place={"nubi": [4.0, 6.0, 0]},
+    props=[{"prop": "soccer_ball", "name": "ball", "pos": [5.8, -3.0, 2.0],
+            "path": ball([(-0.3, 5.8, -6.4), (0.2, 6.1, 1.4), (0.75, 6.1, 10.0), (1.2, 8.2, 16.6), (1.6, 9.6, 22.0),
+                          (1.95, 10.6, 26.4), (2.3, 11.4, 30.0)], T[1] - T[0])}],
     do=[{"who": "nubi", "do": "face", "face": "happy", "at": 0},
         {"who": "nubi", "do": "look_at", "target": "prop:ball", "at": 0.12},
         {"who": "nubi", "do": "surprise", "at": 0.27, "then": "grin_open", "then_at": 0.85},
         {"who": "nubi", "do": "resolve", "at": 0.92, "until": 1.6, "face": "grin_open"},
-        {"who": "nubi", "do": "run", "to": [3.0, 10], "at": 1.6, "through": True}],
+        {"who": "nubi", "do": "run", "to": [7.6, 28], "at": 1.6, "through": True}],
     sfx=[["boing", 0.2, 0.3], ["boing", 0.75, 0.3]],
     shots=[{"at": 0, "on": "nubi", "cam": "zoom_in", "size": 0.5, "to_size": 0.62, "height": "shoulder",
-            "az": -16, "world_az": True, "over": 1.0, "pass_by": True}])
+            "az": 7, "el": 6, "world_az": True, "over": 1.0, "pass_by": True}])
 
 NX = 4.0                               # nubi's lane; moko and lolo one and two lanes to the left, a little behind
 MO, LO = (-4.9, -2.0), (-9.7, -3.2)    # where they settle, seen from nubi
@@ -76,7 +76,7 @@ b1 = dict(text=TEXT[1], set="kids_meadow", life=[0, 0], acting={"listen": False}
             "roll": 4, "to_roll": 9}])
 
 b2 = dict(text=TEXT[2], set="kids_meadow", life=[0, 0],
-    place={"nubi": [1.2, 4.4, 0], "moko": [-0.4, -0.2, 0], "lolo": [5.3, 2.2, 0], "tali": [-3.3, 12.8, -14]},
+    place={"nubi": [1.2, 4.4, 0], "moko": [1.9, -3.0, 0], "lolo": [3.5, 0.8, 0], "tali": [-3.3, 12.8, -14]},
     props=[{"prop": "soccer_ball", "name": "ball", "pos": [5.0, 8.0, 1.0],
             "path": ball([(-0.15, 3.4, 10.0), (0.15, 3.2, 13.0), (0.38, 3.0, 15.2), (0.55, 2.9, 16.6)], T[3] - T[2],
                          roll_to=(2.6, 19.2, 1.3))}],
@@ -86,22 +86,26 @@ b2 = dict(text=TEXT[2], set="kids_meadow", life=[0, 0],
         {"who": "tali", "do": "splash", "at": 1.08, "height": 1.5, "drops": False, "face": "joy_open"},
         {"who": "nubi", "do": "run", "to": [1.1, 9.4], "at": 0, "from": "moving", "pace": 0.72},
         {"who": "nubi", "do": "leap", "to": [0.1, 16.2], "at": 0.3},
-        {"who": "moko", "do": "run", "to": [-1.2, 9.2], "at": 0, "from": "moving", "pace": 0.72},
-        {"who": "moko", "do": "splash", "at": 0.98, "height": 1.7, "drops": False, "face": "joy_open"},
-        {"who": "lolo", "do": "run", "to": [4.9, 6.6], "at": 0, "from": "moving", "pace": 0.72},
-        {"who": "lolo", "do": "leap", "to": [3.1, 12.8], "at": 0.4, "height": 1.9},
+        {"who": "moko", "do": "run", "to": [1.6, 9.2], "at": 0, "from": "moving", "pace": 0.72},
+        {"who": "moko", "do": "splash", "at": 1.06, "height": 1.7, "drops": False, "face": "joy_open"},
+        {"who": "lolo", "do": "run", "to": [3.5, 6.4], "at": 0, "from": "moving", "pace": 0.72},
+        {"who": "lolo", "do": "leap", "to": [3.4, 12.8], "at": 0.46, "height": 2.2},
         {"who": "nubi", "do": "face", "face": "joy_open", "at": 0},
         {"who": "moko", "do": "face", "face": "grin_open", "at": 0},
         {"who": "lolo", "do": "face", "face": "joy_open", "at": 0},
-        {"who": "moko", "do": "look", "to": "lolo", "at": 2.1},
-        {"who": "lolo", "do": "look", "to": "nubi", "at": 2.12},
+        {"who": "moko", "do": "look", "to": "nubi", "at": 2.1},
+        {"who": "lolo", "do": "look", "turn": 22, "nod": 4, "at": 2.12},
+        {"who": "nubi", "do": "eyes_open", "at": 0.9, "until": 1.6},
+        {"who": "tali", "do": "blink", "at": 1.72},
+        {"who": "nubi", "do": "eyes_open", "at": 1.95}, {"who": "moko", "do": "eyes_open", "at": 1.95},
+        {"who": "lolo", "do": "eyes_open", "at": 1.95}, {"who": "tali", "do": "eyes_open", "at": 1.95},
         {"who": "nubi", "do": "look", "turn": -26, "nod": -8, "at": 1.95},
         {"who": "tali", "do": "look", "to": "nubi", "at": 2.0}],
     sfx=[["boing", 0.15, 0.12], ["sparkle", 1.3, 0.4]],
-    shots=[{"at": 0, "on": "nubi", "cam": "zoom_in", "size": 0.29, "to_size": 0.36, "side": -0.02,
+    shots=[{"at": 0, "on": "nubi", "cam": "zoom_in", "size": 0.32, "to_size": 0.355, "side": -0.02,
             "height": "chest", "az": 6, "el": 11, "face_y": 0.6, "world_az": True, "pose_at": 2.35}])
 
-plan = dict(cast={"nubi": "nubi", "moko": "moko", "lolo": "lolo", "tali": "tali"}, motion="smooth", acting=True,
+plan = dict(look="kids_golden", cast={"nubi": "nubi", "moko": "moko", "lolo": "lolo", "tali": "tali"}, motion="smooth", acting=True,
             heights=True, beats=[b0, b1, b2])
 json.dump(plan, open(os.path.join(D, "plan.json"), "w"), indent=1)
 words, times = [], []
