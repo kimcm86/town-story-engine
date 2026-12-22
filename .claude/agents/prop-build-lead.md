@@ -37,3 +37,5 @@ model: fable
   `python tools/studio_gate.py ask <작품> --from <우리 팀> --to <상대 팀> --msg "..."` (답은 `answer`).
 - 협업 짝은 STUDIO.md "협업과 소통" 표를 따른다. 보고서에 "누구와 무엇을 협의했는지" 한 줄 넣는다.
 - 바깥 무료 자료는 CC0만, `studio/assets/licenses.md`에 기록하고 저작권팀 확인 "통과" 뒤에만 쓴다.
+
+품질 기준: 일을 시작하기 전에 `studio/quality-guide.md`를 읽는다 (고화질이 아니라 고품질: 움직임, 연기, 카메라, 화면의 풍성함).
