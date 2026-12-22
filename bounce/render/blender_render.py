@@ -114,6 +114,7 @@ for p in data.get("props", []):
 bsets.finish(LOOK)
 
 # ------------------------------------------------------------------ actors
+SIZES = {n_: float(v_) for n_, v_ in (data.get("sizes") or {}).items()}
 rigs = {}
 for name, avatar in data["actors"].items():
     cdir = os.path.join(ROOT, "assets", "avatars_classic", avatar)      # real catalogue shirts/pants
@@ -121,6 +122,8 @@ for name, avatar in data["actors"].items():
     rig = rbx_import.import_avatar(adir, name)
     rig["root"].rotation_mode = "XYZ"
     s_ = rig["data"].get("render_scale", 1.0)       # opt-in: a smaller body (e.g. "grandma as a kid"); root is at the feet
+    if name in SIZES:                               # plan "heights" (core/heights.py): scaled about the feet
+        s_ = rig["data"]["render_scale"] = s_ * SIZES[name]
     if s_ != 1.0:
         rig["root"].scale = (s_, s_, s_)
     rigs[name] = rig
@@ -133,7 +136,7 @@ HELD = {}
 BELLY = {}
 
 
-def _hand_item(kind, arm):
+def _hand_item(kind, arm, who=None):
     import bmesh  # noqa
     def bx(name, size, loc, color, emit=0.0):
         me = bpy.data.meshes.new(name)
@@ -158,6 +161,10 @@ def _hand_item(kind, arm):
             loc = (loc[0], loc[1], zmin + (loc[2] + 1.0) * 0.55)
         print("[hand]", arm.name, kind, "zmin %.2f" % zmin, "loc", tuple(round(v, 2) for v in loc))
         root = proplib.build(kind, parent=arm)
+        k_ = SIZES.get(who, 1.0)
+        if k_ != 1.0:                                    # a bigger / smaller friend ("heights"): the item keeps
+            loc = (loc[0] / k_, loc[1] / k_, zmin + (loc[2] - zmin) / k_)    # its own size, on the fist
+            root.scale = (1.0 / k_,) * 3
         root.location = loc
         root.rotation_euler = tuple(math.radians(a) for a in rot)
         return [root] + list(root.children_recursive)
@@ -176,7 +183,7 @@ for aname, items in (data.get("held") or {}).items():
     if arm is None:
         continue
     for kind, t0, t1 in items:
-        HELD.setdefault(aname, []).append((_hand_item(kind, arm), t0, t1))
+        HELD.setdefault(aname, []).append((_hand_item(kind, arm, aname), t0, t1))
 
 for aname, rig in rigs.items():
     if any("girth" in fr["actors"].get(aname, {}) for fr in frames[:: max(1, len(frames) // 40)] + frames[-1:]):

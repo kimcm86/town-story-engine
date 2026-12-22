@@ -50,6 +50,9 @@ def _shape(avatar):
         fist = d.get("fist")
         f0 = (fist[0] - pv[0], fist[1] - pv[1], fist[2] - pv[2]) if fist else (0.45, 0.1, -1.3)
         head = d["boxes"]["Head"][1][0]
+        k = getattr(avatar, "size", 1.0)                 # plan "heights" (body_shape is already scaled)
+        if k != 1.0:
+            f0, head = tuple(v * k for v in f0), head * k
         return th, min(c[2] for c in corners), parts, f0, head
     return anim.TORSO_H, -1.0, anim.PARTS, (0.5, 0.0, -1.5), 0.6
 
@@ -113,7 +116,7 @@ def swing(a, t, seat, scene=None, T0=0.0, until=None, going=False, amp=26.0, per
     half_prop = rope_half(a.avatar, scale)
     half = half_prop * scale                          # world distance from the seat middle to a rope
     Lr = (BAR_Z - SEAT_Z) * scale                     # seat top -> bar
-    v0 = (0.0, 0.45, -tb)                             # seat point -> torso centre, torso frame (sits forward)
+    v0 = (0.0, 0.45 * getattr(a, "size", 1.0), -tb)   # seat point -> torso centre, torso frame (sits forward)
     arm_piv = {"l": parts["Left Arm"][0], "r": parts["Right Arm"][0]}
     sx, sy, syaw = seat["x"], seat["y"], seat.get("yaw", 0.0)
     yw = math.radians(syaw)

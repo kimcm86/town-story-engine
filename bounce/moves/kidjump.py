@@ -30,6 +30,7 @@ def air_time(height):
 
 
 def splash_jump(a, t, height=2.2, scene=None, to=None, splash=True):
+    height *= getattr(a, "size", 1.0)                    # plan "heights": a bigger friend jumps a little higher
     air = air_time(height)
     t_up = t + CROUCH
     t_land = t_up + air

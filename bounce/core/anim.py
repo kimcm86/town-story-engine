@@ -107,10 +107,25 @@ def _expand(pose):
     return out
 
 
+class Sized(str):
+    """An avatar name that carries a body size (plan "heights": core/heights.py). body_shape() returns the part
+    boxes of a Sized avatar scaled about the feet, so every move that asks for the body's shape gets the real one."""
+    size = 1.0
+
+
+def sized(avatar, size):
+    if abs(float(size) - 1.0) < 1e-9:
+        return str(avatar)
+    s = Sized(avatar)
+    s.size = float(size)
+    return s
+
+
 class Actor:
     def __init__(self, name, avatar=None, x=0.0, y=0.0, yaw=0.0, lag=None):
         self.name = name
         self.avatar = avatar or name
+        self.size = getattr(self.avatar, "size", 1.0)   # body size x (1.0 unless the plan has "heights": true)
         self.ch = {c: Channel(DEFAULT.get(c, 0.0)) for c in ALL}
         self.ch["root.x"].default = x
         self.ch["root.y"].default = y
@@ -337,6 +352,8 @@ class Actor:
             T = _euler(eul["Torso"])
             hx, hy, _ = _mv(T, (0, 0, self.pivot_z))
             dx, dy = -hx * pv, -hy * pv
+            if self.size != 1.0:
+                dx, dy = dx * self.size, dy * self.size
             yw = math.radians(p["root.yaw"])
             x += dx * math.cos(yw) - dy * math.sin(yw)
             y += dx * math.sin(yw) + dy * math.cos(yw)
@@ -351,6 +368,9 @@ class Actor:
         top=z of the head top incl. a hair/hat allowance). For camera framing of sitting/lying/jumping bodies."""
         w = self.world(t)
         pts, head = body_points(w["eul"])
+        if self.size != 1.0:                           # plan "heights": the boxes grow with the friend
+            k = self.size
+            pts, head, hair = [tuple(v * k for v in q) for q in pts], tuple(v * k for v in head), hair * k
         yw = w["yaw"]
         c, s_ = math.cos(yw), math.sin(yw)
         lx, ly, lz = w["loc"]
@@ -359,7 +379,7 @@ class Actor:
         hw = (lx + hx * c - hy * s_, ly + hx * s_ + hy * c, lz + hz)
         mn = tuple(min(q[i] for q in wp) for i in range(3))
         mx = tuple(max(q[i] for q in wp) for i in range(3))
-        return dict(min=mn, max=mx, head=hw, top=max(mx[2], hw[2] + 0.6 + hair))
+        return dict(min=mn, max=mx, head=hw, top=max(mx[2], hw[2] + 0.6 * self.size + hair))
 
     def event(self, t, name, **data):
         """Record a key moment of a move (e.g. "land", "impact", "contact", "sit", "stop") so cameras and
@@ -498,6 +518,17 @@ def body_shape(avatar):
     """Part table for ground contact: the Roblox block body (PARTS) for most avatars; for sculpted kids avatars
     (style kids3d: short legs, hips at ~0.8 not 2) their real pivots and part boxes from avatar.json, so a floor
     sit does not bury them (nubi_ball 2026-12-20). Returns (torso corners rel. torso centre, parts) or None."""
+    size = getattr(avatar, "size", 1.0)
+    if size != 1.0:                                    # a Sized avatar: the same shape, scaled about the feet
+        key = (str(avatar), size)
+        if key not in _BODY:
+            base = body_shape(str(avatar))
+            if base:
+                corners, parts, th = base
+                base = ([tuple(v * size for v in c) for c in corners],
+                        {n: tuple([v * size for v in q] for q in pt) for n, pt in parts.items()}, th * size)
+            _BODY[key] = base
+        return _BODY[key]
     if avatar in _BODY:
         return _BODY[avatar]
     shape = None
@@ -744,6 +775,9 @@ class Scene:
         pb = [k + 1 for k, (_t, c) in enumerate(sorted(self.cuts, key=lambda x: x[0])) if getattr(c, "pass_by", False)]
         if pb:                                   # shots where foreground props may pass the lens (opt-in)
             extra["pass_by"] = pb
+        sizes = {a.name: round(a.size, 4) for a in self.actors if a.size != 1.0}
+        if sizes:                                # plan "heights": the renderer scales these friends about the feet
+            extra["sizes"] = sizes
         return dict(name=self.name, fps=fps, set=self.set, frames=frames, **extra, joint_order=JOINT_ORDER,
                     actors={a.name: a.avatar for a in self.actors},
                     captions=self.captions, effects=self.effects, props=self.props, events=self.events(),

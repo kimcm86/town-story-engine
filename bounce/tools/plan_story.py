@@ -63,6 +63,7 @@ import use as U  # noqa: E402
 import flow as FLW  # noqa: E402
 import swing as SW  # noqa: E402
 import kidjump as KJ  # noqa: E402
+import heights as HT  # noqa: E402
 
 F = anim.F30
 FPS = 24
@@ -631,7 +632,10 @@ def build_beat(plan, i):
     actors = {}
     for k, name in enumerate(sorted(who)):
         x, y, yaw = (b.get("place", {}).get(name) or [-3.5 * (len(who) - 1) / 2 + 3.5 * k, 0.0, 0.0])[:3]
-        actors[name] = S.actor(name, avatar=cast.get(name, name), x=x, y=y, yaw=yaw)
+        av = cast.get(name, name)
+        if plan.p.get("heights"):                      # friend heights (core/heights.py): opt-in, whole plan
+            av = anim.sized(av, HT.size_of(av))
+        actors[name] = S.actor(name, avatar=av, x=x, y=y, yaw=yaw)
         pl = b.get("place", {}).get(name) or []
         if len(pl) > 3 and pl[3]:                      # 4th value: already sunk this deep (studs)
             actors[name].sink_start = pl[3]
@@ -752,14 +756,22 @@ def build_beat(plan, i):
             straighten(a, t + 0.8)
             S.effect(t + 0.7, "sfx", name="boing", gain=0.4)
         elif verb == "jump":
-            J.jump(a, t, dx=d.get("dx", 0.0), dy=d.get("dy", 0.0), height=d.get("height"), scene=S)
+            J.jump(a, t, dx=d.get("dx", 0.0), dy=d.get("dy", 0.0), scene=S,
+                   height=d.get("height") if a.size == 1.0 else (d.get("height") or J.P["clearance"]) * a.size)
         elif verb == "hop":
-            J.hop(a, t, scene=S)
+            J.hop(a, t, scene=S, **({} if a.size == 1.0 else {"height": J.P["hop_height"] * a.size}))
         elif verb == "pose":
             A.pose(a, t, d["pose"], face=d.get("face"))
             reactions.append((t, a))
         elif verb == "look":
-            A.look(a, t, turn=d.get("turn", 0.0), nod=d.get("nod", 0.0))
+            if d.get("to") in actors:                # {"to": "pipo"}: look at that friend's head (eye levels
+                lt, ln = HT.look_at(a, actors[d["to"]], t)       # differ with "heights": down at a small one)
+                A.look(a, t, turn=lt + d.get("turn", 0.0), nod=ln + d.get("nod", 0.0))
+            else:
+                A.look(a, t, turn=d.get("turn", 0.0), nod=d.get("nod", 0.0))
+        elif verb == "grab":                         # {"z": 1.19, "hand": "r"}: that fist to height z (a rope
+            g_ = "larm" if d.get("hand", "r") == "l" else "rarm"       # knot), for a friend of any size; stays
+            A.pose(a, t, {g_ + ".raise": HT.fist_raise(a.avatar, d.get("z", 1.19), a.size)[0]}, face=d.get("face"))
         elif verb == "nod":
             A.nod(a, t)
         elif verb == "shock":
@@ -1243,10 +1255,10 @@ def _kids_cam(S, sh, t, t_end, subj, actors, at):
         return cam
     fsub = subj
     if sh.get("part") in PARTS_BOX and lead is not None:      # a small box at the feet / hand / face
-        z0, z1, wd, _ = PARTS_BOX[sh["part"]]
+        z0, z1, wd = (v * lead.size for v in PARTS_BOX[sh["part"]][:3])     # grows with the friend ("heights")
         w_ = lead.world(pose_t)
         yw = w_["yaw"]
-        ox = 1.1 if sh["part"] == "hand" else 0.0             # the right hand
+        ox = 1.1 * lead.size if sh["part"] == "hand" else 0.0  # the right hand
         px = w_["loc"][0] + ox * math.cos(yw)
         py = w_["loc"][1] + ox * math.sin(yw)
         fsub = dict(pos=(px, py, w_["loc"][2] + z0), size=(wd, wd, z1 - z0), yaw=math.degrees(yw))

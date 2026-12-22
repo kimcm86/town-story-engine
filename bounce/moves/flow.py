@@ -198,6 +198,7 @@ def chain(a, legs, scene=None, T0=0.0, start="stand", through=False, dur=None, b
     t0 = max(0.0, legs[0]["t"])
     tr = traits(a.name)
     L = leg_len(a.avatar)
+    size = getattr(a, "size", 1.0)                   # plan "heights": bounce and leap height grow with the friend
     x0, y0, yaw0 = a.value("root.x", t0), a.value("root.y", t0), a.value("root.yaw", t0)
     legs = [dict(lg) for lg in legs]
     for lg in legs:
@@ -540,6 +541,8 @@ def chain(a, legs, scene=None, T0=0.0, start="stand", through=False, dur=None, b
         h = G["bounce"] * tr["bounce"] * W * (0.5 - 0.5 * math.cos(2 * math.pi * pc)) * (1 - q) \
             * min(1.2, v / max(1.0, G["speed"]))
         h += hz
+        if size != 1.0:
+            h *= size
         # ---- arms (an arm that another move holds up keeps out of the swing)
         ph_a = pc - tr["lag"]
         A = G["arm"] * tr["arm"] * W * min(1.15, 0.5 + 0.5 * v / max(1.0, G["speed"]))

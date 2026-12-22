@@ -697,3 +697,31 @@ lolo = arms swept back, leaning, head tilted, mellow = small and soft. Add a lin
 Wider arms need lanes about 4.8 studs apart, or `check` reports overlapping bodies.
 Camera extras on kids camera shots: `"el": 10` (lens height angle, more ground and less sky), `"face_y"`.
 Stagger starts (`"at": "w2"`, `"w2+0.12"`, `"w2+0.22"`) so friends do not move in unison.
+
+### Friend heights (2026-12-22, CEO: "a moderate difference only")
+
+Opt-in: `"heights": true` at the top of plan.json. Without it every friend keeps the one body size, exactly as before.
+The one table is `bounce/core/heights.py` `SIZES` (x the body size, scaled about the feet; looks and proportions stay):
+tali 1.12, bomi 1.08, mellow 1.05, moko 1.03, tavi 1.03, miso 1.0, somi 1.0, nubi 0.98, lolo 0.97, duru 0.97,
+sori 0.95, wobi 0.95, pado 0.94, tori 0.92, pipo 0.90. `python3 bounce/core/heights.py` prints head tops, eye levels
+and the values below for every friend.
+
+What follows the size by itself: the drawn body, feet on the ground, leg length and stride of the smooth walk / run
+(a foot on the ground stays locked to the ground), run bounce, jump / hop / splash / leap heights (x size), sitting on
+chairs, the floor, sled seats and the swing (bottom on the seat, hands on the ropes, ropes clear of the head), the
+boxes `check` and the cameras use (head and face height, `part` close-ups), snow / rain head positions. Held props keep
+their own size and stay on the fist.
+
+Two verbs that make differently sized friends agree (both also work without `heights`):
+
+- `{"who": "tali", "do": "look", "to": "pipo", "at": "w3"}`: the head turns and nods to that friend's eye level, so a
+  tall friend looks down and a small one looks up. `"turn"` / `"nod"` add to it (e.g. `"turn": -24` cheats the face
+  back toward the lens). Turn the body most of the way first (`turn`), the head does the rest (up to 70 deg).
+- `{"who": "tavi", "do": "grab", "z": 1.19, "hand": "r", "at": 0.1}`: that arm goes out until the fist is at height z
+  (the sled rope knot is at 1.19): use it instead of the fixed `pose` `rarm.raise: 22` when pulling the sled.
+
+By hand (the engine does not place friends): umbrella `under_spots` move out a little with a bigger holder:
+`heights.under_spots("tali")`; the canopy hangs from the holder's fist, so a small holder with a tall friend under it
+needs the straight-down test picture again. Restage old plans before turning `heights` on: bigger bodies can block a
+lens or touch a neighbour (`check` reports it). The old snappy `walk` (no `"motion": "smooth"`) never fitted kids legs
+(it steps with Roblox leg length): use smooth motion with heights.
