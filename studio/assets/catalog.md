@@ -92,8 +92,8 @@ plan.json의 beat에 `"fx": [{"type": "snow", "amount": "light"}]` 한 줄. 쓰�
 | sled | (1.8, 3.4, 0.9) |  | 예정 | 기획 (briefs/sled.md; 움직임: 미끄러짐) |
 | snowman | (2.8, 2.8, 4.4) |  | 예정 | 기획 (briefs/snowman.md) |
 | stepping_stones | (10.5, 2.5, 0.17) |  | 예정 | 승인 (2026-12-21) (briefs/stepping_stones.md; 돌 5개, 점프 자리 `spots`, 물은 puddle 3개 겹쳐 놓기 `test_with`; 보고서 reviews/asset-build-stepping_stones.md) |
-| umbrella | (6.1, 6.1, 5.25) | O (큰 손 소품, `big_hand`) | 예정 | 검수 (briefs/umbrella.md; **같이 쓰는 큰 우산**, 지붕 폭 약 6. 팔을 올려 머리 위로 듦 = `hold_pose`. 작은 우산(폭 2.9)은 이것으로 **바꿈**, 따로 두지 않음. 보고서 reviews/asset-build-umbrella.md) |
-| umbrella_down | (6.1, 5.2, 5.4) |  | 예정 | 제작 (큰 우산을 풀밭에 내려놓은 모습. '날아간 우산' 장면용. 기획서에 없던 추가, 팀장 확인 필요) |
+| umbrella | (6.5, 6.5, 5.35) | O (큰 손 소품, `big_hand`, 승인 목록 `asset_check.py BIG_HAND_OK`, 한도 6.5) | 예정 | 검수 (briefs/umbrella.md; **같이 쓰는 큰 우산**, 지붕 폭 약 6.5. 팔을 올려 머리 위로 듦 = `hold_pose`. **같이 쓰는 자리 = `propinfo`의 `under_spots`**: 든 친구 기준 오른쪽 옆 (2.4, 0.7), 앞 (0.6, 2.35). 이 두 자리만 머리 전체가 지붕 아래. 귀 긴 친구(sori)는 옆자리. 작은 우산(폭 2.9)은 이것으로 **바꿈**. 보고서 reviews/asset-build-umbrella.md) |
+| umbrella_down | (2.9, 2.9, 2.9) |  |  | **미검수·사용 금지** (기획서에 없던 추가. 2026-12-22 검수에서 통과시키지 않음. 처음의 작은 크기로 되돌려 둠. 쓰려면 팀장 승인 → 기획서 한 줄 → 따로 검수) |
 | sand_bucket | (1.0, 1.0, 1.2) | O | 예정 | 기획 (briefs/sand_bucket.md) |
 | sandcastle | (3.6, 3.2, 3.2) |  | 예정 | 기획 (briefs/sandcastle.md; 2단계: sandcastle_washed) |
 | star_plush | (1.2, 0.5, 1.2) | O | 예정 | 기획 (briefs/star_plush.md) |

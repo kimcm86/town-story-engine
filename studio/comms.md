@@ -223,3 +223,5 @@
 | 2026-12-22 10:37 | 인계 | mellow_race | 저작권팀 | 법률검증팀 | 저작권 검토 통과 → 다음: 법률 검증. 바뀐 것은 카메라·위치뿐, 앞선 통과 그대로 유효 |
 | 2026-12-22 10:37 | 인계 | mellow_race | 법률검증팀 | 총괄팀장 | 법률 검증 통과 → 다음: 총괄 테스트. 내용 변화 없음, 앞선 통과 그대로 유효 |
 | 2026-12-22 10:37 | 인계 | mellow_race | 총괄팀장 | 대표님 | 총괄 테스트 통과 → 다음: 대표님 결재. 휴대폰 크기, 첫 1초 움직임, 44.1초 통과. 소리는 못 들음 → 대표님 확인 필요 |
+| 2026-12-22 10:55 | 인계 | umbrella | 배경·소품팀(제작) | 배경·소품팀(검수) | 배경·소품 제작 통과 → 다음: 검수 도구 (asset_check 0건). 되돌이 2 고침: under_spots=((2.4,0.7),(0.6,2.35)) propinfo에 둠(proptest가 읽음), 우산 앞으로 6도 더 기울임(hold_rot 214), big_hand 상한 6.5+승인 목록, umbrella_down 처음 크기+catalog 미검수·사용 금지. 자리가 빡빡함(머리끼리 붙음). 보고서 reviews/asset-build-umbrella.md 4회차 |
+| 2026-12-22 10:55 | 인계 | umbrella | 배경·소품팀(검수) | 배경·소품팀(검수) | 검수 도구 (asset_check 0건) 통과 → 다음: 배경·소품 검수. asset_check --render --holder tali --under sori,nubi 0건, 그림 4장. 바로 위 사진 img/asset-umbrella-share-tali-sori-nubi-top.jpg: 머리 모두 테두리 안. big_hand 시험: 폭 30·6.6·목록 밖 모두 문제 1건. 확인 못 함: plan hold 서기·걷기, 비 효과 |

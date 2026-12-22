@@ -91,10 +91,13 @@ PROPS = {
     # with the fist on the thick grip when the arm is at hold_pose (plan "hold" and proptest use it); hold_rot y
     # leans it in over the holder's head. under_spots: where friends stand to share it, (dx, dy) from the holder
     # in the holder's own frame (+x = the holder's right, the umbrella hand; +y = in front): whole head under the
-    # canopy. Put a long-eared friend (sori) on the first spot. The engine does not read them yet; proptest does.
+    # canopy (checked 2026-12-22 with tali holding, sori and nubi under, straight-down picture: no head part
+    # past the rim). It is tight: three big heads touch, and the front friend's back of the head meets the
+    # holder's nose, so do not move the front spot closer. Put a long-eared friend (sori) on the first spot. The
+    # engine does not read them yet; proptest does.
     "umbrella":     dict(size=(6.5, 6.5, 5.35), hand=True, big_hand=True, grip=(0.037, -0.354, 0.218),
-                         hold_rot=(220.0, 5.0, 0.0), hold_pose={"rarm.swing": 135, "rarm.raise": 0},
-                         under_spots=((2.5, 0.7), (0.4, 2.6))),
+                         hold_rot=(214.0, 5.0, 0.0), hold_pose={"rarm.swing": 135, "rarm.raise": 0},
+                         under_spots=((2.4, 0.7), (0.6, 2.35))),
     "umbrella_down": dict(size=(2.9, 2.9, 2.9)),          # not reviewed: do not use in a video (catalog)
 }
 HAND = {k for k, v in PROPS.items() if v.get("hand")}
