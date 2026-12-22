@@ -103,6 +103,19 @@ LOOKS["kids"] = dict(          # kids-animation style: pastel, soft shadows, war
     ambient=dict(color="#f4dff0", strength=0.72),
     sky=[(0.0, "#fff1dc"), (0.06, "#d9f0ff"), (0.3, "#a9dcff"), (1.0, "#86c8f7")],
     clouds=[(0.5, "#fdf4ff"), (0.75, "#ffffff")])
+LOOKS["kids_golden"] = dict(   # opt-in for outdoor kids sets (plan "look": "kids_golden"): late-afternoon sun, air, depth
+    exposure=-0.05, sat=1.1, contrast=0.05, lift=(0.0, 0.0, 0.0),
+    bloom=0.32, bloom_threshold=0.92, bloom_size=0.6,
+    haze=dict(color="#fff0da", start=38.0, scale=120.0, max=0.55, far=dict(color="#dbe6fb", scale=160.0)),
+    dof=((18.0, 0.0), (10.0, 3.5), (5.5, 6.5)),
+    sun=dict(energy=3.3, elev=32.0, az=-112.0, color="#ffe2b6", angle=5.0),      # low, warm, from behind-left
+    ambient=dict(color="#d6e2ff", strength=0.85),                                 # sky-blue shade, never dark
+    cam_rim=dict(energy=3.6, elev=32.0, side=48.0, color="#ffe9c4", angle=12.0, back=0.5),   # render/looklib.py
+    cam_fill=dict(energy=0.8, elev=14.0, side=28.0, color="#fff1e4", angle=40.0, back=0.6),
+    air=dict(amount=1.0, wind=(0.55, -0.18, -0.07)),
+    fg_plants=dict(max_h=11.5, top=(0.10, 0.19), depth=(0.22, 0.32)),
+    sky=[(0.0, "#fff0d6"), (0.07, "#ffeacc"), (0.32, "#bfe2fb"), (1.0, "#8ecaf6")],
+    clouds=[(0.5, "#fff1e6"), (0.75, "#fffaf2")])
 SET_LOOK = {"baseplate": "day", "baseplate_night": "night", "driveway": "day", "interior": "interior",
             "school_hall": "hall", "school_hall_night": "hall_night", "cafeteria": "hall", "bedroom": "room",
             "park": "day", "school_front": "day"}
@@ -716,6 +729,18 @@ def apply_haze(lk):
         n5.inputs[2].default_value = hz["max"]
         em = nt.nodes.new("ShaderNodeEmission")
         em.inputs["Color"].default_value = hexcol(hz["color"])
+        if hz.get("far"):                 # optional: the haze colour itself drifts to a second colour far away
+            fa = nt.nodes.new("ShaderNodeMath")
+            fa.operation = "MULTIPLY"
+            nt.links.new(n1.outputs[0], fa.inputs[0])
+            fa.inputs[1].default_value = 1.0 / hz["far"]["scale"]
+            fa.use_clamp = True
+            fc = nt.nodes.new("ShaderNodeMix")
+            fc.data_type = "RGBA"
+            nt.links.new(fa.outputs[0], fc.inputs[0])
+            fc.inputs[6].default_value = hexcol(hz["color"])
+            fc.inputs[7].default_value = hexcol(hz["far"]["color"])
+            nt.links.new(fc.outputs[2], em.inputs["Color"])
         mix = nt.nodes.new("ShaderNodeMixShader")
         nt.links.new(n5.outputs[0], mix.inputs[0])
         nt.links.new(src, mix.inputs[1])
@@ -1061,6 +1086,8 @@ def build(name, scene, look=None):
         mod.build(rng, lk)
     else:
         _baseplate_set(rng, night)
+    global _LOOK_BUILT
+    _LOOK_BUILT = lk
     return dict(night=night, look=lk)
 
 
@@ -1477,6 +1504,15 @@ def build_effects(data):
             _FXLIB = fxlib
 
 
+    global _LOOKLIB
+    if _LOOK_BUILT and any(_LOOK_BUILT.get(k) for k in ("cam_rim", "cam_fill", "air", "fg_plants")):
+        import looklib                    # look extras (camera rim / fill, drifting air, foreground plants)
+        if looklib.build(data, _LOOK_BUILT):
+            _LOOKLIB = looklib
+
+
+_LOOK_BUILT = None  # the look dict the set was built with (build())
+_LOOKLIB = None     # set only when the look asks for extras; other looks never load looklib
 _FXLIB = None      # set only when the bake has a snow / rain effect; scenes without one never load fxlib
 
 
@@ -1496,6 +1532,8 @@ def set_motion_on(data):
 def update_effects(frame, data, fr):
     if _FXLIB is not None:
         _FXLIB.update(frame, data, fr)
+    if _LOOKLIB is not None:
+        _LOOKLIB.update(frame, data, fr)
     if SET_UPDATERS:
         t = float(data.get("abs0", 0.0)) + float(fr.get("t", (frame - 1) / data["fps"])) if set_motion_on(data) else None
         for fn in SET_UPDATERS:

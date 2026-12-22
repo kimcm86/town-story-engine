@@ -503,6 +503,16 @@ A second style for original preschool (3-6) animal-friend stories. Same pipeline
   smoke), as a pure function of the video's clock (`abs0` in the bake = the beat's start), so cuts and separately
   rendered beats match. Off: `"set_motion": false` in plan.json (whole plan or one beat), or `SET_MOTION=0` in the
   environment. Other sets are not affected (a set opts in by appending to `sets.SET_UPDATERS`).
+- **Look `kids_golden` (2026-12-22, opt-in):** late-afternoon light for outdoor kids sets. Turn it on with
+  `"look": "kids_golden"` at the top of plan.json (whole video) or on one beat; without it nothing changes.
+  It gives: a low warm sun from behind-left with long soft shadows, a thin warm rim on heads, ears and shoulders
+  and a soft fill from the camera side (both follow the camera and light the friends only, so faces stay bright
+  from every side), warm-to-blue distance haze, a few slow drifting seeds and petals (same air across cuts; they
+  stay off faces), and soft blurred grass at the bottom corners of medium and close shots (none on wides or high
+  shots). Values: `LOOKS["kids_golden"]` in `render/sets.py`; the extras live in `render/looklib.py`. A beat can
+  change one value, e.g. `"look": {...}` is not merged with a name, so to tune use a scene's `S.look` dict on top
+  of a set whose json says `"look": "kids_golden"`. Test: `LOOK=kids_golden python bounce/run.py
+  bounce/scenes/looktest.py --sheet-only`. Pictures and cost: `studio/reviews/look-kids_golden.md`.
 - **Soft landings:** kids avatars never get a pit or hole (2026-12-20: a floor sit drops the root about a stud,
   which used to draw a green hole). Dust puffs stay (they are soft).
 - **Already lying:** `{"do": "sleep", "x", "y", "z", "yaw", "dur": 0.01}` starts a beat lying down (no lie-down

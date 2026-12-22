@@ -457,8 +457,10 @@ def build_beat(plan, i):
     f0, f1 = frames_of(b["_t0"], b["_t1"])
     T0 = f0 / FPS
     S = anim.Scene("beat_%02d" % i, duration=(f1 - f0) / FPS, set_name=b.get("set", "baseplate"))
-    if b.get("look"):
-        S.look = b["look"]
+    if b.get("look", plan.p.get("look")):            # per beat, or once for the whole plan
+        S.look = b.get("look", plan.p.get("look"))
+        if S.look == "kids_golden":                  # its drifting air keeps faces clear: needs the head centres
+            S.fx_heads = True
     S.abs0 = T0                                # set motion (swaying grass, clouds) follows the video's own clock
     if b.get("set_motion", plan.p.get("set_motion", True)) is False:
         S.set_motion = False
