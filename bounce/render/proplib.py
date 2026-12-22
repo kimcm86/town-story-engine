@@ -642,8 +642,8 @@ def sandbox(k):
     _lathe(k, [(0, 0.0), (0.4, 0.0), (0.6, 0.95), (0.54, 0.95), (0.36, 0.1), (0, 0.1)], pail, (bx, by, bz), rough=0.5)
     k.torus(0.585, 0.055, (bx, by, bz + 0.95), white, seg=24, ring=8)
     k.cyl(0.5, 0.04, (bx, by, bz + 0.7), sand, sides=20, rough=1.0, bevel=0.0)             # sand inside
-    _tube(k, [(bx + 0.62 * math.cos(a) , by, bz + 0.9 + 0.5 * math.sin(a)) for a in
-              [math.pi * i / 10 for i in range(11)]], 0.04, white, sides=6)               # hoop handle, standing up
+    _tube(k, [(bx + 0.62 * math.cos(a), by, bz + 0.9 + 0.9 * math.sin(a)) for a in
+              [math.pi * i / 10 for i in range(11)]], 0.06, "#ffd27a", sides=8)           # hoop handle, standing up
     _lathe(k, [(0.6, 0.0), (0.42, 0.8), (0, 0.84)], damp, (bx + 1.5, by - 0.5, 0.5), rough=1.0, sides=20)   # sand pie
     # spade stuck in the back heap, leaning
     sx_, sy_, tilt, yaw = -2.4, -2.2, 22.0, 30.0
@@ -1141,11 +1141,11 @@ def party_popper(k):
             tw = 2 * math.pi * 1.75 * u + j
             out = 0.2 + 0.55 * u * u                                 # starts well inside the mouth
             up = z1 - 0.5 + 0.95 * u - 0.25 * u * u * u
-            cr = 0.085 + 0.04 * u                                    # the curl opens toward the end
+            cr = 0.11 + 0.07 * u                                     # the curl opens toward the end
             px = out * ca + cr * (math.cos(tw) * ca * 0.4 - math.sin(tw) * sa)
             py = out * sa + cr * (math.cos(tw) * sa * 0.4 + math.sin(tw) * ca)
             pts.append((px, py, up + cr * 0.6 * math.cos(tw)))
-            wid.append((0.05 * ca, 0.05 * sa, 0.03))
+            wid.append((0.075 * ca, 0.075 * sa, 0.04))
         loose.append(_strip(k, pts, wid, cols[(j * 2 + 1) % 6], rough=0.85))
     for ob in loose:
         ob["pop_loose"] = 1

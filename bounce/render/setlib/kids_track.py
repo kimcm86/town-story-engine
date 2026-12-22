@@ -670,7 +670,12 @@ def _drape(G, path, y0, y1, th, material, round_y=0.12):
 def _ball(G, c, r, m, band):
     """A play ball with a stripe round its middle (a plain ball reads as a scoop of ice cream)."""
     G.blob(c, (r, r, r), m, 14, 9)
-    G.blob(c, (r * 1.012, r * 1.012, r * 0.2), band, 14, 5, shadow=False, rot=_rot(0.5 + c[0] % 1.0, c[1] % 3.0))
+    R = _rot(0.5 + c[0] % 1.0, c[1] % 3.0)
+    th = np.linspace(0, 2 * np.pi, 21)
+    v = [(math.cos(t) * math.cos(e) * r * 1.02, math.sin(t) * math.cos(e) * r * 1.02, math.sin(e) * r * 1.02)
+         for t in th for e in (-0.24, 0.0, 0.24)]                      # a band of the ball's own skin, a hair bigger
+    q = [(i * 3 + j, (i + 1) * 3 + j, (i + 1) * 3 + j + 1, i * 3 + j + 1) for i in range(20) for j in range(2)]
+    G.raw(np.array(v, np.float32) @ R.T + np.array(c, np.float32), q, None, band, shadow=False)
 
 
 def _corner_details(G, M, pastel):
