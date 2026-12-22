@@ -113,10 +113,10 @@ def traits(name):
 # roll = x the side-to-side rock, lean = + deg, tilt = head tilt (deg).
 STYLES = dict(
     nubi=dict(cad=1.03, arm=1.15, lift=1.15, bounce=1.0, lean=2.0, sink=1.0),             # eager: leans in, pumps
-    moko=dict(cad=0.93, arm=0.9, lift=0.95, bounce=1.3, sink=1.35, roll=1.7, raise_=8.0),  # bouncy and heavy, rocks
+    moko=dict(cad=0.96, arm=0.9, lift=0.95, bounce=1.3, sink=1.35, roll=1.7, raise_=8.0),  # bouncy and heavy, rocks
     lolo=dict(cad=1.05, arm=0.75, lift=0.9, bounce=0.72, sink=0.7, raise_=5.0, tilt=4.0, elbow=10.0),  # light, tidy
-    mellow=dict(cad=0.9, arm=0.8, lift=0.8, bounce=0.8, sink=1.3, roll=1.4, lean=-1.5),    # slow and heavy
-    tali=dict(cad=0.92, arm=0.95, lift=1.1, bounce=0.95, sink=0.9, twist=1.2),             # long legs, long steps
+    mellow=dict(cad=0.95, arm=0.8, lift=0.8, bounce=0.8, sink=1.3, roll=1.4, lean=-1.5),    # slow and heavy
+    tali=dict(cad=0.96, arm=0.95, lift=1.1, bounce=0.95, sink=0.9, twist=1.2),             # long legs, long steps
     pipo=dict(cad=1.16, arm=0.85, lift=0.9, bounce=0.8, sink=0.8, elbow=6.0),              # quick little steps
 )
 

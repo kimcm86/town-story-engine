@@ -50,22 +50,32 @@ def splash_jump(a, t, height=2.2, scene=None, to=None, splash=True):
         if not out or not jn:
             return out
         if tt < t_up:                                    # knees and elbows: the legs load, tuck and take the landing
-            u = (tt - t) / CROUCH
-            k = _smooth(u / 0.55) * (1 - 0.35 * _smooth((u - 0.8) / 0.2))
-            out["root.squash"] *= 0.45
-            return _FLW.elbows(32 * k, out=_FLW.crouch(27 * k, out))
+            u = (tt - t) / CROUCH                        # (audit 2026-12-22: the crouch half as deep, the neck
+            k = _smooth(u / 0.55) * (1 - 0.35 * _smooth((u - 0.8) / 0.2))      # stays in sight: knees do the work)
+            out.update({"root.squash": 0.08 * k, "torso.pitch": 8 * k, "head.nod": 3 * k, "arms.swing": -30 * k,
+                        "arms.raise": 14 * k})
+            return _FLW.elbows(36 * k, out=_FLW.crouch(26 * k, out))
         if tt < t_land:
             u = (tt - t_up) / air
             up = min(1.0, u / 0.12)
             dn = _smooth((u - 0.72) / 0.28)
-            out["lleg.knee"] = 54 * (1 - up) + 66 * up * (1 - dn) + 14 * dn
-            out["rleg.knee"] = 54 * (1 - up) + 40 * up * (1 - dn) + 14 * dn
+            k0 = 0.65 * (1 - up)
+            out["root.squash"] = 0.08 * k0 + (out["root.squash"] - 0.2 * k0)
+            out["torso.pitch"] = 8 * k0 - 7 * up * (1 - dn) + 6 * dn
+            out["head.nod"] = 3 * k0 - 10 * up * (1 - dn)
+            # arms out to the sides and up with bent elbows (a "W"), never straight up against the neck
+            out["arms.swing"] = -30 * k0 + 24 * up * (1 - 0.4 * dn)
+            out["arms.raise"] = 14 + 96 * up * (1 - 0.35 * dn)
+            out["lleg.knee"] = 52 * (1 - up) + 66 * up * (1 - dn) + 14 * dn
+            out["rleg.knee"] = 52 * (1 - up) + 40 * up * (1 - dn) + 14 * dn
             out["lleg.foot"] = out["rleg.foot"] = 26 * up * (1 - dn)
-            return _FLW.elbows(32 * (1 - up) + 14 * up, out=out)
+            return _FLW.elbows(36 * (1 - up) + 58 * up * (1 - 0.3 * dn), out=out)
         u = (tt - t_land) / 0.6
         w = math.exp(-3.2 * u) * math.cos(6.5 * u) * (1 - u) * _smooth(u / 0.05)
-        out["root.squash"] *= 0.45
-        return _FLW.elbows(26 * (1 - _smooth(u / 0.7)), out=_FLW.crouch(26 * max(0.0, w), out))
+        e = (1 - _smooth(u / 0.7))
+        out.update({"root.squash": 0.1 * w, "torso.pitch": 7 * w, "head.nod": 4 * w,
+                    "arms.swing": 14 * e, "arms.raise": 14 + 54 * e * math.exp(-2.2 * u) + 12 * w})
+        return _FLW.elbows(40 * e, out=_FLW.crouch(26 * max(0.0, w), out))
 
     def _jump0(actor, tt):
         if tt <= t or tt >= t_land + 0.6:

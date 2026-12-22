@@ -767,8 +767,8 @@ character files are not changed, and the standing pose is the approved one). Joi
   about 2.1-2.7, scurry about 4. Faster `speed` / `pace` makes the steps longer first; `check` complains when
   the legs would have to flutter.
 - A run that starts from standing dips into the first push; one that ends takes two braking steps, leans back and
-  settles. Each real landing writes a `step` event, so step sounds, grass bits and the contact shadows sit
-  exactly on the contacts. The bake carries `"feet": [[x, y, sole height, planted], ...]` per friend and frame.
+  settles. Each real landing writes a `step` event, so step sounds and the contact shadows sit
+  exactly on the contacts (no dust puffs on these steps). The bake carries `"feet": [[x, y, sole height, planted], ...]` per friend and frame.
 - Personalities are in `flow.STYLES` (cad, sink, lift, elbow, asym, twist ...): nubi eager, moko heavy and
   bouncy, lolo light and quick, mellow slow and heavy, tali long legs, pipo quick little steps.
 - Soft parts trail behind (ears, tail, gills; spring simulation in the renderer). A character mesh with vertex
