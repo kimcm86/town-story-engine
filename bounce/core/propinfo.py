@@ -44,6 +44,10 @@ PROPS = {
     "bike":         dict(size=(0.7, 4.6, 3.0)),
     "swing_set":    dict(size=(10.0, 4.0, 7.0)),
     "swing_frame":  dict(size=(10.0, 4.0, 7.0)),          # swing_set without seats ("swing" verb, moves/swing.py)
+    # the kids swing (2026-12-22): a frame sized for the big-headed friends (bar 9.9 up, seats 6.2 apart). Use it
+    # instead of swing_set in kids plans; "sit" / "swing" on "swing1" / "swing2" work the same.
+    "swing_set_kids": dict(size=(15.0, 5.6, 10.3)),
+    "swing_frame_kids": dict(size=(15.0, 5.6, 10.3)),
     "bleachers":    dict(size=(12.0, 6.0, 4.5)),
     "stairs":       dict(size=(5.0, 6.0, 3.0)),
     "remote_floor": dict(size=(0.4, 1.3, 0.18)),
@@ -71,6 +75,7 @@ PROPS = {
     "door_leaf":    dict(size=(3.6, 0.4, 5.6)),
     "statue_broken": dict(size=(4.4, 4.4, 8.4)),
     "puddle":       dict(size=(4.4, 4.4, 0.1)),
+    "puddle_kids":  dict(size=(4.6, 4.4, 0.1)),          # light-blue friendly puddle for kids scenes (splash)
     "fallen_slab":  dict(size=(9.0, 7.0, 7.5)),
     "map_paper":    dict(size=(1.5, 0.05, 1.15), hand=True),
     "map_stack":    dict(size=(2.6, 2.0, 9.8)),
@@ -128,6 +133,8 @@ PROPS = {
 for _c in ("red", "blue"):                                # moving seat + two ropes, origin at the top bar;
     for _h in (55, 100, 150, 190):                        # the number = half the rope distance x 100
         PROPS["swing_seat_%s_%d" % (_c, _h)] = dict(size=(_h / 50.0 + 0.3, 0.6, 0.2))
+    for _h in range(150, 261, 10):                        # the same for swing_set_kids (longer ropes)
+        PROPS["swing_seatk_%s_%d" % (_c, _h)] = dict(size=(_h / 50.0 + 0.3, 0.7, 0.2))
 HAND = {k for k, v in PROPS.items() if v.get("hand")}
 
 # Furniture tops per set: name -> (x0, y0, x1, y1, z). A prop "on" one gets z = top and x/y clamped inside.
@@ -148,6 +155,8 @@ SEATS = {
     "map_room": {"chair": (0.0, -6.4, 0.0, 1.6)},
 }
 SWING_SEATS = ((-2.2, 0.0), (2.2, 0.0))       # seat offsets inside a swing_set prop; seat top 1.66
+SWING_SEATS_KIDS = ((-3.1, 0.0), (3.1, 0.0))  # ... inside a swing_set_kids prop; seat top 1.66
+SWING_PROPS = ("swing_set", "swing_set_kids")
 
 
 def seat(set_name, name, props=()):
@@ -156,8 +165,8 @@ def seat(set_name, name, props=()):
     if name.startswith("swing"):
         k = int(name[5:] or 1) - 1
         for p in props:
-            if p.get("prop") == "swing_set":
-                ox, oy = SWING_SEATS[k]
+            if p.get("prop") in SWING_PROPS:
+                ox, oy = (SWING_SEATS_KIDS if p["prop"] == "swing_set_kids" else SWING_SEATS)[k]
                 c, s = math.cos(math.radians(p.get("yaw", 0))), math.sin(math.radians(p.get("yaw", 0)))
                 x, y = p["pos"][0] + ox * c - oy * s, p["pos"][1] + ox * s + oy * c
                 return dict(x=x, y=y, yaw=p.get("yaw", 0), h=1.66)

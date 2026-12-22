@@ -378,6 +378,47 @@ def _swing_seat(color, half):
     return build_
 
 
+def _swing_frame_kids(k):
+    """The kids swing frame (2026-12-22): big enough for the friends (bar 9.9 up, 15 wide), round soft posts in a
+    warm honey wood with rounded caps, two A-frames and a thick top bar with rope rings."""
+    wood, cap = "#d9a05b", "#f2c98a"
+    for x in (-6.9, 6.9):
+        for dy in (-2.6, 2.6):
+            ang = math.degrees(math.atan2(dy, 10.0))
+            k.cyl(0.3, 10.4, (x, dy * 0.5, 4.95), wood, rot=(-ang, 0, 0), sides=14, rough=0.7)
+            k.sphere(0.36, (x, dy, 0.1), cap, scale=(1, 1, 0.55), rough=0.7)             # soft feet
+        k.sphere(0.46, (x, 0, 9.98), cap, rough=0.6)                                     # round joint caps
+        k.cyl(0.14, 2.9, (x, 0, 4.4), wood, rot=(90, 0, 0), sides=10, rough=0.7)         # cross brace
+    k.cyl(0.26, 13.8, (0, 0, 9.9), wood, rot=(0, 90, 0), sides=14, rough=0.7)
+
+
+def swing_frame_kids(k):
+    """swing_set_kids without the seats and ropes (the "swing" verb adds moving swing_seatk_* props)."""
+    _swing_frame_kids(k)
+
+
+def swing_set_kids(k):
+    """The kids swing standing still: frame + two seats (red, blue) on ropes 2 x 1.9 apart."""
+    _swing_frame_kids(k)
+    for x, col in ((-3.1, "#ef6a5e"), (3.1, "#4f9df0")):
+        _swing_seat_kids(col, 1.9)(k, (x, 0, 9.9))
+
+
+def _swing_seat_kids(color, half):
+    """One kids seat: a rounded board on two thick ropes with knots. Origin = the pivot on the top bar (z 9.9 in
+    swing_set_kids space). half = half the distance between the ropes."""
+    def build_(k, at=(0, 0, 0)):
+        rope = "#efe2c8"
+        L = 9.9 - 1.66
+        ox, oy, oz = at
+        for dx in (-half, half):
+            k.cyl(0.075, L + 0.1, (ox + dx, oy, oz - L / 2), rope, sides=8, rough=0.8)
+            k.sphere(0.15, (ox + dx, oy, oz - L - 0.16), rope, rough=0.8)                # knot under the board
+            k.torus(0.16, 0.05, (ox + dx, oy, oz - 0.12), "#b9c2cc", rot=(90, 0, 0), seg=14, ring=6)   # ring on the bar
+        k.box((2 * half + 0.5, 0.75, 0.16), (ox, oy, oz - L - 0.08), color, bevel=0.07, rough=0.45)
+    return build_
+
+
 def bleachers(k):
     for i in range(4):
         z = 0.9 + i * 1.0
@@ -620,6 +661,18 @@ def puddle(k):
     k.cyl(1.4, 0.06, (0.4, -0.5, 0.045), "#27507d", rough=0.04, bevel=0.0, sides=24)
     k.torus(1.0, 0.05, (0.3, 0.2, 0.08), "#9cc3e6", rough=0.1)
     k.torus(1.6, 0.04, (0.3, 0.2, 0.08), "#7ea7cf", rough=0.1)
+
+
+def puddle_kids(k):
+    """A friendly light-blue puddle for kids scenes (2026-12-22): a soft blob of overlapping rounds, a paler
+    sky patch, a little white glint and one faint ripple. Same footprint as puddle (4.4)."""
+    water, pale, edge = "#8fd6f7", "#c4ecfd", "#6fc3ee"
+    for (x, y, r) in ((0.0, 0.0, 1.75), (0.95, 0.5, 1.15), (-1.0, -0.35, 1.1), (0.3, -0.95, 1.0), (-0.45, 0.95, 0.95)):
+        k.cyl(r + 0.1, 0.04, (x, y, 0.03), edge, rough=0.25, bevel=0.0, sides=28)        # darker soft rim
+        k.cyl(r, 0.05, (x, y, 0.04), water, rough=0.12, bevel=0.0, sides=28)
+    k.cyl(1.0, 0.05, (-0.25, 0.3, 0.048), pale, rough=0.1, bevel=0.0, sides=24).scale = (1.25, 0.8, 1.0)
+    k.cyl(0.3, 0.05, (0.75, 0.7, 0.052), "#ffffff", rough=0.1, bevel=0.0, sides=16).scale = (1.5, 0.6, 1.0)
+    k.torus(1.25, 0.035, (0.1, -0.1, 0.075), "#dff5ff", rough=0.15)
 
 
 def fallen_slab(k):
@@ -1041,10 +1094,14 @@ BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and name 
     "swing_set bleachers stairs marker pool_noodle oven_mitt mailbag microphone soccer_ball ball big_tree cereal_bowl wedding_arch "
     "rocking_chair shelf_photo sandbox slide jungle_gym exam_bed medical_cabinet maze_door maze_slab door_leaf "
     "statue_broken puddle fallen_slab map_paper map_stack map_pile pizza_box_open finish_ribbon finish_ribbon_low "
-    "stepping_stones umbrella umbrella_down sled sled_pull snowman swing_frame").split()}
+    "stepping_stones umbrella umbrella_down sled sled_pull snowman swing_frame swing_frame_kids swing_set_kids "
+    "puddle_kids").split()}
 for _cn, _cc in (("red", "#ef4444"), ("blue", "#3b82f6")):
     for _h in (55, 100, 150, 190):
         BUILDERS["swing_seat_%s_%d" % (_cn, _h)] = _swing_seat(_cc, _h / 100.0)
+for _cn, _cc in (("red", "#ef6a5e"), ("blue", "#4f9df0")):
+    for _h in range(150, 261, 10):
+        BUILDERS["swing_seatk_%s_%d" % (_cn, _h)] = _swing_seat_kids(_cc, _h / 100.0)
 
 
 def build(name, parent=None):

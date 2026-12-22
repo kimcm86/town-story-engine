@@ -63,7 +63,7 @@ def splash_jump(a, t, height=2.2, scene=None, to=None, splash=True):
                     "lleg.swing": 26 * up * (1 - dn), "rleg.swing": -18 * up * (1 - dn),
                     "legs.raise": 12 * up * (1 - dn)}
         u = (tt - t_land) / 0.6                          # landing: deep squash, one wobble, arms flung wide
-        w = math.exp(-4.5 * u) * math.cos(9.0 * u) * (1 - u)
+        w = math.exp(-3.2 * u) * math.cos(6.5 * u) * (1 - u) * _smooth(u / 0.05)   # soft: reads for 4-5 frames
         e = (1 - _smooth(u / 0.7))
         return {"root.squash": 0.24 * w, "torso.pitch": 12 * w + 6 * e * 0, "head.nod": 10 * w,
                 "arms.swing": 82 * e * math.exp(-3 * u), "arms.raise": 32 * e + 20 * w}

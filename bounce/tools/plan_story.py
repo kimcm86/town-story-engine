@@ -738,7 +738,7 @@ def build_beat(plan, i):
             legs = [dict(t=at(v.get("at", 0.0)), to=tuple(v["to"]), kind="leap" if v["do"] == "leap" else "run",
                          gait={"walk": "walk", "scurry": "scurry"}.get(v.get("gait", v["do"]), "run"),
                          speed=v.get("speed"), pace=v.get("pace", 1.0), height=v.get("height"),
-                         lean=v.get("lean")) for v in tp]
+                         lean=v.get("lean"), land=v.get("land", "stick")) for v in tp]
             for k_, (lg, v) in enumerate(zip(legs, tp)):   # a leap runs like the leg before it
                 if lg["kind"] == "leap" and k_ > 0:
                     lg["gait"] = legs[k_ - 1]["gait"]
@@ -959,13 +959,19 @@ def build_beat(plan, i):
             on = d.get("on", "swing1")                # really swings: the seat and ropes move with the friend
             plist = list(S.props) + [p for p in b.get("props", []) if p.get("pos")]
             st_ = propinfo.seat(b.get("set", "baseplate"), on, plist)
-            sc_ = next((p.get("scale", 1.0) for p in plist if p.get("prop") == "swing_set"), 1.0)
+            sp_ = next((p for p in plist if p.get("prop") in propinfo.SWING_PROPS), {})
+            sc_ = sp_.get("scale", 1.0)
             W.release(a, t)
             if d.get("face"):
                 a.face(t, d["face"])
-            info = SW.swing(a, t, st_, scene=S, T0=T0, until=at(d["until"]) if "until" in d else None,
-                            going=bool(d.get("going")), amp=d.get("amp", 26.0), period=d.get("period", 1.5),
-                            scale=sc_)
+            if sp_.get("prop", "swing_set") == "swing_set":
+                info = SW.swing(a, t, st_, scene=S, T0=T0, until=at(d["until"]) if "until" in d else None,
+                                going=bool(d.get("going")), amp=d.get("amp", 26.0), period=d.get("period", 1.5),
+                                scale=sc_)
+            else:                                    # the kids swing: its own arc, period and rope distance
+                info = SW.swing(a, t, st_, scene=S, T0=T0, until=at(d["until"]) if "until" in d else None,
+                                going=bool(d.get("going")), amp=d.get("amp"), period=d.get("period"),
+                                scale=sc_, kind=sp_["prop"])
             swingers[int(on[5:] or 1) - 1] = info
             if not d.get("going"):
                 S.effect(info["t_sit"], "sfx", name="hit_soft_light", gain=0.4)
@@ -1159,19 +1165,21 @@ def build_beat(plan, i):
                 px, py, pz = propinfo.place_on(b.get("set", "baseplate"), pr["on"], pr.get("x"), pr.get("y"))
             else:
                 px, py, pz = (list(pr["pos"]) + [0.0])[:3]
-            if pr["prop"] == "swing_set" and swingers:   # someone swings: still frame + moving seats with ropes
+            if pr["prop"] in propinfo.SWING_PROPS and swingers:   # someone swings: still frame + moving seats with ropes
+                KS_ = SW.KINDS[pr["prop"]]
                 sc_ = pr.get("scale", 1.0)
                 nm = pr.get("name", pr["prop"])
                 said = any(w and re.search(r"\b%s" % re.escape(w), b["text"].lower()) for w in nm.lower().split())
-                S.props.append(dict(kind="lib", prop="swing_frame", name=nm, said=said, pos=(px, py, pz),
+                S.props.append(dict(kind="lib", prop=KS_["frame"], name=nm, said=said, pos=(px, py, pz),
                                     yaw=pr.get("yaw", 0), scale=sc_,
-                                    size=tuple(v * sc_ for v in propinfo.size("swing_frame"))))
+                                    size=tuple(v * sc_ for v in propinfo.size(KS_["frame"]))))
                 for k_ in (0, 1):
                     info = swingers.get(k_)
                     if info is None:
                         st_ = propinfo.seat(b.get("set", "baseplate"), "swing%d" % (k_ + 1), [dict(pr, pos=(px, py, pz))])
-                        info = dict(theta=lambda _t: 0.0, half=0.55, seat=(st_["x"], st_["y"], st_["yaw"]), scale=sc_)
-                    sp = "swing_seat_%s_%d" % ("red" if k_ == 0 else "blue", int(round(info["half"] * 100)))
+                        info = dict(theta=lambda _t: 0.0, half=1.9 if pr["prop"] != "swing_set" else 0.55,
+                                    seat=(st_["x"], st_["y"], st_["yaw"]), scale=sc_, kind=pr["prop"])
+                    sp = KS_["seat_prop"] % ("red" if k_ == 0 else "blue", int(round(info["half"] * 100)))
                     keys = SW.seat_path(info, dur, FPS)
                     S.props.append(dict(kind="lib", prop=sp, name=None, said=False, pos=tuple(keys[0][1:3]) + (keys[0][4],),
                                         yaw=pr.get("yaw", 0), scale=sc_, size=propinfo.size(sp), path=keys))

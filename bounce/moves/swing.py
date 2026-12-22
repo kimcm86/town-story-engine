@@ -30,6 +30,16 @@ import anim  # noqa: E402
 BAR_Z = 6.9          # swing_set: pivot bar height and seat top (prop space, x scale)
 SEAT_Z = 1.66
 HALVES = (0.55, 1.0, 1.5, 1.9)     # rope half-distances that exist as props (render/proplib.py swing_seat_*)
+# The kids swing (prop swing_set_kids, 2026-12-22): a frame sized for big-headed friends. The bar is higher (longer
+# ropes = a slower, wider arc), the seats are further apart, and the ropes go where a straight arm reaches them a
+# little below the shoulder, outside the cheeks, so BOTH hands show on the ropes from the front and from 3/4.
+KINDS = {
+    "swing_set": dict(bar=BAR_Z, seat=SEAT_Z, halves=HALVES, frame="swing_frame", seat_prop="swing_seat_%s_%d",
+                      seats=((-2.2, 0.0), (2.2, 0.0)), low_grip=False, amp=26.0, period=1.5, hang=0.0),
+    "swing_set_kids": dict(bar=9.9, seat=1.66, halves=tuple(h / 100.0 for h in range(150, 261, 10)),
+                           frame="swing_frame_kids", seat_prop="swing_seatk_%s_%d",
+                           seats=((-3.1, 0.0), (3.1, 0.0)), low_grip=True, amp=27.0, period=2.0, hang=0.2),
+}
 
 
 def _smooth(u):
@@ -57,13 +67,21 @@ def _shape(avatar):
     return anim.TORSO_H, -1.0, anim.PARTS, (0.5, 0.0, -1.5), 0.6
 
 
-def rope_half(avatar, scale=1.0):
-    head = _shape(avatar)[4]
+def rope_half(avatar, scale=1.0, kind=None):
+    K = KINDS[kind or "swing_set"]
+    th, _tb, parts, f0, head = _shape(avatar)
     want = (head + 0.2) / scale                       # the prop is scaled with the swing set
-    for h in HALVES:
+    if K["low_grip"]:                                 # where a straight arm, a little below level, meets the rope
+        sx = abs(parts["Right Arm"][0][0])
+        La = math.sqrt(sum(v * v for v in f0)) * 0.97
+        want = max((head + 0.12) / scale, (sx + 0.9 * La) / scale)
+        reach = (sx + 0.985 * La) / scale
+        ok = [h for h in K["halves"] if want - 1e-6 <= h <= reach] or [h for h in K["halves"] if h <= reach]
+        return ok[0] if ok and ok[0] >= want - 1e-6 else (ok[-1] if ok else K["halves"][0])
+    for h in K["halves"]:
         if h >= want - 1e-6:
             return h
-    return HALVES[-1]
+    return K["halves"][-1]
 
 
 def _torso(pitch):
@@ -72,7 +90,7 @@ def _torso(pitch):
     return anim._euler(anim.joint_eulers(p)["Torso"])
 
 
-def _solve_arm(side, target, f0):
+def _solve_arm(side, target, f0, sw0=40):
     """(swing, raise) deg of the arm so that its fist (f0 from the shoulder, right-arm values) points at `target`
     (shoulder -> point, torso frame)."""
     name = "Left Arm" if side == "l" else "Right Arm"
@@ -89,7 +107,7 @@ def _solve_arm(side, target, f0):
         q = anim._mv(M, f)
         return sum((q[k] - tgt[k]) ** 2 for k in range(3))
     best = (1e9, 150.0, 20.0)
-    for sw in range(40, 211, 10):
+    for sw in range(sw0, 211, 10):
         for ra in range(-30, 111, 10):
             e = err(sw, ra)
             if e < best[0]:
@@ -107,13 +125,18 @@ def _solve_arm(side, target, f0):
     return sw, ra
 
 
-def swing(a, t, seat, scene=None, T0=0.0, until=None, going=False, amp=26.0, period=1.5, scale=1.0):
+def swing(a, t, seat, scene=None, T0=0.0, until=None, going=False, amp=None, period=None, scale=1.0, kind=None):
     """seat: dict(x, y, yaw) of the seat middle (propinfo.seat). Returns dict(theta=fn(t) deg (+ = forward),
-    half=rope half-distance, t_sit=time the friend is on the seat)."""
+    half=rope half-distance, t_sit=time the friend is on the seat). kind: the swing prop (KINDS)."""
+    K = KINDS[kind or "swing_set"]
+    BAR_Z, SEAT_Z = K["bar"], K["seat"]
+    amp = K["amp"] if amp is None else amp
+    period = K["period"] if period is None else period
+    hang = K["hang"]                                  # > 0: lingers at each end of the arc, quick through the middle
     dur = scene.duration if scene is not None else 4.0
     until = dur + 1.0 if until is None else until
     th, tb, parts, f0, _head = _shape(a.avatar)
-    half_prop = rope_half(a.avatar, scale)
+    half_prop = rope_half(a.avatar, scale, kind)
     half = half_prop * scale                          # world distance from the seat middle to a rope
     Lr = (BAR_Z - SEAT_Z) * scale                     # seat top -> bar
     v0 = (0.0, 0.45 * getattr(a, "size", 1.0), -tb)   # seat point -> torso centre, torso frame (sits forward)
@@ -145,7 +168,8 @@ def swing(a, t, seat, scene=None, T0=0.0, until=None, going=False, amp=26.0, per
         return amp * k
 
     def psi(tt):
-        return psi0 + om_ * tt
+        p_ = psi0 + om_ * tt
+        return p_ + hang * math.sin(2 * p_) if hang else p_      # slow near +-90 deg (the ends), fast at the bottom
 
     def theta(tt):
         return -amp_at(tt) * math.sin(psi(tt))
@@ -170,10 +194,13 @@ def swing(a, t, seat, scene=None, T0=0.0, until=None, going=False, amp=26.0, per
                 # rope: (sgn*half, 0, lam); the point at arm's length from the shoulder, upper one
                 dx, dy = sgn * half - shw[0], -shw[1]
                 rr = Lf * Lf - dx * dx - dy * dy
-                lam = shw[2] + (math.sqrt(rr) if rr > 0 else 0.35)
+                if K["low_grip"]:                     # the lower point: hands out to the sides under the cheeks
+                    lam = shw[2] - (math.sqrt(rr) if rr > 0 else 0.0)
+                else:
+                    lam = shw[2] + (math.sqrt(rr) if rr > 0 else 0.35)
                 lam = max(0.4, min(Lr - 0.2, lam))
                 tw = (sgn * half - shw[0], -shw[1], lam - shw[2])
-                res[side] = _solve_arm(side, anim._mv(Tt, tw), f0)
+                res[side] = _solve_arm(side, anim._mv(Tt, tw), f0, -60 if K["low_grip"] else 40)
             arm_cache[key] = res
         return arm_cache[key]
 
@@ -207,7 +234,7 @@ def swing(a, t, seat, scene=None, T0=0.0, until=None, going=False, amp=26.0, per
         # seat frame (x right, y forward) -> world
         wx = sx + c[0] * cy - y2 * sn
         wy = sy + c[0] * sn + y2 * cy
-        return p, (wx, wy, SEAT_Z * scale + z2)
+        return p, (wx, wy, SEAT_Z * scale + z2)   # (BAR_Z, SEAT_Z: this swing kind's own)
 
     cache = {}
 
@@ -251,13 +278,13 @@ def swing(a, t, seat, scene=None, T0=0.0, until=None, going=False, amp=26.0, per
     if not going:
         a.event(t1, "takeoff")
         a.event(t2, "sit")
-    a._swing = dict(theta=theta, half=half_prop, t_sit=max(0.0, t2), seat=(sx, sy, syaw), scale=scale)
+    a._swing = dict(theta=theta, half=half_prop, t_sit=max(0.0, t2), seat=(sx, sy, syaw), scale=scale, kind=kind)
     return a._swing
 
 
 def seat_path(info, dur, fps=24, bar=None):
     """Per-frame keys (t, x, y, yaw, z, pitch) of a swing_seat_* prop that follows theta(t)."""
     sx, sy, syaw = info["seat"]
-    z = BAR_Z * info.get("scale", 1.0)
+    z = KINDS[info.get("kind") or "swing_set"]["bar"] * info.get("scale", 1.0)
     n = int(math.ceil((dur + 0.2) * fps)) + 1
     return [(i / fps, sx, sy, syaw, z, info["theta"](i / fps)) for i in range(n)]

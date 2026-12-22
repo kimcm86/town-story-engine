@@ -742,3 +742,20 @@ By hand (the engine does not place friends): umbrella `under_spots` move out a l
 needs the straight-down test picture again. Restage old plans before turning `heights` on: bigger bodies can block a
 lens or touch a neighbour (`check` reports it). The old snappy `walk` (no `"motion": "smooth"`) never fitted kids legs
 (it steps with Roblox leg length): use smooth motion with heights.
+
+### Kids motion polish (2026-12-22, second pass)
+
+- **Splash.** Use the prop `puddle_kids` (friendly light blue, soft blob shape) in kids scenes; `puddle` is the dark
+  maze puddle. The `splash` effect is now a little crown: translucent light-blue drops thrown up in a ring (every
+  other one higher), a low water sheet that opens under them, tiny droplets, one wide ripple at once and a second
+  small ripple 0.3 s later (`bounce/render/kidfx.py`). The landing squash is softer and reads for 4-5 frames.
+  `{"prop": "puddle_kids", "name": "puddle", "pos": [0, 0, 0]}` + `{"who": "lolo", "do": "splash", "at": "w1"}`
+- **Swing.** Use the prop `swing_set_kids` in kids scenes: a frame sized for the friends (bar 9.9 up, 15 wide, seats
+  at x -3.1 / +3.1 of the prop, round honey-wood posts). `sit` / `swing` on `"swing1"` / `"swing2"` work as before;
+  stand the friend 1.5 studs in front of the seat. On this swing both hands hold the ropes out to the sides, a
+  little below the shoulders and outside the cheeks, so both show from the front and from 3/4; the ropes are set
+  at that reach for each friend. The arc is wider and slower (27 deg on the longer ropes, period 2.0 s) and lingers
+  a little at each end. `"amp"` / `"period"` still override. The old `swing_set` keeps its own size and motion.
+- **Leap.** A `leap` that ends the trip now HOLDS the landing: a soft deep squash with the arms out for balance
+  (0.5 s), then a happy bounce-up with both arms thrown up, and it settles. `"land": "steps"` on the leap gives the
+  old two small steps instead. A leap followed by another `run` verb runs on as before.
