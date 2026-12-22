@@ -511,22 +511,11 @@
      "do": "walk",
      "to": [
       8.25,
-      5.0
+      30
      ],
      "at": 0,
      "speed": 1.45,
      "from": "moving",
-     "through": true
-    },
-    {
-     "who": "mellow",
-     "do": "walk",
-     "to": [
-      8.25,
-      30
-     ],
-     "at": 0.69,
-     "speed": 2.0,
      "through": true
     },
     {
@@ -725,22 +714,11 @@
      "do": "walk",
      "to": [
       8.25,
-      13.0
+      40
      ],
      "at": 0,
      "speed": 1.14,
      "from": "moving",
-     "through": true
-    },
-    {
-     "who": "mellow",
-     "do": "walk",
-     "to": [
-      8.25,
-      40
-     ],
-     "at": 0.88,
-     "speed": 2.0,
      "through": true
     },
     {
@@ -1380,22 +1358,11 @@
      "do": "walk",
      "to": [
       8.25,
-      49.6
+      70
      ],
      "at": 0,
      "speed": 1.2,
      "from": "moving",
-     "through": true
-    },
-    {
-     "who": "mellow",
-     "do": "walk",
-     "to": [
-      8.25,
-      70
-     ],
-     "at": 0.83,
-     "speed": 2.0,
      "through": true
     },
     {

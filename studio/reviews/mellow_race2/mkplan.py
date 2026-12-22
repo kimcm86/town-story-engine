@@ -80,9 +80,7 @@ def MW(i, y_to):
     """Mellow's walk of beat i along his lane: an opening stretch at its own speed (sets the step phase), then W."""
     if str(i) not in MPH:
         return [Wk("mellow", [LX["mellow"], y_to], 0, **TH)]
-    d_, v_ = MPH[str(i)]
-    return [Wk("mellow", [LX["mellow"], MY[i] + d_], 0, speed=v_, **TH),
-            Wk("mellow", [LX["mellow"], y_to], round(d_ / v_, 2), through=True)]
+    return [Wk("mellow", [LX["mellow"], y_to], 0, **dict(TH, speed=MPH[str(i)][1]))]
 
 
 LOOK = lambda who, tg, at=0, **k: dict({"who": who, "do": "look_at", "target": tg, "at": at}, **k)
