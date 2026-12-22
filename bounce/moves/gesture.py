@@ -42,6 +42,51 @@ def _squash(a, t0, t1, amt, ramp=0.16):
         return {"root.squash": amt * k} if k > 0 else {}
 
 
+_AIM = {}
+
+
+def _hand_at(avatar, side, sw, ra, tw=0.0):
+    """Fist point in the friend's own space (x right, y forward, z up from the feet) for an arm pose."""
+    import anim
+    info = AC.avatar_info(avatar)
+    p = {c: 0.0 for c in anim.ALL}
+    arm = "rarm" if side > 0 else "larm"
+    p[arm + ".swing"], p[arm + ".raise"], p[arm + ".twist"] = sw, ra, tw
+    nm = "Right Arm" if side > 0 else "Left Arm"
+    M = anim.joint_matrix(nm, anim.joint_eulers(p)[nm])
+    ap, fp = list(info["arm"]), list(info["fist"])
+    ap[0], fp[0] = side * abs(ap[0]), side * abs(fp[0])
+    v = anim.mat_vec(M, tuple(fp[i] - ap[i] for i in range(3)))
+    return tuple(ap[i] + v[i] for i in range(3))
+
+
+def _aim(a, side, point):
+    """{arm.swing, arm.raise, arm.twist} that brings the fist of that arm closest to `point` (the friend's own
+    space, studs at scale 1). The friends' arms are short and rigid, so this is a search, not a formula."""
+    key = (a.avatar, side, tuple(round(v, 2) for v in point))
+    if key not in _AIM:
+        best = None
+        for sw in range(-30, 171, 6):
+            for ra in range(-30, 91, 6):
+                for tw in range(-72, 73, 6):
+                    h = _hand_at(a.avatar, side, sw, ra, tw)
+                    d = sum((h[i] - point[i]) ** 2 for i in range(3)) + 2e-5 * (abs(sw) + 2 * abs(ra) + abs(tw))
+                    if best is None or d < best[0]:
+                        best = (d, sw, ra, tw)
+        _AIM[key] = best[1:]
+    arm = "rarm" if side > 0 else "larm"
+    return {arm + ".swing": float(_AIM[key][0]), arm + ".raise": float(_AIM[key][1]), arm + ".twist": float(_AIM[key][2])}
+
+
+def _head_box(a):
+    import json
+    p = os.path.join(AC.ROOT, "assets", "avatars_classic", a.avatar, "avatar.json")
+    try:
+        return json.load(open(p))["boxes"]["Head"]
+    except Exception:
+        return [[-1.2, -1.2, 2.5], [1.2, 1.5, 4.9]]
+
+
 def _side_of(a, t, xy):
     """(+1 right / -1 left, angle to the friend's right in deg) of a world point."""
     ang = A._local_angle(a, t, xy)
@@ -57,7 +102,7 @@ def surprise(a, t, face="surprise", amount=1.0):
     act.no_blink.append((t - 0.25, t + 1.5))
     k = amount
     a.move(t, 0.13, dict(_pitch(-4 * k), **{"head.nod": -3 * k}))    # a tiny pull back
-    a.move(t + 0.27, 0.22, dict(_pitch(9 * k), **{"head.nod": 2 * k}))           # 3. the body leans in
+    a.move(t + 0.27, 0.22, dict(_pitch(9 * k), **{"head.nod": -4 * k}))          # 3. the body leans in, chin up
     a.move(t + 0.42, 0.2, {"arms.raise": (30 * k, 30 * k), "arms.swing": (24 * k, 24 * k)})   # 4. hands come up
     a.move(t + 0.95, 0.5, dict(_pitch(5 * k), **{"arms.raise": (16 * k, 16 * k), "arms.swing": (14 * k, 14 * k)}))
     return t + 0.7
@@ -85,7 +130,7 @@ def worry(a, t, face="concern", hands=True, until=None):
     pose = dict(_pitch(0), **{"head.nod": 0, "head.tilt": 0})
     if hands:
         hands_together(a, t + 0.36)
-        pose.update({"larm.swing": 0, "rarm.swing": 0, "larm.raise": 0, "rarm.raise": 0})
+        pose.update(dict(_aim(a, 1, (0.1, 1.05, 2.0)), **_aim(a, -1, (-0.1, 1.05, 2.0))))
     if until is not None:
         _release(a, until, pose)
     return t + 0.7
@@ -127,8 +172,10 @@ def cheek(a, t, side="r", until=None):
     """One hand to the cheek, the head rests against it."""
     s = 1 if str(side).lower().startswith("r") else -1
     arm = "rarm" if s > 0 else "larm"
-    pose = {arm + ".swing": 14, arm + ".raise": 150, "head.tilt": 9 * s}
-    a.move(t, 0.32, {arm + ".swing": 14, arm + ".raise": 150})
+    lo, hi = _head_box(a)
+    up = _aim(a, s, (s * min(1.25, hi[0] * 0.72), hi[1] * 0.5, lo[2] + 0.3 * (hi[2] - lo[2])))
+    pose = dict(up, **{"head.tilt": 9 * s})
+    a.move(t, 0.32, up)
     a.move(t + 0.14, 0.3, {"head.tilt": 9 * s})
     if until is not None:
         _release(a, until, pose)
@@ -136,7 +183,7 @@ def cheek(a, t, side="r", until=None):
 
 
 def hands_together(a, t, until=None):
-    pose = {"larm.swing": 60, "rarm.swing": 60, "larm.raise": -30, "rarm.raise": -30}
+    pose = dict(_aim(a, 1, (0.1, 1.05, 2.0)), **_aim(a, -1, (-0.1, 1.05, 2.0)))
     a.move(t, 0.3, pose)
     if until is not None:
         _release(a, until, pose)
@@ -148,7 +195,7 @@ def hug_turn(a, t, away_from=None, turn=30.0, until=None):
     s = 1
     if away_from is not None:
         s = -_side_of(a, t, away_from)[0]              # +1 = turn to own right
-    hug = {"larm.swing": 76, "rarm.swing": 76, "larm.raise": -32, "rarm.raise": -32}
+    hug = dict(_aim(a, 1, (0.22, 0.95, 2.3)), **_aim(a, -1, (-0.22, 0.95, 2.3)))
     a.move(t, 0.26, hug)
     a.move(t + 0.12, 0.3, dict(_pitch(6), **{"torso.twist": -16 * s}))
     yaw0 = a.value("root.yaw", t)
@@ -238,8 +285,8 @@ def verb(S, a, d, t, at, actors, dur):
             eyes = d.get("only") == "eyes"
             act.look(t, d.get("target"), head=0.0 if eyes else d.get("head"), body=0.0 if eyes else d.get("body"),
                      until=until, speed=d.get("speed", 1.0))
-            if until is not None and d.get("back", True) and until < dur - 0.2:
-                act.look(until, d.get("then"), auto=d.get("then") is None)
+            if until is not None and until < dur - 0.2:      # then: "then" target, or back to whoever acts
+                act.look(until, d.get("then"), auto=d.get("then") is None, resume=d.get("then") is None)
     elif v == "blink":
         act.blink(t, d.get("dur", 0.18))
     elif v == "wink":

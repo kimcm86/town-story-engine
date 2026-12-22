@@ -27,9 +27,10 @@ RATE = 48                    # samples per second of the gaze tracks
 
 # Friends whose eyes are a dark bead (almost no white): a turned eyeball does not read. They turn the head more.
 BEAD = {"lolo"}
-EYE_MAX = (26.0, 15.0)       # the eyeball turns at most this far (deg right/left, up/down)
-HEAD_MAX = (50.0, 18.0)
-TORSO_MAX = 12.0
+SMALL = {"mellow"}           # small eyes on the sides of the head: the turn shows only in close-ups; more head
+EYE_MAX = (24.0, 15.0)       # the eyeball turns at most this far (deg right/left, up/down)
+HEAD_MAX = (36.0, 18.0)
+TORSO_MAX = 10.0
 
 
 def _load_expr():
@@ -88,9 +89,11 @@ class Act:
         self.reacts = []         # extra body keys of the listener (set in finalize)
 
     # ---- authoring
-    def look(self, t, target, head=None, body=None, until=None, auto=False, speed=1.0):
+    def look(self, t, target, head=None, body=None, until=None, auto=False, speed=1.0, resume=False):
+        """resume=True: an automatic look placed where an explicit one ends; a listening friend turns it into
+        "back to whoever acts" (target is only used when nobody listens)."""
         self.looks.append(dict(t=max(0.0, t), target=target, head=head, body=body, until=until, auto=auto,
-                               speed=speed))
+                               speed=speed, resume=resume))
 
     def stage(self, t, name, lid=0.0, brow=0.08, mouth=0.3, d=(0.14, 0.18, 0.24)):
         """The face `name` arrives in stages: lids start at t + lid, brows at t + brow, the mouth at t + mouth.
@@ -221,15 +224,18 @@ def _angles(a, bs, pt):
 
 def _auto_looks(S, actors, acting, focus, dur, seed):
     """focus: [(t, who or target string)] sorted. Adds automatic looks + small reactions to every acting friend
-    that has `listen` on. Explicit looks win: an automatic look is dropped inside an explicit look's window."""
+    that has `listen` on. Explicit looks win: an automatic look is dropped inside an explicit look's window (and
+    in the 0.6 s before it); when an explicit look ends (`until`) the friend looks back at whoever acts."""
     names = [n for n in actors if not getattr(actors[n], "extra", False)]
     for li, name in enumerate(sorted(acting)):
         act = get(actors[name])
         if not act.listen:
             continue
         rnd = random.Random(zlib.crc32(name.encode()) * 31 + seed)
-        base_delay = 0.12 + 0.13 * ((zlib.crc32(name.encode()) + seed) % 3) + 0.05 * li
-        explicit = sorted((lk["t"], lk["until"] if lk["until"] is not None else 1e9) for lk in act.looks if not lk["auto"])
+        base_delay = 0.10 + 0.10 * ((zlib.crc32(name.encode()) + seed) % 3) + 0.03 * li
+        explicit = sorted((lk["t"], lk["until"] if lk["until"] is not None else 1e9) for lk in act.looks
+                          if not lk["auto"])
+        resumes = [lk for lk in act.looks if lk.get("resume")]
 
         def free(t):
             # an explicit look holds until its `until`, or else until the next focus change after it
@@ -237,24 +243,36 @@ def _auto_looks(S, actors, acting, focus, dur, seed):
                 if t1 >= 1e9:
                     nxt = [ft for ft, _w in focus if ft > t0 + 0.05]
                     t1 = nxt[0] if nxt else 1e9
-                if t0 - 0.05 <= t < t1:
+                if t0 - 0.6 <= t < t1:
                     return False
             return True
         for k, (t, who) in enumerate(focus):
-            t_end = focus[k + 1][0] if k + 1 < len(focus) else dur
+            t_end = focus[k + 1][0] if k + 1 < len(focus) else dur + 1.0
+            mine = [lk for lk in resumes if t <= lk["t"] < t_end]
             if who == name:                              # the one acting: looks at the others in turn
                 others = [n for n in names if n != name and actors[n].visible_at(t)]
                 if not others:
                     continue
                 rnd.shuffle(others)
-                tt, j = t + 0.25, 0
-                while tt < t_end - 0.4:
-                    if free(tt):
-                        act.look(tt, others[j % len(others)], auto=True)
-                    j += 1
-                    tt += rnd.uniform(1.3, 2.0)
+                marks = sorted([(t + 0.25, None)] + [(lk["t"], lk) for lk in mine], key=lambda m: m[0])
+                j = 0
+                for q, (tt, lk) in enumerate(marks):
+                    stop = marks[q + 1][0] if q + 1 < len(marks) else t_end
+                    if lk is not None:                   # an explicit look ends here: on to the next friend
+                        lk["target"] = others[j % len(others)]
+                        j += 1
+                        tt += rnd.uniform(1.0, 1.5)
+                    while tt < stop - 0.25:
+                        if free(tt):
+                            act.look(tt, others[j % len(others)], auto=True)
+                            j += 1
+                            tt += rnd.uniform(1.0, 1.5)
+                        else:
+                            tt += 0.3
                 continue
-            dl = base_delay + rnd.uniform(0.0, 0.12)
+            for lk in mine:
+                lk["target"] = who
+            dl = base_delay + rnd.uniform(0.0, 0.08)
             t0 = t + dl if t > 0.05 else 0.0             # a beat that opens on a focus: already looking
             tgt = who
             if free(t0):
@@ -263,11 +281,11 @@ def _auto_looks(S, actors, acting, focus, dur, seed):
                     act.reacts.append(dict(t=t0, target=tgt, lean=rnd.uniform(2.5, 4.5), tilt=rnd.choice((-1, 1)) * rnd.uniform(3.0, 6.0)))
                 else:
                     act.reacts.append(dict(t=-1.0, target=tgt, lean=rnd.uniform(1.5, 3.0), tilt=rnd.choice((-1, 1)) * rnd.uniform(2.0, 4.0)))
-            # once in a while: a short look at what the speaker holds, eyes only, then back
+            # once in a while: a short look at what the speaker holds, eyes first, then back
             if who in actors and getattr(actors[who], "held", None):
                 tg = t0 + rnd.uniform(1.3, 2.2)
                 while tg < t_end - 0.9:
-                    if free(tg) and free(tg + 0.7):
+                    if free(tg) and free(tg + 0.8):
                         act.look(tg, "hand:" + who, head=0.25, body=0.0, auto=True)
                         act.look(tg + rnd.uniform(0.55, 0.8), tgt, auto=True)
                     tg += rnd.uniform(2.2, 3.4)
@@ -323,7 +341,7 @@ def _build_actor(S, actors, bases, name, a, n, dur, seed):
             if t < lk["t"] and lk["t"] > 0.02:
                 break
             dy, dp = arr[i]
-            hs = lk["head"] if lk["head"] is not None else (0.82 if bead else 0.6)
+            hs = lk["head"] if lk["head"] is not None else (0.82 if bead else 0.72 if a.avatar in SMALL else 0.6)
             bsr = lk["body"] if lk["body"] is not None else 0.14
             sp = lk["speed"]
             if lk["t"] <= 0.02:
