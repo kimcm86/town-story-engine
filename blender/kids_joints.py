@@ -42,7 +42,8 @@ FLOPS = {
             + [("Tail", "Torso", (0, -0.5, 1.08), (0, -1.5, 1.25), 0.55, 2.4, 0.35, 24)],
     "tali": _sides("Ear", "Head", (1.0, -0.12, 3.6), (1.75, -0.12, 3.5), 0.85, 3.0, 0.35, 22),
 }
-GROUP_FLOPS = (("Left Ear", "Head", 2.6, 0.32, 34), ("Right Ear", "Head", 2.6, 0.32, 34), ("Tail", "Torso", 3.2, 0.3, 28))
+GROUP_FLOPS = (("Left Ear", "Head", 2.1, 0.28, 42), ("Right Ear", "Head", 2.1, 0.28, 42), ("Tail", "Torso", 2.8, 0.26, 36))
+LIFT = 0.11          # s: a soft part swings outward / up by (how fast its parent falls) x this, and back in as it rises
 
 
 def _smooth(u):
@@ -149,6 +150,10 @@ def add(rig, obs, col, name, data, flops=True):
         for s in soft:
             if not s[8]:
                 continue
+            fl_ = (data.get("flaps") or {}).get(s[0])                # (or as the character file says)
+            if fl_:
+                s[1], s[2], s[3] = fl_.get("parent", s[1]), tuple(fl_["pivot"]), tuple(fl_["tip"])
+                continue
             pts = []
             for ob in meshes:
                 g_ = ob.vertex_groups.get(s[0])
@@ -173,7 +178,7 @@ def add(rig, obs, col, name, data, flops=True):
     eb = arm.data.edit_bones
 
     def bone(nm, parent, head):
-        b = eb.new(nm)
+        b = eb.get(nm) or eb.new(nm)                                 # (a character may bring its own ear bones)
         b.head = Vector(head)
         b.tail = Vector(head) + Vector((0, 0.3, 0))
         b.roll = eb[parent].roll
@@ -214,12 +219,21 @@ def add(rig, obs, col, name, data, flops=True):
     for s in soft:
         e = empty(s[0], rig["joints"][s[1]], Vector(s[2]) - Vector(piv[s[1]]))
         e.rotation_mode = "QUATERNION"
-        rig["flop"].append(dict(name=s[0], joint=e, parent=s[1], root=Vector(s[2]) - Vector(piv[s[1]]),
+        arm_ = Vector(s[3]) - Vector(s[2])
+        out_ = Vector((s[2][0], 0, 0)) if abs(s[2][0]) > 0.2 else Vector((0, 0, 1))      # side flaps: outward; tail: up
+        out_ = out_ - arm_.normalized() * out_.dot(arm_.normalized())
+        rig["flop"].append(dict(name=s[0], joint=e, parent=s[1], root=Vector(s[2]) - Vector(piv[s[1]]), out=out_,
                                 arm=Vector(s[3]) - Vector(s[2]), hz=s[5], zeta=s[6], max=s[7]))
     return rig
 
 
 def key_bends(rig, bend, frame):
+    hj = rig["joints"].get("Head")
+    if hj is not None:                                               # "Head": the head rides up / down on the neck
+        if "head_z0" not in rig:
+            rig["head_z0"] = hj.location.z
+        hj.location.z = rig["head_z0"] + (bend or {}).get("Head", 0.0)
+        hj.keyframe_insert("location", index=2, frame=frame)
     for part, j in rig.get("bend", {}).items():
         v = (bend or {}).get(part, 0.0)
         sign = 1.0 if part.endswith("Arm") else -1.0
@@ -259,6 +273,12 @@ def flop_keys(rig, frames, name, fps, order, scale=1.0, sub=4):
                 continue
             M = frame_mat(st, fl["parent"])
             tgt = M @ tip
+            # running bob: when the body drops the flap stays up (swings outward), when it rises the flap hangs in
+            nb = frames[min(len(frames) - 1, i + 1)]["actors"].get(name) or st
+            pv = frames[max(0, i - 1)]["actors"].get(name) or st
+            vz = (nb["loc"][2] - pv["loc"][2]) * fps / 2.0
+            if abs(vz) < 12.0 and frames[min(len(frames) - 1, i + 1)].get("cut", 0) == frames[max(0, i - 1)].get("cut", 0):
+                tgt = tgt + (M.to_3x3() @ fl["out"]).normalized() * (-vz * LIFT * scale)
             if x is None or fr.get("cut", 0) != prev_cut or (tgt - prev_tgt).length > 3.0 or not st.get("vis", True):
                 x, v = tgt.copy(), Vector((0, 0, 0))
                 nx = frames[i + 1]["actors"].get(name) if i + 1 < len(frames) else None

@@ -34,14 +34,15 @@ GROUPS = ("root", "torso", "head", "larm", "rarm", "lleg", "rleg")
 CHANNELS = {
     "root": ("x", "y", "z", "yaw", "ground", "pivot"),
     "torso": ("pitch", "roll", "twist"),
-    "head": ("nod", "turn", "tilt"),
+    "head": ("nod", "turn", "tilt", "lift"),
     "larm": ("swing", "raise", "twist", "elbow"),
     "rarm": ("swing", "raise", "twist", "elbow"),
     "lleg": ("swing", "raise", "twist", "knee", "foot"),
     "rleg": ("swing", "raise", "twist", "knee", "foot"),
 }
 BEND_CH = (("Left Arm", "larm.elbow"), ("Right Arm", "rarm.elbow"), ("Left Leg", "lleg.knee"),
-           ("Right Leg", "rleg.knee"), ("Left Foot", "lleg.foot"), ("Right Foot", "rleg.foot"))
+           ("Right Leg", "rleg.knee"), ("Left Foot", "lleg.foot"), ("Right Foot", "rleg.foot"),
+           ("Head", "head.lift"))     # head.lift: studs (x the friend's size) the head rides up on the neck
 DEFAULT = {"root.ground": 1.0}
 F30 = 1 / 30.0
 CAM_FLOOR = 0.3   # lowest camera height (studs)

@@ -53,9 +53,10 @@ G_AIR = 45.0         # leap gravity (studs/s2): height 2 -> 0.6 s in the air
 # at the push-off; flat = the part of the contact with the whole sole down; lean, pb (pitch bob), roll, twist,
 # arm (shoulder swing each way), arm_fwd, arm_raise, arm_twist, elbow, elbow_var, head (deg); accel / decel s.
 GAITS = dict(
-    run=dict(speed=5.2, cad=3.45, cad_max=4.0, front=0.26, back=0.78, hip=0.955, bob=0.035, bob_up=0.085, lift=0.30, heel=12.0,
-             toe=46.0, flat=0.5, lean=9.0, pb=1.6, roll=1.8, twist=5.0, arm=30.0, arm_fwd=-6.0, arm_raise=2.0,
-             arm_twist=18.0, elbow=88.0, elbow_var=14.0, head=-2.0, accel=0.36, decel=0.50, brake=7.0),
+    run=dict(speed=6.0, cad=3.45, cad_max=4.0, front=0.36, back=0.86, hip=0.95, bob=0.085, bob_up=0.24, lift=0.40, kick=0.22,
+             heel=14.0, toe=58.0, flat=0.5, lean=11.0, pb=1.4, roll=3.2, sway=0.07, twist=8.0, squash=0.05, arm=34.0,
+             arm_fwd=-6.0, arm_raise=2.0, arm_twist=18.0, elbow=88.0, elbow_var=16.0, head=-2.0, accel=0.36,
+             decel=0.50, brake=7.0),
     walk=dict(speed=1.9, cad=2.3, cad_max=3.0, front=0.40, back=0.70, hip=0.965, bob=-0.012, lift=0.16, heel=14.0,
               toe=34.0, flat=0.6, lean=2.5, pb=0.8, roll=2.6, twist=4.0, arm=17.0, arm_fwd=0.0, arm_raise=0.0,
               arm_twist=6.0, elbow=24.0, elbow_var=10.0, head=-0.5, accel=0.42, decel=0.50, brake=3.0),
@@ -76,7 +77,7 @@ GAITS_RIGID = dict(
     scurry=dict(speed=11.0, step=3 / 24.0, lean=9.0, bounce=0.16, pb=2.0, roll=2.0, twist=6.0, arm=30.0,
                 arm_fwd=20.0, arm_raise=10.0, head=-5.0, amax=45.0, accel=0.2, decel=0.26, squash=0.02),
 )
-DMIN = 0.60          # a leg never folds shorter than this x its length (knee about 105 deg)
+DMIN = 0.44          # a leg never folds shorter than this x its length (knee about 105 deg)
 SETTLE = 0.30        # s after a stop: the last foot comes in beside the other, the body settles with an overshoot
 CORNER = 1.6         # corner rounding: the path is averaged over +- this many studs
 BURST = dict(accel=0.14, lean=16.0, time=0.5)      # start="burst": extra lean that fades over `time`
@@ -113,7 +114,7 @@ def traits(name):
 # roll = x the side-to-side rock, lean = + deg, tilt = head tilt (deg).
 STYLES = dict(
     nubi=dict(cad=1.03, arm=1.15, lift=1.15, bounce=1.0, lean=2.0, sink=1.0),             # eager: leans in, pumps
-    moko=dict(cad=0.96, arm=0.9, lift=0.95, bounce=1.3, sink=1.35, roll=1.7, raise_=8.0),  # bouncy and heavy, rocks
+    moko=dict(cad=0.96, arm=0.9, lift=0.95, bounce=1.15, sink=1.3, roll=1.7, raise_=8.0),  # bouncy and heavy, rocks
     lolo=dict(cad=1.05, arm=0.75, lift=0.9, bounce=0.72, sink=0.7, raise_=5.0, tilt=4.0, elbow=10.0),  # light, tidy
     mellow=dict(cad=0.95, arm=0.8, lift=0.8, bounce=0.8, sink=1.3, roll=1.4, lean=-1.5),    # slow and heavy
     tali=dict(cad=0.96, arm=0.95, lift=1.1, bounce=0.95, sink=0.9, twist=1.2),             # long legs, long steps
@@ -882,8 +883,10 @@ def _jointed_layer(C):
         kl = max(0.0, min(1.0, ground / (1.2 * U)))
         lift = G["lift"] * U * tr["lift"] * (0.35 + 0.65 * kl) * min(1.0, ground / (0.15 * U)) \
             * (1.0 + 0.10 * _noise(a.name, j1, 1))
-        z = z0 + (z1 - z0) * _smooth(u) + lift * math.sin(math.pi * u ** 0.8) ** 2
-        phi = p0 * (1 - _smooth(u / 0.5)) + 10.0 * kl * math.sin(math.pi * u) ** 2 + p1 * _smooth((u - 0.55) / 0.45)
+        kick = G.get("kick", 0.0) * U * tr["lift"] * kl * math.sin(math.pi * min(1.0, u / 0.62)) ** 2    # heel folds up behind
+        z = z0 + (z1 - z0) * _smooth(u) + lift * math.sin(math.pi * u ** 0.8) ** 2 + kick * (1 - u)
+        phi = p0 * (1 - _smooth(u / 0.5)) + (10.0 + 90.0 * G.get("kick", 0.0)) * kl * math.sin(math.pi * min(1.0, u / 0.7)) ** 2 \
+            + p1 * _smooth((u - 0.55) / 0.45)
         return y, z, phi, 0.0, u, ((t0_, 1.0 - _smooth(u)), (t1_, _smooth(u)))
 
     # ---- step sounds exactly on the contacts, a small puff on a push-off only now and then
@@ -933,6 +936,8 @@ def _jointed_layer(C):
                 elif not stick_t or abs(tb - stick_t) > 1e-6:
                     u = (tt - tb) / 0.4
                     sq += 0.12 * math.exp(-5.0 * u) * math.cos(7.0 * u) * (1 - u)
+        cq = math.cos(2 * math.pi * (pc - 0.10))       # weight: squash right after the landing, stretch in the air
+        sq += G.get("squash", 0.0) * W * run_k * tr["sink"] * (cq if cq > 0 else 0.55 * cq) * (1 - q)
         # ---- torso: lean into the speed, a small nod into each landing, rock toward the planted foot
         lean = lean_at(f, tt)
         var_b = 1.0 + 0.10 * _vary(a.name, pc, 2)
@@ -999,7 +1004,10 @@ def _jointed_layer(C):
         s_now = s_of_phase(pc)
         p["root.x"] -= mx * math.cos(yw) - my * math.sin(yw)
         p["root.y"] -= mx * math.sin(yw) + my * math.cos(yw)
-        hips = {k: (hips[k][0] - mx, hips[k][1] - my, hips[k][2]) for k in (0, 1)}
+        swx = -G.get("sway", 0.0) * U * W * math.cos(math.pi * pc) * tr["roll"] * (1 - q) * wr   # over the planted foot
+        p["root.x"] += swx * math.cos(yw)
+        p["root.y"] += swx * math.sin(yw)
+        hips = {k: (hips[k][0] - mx + swx, hips[k][1] - my, hips[k][2]) for k in (0, 1)}
         # ---- feet
         ft = {}
         for k in (0, 1):                                            # feet are nailed to WORLD spots: seen from
@@ -1028,13 +1036,22 @@ def _jointed_layer(C):
         for k in (0, 1):
             dy = ft[k][0] - hips[k][1]
             room = ft[k][1] + math.sqrt(max(1e-6, Lm * Lm - min(dy * dy, Lm * Lm * 0.98))) - hzl[k]
+            if ft[k][3] < 0.5:                                      # a free foot lets go of the hips: just after the
+                u_ = ft[k][4]                                       # push-off and until it reaches for the ground
+                room += U * (_smooth(u_ / 0.2) * (1 - _smooth((u_ - 0.72) / 0.28)))
             Zr = _softmin(Zr, room, 0.02 * U * W + 1e-5)
+        Z0 = Hs * (1 - W * (1 - G["hip"])) - (hzl[0] + hzl[1]) / 2   # head: rides the bob at a third
+        p["head.lift"] = p.get("head.lift", 0.0) + max(-0.2, min(0.2, -0.8 * (Zr - Z0) / max(1e-6, size))) * W * (1 - q)
         # ---- legs: hip, knee and ankle angles from where the ankle has to be
         tot_pitch = p["torso.pitch"]
         low_feet = []
         for k in (0, 1):
             ya, za, phi, con, _u, xr = ft[k]
             hy, hzw = hips[k][1], Zr + hzl[k]
+            if con < 0.5:                                           # a free foot never comes up to the hip:
+                top = hzw - 0.42 * Lrest                            # the knee stays below it, the shank folds
+                if za > top:
+                    za = top - 0.5 * (za - top) / (1.0 + (za - top) / (0.1 * U)) * 0 + 0.0 if False else top + 0.06 * U * math.tanh((za - top) / (0.06 * U))
             dx = xr - hips[k][0]                                    # the foot stays on its spot, also sideways
             dy, dz = ya - hy, hzw - za
             psi = math.atan2(dx, max(0.3 * U, hzw))                  # (the sole, not the ankle, stays put)

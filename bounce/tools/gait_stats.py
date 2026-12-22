@@ -47,6 +47,9 @@ def feet(bake, who):
     return out
 
 
+HSCALE = {}        # who -> size (set by the caller when the friend is not size 1)
+
+
 def stats(bake, who, f0=0, f1=None):
     fps = bake["fps"]
     ft = feet(bake, who)
@@ -109,7 +112,10 @@ def stats(bake, who, f0=0, f1=None):
         hipz.append(st["loc"][2] + anim._mv(T, shape[1]["Left Leg"][0])[2] / 2 + anim._mv(T, shape[1]["Right Leg"][0])[2] / 2 + shape[2])
         hp = shape[1]["Head"]
         hc = anim._mv(Hm, hp[2])
-        headz.append(st["loc"][2] + anim._mv(T, hp[0])[2] + hc[2] + shape[2])
+        sz_ = shape[1]["Head"][0][2] / max(1e-6, anim.body_shape(str(fr[i]["actors"][who].get("avatar", who)))[1]["Head"][0][2]) \
+            if False else 1.0
+        headz.append(st["loc"][2] + anim._mv(T, hp[0])[2] + hc[2] + shape[2]
+                     + (st.get("bend") or {}).get("Head", 0.0) * HSCALE.get(who, 1.0))
         hrot.append((math.degrees(math.asin(max(-1, min(1, Hm[2][1])))), math.degrees(math.asin(max(-1, min(1, Hm[2][0])))),
                      math.degrees(math.atan2(Hm[1][0], Hm[0][0]))))
         trot.append((math.degrees(math.asin(max(-1, min(1, T[2][1])))), math.degrees(math.asin(max(-1, min(1, T[2][0])))),

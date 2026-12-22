@@ -446,7 +446,7 @@ def _foot_shadow_mat():
     mix = nt.nodes.new("ShaderNodeMixShader")
     tr = nt.nodes.new("ShaderNodeBsdfTransparent")
     df = nt.nodes.new("ShaderNodeBsdfDiffuse")
-    df.inputs["Color"].default_value = (0.02, 0.03, 0.06, 1.0)
+    df.inputs["Color"].default_value = (0.004, 0.006, 0.02, 1.0)
     tc = nt.nodes.new("ShaderNodeTexCoord")
     gr = nt.nodes.new("ShaderNodeTexGradient")
     gr.gradient_type = "SPHERICAL"
@@ -455,7 +455,7 @@ def _foot_shadow_mat():
     mul.operation = "MULTIPLY"
     pw = nt.nodes.new("ShaderNodeMath")
     pw.operation = "POWER"
-    pw.inputs[1].default_value = 1.6
+    pw.inputs[1].default_value = 1.1
     L = nt.links.new
     L(tc.outputs["Object"], gr.inputs["Vector"])
     L(gr.outputs["Fac"], pw.inputs[0])
@@ -676,11 +676,11 @@ for i, fr in enumerate(frames):
                     ob_.color = (1, 1, 1, 0.0)
                     ob_.scale = (0.001, 0.001, 1.0)
                 else:
-                    near = max(0.0, 1.0 - ft_[2] / (0.45 * k_))        # 1 on the ground .. 0 well above it
+                    near = max(0.0, 1.0 - ft_[2] / (0.30 * k_))        # 1 on the ground .. 0 well above it
                     ob_.location = (ft_[0], ft_[1], _ground_z(ft_[0], ft_[1]) + 0.012)
                     ob_.rotation_euler = (0, 0, st["yaw"])
-                    ob_.scale = (0.46 * k_ * (1.5 - 0.5 * near), 0.62 * k_ * (1.5 - 0.5 * near), 1.0)
-                    ob_.color = (1, 1, 1, 0.62 * near * near)
+                    ob_.scale = (0.36 * k_ * (1.7 - 0.7 * near), 0.52 * k_ * (1.7 - 0.7 * near), 1.0)
+                    ob_.color = (1, 1, 1, 0.92 * near * near)
                 for dp_ in ("location", "rotation_euler", "scale", "color"):
                     ob_.keyframe_insert(dp_, frame=f)
 for name, rig in rigs.items():           # kids3d: expressions drive eyelids/brows/mouth shape keys (blender/kids3d.py)
