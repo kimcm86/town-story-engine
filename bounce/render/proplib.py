@@ -875,30 +875,42 @@ def umbrella_down(k):
 
 
 def party_popper(k):
-    """A chunky paper party popper (kids): a butter / coral striped cone that opens upward (+z), a cream scalloped
-    rim, paper petals peeking out, a round bottom with a short pull string and a mint bead. No handle, nothing
-    gun-like. Held on a raised arm, mouth up and outward (propinfo hold_pose); the pop itself is the "confetti"
-    effect (render/popfx.py; plan verb "popper")."""
-    butter, coral, cream, mint = "#ffe08a", "#ffab91", "#fff8ee", "#9fe0c0"
-    z0, z1, r0, r1 = 0.62, 2.3, 0.24, 0.6
-    bands = (butter, coral, butter, coral)
+    """A chunky paper party popper (kids): a sky / white / lilac striped paper cone that opens upward (+z), a flat
+    pink paper band round the mouth, flat paper pieces and curly ribbons sticking out, and a long pull string with a
+    bead that hangs below the hand. Paper only: no balls or cream shapes (not a treat), no handle, nothing gun-like.
+    Held on a raised arm, mouth up and outward (propinfo hold_pose); the pop itself is the "confetti" effect
+    (render/popfx.py; plan verb "popper"). The mouth is at z = propinfo "mouth_z"."""
+    sky, lilac, white, pink, coral = "#8cc8ff", "#c3a8f0", "#ffffff", "#ff8fbd", "#ff9a7a"
+    z0, z1, r0, r1 = 0.62, 2.2, 0.22, 0.62
+    bands = (sky, white, lilac, white, sky, white)
     n = len(bands)
-    for i, c in enumerate(bands):                                    # the cone, in four paper bands
+    for i, c in enumerate(bands):                                    # the cone, in paper stripes
         a, b = i / n, (i + 1) / n
         k.cyl(r0 + (r1 - r0) * a, (z1 - z0) / n + 0.01, (0, 0, z0 + (z1 - z0) * (a + b) / 2), c,
-              r2=r0 + (r1 - r0) * b, sides=28, rough=0.75, bevel=0.0)
-    k.sphere(r0 * 1.04, (0, 0, z0), coral, scale=(1, 1, 0.9), rough=0.75)          # round bottom
-    k.torus(r1 + 0.01, 0.085, (0, 0, z1), cream, seg=28, ring=8, rough=0.7)        # soft rim
-    for i in range(9):                                                             # scallops on the rim
-        a = 2 * math.pi * i / 9
-        k.sphere(0.14, ((r1 + 0.03) * math.cos(a), (r1 + 0.03) * math.sin(a), z1 + 0.03), cream, scale=(1, 1, 0.8), rough=0.7)
-    k.cyl(r1 - 0.05, 0.05, (0, 0, z1 - 0.1), "#ffd9c7", sides=24, rough=0.9, bevel=0.0)     # paper inside the mouth
-    for i, c in enumerate(("#ff9fc4", "#9ccfff", "#cdb8f2", mint, "#ffe08a")):     # petals peeking out
-        a = 2 * math.pi * i / 5 + 0.4
-        k.sphere(0.2, (0.3 * math.cos(a), 0.3 * math.sin(a), z1 + 0.02 + 0.03 * (i % 2)), c, scale=(1, 1, 0.55), rough=0.8)
-    k.sphere(0.17, (0, 0, z1 + 0.08), "#fff3f8", scale=(1, 1, 0.6), rough=0.8)
-    k.cyl(0.035, 0.42, (0, 0, z0 - 0.38), cream, sides=8, rough=0.8, bevel=0.0)    # pull string
-    k.sphere(0.13, (0, 0, 0.13), mint, rough=0.5)                                   # bead on the string
+              r2=r0 + (r1 - r0) * b, sides=28, rough=0.8, bevel=0.0)
+    k.cyl(r0 * 1.02, 0.1, (0, 0, z0 - 0.04), lilac, sides=20, rough=0.8, bevel=0.03)          # flat paper bottom
+    k.cyl(r1 + 0.05, 0.16, (0, 0, z1 - 0.02), pink, r2=r1 + 0.07, sides=28, rough=0.8, bevel=0.0)   # flat paper band
+    k.cyl(r1 - 0.04, 0.04, (0, 0, z1 + 0.03), "#ffe9f2", sides=24, rough=0.9, bevel=0.0)      # paper inside the mouth
+    cols = ("#ff8fbd", "#ffd84d", "#7ddfb4", "#8cc8ff", "#c3a8f0", "#ff9a7a")
+    for i in range(11):                                              # flat paper pieces, standing at all angles
+        a = 2 * math.pi * i / 11 + 0.3
+        rr = 0.16 + 0.24 * ((i * 5) % 3) / 2.0
+        k.box((0.3, 0.02, 0.24), (rr * math.cos(a), rr * math.sin(a), z1 + 0.12 + 0.05 * (i % 3)), cols[i % 6],
+              rot=(40 + 25 * (i % 3), 20 * ((i % 5) - 2), math.degrees(a) + 35 * (i % 4)), rough=0.85, bevel=0.0)
+    for j in range(4):                                               # curly ribbons out of the mouth (thin flat coils)
+        a0 = 2 * math.pi * j / 4 + 0.8
+        bx, by = 0.3 * math.cos(a0), 0.3 * math.sin(a0)
+        for i in range(26):
+            u = i / 25.0
+            tw = a0 + 2 * math.pi * 1.6 * u
+            lean = 0.36 * u
+            k.box((0.11, 0.02, 0.07), (bx + lean * math.cos(a0) + 0.1 * math.cos(tw), by + lean * math.sin(a0) + 0.1 * math.sin(tw),
+                                       z1 + 0.06 + 0.36 * u), cols[(j * 2 + 1) % 6],
+                  rot=(0, 0, math.degrees(tw) + 90), rough=0.85, bevel=0.0)
+    k.cyl(0.04, 0.72, (0, 0, z0 - 0.4), white, sides=8, rough=0.8, bevel=0.0)      # long pull string, below the hand
+    k.sphere(0.15, (0, 0, -0.2), coral, rough=0.6)                                 # bead on the string
+
+
 def _sweep(k, pts, w, th, color, x=0.0, cr=None, rough=0.6, n=5):
     """A rounded-rectangle bar (w wide along x, th thick) swept along pts = [(y, z), ...] in the y-z plane:
     smooth, closed with flat caps, no sharp edge (corner radius cr, default 45 % of the thinner side)."""

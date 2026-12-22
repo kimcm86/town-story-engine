@@ -106,12 +106,13 @@ PROPS = {
                          hold_rot=(214.0, 5.0, 0.0), hold_pose={"rarm.swing": 135, "rarm.raise": 0},
                          under_spots=((2.4, 0.7), (0.6, 2.35))),
     # party_popper (2026-12-22): a paper confetti popper, the race start signal. Held on a raised right arm, the
-    # mouth up and out to the holder's side (never at a friend or the camera). mouth / aim: where the paper comes
-    # out and which way, in the holder's own frame (+x = the holder's right, +y = in front, z up), measured in
-    # Blender with tali in hold_pose; plan verb "popper" turns them by the holder's yaw for the "confetti" effect.
-    "party_popper": dict(size=(1.4, 1.4, 2.5), hand=True, grip=(0.0, 0.0, 0.82), hold_rot=(180.0, 0.0, 0.0),
-                         hold_pose={"rarm.swing": 166, "rarm.raise": -38},
-                         mouth=(2.61, 0.48, 3.91), aim=(0.4, 0.1, 0.91)),
+    # mouth up and out to the holder's side (never at a friend or the camera). mouth_z = the mouth along the prop's
+    # own axis: the renderer reads the real mouth from the held prop at the pop (any friend, any height).
+    # mouth / aim are only the fall-back (a pop that started in an earlier beat): the holder's own frame at
+    # height scale 1 (+x = the holder's right, +y = in front, z up); plan verb "popper" scales and turns them.
+    "party_popper": dict(size=(1.5, 1.5, 2.95), hand=True, grip=(0.0, 0.0, 0.82), hold_rot=(180.0, 0.0, 0.0),
+                         hold_pose={"rarm.swing": 166, "rarm.raise": -38}, mouth_z=2.2,
+                         mouth=(2.58, 0.47, 3.83), aim=(0.4, 0.1, 0.91)),
     # sled (2026-12-22): a long toboggan for THREE friends in a row. seats = (x, y) of each sitter in prop space,
     # FRONT to back (front = +y), seat_h = the seat top. Plan: {"do": "sit", "on": "sled1"} (1 = front); when the
     # sled prop has a "path" the sitter travels with it (STORY_PIPELINE 8, "Sled"). The gaps are the smallest that

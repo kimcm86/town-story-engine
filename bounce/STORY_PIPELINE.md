@@ -186,9 +186,13 @@ Characters use the furniture and do the thing the line says, instead of standing
 
 - **Party popper (kids, 2026-12-22):** `{"who": "tali", "do": "hold", "item": "party_popper", "at": 0}` raises the
   right arm up and out to the holder's side (the prop's `hold_pose`), then `{"who": "tali", "do": "popper", "at": "w0"}`
-  pops it: about 44 paper petals and 6 streamers fan out of the cone and flutter down for 3.4 s (`render/popfx.py`,
-  effect kind `confetti`; seeded, a formula of time, no flash) with a soft `ui_pop` sound. Options: `seed`, `n`,
-  `dur`; `"age": 1.2` in the next beat (same place, same seed, `"at": 0`) carries the falling paper over a cut.
+  pops it: 110 paper petals and 12 streamers burst up and out of the cone and flutter down for 3.6 s
+  (`render/popfx.py`, effect kind `confetti`; seeded, a formula of time, no flash, no smoke) with a soft `ui_pop`
+  sound. The friend acts it: a small gather 0.3 s before, arm up, recoil, the open-eyed laugh `pop_joy` (no blink
+  while it shows; `"act": false` = effect only). The mouth and the aim are read from the held prop at the pop frame,
+  so any friend at any height works. Options: `seed`, `n`, `streamers`, `speed`, `size`, `dur`, `joy` (seconds of
+  `pop_joy`, 1.0); `"age": 1.2` in the next beat (same place, same seed, `"at": 0`) carries the falling paper over a
+  cut. Frame it with room above and on the holder's right (the burst is about 10 studs high and wide).
   The paper flies up and to the holder's right: stand the holder so that side is free (kids_track `starter`). The word "pop" counts.
 - **Sharing the big `umbrella` (kids, 2026-12-22):** `hold` with `"item": "umbrella"` raises the right arm (the
   prop's `hold_pose`). Friends who share it stand on its two `under_spots` in `core/propinfo.py`, (dx, dy) from the

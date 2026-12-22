@@ -14,7 +14,7 @@ camera, faces visible). The track is a four-lane oval ("stadium" shape):
                   side, low or high, and back away in front of the runners (x -11 .. 11 is clear up to y 110).
                   The side props (puddle, swing_set, sandbox) stand here: json "places" side_west_1..3, side_in_1..3.
                   The starter stands at (14.5, 1.5): her popper arm then points away from the lanes.
-  passing by      things at different distances that slide past a tracking camera (json "pass_by"): marker flags
+  passing by      things at different distances that slide past a tracking camera (json "pass_by_things"): marker flags
                   and edge grass, saplings at the band's edges, small trees, bushes and a low flag line at the
                   east end of the infield (x 32 .. 38), bushes, benches, poles, ferns and the hedge in the west.
   finish arch     a round balloon arch over the track at y = 68 (feet x = +-13.2, about 9 high inside).
@@ -22,6 +22,8 @@ camera, faces visible). The track is a four-lane oval ("stadium" shape):
                   poles (x -29.8, y 8 .. 56: not beside the start or the finish), a round hedge (x -32).
   infield         a low three-step podium near the north bend (25, 77), round bollards on the inside of the bends.
   corners         a tub of balls and cushions by bench 1, a towel on bench 2, a watering can by the hedge.
+  start           the line is 1.2 wide; four waving flags beside it (west x -13 .. -13.8, infield x 18.6 .. 20.8),
+                  low bushes and flowers outside the south bend behind it (under 1.2 high).
   slopes          ten low grassy mounds (2.6 .. 4.4 high) outside the oval, a low hedge round both bends.
   around          clustered-crown trees, bushes, flowers and grass like kids_meadow, but none in the corridors
                   straight behind the start (south) and the finish (north): only hills there (lessons 7, 26).
@@ -508,6 +510,7 @@ START_Y, FINISH_Y, ARCH_Y = 0.0, 64.0, 68.0
 LANES = (-8.25, -2.75, 2.75, 8.25)
 CX, CY = R, (Y0 + Y1) / 2          # the middle of the oval
 LOW = (-23.5, 31.0)     # camera band (x) along the race straight
+START_FLAGS = [(-13.0, 0.0), (-13.8, -5.0), (20.8, -2.0), (18.6, -7.6)]     # waving flags beside the start line
 MARKERS = [(-12.9, 24.0), (-12.9, 40.0), (-12.9, 52.0), (12.9, 16.0), (12.9, 32.0), (12.9, 48.0)]   # slim marker flags
 SPINE = [(34.5, 8.0, 0.62), (37.3, 19.0, 0.5), (33.8, 29.0, 0.55), (37.5, 41.0, 0.66), (34.0, 53.0, 0.52), (37.0, 63.0, 0.6)]  # small infield trees
 WEST_SMALL = [(-36.5, 3.0, 0.6), (-37.5, 29.0, 0.7), (-36.0, 61.0, 0.62), (-38.0, 80.0, 0.7)]
@@ -575,7 +578,7 @@ def _track(G, run, line, check, edge):
     # ---- race straight: a grid, so the start line and the chequered finish are part of the surface (no layers)
     xs = {-b[0] for b in bands} | {-b[1] for b in bands} | {-HALF + 0.6875 * k for k in range(33)}
     xs = sorted(xs)
-    ys = sorted({Y0, START_Y - 0.3, START_Y + 0.3, FINISH_Y - 0.7, FINISH_Y, FINISH_Y + 0.7, Y1}
+    ys = sorted({Y0, START_Y - 0.6, START_Y + 0.6, FINISH_Y - 0.7, FINISH_Y, FINISH_Y + 0.7, Y1}
                 | {float(y) for y in range(-4, 72, 8)})
     cells = {}
     for i in range(len(xs) - 1):
@@ -587,7 +590,7 @@ def _track(G, run, line, check, edge):
                 if d0 < d < d1 and kind == "line":
                     m = line
             if abs(xc) < HALF + 0.15:
-                if abs(yc - START_Y) < 0.3:
+                if abs(yc - START_Y) < 0.6:
                     m = line
                 elif abs(yc - FINISH_Y) < 0.7:
                     kx = int((xc + HALF) / 0.6875)
@@ -688,6 +691,18 @@ def _marker(G, x, y, M, m, rng):
     G.blob((x, y, 2.6), (0.13, 0.13, 0.13), M["bead"], 8, 6, sway=sw)
 
 
+def _start_flag(G, x, y, M, m, m2, rng, h=4.3):
+    """A taller flag beside the start line (both sides): a pole on a round foot with two soft pennants that wave
+    clearly, so the opening shot is alive. Outside the lanes and the starter's place; nothing over a head."""
+    sw = (0.4, h, 0.2, 0.9 * x + 0.4 * y)
+    G.tube([(x, y, -0.05), (x, y, h)], [0.11, 0.085], M["pole"], segs=8, sway=sw, cap=0.8)
+    G.blob((x, y, 0.0), (0.34, 0.34, 0.16), M["pole"], 10, 5)
+    side = 1.0 if x > 0 else -1.0
+    G.blob((x + side * 0.72, y, h - 0.62), (0.7, 0.05, 0.5), m, 14, 8, shadow=False, sway=sw)
+    G.blob((x + side * 0.5, y, h - 1.5), (0.48, 0.05, 0.34), m2, 12, 7, shadow=False, sway=sw)
+    G.blob((x, y, h + 0.1), (0.17, 0.17, 0.17), M["bead"], 8, 6, sway=sw)
+
+
 def _arch(G, balloons, pot, rng):
     """The finish arch: a chain of pastel balloons over the track, in two soft pots. It sways a little."""
     n = 31
@@ -734,7 +749,7 @@ def _near_thing(x, y, pad=0.0):
         return True
     if -34.0 - pad < x < -24.4 + pad and 4.0 - pad < y < 64.5 + pad:       # benches, poles, hedge
         return True
-    if any(math.hypot(x - px, y - py) < 1.0 + pad for px, py in MARKERS + SAPLINGS):
+    if any(math.hypot(x - px, y - py) < 1.0 + pad for px, py in MARKERS + SAPLINGS + START_FLAGS):
         return True
     if any(math.hypot(x - px, y - py) < 2.2 * s_ + pad for px, py, s_ in SPINE + WEST_SMALL):
         return True
@@ -799,6 +814,8 @@ def build(rng, lk):
     for k, (x, y) in enumerate(MARKERS):
         _marker(G, x, y, M, pastel[(1, 0, 4, 2, 5, 3)[k]], rng)
     _bunting(G, 36.0, M, pastel[::-1], rng, ys=IN_POLES_Y, top=4.6)       # a low line of flags in the infield
+    for k, (x, y) in enumerate(START_FLAGS):              # waving flags on both sides of the start line
+        _start_flag(G, x, y, M, pastel[(0, 3, 1, 4)[k]], pastel[(2, 5, 4, 0)[k]], rng, 4.3 if k % 2 == 0 else 3.6)
     # ---- small trees and bushes at different distances beside the straight (a side camera sees them slide past)
     for k, (x, y, s_) in enumerate(SPINE):
         if k in (1, 4):                                   # two spreading trees among the round ones
@@ -849,6 +866,22 @@ def build(rng, lk):
                 if _near_thing(fx, fy, 1.0) or _on_track(fx, fy, 0.4):
                     continue
                 _flower(G, rng, fx, fy, "daisy" if k % 4 else "tulip", petals[(k + j) % 6], centre, stem_g, 0.34, 0.5)
+
+    # ---- behind the start, outside the south bend: low bushes and flowers (under 1.2: nothing behind a head)
+    for k, (x, y, nx, ny) in enumerate(_centre(40)):
+        if y >= Y0:
+            continue
+        d = HALF + 3.6 + 1.6 * (k % 3) + 0.6 * math.sin(k * 2.3)
+        bx, by = x + nx * d, y + ny * d
+        if abs(bx) >= 14.0:
+            continue
+        _bush(G, rng, bx, by, 0.5 + 0.08 * (k % 3), leaf[(0, 3, 2, 3)[k % 4]], (bloss[k % 2], berry, None)[k % 3])
+        for j in range(5):
+            fx, fy = bx - nx * (1.6 + 0.5 * j) + rng.gauss(0, 0.9), by - ny * (1.6 + 0.5 * j) + rng.gauss(0, 0.9)
+            if _on_track(fx, fy, 0.5):
+                continue
+            _flower(G, rng, fx, fy, ("daisy", "tulip", "daisy")[(k + j) % 3], petals[(k + 2 * j) % 6], centre, stem_g,
+                    0.4, 0.75)
 
     # ---- trees all round the oval (none in the corridors behind the start and the finish)
     spots = []
@@ -902,15 +935,17 @@ def build(rng, lk):
     mids = []
     for k in range(16):
         a = 2 * math.pi * (k + rng.uniform(0.2, 0.8)) / 16
-        x, y = CX + math.cos(a) * 215, CY + math.sin(a) * 225
+        rr = 196.0 if k % 2 else 246.0
+        x, y = CX + math.cos(a) * rr, CY + math.sin(a) * (rr + 10.0)
         rx, ry, rz = rng.uniform(48, 66), rng.uniform(40, 54), rng.uniform(28, 40)
         hill(x, y, -10, rx, ry, rz, hill_mid[k % 3])
         mids.append((x, y, rx, ry, rz))
     for k in range(24):
         a = 2 * math.pi * (k + 0.5) / 24
-        r = rng.uniform(330, 390)
-        hill(CX + math.cos(a) * r, CY + math.sin(a) * r, -25, rng.uniform(85, 120), rng.uniform(70, 95),
-             rng.uniform(64, 108), hill_far[k % 3], 36, 12)
+        r = rng.uniform(318, 338) if k % 2 else rng.uniform(420, 450)     # near / far in turn: the front hill rounds
+        big = 1.0 if k % 2 else 1.3                                       # off in front of the back one, no straight seam
+        hill(CX + math.cos(a) * r, CY + math.sin(a) * r, -25, rng.uniform(85, 120) * big, rng.uniform(70, 95) * big,
+             (rng.uniform(64, 84) if k % 2 else rng.uniform(96, 124)), hill_far[(k // 2 + k) % 3], 36, 12)
     for k in range(48):                                   # tiny lollipop trees on the middle hills
         x, y, rx, ry, rz = mids[k % len(mids)]
         a = rng.uniform(0, 6.28)

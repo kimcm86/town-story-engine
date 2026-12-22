@@ -822,13 +822,33 @@ def build_beat(plan, i):
             info = propinfo.PROPS["party_popper"]    # down (render/popfx.py). Pair with "hold" of party_popper.
             px, py, yw = a.value("root.x", t), a.value("root.y", t), math.radians(a.value("root.yaw", t))
             cs, sn = math.cos(yw), math.sin(yw)
-            mx, my, mz = info["mouth"]
+            hs = float(getattr(a, "height_scale", None) or getattr(a, "scale", None) or 1.0)   # friend heights
+            mx, my, mz = (v * hs for v in info["mouth"])
             ax, ay, az = info["aim"]
-            S.effect(t, "confetti", pos=(round(px + mx * cs - my * sn, 3), round(py + mx * sn + my * cs, 3), mz),
+            # the renderer reads the real mouth from the held prop at the pop frame ("holder"); pos / aim here are
+            # the fall-back for a pop carried over a cut ("age")
+            S.effect(t, "confetti", pos=(round(px + mx * cs - my * sn, 3), round(py + mx * sn + my * cs, 3), round(mz, 3)),
                      aim=(round(ax * cs - ay * sn, 4), round(ax * sn + ay * cs, 4), az), seed=d.get("seed", 7),
-                     n=d.get("n", 44), dur=d.get("dur", 3.4), age=d.get("age", 0.0))
+                     n=d.get("n", 110), streamers=d.get("streamers", 12), dur=d.get("dur", 3.6), age=d.get("age", 0.0),
+                     speed=d.get("speed", 1.0), size=d.get("size", 1.0), holder=a.name, mouth_z=info["mouth_z"])
             if not d.get("age"):
                 S.effect(t, "sfx", name=d.get("sfx", "ui_pop"), gain=0.7)
+                if d.get("act", True):               # the friend acts the pop: a small gather, arm up, recoil, joy
+                    hp = info["hold_pose"]
+                    sw, rs = hp["rarm.swing"], hp["rarm.raise"]
+                    a.move(t - 0.34, 0.24, {"rarm.swing": sw - 8, "rarm.raise": rs + 10, "torso.pitch": 6,
+                                            "head.nod": 5, "larm.raise": 10, "larm.swing": 12})          # gather
+                    a.move(t - 0.08, 0.08, {"rarm.swing": sw, "rarm.raise": rs, "torso.pitch": 0, "head.nod": 0})   # pop
+                    a.move(t, 0.09, {"rarm.swing": sw + 10, "rarm.raise": rs - 4, "torso.pitch": -7, "head.nod": -9,
+                                     "larm.raise": 34, "larm.swing": 26})                                # arm up, lean back
+                    a.move(t + 0.09, 0.16, {"rarm.swing": sw - 12, "rarm.raise": rs + 3, "torso.pitch": -3})   # recoil
+                    a.move(t + 0.25, 0.3, {"rarm.swing": sw + 3, "rarm.raise": rs, "torso.pitch": 0, "head.nod": -4,
+                                           "larm.raise": 22, "larm.swing": 14})
+                    a.move(t + 0.55, 0.45, {"rarm.swing": sw, "head.nod": 0, "larm.raise": 0, "larm.swing": 0})
+                    a.face(t - 0.34, d.get("face_before", "happy"))
+                    a.face(t - 0.02, "pop_joy")          # open-eyed joy; kids3d never blinks on this face
+                    a.face(t + d.get("joy", 1.0), d.get("face_after", "joy_open"))
+                    reactions.append((t, a))
         elif verb == "selfie":                       # arm up, flash, click, sinks a notch
             A.pose(a, t - 0.25, {"rarm.swing": 150, "rarm.raise": -12, "head.nod": -12, "larm.swing": 0},
                    face=d.get("face", "smug"))

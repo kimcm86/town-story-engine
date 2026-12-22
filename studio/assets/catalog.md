@@ -102,6 +102,6 @@ plan.json의 beat에 `"fx": [{"type": "snow", "amount": "light"}]` 한 줄. 쓰�
 | birthday_cake | (2.2, 2.2, 3.1) |  | 예정 | 기획 (briefs/birthday_cake.md; 탁자 포함) |
 | balloon | (1.1, 1.1, 3.0) | O | 예정 | 기획 (briefs/balloon.md; 움직임: 흔들림) |
 | gift_box | (1.1, 1.1, 1.3) | O | 예정 | 기획 (briefs/gift_box.md) |
-| party_popper | (1.4, 1.4, 2.5) | O | O | 제작 (검수 전, 2026-12-22). 종이 꽃가루 통, 든 팔은 위·바깥. 효과 `confetti`: plan `{"do": "popper"}` (briefs/party_popper.md) |
+| party_popper | (1.5, 1.5, 2.95) | O | O | 제작 2차 (재검수 전, 2026-12-22). 하늘·라일락 종이 고깔 꽃가루 통, 든 팔은 위·바깥. `popper`가 연기까지. 효과 `confetti`: plan `{"do": "popper"}` (briefs/party_popper.md) |
 
 2026-12-21 추가: 위 10개와 키즈 배경 3개는 첫 제작 계획(`plan-2026-12-21.md`)의 기획 단계. 크기는 계획 값이며 제작 뒤 `propinfo.py` 값으로 고친다.
