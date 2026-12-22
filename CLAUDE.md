@@ -107,3 +107,4 @@ Full rules: **bounce/STORY_PIPELINE.md**. Read it before staging a video. The ma
 | `bounce/render/`, `bounce/render/setlib/` | sets (built-in and saved) |
 | `examples/demo/` | the smallest complete example (script.txt + plan.json) |
 | `assets/` | characters, set models, sounds, textures, fonts |
+- Video quality (CEO, 2026-12-22): 540x960 is enough for kids episodes. Do not make the 1080x1920 render unless the CEO asks. Spend the time on detailed actions instead: open eyes while running/walking/talking (`joy` = closed eyes, short laughs only), and every action the words name must really happen on screen.
