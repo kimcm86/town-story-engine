@@ -53,10 +53,10 @@
       "at": "2026-12-21 08:45"
     },
     "script": {
-      "status": "redo",
-      "attempts": 1,
-      "note": "",
-      "at": "2026-12-21 08:45"
+      "status": "pass",
+      "attempts": 2,
+      "note": "대표님 승인 계획 (items/mellow_race-plan3): 첫 두 줄만 바꿈, 탈리가 출발 신호. scripts/mellow_race2.txt, 작업 폴더 mellow_race2",
+      "at": "2026-12-22 11:28"
     },
     "pass1": {
       "status": "redo",

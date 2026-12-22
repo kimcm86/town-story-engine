@@ -1,6 +1,6 @@
 # 배경·소품 검수 도구: 배경 `kids_meadow`
 
-- 날짜: 2026-12-22 03:54
+- 날짜: 2026-12-22 04:43
 - 결과: **통과 (0건)**
 - look=kids, surface=grass, use=kids style: meadow, garden, outside, the animal friends' home, playing, picnic (pastel, soft)
 

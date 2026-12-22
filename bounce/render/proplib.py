@@ -356,6 +356,28 @@ def swing_set(k):
         k.box((1.4, 0.6, 0.12), (x, 0, 1.6), "#ef4444" if x < 0 else "#3b82f6", bevel=0.04)   # seats
 
 
+def swing_frame(k):
+    """swing_set without the seats and ropes (the "swing" verb adds moving swing_seat_* props)."""
+    wood = "#8b5a2b"
+    for x in (-4.8, 4.8):
+        for dy in (-1.6, 1.6):
+            k.box((0.35, 0.35, 7.3), (x, dy * 0.5, 3.4), wood, rot=(math.degrees(math.atan2(dy, 7.0)) * -1, 0, 0),
+                  bevel=0.06)
+    k.box((10.0, 0.4, 0.4), (0, 0, 6.9), wood, bevel=0.06)
+
+
+def _swing_seat(color, half):
+    """One seat board hanging on two ropes. Origin = the pivot on the top bar (z 6.9 in swing_set space), so the
+    prop's pitch swings it. half = half the distance between the ropes (wider than a kids head)."""
+    def build_(k):
+        rope = "#d6c4a8"
+        for dx in (-half, half):
+            k.cyl(0.06, 5.2, (dx, 0, -2.65), rope, sides=8)
+            k.sphere(0.11, (dx, 0, -5.25), rope)                                        # knot under the board
+        k.box((2 * half + 0.3, 0.6, 0.12), (0, 0, -5.3), color, bevel=0.04)
+    return build_
+
+
 def bleachers(k):
     for i in range(4):
         z = 0.9 + i * 1.0
@@ -730,8 +752,19 @@ def _canopy(k, R, H, z0, color, flip=False, ribs=8, seg=48, rings=9, rough=0.55)
     return k._ob(bm, color, (0, 0, 0), (0, 0, 0), rough, 0.0, 0.0, True)
 
 
+def _umbrella_handle(k):
+    """The thick grip and J hook, the same on every umbrella."""
+    coral = "#FF8A7A"
+    k.cyl(0.14, 0.55, (0, 0, 0.60), coral, sides=16, bevel=0.06)                         # grip (the fist goes here)
+    for i in range(25):                              # J hook: curls to +x = out to the holder's side, not at the face
+        a = math.pi + math.pi * i / 24
+        k.sphere(0.14, (0.2 + 0.2 * math.cos(a), 0, 0.34 + 0.2 * math.sin(a)), coral, rough=0.45)
+    k.sphere(0.155, (0.4, 0, 0.4), coral, rough=0.45)                                    # round hook end
+
+
 def _umbrella_parts(k, R, z0, H, br, shaft_r):
-    """Open umbrella: canopy radius R, rim at z0, dome height H, rim beads br; the grip and J hook never change."""
+    """The first, SMOOTH-dome open umbrella (now only umbrella_down uses it): canopy radius R, rim at z0, dome
+    height H, rim beads br; the grip and J hook never change."""
     yel, cream, coral = "#FFD24D", "#FFF3DF", "#FF8A7A"
     seg, rings = (64, 12) if R > 2 else (48, 9)
     _canopy(k, R, H, z0, yel, seg=seg, rings=rings)
@@ -741,18 +774,94 @@ def _umbrella_parts(k, R, z0, H, br, shaft_r):
         k.sphere(br, (R * math.cos(a), R * math.sin(a), z0), coral, rough=0.45)
     k.sphere(br + 0.02, (0, 0, z0 + H + 0.04), coral, rough=0.45)                        # top bead
     k.cyl(shaft_r, z0 + H - 0.8, (0, 0, (z0 + H + 0.8) / 2), coral, sides=12, bevel=0.0)  # shaft
-    k.cyl(0.14, 0.55, (0, 0, 0.60), coral, sides=16, bevel=0.06)                         # grip (the fist goes here)
-    for i in range(25):                              # J hook: curls to +x = out to the holder's side, not at the face
-        a = math.pi + math.pi * i / 24
-        k.sphere(0.14, (0.2 + 0.2 * math.cos(a), 0, 0.34 + 0.2 * math.sin(a)), coral, rough=0.45)
-    k.sphere(0.155, (0.4, 0, 0.4), coral, rough=0.45)                                    # round hook end
+    _umbrella_handle(k)
+
+
+def _tube(k, pts, r, color, closed=False, sides=8, rough=0.5):
+    """A round tube along the points (ribs, seams, hems). Open ends get a small cap."""
+    from mathutils import Vector
+    pts = [Vector(p) for p in pts]
+    n = len(pts)
+    bm = bmesh.new()
+    rows = []
+    for j, p in enumerate(pts):
+        a, b = pts[(j - 1) % n if closed else max(j - 1, 0)], pts[(j + 1) % n if closed else min(j + 1, n - 1)]
+        T = (b - a).normalized()
+        # the side direction is carried along the tube (picking it afresh per point twisted and pinched the ribs)
+        U = Vector((0, 0, 1)) if closed else (N if j else (Vector((0, 0, 1)) if abs(T.z) < 0.95 else Vector((1, 0, 0))))
+        N = (U - U.dot(T) * T).normalized()
+        Bn = T.cross(N)
+        rows.append([bm.verts.new(p + r * (math.cos(2 * math.pi * i / sides) * N + math.sin(2 * math.pi * i / sides) * Bn))
+                     for i in range(sides)])
+    for j in range(n if closed else n - 1):
+        A, Bq = rows[j], rows[(j + 1) % n]
+        for i in range(sides):
+            bm.faces.new((A[i], A[(i + 1) % sides], Bq[(i + 1) % sides], Bq[i]))
+    if not closed:
+        bm.faces.new(rows[0][::-1])
+        bm.faces.new(rows[-1])
+    return k._ob(bm, color, (0, 0, 0), (0, 0, 0), rough, 0.0, 0.0, True)
+
+
+def _panel_pt(R, H, z0, a, t, lift, ribs=8):
+    """A point on the ribbed canopy: the ribs follow the round dome, the cloth between two ribs is pulled FLAT
+    (a straight chord, so it sits lower / further in than the dome) and the rim lifts between the rib tips."""
+    half = math.pi / ribs
+    u = (a + half) % (2 * half) - half                     # angle from the nearest rib, -half..half
+    ph = t * math.pi / 2
+    r = R * math.sin(ph) * math.cos(half) / math.cos(abs(u) - half)
+    return (r * math.cos(a), r * math.sin(a), z0 + H * math.cos(ph) + lift * math.sin(abs(u) * ribs / 2) * t ** 3)
+
+
+def _canopy_ribbed(k, R, H, z0, color, flip=False, ribs=8, per=8, rings=12, lift=0.30, rough=0.55):
+    """An open umbrella canopy of flat-pulled panels: every panel is its own smooth piece, so the light breaks
+    along every rib (a crease from the top to the rib tip) and the rim is scalloped."""
+    bm = bmesh.new()
+    for p in range(ribs):
+        a0 = 2 * math.pi * p / ribs
+        top = bm.verts.new((0, 0, z0 + H))
+        rows = [[bm.verts.new(_panel_pt(R, H, z0, a0 + 2 * math.pi / ribs * i / per, j / rings, lift, ribs))
+                 for i in range(per + 1)] for j in range(1, rings + 1)]
+        for i in range(per):
+            f = (top, rows[0][i], rows[0][i + 1])
+            bm.faces.new(f[::-1] if flip else f)
+            for j in range(rings - 1):
+                f = (rows[j][i], rows[j + 1][i], rows[j + 1][i + 1], rows[j][i + 1])
+                bm.faces.new(f[::-1] if flip else f)
+    return k._ob(bm, color, (0, 0, 0), (0, 0, 0), rough, 0.0, 0.0, True)
 
 
 def umbrella(k):
-    """A BIG open sunflower-yellow umbrella to share (two or three friends fit under it): round dome, bead tips
-    (nothing pointed), chunky coral J handle. Plain, no print. Held overhead on a RAISED arm (propinfo hold_pose):
-    the fist holds the thick grip just above the hook (z about 0.55). Where the friends stand: propinfo under_spots."""
-    _umbrella_parts(k, 3.08, 3.15, 2.0, 0.15, 0.09)
+    """A BIG open sunflower-yellow umbrella to share (two or three friends fit under it), built to READ as an
+    umbrella: eight cloth panels pulled flat between eight ribs (a crease and a soft raised seam along every rib,
+    from the top cap to the bead tip), a scalloped, hemmed rim, and under it eight chunky ribs with short
+    stretchers to a runner on the shaft. Bead tips (nothing pointed), chunky coral J handle. Plain, one colour,
+    no print. Held overhead on a RAISED arm (propinfo hold_pose): the fist holds the thick grip just above the
+    hook (z about 0.55). Where the friends stand: propinfo under_spots. Same size as the smooth dome before it."""
+    R, z0, H, br, shaft_r = 3.08, 3.15, 2.0, 0.15, 0.09
+    yel, cream, coral, seam = "#FFD24D", "#FFF3DF", "#FF8A7A", "#F2AE2E"     # seam: a deeper sunflower yellow
+    lift = 0.30
+    _canopy_ribbed(k, R, H, z0, yel, lift=lift)
+    _canopy_ribbed(k, R - 0.04, H - 0.04, z0 + 0.005, cream, flip=True, lift=lift, rough=0.8)       # the inside
+    for i in range(8):
+        a = 2 * math.pi * i / 8
+        ca, sa = math.cos(a), math.sin(a)
+        k.sphere(br, (R * ca, R * sa, z0), coral, rough=0.45)                            # a bead on every rib end
+        def rib(dr, t0, t1, n=14):
+            return [((R + dr) * math.sin(t * math.pi / 2) * ca, (R + dr) * math.sin(t * math.pi / 2) * sa,
+                     z0 + (H + dr) * math.cos(t * math.pi / 2)) for t in (t0 + (t1 - t0) * j / n for j in range(n + 1))]
+        _tube(k, rib(0.0, 0.05, 1.0), 0.05, seam)                                        # raised seam on top
+        _tube(k, rib(-0.075, 0.05, 1.0), 0.05, coral)                                    # the rib underneath
+        tp = 0.33 * math.pi / 2                                                          # short stretcher
+        _tube(k, [(0.12 * ca, 0.12 * sa, z0 + H - 0.85),
+                  ((R - 0.09) * math.sin(tp) * ca, (R - 0.09) * math.sin(tp) * sa, z0 + (H - 0.09) * math.cos(tp))],
+              0.05, coral)
+    k.cyl(0.17, 0.24, (0, 0, z0 + H - 0.85), coral, sides=16, bevel=0.05)                # runner on the shaft
+    _tube(k, [_panel_pt(R, H, z0, 2 * math.pi * i / 96, 1.0, lift) for i in range(96)], 0.04, seam, closed=True)  # rim hem
+    k.sphere(0.36, (0, 0, z0 + H - 0.03), coral, scale=(1, 1, 0.32), rough=0.45)         # top cap
+    k.sphere(br + 0.02, (0, 0, z0 + H + 0.04), coral, rough=0.45)                        # top bead
+    k.cyl(shaft_r, z0 + H - 0.8, (0, 0, (z0 + H + 0.8) / 2), coral, sides=12, bevel=0.0)  # shaft
+    _umbrella_handle(k)
 
 
 def umbrella_down(k):
@@ -765,13 +874,177 @@ def umbrella_down(k):
         ob.matrix_basis = M @ ob.matrix_basis
 
 
+def _sweep(k, pts, w, th, color, x=0.0, cr=None, rough=0.6, n=5):
+    """A rounded-rectangle bar (w wide along x, th thick) swept along pts = [(y, z), ...] in the y-z plane:
+    smooth, closed with flat caps, no sharp edge (corner radius cr, default 45 % of the thinner side)."""
+    cr = min(w, th) * 0.45 if cr is None else cr
+    sec = []
+    for cx, cn, a0 in ((w / 2 - cr, th / 2 - cr, 0), (-w / 2 + cr, th / 2 - cr, 90), (-w / 2 + cr, -th / 2 + cr, 180),
+                       (w / 2 - cr, -th / 2 + cr, 270)):
+        for i in range(n + 1):
+            a = math.radians(a0 + 90.0 * i / n)
+            sec.append((cx + cr * math.cos(a), cn + cr * math.sin(a)))
+    bm = bmesh.new()
+    rows = []
+    for i, (y, z) in enumerate(pts):
+        y0, z0 = pts[max(i - 1, 0)]
+        y1, z1 = pts[min(i + 1, len(pts) - 1)]
+        d = math.hypot(y1 - y0, z1 - z0) or 1.0
+        ny, nz = -(z1 - z0) / d, (y1 - y0) / d                      # normal of the path (up on a level run)
+        rows.append([bm.verts.new((x + sx, y + ny * sn, z + nz * sn)) for sx, sn in sec])
+    m = len(sec)
+    for i in range(len(rows) - 1):
+        for j in range(m):
+            bm.faces.new((rows[i][j], rows[i][(j + 1) % m], rows[i + 1][(j + 1) % m], rows[i + 1][j]))
+    bm.faces.new(rows[0])
+    bm.faces.new(rows[-1][::-1])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return k._ob(bm, color, (0, 0, 0), (0, 0, 0), rough, 0.0, 0.0, True)
+
+
+def _rope(k, pts, r, color, step=0.07):
+    """A soft thick rope through pts = [(x, y, z), ...]: a chain of overlapping little balls (no ends, no edges)."""
+    for (x0, y0, z0), (x1, y1, z1) in zip(pts, pts[1:]):
+        d = math.sqrt((x1 - x0) ** 2 + (y1 - y0) ** 2 + (z1 - z0) ** 2)
+        for i in range(max(1, int(d / step))):
+            u = i / max(1, int(d / step))
+            k.sphere(r, (x0 + (x1 - x0) * u, y0 + (y1 - y0) * u, z0 + (z1 - z0) * u), color, rough=0.85)
+    k.sphere(r, pts[-1], color, rough=0.85)
+
+
+SLED_ANCHOR = (1.22, 4.62, 0.80)          # where the rope is tied on, each side of the curl (x mirrored)
+
+
+def _sled_body(k):
+    """The long wooden toboggan without its rope: deck top at z 0.45 from y -5.0 to 4.2, then the deck curls up
+    and back in a round scroll (top 1.4); two chubby runners; cream edge band, cream roll on the curl, six round
+    side bumps (one pair by each seat). No metal, no blade, nothing pointed."""
+    wood, deep, cream = "#C6A07C", "#A47F5F", "#FFF3DF"
+    cy, cz, R = 4.2, 0.325 + 0.42, 0.42
+    arc = [(cy + R * math.cos(math.radians(a)), cz + R * math.sin(math.radians(a))) for a in range(-90, 101, 10)]
+    line = [(-5.0 + 0.2 * i, 0.325) for i in range(46)] + arc[1:]
+    _sweep(k, line, 2.6, 0.25, wood)                                              # deck + curl, one piece
+    _sweep(k, line, 2.74, 0.11, cream, rough=0.7)                                 # cream band along its edge
+    for sx in (-0.45, 0.45):                                                      # two plank lines, curl included
+        _sweep(k, line, 0.07, 0.262, deep, x=sx, cr=0.03, n=2)
+    ty, tz = arc[-1]
+    k.cyl(0.2, 2.74, (0, ty - 0.03, tz), cream, rot=(0, 90, 0), sides=20, rough=0.7, bevel=0.08)   # roll on the curl tip
+    Rr = cz - 0.1
+    run = [(-4.85 + 0.25 * i, 0.1) for i in range(37)] + \
+          [(cy + Rr * math.cos(math.radians(a)), cz + Rr * math.sin(math.radians(a))) for a in range(-80, 11, 10)]
+    for sx in (-1, 1):
+        _sweep(k, run, 0.34, 0.2, deep, x=sx * 0.92)                              # runners (wood, round)
+        k.sphere(0.2, (sx * 0.92, run[-1][0], run[-1][1]), deep, rough=0.6)       # round runner tips
+        k.sphere(0.17, (sx * 0.92, -4.85, 0.1), deep, scale=(1.0, 1.0, 0.6), rough=0.6)
+        for sy in (2.6, -0.1, -3.4):                                              # a round bump beside every seat
+            k.sphere(0.2, (sx * 1.34, sy + 0.2, 0.36), cream, scale=(0.7, 1.5, 0.8), rough=0.7)
+        k.sphere(0.17, (sx * SLED_ANCHOR[0], SLED_ANCHOR[1], SLED_ANCHOR[2]), cream, rough=0.8)   # rope knots
+
+
+def sled(k):
+    """A long wooden toboggan for THREE friends in a row (seats: propinfo "seats", front to back), honey wood with
+    a cream edge, the front curled up in a round scroll (top 1.4: far below a rider's face). Its thick cream rope
+    hangs in a short swag across the front. Rope pulled out to walk with it: sled_pull."""
+    _sled_body(k)
+    ax, ay, az = SLED_ANCHOR
+    _rope(k, [(-ax + 2 * ax * i / 16, ay + 0.55 * math.sin(math.pi * i / 16), az - 0.42 * math.sin(math.pi * i / 16))
+              for i in range(17)], 0.085, "#FFF3DF")
+
+
+SLED_GRIPS = (6.7, 10.0)                  # y of the two grip knots on the pulled-out rope
+SLED_GRIP_Z = 1.19                        # rope height there: a kid's fist with the arm held 22 deg out
+
+
+def sled_pull(k):
+    """The same sled with its rope pulled out straight ahead (+y), level at fist height: two big grip knots and a
+    round end knob. Friends walk beside the rope, the near fist on a knot: two at the first knot (one each
+    side), one at the second (propinfo "pull_spots", "pull_pose"). Swap with sled by show / hide (same origin)."""
+    _sled_body(k)
+    cream = "#FFF3DF"
+    ax, ay, az = SLED_ANCHOR
+    gz = SLED_GRIP_Z
+    for sx in (-1, 1):
+        _rope(k, [(sx * ax, ay, az), (0.0, 5.9, gz)], 0.085, cream)
+    _rope(k, [(0.0, 5.9, gz), (0.0, SLED_GRIPS[-1] + 0.5, gz)], 0.085, cream, step=0.1)
+    for gy in SLED_GRIPS:
+        k.sphere(0.19, (0, gy, gz), cream, scale=(1.0, 1.25, 1.0), rough=0.8)
+    k.sphere(0.2, (0, SLED_GRIPS[-1] + 0.55, gz), cream, rough=0.8)
+
+
+def _ball(k, r, loc, color, scale=(1, 1, 1), rough=0.9, seg=40, rings=24):
+    """A big smooth ball (more faces than Kit.sphere: round outline even close up)."""
+    bm = bmesh.new()
+    bmesh.ops.create_uvsphere(bm, u_segments=seg, v_segments=rings, radius=r)
+    bmesh.ops.scale(bm, vec=scale, verts=bm.verts)
+    return k._ob(bm, color, loc, (0, 0, 0), rough, 0.0, 0.0, True)
+
+
+def snowman(k):
+    """A chubby TWO-ball snowman, a prop and not a character (it never moves or talks): pebble eyes and a wide
+    pebble smile (both clear of the hat and the scarf), a short round-ended carrot nose, a coral knit hat that
+    covers the whole crown, with a rolled cream brim and a cream pom, a lilac scarf whose end lies on the body,
+    round coral mittens for arms. No buttons, no stick arms, no top hat, no pipe, no broom. Face toward +y.
+    4.53 tall: a friend's eye height."""
+    snow, shade, coral, cream = "#F7FBFF", "#DCEAF7", "#FF8A7A", "#FFF3DF"
+    lilac, nose, peb = "#B9A5EC", "#FFA552", "#6B5B53"
+    bz, br, bs, hr = 1.2, 1.32, 0.94, 0.93                                        # body centre, radius, squash; head
+    _ball(k, 1.5, (0, 0, 0.0), shade, scale=(1.0, 1.0, 0.1))                      # a little heap of snow under it
+    _ball(k, br, (0, 0, bz), snow, scale=(1.0, 1.0, bs))                          # body
+    hz = 2.98
+    _ball(k, hr, (0, 0, hz), snow)                                               # head
+
+    def body_r(z):                                                                # body surface radius at height z
+        return br * math.sqrt(max(0.0, 1.0 - ((z - bz) / (br * bs)) ** 2))
+
+    # scarf: a soft ring low on the shoulders (top 2.39: under the smile), a round knot, and one end that lies ON
+    # the body (it follows the surface, 0.08 out) a little to one side, with a round tip
+    k.torus(0.84, 0.22, (0, 0, 2.17), lilac, seg=40, ring=14, rough=0.9)
+    ta = 22.0                                                                     # the end hangs 22 deg to +x
+    tail = [(0.86, 2.22), (0.99, 2.10)] + [(body_r(z) + 0.08, z) for z in (1.98, 1.86, 1.74, 1.62, 1.50, 1.40)]
+    ob = _sweep(k, tail, 0.46, 0.2, lilac, rough=0.9)
+    ob.rotation_euler = (0, 0, -math.radians(ta))
+    sa, ca = math.sin(math.radians(ta)), math.cos(math.radians(ta))
+    ty, tz = tail[-1]
+    k.cyl(0.23, 0.2, (ty * sa, ty * ca, tz), lilac, rot=(90, 0, -ta), sides=24, rough=0.9, bevel=0.08)   # round tip
+    k.sphere(0.21, (1.02 * sa, 1.02 * ca, 2.16), lilac, scale=(1.15, 0.8, 0.95), rough=0.9)              # knot
+    # face: two pebble eyes, a seven-pebble smile, a SHORT carrot with a round end (not a long cone, not a ball)
+    for sx in (-1, 1):
+        ez = hz + 0.12
+        ey = math.sqrt(hr ** 2 - 0.32 ** 2 - (ez - hz) ** 2)
+        k.sphere(0.12, (sx * 0.32, ey - 0.01, ez), peb, scale=(1.0, 0.6, 1.1), rough=0.6)
+    for i in range(7):
+        a = math.radians(-60 + 20 * i)
+        mx, mz = 0.37 * math.sin(a), hz - 0.05 - 0.37 * math.cos(a)
+        my = math.sqrt(max(0.0, hr ** 2 - mx ** 2 - (mz - hz) ** 2))
+        k.sphere(0.06, (mx, my - 0.005, mz), peb, scale=(1.0, 0.6, 1.0), rough=0.6)
+    k.cyl(0.19, 0.5, (0, 1.10, hz - 0.03), nose, rot=(-90, 0, 0), r2=0.12, sides=20, rough=0.7, bevel=0.0)
+    k.sphere(0.125, (0, 1.34, hz - 0.03), nose, rough=0.7)
+    # knit hat: a tall round cap over the whole crown (top 1.09 above the head centre, the head ends at 0.93),
+    # a rolled cream brim high on the forehead (its lower edge is above the eyes), a cream pom on top
+    bm = bmesh.new()
+    bmesh.ops.create_uvsphere(bm, u_segments=40, v_segments=24, radius=0.96)
+    bmesh.ops.scale(bm, vec=(1.0, 1.0, 1.115), verts=bm.verts)
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < 0.42], context="VERTS")
+    k._ob(bm, coral, (0, 0, hz + 0.02), (0, 0, 0), 0.9, 0.0, 0.0, True)
+    k.torus(0.86, 0.13, (0, 0, hz + 0.50), cream, seg=40, ring=12, rough=0.9)
+    k.sphere(0.27, (0, 0, hz + 1.28), cream, rough=0.95)
+    # arms: two round mittens resting on the body, each with a small round thumb
+    for sx in (-1, 1):
+        k.sphere(0.36, (sx * 1.26, 0.25, 1.62), coral, scale=(0.75, 1.0, 1.15), rough=0.9)
+        k.sphere(0.15, (sx * 1.22, 0.55, 1.78), coral, rough=0.9)
+        k.torus(0.25, 0.09, (sx * 1.2, 0.2, 1.25), cream, rot=(0, sx * 12, 0), seg=20, ring=8, rough=0.9)   # cuff
+
+
 BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and name in (
     "controller mug knife soda toothbrush ticket remote remote_floor cookie big_cookie cookie_piece cookie_pieces pizza_slice homework homework_desk lamp "
     "lamp_broken mud cookie_jar plates_broken plate_stack tray pizza_box nest night_light console skateboard bike "
     "swing_set bleachers stairs marker pool_noodle oven_mitt mailbag microphone soccer_ball ball big_tree cereal_bowl wedding_arch "
     "rocking_chair shelf_photo sandbox slide jungle_gym exam_bed medical_cabinet maze_door maze_slab door_leaf "
     "statue_broken puddle fallen_slab map_paper map_stack map_pile pizza_box_open finish_ribbon finish_ribbon_low "
-    "stepping_stones umbrella umbrella_down").split()}
+    "stepping_stones umbrella umbrella_down sled sled_pull snowman swing_frame").split()}
+for _cn, _cc in (("red", "#ef4444"), ("blue", "#3b82f6")):
+    for _h in (55, 100, 150, 190):
+        BUILDERS["swing_seat_%s_%d" % (_cn, _h)] = _swing_seat(_cc, _h / 100.0)
 
 
 def build(name, parent=None):

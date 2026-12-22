@@ -9,3 +9,4 @@
 *.mp4 binary
 *.ttf binary
 *.onnx binary
+studio/comms.md merge=union

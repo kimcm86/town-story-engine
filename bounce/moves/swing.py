@@ -1,0 +1,260 @@
+"""SWINGING on a swing_set (kids style, 2026-12-22). plan.json: {"who": "moko", "do": "swing", "on": "swing1"}.
+
+    swing(a, t, seat, scene, T0=0.0, until=None, going=False, amp=26.0, period=1.5) -> dict(theta=fn, half=, t_sit=)
+
+The friend hops back onto the seat with both hands going up to the ropes, the landing nudges the swing backward,
+and from there it really swings: pumping legs (straight out in front on the way forward, tucked under on the way
+back), the body leaning back and forward against the ropes, the head a little late, the arc growing from a third
+to the full `amp` over the first two swings. `going=True` starts the beat already seated at full swing (the beat
+after a cut). The swing angle is a pure function of story time once it is going, so a cut lands on the same
+swing.
+
+How it works
+- The seat, both ropes and the friend turn together about the top bar: plan_story swaps the beat's swing_set
+  prop for a still frame (swing_frame) plus one moving seat-with-ropes prop per seat (swing_seat_*), keyed on
+  every frame with the same angle theta(t) this move returns.
+- While seated one layer owns the whole body (absolute pose, "lowest point on the floor" rule off): the torso
+  centre is placed from the seat point, the lean and theta; legs, head follow the pump phase.
+- Hands: for every lean the arm angles are solved so the fist lies ON the rope (the rope is a line from the seat
+  end to the bar), so the hands stay on the ropes while the body leans.
+- Ropes are set wider than the friend's head (`half` = half the distance between the two ropes) so a big kids
+  head never cuts through them; the seat board is as wide as the ropes.
+"""
+import math
+import os
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "core"))
+import anim  # noqa: E402
+
+BAR_Z = 6.9          # swing_set: pivot bar height and seat top (prop space, x scale)
+SEAT_Z = 1.66
+HALVES = (0.55, 1.0, 1.5, 1.9)     # rope half-distances that exist as props (render/proplib.py swing_seat_*)
+
+
+def _smooth(u):
+    u = max(0.0, min(1.0, u))
+    return u * u * (3 - 2 * u)
+
+
+def _shape(avatar):
+    """(torso pivot height, torso bottom z rel. the pivot, parts table, fist rel. the right arm pivot, head half
+    width) for kids avatars, or the block body."""
+    sh = anim.body_shape(avatar)
+    if sh:
+        corners, parts, th = sh
+        import json
+        d = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "assets",
+                                        "avatars_classic", str(avatar), "avatar.json")))
+        pv = d["pivots"]["Right Arm"]
+        fist = d.get("fist")
+        f0 = (fist[0] - pv[0], fist[1] - pv[1], fist[2] - pv[2]) if fist else (0.45, 0.1, -1.3)
+        head = d["boxes"]["Head"][1][0]
+        return th, min(c[2] for c in corners), parts, f0, head
+    return anim.TORSO_H, -1.0, anim.PARTS, (0.5, 0.0, -1.5), 0.6
+
+
+def rope_half(avatar, scale=1.0):
+    head = _shape(avatar)[4]
+    want = (head + 0.2) / scale                       # the prop is scaled with the swing set
+    for h in HALVES:
+        if h >= want - 1e-6:
+            return h
+    return HALVES[-1]
+
+
+def _torso(pitch):
+    p = {c: 0.0 for c in anim.ALL}
+    p["torso.pitch"] = pitch
+    return anim._euler(anim.joint_eulers(p)["Torso"])
+
+
+def _solve_arm(side, target, f0):
+    """(swing, raise) deg of the arm so that its fist (f0 from the shoulder, right-arm values) points at `target`
+    (shoulder -> point, torso frame)."""
+    name = "Left Arm" if side == "l" else "Right Arm"
+    g = "larm" if side == "l" else "rarm"
+    f = (-f0[0], f0[1], f0[2]) if side == "l" else f0
+    L = math.sqrt(sum(v * v for v in f))
+    tl = math.sqrt(sum(v * v for v in target)) or 1.0
+    tgt = [v / tl * L for v in target]
+
+    def err(sw, ra):
+        p = {c: 0.0 for c in anim.ALL}
+        p[g + ".swing"], p[g + ".raise"] = sw, ra
+        M = anim.joint_matrix(name, anim.joint_eulers(p)[name])
+        q = anim._mv(M, f)
+        return sum((q[k] - tgt[k]) ** 2 for k in range(3))
+    best = (1e9, 150.0, 20.0)
+    for sw in range(40, 211, 10):
+        for ra in range(-30, 111, 10):
+            e = err(sw, ra)
+            if e < best[0]:
+                best = (e, float(sw), float(ra))
+    e, sw, ra = best
+    step = 5.0
+    while step > 0.2:
+        moved = False
+        for ds, dr in ((step, 0), (-step, 0), (0, step), (0, -step)):
+            e2 = err(sw + ds, ra + dr)
+            if e2 < e - 1e-9:
+                e, sw, ra, moved = e2, sw + ds, ra + dr, True
+        if not moved:
+            step /= 2
+    return sw, ra
+
+
+def swing(a, t, seat, scene=None, T0=0.0, until=None, going=False, amp=26.0, period=1.5, scale=1.0):
+    """seat: dict(x, y, yaw) of the seat middle (propinfo.seat). Returns dict(theta=fn(t) deg (+ = forward),
+    half=rope half-distance, t_sit=time the friend is on the seat)."""
+    dur = scene.duration if scene is not None else 4.0
+    until = dur + 1.0 if until is None else until
+    th, tb, parts, f0, _head = _shape(a.avatar)
+    half_prop = rope_half(a.avatar, scale)
+    half = half_prop * scale                          # world distance from the seat middle to a rope
+    Lr = (BAR_Z - SEAT_Z) * scale                     # seat top -> bar
+    v0 = (0.0, 0.45, -tb)                             # seat point -> torso centre, torso frame (sits forward)
+    arm_piv = {"l": parts["Left Arm"][0], "r": parts["Right Arm"][0]}
+    sx, sy, syaw = seat["x"], seat["y"], seat.get("yaw", 0.0)
+    yw = math.radians(syaw)
+    cy, sn = math.cos(yw), math.sin(yw)
+    t1 = -1.0 if going else t + 0.2                   # hop starts
+    t2 = -1.0 if going else t1 + 0.36                 # on the seat
+    om = 2 * math.pi / period
+    if going:
+        psi0, om_ = om * T0, om
+    else:                                             # stretch the period a little so the beat ends on the
+        end = om * (T0 + dur)                         # story-time swing (the next beat can carry on)
+        n = round((end - om * (dur - t2)) / (2 * math.pi))
+        om_ = (end - 2 * math.pi * n) / max(0.3, dur - t2)
+        if not 0.75 * om <= om_ <= 1.3 * om:
+            om_ = om
+        psi0 = -om_ * t2
+    fade = 1.2
+
+    def amp_at(tt):
+        if going:
+            k = 1.0
+        else:
+            k = 0.0 if tt < t2 else 0.34 + 0.66 * _smooth((tt - t2) / (1.6 * period))
+        if until < dur - 0.3:
+            k *= 1.0 - _smooth((tt - (until - fade)) / fade)
+        return amp * k
+
+    def psi(tt):
+        return psi0 + om_ * tt
+
+    def theta(tt):
+        return -amp_at(tt) * math.sin(psi(tt))
+
+    def pump(tt):                                     # +1 = legs out and leaning back, -1 = tucked, leaning forward
+        k = amp_at(tt) / amp if amp else 0.0
+        return -math.sin(psi(tt) + 0.6) * min(1.0, 0.45 + 0.55 * k) * (1.0 if (going or tt >= t2) else 0.0)
+
+    arm_cache = {}
+
+    def arms_for(pitch):
+        key = round(pitch)
+        if key not in arm_cache:
+            T = _torso(key)
+            c = anim._mv(T, v0)                       # torso centre in the seat frame (origin = seat point)
+            Tt = [[T[j][i] for j in range(3)] for i in range(3)]
+            res = {}
+            for side, sgn in (("l", -1.0), ("r", 1.0)):
+                sh = anim._mv(T, arm_piv[side])
+                shw = (c[0] + sh[0], c[1] + sh[1], c[2] + sh[2])
+                Lf = math.sqrt(sum(v * v for v in f0)) * 0.97
+                # rope: (sgn*half, 0, lam); the point at arm's length from the shoulder, upper one
+                dx, dy = sgn * half - shw[0], -shw[1]
+                rr = Lf * Lf - dx * dx - dy * dy
+                lam = shw[2] + (math.sqrt(rr) if rr > 0 else 0.35)
+                lam = max(0.4, min(Lr - 0.2, lam))
+                tw = (sgn * half - shw[0], -shw[1], lam - shw[2])
+                res[side] = _solve_arm(side, anim._mv(Tt, tw), f0)
+            arm_cache[key] = res
+        return arm_cache[key]
+
+    def arms_at(pitch):
+        lo = math.floor(pitch)
+        k = pitch - lo
+        a0, a1 = arms_for(lo), arms_for(lo + 1)
+        return {s: tuple(a0[s][i] * (1 - k) + a1[s][i] * k for i in range(2)) for s in "lr"}
+
+    def seated(tt):
+        """Absolute pose + torso centre (world) on the swing at tt."""
+        k = pump(tt)
+        thd = theta(tt)
+        pitch = 7.0 - 13.0 * k                        # body against the rope
+        ar = arms_at(pitch)
+        wig = math.sin(psi(tt) * 2 + 1.0)
+        p = {c: 0.0 for c in anim.ALL}
+        p.update({"torso.pitch": pitch - thd, "root.yaw": syaw,
+                  "lleg.swing": 66.0 + 34.0 * k + 4.0 * wig, "rleg.swing": 66.0 + 34.0 * k - 4.0 * wig,
+                  "lleg.raise": 4.0, "rleg.raise": 4.0,
+                  "larm.swing": ar["l"][0], "larm.raise": ar["l"][1],
+                  "rarm.swing": ar["r"][0], "rarm.raise": ar["r"][1],
+                  "head.nod": -0.5 * (pitch - 7.0 - theta(tt - 0.09)) + 2.0,      # the face stays up, a little late
+                  "head.tilt": 2.0 * math.sin(psi(tt) * 0.5)})
+        T = _torso(pitch)
+        c = anim._mv(T, v0)
+        y_, z_ = c[1], c[2] - Lr                      # about the bar
+        r = math.radians(thd)
+        y2 = y_ * math.cos(r) - z_ * math.sin(r)
+        z2 = y_ * math.sin(r) + z_ * math.cos(r) + Lr
+        # seat frame (x right, y forward) -> world
+        wx = sx + c[0] * cy - y2 * sn
+        wy = sy + c[0] * sn + y2 * cy
+        return p, (wx, wy, SEAT_Z * scale + z2)
+
+    cache = {}
+
+    def start_state(actor):
+        key = id(actor._sim)
+        if key not in cache:
+            cache.clear()
+            w = actor.world(t1)
+            cache[key] = (dict(w["pose"]), (w["loc"][0], w["loc"][1], w["loc"][2] + th))
+        return cache[key]
+
+    @a.layer
+    def _swing(actor, tt):
+        if not going and tt <= t1:
+            if tt <= t:
+                return {}
+            u = math.sin(math.pi * (tt - t) / (t1 - t) * 0.5) ** 2       # anticipation: squash, arms start up
+            return {"root.squash": 0.1 * u, "arms.swing": 40.0 * u, "arms.raise": 14.0 * u, "torso.pitch": 8.0 * u}
+        p, c = seated(max(tt, t2))
+        sq = 0.0
+        if not going and tt < t2:
+            p0, c0 = start_state(actor)
+            u = (tt - t1) / (t2 - t1)
+            e = _smooth(u)
+            y0 = p0["root.yaw"]
+            p = {k_: p0.get(k_, 0.0) + (p[k_] - p0.get(k_, 0.0)) * e for k_ in p}
+            p["root.yaw"] = y0 + (((syaw - y0 + 180) % 360) - 180) * e
+            c = tuple(c0[i] + (c[i] - c0[i]) * e for i in range(3))
+            c = (c[0], c[1], c[2] + 0.9 * 4 * u * (1 - u))
+            sq = 0.1 * (1 - u) - 0.06 * math.sin(math.pi * u)
+        elif not going and tt < t2 + 0.4:
+            u = (tt - t2) / 0.4
+            sq = 0.12 * math.exp(-5 * u) * math.cos(8 * u) * (1 - u)
+        p["root.x"], p["root.y"], p["root.z"] = c[0], c[1], c[2] - th
+        p["root.ground"], p["root.pivot"] = 0.0, 0.0
+        out = {k_: v - actor._raw(k_, tt) for k_, v in p.items()}
+        if abs(sq) > 1e-4:
+            out["root.squash"] = sq
+        return out
+
+    if not going:
+        a.event(t1, "takeoff")
+        a.event(t2, "sit")
+    a._swing = dict(theta=theta, half=half_prop, t_sit=max(0.0, t2), seat=(sx, sy, syaw), scale=scale)
+    return a._swing
+
+
+def seat_path(info, dur, fps=24, bar=None):
+    """Per-frame keys (t, x, y, yaw, z, pitch) of a swing_seat_* prop that follows theta(t)."""
+    sx, sy, syaw = info["seat"]
+    z = BAR_Z * info.get("scale", 1.0)
+    n = int(math.ceil((dur + 0.2) * fps)) + 1
+    return [(i / fps, sx, sy, syaw, z, info["theta"](i / fps)) for i in range(n)]

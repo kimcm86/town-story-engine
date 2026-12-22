@@ -32,3 +32,5 @@ tools: Read, Grep, Glob, Write
 - 관문을 통과하면 `--note`로 다음 팀에게 넘겨줄 점을 적는다. 다른 팀 일과 닿으면 바로 묻는다:
   `python tools/studio_gate.py ask <작품> --from <우리 팀> --to <상대 팀> --msg "..."` (답은 `answer`).
 - 협업 짝은 STUDIO.md "협업과 소통" 표를 따른다. 보고서에 "누구와 무엇을 협의했는지" 한 줄 넣는다.
+
+품질 기준: 일을 시작하기 전에 `studio/quality-guide.md`를 읽는다 (고화질이 아니라 고품질: 움직임, 연기, 카메라, 화면의 풍성함).
