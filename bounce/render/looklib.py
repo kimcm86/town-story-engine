@@ -2,7 +2,7 @@
 Lighting and air R&D 2026-12-22 (look "kids_golden" in sets.py LOOKS). A look opts in with these keys:
 
     cam_rim   dict(energy, elev, side, color, angle)   a thin warm edge of light on heads, ears and shoulders
-    cam_fill  dict(energy, elev, side, color, angle, back=0.6)   soft light from the camera side: faces stay bright
+    cam_fill  dict(energy, elev, side, color, angle, back=0.6, front=0.6)   soft light from the camera side: faces stay bright
     air       dict(amount=1.0, wind=(x, y, z) studs/s)  a few slow drifting seeds and petals
     fg_plants dict(max_h=16.0, top=(0.07, 0.15), depth=(0.13, 0.20))   soft blurred grass in front of the lens
 
@@ -12,7 +12,8 @@ How it works
     the actors' collections), so the ground and the set keep the sun's own light and shade. The rim comes from
     behind the subject on the sun's side of the picture; the side is chosen once per shot, so it never flips
     inside a shot. When the camera looks toward the sun the rim is turned down (the sun is the rim there) and
-    the fill is turned up by `back` (the faces are on the shadow side).
+    the fill is turned up by `back` (the faces are on the shadow side); with the sun behind the camera the fill
+    is turned down by `front`.
   - air: the same idea as fxlib snow. Every piece is a point of a seeded lattice that fills the world and moves
     as a pure function of the absolute story time (bake "abs0" + frame time), so cuts and separately rendered
     beats show the same air. Three depth layers; the near one is big and soft. Sparse on purpose. A piece
@@ -118,16 +119,17 @@ def _lights_update(fr):
         a, e = math.radians(sp.get("side", 28.0)), math.radians(sp.get("elev", 14.0))
         d = (-fh * math.cos(a) - rh * side * math.sin(a)) * math.cos(e) + np.array((0, 0, math.sin(e)))
         _aim(ob, d)
-        ob.data.energy = sp["energy"] * (1.0 + sp.get("back", 0.6) * back)
+        front = max(0.0, -float(fh @ sh))                    # 1 = the sun is behind the camera: faces are sunlit already
+        ob.data.energy = sp["energy"] * (1.0 + sp.get("back", 0.6) * back - sp.get("front", 0.0) * front)
 
 
 # ------------------------------------------------------------------ air: drifting seeds and petals
 
 # d = depth range from the camera (studs); n = pieces in view on average at the usual lens; r = radius (studs);
 # soft = how far in the soft edge reaches (0.5 = all of it)
-AIR_LAYERS = [dict(d=(1.6, 4.5), n=1.3, r=0.055, soft=0.5),
-              dict(d=(4.5, 12.0), n=3.0, r=0.07, soft=0.34),
-              dict(d=(12.0, 30.0), n=7.0, r=0.085, soft=0.3)]
+AIR_LAYERS = [dict(d=(1.6, 4.5), n=1.3, r=0.06, soft=0.5),
+              dict(d=(4.5, 12.0), n=3.0, r=0.095, soft=0.36),
+              dict(d=(12.0, 30.0), n=7.0, r=0.13, soft=0.32)]
 AIR_KINDS = [("seed", "#fffdf2", "#ffe9b0", 1.25), ("petal", "#ffe3ee", "#ffb9d4", 1.0)]
 FOV_REF, FOV_MAX, HEAD_R = 50.0, 80.0, 2.0
 FACE_R = 1.15           # studs around a head centre that a foreground plant never reaches
@@ -151,6 +153,11 @@ def _air_build(data, spec):
             for nd in m.node_tree.nodes:
                 if nd.type == "MAP_RANGE":
                     nd.inputs["From Max"].default_value = 0.5 - ly["soft"]
+            if li == 0:                   # the few big soft ones by the lens: smooth, not dithered
+                try:
+                    m.surface_render_method = "BLENDED"
+                except Exception:
+                    pass
             obs.append(fxlib._quad_mesh("air_%s_%d" % (kname, li), n, m))
         layers.append(dict(obs=obs, n=n, P=P, d0=d0, d1=d1, r=ly["r"], base=rng.random((n, 3)) * P, kind=kind,
                            size=0.7 + 0.6 * rng.random(n), ph=rng.random((n, 4)) * 2 * math.pi,

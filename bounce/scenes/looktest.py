@@ -20,10 +20,10 @@ def build():
     lolo = S.actor("lolo", avatar="lolo", x=-4.5, y=-3.0, yaw=170)
     mellow = (S.actor("mellow", avatar="mellow", x=7.0, y=4.5, yaw=90) if clip else
               S.actor("mellow", avatar="mellow", x=4.6, y=-2.6, yaw=-165))
-    if clip:                               # shot 1: two friends, medium; shot 2: beside mellow as he walks
+    if clip:                               # shot 1: nubi, medium; shot 2: beside mellow as he walks
         import basic
         basic.walk(mellow, 1.2, -7.5, 4.5)
-        C.shot(S, 0.0, [moko, nubi], size="medium", height="chest", az=15, move="push")
+        C.shot(S, 0.0, nubi, size="medium", height="chest", az=15, move="push")
         C.shot(S, 1.5, mellow, size=0.45, height="chest", az=-80, move="hold", follow=True)
         return S
     cuts = (([moko, nubi, lolo, mellow], "wide", "chest", 0), ([moko, nubi], "medium", "chest", 20),
