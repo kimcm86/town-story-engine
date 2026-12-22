@@ -128,10 +128,12 @@ def _lights_update(fr):
 
 # d = depth range from the camera (studs); n = pieces in view on average at the usual lens; r = radius (studs);
 # soft = how far in the soft edge reaches (0.5 = all of it)
-AIR_LAYERS = [dict(d=(1.6, 4.5), n=1.3, r=0.06, soft=0.5),
-              dict(d=(4.5, 12.0), n=3.0, r=0.095, soft=0.36),
-              dict(d=(12.0, 30.0), n=7.0, r=0.13, soft=0.32)]
-AIR_KINDS = [("seed", "#fffdf2", "#ffe9b0", 1.25), ("petal", "#ffe3ee", "#ffb9d4", 1.0)]
+# 2026-12-22 (audit + vice-president): the seeds read as snow. Half as many, three quarters the size, butter
+# yellow instead of white, and none drawn in front of a running track (see _air_update).
+AIR_LAYERS = [dict(d=(1.6, 4.5), n=0.65, r=0.045, soft=0.5),
+              dict(d=(4.5, 12.0), n=1.5, r=0.07, soft=0.36),
+              dict(d=(12.0, 30.0), n=3.5, r=0.1, soft=0.32)]
+AIR_KINDS = [("seed", "#fff1c2", "#ffdc8a", 1.0), ("petal", "#ffe3ee", "#ffb9d4", 1.0)]
 FOV_REF, FOV_MAX, HEAD_R = 50.0, 80.0, 2.0
 FACE_R = 1.15           # studs around a head centre that a foreground plant never reaches
 
@@ -197,6 +199,11 @@ def _air_update(t, fr):
         s = s * _smooth(ly["d0"], ly["d0"] + edge, z) * (1.0 - _smooth(ly["d1"] - edge, ly["d1"], z))
         s = np.where((np.abs(xs) < 0.5 * aspect + 0.1) & (np.abs(ys) < 0.6), s, 0.0)
         s = s * _smooth(0.02, 0.35, p[:, 2])                                        # nothing under the ground
+        if getattr(S._SET_MOD, "ground_kind", None):                                # a plain blue track behind a pale
+            for i in np.nonzero((s > 0) & (rel[:, 2] < -1e-3))[0]:                  # seed makes it a snowflake: none there
+                g = pos + rel[i] * (p[i, 2] / -rel[i, 2] + 1.0)
+                if S.ground_kind(float(g[0]), float(g[1])) == "track":
+                    s[i] = 0.0
         for hx, hy, hz, hr in heads:                                                # keep faces clear
             rho = np.hypot(xs - hx, ys - hy)
             s = s * np.where(z < hz + 1.0, _smooth(hr * 1.05, hr * 1.8, rho), 1.0)
