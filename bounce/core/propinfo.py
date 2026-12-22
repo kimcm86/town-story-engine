@@ -24,7 +24,8 @@ PROPS = {
     "cookie_piece": dict(size=(0.6, 0.85, 0.2), hand=True),
     "cookie_pieces": dict(size=(1.6, 1.6, 0.2), hand=True, grip=(0.0, 0.25, -1.15), hold_rot=(180.0, 0.0, 0.0)),
     "pizza_slice":  dict(size=(1.0, 1.4, 0.15), hand=True),
-    "ball":         dict(size=(0.84, 0.84, 0.84), hand=True, grip=(0.0, 0.25, -1.15), hold_rot=(0.0, 0.0, 0.0)),
+    "ball":         dict(size=(0.84, 0.84, 0.84), hand=True, grip=(0.0, 0.25, -1.15), hold_rot=(0.0, 0.0, 0.0),
+                         pivot=(0.0, 0.0, 0.0), roll_r=0.42),
     "homework":     dict(size=(1.3, 1.7, 0.12), hand=True),
     "phone":        dict(size=(0.55, 0.12, 0.95), hand=True),          # built in blender_render._hand_item
     "camera":       dict(size=(1.0, 0.6, 0.65), hand=True),
@@ -58,7 +59,13 @@ PROPS = {
     "oven_mitt":    dict(size=(0.9, 0.7, 1.0), hand=True),
     "mailbag":      dict(size=(1.5, 0.6, 1.4), hand=True),
     "microphone":   dict(size=(1.2, 1.2, 4.9)),
-    "soccer_ball":  dict(size=(1.3, 1.3, 1.3)),
+    # balls (2026-12-22). The root of soccer_ball is the BOTTOM of the ball: "pos" and path z = the height of its
+    # lowest point (0 = on the ground, also in the air: z = the gap under the ball). "pivot" = the point a path
+    # turns the prop about (its centre), so it never swings around its bottom. "roll_r" = the rolling radius: a
+    # plan prop with "roll": true turns by the distance it travels (one turn per 2 * pi * roll_r, about the axis
+    # across its way; path yaw / pitch are then not used).
+    "soccer_ball":  dict(size=(1.3, 1.3, 1.3), pivot=(0.0, 0.0, 0.65), roll_r=0.65),
+    "soccer_ball_old": dict(size=(1.3, 1.3, 1.3), pivot=(0.0, 0.0, 0.65), roll_r=0.65),
     "big_tree":     dict(size=(4.8, 4.8, 8.0)),
     "cereal_bowl":  dict(size=(1.6, 1.6, 0.7)),
     "wedding_arch": dict(size=(8.0, 1.0, 7.8)),
@@ -196,6 +203,49 @@ def grip(name):
 
 def size(name):
     return PROPS[name]["size"]
+
+
+def pivot(name):
+    """-> the point (prop space) a moving prop turns about; default its root (0, 0, 0)."""
+    return tuple(PROPS.get(name, {}).get("pivot", (0.0, 0.0, 0.0)))
+
+
+def roll_path(keys, r, fps=24):
+    """Rolling without slipping. keys [(t, x, y, yaw, z[, ...]), ...] -> one key per frame
+    [(t, x, y, z, (qw, qx, qy, qz))]: the turn (a quaternion) grows by distance / r about the level axis across the
+    way travelled, on the ground and in the air (a bouncing ball keeps its spin)."""
+    keys = sorted(keys, key=lambda k: k[0])
+    def pos(t):
+        if t <= keys[0][0]:
+            k = keys[0]
+            return k[1], k[2], (k[4] if len(k) > 4 else 0.0)
+        for a, b in zip(keys, keys[1:]):
+            if t <= b[0]:
+                u = (t - a[0]) / (b[0] - a[0]) if b[0] > a[0] else 1.0
+                za, zb = (a[4] if len(a) > 4 else 0.0), (b[4] if len(b) > 4 else 0.0)
+                return a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u, za + (zb - za) * u
+        k = keys[-1]
+        return k[1], k[2], (k[4] if len(k) > 4 else 0.0)
+    import math
+    out, q, prev = [], (1.0, 0.0, 0.0, 0.0), None
+    f0, f1 = int(math.floor(keys[0][0] * fps + 1e-6)), int(math.ceil(keys[-1][0] * fps - 1e-6))
+    for f in range(f0, f1 + 1):
+        x, y, z = pos(f / fps)
+        if prev is not None:
+            dx, dy = x - prev[0], y - prev[1]
+            d = math.hypot(dx, dy)
+            if d > 1e-9:
+                h = d / r / 2
+                s = math.sin(h) / d
+                w2, x2, y2, z2 = math.cos(h), -dy * s, dx * s, 0.0          # axis = up x direction
+                w1, x1, y1, z1 = q
+                q = (w2 * w1 - x2 * x1 - y2 * y1 - z2 * z1, w2 * x1 + x2 * w1 + y2 * z1 - z2 * y1,
+                     w2 * y1 - x2 * z1 + y2 * w1 + z2 * x1, w2 * z1 + x2 * y1 - y2 * x1 + z2 * w1)
+                n = math.sqrt(sum(v * v for v in q))
+                q = tuple(v / n for v in q)
+        prev = (x, y)
+        out.append((f / fps, x, y, z, q))
+    return out
 
 
 def place_on(set_name, on, x=None, y=None):

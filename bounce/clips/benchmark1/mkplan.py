@@ -9,8 +9,9 @@ R, G, FPS = 0.65, 100.0, 24                   # ball radius, cartoon gravity (st
 def ball(touch, t_end, roll_to=None):
     """Bouncing ball path, one key per frame: `touch` = [(t, x, y), ...] where it touches the ground (the first
     may lie before 0 = already in the air at the cut); between two touches a real arc (height from the hop time).
-    After the last touch it rolls to `roll_to` (x, y, t_stop) and slows down, or keeps hopping off screen."""
-    keys, pitch, prev = [], 0.0, None
+    After the last touch it rolls to `roll_to` (x, y, t_stop) and slows down, or keeps hopping off screen.
+    The prop has "roll": true: the renderer turns it about its centre by the distance travelled (propinfo)."""
+    keys = []
     for q in range(int(round(t_end * FPS)) + 1):
         t = q / FPS
         k = max([i for i in range(len(touch)) if touch[i][0] <= t] or [0])
@@ -26,16 +27,13 @@ def ball(touch, t_end, roll_to=None):
                 x, y, z = x0 + (roll_to[0] - x0) * e, y0 + (roll_to[1] - y0) * e, 0.0
             else:
                 x, y, z = x0, y0, 0.0
-        if prev:
-            pitch -= math.degrees(math.hypot(x - prev[0], y - prev[1]) / R)
-        prev = (x, y)
-        keys.append([round(t, 4), round(x, 3), round(y, 3), 0, round(z + R, 3), round(pitch, 1)])
+        keys.append([round(t, 4), round(x, 3), round(y, 3), 0, round(z, 3)])      # z = the gap under the ball
     return keys
 
 b0 = dict(text=TEXT[0], set="kids_meadow", life=[0, 0],
     place={"nubi": [4.0, 6.0, 0]},
     props=[{"prop": "soccer_ball", "name": "ball", "pos": [5.8, -3.0, 2.0],
-            "path": ball([(-0.3, 5.8, -6.4), (0.2, 6.1, 1.4), (0.75, 6.1, 10.0), (1.2, 8.2, 16.6), (1.6, 9.6, 22.0),
+            "roll": True, "path": ball([(-0.3, 5.8, -6.4), (0.2, 6.1, 1.4), (0.75, 6.1, 10.0), (1.2, 8.2, 16.6), (1.6, 9.6, 22.0),
                           (1.95, 10.6, 26.4), (2.3, 11.4, 30.0)], T[1] - T[0])}],
     do=[{"who": "nubi", "do": "face", "face": "happy", "at": 0},
         {"who": "nubi", "do": "look_at", "target": "prop:ball", "at": 0.12},
@@ -53,7 +51,7 @@ V1 = 13.0                              # studs/s at pace 0.72
 b1 = dict(text=TEXT[1], set="kids_meadow", life=[0, 0], acting={"listen": False},
     place={"nubi": [NX, -14.0, 0], "moko": [NX + MO[0] - 3.5, -19.2, -25], "lolo": [NX + LO[0] - 2.5, -24.8, -15]},
     props=[{"prop": "soccer_ball", "name": "ball", "pos": [BX, -8.0, 2.0],
-            "path": ball([(-0.2, BX, -11.0), (0.25, BX, -5.0), (0.67, BX, 0.4), (1.03, BX, 4.9),
+            "roll": True, "path": ball([(-0.2, BX, -11.0), (0.25, BX, -5.0), (0.67, BX, 0.4), (1.03, BX, 4.9),
                           (1.33, BX, 8.5), (1.58, BX, 11.4), (1.8, BX, 13.9), (2.0, BX, 16.1)],
                          T[2] - T[1])}],
     do=[{"who": "nubi", "do": "run", "to": [NX, 30], "at": 0, "from": "moving", "through": True, "pace": 0.72},
@@ -78,7 +76,7 @@ b1 = dict(text=TEXT[1], set="kids_meadow", life=[0, 0], acting={"listen": False}
 b2 = dict(text=TEXT[2], set="kids_meadow", life=[0, 0],
     place={"nubi": [1.2, 4.4, 0], "moko": [1.9, -3.0, 0], "lolo": [3.5, 0.8, 0], "tali": [-3.3, 12.8, -14]},
     props=[{"prop": "soccer_ball", "name": "ball", "pos": [5.0, 8.0, 1.0],
-            "path": ball([(-0.15, 3.4, 10.0), (0.15, 3.2, 13.0), (0.38, 3.0, 15.2), (0.55, 2.9, 16.6)], T[3] - T[2],
+            "roll": True, "path": ball([(-0.15, 3.4, 10.0), (0.15, 3.2, 13.0), (0.38, 3.0, 15.2), (0.55, 2.9, 16.6)], T[3] - T[2],
                          roll_to=(2.5, 17.9, 1.2))}],
     do=[{"who": "tali", "do": "face", "face": "happy", "at": 0},
         {"who": "tali", "do": "look_at", "target": "nubi", "at": 0.05, "until": 1.0},

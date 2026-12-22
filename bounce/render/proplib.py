@@ -473,8 +473,8 @@ def microphone(k):
     k.sphere(0.2, (0, 0.25, 4.65), "#9ca3af", rough=0.3)
 
 
-def ball(k):
-    """A small soccer ball for kids' hands (two hands, held in front, like big_cookie). 2026-12-20, nubi_ball."""
+def ball_old(k):
+    """(Before 2026-12-22: a ball with 12 dark beads.) A small soccer ball for kids' hands (two hands, held in front, like big_cookie). 2026-12-20, nubi_ball."""
     r = 0.42
     k.sphere(r, (0, 0, 0), "#f8fafc", rough=0.4)
     for i in range(12):
@@ -482,6 +482,13 @@ def ball(k):
         ph = math.pi * (1 + 5 ** 0.5) * i
         x, y, z = math.sin(th) * math.cos(ph), math.sin(th) * math.sin(ph), math.cos(th)
         k.sphere(0.085, (0.39 * x, 0.39 * y, 0.39 * z), "#111827", rough=0.4)
+
+
+
+def ball(k):
+    """A small soccer ball for kids' hands (two hands, held in front, like big_cookie): the classic pattern of
+    soccer_ball at radius 0.42, centred on the root. 2026-12-20, nubi_ball; real panels 2026-12-22."""
+    _soccer(k, 0.42, (0, 0, 0))
 
 
 def big_tree(k):
@@ -492,7 +499,110 @@ def big_tree(k):
         k.sphere(r, (x, y, z), "#b5e6c8", rough=0.9)
 
 
+def _soccer_panels():
+    """The classic ball pattern on the unit sphere: a truncated icosahedron, 12 pentagons + 20 hexagons, every
+    corner where one pentagon and two hexagons meet. -> [(centre, [corners in order])], pentagons first."""
+    g = (1 + 5 ** 0.5) / 2
+    V = [(0, s1, s2 * g) for s1 in (-1, 1) for s2 in (-1, 1)]
+    V = V + [(c, a, b) for (a, b, c) in V] + [(b, c, a) for (a, b, c) in V]          # icosahedron, edge 2
+
+    def sub(a, b):
+        return (a[0] - b[0], a[1] - b[1], a[2] - b[2])
+
+    def dot(a, b):
+        return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+
+    def cross(a, b):
+        return (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
+
+    def unit(a):
+        n = dot(a, a) ** 0.5
+        return (a[0] / n, a[1] / n, a[2] / n)
+
+    def cut(a, b):                                   # the point one third of the way from corner a to corner b
+        return unit(tuple(V[a][i] * 2 / 3 + V[b][i] / 3 for i in range(3)))
+
+    near = [[j for j in range(12) if j != i and abs(dot(sub(V[i], V[j]), sub(V[i], V[j])) - 4) < 1e-6]
+            for i in range(12)]
+    panels = []
+    for i in range(12):                              # a pentagon around every corner of the icosahedron
+        c = unit(V[i])
+        u = unit(cross(c, (0.3, 0.5, 0.8)))
+        w = cross(c, u)
+        ring = sorted(near[i], key=lambda j: math.atan2(dot(V[j], w), dot(V[j], u)))
+        panels.append((c, [cut(i, j) for j in ring]))
+    for a in range(12):                              # a hexagon on every face
+        for b in near[a]:
+            for c in near[b]:
+                if a < b < c and c in near[a]:
+                    p, q = (b, c) if dot(cross(sub(V[b], V[a]), sub(V[c], V[a])), V[a]) > 0 else (c, b)
+                    cen = unit(tuple(V[a][i] + V[p][i] + V[q][i] for i in range(3)))
+                    panels.append((cen, [cut(a, p), cut(p, a), cut(p, q), cut(q, p), cut(q, a), cut(a, q)]))
+    return panels
+
+
+def _soccer(k, r, centre, white="#f7f5ee", black="#262a33", seam="#a2a3a6"):
+    """One smooth mesh: every panel lies on the sphere, a thin shallow stitched groove (soft grey) runs along
+    every panel edge and each panel puffs up a hair, so light shows the panels without bumps. No logo, no text;
+    the generic 32-panel pattern only. About 4,300 faces."""
+    from mathutils import Matrix, Vector
+    SEG = 4                    # pieces along one panel edge
+    SEAM = 0.024               # half width of the grey seam, in radii
+    DEEP, PUFF = 0.016, 0.005  # groove depth and panel puff, in radii
+    # the top of every panel is exactly at radius r (the ball touches the ground at r); grooves go inwards
+    turn = Matrix.Rotation(math.radians(-58), 3, "X") @ Matrix.Rotation(math.radians(18), 3, "Z")
+    bm = bmesh.new()
+
+    def arc(a, b, n):
+        return [(a.lerp(b, i / n)).normalized() for i in range(n)]
+
+    for c, cs in _soccer_panels():
+        c = turn @ Vector(c)
+        cs = [turn @ Vector(p) for p in cs]
+        penta = len(cs) == 5
+        apo = (c - (cs[0] + cs[1]) / 2).length                       # centre to the middle of an edge
+        rings = []
+        for s, h in ((1.0, -DEEP - PUFF), (1 - SEAM / apo, -DEEP * 0.35 - PUFF), (1 - 2.1 * SEAM / apo, -PUFF * 0.55),
+                     (1 - 4.2 * SEAM / apo, 0.0), (0.55, 0.0), (0.25, 0.0)):
+            qs = [c.lerp(p, s).normalized() for p in cs]
+            pts = []
+            for i in range(len(qs)):
+                pts += arc(qs[i], qs[(i + 1) % len(qs)], SEG)
+            rings.append([bm.verts.new(p * (r * (1 + h))) for p in pts])
+        mid = bm.verts.new(c * r)
+        n = len(rings[0])
+        for j in range(len(rings) - 1):
+            for i in range(n):
+                f = bm.faces.new((rings[j][i], rings[j][(i + 1) % n], rings[j + 1][(i + 1) % n], rings[j + 1][i]))
+                f.material_index = 2 if j == 0 else (1 if penta else 0)
+        for i in range(n):
+            f = bm.faces.new((rings[-1][i], rings[-1][(i + 1) % n], mid))
+            f.material_index = 1 if penta else 0
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=r * 1e-4)       # panels share their edges: one skin
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    for f in bm.faces:
+        f.smooth = True
+    me = bpy.data.meshes.new(k.name)
+    bm.to_mesh(me)
+    bm.free()
+    for col, rough in ((white, 0.42), (black, 0.5), (seam, 0.6)):   # soft satin, like a toy ball
+        me.materials.append(_m(col, rough))
+    ob = bpy.data.objects.new(k.name + "_part", me)
+    bpy.context.scene.collection.objects.link(ob)
+    ob.parent = k.root
+    ob.location = centre
+    return ob
+
+
 def soccer_ball(k):
+    """A classic soccer ball: 12 soft-black pentagons and 20 white hexagons, thin stitched seams. Radius 0.65,
+    resting on the ground (root at the bottom; it turns about its centre: propinfo "pivot"; a plan path with
+    "roll": true rolls it). 2026-12-22 (the ball with beads is soccer_ball_old)."""
+    _soccer(k, 0.65, (0, 0, 0.65))
+
+
+def soccer_ball_old(k):
+    """(Before 2026-12-22.) A white ball with 12 dark beads: looked bumpy. Kept for old pictures."""
     k.sphere(0.65, (0, 0, 0.65), "#f8fafc", rough=0.4)
     for i in range(12):                                   # small dark patches spread over the whole ball
         th = math.acos(1 - 2 * (i + 0.5) / 12)
@@ -1128,7 +1238,7 @@ def snowman(k):
 BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and name in (
     "controller mug knife soda toothbrush ticket remote remote_floor cookie big_cookie cookie_piece cookie_pieces pizza_slice homework homework_desk lamp "
     "lamp_broken mud cookie_jar plates_broken plate_stack tray pizza_box nest night_light console skateboard bike "
-    "swing_set bleachers stairs marker pool_noodle oven_mitt mailbag microphone soccer_ball ball big_tree cereal_bowl wedding_arch "
+    "swing_set bleachers stairs marker pool_noodle oven_mitt mailbag microphone soccer_ball soccer_ball_old ball ball_old big_tree cereal_bowl wedding_arch "
     "rocking_chair shelf_photo sandbox slide jungle_gym exam_bed medical_cabinet maze_door maze_slab door_leaf "
     "statue_broken puddle fallen_slab map_paper map_stack map_pile pizza_box_open finish_ribbon finish_ribbon_low "
     "stepping_stones umbrella umbrella_down sled sled_pull snowman swing_frame swing_frame_kids swing_set_kids "
