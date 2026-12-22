@@ -186,7 +186,8 @@ Characters use the furniture and do the thing the line says, instead of standing
 
 - **Party popper (kids, 2026-12-22):** `{"who": "tali", "do": "hold", "item": "party_popper", "at": 0}` raises the
   right arm up and out to the holder's side (the prop's `hold_pose`), then `{"who": "tali", "do": "popper", "at": "w0"}`
-  pops it: 110 paper petals and 12 streamers burst up and out of the cone and flutter down for 3.6 s
+  pops it: 220 small paper slips and 12 streamers come out of the cone in one stream (the cone's own loose paper
+  leaves with them: it is almost empty afterwards) and flutter down for 6 s
   (`render/popfx.py`, effect kind `confetti`; seeded, a formula of time, no flash, no smoke) with a soft `ui_pop`
   sound. The friend acts it: a small gather 0.3 s before, arm up, recoil, the open-eyed laugh `pop_joy` (no blink
   while it shows; `"act": false` = effect only). The mouth and the aim are read from the held prop at the pop frame,
@@ -556,8 +557,8 @@ For kids shots of hands, use `"height": "shoulder"`: at "chest" the camera sits 
 
 Pastel sports field with a four-lane oval track (`render/setlib/kids_track.py`, places in its json). The origin is
 the middle of the start line and the friends run toward +y: lanes x = -8.25, -2.75, 2.75, 8.25 (5.5 wide), start
-y 0 (stand at y -1.7), chequered finish y 64 (put `finish_ribbon_low` there), balloon arch y 68. The starter stands
-at `starter` (14.5, 1.5, yaw 0 .. 25: the popper arm points away from the lanes). Side props (`puddle`, `swing_set` with yaw 90, `sandbox`) go on `side_west_1..3` or
+y 0 (stand at y -1.7), chequered finish y 64 (put `finish_ribbon_long` there: one tape across all four lanes, posts at x = +-12; `finish_ribbon_low` is only 8.4 wide), balloon arch y 68. The starter stands
+at `starter` (14.5, 1.5, yaw 0 .. 25: the popper arm points away from the lanes). Side props (`puddle_kids`, never the dark `puddle`; `swing_set_kids` with yaw 90; `sandbox`) go on `side_west_1..3` or
 `side_in_1..3`. Cameras: anywhere in x -23.5 .. 31 (nothing taller than 0.5 except the slim marker flags at
 x +-12.9, listed with everything else a tracking shot passes under `pass_by_things`; put `"pass_by": true` on such a shot); in front of the runners the
 straight is clear from y -8 to 110. Whole oval: aim at (25, 32) from about 150 up. Grass, flags, balloons and
@@ -675,7 +676,10 @@ the top of plan.json (or in one beat, or `"smooth": true` on one verb). Then:
 - `"from": "moving"` on the first verb: the beat starts at full speed in mid-stride (use it after a cut).
 - `"through": true` on the last verb: no slow-down; the friend runs on past `to` until the beat ends (use it
   before a cut). `to` only gives the direction then. The stride carries across the cut for the same friend.
-- `"pace": 0.6` (x the normal speed) or `"speed": 12` (studs/s). Normal: run 18, walk 4.5, scurry 11.
+- `"pace": 0.6` (x the normal speed) or `"speed": 12` (studs/s). Normal for the kids friends (elbows and knees,
+  see "Joints and the planted-foot run" below): run 6.0, walk 1.9, scurry 4.2. Old rigid bodies: run 18, walk 4.5,
+  scurry 11. Short legs cover little ground: show speed with a tracking camera and a moving background, not with
+  more studs per second.
 - Friends differ by themselves (stride phase, cadence, bounce, arm reach and height), so they never run in step.
 - Arms, legs, lean, head and a small squash are continuous curves; a foot on the ground moves back exactly with
   the ground. An arm that waves, points or holds something keeps out of the arm swing.
@@ -693,6 +697,12 @@ the friend's next smooth run, which then starts with a burst (fast pick-up, deep
 (squash), flies on an arc with split legs and arms up, lands (squash + sand puff) and either runs on (next `run`
 verb) or stops in two small steps. Give `to` = the landing point. With no run before it, it adds its own run-up.
 Options: `"height": 2.3`, `"puff": "sand" | "dust" | "none"`.
+
+**Dust follows the ground (kids sets, 2026-12-22).** Every `dust` effect (landings, bursts, running feet) is drawn
+by what the ground is at that spot (`sets.ground_kind`: the set's own `ground_kind(x, y)`, a `sandbox` or puddle
+prop first): grass = a few small blades that hop up, no cloud; sand = small pale see-through puffs; the rubber
+track and puddles = nothing; snow = small snow puffs. Other sets are unchanged. The drifting seeds of the
+`kids_golden` look are fewer, smaller and butter yellow, and none is drawn in front of the track.
 `{"who": "nubi", "do": "run", "to": [-4.6, 0.5], "at": 0.25, "pace": 0.6}`, `{"who": "nubi", "do": "leap", "to": [0, 0.5], "at": 0.9}`
 
 **Splash jump (puddle)** (`bounce/moves/kidjump.py`): crouch (0.3 s from `at`), high jump, landing squash with
@@ -745,6 +755,56 @@ frame), a height pop, or a joint turning more than 120 deg in a frame. `"still_o
 `toward` / `away` waive TINY and EDGE (and BACK for `away`) for that shot only. Running feet kick up small grass
 bits on every step of a smooth run; `"bits": false` on the run verb turns them off.
 For vertical video prefer depth (toward / away) and up-down motion over sideways motion.
+
+**Joints and the planted-foot run (2026-12-22, third pass: "the feet must step on the ground").**
+Every kids3d friend gets elbows, knees and ankles when it is loaded for a render (`blender/kids_joints.py`; the
+character files are not changed, and the standing pose is the approved one). Joint places come from
+`bounce/core/joints.py` for both the Python body maths and Blender.
+
+- New pose channels (degrees, 0 = straight, as before): `larm.elbow`, `rarm.elbow` (forearm folds forward),
+  `lleg.knee`, `rleg.knee` (heel folds back), `lleg.foot`, `rleg.foot` (toes down). `legs.knee`, `arms.elbow`
+  shorthands work. A bake only carries `"bend"` for a friend when one of them is not 0, and the renderer only
+  builds joints when a bake has `"bend"`: old plans bake and render exactly as before. `KIDS_JOINTS=1` / `0`
+  forces joints on / off for a render, `KIDS_FLOP=0` turns the soft parts off, `KIDS_FOOT_SHADOW=0` the contact
+  shadows, `KIDS_FG=0` the blurred foreground plants (use it when the feet must be seen).
+- The ground rule, hand props and hand positions know the bent limbs (`anim.lowest_point(..., bend)`,
+  `anim.limb_point`, `anim.foot_points`): a crouch with bent knees lowers the body by itself.
+- With `"motion": "smooth"`, `walk` / `run` / `scurry` of a jointed friend are built from planted feet
+  (`flow._jointed_layer`): each foot lands heel first, rolls flat, stays nailed to one WORLD spot, rolls onto the
+  toes and pushes off; the hips ride on the path and sink when the knee gives; the legs are solved (two-bone IK)
+  after every other layer, so leaning, looking and gestures do not move a planted foot. Hips and shoulders
+  counter-rotate, the forearms lag behind the upper arms, the head stays level and steady.
+  Step rate: run 3.2-3.8 steps a second (`cad` 3.45 x the friend's own factor, never over `cad_max` 4.0), walk
+  about 2.1-2.7, scurry about 4. Faster `speed` / `pace` makes the steps longer first; `check` complains when
+  the legs would have to flutter.
+- A run that starts from standing dips into the first push; one that ends takes two braking steps, leans back and
+  settles. Each real landing writes a `step` event, so step sounds and the contact shadows sit
+  exactly on the contacts (no dust puffs on these steps). The bake carries `"feet": [[x, y, sole height, planted], ...]` per friend and frame.
+- Personalities are in `flow.STYLES` (cad, sink, lift, elbow, asym, twist ...): nubi eager, moko heavy and
+  bouncy, lolo light and quick, mellow slow and heavy, tali long legs, pipo quick little steps.
+- Soft parts trail behind (ears, tail, gills; spring simulation in the renderer). A character mesh with vertex
+  groups `Left Ear` / `Right Ear` / `Tail` uses those weights; without them a table of capsules per friend
+  (`kids_joints.FLOPS`) is used.
+- `ready`, `resolve`, the leap landing and the splash jump bend knees and elbows for jointed friends.
+- Numbers for any bake: `python3 bounce/tools/gait_stats.py <bake.json> [who]` prints steps a second, the part of
+  the time a foot is planted, frames per contact, sole height while planted, slide per contact, body and head
+  bob, elbow and knee angles.
+- `check` (smooth plans): `MOTION STEPS` = more than 4.3 steps a second, `MOTION AIR` = in the air more than half
+  of a run (leaps and jumps do not count), `MOTION SLIDE` = a planted foot moves more than 2 % of the body height.
+
+- Run v4 (2026-12-22, vice-president's seven points): the run is bouncy and leaning. `GAITS["run"]`: `front` /
+  `back` reach 0.36 / 0.86, `lift` 0.40 and `kick` 0.22 (heel folds up behind), `bob` / `bob_up` (body travel about
+  0.26 studs for nubi, 0.33 moko, 0.18 lolo), `squash` 0.05 right after each landing and a stretch in the air,
+  `lean` 11, `twist` 8, `sway` (hips move over the planted foot). A free foot lets go of the hips, so there is a
+  real flight of 2-3 frames; a foot is planted 60-68 % of the time.
+- `head.lift` (studs x the friend's size): the head rides up and down on the neck. The run uses it so the head
+  takes only about a third of the body's bob.
+- Soft parts read `"flaps"` in the friend's avatar.json (`Left Ear`, `Right Ear`, `Tail`: parent, pivot, tip) and
+  use the character's own bones of those names. They trail, swing outward when the body drops
+  (`kids_joints.LIFT`) and settle after a stop. A wave tilts the arm 12 degrees further out for friends with ears.
+- The contact shadow under each foot is small and dark on the ground and grows and fades as the foot lifts.
+
+The paragraph below describes the old rigid run (bodies without joints).
 
 **Run styles (2026-12-22).** A smooth run pumps the arms wide (about 80 deg each way), lifts the free leg high
 (`knee`), bounces 0.8 studs and squashes a little on each landing. The regular friends each have an own style in

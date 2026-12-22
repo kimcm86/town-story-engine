@@ -4,6 +4,9 @@
                                 arcs, a low water sheet that opens under them, tiny droplets, a wide first ripple
                                 and a second small ripple a moment later.
 
+    grass_bits(e, f0, fps, rng) a "dust" effect on grass (sets.ground_kind): a few small flat blades that hop up and
+                                out from the foot and tumble down again. No cloud: grass makes no dust.
+
 Materials are DITHERED (never BLENDED: studio lesson 24, blended is slow without a graphics card).
 """
 import math
@@ -173,4 +176,53 @@ def splash(e, f0, fps, rng):
             u = (f - fs) / life
             r_ = 0.45 + spread * reach * (1 - (1 - u) ** 2.2)
             ob.scale = (r_, r_, max(0.05, 1.5 * (1 - u)))
+            ob.keyframe_insert("scale", frame=f)
+
+
+def _blade_mesh():
+    """A small flat grass blade (a leaf shape lying in x-y, 1 long)."""
+    me = bpy.data.meshes.get("kid_blade")
+    if me:
+        return me
+    me = bpy.data.meshes.new("kid_blade")
+    v = [(-0.5, 0.0, 0.0), (-0.2, 0.13, 0.02), (0.2, 0.11, 0.03), (0.5, 0.0, 0.0), (0.2, -0.11, 0.03), (-0.2, -0.13, 0.02)]
+    me.from_pydata(v, [], [(0, 1, 5), (1, 2, 4, 5), (2, 3, 4)])
+    for p in me.polygons:
+        p.use_smooth = True
+    return me
+
+
+def grass_bits(e, f0, fps, rng):
+    """Dust on grass: 2-5 small blades (never bigger than a toe) on little arcs, tumbling, gone in under half a second."""
+    import sets as S
+    n = max(2, min(5, int(round(e.get("n", 7) * 0.5))))
+    big = max(0.6, min(1.3, e.get("size", 0.55) / 0.45))
+    spread = e.get("spread", 2.0) * 0.55
+    dur = max(5, int(round(min(e.get("dur", 0.45), 0.5) * fps)))
+    mats = []
+    for nm, col in (("kid_bit_a", "#8fd47e"), ("kid_bit_b", "#b4e58e")):
+        m = bpy.data.materials.get(nm) or S.mat(nm, col, 0.9, emit=0.15)
+        m["no_haze"] = True
+        mats.append(m)
+    for i in range(n):
+        ob = bpy.data.objects.new("grass_bit", _blade_mesh().copy())
+        ob.data.materials.append(mats[i % 2])
+        bpy.context.scene.collection.objects.link(ob)
+        ob.visible_shadow = False
+        a = 2 * math.pi * i / n + rng.uniform(-0.6, 0.6)
+        d = Vector((math.cos(a), math.sin(a), 0.0))
+        p0 = Vector(e["pos"]) + d * 0.35 + Vector((0, 0, 0.12))
+        reach, top = spread * rng.uniform(0.5, 1.0), rng.uniform(0.45, 0.95) * big
+        ln = rng.uniform(0.26, 0.4) * big
+        r0 = Vector((rng.uniform(0, 6.3), rng.uniform(0, 6.3), a))
+        spin = Vector((rng.uniform(-9, 9), rng.uniform(-9, 9), rng.uniform(-5, 5)))
+        _life(ob, f0, f0 + dur)
+        for f in range(f0, f0 + dur + 1):
+            u = (f - f0) / dur
+            ob.location = p0 + d * reach * (1 - (1 - u) ** 2) + Vector((0, 0, top * 4 * u * (1 - u)))
+            ob.rotation_euler = tuple(r0 + spin * u)
+            s = ln * min(1.0, 0.4 + u / 0.15 * 0.6) * (1.0 if u < 0.7 else max(0.0, (1 - u) / 0.3))
+            ob.scale = (s, s, s)
+            ob.keyframe_insert("location", frame=f)
+            ob.keyframe_insert("rotation_euler", frame=f)
             ob.keyframe_insert("scale", frame=f)

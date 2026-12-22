@@ -13,6 +13,8 @@ blue-violet ambient, compositor bloom + saturation/contrast grade, distance haze
 --quality  preview (fast, ~0.2 s/frame at 540x960) | final (more shadow rays, raytraced GI, AO). auto = final
           when the width is >= 1080 or --samples >= 32.
 --look  override the set's look. bake.json may also carry "look": "<name>" or {key: value} overrides.
+--grey  workbench | eevee: the fast grey video for judging motion (make_video.py grey): flat colours, no textures,
+          no look extras, no compositor, no blur, a contact shadow under every foot. workbench is the quick one.
 """
 import json
 import math
@@ -53,7 +55,13 @@ frames = data["frames"]
 # per-joint euler order (limbs "XZY" = Roblox CFrame.Angles(raise, twist, swing)); old bakes: all "XYZ"
 JOINT_ORDER = data.get("joint_order", {})
 SET_NAME = data.get("set", "baseplate")
-LOOK = bsets.look_for(SET_NAME, opt("--look", None) or data.get("look"))
+GREY = opt("--grey", None)             # fast grey video: the set's plain look (no air, no foreground plants)
+LOOK = bsets.look_for(SET_NAME, opt("--look", None) or (None if GREY else data.get("look")))
+if GREY:
+    BLUR, DOF = 0.0, -1.0
+    LOOK = dict(LOOK)
+    for _k in ("air", "fg_plants", "cam_rim", "cam_fill", "sun_glow", "dof", "bloom"):
+        LOOK.pop(_k, None)
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
@@ -117,6 +125,15 @@ bsets.finish(LOOK)
 
 # ------------------------------------------------------------------ actors
 SIZES = {n_: float(v_) for n_, v_ in (data.get("sizes") or {}).items()}
+# elbows / knees / ankles and soft ears and tails (blender/kids_joints.py): only for a bake that bends them
+# (smooth motion kit), so every other bake loads and renders the six rigid bones exactly as before.
+# KIDS_JOINTS=1 forces them on (test: a rest pose must match the picture without them), =0 forces them off.
+BENDY = any("bend" in st_ for fr_ in frames for st_ in fr_["actors"].values())
+if os.environ.get("KIDS_JOINTS"):
+    BENDY = os.environ["KIDS_JOINTS"] != "0"
+if BENDY:
+    import kids3d as _kids3d
+    _kids3d.JOINTS = "noflop" if os.environ.get("KIDS_FLOP") == "0" else True
 rigs = {}
 for name, avatar in data["actors"].items():
     cdir = os.path.join(ROOT, "assets", "avatars_classic", avatar)      # real catalogue shirts/pants
@@ -411,10 +428,78 @@ def _ground_z(x, y):
     best = 0.0
     for dx, dy in ((1.9, 0), (-1.9, 0), (0, 1.9), (0, -1.9)):
         ok, loc, _n, _i, ob, _m = scene.ray_cast(dg, (x + dx, y + dy, 0.6), (0, 0, -1), distance=1.2)
-        if ok and ob is not None and ob.name not in rig_objs and not ob.name.startswith(("pit", "chunk")):
+        if ok and ob is not None and ob.name not in rig_objs and not ob.name.startswith(("pit", "chunk")) \
+                and "_footsh_" not in ob.name:
             best = max(best, loc[2])
     GROUND[key] = best
     return best
+
+# contact shadows (smooth motion kit): a dark soft spot under each foot of a walking / running friend, strongest
+# while the sole is on the ground, fading and shrinking as the foot lifts. Baked "feet": [[x, y, sole height,
+# planted], ...] per friend and frame (bounce/moves/flow.py). KIDS_FOOT_SHADOW=0 switches them off.
+FOOT_SH = {}
+
+
+def _foot_shadow_mat():
+    m = bpy.data.materials.get("foot_contact")
+    if m:
+        return m
+    m = bpy.data.materials.new("foot_contact")
+    m.use_nodes = True
+    try:
+        m.surface_render_method = "BLENDED"
+    except Exception:
+        m.blend_method = "BLEND"
+    nt = m.node_tree
+    nt.nodes.clear()
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    mix = nt.nodes.new("ShaderNodeMixShader")
+    tr = nt.nodes.new("ShaderNodeBsdfTransparent")
+    df = nt.nodes.new("ShaderNodeBsdfDiffuse")
+    df.inputs["Color"].default_value = (0.004, 0.006, 0.02, 1.0)
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    gr = nt.nodes.new("ShaderNodeTexGradient")
+    gr.gradient_type = "SPHERICAL"
+    oi = nt.nodes.new("ShaderNodeObjectInfo")
+    mul = nt.nodes.new("ShaderNodeMath")
+    mul.operation = "MULTIPLY"
+    pw = nt.nodes.new("ShaderNodeMath")
+    pw.operation = "POWER"
+    pw.inputs[1].default_value = 1.1
+    L = nt.links.new
+    L(tc.outputs["Object"], gr.inputs["Vector"])
+    L(gr.outputs["Fac"], pw.inputs[0])
+    L(pw.outputs[0], mul.inputs[0])
+    L(oi.outputs["Alpha"], mul.inputs[1])
+    L(mul.outputs[0], mix.inputs["Fac"])
+    L(tr.outputs[0], mix.inputs[1])
+    L(df.outputs[0], mix.inputs[2])
+    L(mix.outputs[0], out.inputs["Surface"])
+    return m
+
+
+def _foot_shadows(aname):
+    me = bpy.data.meshes.get("foot_contact")
+    if me is None:
+        me = bpy.data.meshes.new("foot_contact")
+        n_ = 20
+        vs_ = [(0.0, 0.0, 0.0)] + [(math.cos(2 * math.pi * k / n_), math.sin(2 * math.pi * k / n_), 0.0) for k in range(n_)]
+        me.from_pydata(vs_, [], [(0, 1 + k, 1 + (k + 1) % n_) for k in range(n_)])
+        me.materials.append(_foot_shadow_mat())
+    obs_ = []
+    for k in range(2):
+        ob = bpy.data.objects.new("%s_footsh_%d" % (aname, k), me)
+        scene.collection.objects.link(ob)
+        ob.visible_shadow = False
+        ob.rotation_mode = "XYZ"
+        obs_.append(ob)
+    FOOT_SH[aname] = obs_
+
+
+if os.environ.get("KIDS_FOOT_SHADOW") != "0":
+    for aname in rigs:
+        if any("feet" in fr["actors"].get(aname, {}) for fr in frames):
+            _foot_shadows(aname)
 
 # face swaps: one image node per head material, swapped by a frame handler
 face_nodes = {}
@@ -504,7 +589,8 @@ def build_compositor(lk):
         pass
 
 
-build_compositor(LOOK)
+if not GREY:
+    build_compositor(LOOK)
 
 
 # ------------------------------------------------------------------ DOF
@@ -546,6 +632,8 @@ if DOF > 0:
     cam.data.dof.aperture_fstop = DOF
 
 # ------------------------------------------------------------------ keyframes (one per frame for everything)
+if BENDY:
+    import kids_joints as _kids_joints
 dof_log = []
 SQUASHY = {n_ for fr_ in frames for n_, st_ in fr_["actors"].items() if "squash" in st_}
 for i, fr in enumerate(frames):
@@ -590,11 +678,30 @@ for i, fr in enumerate(frames):
             j.rotation_mode = JOINT_ORDER.get(part, "XYZ")
             j.rotation_euler = e
             j.keyframe_insert("rotation_euler", frame=f)
+        if rig.get("bend"):
+            _kids_joints.key_bends(rig, st.get("bend"), f)
+        if name in FOOT_SH:
+            k_ = rig["data"].get("render_scale", 1.0)
+            for ob_, ft_ in zip(FOOT_SH[name], st.get("feet") or [None, None]):
+                if ft_ is None or not st.get("vis", True):
+                    ob_.color = (1, 1, 1, 0.0)
+                    ob_.scale = (0.001, 0.001, 1.0)
+                else:
+                    near = max(0.0, 1.0 - ft_[2] / (0.30 * k_))        # 1 on the ground .. 0 well above it
+                    ob_.location = (ft_[0], ft_[1], _ground_z(ft_[0], ft_[1]) + 0.012)
+                    ob_.rotation_euler = (0, 0, st["yaw"])
+                    ob_.scale = (0.36 * k_ * (1.7 - 0.7 * near), 0.52 * k_ * (1.7 - 0.7 * near), 1.0)
+                    ob_.color = (1, 1, 1, 0.92 * near * near)
+                for dp_ in ("location", "rotation_euler", "scale", "color"):
+                    ob_.keyframe_insert(dp_, frame=f)
 for name, rig in rigs.items():           # kids3d: expressions drive eyelids/brows/mouth shape keys (blender/kids3d.py)
     if rig.get("face_ctl"):
         _act = [fr["actors"].get(name, {}).get("act") for fr in frames]      # acting kit (core/acting.py), opt-in
         rig["face_ctl"].prepare([fr["actors"].get(name, {}).get("face") for fr in frames], data["fps"],
                                 **({"act": _act} if any(_act) else {}))
+for name, rig in rigs.items():           # soft parts (ears, tail, gills) follow a beat late
+    if rig.get("flop"):
+        _kids_joints.flop_keys(rig, frames, name, data["fps"], JOINT_ORDER, rig["data"].get("render_scale", 1.0))
 if dof_log:
     print("DOF (frame, framed h, px, f-stop):", dof_log[:: max(1, len(dof_log) // 8)])
 
@@ -675,9 +782,227 @@ for ob in list(bpy.data.objects) + [cam.data]:
                             for kp in fc.keyframe_points:
                                 kp.interpolation = "LINEAR"
 
+
+
+def _grey_setup():
+    """Fast grey video: Workbench solid shading (or the lightest EEVEE). Every material becomes one flat colour:
+    friends keep their own colour so they can be told apart, the set goes pale so the friends and the ground lines
+    read; Workbench adds a soft shadow and cavity lines, so feet on the ground are easy to judge."""
+    FRIEND = dict(nubi=(0.93, 0.85, 0.62), moko=(0.35, 0.80, 0.66), lolo=(0.96, 0.56, 0.72), mellow=(0.70, 0.46, 0.24),
+                  tali=(0.97, 0.78, 0.25))                  # used when a friend's material gives no plain colour
+    mat_owner = {}
+    for n_, rig in rigs.items():
+        for ob in rig["collection"].objects:
+            for sl in getattr(ob, "material_slots", []):
+                if sl.material:
+                    mat_owner[sl.material.name] = n_
+
+    def colour_of(sock, depth=0):
+        """The plain colour that feeds a socket (walks back through mixes, ramps and pictures)."""
+        if depth > 6:
+            return None
+        if not sock.is_linked:
+            v = sock.default_value
+            return list(v)[:3] if hasattr(v, "__len__") and len(v) >= 3 else None
+        nd = sock.links[0].from_node
+        if nd.type == "RGB":
+            return list(nd.outputs[0].default_value)[:3]
+        if nd.type == "VALTORGB":
+            els = [list(e.color)[:3] for e in nd.color_ramp.elements]
+            return [sum(c[j] for c in els) / len(els) for j in range(3)]
+        if nd.type == "TEX_IMAGE" and nd.image and nd.image.size[0]:
+            try:
+                import numpy as np
+                px = np.array(nd.image.pixels[:], dtype=np.float32).reshape(-1, 4)
+                px = px[px[:, 3] > 0.5] if (px[:, 3] > 0.5).any() else px
+                return [float(v) for v in px[:: max(1, len(px) // 4000), :3].mean(0)]
+            except Exception:
+                return None
+        cands = [i_ for i_ in nd.inputs if i_.type == "RGBA"]
+        if nd.type in ("MIX", "MIX_RGB") and len(cands) >= 2:
+            cands = cands[:1] + cands[1:]
+        for i_ in cands:
+            c_ = colour_of(i_, depth + 1)
+            if c_ is not None:
+                return c_
+        return None
+
+    for m in bpy.data.materials:
+        col = None
+        if m.use_nodes and m.node_tree:
+            for nd in m.node_tree.nodes:
+                if nd.type == "BSDF_PRINCIPLED":
+                    col = colour_of(nd.inputs["Base Color"])
+                    break
+                if nd.type == "EMISSION":
+                    col = colour_of(nd.inputs["Color"])
+        if col is None:
+            col = list(m.diffuse_color)[:3]
+        who = mat_owner.get(m.name)
+        if who is None:                                     # the set: 60 % toward a pale grey
+            g_ = 0.3 * col[0] + 0.59 * col[1] + 0.11 * col[2]
+            col = [0.4 * c + 0.6 * (0.62 + 0.3 * g_) for c in col]
+        elif max(col) - min(col) < 0.22 and max(col) > 0.3 and who in FRIEND:
+            col = [0.8 * f_ + 0.2 * c for f_, c in zip(FRIEND[who], col)]   # pale / grey answer: the friend's own colour
+        m.diffuse_color = (col[0], col[1], col[2], 1.0)
+    if GREY == "eevee":
+        ee.taa_render_samples = 1
+        for attr, val in (("use_raytracing", False), ("use_fast_gi", False), ("shadow_ray_count", 1),
+                          ("shadow_step_count", 2), ("shadow_resolution_scale", 0.25), ("use_volumetric_shadows", False)):
+            try:
+                setattr(ee, attr, val)
+            except Exception:
+                pass
+        return
+    scene.render.engine = "BLENDER_WORKBENCH"
+    sh = scene.display.shading
+    sh.light = "STUDIO"
+    sh.color_type = "MATERIAL"
+    sh.show_shadows = True
+    sh.shadow_intensity = 0.3
+    sh.show_cavity = True
+    sh.cavity_type = "BOTH"
+    sh.show_object_outline = True
+    sh.show_specular_highlight = False
+    sh.show_backface_culling = False
+    scene.display.light_direction = (0.25, 0.35, 0.9)      # high light: the shadow sits right under the feet
+    scene.display.shadow_focus = 0.6
+    # measured here (software GL, 360x640): Workbench with its own shadows 6.5 s a frame, without 0.6 s; 5-sample
+    # anti-aliasing x 3; EEVEE at its lightest 3.5-4.7 s. So: no Workbench shadows, one-pass FXAA, and a dark
+    # contact spot under every foot instead (it shrinks and fades as the foot leaves the ground).
+    sh.show_shadows = False
+    scene.display.render_aa = os.environ.get("GREY_AA", "FXAA")
+    _foot_spots()
+    w_ = scene.world or bpy.data.worlds.new("w")
+    scene.world = w_
+    w_.use_nodes = False
+    w_.color = (0.84, 0.90, 0.96)
+    scene.view_settings.exposure = 0.45
+    try:
+        scene.render.use_compositing = False
+    except Exception:
+        pass
+
+
+def _foot_spots():
+    """Grey video: a dark round spot on the ground under each sole, from the baked joints (the same maths as the
+    foot lock in moves/flow.py). Full size when the sole is down, small and pale when it is in the air."""
+    sys.path.insert(0, os.path.join(BOUNCE, "core"))
+    import anim as _anim
+    import bmesh
+    me = bpy.data.meshes.new("foot_spot")
+    bm = bmesh.new()
+    bmesh.ops.create_circle(bm, cap_ends=True, segments=16, radius=1.0)
+    bm.to_mesh(me)
+    bm.free()
+    mats = []
+    for k_ in range(4):                                   # darkest = on the ground
+        m_ = bpy.data.materials.new("foot_spot_%d" % k_)
+        g_ = 0.16 + 0.17 * k_
+        m_.diffuse_color = (g_, g_, g_ + 0.03, 1.0)
+        mats.append(m_)
+        me.materials.append(m_)
+    spots = {}
+    for n_ in rigs:
+        for leg in ("Left Leg", "Right Leg"):
+            ob = bpy.data.objects.new("spot_%s_%s" % (n_, leg[0]), me.copy())
+            scene.collection.objects.link(ob)
+            spots[(n_, leg)] = ob
+    shapes = {}
+    for n_, av in data["actors"].items():
+        sz = SIZES.get(n_, 1.0)
+        shp = _anim.body_shape(str(av).split("@")[0])
+        if shp:
+            _c, parts, th = shp
+        else:
+            parts, th = _anim.PARTS, _anim.TORSO_H
+        shapes[n_] = (parts, th, sz)
+
+    def _spots(scn, *_):
+        fr = frames[max(0, min(len(frames) - 1, scn.frame_current - 1))]
+        for (n_, leg), ob in spots.items():
+            st = fr["actors"].get(n_)
+            if not st or not st.get("vis", True) or leg not in st["joints"]:
+                ob.hide_render = True
+                continue
+            parts, th, sz = shapes[n_]
+            q_ = 1.0 - st.get("squash", 0.0)
+            T = _anim._euler(st["joints"]["Torso"], JOINT_ORDER.get("Torso", "XYZ"))
+            piv, half, cen = parts[leg]
+            M = _anim._mm(T, _anim.joint_matrix(leg, st["joints"][leg]))
+            pw = _anim._mv(T, piv)
+            v = _anim._mv(M, (cen[0], 0.0, cen[2] - half[2]))
+            lx, ly, lz = (v[0] + pw[0]) * sz, (v[1] + pw[1]) * sz, (v[2] + pw[2] + th) * sz * q_
+            cy, sy_ = math.cos(st["yaw"]), math.sin(st["yaw"])
+            x = st["loc"][0] + lx * cy - ly * sy_
+            y = st["loc"][1] + lx * sy_ + ly * cy
+            h = max(0.0, st["loc"][2] + lz)
+            gz = 0.0
+            ob.hide_render = False
+            k_ = 0 if h < 0.08 else (1 if h < 0.35 else (2 if h < 0.9 else 3))
+            for pl in ob.data.polygons:
+                pl.material_index = k_
+            r_ = 0.8 * sz / (1.0 + 0.9 * h)
+            ob.location = (x, y, max(0.0, gz) + 0.035)
+            ob.scale = (r_, r_ * 1.25, 1.0)
+            ob.rotation_euler = (0.0, 0.0, st["yaw"])
+    bpy.app.handlers.frame_change_pre.append(_spots)
+
+
+if GREY:
+    _grey_setup()
 os.makedirs(outdir, exist_ok=True)
 scene.render.filepath = os.path.join(outdir, "")
 scene.render.use_file_extension = True
 print("LOOK", LOOK["name"], "quality", QUALITY, "dof", "auto" if DOF == 0 else DOF)
-bpy.ops.render.render(animation=True)
+if GREY and os.environ.get("GREY_BENCH"):          # measure the options on this computer (software GL differs a lot)
+    import time as _time
+    sh_ = scene.display.shading
+    scene.render.filepath = os.path.join(outdir, "bench")
+    def _time_it(tag):
+        ts = []
+        for _f in (3, 4, 5):
+            scene.frame_set(_f)
+            _t = _time.time()
+            bpy.ops.render.render(write_still=True)
+            ts.append(_time.time() - _t)
+        print("BENCH %-34s %.2f s per frame" % (tag, min(ts)), flush=True)
+    for aa in ("5", "OFF"):
+        for shd in (True, False):
+            for cav in (True, False):
+                scene.display.render_aa = aa
+                sh_.show_shadows, sh_.show_cavity = shd, cav
+                _time_it("workbench aa=%s shadow=%d cavity=%d" % (aa, shd, cav))
+    sh_.show_object_outline = False
+    _time_it("workbench bare, no outline")
+    sh_.light = "FLAT"
+    _time_it("workbench bare flat")
+    scene.render.engine = "BLENDER_EEVEE"
+    ee.taa_render_samples = 1
+    for attr, val in (("use_raytracing", False), ("use_fast_gi", False), ("shadow_ray_count", 1),
+                      ("shadow_step_count", 2), ("shadow_resolution_scale", 0.25)):
+        try:
+            setattr(ee, attr, val)
+        except Exception:
+            pass
+    _time_it("eevee lightest (1 sample)")
+    for l_ in bpy.data.lights:
+        l_.use_shadow = False
+    _time_it("eevee lightest, no shadows")
+    _t = _time.time()
+    scene.frame_set(8)
+    print("BENCH frame_set only %.2f" % (_time.time() - _t), flush=True)
+    sys.exit(0)
+PICK = opt("--pick", None)              # "3,17,40": only these frames (storyboard pictures)
+if PICK:
+    import time as _time
+    for _f in [int(v) for v in PICK.split(",")]:
+        scene.frame_set(_f)
+        scene.render.filepath = os.path.join(outdir, "%04d" % _f)
+        bpy.ops.render.render(write_still=True)
+else:
+    import time as _time
+    _t0 = _time.time()
+    bpy.ops.render.render(animation=True)
+    print("RENDER_SECONDS %.2f FRAMES %d" % (_time.time() - _t0, len(range(scene.frame_start, scene.frame_end + 1, scene.frame_step))))
 print("RENDERED", scene.frame_start, scene.frame_end, "->", outdir)

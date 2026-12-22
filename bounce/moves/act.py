@@ -291,6 +291,23 @@ def point(a, t, at_xy=None, angry=False, side=None, hold=1.0, face=None, scene=N
     return t_end
 
 
+_EARS = {}
+
+
+def _ear_room(a):
+    """Extra degrees the waving arm tilts out for a friend with hanging ears (avatar.json "flaps": Left / Right
+    Ear), so the raised hand does not cover the ear tip."""
+    av = getattr(a, "avatar", None)
+    if av not in _EARS:
+        import json
+        pth = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "assets", "avatars_classic", str(av), "avatar.json")
+        try:
+            _EARS[av] = 12.0 if any("Ear" in k for k in (json.load(open(pth)).get("flaps") or {})) else 0.0
+        except Exception:
+            _EARS[av] = 0.0
+    return _EARS[av]
+
+
 def wave(a, t, side="r", n=2, face="happy", scene=None):
     """Hi-wave, Roblox R6 style (Studio reference: analysis/wave_right_roblox.png). Face at t; arm up from t+1
     (2 fr, sprung): overhead(wave_out, wave_fwd) = swing ~162 up the front, raise -25 = tilted out, so the arm's
@@ -303,7 +320,7 @@ def wave(a, t, side="r", n=2, face="happy", scene=None):
     if face:
         a.face(t, face)
     t += F
-    sw, ra = overhead(P["wave_out"], P["wave_fwd"])
+    sw, ra = overhead(P["wave_out"] + _ear_room(a), P["wave_fwd"])
     a.move(t, 2 * F, {arm + ".raise": ra, arm + ".swing": sw, arm + ".twist": 0})
     a.move(t + F, 3 * F, {"head.tilt": 10 if side == "r" else -10, "torso.roll": -3 if side == "r" else 3})
     tt = t + 4 * F

@@ -12,6 +12,11 @@
     python make_video.py preview <name>                         540x960 render + contact sheets (fast)
     python make_video.py final <name> [--fast]                  1080x1920 final -> bounce/clips/<name>/out.mp4
     python make_video.py final <name> --mid                       720x1280 final: the size for finished kids episodes
+    python make_video.py board <name>                           storyboard sheet: one grey picture per shot with the
+                                                                line, shot size / camera move and the reason
+    python make_video.py grey <name> [--beats a-b] [--size WxH] fast grey video of the real bake with voice and
+                                                                captions: judge story, timing and motion BEFORE the
+                                                                real render (professional order, 2026-12-22)
     python make_video.py cast                                   list the characters you can use
     python make_video.py demo [--final]                         make the built-in test video (checks everything works)
     python make_video.py post <name>                            redo grade / captions / sound mix only
@@ -285,7 +290,11 @@ def cmd_cast():
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["new", "voice", "check", "preview", "final", "post", "dub", "cast", "demo"])
+    ap.add_argument("cmd", choices=["new", "voice", "check", "preview", "final", "post", "dub", "cast", "demo", "grey",
+                                    "board"])
+    ap.add_argument("--beats", default=None, help="grey: only beats a-b (0-based)")
+    ap.add_argument("--size", default="360x640", help="grey / board: picture size")
+    ap.add_argument("--engine", default="workbench", help="grey: workbench (fast) | eevee")
     ap.add_argument("name", nargs="?")
     ap.add_argument("--script")
     ap.add_argument("--text")
@@ -306,7 +315,14 @@ def main():
         return cmd_demo(a)
     if not a.name:
         ap.error("give the video's name, e.g.  python make_video.py %s my_video" % a.cmd)
-    if a.cmd == "new":
+    if a.cmd in ("grey", "board"):
+        sys.path.insert(0, os.path.join(B, "tools"))
+        import grey_video
+        if a.cmd == "grey":
+            grey_video.grey(clip_dir(a.name), a.beats, a.size, a.engine, a.redo)
+        else:
+            grey_video.board(clip_dir(a.name), a.size, a.engine)
+    elif a.cmd == "new":
         cmd_new(a)
     elif a.cmd == "voice":
         cmd_voice(a)

@@ -13,6 +13,8 @@ Bugs (대표님 지시 2026-12-20: "버그도 항상 점검 수정"):
     fix, every later gate again) and is always written to studio/archive/lessons.md.
 
     python tools/studio_gate.py start <name> [--kind episode|character]
+        (a new episode walks the professional order: ... voice, storyboard, staging, animatic, blocking, motion,
+         render ...; --old-flow keeps the old one; records made before 2026-12-22 keep theirs)
     python tools/studio_gate.py status <name>
     python tools/studio_gate.py pass <name> <gate> [--note "..."]
     python tools/studio_gate.py skip <name> <gate> --note "why it does not apply"     (legal only)
@@ -26,6 +28,7 @@ import argparse
 import datetime as dt
 import json
 import os
+import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -40,20 +43,32 @@ GATES = {
     # backgrounds (sets) and props, 2026-12-21: brief -> build -> tool check -> asset review -> ...
     "asset": ["brief", "asset_build", "asset_check", "asset_review", "copyright", "legal", "gm_test", "vp"],
 }
-KO = {"idea": "아이디어 승인", "script": "대본 (40초 이상)", "pass1": "1차 검수 (내용)", "voice": "목소리 (40초 이상)",
+# Professional order (CEO approved 2026-12-22, studio/meetings/2026-12-22-pro-workflow.md): episodes STARTED from now
+# on carry "flow": "pro" in their record and walk these gates. Records without it keep the order above.
+# storyboard (make_video.py board) -> staging (check 0) -> animatic (make_video.py grey + voice; the vice-president
+# looks) -> blocking (big poses) -> motion (grey video + numbers pass) -> only then render.
+FLOWS = {
+    "pro": ["idea", "script", "pass1", "voice", "storyboard", "staging", "animatic", "blocking", "motion", "render",
+            "bugcheck", "pass2", "copyright", "legal", "gm_test", "vp", "ceo"],
+}
+KO = {"storyboard": "콘티 (장면마다 그림 한 장 + 이유)", "animatic": "움직이는 콘티 (목소리 + 회색 영상, 부대표 확인 1)",
+      "blocking": "큰 자세 잡기 (무게·발 딛기·실루엣)", "motion": "움직임 다듬기 (회색 영상 + 숫자 합격, 렌더 전)",
+      "idea": "아이디어 승인", "script": "대본 (40초 이상)", "pass1": "1차 검수 (내용)", "voice": "목소리 (40초 이상)",
       "staging": "장면 배치 (check 0건)", "render": "렌더", "pass2": "2차 검수 (화면)", "copyright": "저작권 검토",
       "legal": "법률 검증", "gm_test": "총괄 테스트", "vp": "부대표 검토", "ceo": "대표님 결재", "concept": "캐릭터 기획",
       "build": "캐릭터 제작", "character_review": "캐릭터 검토", "bugcheck": "버그 점검 (0건)", "bug": "버그 신고",
       "brief": "배경·소품 기획서", "asset_build": "배경·소품 제작", "asset_check": "검수 도구 (asset_check 0건)",
       "asset_review": "배경·소품 검수"}
 # where a failure is usually fixed, if the meeting does not decide otherwise
-DEFAULT_FIX = {"pass1": "script", "pass2": "staging", "copyright": "script", "legal": "script", "gm_test": "staging",
+DEFAULT_FIX = {"storyboard": "storyboard", "animatic": "storyboard", "blocking": "blocking", "motion": "blocking",
+               "pass1": "script", "pass2": "staging", "copyright": "script", "legal": "script", "gm_test": "staging",
                "vp": "staging", "ceo": "script", "voice": "script", "staging": "staging", "render": "staging",
                "character_review": "build", "bugcheck": "staging",
                "asset_check": "asset_build", "asset_review": "asset_build"}
 BUG_FIX = {"episode": "staging", "character": "build", "asset": "asset_build"}
 # which team owns each gate (for hand-off notes)
-OWNER = {"idea": "기획팀", "script": "대본팀", "pass1": "영상검토팀", "voice": "사운드팀", "staging": "영상제작팀",
+OWNER = {"storyboard": "콘티 담당", "animatic": "콘티 담당", "blocking": "영상제작팀", "motion": "영상제작팀",
+         "idea": "기획팀", "script": "대본팀", "pass1": "영상검토팀", "voice": "사운드팀", "staging": "영상제작팀",
          "render": "영상제작팀", "bugcheck": "영상제작팀", "pass2": "영상검토팀", "copyright": "저작권팀",
          "legal": "법률검증팀", "gm_test": "총괄팀장", "vp": "부대표", "ceo": "대표님", "concept": "캐릭터개발팀",
          "build": "캐릭터개발팀", "character_review": "캐릭터검토팀",
@@ -72,7 +87,11 @@ def comm(kind, name, frm, to, msg):
         f.write("| %s | %s | %s | %s | %s | %s |\n" % (now(), kind, name, frm, to, msg.replace("|", "/").replace("\n", " ")))
 
 
+GAPS = os.path.join(ROOT, "studio", "reviews", "gap-ledger.md")
 SKIPPABLE = {"legal"}
+# words a review note must hold: score, real-world features found (있음/없음), what was actually looked at
+REVIEW_EVIDENCE = {"asset_review": ["점수:", "특징:", "본 것:"], "character_review": ["점수:", "특징:", "본 것:"],
+                   "pass2": ["점수:", "본 것:"], "vp": ["점수:", "본 것:"]}
 ESCALATE_AFTER = 3
 
 
@@ -106,7 +125,7 @@ def save(st):
 
 
 def order(st):
-    return GATES[st["kind"]]
+    return FLOWS.get(st.get("flow"), GATES[st["kind"]])
 
 
 def next_gate(st):
@@ -141,6 +160,37 @@ def check_order(st, gate):
         sys.exit("순서가 아니에요. 지금은 '%s' 차례예요. 건너뛸 수 없어요." % (KO[g] if g else "끝"))
 
 
+def score_gaps(note, passing=True):
+    """CEO, 2026-12-22: 90 is not the goal, solving the missing points is. Every lost point needs a cause and a fix.
+    Note form: "점수: 92 / 부족: 발그림자 -5 (흐림 → 진하게), 손 -3 (떠 있음 → 손목 돌리기) / 본 것: ..." """
+    m = re.search(r"점수:\s*(\d+)", note)
+    if not m:
+        sys.exit("점수를 숫자로 적어 주세요. 예: 점수: 92")
+    score = int(m.group(1))
+    if passing and not 90 <= score <= 100:
+        sys.exit("%d점은 통과할 수 없어요 (90~100). fail 로 기록하고 부족한 점수의 원인부터 고치세요." % score)
+    gaps = [(what.strip(" ,/"), int(n), why.strip(), fix.strip()) for what, n, why, fix in
+            re.findall(r"([^,/:()]+?)\s*-(\d+)\s*\(([^()]*?)→([^()]*?)\)", note)]
+    lost = sum(g[1] for g in gaps)
+    if lost != 100 - score or any(not g[2] or not g[3] for g in gaps):
+        sys.exit("%d점이면 부족한 %d점을 모두 설명해야 해요 (지금 %d점 설명됨).\n"
+                 "적는 법: 부족: 무엇 -점수 (원인 → 해결), ..." % (score, 100 - score, lost))
+    return gaps
+
+
+def log_gaps(name, gate, gaps):
+    if not gaps:
+        return
+    new = not os.path.exists(GAPS)
+    with open(GAPS, "a", encoding="utf8") as f:
+        if new:
+            f.write("# 100점까지 남은 점수\n\n합격한 뒤에도 남은 점수를 하나씩 없앤다. 다음 작업을 시작할 때 큰 점수부터 고르고, "
+                    "고치면 상태를 '해결'로 바꾼다. 두 작품에서 되풀이된 문제는 먼저 고친다.\n\n"
+                    "| 날짜 | 작품 | 관문 | 부족한 것 | 점수 | 원인 | 해결 방법 | 상태 |\n|---|---|---|---|---|---|---|---|\n")
+        for what, n, why, fix in sorted(gaps, key=lambda g: -g[1]):
+            f.write("| %s | %s | %s | %s | -%d | %s | %s | 남음 |\n" % (now(), name, KO[gate], what, n, why, fix))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=["start", "status", "pass", "skip", "fail", "bug", "list", "ask", "answer"])
@@ -150,6 +200,7 @@ def main():
     ap.add_argument("--note", default="")
     ap.add_argument("--reason", default="")
     ap.add_argument("--fix-at", default=None)
+    ap.add_argument("--old-flow", action="store_true", help="start: an episode in the old order (no storyboard gates)")
     ap.add_argument("--from", dest="frm", default="")
     ap.add_argument("--to", default="")
     ap.add_argument("--msg", default="")
@@ -168,8 +219,10 @@ def main():
     if a.cmd == "start":
         if os.path.exists(path(a.name)):
             sys.exit("이미 있어요: python tools/studio_gate.py status %s" % a.name)
-        st = dict(name=a.name, kind=a.kind, started=now(), loops=[], escalate=None,
-                  gates={g: dict(status="pending", attempts=0, note="") for g in GATES[a.kind]})
+        st = dict(name=a.name, kind=a.kind, started=now(), loops=[], escalate=None)
+        if a.kind == "episode" and not a.old_flow:       # new episodes: the professional order
+            st["flow"] = "pro"
+        st["gates"] = {g: dict(status="pending", attempts=0, note="") for g in order(st)}
         save(st)
         show(st)
         return
@@ -203,12 +256,21 @@ def main():
     if a.cmd in ("pass", "skip"):
         if a.cmd == "skip" and gate not in SKIPPABLE:
             sys.exit("'%s'은(는) 건너뛸 수 없어요." % KO[gate])
+        # CEO, 2026-12-22 ("검토 철저히 해서 앞으로 실수 안 하도록 해"): no review passes without its evidence
+        need = REVIEW_EVIDENCE.get(gate, []) if a.cmd == "pass" else []
+        need = [w for w in need if w not in a.note]
+        if need:
+            sys.exit("검토 근거가 없어서 통과할 수 없어요. --note 에 꼭 적을 것: %s\n"
+                     "예: \"점수: 92 / 부족: 광택 -5 (너무 밋밋함 → 빛 반사 추가), 선 -3 (굵음 → 절반으로) / 특징: 오각형 있음, 육각형 있음, 꿰맨 선 있음 / 본 것: 가까이, 휴대폰 크기, 이어진 24장\""
+                     % ", ".join(need))
+        gaps = score_gaps(a.note) if a.cmd == "pass" and gate in REVIEW_EVIDENCE else []
         if a.cmd == "skip" and not a.note:
             sys.exit("해당 없는 이유를 --note 로 적어 주세요.")
         if st.get("escalate") == gate or (gate == "bugcheck" and st.get("escalate") == "bug"):
             st["escalate"] = None
         s.update(status=a.cmd, note=a.note, at=now())
         save(st)
+        log_gaps(a.name, gate, gaps)
         nxt = next_gate(st)
         comm("인계", a.name, OWNER.get(gate, gate), OWNER.get(nxt, "끝") if nxt else "끝",
              "%s %s → 다음: %s. %s" % (KO[gate], "통과" if a.cmd == "pass" else "해당 없음", KO[nxt] if nxt else "끝",
@@ -221,6 +283,8 @@ def main():
     # fail -> meeting note, loop back, reset everything after the fix point
     if not a.reason:
         sys.exit("실패 이유를 --reason 으로 적어 주세요.")
+    if gate in REVIEW_EVIDENCE:            # 88 is not "2 short of 90": all 12 missing points need a cause and a fix
+        log_gaps(a.name, gate, score_gaps(a.reason, passing=False))
     fix_at = a.fix_at or (BUG_FIX[st["kind"]] if gate in ("vp", "gm_test") else DEFAULT_FIX.get(gate, gate))
     if fix_at not in order(st) or (gate != "bug" and order(st).index(fix_at) > order(st).index(gate)):
         sys.exit("--fix-at 은 '%s'와 같거나 앞의 관문이어야 해요." % KO[gate])

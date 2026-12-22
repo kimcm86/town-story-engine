@@ -171,7 +171,7 @@
   "starter": "the starter stands on the infield side (14.5, 1.5), facing the camera side (yaw 0 .. 25) and looking at the runners with her head: the popper arm (her right) then points away from the lanes, and the paper flies up and to her right (+x), never at a friend or over her face. On the west spot (-14.5, 1.5) use yaw -150 .. -180 (her back to a front camera) or shoot it from the south.",
   "pass_by": "a tracking shot that lets these things sweep past the lens sets \"pass_by\": true on the shot (engine rule, STORY_PIPELINE): then nothing between lens and friend is hidden."
  },
- "notes": "surface: no running-track footstep in the engine yet, 'carpet' on the race straight is a soft stand-in (video dev team). Friends widths: lolo 5.4, nubi 3.6, tali 3.3, mellow 3.0, moko 2.8; lanes are 5.5. finish_ribbon_low goes at y 64.",
+ "notes": "surface: no running-track footstep in the engine yet, 'carpet' on the race straight is a soft stand-in (video dev team). Friends widths: lolo 5.4, nubi 3.6, tali 3.3, mellow 3.0, moko 2.8; lanes are 5.5. finish_ribbon_long (one tape across all four lanes, posts at x +-12) goes at y 64; finish_ribbon_low is only 8.4 wide.",
  "pass_by_things": {
   "note": "things a tracking camera may pass or see slide past beside the lanes (allow them in shot checks); none is in a lane; the slim marker flags hide a runner for a frame or two at most",
   "start_flag": {

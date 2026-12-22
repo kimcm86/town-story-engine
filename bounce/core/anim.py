@@ -14,6 +14,11 @@ Channels (all default 0):
     torso.pitch torso.roll torso.twist lean forward +, lean to own right +, turn left +
     head.nod head.turn head.tilt       look down +, look left +, tilt to own right +
     larm.* rarm.* lleg.* rleg.*        swing (forward +), raise (sideways outward +), twist
+    larm.elbow rarm.elbow              elbow bend (deg, + = the forearm folds forward / up toward the chest)
+    lleg.knee rleg.knee                knee bend (deg, + = the heel folds back toward the bottom)
+    lleg.foot rleg.foot                ankle (deg, + = toes point down, - = toes up)
+                                       (elbows, knees and ankles exist on kids3d friends only: bounce/core/joints.py;
+                                        all 0 = the old rigid limbs, and such a bake is unchanged)
 Keys are per channel. A key's ease shapes the transition that ARRIVES at it. Each limb group can lag behind
 the body (overlapping action): `Actor.lag = {"head": 0.06, ...}` shifts sampling of that group's keys.
 """
@@ -29,12 +34,15 @@ GROUPS = ("root", "torso", "head", "larm", "rarm", "lleg", "rleg")
 CHANNELS = {
     "root": ("x", "y", "z", "yaw", "ground", "pivot"),
     "torso": ("pitch", "roll", "twist"),
-    "head": ("nod", "turn", "tilt"),
-    "larm": ("swing", "raise", "twist"),
-    "rarm": ("swing", "raise", "twist"),
-    "lleg": ("swing", "raise", "twist"),
-    "rleg": ("swing", "raise", "twist"),
+    "head": ("nod", "turn", "tilt", "lift"),
+    "larm": ("swing", "raise", "twist", "elbow"),
+    "rarm": ("swing", "raise", "twist", "elbow"),
+    "lleg": ("swing", "raise", "twist", "knee", "foot"),
+    "rleg": ("swing", "raise", "twist", "knee", "foot"),
 }
+BEND_CH = (("Left Arm", "larm.elbow"), ("Right Arm", "rarm.elbow"), ("Left Leg", "lleg.knee"),
+           ("Right Leg", "rleg.knee"), ("Left Foot", "lleg.foot"), ("Right Foot", "rleg.foot"),
+           ("Head", "head.lift"))     # head.lift: studs (x the friend's size) the head rides up on the neck
 DEFAULT = {"root.ground": 1.0}
 F30 = 1 / 30.0
 CAM_FLOOR = 0.3   # lowest camera height (studs)
@@ -145,6 +153,8 @@ class Actor:
         self.pivot_z = -1.0      # root.pivot point below the torso centre: -1 = hips, -3 = feet
         self._nospring = {}     # channel -> [(t0, t1)]: spring off (follows keys exactly) inside the window
         self.layers = []        # callables (actor, t) -> {channel: additive offset}
+        self.post = []          # callables (actor, t, pose): run after every layer and may rewrite the pose
+                                # (planted feet: the legs are solved from the finished torso, moves/flow.py)
         self.face_keys = []     # (t, face name) for expression swaps
         self.events = []        # recorded key moments (see event())
         self.visible = [(0.0, True)]
@@ -338,6 +348,8 @@ class Actor:
             for c, v in (fn(self, t) or {}).items():
                 for cc, vv in _expand({c: v}).items():
                     out[cc] = out.get(cc, 0.0) + vv
+        for fn in self.post:
+            fn(self, t, out)
         return out
 
     def world(self, t):
@@ -359,9 +371,10 @@ class Actor:
             y += dx * math.sin(yw) + dy * math.cos(yw)
         z = p["root.z"]
         g = max(0.0, min(1.0, p["root.ground"]))
+        bend = bends(p)
         if g > 0:
-            z = z - g * lowest_point(eul, self.avatar)
-        return dict(loc=(x, y, z), yaw=math.radians(p["root.yaw"]), eul=eul, pose=p)
+            z = z - g * lowest_point(eul, self.avatar, bend)
+        return dict(loc=(x, y, z), yaw=math.radians(p["root.yaw"]), eul=eul, pose=p, bend=bend)
 
     def bounds(self, t, hair=0.6):
         """World-space box of the posed body at t: dict(min=(x,y,z), max=(x,y,z), head=(x,y,z) head centre,
@@ -559,11 +572,113 @@ def body_shape(avatar):
     return shape
 
 
-def lowest_point(eul, avatar=None):
-    """Lowest z of the posed body in root space (root at the feet, torso centre at z=3) for ground contact."""
+def bends(p):
+    """Elbow / knee / ankle angles (deg) of a sampled pose by part name, or None when every one is 0."""
+    out = {part: p.get(c, 0.0) for part, c in BEND_CH}
+    return out if any(abs(v) > 0.01 for v in out.values()) else None
+
+
+_LIMBS = {}
+
+
+def limb_geo(avatar):
+    """Elbow / knee / ankle points and segment boxes of a kids3d avatar (core/joints.py), scaled for a Sized
+    avatar; None for other avatars (their limbs stay rigid)."""
+    key = (str(avatar), getattr(avatar, "size", 1.0))
+    if key not in _LIMBS:
+        geo = None
+        try:
+            import joints as _joints
+            fn = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "assets", "avatars_classic",
+                              str(avatar), "avatar.json")
+            d = json.load(open(fn)) if os.path.exists(fn) else {}
+            if d.get("style") == "kids3d":
+                geo = _joints.geometry(d, key[1])
+        except Exception:
+            geo = None
+        _LIMBS[key] = geo
+    return _LIMBS[key]
+
+
+def limb_point(seg, q, bend, foot=0.0):
+    """A limb-local point q (relative to the limb pivot, rest pose) after the limb's own bends: `bend` deg at the
+    elbow / knee, `foot` deg at the ankle. seg = limb_geo()[part]. Points above the joint do not move."""
+    kind = seg["kind"]
+    mid = seg["mid"]
+    a = math.radians(bend if kind == "arm" else -bend)
+    if seg.get("end") is not None and foot and q[2] <= seg["end"][2] + 1e-9:      # the foot turns about the ankle
+        e = seg["end"]
+        f = math.radians(-foot)
+        cy, cz = q[1] - e[1], q[2] - e[2]
+        q = (q[0], e[1] + cy * math.cos(f) - cz * math.sin(f), e[2] + cy * math.sin(f) + cz * math.cos(f))
+    if not a:
+        return q
+    cy, cz = q[1] - mid[1], q[2] - mid[2]
+    return (q[0], mid[1] + cy * math.cos(a) - cz * math.sin(a), mid[2] + cy * math.sin(a) + cz * math.cos(a))
+
+
+def foot_points(eul, avatar, bend=None):
+    """Where the feet of a kids3d friend really are in this pose, in root space (x right, y forward, z up; the
+    floor is at z = floor): {"Left Leg": dict(ankle=, heel=, toe=, sole=), "Right Leg": ..., "floor": z}.
+    heel / toe = the heel edge and the ball of the foot on the sole. None for other avatars."""
+    geo = limb_geo(avatar)
+    shape = body_shape(avatar)
+    if not geo or not shape:
+        return None
+    _c, parts, th = shape
+    T = _euler(eul["Torso"])
+    out = {}
+    for name in ("Left Leg", "Right Leg"):
+        seg = geo.get(name)
+        if seg is None or name not in parts:
+            return None
+        M = _mm(T, joint_matrix(name, eul[name]))
+        pw = _mv(T, parts[name][0])
+        b = (bend or {}).get(name, 0.0)
+        ft = (bend or {}).get(name.replace("Leg", "Foot"), 0.0)
+        d = {}
+        for k, q in (("ankle", seg["end"]), ("heel", seg["heel"]), ("toe", seg["toe"]), ("sole", seg["tip"])):
+            q = limb_point(seg, q, b, 0.0 if k == "ankle" else ft)
+            v = _mv(M, q)
+            d[k] = (v[0] + pw[0], v[1] + pw[1], v[2] + pw[2] + th)
+        out[name] = d
+    out["floor"] = geo["Left Leg"]["tip"][2] + geo["Left Leg"]["piv"][2]
+    return out
+
+
+def lowest_point(eul, avatar=None, bend=None):
+    """Lowest z of the posed body in root space (root at the feet, torso centre at z=3) for ground contact.
+    bend: bends() of the pose; with it the forearms, lower legs and feet of a kids3d friend count where they
+    really are."""
     T = _euler(eul["Torso"])
     low = 1e9
     shape = body_shape(avatar) if avatar else None
+    geo = limb_geo(avatar) if (bend and shape) else None
+    if geo:
+        corners, parts, th = shape
+        for v in corners:
+            low = min(low, _mv(T, v)[2] + th)
+        for name, (piv, half, cen) in parts.items():
+            M = _mm(T, joint_matrix(name, eul[name]))
+            pw = _mv(T, piv)
+            seg = geo.get(name)
+            if seg is None:
+                boxes = [(None, [(cen[i] - half[i], cen[i] + half[i]) for i in range(3)])]
+            else:
+                boxes = seg["boxes"]
+            b = bend.get(name, 0.0)
+            ft = bend.get(name.replace("Leg", "Foot"), 0.0) if name.endswith("Leg") else 0.0
+            for which, (bx, by, bz) in boxes:
+                for x in bx:
+                    for y in by:
+                        for z in bz:
+                            q = (x, y, z)
+                            if which == "lo":
+                                q = limb_point(seg, q, b)
+                            elif which == "end":
+                                q = limb_point(seg, q, b, ft)
+                            low = min(low, _mv(M, q)[2] + pw[2] + th)
+        return low
     if shape:
         corners, parts, th = shape
         for v in corners:
@@ -737,6 +852,16 @@ class Scene:
                     loc=(x, y, z), yaw=w["yaw"],
                     joints={k: [round(x, 5) for x in v] for k, v in eul.items()},
                     face=a.face_at(t), vis=a.visible_at(t))
+                if w.get("bend"):                                     # elbows / knees / ankles (core/joints.py), deg
+                    fr["actors"][a.name]["bend"] = {k: round(v, 3) for k, v in w["bend"].items()}
+                for fn_ in getattr(a, "feet_fns", ()):                # planted feet (moves/flow.py): contact shadows
+                    ft_ = fn_(t)
+                    if ft_:
+                        cy_, sy_ = math.cos(w["yaw"]), math.sin(w["yaw"])
+                        fr["actors"][a.name]["feet"] = [
+                            [round(x + fx * cy_ - fy * sy_, 4), round(y + fx * sy_ + fy * cy_, 4), round(fz, 4), fc]
+                            for fx, fy, fz, fc in ft_]
+                        break
                 if getattr(a, "act_fn", None):                        # acting kit (core/acting.py): face values + gaze
                     fr["actors"][a.name]["act"] = a.act_fn(t)
                 sq = w["pose"].get("root.squash", 0.0)                # opt-in squash and stretch (moves/flow.py)
