@@ -927,16 +927,24 @@ def build(rng, lk):
         r = rng.uniform(270, 330)
         hill(math.cos(a) * r * 1.15, math.sin(a) * r, -25, rng.uniform(85, 120), rng.uniform(60, 85),
              rng.uniform(60, 105) * (1.0 if math.sin(a) < 0.3 else 0.75), hill_far[k % 3], 36, 12)
+    placed = []
     for k in range(36):                                   # tiny lollipop trees on the middle hills
         x, y, rx, ry, rz = mids[k % len(mids)]
         a = rng.uniform(0, 6.28)
         d = rng.uniform(0.25, 0.75)
-        dx, dy = math.cos(a) * d, math.sin(a) * d
-        if math.hypot(x + dx * rx, y + dy * ry) > math.hypot(x, y):       # only on the side that faces the meadow
-            dx, dy = -dx, -dy
-        z = -10 + rz * math.sqrt(max(0.05, 1 - dx * dx - dy * dy))
-        px, py = x + dx * rx, y + dy * ry
-        s = rng.uniform(1.6, 2.6)
+        s = None
+        for _try in range(8):                             # two crowns never overlap (2026-12-23): a tree that would
+            dx, dy = math.cos(a) * d, math.sin(a) * d     # touch another is moved round its hill (no extra random
+            if math.hypot(x + dx * rx, y + dy * ry) > math.hypot(x, y):       # numbers: the rest of the set stays)
+                dx, dy = -dx, -dy                         # only on the side that faces the meadow
+            z = -10 + rz * math.sqrt(max(0.05, 1 - dx * dx - dy * dy))
+            px, py = x + dx * rx, y + dy * ry
+            if s is None:
+                s = rng.uniform(1.6, 2.6)
+            if all(math.hypot(px - qx, py - qy) > 1.9 * (s + qs) for qx, qy, qs in placed):
+                break
+            a += 0.8
+        placed.append((px, py, s))
         G.tube([(px, py, z - 1), (px, py, z + 2.2 * s)], [0.4 * s, 0.3 * s], trunk, segs=5, shadow=False, cap=None)
         G.blob((px, py, z + 3.2 * s), (1.5 * s, 1.5 * s, 1.5 * s), leaf[k % 4][0], 10, 7, shadow=False)
 

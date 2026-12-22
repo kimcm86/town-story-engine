@@ -193,14 +193,18 @@ def _blade_mesh():
 
 
 def grass_bits(e, f0, fps, rng):
-    """Dust on grass: 2-5 small blades (never bigger than a toe) on little arcs, tumbling, gone in under half a second."""
+    """Dust on grass. A running step: 2-3 small blades (never bigger than a toe). A LANDING (n >= 5): 7-8 broad
+    blades about a hand long, darker and lighter than the lawn, thrown knee-high in a ring, so the landing reads at
+    phone size. Little arcs, tumbling, gone in about half a second. No cloud."""
     import sets as S
-    n = max(2, min(5, int(round(e.get("n", 7) * 0.5))))
-    big = max(0.6, min(1.3, e.get("size", 0.55) / 0.45))
-    spread = e.get("spread", 2.0) * 0.55
-    dur = max(5, int(round(min(e.get("dur", 0.45), 0.5) * fps)))
+    land = e.get("n", 7) >= 5
+    n = max(7, min(8, int(e.get("n", 7)))) if land else max(2, min(3, int(round(e.get("n", 7) * 0.5))))
+    big = (1.9 if land else 1.0) * max(0.6, min(1.3, e.get("size", 0.55) / 0.45))
+    wide = 1.7 if land else 1.0
+    spread = e.get("spread", 2.0) * (0.8 if land else 0.55)
+    dur = max(5, int(round(min(e.get("dur", 0.45) * (1.3 if land else 1.0), 0.6) * fps)))
     mats = []
-    for nm, col in (("kid_bit_a", "#8fd47e"), ("kid_bit_b", "#b4e58e")):
+    for nm, col in (("kid_bit_c", "#3f9c50"), ("kid_bit_d", "#e4f7a8")) if land else (("kid_bit_a", "#8fd47e"), ("kid_bit_b", "#b4e58e")):
         m = bpy.data.materials.get(nm) or S.mat(nm, col, 0.9, emit=0.15)
         m["no_haze"] = True
         mats.append(m)
@@ -222,7 +226,7 @@ def grass_bits(e, f0, fps, rng):
             ob.location = p0 + d * reach * (1 - (1 - u) ** 2) + Vector((0, 0, top * 4 * u * (1 - u)))
             ob.rotation_euler = tuple(r0 + spin * u)
             s = ln * min(1.0, 0.4 + u / 0.15 * 0.6) * (1.0 if u < 0.7 else max(0.0, (1 - u) / 0.3))
-            ob.scale = (s, s, s)
+            ob.scale = (s, s * wide, s)
             ob.keyframe_insert("location", frame=f)
             ob.keyframe_insert("rotation_euler", frame=f)
             ob.keyframe_insert("scale", frame=f)

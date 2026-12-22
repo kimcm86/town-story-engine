@@ -1,7 +1,7 @@
 """The soft pop of a party popper (Blender side): paper petals and streamers. 배경·소품팀 2026-12-22.
 
 Arrives as a bake["effects"] entry with kind "confetti":
-    dict(t, pos=(x, y, z), aim=(dx, dy, dz), n=220, streamers=12, seed=7, dur=6.0, age=0.0, spread=44,
+    dict(t, pos=(x, y, z), aim=(dx, dy, dz), n=220, streamers=6, seed=7, dur=6.0, age=0.0, spread=44,
          speed=1.0, size=1.0, holder="tali", mouth_z=2.2, lift=0.35, side_only=0.9, away=0.32)
     pos = the popper's mouth, aim = the way it points; age = seconds the pop is already old when the segment
     starts (to carry a pop over a cut into the next beat with the same seed, pos and aim).
@@ -33,7 +33,8 @@ DRAG = 3.0              # 1/s: how fast the burst slows down
 NV = 12                 # corners of one paper piece (round at close range)
 SIZE = (0.15, 0.22)     # half-width of a piece, studs, at "size" 1 (was 0.32 .. 0.48: bigger than a friend's ear)
 OUT_T = 0.16            # seconds over which the pieces leave the mouth, one after another
-RIB_N, RIB_DT = 14, 0.028        # streamer: points along it, seconds between them on the head's path
+RIB_N, RIB_LEN = 26, 2.3         # streamer: points along it, its length along the path (studs)
+RIB_R, RIB_TURNS = 0.3, 2.5      # a curled paper ribbon: coil radius (studs), turns along its length
 _FX = []
 
 
@@ -115,7 +116,7 @@ def build(data):
     del _FX[:]
     for ei, e in enumerate(x for x in data.get("effects", []) if x.get("kind") == "confetti"):
         rng = random.Random(int(e.get("seed", 7)) * 7919 + 13)
-        n, ns = int(e.get("n", 220)), int(e.get("streamers", 12))
+        n, ns = int(e.get("n", 220)), int(e.get("streamers", 6))
         dur = float(e.get("dur", 6.0))
         p0, aim = _held_mouth(e, data)
         a, u, w = _basis(aim)
@@ -232,14 +233,22 @@ def update(frame, data, fr):
             ridx = g["ridx"]
             if g["rme"] is not None:
                 rows = []
-                for j in range(RIB_N):
-                    tau = age - P["delay"][ridx] - j * RIB_DT * (1.0 + 2.0 * np.minimum(np.maximum(age, 0.0), 1.0))
-                    c = _place(fx, ridx, tau)
-                    sc = _grow(fx, ridx, age - P["delay"][ridx])
-                    wig = 2 * np.pi * (0.9 * j / RIB_N * 2.0 + 1.3 * np.maximum(age, 0.0)) + P["ph"][ridx]
-                    side = np.stack([np.cos(wig), np.sin(wig), 0.35 * np.cos(2 * wig)], 1)
-                    c = c + side * 0.2 * (j / RIB_N) * min(1.0, max(age, 0.0) * 2.0)
-                    hw = side[:, [1, 0, 2]] * np.array((-1.0, 1.0, 0.6)) * (0.075 * fx["big"] * sc)[:, None]
+                tau0 = age - P["delay"][ridx]
+                v0 = P["v"][ridx]
+                d = v0 / np.maximum(np.linalg.norm(v0, axis=1), 1e-6)[:, None]          # the coil's axis: the way it flew out
+                e1 = np.cross(d, np.array((0.0, 0.0, 1.0)))
+                e1 = e1 / np.maximum(np.linalg.norm(e1, axis=1), 1e-6)[:, None]
+                e2 = np.cross(d, e1)
+                spd = np.maximum(np.linalg.norm(v0, axis=1) * np.exp(-DRAG * np.maximum(tau0, 0.0)), 1.3)
+                sc = _grow(fx, ridx, tau0)
+                open_ = min(1.0, max(age, 0.0) * 5.0)                                   # the coil springs open as it leaves
+                for j in range(RIB_N):                                                  # a fixed length of ribbon behind its head
+                    u = j / (RIB_N - 1.0)
+                    c = _place(fx, ridx, tau0 - u * RIB_LEN * fx["big"] / spd)
+                    wig = 2 * np.pi * (RIB_TURNS * u + 0.45 * max(age, 0.0)) + P["ph"][ridx]
+                    rad = RIB_R * fx["big"] * (0.55 + 0.45 * u) * open_ * sc
+                    c = c + (e1 * np.cos(wig)[:, None] + e2 * np.sin(wig)[:, None]) * rad[:, None]
+                    hw = d * (0.1 * fx["big"] * sc)[:, None]                            # the band's width lies along the coil's axis
                     rows.append(np.stack([c - hw, c + hw], 1))
                 co = np.stack(rows, 1).reshape(-1, 3)
                 g["rme"].vertices.foreach_set("co", co.astype(np.float32).ravel())
