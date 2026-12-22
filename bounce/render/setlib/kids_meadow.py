@@ -677,7 +677,8 @@ def _fence(G, M, gap):
     for run in runs:
         for a in run:
             x, y = hx + math.sin(a) * r, hy + math.cos(a) * r
-            G.tube([(x, y, -0.05), (x, y, 1.42)], [0.17, 0.17], M["fence"], segs=6, cap=0.9)
+            G.tube([(x, y, -0.05), (x, y, 1.42)], [0.17, 0.17], M["fence"], segs=6, cap=0.3)
+            G.blob((x, y, 1.47), (0.22, 0.22, 0.2), M["fence"], 8, 6)             # a round head on every post
         if len(run) > 2:
             for z in (0.5, 1.02):
                 G.tube([(hx + math.sin(a) * r, hy + math.cos(a) * r, z) for a in run], 0.085, M["fence_dk"], segs=5)
@@ -1040,7 +1041,7 @@ def build(rng, lk):
         root.rotation_euler = (0.0, 0.0, a + math.pi / 2)
         clouds.append((root, math.cos(a) * 620 * 1.3, math.sin(a) * 620, rng.uniform(95, 130)))
     puffs = []
-    for k in range(5):
+    for k in range(8):
         Gp = Geo("kid_smoke%d" % k)
         Gp.blob((0, 0, 0), (1.0, 1.0, 0.9), smoke_m, 12, 8, shadow=False)
         Gp.blob((0.55, 0.1, 0.35), (0.62, 0.62, 0.58), smoke_m, 10, 6, shadow=False)
@@ -1049,7 +1050,7 @@ def build(rng, lk):
     body = mat("kid_bfly_body", "#b79a8c", 0.8)
     flies = []
     for k, (wing, spot, c, amp, ph) in enumerate((
-            ("#ffe58a", "#fff8d6", (-7.2, -17.6), (2.3, 1.3), 0.0), ("#c9b6ff", "#efe8ff", (8.4, -18.0), (2.0, 1.5), 2.4))):
+            ("#ffe58a", "#fff8d6", (-11.0, -19.0), (2.0, 1.2), 0.0), ("#c9b6ff", "#efe8ff", (8.4, -18.0), (2.0, 1.5), 2.4))):
         root, wings = _butterfly("kid_bfly%d" % k, mat("kid_bfly_w%d" % k, wing, 0.7, emit=0.12),
                                  mat("kid_bfly_s%d" % k, spot, 0.7, emit=0.12), body)
         flies.append((root, wings, c, amp, ph))
