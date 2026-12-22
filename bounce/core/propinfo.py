@@ -108,16 +108,17 @@ PROPS = {
     # sled (2026-12-22): a long toboggan for THREE friends in a row. seats = (x, y) of each sitter in prop space,
     # FRONT to back (front = +y), seat_h = the seat top. Plan: {"do": "sit", "on": "sled1"} (1 = front); when the
     # sled prop has a "path" the sitter travels with it (STORY_PIPELINE 8, "Sled"). The gaps are the smallest that
-    # keep three big heads apart (checked with pipo, miso, tavi): 2.7 behind seat 1, 3.3 behind seat 2, so the
+    # keep three big heads apart (checked with pipo, miso, tavi): 2.7 behind seat 1, 3.45 behind seat 2 (seat 3 went
+    # 0.15 back after the review: tavi's nose touched the head in front), so the
     # friend with the longest muzzle (tavi) sits LAST or first, never in the middle behind a head.
-    "sled":         dict(size=(2.8, 10.2, 1.4), seats=((0.0, 2.6), (0.0, -0.1), (0.0, -3.4)), seat_h=0.45),
+    "sled":         dict(size=(2.8, 10.2, 1.4), seats=((0.0, 2.6), (0.0, -0.1), (0.0, -3.55)), seat_h=0.45),
     # sled_pull: the same sled, rope pulled out ahead (+y) at fist height 1.19. pull_spots = (x, y, hand): where
     # a friend stands, facing the way the sled is pulled, so that fist is on a rope knot when the arm is at
     # pull_pose (that hand's arm 22 deg out: "rarm.raise" for "r", "larm.raise" for "l"). Two friends share the
     # first knot (left and right of the rope), the third leads at the second knot.
     # Plan: {"prop": "sled_pull", "tow": "tavi"} makes the sled follow that walker (STORY_PIPELINE 8, "Sled").
     # size y is the sled body + the rope ahead (y -5.0 .. 10.75): the origin is the sled's own middle, as "sled".
-    "sled_pull":    dict(size=(2.8, 15.8, 1.4), seats=((0.0, 2.6), (0.0, -0.1), (0.0, -3.4)), seat_h=0.45,
+    "sled_pull":    dict(size=(2.8, 15.8, 1.4), seats=((0.0, 2.6), (0.0, -0.1), (0.0, -3.55)), seat_h=0.45,
                          pull_spots=((-1.6, 6.55, "r"), (1.6, 6.55, "l"), (-1.6, 9.85, "r")), pull_pose=22.0),
     # snowman (2026-12-22): two balls, face toward +y, 4.53 tall. A second, smaller one: "scale": 0.8 on the plan
     # prop entry. Stand white friends (sori, somi, nubi) 2+ studs away; next to it a warm-coloured friend reads best.

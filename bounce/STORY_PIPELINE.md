@@ -597,8 +597,25 @@ exactly as before.
   that friend rises to 4.8 along the walk. `"dur": 0` sets the height at once (a beat that starts on the hill);
   `"dur": 2` changes it in 2 s. A towed prop rises with its walker; give it `"pitch": 18` to tip the nose up.
   Heights come from the table above (the snow is 7 % lower 1.6 studs to the side of the run's middle).
-- **Limits.** A sitter on a towed sled does not follow it (seats follow `path` only). Walk arms still swing a
-  little, so the fist slides on the rope knot. `climb` does not know the ground: the plan gives the heights.
+- **Limits.** A sitter on a towed sled does not follow it (seats follow `path` only). `climb` does not know the
+  ground: the plan gives the heights.
+- **Sled motion fixes (2026-12-22, after the review).**
+  - Smooth start and stop on a `path`: `"smooth": true` on the prop. Every channel becomes a smooth curve through
+    the keys (no overshoot), one key per frame; the sled starts from rest at the first key and eases to a stop on
+    the last one. `"from": "moving"` / `"through": true` keep it moving at the first / last key (a beat that cuts in
+    or out mid-slide). The sitters and the drawn sled read the same curve, so nobody leaves the seat. The keys still
+    set the speed: space them evenly for a steady slide and give the last piece about twice the time for its
+    distance, e.g. `[1.5, 11.6, -12.0, 21.8, 0.05, 0], [2.375, 10.25, -8.62, 21.8, 0.05, 0]` stops in 0.9 s.
+    Use key times that are whole frames (multiples of 1/24 s). Without `"smooth"` a path is linear, as before.
+  - Pulling speed: `"speed": 3.5` (studs/s) on a `walk` makes it a smooth walk at that speed (also in a plan
+    without `"motion": "smooth"`); pulling is 3-4, a normal walk 4.5. `"lean": 9` leans the body into the pull.
+    The old walk without `speed` is about 12 studs/s.
+  - Fist on the rope: `{"who": "tavi", "do": "grab", "z": 1.19, "hand": "r", "at": 0.05}` instead of the `pose`
+    line: the arm goes out until the fist is at the knot height (for any friend size) and the smooth walk no longer
+    swings that arm (`"until"` lets go).
+  - `tow` now follows its walker on every frame (24 a second; it was 12 and looked stepped).
+  - Seat 3 is 0.15 further back (y -3.55), so the last friend's nose is clear of the head in front.
+  - Not done here: the snow hill and the sled's path table (they follow with the new slope).
 
 ### Kids motion kit: smooth running, swinging, jumps, open-eyed joy, camera moves (2026-12-22)
 

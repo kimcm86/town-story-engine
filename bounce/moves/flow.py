@@ -486,6 +486,8 @@ def chain(a, legs, scene=None, T0=0.0, start="stand", through=False, dur=None, b
         # ---- torso
         pb = G["pb"] * W * math.cos(2 * math.pi * (pc - 0.08))
         lean = (G["lean"] + tr["lean"] * run_k) * W * min(1.3, v / max(1.0, G["speed"]))
+        if legs[gi[i]].get("lean"):                    # "lean": deg on the verb: pulling or pushing something
+            lean += legs[gi[i]]["lean"] * W
         if burst_t is not None and tt - burst_t < BURST["time"]:
             lean += BURST["lean"] * W * (1 - _smooth((tt - burst_t) / BURST["time"]))
         pitch = lean + pb
@@ -550,6 +552,9 @@ def chain(a, legs, scene=None, T0=0.0, start="stand", through=False, dur=None, b
         for g_, sgn in (("larm", 1.0), ("rarm", -1.0)):
             busy = abs(actor._raw(g_ + ".swing", tt)) + abs(actor._raw(g_ + ".raise", tt))
             ka = 1.0 - _smooth((busy - 15.0) / 35.0)
+            hold_ = getattr(actor, "_arm_hold", None)  # a hand on a rope ("grab"): no swing at all in that arm
+            if hold_ and g_ in hold_ and hold_[g_][0] <= tt <= hold_[g_][1]:
+                ka *= 1.0 - _smooth((tt - hold_[g_][0]) / 0.2)
             sw = fwd + sgn * A * math.sin(math.pi * ph_a)
             ra = (G["arm_raise"] + tr["raise_"] * run_k) * W \
                 + 4.0 * W * run_k * (0.5 + 0.5 * math.cos(2 * math.pi * ph_a))

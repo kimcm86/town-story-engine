@@ -476,12 +476,82 @@ def climb_to(a, t, z, dur=None):
     a.climb_keys.sort(key=lambda k_: k_[0])
 
 
+def _pchip(ts, vs, rest0, rest1):
+    """Slopes of a monotone cubic (pchip: no overshoot) through (ts, vs). rest0 / rest1: zero speed at the first /
+    last key (the prop starts from rest / eases to a stop), else it is already moving there."""
+    n = len(ts)
+    h = [ts[i + 1] - ts[i] for i in range(n - 1)]
+    dl = [(vs[i + 1] - vs[i]) / h[i] for i in range(n - 1)]
+    m = [0.0] * n
+    for i in range(1, n - 1):
+        if dl[i - 1] * dl[i] > 0:
+            w1, w2 = 2 * h[i] + h[i - 1], h[i] + 2 * h[i - 1]
+            m[i] = (w1 + w2) / (w1 / dl[i - 1] + w2 / dl[i])
+    for i, j, rest in ((0, 0, rest0), (n - 1, n - 2, rest1)):
+        if rest or n < 2:
+            continue
+        if n == 2:
+            m[i] = dl[0]
+            continue
+        k = 1 if i == 0 else n - 3                    # one-sided three-point end slope, kept monotone
+        e = ((2 * h[j] + h[k]) * dl[j] - h[j] * dl[k]) / (h[j] + h[k])
+        if e * dl[j] <= 0:
+            e = 0.0
+        elif dl[j] * dl[k] <= 0 and abs(e) > 3 * abs(dl[j]):
+            e = 3 * dl[j]
+        m[i] = e
+    return m
+
+
+def _smooth_path(pr, at):
+    """A plan prop with "path" and "smooth": true -> fn(t) = (x, y, z, yaw, pitch[, scale]): every channel is a
+    smooth no-overshoot curve through the keys instead of straight pieces, so the prop speeds up and slows down
+    gently. It starts from rest and eases to a stop on the last key; "from": "moving" / "through": true keep it
+    moving at the first / last key (a beat that cuts in or out mid-slide). Key times are snapped to frames.
+    The sitters (_prop_at) and the drawn prop (lp["path"], one key per frame) read this same function."""
+    if "_sp" not in pr:
+        pz = (list(pr.get("pos", (0, 0, 0))) + [0.0])[2]
+        ks = {}
+        for k in pr["path"]:                          # (t, x, y, z, yaw, pitch[, scale]); a later key wins a frame
+            row = [float(k[1]), float(k[2]), float(k[4]) if len(k) > 4 else pz, float(k[3]),
+                   float(k[5]) if len(k) > 5 else 0.0] + ([float(k[6])] if len(k) > 6 else [])
+            ks[round(at(k[0]) * FPS) / FPS] = row
+        ts = sorted(ks)
+        nch = min(len(ks[t_]) for t_ in ts)
+        cols = [[ks[t_][c] for t_ in ts] for c in range(nch)]
+        rest0, rest1 = pr.get("from") != "moving", not pr.get("through")
+        ms = [_pchip(ts, col, rest0, rest1) if len(ts) > 1 else [0.0] for col in cols]
+
+        def fn(t):
+            if t <= ts[0]:
+                return tuple(col[0] for col in cols)
+            if t >= ts[-1]:
+                return tuple(col[-1] for col in cols)
+            lo, hi = 0, len(ts) - 1
+            while hi - lo > 1:
+                mid = (lo + hi) // 2
+                if ts[mid] <= t:
+                    lo = mid
+                else:
+                    hi = mid
+            h = ts[hi] - ts[lo]
+            u = (t - ts[lo]) / h
+            u2, u3 = u * u, u * u * u
+            return tuple((2 * u3 - 3 * u2 + 1) * col[lo] + (u3 - 2 * u2 + u) * h * m[lo]
+                         + (-2 * u3 + 3 * u2) * col[hi] + (u3 - u2) * h * m[hi] for col, m in zip(cols, ms))
+        pr["_sp"] = (fn, ts[0], ts[-1])
+    return pr["_sp"]
+
+
 def _prop_at(pr, t, at):
     """(x, y, z, yaw, pitch) of a plan prop entry at segment time t: its "path" keys, linear between them and held
-    before / after (key times snapped to frames, as the renderer keys them), or its fixed "pos" / "yaw"."""
+    before / after (key times snapped to frames, as the renderer keys them), or its fixed "pos" / "yaw".
+    "smooth": true on the prop: the eased curve of _smooth_path instead (the same one the renderer gets)."""
     px, py, pz = (list(pr.get("pos", (0, 0, 0))) + [0.0])[:3]
     if not pr.get("path"):
         return px, py, pz, float(pr.get("yaw", 0)), 0.0
+    if pr.get("smooth"):
+        return _smooth_path(pr, at)[0](t)[:5]
     ks = sorted((round(at(k[0]) * FPS) / FPS, float(k[1]), float(k[2]), float(k[4]) if len(k) > 4 else pz,
                  float(k[3]), float(k[5]) if len(k) > 5 else 0.0) for k in pr["path"])
     if t <= ks[0][0]:
@@ -591,7 +661,8 @@ def _smooth_trips(plan, b, at):
             if v in TRIP_BREAK:
                 cur = None
                 continue
-            if v not in MOVERS_ or "to" not in d or not (all_smooth or d.get("smooth") or v == "leap"):
+            if v not in MOVERS_ or "to" not in d or not (all_smooth or d.get("smooth") or v == "leap"
+                                                         or (v == "walk" and d.get("speed"))):
                 if v in MOVERS_ or v == "carry":
                     cur = None
                     if "to" in d:
@@ -666,7 +737,8 @@ def build_beat(plan, i):
             tp = trips[id(d)]
             legs = [dict(t=at(v.get("at", 0.0)), to=tuple(v["to"]), kind="leap" if v["do"] == "leap" else "run",
                          gait={"walk": "walk", "scurry": "scurry"}.get(v.get("gait", v["do"]), "run"),
-                         speed=v.get("speed"), pace=v.get("pace", 1.0), height=v.get("height")) for v in tp]
+                         speed=v.get("speed"), pace=v.get("pace", 1.0), height=v.get("height"),
+                         lean=v.get("lean")) for v in tp]
             for k_, (lg, v) in enumerate(zip(legs, tp)):   # a leap runs like the leg before it
                 if lg["kind"] == "leap" and k_ > 0:
                     lg["gait"] = legs[k_ - 1]["gait"]
@@ -772,6 +844,9 @@ def build_beat(plan, i):
         elif verb == "grab":                         # {"z": 1.19, "hand": "r"}: that fist to height z (a rope
             g_ = "larm" if d.get("hand", "r") == "l" else "rarm"       # knot), for a friend of any size; stays
             A.pose(a, t, {g_ + ".raise": HT.fist_raise(a.avatar, d.get("z", 1.19), a.size)[0]}, face=d.get("face"))
+            if not hasattr(a, "_arm_hold"):
+                a._arm_hold = {}
+            a._arm_hold[g_] = (t, at(d["until"]) if "until" in d else 1e9)   # a smooth walk leaves this arm alone
         elif verb == "nod":
             A.nod(a, t)
         elif verb == "shock":
@@ -1112,12 +1187,18 @@ def build_beat(plan, i):
                 for k_ in range(len(lp["path"])):    # pad z with the prop's own height so 4-value keys keep it
                     if len(lp["path"][k_]) == 4:
                         lp["path"][k_] = lp["path"][k_] + (pz,)
+                if pr.get("smooth"):                 # eased path: one key per frame from the same curve the
+                    fn_, ta_, tb_ = _smooth_path(pr, at)             # sitters follow (_prop_at)
+                    lp["path"] = []
+                    for q in range(int(round(ta_ * FPS)), int(round(tb_ * FPS)) + 1):
+                        v_ = fn_(q / FPS)            # (x, y, z, yaw, pitch[, scale]) -> (t, x, y, yaw, z, pitch ...)
+                        lp["path"].append((q / FPS, v_[0], v_[1], v_[3], v_[2], v_[4]) + tuple(v_[5:]))
             if pr.get("tow") in actors:      # {"tow": "tavi"}: pulled along by that walker, keeping the distance
                 o = actors[pr["tow"]]        # it has at the beat start (and the walker's "climb" height)
                 ox, oy, oz = o.value("root.x", 0.0), o.value("root.y", 0.0), _climb_z(o, 0.0)
-                n_ = max(1, int(round(dur * 12)))
-                lp["path"] = [(q / 12.0, px + o.value("root.x", q / 12.0) - ox, py + o.value("root.y", q / 12.0) - oy,
-                               float(pr.get("yaw", 0)), pz + _climb_z(o, q / 12.0) - oz, float(pr.get("pitch", 0)))
+                n_ = max(1, int(round(dur * FPS)))    # one key per frame (was 12 a second: stepped at 24 fps)
+                lp["path"] = [(q / FPS, px + o.value("root.x", q / FPS) - ox, py + o.value("root.y", q / FPS) - oy,
+                               float(pr.get("yaw", 0)), pz + _climb_z(o, q / FPS) - oz, float(pr.get("pitch", 0)))
                               for q in range(n_ + 1)]
             if pr.get("show") is not None or pr.get("hide") is not None:      # {"show": "w3", "hide": "w9"}
                 sh = at(pr["show"]) if pr.get("show") is not None else 0.0
