@@ -66,6 +66,7 @@ import use as U  # noqa: E402
 import flow as FLW  # noqa: E402
 import swing as SW  # noqa: E402
 import kidjump as KJ  # noqa: E402
+import ritual as RIT  # noqa: E402
 import heights as HT  # noqa: E402
 import gesture as GS  # noqa: E402
 
@@ -648,7 +649,7 @@ def _depth_at(a, t):
 # ------------------------------------------------------------------ smooth trips (moves/flow.py)
 
 MOVERS_ = ("walk", "run", "scurry", "leap")
-TRIP_BREAK = ("jump", "hop", "sit", "stand", "fall", "drop", "fall_back", "get_up", "lie", "sleep", "ride", "turn",
+TRIP_BREAK = ("jump", "hop", "count3", "sit", "stand", "fall", "drop", "fall_back", "get_up", "lie", "sleep", "ride", "turn",
               "swing", "splash", "slide", "backwards", "rock_race", "hug", "high_five", "scoop", "help_up", "ready")
 
 
@@ -856,6 +857,23 @@ def build_beat(plan, i):
             J.jump(a, t, dx=d.get("dx", 0.0), dy=d.get("dy", 0.0), scene=S,
                    height=d.get("height") if a.size == 1.0 else (d.get("height") or J.P["clearance"]) * a.size)
             _fx_on_floor(S, n_fx, a)
+        elif verb == "count3":                       # the ritual: nod on "one", crouch on "two", hop on "three".
+            ws = [w.lower().strip(".,!?\"'") for w in _words(b["text"])]        # Times come from the words of
+            tw = []                                  # the beat; {"one": "w3", ...} or seconds override them.
+            for key in ("one", "two", "three"):
+                if key in d:
+                    tw.append(at(d[key]))
+                elif key in ws:
+                    tw.append(at("w%d" % ws.index(key)))
+                else:
+                    raise ValueError("count3: the beat has no word %r (give \"%s\": time)" % (key, key))
+            to_ = d.get("to")                        # "to": [x, y] or "dx" / "dy": the hop carries them there
+            if to_ is None and (d.get("dx") or d.get("dy")):
+                to_ = (a.value("root.x", tw[2]) + d.get("dx", 0.0), a.value("root.y", tw[2]) + d.get("dy", 0.0))
+            n_fx = len(S.effects)
+            RIT.count3(a, tw[0], tw[1], tw[2], scene=S, offset=d.get("offset"), height=d.get("height"), to=to_)
+            _fx_on_floor(S, n_fx, a)
+            reactions.append((tw[2], a))
         elif verb == "hop":
             n_fx = len(S.effects)
             J.hop(a, t, scene=S, **({} if a.size == 1.0 else {"height": J.P["hop_height"] * a.size}))
