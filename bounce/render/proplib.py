@@ -904,16 +904,10 @@ def _puddle_r(a, base=1.72):
 
 def puddle_kids(k):
     """A friendly light-blue puddle for kids scenes. Like a real one: a wobbly outline (never a circle), flat and
-    thin with a hairline pale edge (shallow water), darker wet ground round it, a paler patch where the sky shows in it, two small white
+    thin with a hairline pale edge (shallow water), a paler patch where the sky shows in it, two small white
     glints. No ring on still water: rings come from the "splash" effect. The water lies 0.10 up, so it is whole
     on the meadow path (0.07) and on the track as well as on flat ground. Same footprint as puddle (4.6 x 4.4)."""
     water, pale, edge = "#55b4f2", "#9bdafb", "#a6dcf7"        # (mid blue: a pale one bleaches out on bright sand)
-    import kidfx
-    wet = _blob_disc(k, lambda a: _puddle_r(a) + 0.2 + 0.06 * math.sin(5 * a + 1.0), 0.014, "#2c4a3c", sc=(1.08, 1.0),
-                     rough=0.9, rim=(0.14, 0.004))                                       # wet, darker ground round it
-    wet.data.materials.clear()                                                           # (see-through: any ground
-    wet.data.materials.append(kidfx._water("puddle_wet_ground", "#1f3a30", 0.24, emit=0.0, rough=0.9))   # colour)
-    wet.visible_shadow = False
     _blob_disc(k, lambda a: _puddle_r(a) - 0.03, 0.1, water, sc=(1.08, 1.0), rough=0.14)
     _blob_disc(k, _puddle_r, 0.098, edge, sc=(1.08, 1.0), rough=0.2, rim=(0.05, 0.03))   # a hairline of pale shallow
                                                                                          # water at the edge (2026-12-23: the
