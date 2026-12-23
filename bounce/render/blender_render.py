@@ -137,6 +137,8 @@ if BENDY:
 rigs = {}
 for name, avatar in data["actors"].items():
     cdir = os.path.join(ROOT, "assets", "avatars_classic", avatar)      # real catalogue shirts/pants
+    if LOOK.get("toon") and os.path.isdir(cdir + "_toon") and not os.environ.get("TOON_NO_VARIANT"):              # cartoon looks: a friend's own shape variant
+        cdir += "_toon"
     adir = cdir if os.path.isdir(cdir) and not os.environ.get("PAINTED") else os.path.join(ROOT, "assets", "avatars", avatar)
     rig = rbx_import.import_avatar(adir, name)
     rig["root"].rotation_mode = "XYZ"
@@ -774,6 +776,9 @@ def _apply_frame(scn, *_):
 
 
 bsets.build_effects(data)
+if LOOK.get("toon"):                # cartoon looks (render/toonlib.py): surfaces, eyes, outlines; opt-in only
+    import toonlib
+    toonlib.apply(LOOK, rigs, data, cam)
 bsets.PASS_BY = set(data.get("pass_by", []))
 bsets.precompute_shot_hides(frames, data["fps"])
 HOLE_Z = {}                         # (actor, frame) -> floor height under that actor's hole

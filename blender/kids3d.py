@@ -171,6 +171,8 @@ class FaceCtl:
                 kb["close"].value = 0.0
                 ck = cap.data.shape_keys.key_blocks
                 ck["smile"].value, ck["sad"].value, ck["o"].value = v[7], v[8], v[9]
+        if "jaw" in kb:                             # hinged jaw (builder K3D_JAW=1): back as the mouth opens
+            kb["jaw"].value = 0.0 if (cap is not None and shut_m) else max(0.0, min(1.0, 1.0 - v[5]))
         ln = self.obs.get("mouthline")              # the drawn smile line: only while the mouth is shut
         if ln is not None:
             lk = ln.data.shape_keys.key_blocks
