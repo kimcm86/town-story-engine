@@ -43,9 +43,33 @@ F = 1 / 30.0
 DT = 1 / 240.0
 G_AIR = 45.0         # leap gravity (studs/s2): height 2 -> 0.6 s in the air
 
+# ---- jointed friends (kids3d: knees, ankles, elbows; bounce/core/joints.py). Measured standard:
+# studio/quality-guide.md "달리기 기준": 3.2-3.8 steps a second, a foot planted at least half of each step,
+# small vertical motion with the weight on the contact, elbows bent, steady head.
+# speed studs/s; cad = steps a second at that speed (cad_max = the most, a sprint); front / back = how far ahead
+# of / behind the hip a planted foot lands / leaves, x the hip height; hip = hip height while moving (x standing);
+# bob = half the up-down travel wanted (x hip height; + = lowest with the foot under the body: a run, - = highest
+# there: a walk); lift = how high the free foot comes (x hip height); heel / toe = foot pitch (deg) at the landing /
+# at the push-off; flat = the part of the contact with the whole sole down; lean, pb (pitch bob), roll, twist,
+# arm (shoulder swing each way), arm_fwd, arm_raise, arm_twist, elbow, elbow_var, head (deg); accel / decel s.
+GAITS = dict(
+    run=dict(speed=6.0, cad=3.45, cad_max=4.0, front=0.36, back=0.86, hip=0.95, bob=0.085, bob_up=0.24, lift=0.40, kick=0.22,
+             heel=14.0, toe=58.0, flat=0.5, lean=11.0, pb=1.4, roll=3.2, sway=0.07, twist=8.0, squash=0.05, arm=34.0,
+             arm_fwd=-6.0, arm_raise=2.0, arm_twist=18.0, elbow=88.0, elbow_var=16.0, head=-2.0, accel=0.36,
+             decel=0.50, brake=7.0),
+    walk=dict(speed=1.9, cad=2.3, cad_max=3.0, front=0.40, back=0.70, hip=0.965, bob=-0.012, lift=0.16, heel=14.0,
+              toe=34.0, flat=0.6, lean=2.5, pb=0.8, roll=2.6, twist=4.0, arm=17.0, arm_fwd=0.0, arm_raise=0.0,
+              arm_twist=6.0, elbow=24.0, elbow_var=10.0, head=-0.5, accel=0.42, decel=0.50, brake=3.0),
+    scurry=dict(speed=4.2, cad=3.9, cad_max=4.0, front=0.30, back=0.60, hip=0.93, bob=0.03, lift=0.2, heel=8.0,
+                toe=34.0, flat=0.5, lean=6.0, pb=1.0, roll=1.2, twist=3.0, arm=16.0, arm_fwd=-4.0, arm_raise=4.0,
+                arm_twist=20.0, elbow=96.0, elbow_var=8.0, head=-1.0, accel=0.26, decel=0.34, brake=4.0),
+)
+for _g in GAITS.values():
+    _g["step"] = 1.0 / _g["cad"]
+# ---- rigid avatars (no elbows / knees: Roblox blocks): the first smooth engine, unchanged.
 # speed studs/s; step s per step (k/24 s at full speed); lean, pb (pitch bob), roll, twist, arm, arm_fwd,
 # arm_raise, head (constant nod) in deg; bounce studs; amax = largest leg angle on the ground; accel / decel s
-GAITS = dict(
+GAITS_RIGID = dict(
     run=dict(speed=18.0, step=4 / 24.0, lean=13.0, bounce=0.8, pb=3.5, roll=3.5, twist=11.0, arm=80.0,
              arm_fwd=22.0, arm_raise=16.0, knee=24.0, head=-9.0, amax=50.0, accel=0.30, decel=0.34, squash=0.06),
     walk=dict(speed=4.5, step=5 / 24.0, lean=3.0, bounce=0.05, pb=1.2, roll=3.5, twist=6.0, arm=26.0,
@@ -53,6 +77,8 @@ GAITS = dict(
     scurry=dict(speed=11.0, step=3 / 24.0, lean=9.0, bounce=0.16, pb=2.0, roll=2.0, twist=6.0, arm=30.0,
                 arm_fwd=20.0, arm_raise=10.0, head=-5.0, amax=45.0, accel=0.2, decel=0.26, squash=0.02),
 )
+DMIN = 0.44          # a leg never folds shorter than this x its length (knee about 105 deg)
+SETTLE = 0.30        # s after a stop: the last foot comes in beside the other, the body settles with an overshoot
 CORNER = 1.6         # corner rounding: the path is averaged over +- this many studs
 BURST = dict(accel=0.14, lean=16.0, time=0.5)      # start="burst": extra lean that fades over `time`
 
@@ -74,20 +100,44 @@ def traits(name):
     """Per-friend variation (stable, from the name)."""
     s = zlib.crc32(("flow:" + name).encode())
     r = [((s >> k) & 255) / 255.0 for k in (0, 8, 16, 24)]
-    tr = dict(phase=2.0 * r[0], cad=0.95 + 0.10 * r[1], bounce=0.85 + 0.35 * r[2], arm=0.85 + 0.30 * r[3],
+    tr = dict(phase=2.0 * r[0], cad=0.97 + 0.06 * r[1], bounce=0.9 + 0.2 * r[2], arm=0.9 + 0.2 * r[3],
               arm_fwd=-8.0 + 16.0 * r[1], lag=0.05 + 0.15 * r[2], knee=0.85 + 0.3 * r[0], raise_=0.0, roll=1.0,
-              lean=0.0, tilt=0.0)
+              lean=0.0, tilt=0.0, sink=1.0, lift=0.9 + 0.2 * r[0], elbow=0.0, asym=-0.08 + 0.16 * r[3],
+              twist=1.0)
     tr.update(STYLES.get(name, {}))
     return tr
 
 
-# Run styles of the regular friends (on top of the per-name variation): each one reads differently at phone size.
+# Personalities (on top of the per-name variation), through amplitude and timing, never through faster legs:
+# cad = x the gait's steps a second, bounce = x the up-down travel, sink = x how deep the knee gives on a landing,
+# lift = x how high the free foot comes, arm = x the shoulder swing, raise_ = elbows out (deg), elbow = + deg bend,
+# roll = x the side-to-side rock, lean = + deg, tilt = head tilt (deg).
 STYLES = dict(
-    nubi=dict(arm=1.15, knee=1.15, bounce=1.0, lean=2.0),                  # sprinter: big pumping arms, high knees
-    moko=dict(arm=0.85, raise_=16.0, bounce=1.3, roll=1.8, knee=0.9),      # bouncy stomper: elbows out, rocks
-    lolo=dict(arm=0.6, arm_fwd=-46.0, raise_=22.0, bounce=0.8, lean=5.0, tilt=5.0, knee=1.0),  # arms back, glides
-    mellow=dict(arm=0.9, bounce=0.9, knee=0.8),
+    nubi=dict(cad=1.03, arm=1.15, lift=1.15, bounce=1.0, lean=2.0, sink=1.0),             # eager: leans in, pumps
+    moko=dict(cad=0.96, arm=0.9, lift=0.95, bounce=1.15, sink=1.3, roll=1.7, raise_=8.0),  # bouncy and heavy, rocks
+    lolo=dict(cad=1.05, arm=0.75, lift=0.9, bounce=0.72, sink=0.7, raise_=5.0, tilt=4.0, elbow=10.0),  # light, tidy
+    mellow=dict(cad=0.95, arm=0.8, lift=0.8, bounce=0.8, sink=1.3, roll=1.4, lean=-1.5),    # slow and heavy
+    tali=dict(cad=0.96, arm=0.95, lift=1.1, bounce=0.95, sink=0.9, twist=1.2),             # long legs, long steps
+    pipo=dict(cad=1.16, arm=0.85, lift=0.9, bounce=0.8, sink=0.8, elbow=6.0),              # quick little steps
 )
+
+
+def _cadence(G, tr, v):
+    """Steps a second at speed v: slower steps when slow, a little quicker when fast, never over the gait's
+    cad_max (a sprint gets longer flights instead of faster legs)."""
+    r = max(v, 1e-6) / G["speed"]
+    return min(G["cad_max"], tr["cad"] * G["cad"] * (r ** 0.5 if r < 1.0 else r ** 0.35))
+
+
+def _noise(name, k, salt=0):
+    """-1..1, fixed for friend `name` and step number k: tiny step-to-step differences."""
+    return (zlib.crc32(("n%d:%s:%d" % (salt, name, k)).encode()) & 0xffff) / 32767.5 - 1.0
+
+
+def _vary(name, pc, salt=0):
+    k = math.floor(pc)
+    u = _smooth(pc - k)
+    return _noise(name, k, salt) * (1 - u) + _noise(name, k + 1, salt) * u
 
 
 def leg_len(avatar):
@@ -121,10 +171,11 @@ def _leg_lows(eul, avatar):
     return out
 
 
-def abs_phase(name, gait, T):
+def abs_phase(name, gait, T, table=None):
     """Stride phase of friend `name` at story time T while running at the gait's full speed."""
     tr = traits(name)
-    return tr["phase"] + tr["cad"] / GAITS[gait]["step"] * T
+    G = (table or GAITS)[gait]
+    return tr["phase"] + min(G.get("cad_max", 99.0), tr["cad"] / G["step"]) * T
 
 
 def estimate(a, t, legs):
@@ -200,10 +251,13 @@ def chain(a, legs, scene=None, T0=0.0, start="stand", through=False, dur=None, b
     L = leg_len(a.avatar)
     size = getattr(a, "size", 1.0)                   # plan "heights": bounce and leap height grow with the friend
     x0, y0, yaw0 = a.value("root.x", t0), a.value("root.y", t0), a.value("root.yaw", t0)
+    geo = anim.limb_geo(a.avatar)
+    jointed = bool(geo and "Left Leg" in geo and "Right Leg" in geo and anim.body_shape(a.avatar))
+    TAB = GAITS if jointed else GAITS_RIGID
     legs = [dict(lg) for lg in legs]
     for lg in legs:
         lg.setdefault("gait", "run")
-        lg["G"] = GAITS[lg["gait"]]
+        lg["G"] = TAB[lg["gait"]]
         lg["v"] = float(lg.get("speed") or lg["G"]["speed"] * lg.get("pace", 1.0))
     if legs[0].get("kind") == "leap":                # a leap needs a run-up: the first 40 % of the way
         tx, ty = legs[0]["to"]
@@ -298,7 +352,10 @@ def chain(a, legs, scene=None, T0=0.0, start="stand", through=False, dur=None, b
         ph.append(p)
         gi.append(k)
         G = lg["G"]
-        p += DT * tr["cad"] / G["step"] * math.sqrt(max(v, 1e-6) / G["speed"])
+        if jointed:
+            p += DT * _cadence(G, tr, v)
+        else:
+            p += DT * tr["cad"] / G["step"] * math.sqrt(max(v, 1e-6) / G["speed"])
         s += v * DT
         t += DT
     ts.append(t)
@@ -320,7 +377,7 @@ def chain(a, legs, scene=None, T0=0.0, start="stand", through=False, dur=None, b
     # phase ends: start standing = a whole number; stop = a whole number; through = the story-time phase
     i_free = min(n - 1, leaps[-1][1] + 2) if leaps else 0
     if start == "moving":
-        p_start = abs_phase(a.name, legs[0]["gait"], T0 + t0)
+        p_start = abs_phase(a.name, legs[0]["gait"], T0 + t0, TAB)
     else:
         p_start = float(int(tr["phase"]))              # which foot starts differs per friend
     if i_free == 0:
@@ -328,7 +385,7 @@ def chain(a, legs, scene=None, T0=0.0, start="stand", through=False, dur=None, b
     else:
         base, span = ph[i_free], ph[-1] - ph[i_free]
     if through:
-        want = abs_phase(a.name, legs[-1]["gait"], T0 + t_end) - p_start - base
+        want = abs_phase(a.name, legs[-1]["gait"], T0 + t_end, TAB) - p_start - base
         m = round((span - want) / 2.0)
         want += 2 * m
     else:
@@ -336,13 +393,25 @@ def chain(a, legs, scene=None, T0=0.0, start="stand", through=False, dur=None, b
         if want < 0.5:
             want += 1.0
     kappa = want / span if span > 1e-6 else 1.0
-    if not 0.6 <= kappa <= 1.6:                        # too short a trip to steer the phase: leave it
-        kappa = 1.0 if through else max(0.6, min(1.6, kappa))
+    k_lo, k_hi = (0.93, 1.07) if jointed else (0.6, 1.6)   # (knees: the step rate must stay natural)
+    if not k_lo <= kappa <= k_hi:                      # too short a trip to steer the phase: leave it
+        kappa = 1.0 if through else max(k_lo, min(k_hi, kappa))
     for i in range(i_free, n):
         ph[i] = base + (ph[i] - base) * kappa
     ph = [p_start + v for v in ph]
+    n_run = n                                          # samples up to the stop
+    if jointed and not through and not (leaps and legs[-1].get("_stick")):
+        k_set = int(SETTLE / DT)                       # after the stop: the free foot comes in and plants
+        for k in range(1, k_set + 1):
+            ts.append(t_end + k * DT)
+            ss.append(ss[n_run - 1])
+            vs.append(0.0)
+            ph.append(ph[n_run - 1] + 0.5 * _smooth(k / k_set))
+            gi.append(gi[-1])
+        n = len(ts)
+    t_fin = ts[-1]
     d_first = 0.0 if start != "moving" else vs[0] * DT / max(1e-9, ph[1] - ph[0])
-    d_last = 0.0 if not through else vs[-2] * DT / max(1e-9, ph[-1] - ph[-2])
+    d_last = 0.0 if not through else vs[n_run - 2] * DT / max(1e-9, ph[n_run - 1] - ph[n_run - 2])
 
     def s_of_phase(c):
         if c <= ph[0]:
@@ -364,9 +433,9 @@ def chain(a, legs, scene=None, T0=0.0, start="stand", through=False, dur=None, b
     step = int(round(1 / 48.0 / DT))
     yaw_prev = yaw0
     turn_t = 0.0 if start == "moving" else 0.22
-    idx = list(range(step, n, step))
-    if idx[-1] != n - 1:
-        idx.append(n - 1)
+    idx = list(range(step, n_run, step))
+    if idx[-1] != n_run - 1:
+        idx.append(n_run - 1)
     for i in idx:
         px, py = path.pos(ss[i])
         hd = _near(path.heading(ss[i]), yaw_prev)
@@ -386,9 +455,9 @@ def chain(a, legs, scene=None, T0=0.0, start="stand", through=False, dur=None, b
     burst_t = t0 if start == "burst" else None
     a.event(t0, "flow_start", start=start)
 
-    # footfall events (foley) and dust
+    # footfall events (foley) and dust (jointed friends: at the real contacts, see _jointed_layer)
     c = math.ceil(ph[0] + 1e-6)
-    while c <= ph[-1]:
+    while c <= ph[-1] and not jointed:
         i = bisect.bisect_left(ph, c)
         if 0 < i < n and vs[i] > 0.8 and not any(lp[0] <= i <= lp[1] for lp in leaps):
             a.event(ts[i], "step", gait=legs[gi[i]]["gait"])
@@ -400,7 +469,7 @@ def chain(a, legs, scene=None, T0=0.0, start="stand", through=False, dur=None, b
     if scene is not None:
         if start == "burst":
             scene.effect(t0 + 0.06, "dust", pos=(x0, y0, 0.0), n=6, spread=1.5, size=0.45)
-        if not through and not leaps and Gn is GAITS["run"] and vs[max(0, n - int(0.3 / DT))] > 6:
+        if not jointed and not through and not leaps and Gn is TAB["run"] and vs[max(0, n - int(0.3 / DT))] > 6:
             ex, ey = path.pos(path.S)
             scene.effect(t_end - 0.08, "dust", pos=(ex, ey, 0.0), n=5, spread=1.4, size=0.4)
     for lp in leaps:                                   # landing on something higher (sand in a sandbox)
@@ -469,6 +538,16 @@ def chain(a, legs, scene=None, T0=0.0, start="stand", through=False, dur=None, b
         return off, 0.0, u
 
     amax = 50.0
+    if jointed:
+        C = dict(a=a, tr=tr, geo=geo, legs=legs, ts=ts, ss=ss, vs=vs, ph=ph, gi=gi, n=n, n_run=n_run, t0=t0,
+                 t_end=t_end, t_fin=t_fin, through=through, start=start, leaps=leaps, s_of_phase=s_of_phase,
+                 burst_t=burst_t, lead_t=lead_t, stick_t=stick_t, size=size, scene=scene, dur=dur, bits=bits,
+                 path=path)
+        a.layer(_jointed_layer(C))
+        if stick_t:
+            _stick_landing(a, stick_t, size)
+            return max(t_end, stick_t + STICK["end"])
+        return t_end
 
     def _flow(actor, tt):
         nonlocal amax
@@ -593,18 +672,502 @@ def chain(a, legs, scene=None, T0=0.0, start="stand", through=False, dur=None, b
     return t_end
 
 
+# ====================================================================== jointed friends: planted feet, weight
+
+def _rot2(y, z, ang):
+    """Turn (y, z) by ang (rad) the way a hanging limb swings forward."""
+    c, s_ = math.cos(ang), math.sin(ang)
+    return y * c - z * s_, y * s_ + z * c
+
+
+def _softmin(x, y, k=0.03):
+    h = max(0.0, min(1.0, 0.5 + 0.5 * (y - x) / k))
+    return y + (x - y) * h - k * h * (1 - h)
+
+
+def _xzy(M):
+    """Rotation matrix -> (a, b, c) with M = Ry(b) Rz(c) Rx(a): the limb joints' own order (anim.JOINT_ORDER)."""
+    c = math.asin(max(-1.0, min(1.0, M[1][0])))
+    return math.atan2(-M[1][2], M[1][1]), math.atan2(-M[2][0], M[0][0]), c
+
+
+def _jointed_layer(C):
+    """The walk / run of a friend with knees and ankles. Classic key poses, driven by the stride phase:
+    CONTACT (the foot lands a little ahead of the hip, heel first), DOWN (whole sole on the ground, the knee
+    gives, the body sinks: weight), PASSING (the other leg comes through with the heel folded back), UP / PUSH-OFF
+    (the heel lifts, the toes stay planted and push, the body rises). A planted foot is nailed to its ground spot:
+    the ankle is placed from that spot (rolling over the heel, the flat sole, then the toes) and the hip, knee
+    and ankle angles are solved from it, so it cannot slide; the body height is what the planted leg allows."""
+    a, tr, geo, legs = C["a"], C["tr"], C["geo"], C["legs"]
+    ts, ss, vs, ph, gi, n = C["ts"], C["ss"], C["vs"], C["ph"], C["gi"], C["n"]
+    t0, t_end, t_fin, through, start = C["t0"], C["t_end"], C["t_fin"], C["through"], C["start"]
+    leaps, s_of_phase, burst_t, stick_t = C["leaps"], C["s_of_phase"], C["burst_t"], C["stick_t"]
+    n_run, size, scene = C["n_run"], C["size"], C["scene"]
+    _corners, parts, th = anim.body_shape(a.avatar)
+    seg = {0: geo["Left Leg"], 1: geo["Right Leg"]}
+    leg_name = {0: "Left Leg", 1: "Right Leg"}
+    grp = {0: "lleg", 1: "rleg"}
+    sL = seg[0]
+    U = sL["piv"][2]                                   # hip height (root space)
+    floor = U + sL["tip"][2]                           # the sole in root space when standing
+    m_, e_ = sL["mid"], sL["end"]
+    l1, l2 = math.hypot(m_[1], m_[2]), math.hypot(e_[1] - m_[1], e_[2] - m_[2])
+    a1, a2 = math.atan2(m_[1], -m_[2]), math.atan2(e_[1] - m_[1], m_[2] - e_[2])
+    Lrest = math.hypot(e_[1], e_[2])                   # hip -> ankle with a straight leg
+    h_a = e_[2] - sL["tip"][2]                         # ankle above the sole
+    bh, bt = e_[1] - sL["heel"][1], sL["toe"][1] - e_[1]
+    Hs = U - floor                                     # hip above the ground, standing
+    pivs = {k: parts[leg_name[k]][0] for k in (0, 1)}  # hips relative to the torso middle
+    ph0, ph1 = ph[0], ph[-1]
+    moving = start == "moving"
+
+    def kin(f):
+        i = max(0, min(n - 1, int(f)))
+        lg = legs[gi[i]]
+        G = lg["G"]
+        if lg.get("kind") == "leap" and gi[i] > 0:
+            G = legs[gi[i] - 1]["G"]
+        v = _lerp(vs, f)
+        vn = lg["v"] if lg.get("kind") != "leap" else G["speed"]
+        W = _smooth(v / (0.55 * max(0.5, min(vn, G["speed"]))))
+        return i, lg, G, v, vn, W
+
+    def brake(i):
+        """0..1: how hard the friend is slowing down around sample i (leans back, lands the feet further ahead)."""
+        if through or i >= n_run:
+            return 0.0
+        k = int(0.1 / DT)
+        i0, i1 = max(0, i - k), min(n_run - 1, i)
+        if i1 <= i0:
+            return 0.0
+        acc = (vs[i1] - vs[i0]) / ((i1 - i0) * DT)
+        lg = legs[gi[i]]
+        return max(0.0, min(1.0, -acc / (max(1.0, lg["v"]) / lg["G"]["decel"])))
+
+    B_END = brake(n_run - 1)
+
+    def lean_at(f, tt):
+        """The steady forward lean (deg): into the speed, a little ahead of it at a start, back while braking."""
+        i, lg, G, v, vn, W = kin(f)
+        run_k = _smooth((v - 3.0) / 3.0)
+        lean = (G["lean"] + tr["lean"] * run_k) * W * min(1.3, v / max(1.0, G["speed"]))
+        if lg.get("lean"):
+            lean += lg["lean"] * W
+        if not moving:                                 # weight shift: the body tips forward before the speed comes
+            u = (tt - t0) / max(0.05, legs[0]["G"]["accel"])
+            lean += (0.6 * legs[0]["G"]["lean"] + 2.0) * math.sin(math.pi * max(0.0, min(1.0, u))) ** 2 * (1 - 0.5 * u if u < 1 else 0)
+        if burst_t is not None and tt - burst_t < BURST["time"]:
+            lean += BURST["lean"] * W * (1 - _smooth((tt - burst_t) / BURST["time"]))
+        if tt <= t_end:
+            lean -= G["brake"] * brake(i)
+        elif not through:                              # the stop: the lean swings forward past upright and settles
+            u = tt - t_end
+            lean -= G["brake"] * B_END * math.exp(-6.0 * u) * math.cos(2 * math.pi * u / 0.44)
+        return lean
+
+    def hip_y(pitch_deg, k):
+        T = anim._euler((math.radians(-pitch_deg), 0.0, 0.0))
+        return anim._mv(T, pivs[k])[1]
+
+    def f_of_phase(c):
+        if c <= ph0:
+            return 0.0
+        if c >= ph1:
+            return float(n - 1)
+        i = bisect.bisect_right(ph, c) - 1
+        dp = ph[i + 1] - ph[i]
+        return i + ((c - ph[i]) / dp if dp > 1e-12 else 0.0)
+
+    def reach(cn, sgn, lim, cap):
+        sc = s_of_phase(cn)
+        if abs(s_of_phase(cn + sgn * cap) - sc) <= lim:
+            return cap
+        lo, hi = 0.0, cap
+        for _ in range(18):
+            mid = (lo + hi) / 2
+            if abs(s_of_phase(cn + sgn * mid) - sc) < lim:
+                lo = mid
+            else:
+                hi = mid
+        return max(0.03, lo)
+
+    path = C["path"]
+
+    def wpos(sv):
+        """World point and heading (deg) of the path at distance sv, also before its start / past its end."""
+        sc_ = max(0.0, min(path.S, sv))
+        x, y = path.pos(sc_)
+        hd = path.heading(sc_)
+        if sv != sc_:
+            x, y = x - math.sin(math.radians(hd)) * (sv - sc_), y + math.cos(math.radians(hd)) * (sv - sc_)
+        return x, y, hd
+
+    turns = {}
+
+    def turn(cn):
+        """One contact of one foot (cn = the stride phase with this foot under the hip)."""
+        if cn not in turns:
+            f = f_of_phase(cn)
+            i, lg, G, v, vn, W = kin(f)
+            be = brake(i)
+            vary = 1.0 + 0.06 * _noise(a.name, cn, 3)
+            lf = G["front"] * U * (1 + 0.4 * be) * vary
+            lb = G["back"] * U * (1 - 0.3 * be)
+            wb, wf = reach(cn, -1.0, lf, 0.5), reach(cn, 1.0, lb, 0.62)
+            pa, pb = cn - wb, cn + wf
+            sc = s_of_phase(cn)
+            k = int(cn) % 2
+            A = sc + e_[1]                             # (the hips ride on the path: see _legs)
+            pa_c, pb_c = (pa if moving else max(pa, ph0 - 1e-9)), (pb if through else min(pb, ph1 + 1e-9))
+            travel = s_of_phase(pb_c) - s_of_phase(pa_c) if pb_c > pa_c else 0.0
+            amp = max(0.0, min(1.0, travel / (0.55 * (G["front"] + G["back"]) * U)))
+            wx, wy, hd = wpos(sc)
+            hr = math.radians(hd)
+            Pw = (wx - math.sin(hr) * e_[1] + math.cos(hr) * pivs[k][0],
+                  wy + math.cos(hr) * e_[1] + math.sin(hr) * pivs[k][0])        # the ankle's spot in the world
+            turns[cn] = dict(cn=cn, pa=pa, pb=pb, A=A, G=G, amp=amp, k=k, sc=sc, lf=lf, lb=lb, Pw=Pw)
+        return turns[cn]
+
+    def planted(tj, pc, us):
+        """Ankle (y ahead of the root, z above the ground) and foot pitch (deg, + = toes down) of a planted
+        foot: rolls over the heel, lies flat, then lifts the heel over the planted toes."""
+        G = tj["G"]
+        sp = s_of_phase(pc)
+        X = tj["A"] - sp
+        us = max(0.0, min(1.0, (sp - tj["sc"] + tj["lf"]) / (tj["lf"] + tj["lb"])))   # by where the hip is
+        uh, ut = 0.16, G["flat"]
+        if us < uh:
+            phi = -G["heel"] * tj["amp"] * (1 - _smooth(us / uh))
+            dy, dz = _rot2(-bh, -h_a, math.radians(-phi))
+            return X - bh - dy, -dz, phi
+        if us > ut:
+            phi = G["toe"] * tj["amp"] * _smooth((us - ut) / (1 - ut))
+            dy, dz = _rot2(bt, -h_a, math.radians(-phi))
+            return X + bt - dy, -dz, phi
+        return X, h_a, 0.0
+
+    def foot(pc, k):
+        """-> (ankle y, ankle z, foot pitch, planted 0/1, progress 0..1) of foot k (0 left, 1 right)."""
+        j = int(round((pc - k) / 2.0)) * 2 + k
+        tj = turn(j)
+        pa = tj["pa"] if (moving or j > ph0 + 0.5) else -1e9
+        pb = tj["pb"] if (through or j < ph1 - 0.6) else 1e9
+        if pa <= pc <= pb:
+            us = (pc - tj["pa"]) / (tj["pb"] - tj["pa"])
+            y, z, phi = planted(tj, pc, max(0.0, min(1.0, us)))
+            return y, z, phi, 1.0, max(0.0, min(1.0, us)), ((tj, 1.0),)
+        j0, j1 = (j, j + 2) if pc > j else (j - 2, j)
+        t0_, t1_ = turn(j0), turn(j1)
+        qa, qb = t0_["pb"], t1_["pa"]
+        if not moving:
+            qa = max(qa, ph0)
+        if not through:
+            qb = min(qb, ph1)
+        if qb - qa < 1e-6:
+            y, z, phi = planted(t1_, pc, 0.0)
+            return y, z, phi, 1.0, 0.0, ((t1_, 1.0),)
+        u = max(0.0, min(1.0, (pc - qa) / (qb - qa)))
+        us0 = max(0.0, min(1.0, (qa - t0_["pa"]) / (t0_["pb"] - t0_["pa"])))
+        us1 = max(0.0, min(1.0, (qb - t1_["pa"]) / (t1_["pb"] - t1_["pa"])))
+        y0, z0, p0 = planted(t0_, qa, us0)
+        y1, z1, p1 = planted(t1_, qb, us1)
+        e = 0.02
+        ya, _z, _p = planted(t0_, qa - e, max(0.0, us0 - e / (t0_["pb"] - t0_["pa"])))
+        yb, _z, _p = planted(t1_, qb + e, min(1.0, us1 + e / (t1_["pb"] - t1_["pa"])))
+        m0, m1 = (y0 - ya) / e * (qb - qa), (yb - y1) / e * (qb - qa)
+        m0, m1 = max(m0, -1.2 * U), max(m1, -1.2 * U)
+        u2, u3 = u * u, u * u * u
+        y = (2 * u3 - 3 * u2 + 1) * y0 + (u3 - 2 * u2 + u) * m0 + (-2 * u3 + 3 * u2) * y1 + (u3 - u2) * m1
+        G = t1_["G"]
+        ground = abs(t1_["A"] - t0_["A"])
+        kl = max(0.0, min(1.0, ground / (1.2 * U)))
+        lift = G["lift"] * U * tr["lift"] * (0.35 + 0.65 * kl) * min(1.0, ground / (0.15 * U)) \
+            * (1.0 + 0.10 * _noise(a.name, j1, 1))
+        kick = G.get("kick", 0.0) * U * tr["lift"] * kl * math.sin(math.pi * min(1.0, u / 0.62)) ** 2    # heel folds up behind
+        z = z0 + (z1 - z0) * _smooth(u) + lift * math.sin(math.pi * u ** 0.8) ** 2 + kick * (1 - u)
+        phi = p0 * (1 - _smooth(u / 0.5)) + (10.0 + 90.0 * G.get("kick", 0.0)) * kl * math.sin(math.pi * min(1.0, u / 0.7)) ** 2 \
+            + p1 * _smooth((u - 0.55) / 0.45)
+        return y, z, phi, 0.0, u, ((t0_, 1.0 - _smooth(u)), (t1_, _smooth(u)))
+
+    # ---- step sounds exactly on the contacts, a small puff on a push-off only now and then
+    c = math.ceil(ph0 - 0.6)
+    k_step = 0
+    while c <= ph1 + 0.6:
+        tj = turn(c)
+        if ph0 + 1e-6 < tj["pa"] < ph1 - 1e-6:
+            f = f_of_phase(tj["pa"])
+            i = int(f)
+            if not any(lp[0] <= i <= lp[1] for lp in leaps) and (vs[i] > 0.25 or i >= n_run):
+                gait = legs[gi[i]]["gait"]
+                a.event(ts[i], "step", gait=gait, foot="lr"[int(c) % 2])
+                k_step += 1
+        c += 1
+    if scene is not None and start == "burst":
+        x0_, y0_ = C["path"].pos(0.0)
+        scene.effect(t0 + 0.06, "dust", pos=(x0_, y0_, 0.0), n=4, spread=1.2, size=0.3)
+
+    cache = {}
+
+    def _flow(actor, tt):
+        if tt < t0 - 1e-9 or (tt > t_fin + 0.9 and not through):
+            return {}
+        key = round(tt, 6)
+        if key in cache:
+            return cache[key][0]
+        f = (min(tt, t_fin) - t0) / DT
+        i, lg, G, v, vn, W = kin(f)
+        pc = _lerp(ph, f)
+        run_k = _smooth((v - 3.0) / 3.0)               # 0 = walking pace, 1 = a real run
+        raw = {c_: actor._raw(c_, tt) for c_ in anim.ALL}
+        out = {}
+        # ---- leap: 0..1 while in the air (split legs, arms up); squash before and after
+        q, hz, sq = 0.0, 0.0, 0.0
+        for lp in leaps:
+            ta, tb = ts[lp[0]], ts[min(n - 1, lp[1] + 1)]
+            if ta - 0.2 <= tt <= tb + 0.4:
+                if tt < ta:
+                    u = (tt - (ta - 0.2)) / 0.2
+                    sq += 0.10 * math.sin(math.pi * u) ** 2 * (1 - 0.5 * u)
+                elif tt <= tb:
+                    u = (tt - ta) / (tb - ta)
+                    hz = lp[2] * 4 * u * (1 - u)
+                    q = max(q, _smooth(u / 0.16) * (1.0 - _smooth((u - 0.80) / 0.20)))
+                    sq += -0.07 * math.sin(math.pi * min(1.0, u / 0.5)) * (1 - u)
+                elif not stick_t or abs(tb - stick_t) > 1e-6:
+                    u = (tt - tb) / 0.4
+                    sq += 0.12 * math.exp(-5.0 * u) * math.cos(7.0 * u) * (1 - u)
+        cq = math.cos(2 * math.pi * (pc - 0.10))       # weight: squash right after the landing, stretch in the air
+        sq += G.get("squash", 0.0) * W * run_k * tr["sink"] * (cq if cq > 0 else 0.55 * cq) * (1 - q)
+        # ---- torso: lean into the speed, a small nod into each landing, rock toward the planted foot
+        lean = lean_at(f, tt)
+        var_b = 1.0 + 0.10 * _vary(a.name, pc, 2)
+        pb = G["pb"] * W * math.cos(2 * math.pi * (pc - 0.10)) * var_b
+        pitch = (lean + pb) * (1 - q) + q * 4.0
+        roll = -G["roll"] * tr["roll"] * W * math.cos(math.pi * pc) * (1 - q)
+        tw = -G["twist"] * tr["twist"] * W * math.sin(math.pi * pc) * (1 - q)
+        out["torso.pitch"], out["torso.roll"], out["torso.twist"] = pitch, roll, tw
+        # ---- head: stays level and keeps looking where it goes
+        out["head.nod"] = (-0.9 * pitch + G["head"] * W) * (1 - q) - 10.0 * q
+        out["head.turn"] = -0.9 * tw
+        out["head.tilt"] = -0.85 * roll + tr["tilt"] * W * run_k
+        # ---- arms: elbows bent, a small swing from the shoulder, the forearm a beat behind
+        ph_a = pc - 0.5 * tr["lag"]
+        var_a = 1.0 + 0.08 * _vary(a.name, pc, 4)
+        A = G["arm"] * tr["arm"] * W * (0.6 + 0.4 * min(1.2, v / max(1.0, G["speed"]))) * var_a
+        lead_l = math.sin(math.pi * pc) < 0
+        for g_, sgn in (("larm", 1.0), ("rarm", -1.0)):
+            busy = abs(raw[g_ + ".swing"]) + abs(raw[g_ + ".raise"])
+            ka = 1.0 - _smooth((busy - 15.0) / 35.0)
+            hold_ = getattr(actor, "_arm_hold", None)  # a hand on a rope ("grab"): no swing at all in that arm
+            if hold_ and g_ in hold_ and hold_[g_][0] <= tt <= hold_[g_][1]:
+                ka *= 1.0 - _smooth((tt - hold_[g_][0]) / 0.2)
+            sw = G["arm_fwd"] * W + sgn * A * (1 + sgn * tr["asym"]) * math.sin(math.pi * ph_a)
+            el = (G["elbow"] + tr["elbow"]) * W + sgn * G["elbow_var"] * W * math.sin(math.pi * (ph_a - 0.16))
+            ra = (G["arm_raise"] + tr["raise_"] * run_k) * W
+            tw_a = G["arm_twist"] * W
+            sw = sw * (1 - q) + q * (150.0 if (g_ == "larm") == lead_l else 120.0)
+            ra = ra * (1 - q) + q * 24.0
+            el = el * (1 - q) + q * 25.0
+            out[g_ + ".swing"], out[g_ + ".raise"] = sw * ka, ra * ka
+            out[g_ + ".elbow"], out[g_ + ".twist"] = el * ka, tw_a * (1 - q) * ka
+        if len(cache) > 400:
+            cache.clear()
+        cache[key] = (out, dict(f=f, pc=pc, q=q, hz=hz, sq=sq, lead_l=lead_l, W=W, G=G, var_b=var_b))
+        return out
+
+    fcache = {}
+
+    def _legs(actor, tt, p):
+        """After every other layer: the legs and the body height, solved from the finished torso pose p, so a
+        planted foot stays planted whatever else leans or turns the body (acting, looks, gestures)."""
+        if tt < t0 - 1e-9 or (tt > t_fin + 0.9 and not through):
+            return
+        key = round(tt, 6)
+        if key not in cache:
+            _flow(actor, tt)
+        st = cache[key][1]
+        pc, q, hz, sq, lead_l, W, G, var_b = (st[k_] for k_ in ("pc", "q", "hz", "sq", "lead_l", "W", "G", "var_b"))
+        T = anim._euler(anim.joint_eulers(p)["Torso"])
+        hips = {k: anim._mv(T, pivs[k]) for k in (0, 1)}            # (x, y, z) from the torso middle
+        hzl = {k: hips[k][2] + th for k in (0, 1)}                  # hip height in root space
+        # the HIPS ride on the path (the torso's own pivot is up at the neck: a lean would swing the hips back
+        # and forth under a still head). The root is moved so the middle of the hips stays put and the head
+        # is what leans; eased in and out where the trip starts or ends standing.
+        wr = 1.0
+        if not moving:
+            wr *= _smooth((tt - t0) / 0.2)
+        if not through:
+            wr *= 1.0 - _smooth((tt - (t_fin + 0.5)) / 0.4)
+        mx, my = (hips[0][0] + hips[1][0]) / 2 * wr, (hips[0][1] + hips[1][1]) / 2 * wr
+        yw = math.radians(p["root.yaw"])
+        ox, oy = p["root.x"], p["root.y"]                           # the path point the hips ride on
+        s_now = s_of_phase(pc)
+        p["root.x"] -= mx * math.cos(yw) - my * math.sin(yw)
+        p["root.y"] -= mx * math.sin(yw) + my * math.cos(yw)
+        swx = -G.get("sway", 0.0) * U * W * math.cos(math.pi * pc) * tr["roll"] * (1 - q) * wr   # over the planted foot
+        p["root.x"] += swx * math.cos(yw)
+        p["root.y"] += swx * math.sin(yw)
+        hips = {k: (hips[k][0] - mx + swx, hips[k][1] - my, hips[k][2]) for k in (0, 1)}
+        # ---- feet
+        ft = {}
+        for k in (0, 1):                                            # feet are nailed to WORLD spots: seen from
+            ya, za, phi, con, u_, tw_ = foot(pc, k)                 # the body as it stands and faces right now
+            xr = cy_ = 0.0
+            for tj, w_ in tw_:
+                dxw, dyw = tj["Pw"][0] - ox, tj["Pw"][1] - oy
+                xr += w_ * (dxw * math.cos(yw) + dyw * math.sin(yw))
+                cy_ += w_ * ((-dxw * math.sin(yw) + dyw * math.cos(yw)) - (tj["A"] - s_now))
+            ft[k] = (ya + cy_, za, phi, con, u_, xr)
+        # ---- hip height: what the gait wants, but never more than a planted leg can reach
+        cosv = math.cos(2 * math.pi * (pc - 0.05))
+        bob = G["bob"] * U * W * var_b
+        if G["bob"] > 0:
+            bob *= tr["sink"] if cosv > 0 else tr["bounce"] * G.get("bob_up", G["bob"]) / G["bob"]
+        H = Hs * (1 - W * (1 - G["hip"])) - bob * cosv
+        if not moving:                                              # start: dips into the first push
+            u = (tt - t0) / 0.26
+            if 0 < u < 1:
+                H -= 0.05 * U * math.sin(math.pi * u) ** 2
+        if not through and tt > t_end:                              # stop: sinks, comes up, settles
+            u = tt - t_end
+            H -= 0.07 * U * B_END * math.exp(-5.0 * u) * math.sin(2 * math.pi * min(u, 0.6) / 0.40) * (1.4 if u < 0.2 else 1.0)
+        Lm = Lrest * (1 - 0.015 * W)
+        Zr = H - (hzl[0] + hzl[1]) / 2
+        for k in (0, 1):
+            dy = ft[k][0] - hips[k][1]
+            room = ft[k][1] + math.sqrt(max(1e-6, Lm * Lm - min(dy * dy, Lm * Lm * 0.98))) - hzl[k]
+            if ft[k][3] < 0.5:                                      # a free foot lets go of the hips: just after the
+                u_ = ft[k][4]                                       # push-off and until it reaches for the ground
+                room += U * (_smooth(u_ / 0.2) * (1 - _smooth((u_ - 0.72) / 0.28)))
+            Zr = _softmin(Zr, room, 0.02 * U * W + 1e-5)
+        Z0 = Hs * (1 - W * (1 - G["hip"])) - (hzl[0] + hzl[1]) / 2   # head: rides the bob at a third
+        p["head.lift"] = p.get("head.lift", 0.0) + max(-0.2, min(0.2, -0.8 * (Zr - Z0) / max(1e-6, size))) * W * (1 - q)
+        # ---- legs: hip, knee and ankle angles from where the ankle has to be
+        tot_pitch = p["torso.pitch"]
+        low_feet = []
+        for k in (0, 1):
+            ya, za, phi, con, _u, xr = ft[k]
+            hy, hzw = hips[k][1], Zr + hzl[k]
+            if con < 0.5:                                           # a free foot never comes up to the hip:
+                top = hzw - 0.42 * Lrest                            # the knee stays below it, the shank folds
+                if za > top:
+                    za = top - 0.5 * (za - top) / (1.0 + (za - top) / (0.1 * U)) * 0 + 0.0 if False else top + 0.06 * U * math.tanh((za - top) / (0.06 * U))
+            dx = xr - hips[k][0]                                    # the foot stays on its spot, also sideways
+            dy, dz = ya - hy, hzw - za
+            psi = math.atan2(dx, max(0.3 * U, hzw))                  # (the sole, not the ankle, stays put)
+            dz = dz / math.cos(psi)
+            d = math.hypot(dy, dz)
+            dd = max(DMIN * (l1 + l2), min(Lm, d))
+            if d > 1e-9 and abs(dd - d) > 1e-9:
+                dy, dz = dy * dd / d, dz * dd / d
+            al = math.atan2(dy, dz)
+            be = math.acos(max(-1.0, min(1.0, (l1 * l1 + dd * dd - l2 * l2) / (2 * l1 * dd))))
+            D1 = al + be
+            ky, kz = l1 * math.sin(D1), -l1 * math.cos(D1)
+            D2 = math.atan2(dy - ky, kz + dz)
+            theta = D1 - a1
+            knee = max(0.0, math.degrees(D1 - a1 + a2 - D2))
+            fa = math.degrees(theta) - knee + phi                   # ankle: the sole keeps its own pitch
+            M = anim._mm(tuple(zip(*T)), anim._mm(anim._ry(-psi), anim._rx(theta)))
+            ea, eb, ec = _xzy(M)
+            sw, rz, tz = math.degrees(ea), math.degrees(eb), math.degrees(ec)
+            if k == 0:
+                rz_ch, tw_ch = rz, -tz
+            else:
+                rz_ch, tw_ch = -rz, tz
+            lead = (k == 0) == lead_l
+            sw = sw * (1 - q) + q * ((58.0 if lead else -46.0) + tot_pitch)
+            knee = knee * (1 - q) + q * (62.0 if lead else 28.0)
+            fa = fa * (1 - q) + q * (10.0 if lead else 30.0)
+            g_ = grp[k]
+            p[g_ + ".swing"] = sw
+            p[g_ + ".raise"] = rz_ch * (1 - q)
+            p[g_ + ".twist"] = tw_ch * (1 - q)
+            p[g_ + ".knee"] = knee
+            p[g_ + ".foot"] = fa
+            # sole height above the ground (for the contact shadow): heel or toes, whichever is lower
+            hh = za + _rot2(-bh, -h_a, math.radians(-phi))[1]
+            tt_ = za + _rot2(bt, -h_a, math.radians(-phi))[1]
+            low_feet.append((xr + mx, ya + my + 0.25 * bt, max(0.0, min(hh, tt_)) + hz * size, con))
+        # ---- body height: this layer sets it (the "lowest point on the floor" rule is taken out again)
+        g = max(0.0, min(1.0, p["root.ground"]))
+        low = anim.lowest_point(anim.joint_eulers(p), actor.avatar, anim.bends(p))
+        p["root.z"] = p["root.z"] + Zr + hz * size + g * low
+        if abs(sq) > 1e-4:
+            p["root.squash"] = p.get("root.squash", 0.0) + sq
+        if len(fcache) > 400:
+            fcache.clear()
+        fcache[key] = low_feet
+
+    a.post.append(_legs)
+
+    def feet(tt):
+        """[(x, y, sole height, planted)] of both feet in root space at tt (contact shadows, checks)."""
+        if tt < t0 - 1e-9 or (tt > t_fin + 0.9 and not through):
+            return None
+        return fcache.get(round(tt, 6))
+
+    a.feet_fns = getattr(a, "feet_fns", []) + [feet]
+    return _flow
+
+
 # A leap that ends the trip: the friend HOLDS the landing (soft, deep squash, arms out for balance, head down
 # then up), then a happy little bounce-up with both arms thrown up, and settles. Times in s after the landing.
 STICK = dict(sink=0.10, hold=0.34, up=0.50, air=0.30, end=1.12, squash=0.17, hop=0.8)
+
+
+def jointed(a):
+    """True for a friend with elbows and knees (kids3d: core/joints.py)."""
+    return anim.limb_geo(getattr(a, "avatar", a)) is not None
+
+
+def crouch(th, out=None):
+    """Knees give by th degrees with the soles flat and the feet under the hips (thighs forward, shanks back);
+    the body comes down by itself (ground rule). Added to a layer's pose dict."""
+    out = {} if out is None else out
+    for g_ in ("lleg", "rleg"):
+        out[g_ + ".swing"] = out.get(g_ + ".swing", 0.0) + th
+        out[g_ + ".knee"] = out.get(g_ + ".knee", 0.0) + 2 * th
+        out[g_ + ".foot"] = out.get(g_ + ".foot", 0.0) - th
+    return out
+
+
+def elbows(l, r=None, out=None):
+    out = {} if out is None else out
+    out["larm.elbow"] = out.get("larm.elbow", 0.0) + l
+    out["rarm.elbow"] = out.get("rarm.elbow", 0.0) + (l if r is None else r)
+    return out
 
 
 def _stick_landing(a, t_land, size=1.0):
     S_ = STICK
     t_hop = t_land + S_["up"]                          # feet leave the ground
     t_down = t_hop + S_["air"]
+    jn = jointed(a)
 
     @a.layer
     def _stick(actor, tt):
+        out = _stick0(actor, tt)
+        if not out or not jn:
+            return out
+        u = tt - t_land                                # knees and elbows: the legs take the landing
+        if u < S_["up"]:
+            k = _smooth(u / S_["sink"]) * (1.0 - 0.25 * _smooth((u - S_["hold"]) / (S_["up"] - S_["hold"])))
+            out["root.squash"] *= 0.5
+            return elbows(38.0 * k, out=crouch(24.0 * k, out))
+        if u < S_["up"] + S_["air"]:
+            v = (u - S_["up"]) / S_["air"]
+            thr = min(1.0, v / 0.25)
+            out["lleg.knee"] = 48.0 * (1 - thr) + 46.0 * math.sin(math.pi * v)
+            out["rleg.knee"] = 48.0 * (1 - thr) + 30.0 * math.sin(math.pi * v)
+            out["lleg.foot"] = out["rleg.foot"] = 24.0 * thr * (1 - v)          # toes point as the feet leave
+            return elbows(38.0 * (1 - thr) + 16.0 * thr, out=out)
+        w = (u - S_["up"] - S_["air"]) / (S_["end"] - S_["up"] - S_["air"])
+        e = max(0.0, math.exp(-4.0 * w) * math.cos(7.5 * w) * (1 - w))
+        out["root.squash"] *= 0.5
+        return elbows(16.0 * (1 - _smooth(w / 0.8)), out=crouch(16.0 * e, out))
+
+    def _stick0(actor, tt):
         u = tt - t_land
         if u <= 0 or u >= S_["end"]:
             return {}
@@ -643,6 +1206,7 @@ def ready(a, t, until=None, scene=None):
     rel = until if until is not None else 1e9
     a._flow_ready = (t, rel)
     d = 0.22
+    jn = jointed(a)
 
     @a.layer
     def _ready(actor, tt):
@@ -652,7 +1216,16 @@ def ready(a, t, until=None, scene=None):
             return {}
         wob = math.sin(2 * math.pi * (tt - t) / 0.5)
         pitch = 24.0 * k
-        return {"torso.pitch": pitch, "head.nod": -20.0 * k, "larm.swing": 46.0 * k, "rarm.swing": -40.0 * k,
-                "arms.raise": 8.0 * k, "lleg.swing": pitch + 14.0 * k, "rleg.swing": pitch - 12.0 * k,
-                "root.squash": (0.07 + 0.012 * wob) * k, "torso.roll": 1.2 * wob * k}
+        out = {"torso.pitch": pitch, "head.nod": -20.0 * k, "larm.swing": 46.0 * k, "rarm.swing": -40.0 * k,
+               "arms.raise": 8.0 * k, "lleg.swing": pitch + 14.0 * k, "rleg.swing": pitch - 12.0 * k,
+               "root.squash": (0.07 + 0.012 * wob) * k, "torso.roll": 1.2 * wob * k}
+        if jn:                                         # knees bent over the toes, fists up: a sprinter's set
+            out["root.squash"] *= 0.4
+            out["larm.swing"], out["rarm.swing"] = 30.0 * k, -34.0 * k
+            out["lleg.swing"] += 20.0 * k
+            out["lleg.knee"], out["lleg.foot"] = 44.0 * k, -22.0 * k
+            out["rleg.swing"] += 12.0 * k
+            out["rleg.knee"], out["rleg.foot"] = 52.0 * k, -8.0 * k
+            elbows(78.0 * k, 70.0 * k, out)
+        return out
     return t + d

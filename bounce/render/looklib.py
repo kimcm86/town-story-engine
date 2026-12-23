@@ -27,6 +27,7 @@ How it works
 Everything is deterministic and nothing is simulated. Cost: see studio/reviews/look-kids_golden.md.
 """
 import math
+import os
 
 import bpy
 import numpy as np
@@ -400,7 +401,8 @@ def build(data, lk):
             _ST["fill"] = (_cam_light("look_fill", lk["cam_fill"], recv), lk["cam_fill"])
     if lk.get("air"):
         _air_build(data, lk["air"])
-    if lk.get("fg_plants") and bpy.context.scene.camera and bpy.context.scene.camera.data.dof.use_dof:
+    if lk.get("fg_plants") and bpy.context.scene.camera and bpy.context.scene.camera.data.dof.use_dof \
+            and os.environ.get("KIDS_FG") != "0":        # KIDS_FG=0: none (a motion proof must show the feet)
         _fg_build(data, lk["fg_plants"])
     return True
 

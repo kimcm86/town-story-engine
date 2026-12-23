@@ -15,6 +15,7 @@ import bpy
 from mathutils import Euler, Vector
 
 PARTS = ["Torso", "Head", "Left Arm", "Right Arm", "Left Leg", "Right Leg"]
+JOINTS = False       # the renderer sets this when the bake bends elbows / knees: load() then adds them (kids_joints.py)
 
 # expression -> (upper lid, lower lid, lid tilt, brow lift, brow tilt, close, wide, smile, sad, o)
 #   lids: elevation of the lid edge in degrees (upper 52 = open, lower -58 = open; equal = shut)
@@ -230,5 +231,9 @@ def load(avatar_dir, name, data):
     for pn in ("Head", "Torso"):                   # rigid pieces (eyes, lids, nose...) are children of these
         a = obs["att_" + pn]
         a.parent, a.location = joints[pn], -Vector(piv[pn])
-    return dict(root=root, joints=joints, parts=parts, collection=col, height=data.get("height", 1.0),
+    rig_ = dict(root=root, joints=joints, parts=parts, collection=col, height=data.get("height", 1.0),
                 type="R6", root_part="Torso", data=data, face_ctl=FaceCtl(name, obs, data.get("face")))
+    if JOINTS:                                     # elbows, knees, ankles, soft ears / tails: only when asked for
+        import kids_joints
+        kids_joints.add(rig_, obs, col, name, data, flops=JOINTS != "noflop")
+    return rig_
