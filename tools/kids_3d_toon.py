@@ -14,6 +14,8 @@ mellow_toon (CEO 2026-12-22: "aren't the eyes set too high?"; he read as a horse
   round ears high on the head and melted into it (thicker, no blade edge); nose pad and nostrils on the upper
   front of the block. Sleepy lids, caramel colours, moss-green jumper and the daisy stay.
 """
+import os
+
 import numpy as np
 
 K = None
@@ -47,20 +49,29 @@ def mellow2():
     f2 = K.FR.get("face2", {})                               # on his own body (K3D_BODY=1): eyes lower, muzzle narrower
     mhx = f2.get("muzzle_hx", 0.56)
     P = [recol(q) for q in s["prims"] if q.part != "Head"]
-    P += [K.ell((0, -0.15, 3.45), (0.88, 0.92, 0.74), part="Head", k=0.1, tag="head"),              # long round skull
-          K.box((0, 0.62, 3.08), (mhx, 0.62, 0.46), 0.2, part="Head", k=0.2, tag="muzzle"),        # narrow, DEEP, blunt
-          K.ell((0, 0.3, 2.86), (0.66, 0.78, 0.34), part="Head", k=0.25, tag="head")]                # soft jaw
+    P += [K.ell((0, -0.15, 3.45), (0.88, 0.92, 0.74), part="Head", k=0.1, tag="head")]               # long round skull
+    if not K.FR:
+        P += [K.box((0, 0.62, 3.08), (mhx, 0.62, 0.46), 0.2, part="Head", k=0.2, tag="muzzle")]      # narrow, DEEP, blunt
+    else:
+        # on his own body (2026-12-23): the box read as a robot or a hippo (a flat front plate, a step under the
+        # eye). A soft loaf instead: one thick round cone from inside the skull to a blunt round tip, and a low
+        # bridge lying on it from between the eyes, all with wide blends. Picked from six (box, soft box, egg,
+        # cone, cone + bridge, two with cheek balls: the egg was an otter, the cheek balls were lumps).
+        P += [K.cone((0, 0.1, 3.25), (0, 0.86, 3.12), 0.6, 0.47, part="Head", k=0.3, tag="muzzle"),
+              K.ell((0, 0.5, 3.48), (0.36, 0.62, 0.2), rot=(-15, 0, 0), part="Head", k=0.3, tag="muzzle")]
+    P += [K.ell((0, 0.3, 2.86), (0.66, 0.78, 0.34), part="Head", k=0.25, tag="head")]                # soft jaw
     for sx in (-1, 1):
         P += [K.ell((sx * 0.6, -0.72, 4.0), (0.16, 0.11, 0.16), rot=(0, 0, sx * 25), part="Head", col=dark, k=0.1,
                     tag="ear")]
     paints = [recol(q) for q in s["paints"] if q.part != "Head"]
     paints.append(K.hpaint((0, 0.9, 2.62), (0.56, 0.62, 0.2), light, 0.14, 0.6))                     # under the chin only
-    paints.append(K.hpaint((0, 1.26, 3.4), (0.34, 0.14, 0.13), "#5E4636", 0.05, 0.85))              # nose: front, high
+    ny = 1.22 if K.FR else 1.26                              # the loaf's round tip is a little further back up there
+    paints.append(K.hpaint((0, ny, 3.42 if K.FR else 3.4), (0.3 if K.FR else 0.34, 0.16, 0.13), "#5E4636", 0.05, 0.85))   # nose: front, high
     paints += K.blush(0.7, 0.62, 3.12, "#F0907C", 0.36, r=(0.18, 0.4, 0.15))
     for sx in (-1, 1):
         paints.append(K.hpaint((sx * 0.6, -0.64, 4.0), (0.075, 0.1, 0.075), "#E8B5A0", 0.02))            # inner ear
-        paints.append(K.hpaint((sx * 0.2, 1.28, 3.4), (0.055, 0.1, 0.045), "#2A1A12", 0.012, rot=(0, sx * 25, 0)))  # nostrils
-    rigid = [dict(name="flower", pos=f2.get("flower", (0.5, 0, 4.06)), on_surface=True, lift=0.02, r=(1, 1, 1), flower=0.1,
+        paints.append(K.hpaint((sx * (0.17 if K.FR else 0.2), ny + 0.02, 3.42 if K.FR else 3.4), (0.055, 0.1, 0.045), "#2A1A12", 0.012, rot=(0, sx * 25, 0)))  # nostrils
+    rigid = [dict(name="flower", pos=f2.get("flower", (0.5, 0, 4.06)), on_surface=not K.FR, lift=0.02, r=(1, 1, 1), flower=0.1,
                   col="#FFF6FA", col2="#FFD84D")]
     # Sleeve (the "torn" side and the arm that came out of the sleeve like a beak when raised): the builder gives a
     # garment vertex to the NEAREST source shape; the underside of the sleeve is nearest to the barrel torso and
@@ -83,8 +94,9 @@ def mellow2():
         g["extra"].append(K.cone(sh + 0.3 * (el - sh), el, 0.34, 0.35, part=K.side(sx) + " Arm", k=0.05))
     s.update(prims=P, paints=paints, rigid=rigid, garments=[g], main=car,
              role="kids cast 3: caramel capybara (calm, wise)",
-             eyes=dict(x=f2.get("eye_x", 0.6), z=f2.get("eye_z", 3.68), r=0.2, iris="#5A3A20", follow=0.9, flat=0.34),
+             eyes=dict(x=f2.get("eye_x", 0.6), z=f2.get("eye_z", 3.68), r=f2.get("eye_r", 0.2), iris="#5A3A20",
+                       follow=f2.get("follow", 0.9), flat=0.34),
              brow=dict(col="#6A4E38", up=1.3, w=0.13, t=0.04),
              mouth=dict(z=2.86, W=0.26, H=0.1, D=0.26, curve=0.08),
-             face=dict(lid_drop=19))
+             face=dict(lid_drop=f2.get("lid_drop", 19)))
     return s

@@ -1552,7 +1552,7 @@ BODY = {
                    leg_x=0.58, ball=(0.36, 0.33, 0.33), ball_in=0.12),
         neck=dict(y0=-0.08, z0=2.4, y1=-0.04, z1=3.0, r0=0.76, r1=0.78),
         head=dict(scale=1.14, shift=(0, 0.06, 0.22)), map=dict(wx=1.5, wy=1.5),
-        face2=dict(eye_z=3.64, eye_x=0.68, muzzle_hx=0.50, flower=(0.45, 0, 3.92))),          # for the look team's head (tools/kids_3d_toon.py mellow2)
+        face2=dict(eye_z=3.64, eye_x=0.62, eye_r=0.23, follow=0.7, lid_drop=8, flower=(0.54, -0.52, 3.98))),          # for the look team's head (tools/kids_3d_toon.py mellow2)
 }
 
 
