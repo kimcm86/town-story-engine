@@ -46,7 +46,10 @@ def mellow2():
                 if np.allclose(q.col, a, atol=1e-4):
                     q.col = b
         return q
-    f2 = K.FR.get("face2", {})                               # on his own body (K3D_BODY=1): eyes lower, muzzle narrower
+    f2 = dict(K.FR.get("face2", {}))
+    if os.environ.get("MELLOW_EYE"):                         # tuning only: a JSON dict laid over face2
+        import json
+        f2.update(json.loads(os.environ["MELLOW_EYE"]))                               # on his own body (K3D_BODY=1): eyes lower, muzzle narrower
     mhx = f2.get("muzzle_hx", 0.56)
     P = [recol(q) for q in s["prims"] if q.part != "Head"]
     P += [K.ell((0, -0.15, 3.45), (0.88, 0.92, 0.74), part="Head", k=0.1, tag="head")]               # long round skull
@@ -58,7 +61,11 @@ def mellow2():
         # bridge lying on it from between the eyes, all with wide blends. Picked from six (box, soft box, egg,
         # cone, cone + bridge, two with cheek balls: the egg was an otter, the cheek balls were lumps).
         P += [K.cone((0, 0.1, 3.25), (0, 0.86, 3.12), 0.6, 0.47, part="Head", k=0.3, tag="muzzle"),
-              K.ell((0, 0.5, 3.48), (0.36, 0.62, 0.2), rot=(-15, 0, 0), part="Head", k=0.3, tag="muzzle")]
+              K.ell((0, 0.5, 3.48), (f2.get("bridge_w", 0.36), 0.62, 0.2), rot=(-15, 0, 0), part="Head", k=0.3,
+                    tag="muzzle")]
+        if f2.get("pad"):                                    # a low round cushion under each eye: the eye sits on it
+            px, py, pz, pr = f2["pad"]
+            P += [K.ell((sx * px, py, pz), (pr, pr, pr), part="Head", k=0.25, tag="head") for sx in (-1, 1)]
     P += [K.ell((0, 0.3, 2.86), (0.66, 0.78, 0.34), part="Head", k=0.25, tag="head")]                # soft jaw
     for sx in (-1, 1):
         P += [K.ell((sx * 0.6, -0.72, 4.0), (0.16, 0.11, 0.16), rot=(0, 0, sx * 25), part="Head", col=dark, k=0.1,
@@ -95,7 +102,7 @@ def mellow2():
     s.update(prims=P, paints=paints, rigid=rigid, garments=[g], main=car,
              role="kids cast 3: caramel capybara (calm, wise)",
              eyes=dict(x=f2.get("eye_x", 0.6), z=f2.get("eye_z", 3.68), r=f2.get("eye_r", 0.2), iris="#5A3A20",
-                       follow=f2.get("follow", 0.9), flat=0.34),
+                       follow=f2.get("follow", 0.9), flat=f2.get("flat", 0.34), embed=f2.get("embed", 0.8)),
              brow=dict(col="#6A4E38", up=1.3, w=0.13, t=0.04),
              mouth=dict(z=2.86, W=0.26, H=0.1, D=0.26, curve=0.08),
              face=dict(lid_drop=f2.get("lid_drop", 19)))

@@ -695,6 +695,48 @@ def frame_from_normal(n):
     return Matrix((x, n, z)).transposed()
 
 
+def frame_np(n):
+    """frame_from_normal() without Blender: columns = x (horizontal), n, z."""
+    n = np.array(n, float) / np.linalg.norm(n)
+    x = -np.cross([0, 0, 1.0], n)
+    if np.linalg.norm(x) < 1e-4:
+        x = np.array([n[1], -n[0], 0.0])
+    x /= np.linalg.norm(x)
+    return np.stack([x, n, np.cross(x, n)], 1)
+
+
+def eye_cover(head_f, eyes, eframes, r, eflat, iris_frac=0.58, gaze=0.3, reach=1.2):
+    """Is any of the iris behind fur? For each eye: points over the iris disc on the front of the lens, and from
+    each a ray to the camera of the front view, of the three-quarter view from the eye's own side (38 degrees; from
+    the other side a muzzle may hide the far eye, as it should) and along the lens axis. A point counts as covered when the head (head_f = the head's field
+    with the sockets cut, negative inside) lies on one of its rays. Returns {sx: (covered, points)}.
+    Found on mellow 2026-12-23: the bridge of the muzzle stood in front of the inner third of both irises."""
+    out = {}
+    rr, th = np.meshgrid(np.linspace(0.08, 1.0, 9) * iris_frac, np.linspace(0, 2 * np.pi, 24, endpoint=False))
+    u = np.stack([(rr * np.cos(th)).ravel(), np.zeros(rr.size), (rr * np.sin(th)).ravel()], 1)
+    u[:, 1] = np.sqrt(np.maximum(0.0, 1 - u[:, 0] ** 2 - u[:, 2] ** 2))
+    ts = np.linspace(0.02, reach, 60)
+    for sx in (-1, 1):
+        Lf = np.array(eframes[sx], float)[:3, :3]
+        Rt = Lf.T                                  # the eyeball turns from the lens frame toward straight ahead
+        ang = math.acos(max(-1.0, min(1.0, (np.trace(Rt) - 1) / 2)))
+        Rg = np.eye(3)
+        if ang > 1e-6:
+            ax = np.array([Rt[2, 1] - Rt[1, 2], Rt[0, 2] - Rt[2, 0], Rt[1, 0] - Rt[0, 1]]) / (2 * math.sin(ang))
+            Kx = np.array([[0, -ax[2], ax[1]], [ax[2], 0, -ax[0]], [-ax[1], ax[0], 0]])
+            Rg = np.eye(3) + math.sin(gaze * ang) * Kx + (1 - math.cos(gaze * ang)) * Kx @ Kx
+        pl = (u @ Rg.T) * np.array([r, r * eflat, r])
+        P = np.array(eyes[sx], float) + pl @ Lf.T
+        bad = np.zeros(len(P), bool)
+        s38, c38 = math.sin(math.radians(38)), math.cos(math.radians(38))
+        for d in ((0, 1.0, 0), (sx * s38, c38, 0), Lf[:, 1]):
+            d = np.array(d, float)
+            Q = P[:, None, :] + ts[None, :, None] * d
+            bad |= (head_f(Q.reshape(-1, 3)).reshape(len(P), len(ts)) < -0.004).any(1)
+        out[sx] = (int(bad.sum()), len(P))
+    return out
+
+
 # ------------------------------------------------------------------ character assembly
 
 def build(name):
@@ -765,6 +807,11 @@ def build(name):
     sockets = [ell(eyes[sx], (e["r"] * 1.10, e["r"] * 1.10 * EFLAT, e["r"] * 1.10),
                    rot=[math.degrees(a_) for a_ in eframes[sx].to_euler()], op="sub", k=0.02, part="Head")
                for sx in (-1, 1)]
+    _hd = [q for q in prims if q.part == "Head"] + sockets
+    for sx_, (bad_, n_) in eye_cover(lambda p: field(_hd, p), eyes, eframes, e["r"], EFLAT, e.get("iris_frac", 0.58),
+                                     e.get("gaze", 0.3)).items():
+        print("[k3d] %s eye %s: %d of %d iris points behind fur%s" % (name, "R" if sx_ > 0 else "L", bad_, n_,
+                                                                      "  <-- WARNING" if bad_ else ""))
     # The tongue stays in the bowl of the mouth. Tried (2026-12-23): placing it behind the lower lip. There is
     # no hollow there (the bowl is cut from the front of the face), so it sank into the chin and vanished.
     tongue = ell((0, mo["y0"] - Dp * 0.45, zc - H * 0.62), (W * 0.62, Dp * 0.5, H * 0.42), part="Head",
@@ -1552,7 +1599,8 @@ BODY = {
                    leg_x=0.58, ball=(0.36, 0.33, 0.33), ball_in=0.12),
         neck=dict(y0=-0.08, z0=2.4, y1=-0.04, z1=3.0, r0=0.76, r1=0.78),
         head=dict(scale=1.14, shift=(0, 0.06, 0.22)), map=dict(wx=1.5, wy=1.5),
-        face2=dict(eye_z=3.64, eye_x=0.62, eye_r=0.23, follow=0.7, lid_drop=8, flower=(0.54, -0.52, 3.98))),          # for the look team's head (tools/kids_3d_toon.py mellow2)
+        face2=dict(eye_z=3.64, eye_x=0.52, eye_r=0.22, follow=0.7, lid_drop=2, bridge_w=0.26,
+                   pad=(0.5, 0.36, 3.66, 0.36), flower=(0.5, -0.24, 4.09))),          # for the look team's head (tools/kids_3d_toon.py mellow2)
 }
 
 

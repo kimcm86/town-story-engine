@@ -35,6 +35,7 @@ cam.rotation_euler = (math.radians(90), 0, math.radians(180))
 sc.camera = cam
 sun_d = bpy.data.lights.new("sun", "SUN")
 sun_d.energy = 2.6
+sun_d.color = (1.0, 0.93, 0.82)                 # a warm key light, as in the show's looks
 sun = bpy.data.objects.new("sun", sun_d)
 sc.collection.objects.link(sun)
 sun.rotation_euler = (math.radians(-62), 0, math.radians(200))
@@ -42,7 +43,7 @@ w = bpy.data.worlds.new("w")
 sc.world = w
 w.use_nodes = True
 bg = w.node_tree.nodes["Background"]
-bg.inputs[0].default_value = (0.9, 0.92, 0.95, 1)
+bg.inputs[0].default_value = (0.95, 0.93, 0.9, 1)
 bg.inputs[1].default_value = 0.9
 sc.render.engine = "BLENDER_EEVEE"
 try:
