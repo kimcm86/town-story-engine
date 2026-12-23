@@ -206,7 +206,7 @@ beats = [
    props=[PUDDLE]),
  # 6  gag 1: low and close, the splash early
  B(6, {"lolo": [15.6, 20.9, -60], "mellow": [LX["mellow"], MY[6], 0]},
-   [{"who": "lolo", "do": "splash", "at": float(os.environ.get("SPL_T", -0.28)), "to": list(PUD), "height": 1.5},
+   [{"who": "lolo", "do": "splash", "at": float(os.environ.get("SPL_T", 0.0)), "to": list(PUD), "height": float(os.environ.get("SPL_H", 0.6))},
     F("lolo", "joy_open"), {"who": "lolo", "do": "resolve", "at": 1.0, "face": "grin_open"},
     Wk("mellow", [LX["mellow"], 40], 0, **TH), F("mellow", "happy")],
    [sh({"x": PUD[0], "y": PUD[1]}, "온몸 · 아주 낮고 가깝게 · 멈춘 카메라", "",

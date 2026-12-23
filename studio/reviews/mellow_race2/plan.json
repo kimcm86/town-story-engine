@@ -969,12 +969,12 @@
     {
      "who": "lolo",
      "do": "splash",
-     "at": -0.28,
+     "at": 0.0,
      "to": [
       18.0,
       22.0
      ],
-     "height": 1.5
+     "height": 0.6
     },
     {
      "who": "lolo",
