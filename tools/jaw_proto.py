@@ -9,7 +9,7 @@ import os, sys, json, math
 import numpy as np
 from PIL import Image, ImageDraw
 from scipy.ndimage import map_coordinates
-WT = "/tmp/claude-0/s/391583893702/scratchpad/jaw_wt"
+WT = os.environ.get("JAW_WT", "/tmp/claude-0/s/391583893702/scratchpad/jaw_wt")
 sys.path.insert(0, WT + "/tools")
 import body_field as bf
 import k3d_hinge as kh

@@ -131,7 +131,8 @@ def stats(bake, who, f0=0, f1=None):
     dur = nfr / fps
     return dict(
         steps_per_s=((len(starts) - 1) * fps / (max(c["f0"] for c in starts) - min(c["f0"] for c in starts))
-                     if len(starts) > 1 else (len(starts) / dur if dur > 0 else 0.0)),
+                     if len(starts) > 1 and max(c["f0"] for c in starts) > min(c["f0"] for c in starts)
+                     else (len(starts) / dur if dur > 0 else 0.0)),
         contact=sum(both) / max(1, nfr), air=1 - sum(both) / max(1, nfr),
         frames_per_step=[c["f1"] - c["f0"] + 1 for c in whole],
         sole_max=max([c["zmax"] for c in contacts] or [0.0]), sole_min=min([c["zmin"] for c in contacts] or [0.0]),

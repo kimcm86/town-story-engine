@@ -45,6 +45,10 @@ FLOPS = {
 }
 ONLY = {"Scarf": "scarf"}      # soft part -> only meshes whose name has this word (a garment's loose end)
 GROUP_FLOPS = (("Left Ear", "Head", 2.1, 0.28, 42), ("Right Ear", "Head", 2.1, 0.28, 42), ("Tail", "Torso", 2.8, 0.26, 36))
+# "Preserve volume" (dual quaternion skinning) is OFF since 2026-12-23: with an arm raised above about 112 degrees
+# the upper arm and the forearm bone turn more than half a turn apart in the blend and the skin between them
+# balloons into a big bubble beside the body. KIDS_PRESERVE_VOLUME=1 brings the old skinning back for a comparison.
+PRESERVE_VOLUME = os.environ.get("KIDS_PRESERVE_VOLUME") == "1"
 FOLD = 0.5           # arms above the shoulder: the ear tips go back by this x the ear's length (about 27 degrees)
 FOLD_LEAD = 2        # frames the ears start before the arms
 EAR_OUT = 26.0       # degrees an ear may swing out from the head (a hanging ear rests about 18 out: the tip stays low)
@@ -65,6 +69,10 @@ def _skinned(obs, rig_ob):
 
 def add(rig, obs, col, name, data, flops=True):
     geo = J.geometry(data)
+    body = J.body(data)
+    # the foot's share of the skin starts in a band round the ankle: as wide as on the shared frame, scaled with
+    # the ankle height of an own body type
+    fk = (body["ankle_z"] / (J.ANKLE_AT * J.FRAME0["hip_z"])) if (body and body["own"]) else 1.0
     arm = obs["rig"]
     meshes = _skinned(obs, arm)
     # ---- which soft parts does this character have?
@@ -77,7 +85,27 @@ def add(rig, obs, col, name, data, flops=True):
         taken = {s[0] for s in soft}
         for s in FLOPS.get(data.get("name"), []):
             if s[0] not in taken:
-                soft.append(list(s) + [False])
+                s = list(s)
+                if body and body["own"]:                              # an own body type: the capsule moves with the
+                    dz = body["head_z"] - J.FRAME0["head_z"] if s[1] == "Head" else body["hip_z"] - J.FRAME0["hip_z"]
+                    s[2], s[3] = (s[2][0], s[2][1], s[2][2] + dz), (s[3][0], s[3][1], s[3][2] + dz)   # head / the hips
+                soft.append(s + [False])
+    # ---- test switch KIDS_SKIRT_LEGS=<0..0.95>: how much of a dress hem follows the thighs (the model is built
+    # with tools/kids_3d.py cloth skirt_legs 0.95). Less than the built value moves that share back to the torso.
+    sk = os.environ.get("KIDS_SKIRT_LEGS")
+    if sk is not None:
+        keep = max(0.0, min(1.0, float(sk) / 0.95))
+        for ob in meshes:
+            if ob.name.split(".")[0] != "dress" or "Torso" not in ob.vertex_groups:
+                continue
+            legs = [ob.vertex_groups[n].index for n in ("Left Leg", "Right Leg") if n in ob.vertex_groups]
+            tg = ob.vertex_groups["Torso"]
+            for v in ob.data.vertices:
+                for g in v.groups:
+                    if g.group in legs and g.weight > 1e-4:
+                        mv = g.weight * (1 - keep)
+                        ob.vertex_groups[g.group].add([v.index], g.weight - mv, "REPLACE")
+                        tg.add([v.index], mv, "ADD")
     # ---- weights first (object mode)
     for ob in meshes:
         gi = {g.name: g.index for g in ob.vertex_groups}
@@ -116,7 +144,7 @@ def add(rig, obs, col, name, data, flops=True):
                 if seg["end"] is not None:
                     e = seg["end"]
                     uf = (e[2] + 0.22 * max(0.0, p.y - e[1])) - p.z
-                    tf = _smooth((uf + 0.07) / 0.14)
+                    tf = _smooth((uf + 0.07 * fk) / (0.14 * fk))
                 if t <= 0.0:
                     continue
                 edits.append((ob.vertex_groups[g_], v.index, w * (1 - t)))
@@ -153,8 +181,8 @@ def add(rig, obs, col, name, data, flops=True):
         for g_, i, w in edits:
             g_.add([i], w, "REPLACE")
         for m in ob.modifiers:
-            if m.type == "ARMATURE":
-                m.use_deform_preserve_volume = True
+            if m.type == "ARMATURE":                                  # plain (linear) skinning: "preserve volume"
+                m.use_deform_preserve_volume = PRESERVE_VOLUME        # blew a bubble beside the body (see top)
     if soft:                                                          # group-made parts: root and tip from the points
         for s in soft:
             if not s[8]:

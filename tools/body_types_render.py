@@ -76,7 +76,7 @@ def pose(rig, kind):
     if kind == "raise":                           # both arms forward and up, near the limit
         for pn in ("Left Arm", "Right Arm"):
             j[pn].rotation_euler = (math.radians(150), 0, 0)
-    if kind in ("arms", "arms45", "arms60"):
+    if kind.startswith("arms"):
         deg = 80 if kind == "arms" else int(kind[4:])
         for pn in ("Left Arm", "Right Arm"):
             j[pn].rotation_euler = (0, math.radians(-deg if piv[pn][0] > 0 else deg), 0)
@@ -92,7 +92,7 @@ def pose(rig, kind):
 
 ROWS = (("front", "stand", 0), ("tq", "stand", 38), ("side", "stand", 90), ("back", "stand", 180),
         ("arms45", "arms45", 0), ("arms60", "arms60", 0), ("arms", "arms", 0), ("raise", "raise", 0), ("raisetq", "raise", 38),
-        ("sittq", "sit", 38), ("sitside", "sit", 90))
+        ("arms90", "arms90", 0), ("arms110", "arms110", 0), ("sitfront", "sit", 0), ("sittq", "sit", 38), ("sitside", "sit", 90))
 ONLY = os.environ.get("GREY_ROWS", "").split(",") if os.environ.get("GREY_ROWS") else None    # e.g. GREY_ROWS=arms60,raise
 for vn, kind, az in ROWS:
     if ONLY and vn not in ONLY:

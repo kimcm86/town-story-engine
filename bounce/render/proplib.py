@@ -940,38 +940,41 @@ def _puddle_r(a, base=1.72):
 
 def puddle_kids(k):
     """A friendly light-blue puddle for kids scenes. Like a real one: a wobbly outline (never a circle), flat and
-    thin with a hairline pale edge (shallow water), a paler patch where the sky shows in it, two small white
-    glints. No ring on still water: rings come from the "splash" effect. The water lies 0.10 up, so it is whole
+    thin, its edge running down to the ground (no rim, no side), a paler patch where the sky shows in it, two
+    small white glints. No ring on still water: rings come from the "splash" effect. The water lies 0.10 up, so it is whole
     on the meadow path (0.07) and on the track as well as on flat ground. Same footprint as puddle (4.6 x 4.4)."""
     import kidfx
-    water = _blob_disc(k, lambda a: _puddle_r(a) - 0.02, 0.1, "#8ccbee", sc=(1.08, 1.0), rough=0.14)
-    water.data.materials.clear()                         # 2026-12-23: paler and see-through, so the ground's own colour
-    wm = kidfx._water("puddle_kids_water", "#8ccbee", 0.62, emit=0.12, rough=0.14)        # shows in it
+    # 2026-12-23 (film S08): the water was a flat sheet 0.10 up with a cut side: close and low it was a thick plate
+    # lying on the grass. Now one skin: flat in the middle, and the last SHORE of it runs down in a soft curve to just
+    # under the ground, so there is no side at all. On the path (0.07) and the track the shore simply goes under.
+    SHORE, n, rings = 0.42, 96, 6
+    bm = bmesh.new()
+    c = bm.verts.new((0.0, 0.0, 0.1))
+    loops = []
+    for j_ in range(rings + 1):
+        u = j_ / rings
+        zz = 0.1 - 0.112 * (1 - math.cos(u * math.pi / 2))          # 0.10 -> -0.012, level where it leaves the middle
+        loop = []
+        for i_ in range(n):
+            a = 2 * math.pi * i_ / n
+            r = _puddle_r(a) - 0.02 - SHORE * (1 - u)
+            loop.append(bm.verts.new((1.08 * r * math.cos(a), r * math.sin(a), zz)))
+        loops.append(loop)
+    for i_ in range(n):
+        bm.faces.new((c, loops[0][i_], loops[0][(i_ + 1) % n]))
+        for j_ in range(rings):
+            bm.faces.new((loops[j_][i_], loops[j_ + 1][i_], loops[j_ + 1][(i_ + 1) % n], loops[j_][(i_ + 1) % n]))
+    water = k._ob(bm, "#8ccbee", (0, 0, 0), (0, 0, 0), 0.14, 0.0, 0.0, True)
+    water.data.materials.clear()                         # paler and see-through, so the ground's own colour shows in it
+    wm = kidfx._water("puddle_kids_water", "#8ccbee", 0.62, emit=0.12, rough=0.14)
     try:
         wm.surface_render_method = "BLENDED"             # a smooth film (the dithered kind is grainy on a big flat patch)
     except Exception:
         pass
     water.data.materials.append(wm)
     water.visible_shadow = False
-    edge = _blob_disc(k, lambda a: _puddle_r(a) - 0.02, 0.099, "#8ccbee", sc=(1.08, 1.0), rough=0.2, n=96,
-                      rim=(0.06, 0.02))                  # the shallow edge, in the water's own material; cut away
-    edge.data.materials.clear()                          # below where the lobes are narrow: the edge comes and goes
-    edge.data.materials.append(wm)
-    edge.visible_shadow = False
-    me = edge.data
-    bm = bmesh.new()
-    bm.from_mesh(me)
-    kill = []
-    for f in bm.faces:
-        c = f.calc_center_median()
-        a_ = math.atan2(c.y, c.x)
-        if len(f.verts) == 3 or math.sin(3 * a_ + 0.7) + 0.6 * math.sin(7 * a_) < 0.15:     # the middle fan, and gaps
-            kill.append(f)
-    bmesh.ops.delete(bm, geom=kill, context="FACES")
-    bm.to_mesh(me)
-    bm.free()
     _blob_disc(k, lambda a: 0.8 * (1 + 0.22 * math.sin(2 * a + 1.0) + 0.12 * math.sin(3 * a)), 0.106, "#c4e8fa",
-               at=(-0.3, 0.25), sc=(1.35, 0.8), rough=0.12, n=32)                        # the sky in it
+               at=(0.0, -0.2), sc=(1.35, 0.8), rough=0.12, n=32)       # the sky in it: all of it over the flat middle
     _blob_disc(k, lambda a: 0.3, 0.112, "#ffffff", at=(0.8, 0.62), sc=(1.5, 0.55), rough=0.1, n=20)
     _blob_disc(k, lambda a: 0.13, 0.112, "#ffffff", at=(0.25, 0.9), sc=(1.4, 0.7), rough=0.1, n=14)
 
@@ -1081,11 +1084,13 @@ def finish_ribbon_low(k):
 
 
 def finish_ribbon_long(k):
-    """The finish tape for the WHOLE kids track (four lanes, 22 wide): two short round posts outside the lanes
-    (x = +-12.0) and one long red cloth tape (0.4 wide: it must read from across the track) between them, 0.95 up in the middle and 1.45 at the posts."""
-    for x in (-12.0, 12.0):
+    """The finish tape for the WHOLE kids track (four lanes, 22 wide): two short round posts well outside the lanes
+    (x = +-13.6: the foot, radius 0.44, and the knot start at 13.13 or further out; the rule is 13.0) and one long
+    red cloth tape (0.4 wide: it must read from across the track) between them, 0.95 up in the middle and 1.45 at
+    the posts. Until 2026-12-23 the posts stood at +-12.0, their feet on the track's edge."""
+    for x in (-13.6, 13.6):
         _finish_post(k, x, 1.75, r=0.22)
-    _tape(k, -11.82, 11.82, 1.45, 0.5, 0.4, "#ff6b6b", n=48)
+    _tape(k, -13.42, 13.42, 1.45, 0.5, 0.4, "#ff6b6b", n=54)
 
 
 def finish_gate_track(k):
@@ -1544,6 +1549,8 @@ for _cn, _cc in (("red", "#ef4444"), ("blue", "#3b82f6")):
     for _h in (55, 100, 150, 190):
         BUILDERS["swing_seat_%s_%d" % (_cn, _h)] = _swing_seat(_cc, _h / 100.0)
 for _cn, _cc in (("red", "#ef6a5e"), ("blue", "#4f9df0")):
+    for _h in range(120, 150, 10):                        # narrow ropes for own body types (moves/swing.py)
+        BUILDERS["swing_seatk_%s_%d" % (_cn, _h)] = _swing_seat_kids(_cc, _h / 100.0)
     for _h in range(150, 261, 10):
         BUILDERS["swing_seatk_%s_%d" % (_cn, _h)] = _swing_seat_kids(_cc, _h / 100.0)
         BUILDERS["swing_seatv_%s_%d" % (_cn, _h)] = _swing_seat_kids_v(_cc, _h / 100.0)

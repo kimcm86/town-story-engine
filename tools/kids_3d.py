@@ -1030,7 +1030,9 @@ def build(name):
             far_ = np.linalg.norm(V - c_, axis=1) > 2.6 * FR["limbs"].get("arm_r", 0.235)
             print("[k3d] %s %s: %d points with half arm weight beyond the armpit (of %d arm points)"
                   % (name, pn_, int(((wa_ > 0.1) & (wa_ < 0.9) & far_).sum()), int((wa_ > 0.5).sum())))
+        same_ = Vs is V
         V = un_spread(V, Wx)                                    # from here on the body is in its rest pose
+        Vs = V if same_ else un_spread(Vs, Wx)                  # (the shut head of the hinged mouth too: arms came out spread)
     body = new_obj("body", V, Q, col, m_body)
     fix_normals(body)
     set_attr(body, V, C)
@@ -1720,7 +1722,8 @@ BODY = {
     # and the chest is a little fuller
     "nubi": dict(
         torso=[((0, 0.02, 1.5), (0.7, 0.6, 0.8), 0.1), ((0, 0.10, 1.38), (0.6, 0.53, 0.55), 0.2),
-               ((0, 0.03, 2.16), (0.53, 0.46, 0.44), 0.25)]),
+               ((0, 0.03, 2.16), (0.53, 0.46, 0.44), 0.25)],
+        limbs=dict(groove=False, spread=40)),          # arms baked spread like moko's (wings and torn bits at 90 / 150)
     # small chubby pear: narrow round shoulders, widest low at the hips, very short thick legs, feet wide apart
     "moko": dict(
         sh_x=0.51, sh_z=1.88, hip_x=0.50, hip_z=0.70, head_z=2.25,
@@ -1741,7 +1744,8 @@ BODY = {
                    arm_out=0.46, leg_x=0.32, ball=(0.2, 0.19, 0.2), ball_in=0.08, groove=False,
                    spread=40),
         neck=dict(y0=0.04, z0=2.1, y1=0.06, z1=2.8, r0=0.30, r1=0.33),
-        head=dict(shift=(0, 0.04, -0.07)), map=dict(wx=0.74, wy=0.78), tail_scale=0.74, tail_move=(0, 0.06, 0.04), cloth=dict(flare=0.88)),
+        head=dict(shift=(0, 0.04, -0.07)), map=dict(wx=0.74, wy=0.78), tail_scale=0.74, tail_move=(0, 0.06, 0.04), tail_yaw=30,
+        cloth=dict(flare=0.88, skirt_legs=0.95)),
     # long and lean: straight shoulders a little wider than the hips, long legs, long arms, the long neck
     "tali": dict(
         sh_x=0.58, sh_z=2.49, hip_x=0.30, hip_z=1.20, head_z=2.80,
@@ -1750,7 +1754,7 @@ BODY = {
         limbs=dict(arm_r=0.18, leg_r=0.26, hand=(0.2, 0.23, 0.22), foot=(0.26, 0.38, 0.18), arm_len=1.4, arm_out=0.34,
                    leg_x=0.31, ball=(0.24, 0.22, 0.22), ball_in=0.08),
         head=dict(shift=(0, 0, 0.14)), map=dict(wx=0.76, wy=0.76), neck_r=(0.36, 0.34, 0.31, 0.28),
-        tail_move=(0, 0.06, 0.33), mane=True, cloth=dict(flare=0.8, hem=-0.12)),
+        tail_move=(0, 0.06, 0.33), tail_side=True, mane=True, cloth=dict(flare=0.8, hem=-0.12, skirt_legs=0.95)),
     # biggest round barrel: widest at the middle of the belly, broad sturdy shoulders, feet firmly under them
     "mellow": dict(
         sh_x=1.0, sh_z=2.30, hip_x=0.56, hip_z=0.78, head_z=2.77,
@@ -1961,6 +1965,14 @@ def moko():
         paints=[box((0, 0, 1.78), (1.2, 1.2, 0.035), 0.01, op="paint", col="#3B62AE", edge=0.01),
                 box((0, 0, 0.6), (1.2, 1.2, 0.05), 0.01, op="paint", col="#3B62AE", edge=0.01)],
         box=((-1.3, -1.0, 0.4), (1.3, 1.2, 2.8)))
+    if FR:      # his own body has no neck: the shared straps ended under the chin as two points. Here they run from
+        # the bib's corners over the shoulder balls down to the back panel (own places, so not moved by fit_clothes)
+        r0 = overalls["region"][0] = union(
+            fit_shape(union(box((0, 0, 1.2), (1.2, 1.2, 0.62), 0.06), box((0, 0.5, 1.95), (0.36, 0.5, 0.3), 0.1),
+                            box((0, -0.5, 1.9), (0.34, 0.5, 0.25), 0.1), k=0.04)),
+            box((0.5, 0.0, 1.98), (0.085, 0.9, 0.43), 0.04), box((-0.5, 0.0, 1.98), (0.085, 0.9, 0.43), 0.04), k=0.04, op="add")
+        r0.own = True
+        overalls["over"] = ["torso", "leg", "shoulder", "upperarm"]   # (the neck fills everything inside the shoulders)
     rigid = [dict(name="button_%d" % i, pos=(sx * 0.27, 0.6, 2.1), on_surface=True, lift=0.07, r=(0.075, 0.035, 0.075),
                   col=stitch, part="Torso", rough=0.3) for i, sx in enumerate((-1, 1))]
     return dict(role="kids cast 3: mint baby dinosaur (big-hearted, clumsy)", main=mint, surface="skin", prims=P,
@@ -2012,6 +2024,16 @@ def lolo():
     if FR:
         LTAIL = [tuple(np.array(LTAIL[0]) + to_ + (np.array(p_) - np.array(LTAIL[0])) * (1, ts_ ** 0.5, ts_ ** 0.5))
                  for p_ in LTAIL]
+    yw_ = FR.get("tail_yaw", 0)                # her own body: the tail swings to one side and the fin is wider
+    ca_, sa_ = math.cos(math.radians(yw_)), math.sin(math.radians(yw_))        # (from behind it was a stick on a ball)
+    r0_ = np.array(LTAIL[0])
+
+    def yaw_(p_, t_=1.0):
+        d_ = np.array(p_, float) - r0_
+        c_, s_ = math.cos(math.radians(yw_) * t_), math.sin(math.radians(yw_) * t_)
+        return tuple(r0_ + np.array([d_[0] * c_ - d_[1] * s_, d_[0] * s_ + d_[1] * c_, d_[2]]))
+    if yw_:
+        LTAIL = [yaw_(p_) for p_ in LTAIL]
     P.append(tube(LTAIL, tuple(r_ * ts_ for r_ in (0.33, 0.29, 0.22, 0.15, 0.085)), part="Torso", k=0.14, tag="tail",
                   name="Tail", t0=0.25))
     for (y, z, ry, rz, tilt) in ((-0.86, 1.3, 0.2, 0.15, -8), (-1.16, 1.3, 0.2, 0.2, -4), (-1.46, 1.38, 0.19, 0.22, 14),
@@ -2019,9 +2041,13 @@ def lolo():
         if FR:
             y, z = (np.array([0, -0.3, 1.14]) + to_ + (np.array([0, y, z]) - np.array([0, -0.3, 1.14])) * ts_ ** 0.5)[1:]
             ry, rz = ry * ts_ ** 0.5, rz * ts_ ** 0.5
-        P.append(ell((0.04, y, z), (0.085, ry, rz), rot=(tilt, 0, 0), part="Torso", col=fin, k=0.07, tag="tail"))
+        fc_ = (0.04, y, z)
+        if yw_:
+            fc_, ry, rz = yaw_((0.0, y, z + 0.04)), ry * 1.2, rz * 1.5
+        P.append(ell(fc_, (0.085, ry, rz), rot=(tilt, 0, yw_), part="Torso", col=fin, k=0.07, tag="tail"))
         P[-1].flap_of = "Tail"
-    paints = [ell((0, 0.5, 1.4), (0.44, 0.4, 0.56), op="paint", col=light, edge=0.06),
+    paints = [(ell((0, 0.5, 1.58), (0.44, 0.4, 0.4), op="paint", col=light, edge=0.06) if FR else   # ends above the hem
+               ell((0, 0.5, 1.4), (0.44, 0.4, 0.56), op="paint", col=light, edge=0.06)),
               hpaint((0, 0.9, 2.95), (0.6, 0.5, 0.26), light, 0.08, 0.8)]
     paints += blush(0.92, 0.7, 3.12, "#FF6F9C", 0.5)
     for sx in (-1, 1):
@@ -2030,7 +2056,8 @@ def lolo():
         paints.append(hpaint((sx * 0.13, 1.1, 3.3), (0.045, 0.12, 0.04), "#E0729B", 0.015))
     lemon = "#FFE06A"
     dress = dict(
-        name="dress", kind="cloth", col=lemon, over=["torso", "shoulder"], thick=0.05, skirt_legs=0.3,
+        name="dress", kind="cloth", col=lemon, over=["torso", "shoulder"], thick=0.05,
+        skirt_legs=FR.get("cloth", {}).get("skirt_legs", 0.3),
         extra=[cone((0, 0.02, 1.75), (0, 0.02, 0.98), 0.6, FR.get("cloth", {}).get("flare", 0.98), k=0.25)],   # flared skirt
         region=[box((0, 0, 1.8), (0.93, 1.6, 0.85), 0.05, op="add", k=0.04),                      # hem .. shoulders
                 ell((0, 0.06, 2.62), (0.43, 0.44, 0.3), op="sub", k=0.04)],                       # neckline

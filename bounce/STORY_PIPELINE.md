@@ -583,7 +583,7 @@ the middle of the start line and the friends run toward +y: lanes x = -8.25, -2.
 y 0 (stand at y -1.7), chequered finish y 64 (put `finish_gate_track` there, size 1, yaw 0: ONE gate for the whole track, posts on the grass at x = +-13.6 (inside edge 13.0), banner 8.9 .. 11.0 up, tape and ground line across all four lanes; or only `finish_ribbon_long`, a tape on short posts at x = +-12, when the balloon arch is the gate. NEVER `finish_ribbon_low` on the track: it is 8.4 wide and its posts stand in the lanes), balloon arch y 68. The starter stands
 at `starter` (14.5, 1.5, yaw 0 .. 25: the popper arm points away from the lanes). Side props (`puddle_kids`, never the dark `puddle`; `swing_set_kids` with yaw 90; `sandbox`) go on `side_west_1..3` or
 `side_in_1..3`. Cameras: anywhere in x -23.5 .. 31 (nothing taller than 0.5 except the slim marker flags at
-x +-12.9, listed with everything else a tracking shot passes under `pass_by_things`; put `"pass_by": true` on such a shot); in front of the runners the
+x +-13.3, listed with everything else a tracking shot passes under `pass_by_things`; put `"pass_by": true` on such a shot); in front of the runners the
 straight is clear from y -8 to 110. Whole oval: aim at (25, 32) from about 150 up. Grass, flags, balloons and
 trees sway and clouds drift with the video's clock (`"set_motion": false` switches it off).
 
@@ -865,6 +865,14 @@ character files are not changed, and the standing pose is the approved one). Joi
 - Side hug: `{"who": "lolo", "do": "side_hug", "to": "mellow", "at": "w2"}` (both friends can do it): stand side
   by side 2.8-3.0 studs apart (the big heads just touch); the near arm goes behind the friend's back and wraps forward, the far arm comes
   across the chest, body and head lean in.
+- Side hug with the new body types (a friend whose avatar.json has its own hip / shoulder pivots): the lean and both
+  arms are solved from the two bodies. Place the pair `gesture.hug_distance(a, b)` apart (cheek + cheek + 0.2 studs,
+  about 2.8 for the kids); short arms reach the friend's near side, not round the back.
+- Piggyback (opt-in): `{"who": "mellow", "do": "piggyback", "carry": "nubi", "at": 0.3}`: nubi (placed about 2.6
+  studs behind mellow, same facing) hops onto mellow's back and rides there to the end of the beat; mellow may
+  `walk` or `run` after it. `"on": true` = already riding when the beat starts. No climbing down yet (moves/carry.py).
+- Faces: `"happy"` is the resting face with a CLOSED smile; `"happy_open"` is the soft open smile it used to be.
+- Test models: `KIDS_AVATARS=<folder>` takes `<folder>/<name>/avatar.json` and model before assets/avatars_classic.
 - **The ritual: one, two, three: NOT USED (CEO, 2026-12-23: no opening like this; the move is kept in
   `moves/ritual.py`, do not put `count3` in a plan).** `{"who": "nubi", "do": "count3",
   "with": "mellow"}` for each friend, in the beat whose line has the words "one", "two", "three" (times come

@@ -70,6 +70,7 @@ import kidjump as KJ  # noqa: E402
 import ritual as RIT  # noqa: E402
 import heights as HT  # noqa: E402
 import gesture as GS  # noqa: E402
+import carry as CY  # noqa: E402
 
 F = anim.F30
 FPS = 24
@@ -730,6 +731,9 @@ def build_beat(plan, i):
     f0, f1 = frames_of(b["_t0"], b["_t1"])
     T0 = f0 / FPS
     S = anim.Scene("beat_%02d" % i, duration=(f1 - f0) / FPS, set_name=b.get("set", "baseplate"))
+    anim.ARM_AUTO = bool(plan.p.get("arm_table"))    # {"arm_table": true}: every friend's arm limit from its numbers
+    if b.get("skirt_legs", plan.p.get("skirt_legs")) is not None:   # {"skirt_legs": 0.3}: a film without sitting skirts
+        S.skirt_legs = b.get("skirt_legs", plan.p.get("skirt_legs"))
     look = b.get("look", plan.p.get("look"))         # per beat, or once for the whole plan
     if not look and str(b.get("set", "")).startswith("kids_"):
         look = plan.p.get("kids_look")               # new plans: the studio's standard look (NEW_PLAN_KIDS_LOOK)
@@ -886,7 +890,7 @@ def build_beat(plan, i):
                 if d.get("dx") or d.get("dy"):           # take-off moment as the block jump (t + 5 frames).
                     to_ = (a.value("root.x", t) + d.get("dx", 0.0), a.value("root.y", t) + d.get("dy", 0.0))
                 KJ.splash_jump(a, max(0.0, t + 5 * F - KJ.CROUCH), height=d.get("height") or 0.9, scene=S, to=to_,
-                               splash=False, spread=d.get("spread", 0.45))    # arms narrow: friends jump in a row
+                               splash=False, spread=d.get("spread", 0.45), open=d.get("open", 14.0))    # arms narrow: friends jump in a row
             else:
                 J.jump(a, t, dx=d.get("dx", 0.0), dy=d.get("dy", 0.0), scene=S,
                        height=d.get("height") if a.size == 1.0 else (d.get("height") or J.P["clearance"]) * a.size)
@@ -1210,6 +1214,13 @@ def build_beat(plan, i):
             if t_end < dur - 0.2:
                 A.pose(a, t_end, "neutral")
             S.effect(t + 0.1, "sfx", name="ui_pop", gain=0.3)
+        elif verb == "piggyback":                    # {"who": "mellow", "carry": "nubi"[, "on": true]}: the rider hops
+            tg = actors[d["carry"]]                  # onto the carrier's back and stays there for the beat; the
+            busy.add(d["carry"])                     # carrier may walk, run or turn (moves/carry.py)
+            W.release(tg, t)
+            _contact(S, a, tg, max(0.0, t - 0.2), dur + 1.0)
+            CY.piggyback(a, tg, t, scene=S, on=bool(d.get("on")), hold=d.get("hold", True))
+            reactions.append((t, a))
         elif verb == "scoop":                        # {"who": "dad", "target": "lily"}: lifts them into his arms
             tg = actors[d["target"]]
             busy.add(d["target"])

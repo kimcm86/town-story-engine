@@ -24,6 +24,43 @@ One fact per line. Values are the ones that work today.
 - Raised floors: `climb_to` sets `a.floor_fn`; each feet entry gets the floor height as a 5th value; dust of `jump` / `hop` / `count3` starts there (`_fx_on_floor`).
 - Trap: `_ground_z` samples the ground 1.9 studs beside the friend. On a raised path or a stone it returns the grass level and the shadow is hidden under the surface. `_floor_at` casts a ray straight down through the friend's own body instead.
 
+## Body types (own frames, 2026-12-23)
+- `core/joints.py body(data)` gives one friend's numbers from avatar.json pivots and boxes: hip_x, hip_z, sh_x, sh_z, head_z, ankle_z, knee_z, leg, hand_r, heel, toe, arm, k_leg, own. `anim.body_nums(avatar)` is the same, scaled for a Sized avatar.
+- `own` = any pivot differs from the shared frame (hip 0.42 / 0.8, shoulder 0.68 / 2.2). Every old model and nubi's new body are on the shared frame: they keep the old expressions to the last bit.
+- Rule: a new body rule goes behind `own`. Never multiply the shared-frame path by a factor that "is 1.0 anyway" without re-proving 0 difference.
+- Proof of 0 difference: bake run_v4, run_v5, nubi_ball, mellow_race, mellow_race2 before and after and compare every number of every frame (scratch tools `bakeall.py`, `cmp.py`). Result 2026-12-23: 0 differing fields in loc, yaw, joints, bends, feet, squash, heads, cameras.
+- avatar.json has no ankle, hand or foot numbers. Derived: ankle = max(0.30, 0.83 x half the leg box width), knee halfway hip to ankle, hand radius 0.40 x arm box width, heel 0.41 and toe 0.58 x the leg box depth behind / ahead of the ankle. An avatar.json `"body": {"ankle_z", "knee_z", "hand_r", "heel", "toe", "cheek"}` wins.
+- `KIDS_AVATARS=<folder>` makes the engine and the renderer take `<folder>/<name>/` before `assets/avatars_classic/<name>/`: test new models without touching assets.
+- Plan `"heights": true`: `heights.size_of` returns 1.0 for an own body type (its model already has its size).
+- Cadence: `cad x k_leg^-0.45`, k_leg = sqrt(hip height ratio x leg length ratio). Measured run at 6 studs/s: moko 3.75 steps/s, lolo 3.69, nubi 3.54, mellow 3.48, tali 2.67. Walk: moko 2.53, lolo 2.44, nubi 2.36, mellow 2.32, tali 1.78.
+- Vertical amounts (lift, kick, start and stop dip) use the leg unit `Uv = rest leg length / 0.64`; the bob and the dips use the smaller of body unit and leg unit (`Ub`), the stride the larger (`Ug`).
+- Failed: bob from the leg unit alone gave tali a hip bob of 0.46 studs (8 % of the height) and 42 % in the air. With `Ub`: 0.39 and 33 %.
+- Failed: one unit for everything. Short legs (moko 0.32, mellow 0.40) saturated between straight and folded, the swing foot grazed the ground and `gait_stats` counted 6-7 steps/s.
+- Front reach of a step is capped at 1.56 x gait front x leg length, back reach at what the leg reaches over planted toes (`back_cap`). Without the cap the hips of a short-legged friend drop 0.19 studs in one frame at a braking step.
+- The heel lifts when the ankle is as far behind the hip, in leg lengths, as on the shared frame. With the fixed share of the stance (`flat`) moko stood on the toes a frame late and the knee popped 20 -> 100 -> 20.
+- Sideways lean of a planted leg lifts the sole by ankle height x (1 - cos). Own bodies get the exact height and a sway cap of 0.16 x unit. Old moko still floats 0.03-0.04 in a walk (4.4 "steps/s" in `check`): left alone for the 0-difference rule.
+- Free foot (own bodies): toe pitch scaled by `k_toe`, the foot flattens and then the knee folds until heel and toes clear the ground by 0.05 x Uv. This removes the "planted foot slides" at start and stop, which was a trailing free foot with its toes under the ground.
+- Trap: on the shared frame that fault is still there (tali 2.8 % in mellow_race2 beat 19, nubi's toes 0.07 under the ground in the start crouch of run_v4). Fixing it changes approved bakes (leg and foot bends up to 36 degrees), so it needs the CEO's yes.
+- Measured on the new bodies (bt_run): run slide 0.0-0.8 % of height, start and stop 0.0-0.6 %, walk 0.0-0.3 %, soles -0.018..0.020.
+- `root.pivot` "hips" point of an own body: the same share of the way from hip to shoulder as on the shared frame (`anim.PIVOT_UP`); pivot 3 is still the feet.
+- Floor sit: the drop uses the friend's own legs on an own body (a frame 0.07-0.30 under the floor instead of 0.49). Seated and standing up: lowest point 0.00.
+- Jump, crouch, landing, shock are angles on top of the ground rule (`lowest_point` from the real boxes): they need no body numbers. Measured jump on the new bodies: lowest point 0.00 standing, 0.80-0.90 at the top.
+- Side hug with an own body on either side (`gesture._side_hug_own`, needs `other=`): stand `gesture.hug_distance(a, b)` apart (cheek + cheek + 0.2; cheek = the smaller of half head width and half head depth, so ears and gills may overlap). Lean 3-12 degrees until the cheeks touch.
+- The body rolls about the chest (pivot Torso, z 3.0), not the hips: a lean moves the head only by (head height - 3) x sin. Heads 0.3 apart at 5 degrees when I assumed a hip pivot.
+- Arms are 1.0-1.6 studs: the near hand of a small friend reaches the big friend's near side, not round the back (lolo to mellow: 1.08 short of the middle; mellow to lolo: 0.38 short). The move takes the furthest point it reaches.
+- Trap: a free search over all arm angles sent the far arm up over the head. Give the search limits per arm (near: swing -50..10, raise 30..92; far: swing 20..80, raise 0..20, twist 0..72).
+- Piggyback: `moves/carry.py`, plan verb `{"who": carrier, "do": "piggyback", "carry": rider[, "on": true]}`. The rider follows the carrier's back each frame (post hook reading `carrier.world(t)`), so the carrier can walk or run.
+- A lean of a STANDING body must turn about the hips: move the root by the hip offset and swing the legs by the pitch. Inside a smooth walk `flow._legs` does this itself (`a._flow_wins` tells where); doing both made the feet jump 0.4 studs at the first step.
+- Piggyback measured (mellow carries nubi): carrier slide 0.6 % while walking, rider hands 0.43 from the back of the carrier's head, carrier hands 1.1 short of the rider's feet. It lasts to the end of the beat; climbing down is not written.
+- Failed: the rider at waist height (hips a third up the carrier's back). The carrier's big head hides the rider completely from the front and from 3/4. The rider's chin now sits a quarter under the top of the carrier's head (`HEAD_IN`), hips at most 0.3 above the carrier's shoulders.
+- Failed: carrier arms up to the rider's feet (swing 150, elbow 125). The shoulder skin of the new mellow creases in dark folds; with preserve volume on it also bulges. Arms are limited to swing 95, elbow 105, and the hands no longer reach the feet.
+- Preserve volume on / off, looked at in grey: straight raised arm (high five, 147 degrees, no elbow bend) 0 pixels differ; approved run on the old models 782 of 518 400 pixels differ (thin edges at elbows and knees, no dent); bent raised arm: on is worse.
+- Trap for test clips: a side camera on five friends in a row shows one friend. Stagger them 3.6 studs along the run and use `track_side` size 0.36, az 72 on kids_meadow; kids_track has bunting in front, baseplate is a walled room.
+- Test clips and number tools: `bounce/tools/body_tests/` (`mk_run.py`, `mk_moves.py` write the clips bt_run and bt_moves; `bakeall.py` + `cmp.py` are the 0-difference proof; `nums.py`, `chk.py`, `chk_hug.py` print the numbers).
+- Skinning: `use_deform_preserve_volume` is off (`kids_joints.PRESERVE_VOLUME`, env `KIDS_PRESERVE_VOLUME=1` for the old look).
+- Soft-part capsules (`FLOPS`) and the foot weight band move with the head / hip height of an own body.
+- Resting face: "happy" is a closed smile (close 1.0); "happy_open" is the old soft open smile. The bake stores face values (`act`), so clips with "happy" differ there by 0.7 and nowhere else.
+
 ## Soft parts
 - Ears, tails, gills, scarf end: spring per part in `kids_joints.flop_keys`; hz 2.1 (ears) / 2.8 (tail), `LIFT` 0.11 (swing out as the body drops).
 - Pivots come from avatar.json `"flaps"`; never hard-code them (the character team moves them).
@@ -72,3 +109,25 @@ One fact per line. Values are the ones that work today.
 - Side shot of two runners: put the second in the far lane and ahead, or one hides the other; in a front shot keep side friends 3 studs out and 2.5 behind, size 0.37, so nobody is behind an ear.
 - A side view (az 76-84) needs `"ok": ["BACK"]`, or `check` reports the profile as a back view.
 - Standing soles read 0.02-0.05 studs: the contact shadow counts the first 0.04 x size as contact (added after the last render: not yet seen in a picture).
+
+## New bodies in a film (mellow_race2, 2026-12-23)
+- Rerun `KIDS_AVATARS=<models> python3 bounce/tools/body_tests/fit_film.py <repo>` after every model change (mellow's final model too). It rewrites the plan from the body numbers: row at the ribbon, group hug, shot sizes, faces, `skirt_legs`, `arm_table`. Then `make_video.py check` and `grey`. `studio/reviews/mellow_race2/mkplan.py` is older than the plan: running it wipes these edits (fit_film restores them).
+- Swing, own bodies (`moves/swing.py` `OWN`): sit on the thighs, the hand MIDDLE holds one fixed rope point, the elbow is solved, the lean shrinks until the arm reaches. Ropes: narrowest pair at least cheek + 0.1 that the arm reaches (shoulder + 0.90 x arm). moko and tali get 1.4 (were 1.5 / 1.9). Hand middle to rope: was up to 0.27, now 0.04 at most. lolo's gills (2.7 wide) fit no rope the arm reaches: do not put lolo on a swing.
+- Trap: measuring the hand bottom ("fist") against the rope said 0.12 while the hand middle was 0.27 off. Measure the hand middle (`body_tests/pts.py` `handL` / `handR`).
+- Trap: a check script without `KIDS_AVATARS` reads the OLD body numbers and reports faults that are not there.
+- Tall friend bob (`flow.py` `TALL_BOB` 0.3): only the part of the bob above 0.8 x size is cut. tali run hip bob 0.75 -> 0.57 (steady 0.31, 5 % of the height), walk 0.55 -> 0.43. Other friends: no change.
+- Row of friends: a straight row of four is 12.4 studs wide with ears and gills; a phone frame is 0.56 x its height wide, so each friend is a fifth of the height. Use a zigzag: moko and mellow in front, nubi and lolo 1.1 behind, x gaps 0.9 x (half head + half head) (lolo 0.75). Ears and gills go behind a neighbour, faces stay free. Row 8.8 wide, friends about 30 % taller on screen.
+- Hands of neighbours: at rest a hand middle is 1.2 from the body middle, each degree of arm raise adds 0.015, bent elbows more. Straight row at 3.2: hands met already at the jump's own 14 degrees. `fit_film.py` sets the jump's `open` (new plan key, default 14) and `spread` per friend from the gaps. Now 0.6-0.7 between hand middles (was 0.12-0.17).
+- Group hug (S25-S27): side friends at cheek + cheek - 0.1, `side_hug` with `"arms": "near"` for the middle friend, the rider with `piggyback` `"hold": false`, the next beat starts with `"on": true`. "climb to 1.9" left nubi standing on air with the head inside mellow's head.
+- Arm limit table: `anim.arm_clear` finds `up` from the head box (hand middle may dip 0.10 into the box): nubi 70, moko 77, lolo 80, tali 96, mellow 100. Own bodies always; shared-frame friends only with plan `"arm_table": true` (approved films bake with 0 difference). avatar.json `arm_clear` still wins. Before: nubi's waving hand (99-104 degrees) sat under the hanging ear.
+- Skirt: built hem share 0.95 splits the front hem into a step at every run stride (lolo S22, thigh about 35 degrees forward) and tilts it in the jump (S24). Plan `"skirt_legs": 0.3` (or `KIDS_SKIRT_LEGS`) moves the share back to the torso at load: even hem. Use it for a film where no skirt friend sits.
+- Faces: "proud" has half-shut lids (36) and reads sleepy as a resting face. Resting face is "happy" (open eyes, closed smile).
+- Grey video shows the eye pictures now (`KIDS_GREY_EYES=0` = old flat discs): gaze and lids can be judged in grey.
+- Open mouth in profile: scan the bake for open-mouth faces with the camera 84-96 degrees from the facing; S01 had tali at 94 (az -56 -> -38).
+- Failed: side cameras on a row of friends in a test clip (they hide each other, a tree stands in front); a `feet` close-up at size 0.24 on mellow's short legs shows only thighs (0.13 with `face_y` 0.35 works); neighbours' hands still meet in the S24 jump (mellow and nubi).
+- Phone framing (second round): group shots are limited by the frame WIDTH. Size for a point target: 5.65 / frame height in studs. Stack friends in depth along the view (S01: camera az -66 along the start line, tali in front, four runners behind her) or zigzag them; a diagonal view of runners (S02 az -40, S03 size 0.36) may cut the nearest one.
+- `face_y` on a point-target shot is not the head height on screen: 0.52 put the heads at 70 %, 0.30 at 33 %. 0.38 gives heads near the middle; look at a frame.
+- Arm table, elbow: a lower `up` also gets a straighter elbow (32 - 0.8 x cut, at least 8). The bend pulls the hand toward the head: nubi's waving hand lay on the cheek at elbow 50, now it is out beside the ear.
+- Failed in S27: tali behind lolo (lolo's gills cover her face: tali's face is at gill height, not above); tali walking straight to the group (through the ribbon). Now she hops over the ribbon and lands beside lolo; the five are 11.5 wide, so the last picture is at size 0.29.
+- Failed in S01: az -62 aimed at tali put the camera inside a set piece (frame all beige). Aim at a point on the line and look at frame 1.
+- Trap: tali turned 15 degrees to the S01 camera holds the popper in front of her own face. Yaw 0.

@@ -134,12 +134,17 @@ if os.environ.get("KIDS_JOINTS"):
 if BENDY:
     import kids3d as _kids3d
     _kids3d.JOINTS = "noflop" if os.environ.get("KIDS_FLOP") == "0" else True
+if data.get("skirt_legs") is not None and "KIDS_SKIRT_LEGS" not in os.environ:    # plan "skirt_legs" (kids_joints.add)
+    os.environ["KIDS_SKIRT_LEGS"] = str(data["skirt_legs"])
 rigs = {}
 for name, avatar in data["actors"].items():
     cdir = os.path.join(ROOT, "assets", "avatars_classic", avatar)      # real catalogue shirts/pants
     if LOOK.get("toon") and os.path.isdir(cdir + "_toon") and not os.environ.get("TOON_NO_VARIANT"):              # cartoon looks: a friend's own shape variant
         cdir += "_toon"
     adir = cdir if os.path.isdir(cdir) and not os.environ.get("PAINTED") else os.path.join(ROOT, "assets", "avatars", avatar)
+    _alt = os.environ.get("KIDS_AVATARS")           # models that are not in assets/ yet (test bodies): looked in first
+    if _alt and os.path.exists(os.path.join(_alt, avatar, "avatar.json")):
+        adir = os.path.join(_alt, avatar)
     rig = rbx_import.import_avatar(adir, name)
     rig["root"].rotation_mode = "XYZ"
     s_ = rig["data"].get("render_scale", 1.0)       # opt-in: a smaller body (e.g. "grandma as a kid"); root is at the feet
@@ -874,6 +879,17 @@ def _grey_setup():
         elif max(col) - min(col) < 0.22 and max(col) > 0.3 and who in FRIEND:
             col = [0.8 * f_ + 0.2 * c for f_, c in zip(FRIEND[who], col)]   # pale / grey answer: the friend's own colour
         m.diffuse_color = (col[0], col[1], col[2], 1.0)
+        # eyes keep their picture (pupil, white, glint), so "eyes open" and the gaze can be judged in grey: Workbench
+        # draws the ACTIVE picture node of a material; every other material gets none and stays flat
+        if m.use_nodes and m.node_tree and os.environ.get("KIDS_GREY_EYES", "1") != "0":
+            tex = [nd for nd in m.node_tree.nodes if nd.type == "TEX_IMAGE" and nd.image]
+            eye = who is not None and "eye" in m.name.lower() and tex
+            m.node_tree.nodes.active = tex[0] if eye else None
+            for nd in tex:
+                nd.select = bool(eye)
+            if tex and not eye:                              # (a picture node left active would be drawn)
+                for nd in tex:
+                    nd.image = nd.image if eye else None
     if GREY == "eevee":
         ee.taa_render_samples = 1
         for attr, val in (("use_raytracing", False), ("use_fast_gi", False), ("shadow_ray_count", 1),
@@ -886,7 +902,7 @@ def _grey_setup():
     scene.render.engine = "BLENDER_WORKBENCH"
     sh = scene.display.shading
     sh.light = "STUDIO"
-    sh.color_type = "MATERIAL"
+    sh.color_type = "TEXTURE" if os.environ.get("KIDS_GREY_EYES", "1") != "0" else "MATERIAL"
     sh.show_shadows = True
     sh.shadow_intensity = 0.3
     sh.show_cavity = True
