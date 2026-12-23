@@ -40,7 +40,7 @@ DEFAULT = dict(
     hinge=(0.0, 3.3),         # y, z of the hinge axis in design units (before the head grows): under the ear root
     drop=None,                # how far the middle of the lower lip goes down at s = 1 (None: as the old bowl)
     lip=0.045,                # thickness of the lips in front of the pocket
-    k_lip=0.03,               # roundness of the lip edge
+    k_lip=0.055,              # roundness of the lip edge
     back=0.34,                # the tear and the pocket reach this far behind the lips
     ramp=0.22,                # the floor of the mouth rises to the back over this length
     up=0.085, down=0.10,      # height of the palate / depth of the floor at the middle of the pocket
@@ -49,7 +49,7 @@ DEFAULT = dict(
     y_fade=(0.3, 0.95),       # the chin's weight fades from the muzzle back to the neck between these y
     z_fade=(0.5, 0.85),       # ... and from this depth under the lip line down (the chest never moves)
     fan=1.0,                  # past the corners the two sides of the tear overlap in a fan of this slope
-    tongue=(0.60, 0.17, 0.055),   # half sizes: x W, along y, thick
+    tongue=(0.52, 0.15, 0.05) ,   # half sizes: x W, along y, thick
 )
 
 
@@ -154,7 +154,7 @@ class Hinge:
                       (b[:, 2] - self.zline(b[:, 0])) - self.fan * self._ex(b), ka)
             t_ = self.tongue(b)
             tg[inb] = t_
-            fU[inb], fL[inb] = ua, smin(lb, t_, 0.02 * self.hs)
+            fU[inb], fL[inb] = ua, smin(lb, t_, 0.04 * self.hs)
         return fU, qU, fL, qL, tg
 
     def field(self, p, s):

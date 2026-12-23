@@ -39,13 +39,12 @@ for v in ("front", "tq", "side"):
     if have("head_shut_%s.png" % v):
         grid([[im("head_%s_%s.png" % (s, v))] for s in ST], [["%s, %s: BEFORE | AFTER" % (s, v)] for s in ST],
              "%s-head-%s.jpg" % (pre, v))
-if have("lip_shut.png"):
-    grid([[im("lip_%s.png" % s)] for s in ST], [["%s, muzzle from the side: BEFORE | AFTER" % s] for s in ST], pre + "-lip.jpg")
+if have("lip_shut_a.png"):
+    grid([[im("lip_%s_%s.png" % (s, t)) for s in ST] for t in "ba"],
+         [["%s %s, muzzle from the side" % ("BEFORE" if t == "b" else "AFTER", s) for s in ST] for t in "ba"], pre + "-lip.jpg")
 if have("phone_shut_front.png"):
     grid([[im("phone_%s_%s.png" % (s, v)) for v in ("front", "tq", "side")] for s in ("shut", "open", "laugh")],
          [["%s %s: BEFORE | AFTER" % (s, v) for v in ("front", "tq", "side")] for s in ("shut", "open", "laugh")], pre + "-phone.jpg")
-if have("strip_00.png"):
-    fr = [im("strip_%02d.png" % f) for f in range(12)]
-    w = fr[0].width // 2
-    grid([[f.crop((i * w, 0, i * w + w, f.height)) for f in fr] for i in (0, 1)],
-         [["%s f%d" % (t, f) for f in range(12)] for t in ("BEFORE", "AFTER")], pre + "-strip.jpg")
+if have("strip_00_a.png"):
+    grid([[im("strip_%02d_%s.png" % (f, t)) for f in range(12)] for t in "ba"],
+         [["%s f%d" % ("BEFORE" if t == "b" else "AFTER", f) for f in range(12)] for t in "ba"], pre + "-strip.jpg")

@@ -878,10 +878,14 @@ def build(name):
     C = colour_at(Vs, dist)
     if hm:                                        # inside = the points that are not on the shut head's skin
         f0_ = chunked(shut_f, Vs)
-        tg_a = smoothstep(0.012, 0.002, tg_d) * low_
-        a = smoothstep(0.010, 0.022, -f0_) * (1 - tg_a)
+        tg_a = smoothstep(0.02, 0.0, tg_d) * low_
+        a = smoothstep(0.012, 0.03, -f0_) * (1 - tg_a)
         near_ = np.abs(Vs[:, 0]) < hm.hi[0]
         a, tg_a = a * near_, tg_a * near_
+        for _ in range(2):                        # a soft edge: the colour steps along the lip rim were saw teeth
+            a = 0.5 * a + 0.5 * nb_mean(a[:, None], E, len(V))[:, 0]
+            tg_a = 0.5 * tg_a + 0.5 * nb_mean(tg_a[:, None], E, len(V))[:, 0]
+        a = a * (1 - tg_a)
         C = C * (1 - tg_a[:, None]) + lin("#FF8FA3") * tg_a[:, None]
         dt = np.where(low_, tg_d, 1.0)
     else:
@@ -958,7 +962,7 @@ def build(name):
         hkey("close", Vs)
         Pw = hm.pose(Vs, low_, 1.9)
         Pw[:, 0] += 0.06 * xs_ * g_s
-        Pw[:, 2] += 0.12 * lift
+        Pw[:, 2] += 0.3 * lift
         hkey("wide", Pw)
     # shut: squeeze the cavity onto the lip line, even out the folded quads, press a thin groove = the smile line
     Pc = V.copy()
@@ -1007,7 +1011,7 @@ def build(name):
     if hm:
         Po = hm.pose(Vs, low_, 1.35)
         Po[:, 0] += mouth_move("o", xs_, zs_h, fy_s)[0]
-        Po[:, 2] += 0.1 * lift
+        Po[:, 2] += 0.6 * lift
         hkey("o", Po)
     else:
         oz, oy = open_dz(-0.35, -0.1)

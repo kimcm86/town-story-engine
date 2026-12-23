@@ -7,6 +7,7 @@ Every picture shows before on the left and after on the right. Writes into <out 
     phone_<state>_<view>.png  the whole friend at 180 x 320 each
     strip_<00..11>.png        the mouth opening and closing, from the side
     lip_<state>.png           the muzzle from the side, very large
+(lip and strip are closer than a head is wide: they come as two pictures, ..._b.png and ..._a.png)
 parts: any of head,lip,phone,strip (each picture takes about 15 s: keep one run under 10 minutes).
 tools/jaw2_sheet.py puts them on sheets.
 """
@@ -74,8 +75,18 @@ def shot(path, az, scale, z, rx, ry, dx=0.0):
     """Both builds in one picture: before on the left half, after on the right."""
     for i in (0, 1):
         rigs[i]["root"].rotation_euler = (0, 0, math.radians(az))
-    cam_d.ortho_scale = 2 * scale                    # each half shows `scale` studs
-    cam.location = (-0.5 * SPAN + dx, 40, z)
+    if scale < 3.3:                                  # closer than a head is wide: one picture for each build
+        rigs[1]["root"].location = (-12.0, 0, 0)
+        for i, t in enumerate("ba"):
+            cam_d.ortho_scale = scale
+            cam.location = (-12.0 * i + dx, 40, z)
+            sc.render.resolution_x, sc.render.resolution_y = rx, ry
+            sc.render.filepath = os.path.join(out, path.replace(".png", "_%s.png" % t))
+            bpy.ops.render.render(write_still=True)
+        return
+    rigs[1]["root"].location = (-scale, 0, 0)        # each half shows `scale` studs, one build in each
+    cam_d.ortho_scale = 2 * scale
+    cam.location = (-0.5 * scale + dx, 40, z)
     sc.render.resolution_x, sc.render.resolution_y = 2 * rx, ry
     sc.render.filepath = os.path.join(out, path)
     bpy.ops.render.render(write_still=True)
@@ -99,7 +110,7 @@ if "phone" in PARTS:
     for st in ("shut", "open", "laugh"):
         faces(FACES[st])
         for vn, az in VIEWS:
-            shot("phone_%s_%s.png" % (st, vn), az, 3.375, 2.75, 180, 320)
+            shot("phone_%s_%s.png" % (st, vn), az, 3.375, 2.9, 180, 320)
 if "strip" in PARTS:
     n = 12
     for f in range(n):                                # shut -> open -> shut, eased
