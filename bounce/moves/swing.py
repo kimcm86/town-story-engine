@@ -68,8 +68,8 @@ def _shape(avatar):
     if sh:
         corners, parts, th = sh
         import json
-        d = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "assets",
-                                        "avatars_classic", str(avatar), "avatar.json")))
+        import joints
+        d = json.load(open(joints.avatar_file(avatar)))
         pv = d["pivots"]["Right Arm"]
         fist = d.get("fist")
         f0 = (fist[0] - pv[0], fist[1] - pv[1], fist[2] - pv[2]) if fist else (0.45, 0.1, -1.3)

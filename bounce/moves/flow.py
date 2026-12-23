@@ -99,8 +99,13 @@ def _near(yaw, cur):
     return yaw
 
 
-def traits(name):
-    """Per-friend variation (stable, from the name)."""
+CAD_LEG = 0.45       # own body types: steps a second x (leg length against the shared frame) ^ -this, so short legs
+                     # step quicker and long legs slower at the same speed (a race shot: all friends at 6 studs/s)
+
+
+def traits(name, avatar=None):
+    """Per-friend variation (stable, from the name). avatar: the friend's body numbers join in (step rate by leg
+    length); a friend on the shared body frame gets exactly the name's values."""
     s = zlib.crc32(("flow:" + name).encode())
     r = [((s >> k) & 255) / 255.0 for k in (0, 8, 16, 24)]
     tr = dict(phase=2.0 * r[0], cad=0.97 + 0.06 * r[1], bounce=0.9 + 0.2 * r[2], arm=0.9 + 0.2 * r[3],
@@ -108,6 +113,9 @@ def traits(name):
               lean=0.0, tilt=0.0, sink=1.0, lift=0.9 + 0.2 * r[0], elbow=0.0, asym=-0.08 + 0.16 * r[3],
               twist=1.0)
     tr.update(STYLES.get(name, {}))
+    B = anim.body_nums(str(avatar)) if avatar is not None else None
+    if B and B["own"]:
+        tr["cad"] *= B["k_leg"] ** -CAD_LEG
     return tr
 
 
@@ -174,9 +182,9 @@ def _leg_lows(eul, avatar):
     return out
 
 
-def abs_phase(name, gait, T, table=None):
+def abs_phase(name, gait, T, table=None, avatar=None):
     """Stride phase of friend `name` at story time T while running at the gait's full speed."""
-    tr = traits(name)
+    tr = traits(name, avatar)
     G = (table or GAITS)[gait]
     return tr["phase"] + min(G.get("cad_max", 99.0), tr["cad"] / G["step"]) * T
 
@@ -250,7 +258,7 @@ def chain(a, legs, scene=None, T0=0.0, start="stand", through=False, dur=None, b
     stop between legs. Returns the time the trip ends (the stop, or the end of the beat)."""
     dur = scene.duration if (dur is None and scene is not None) else (dur or 4.0)
     t0 = max(0.0, legs[0]["t"])
-    tr = traits(a.name)
+    tr = traits(a.name, a.avatar)
     L = leg_len(a.avatar)
     size = getattr(a, "size", 1.0)                   # plan "heights": bounce and leap height grow with the friend
     x0, y0, yaw0 = a.value("root.x", t0), a.value("root.y", t0), a.value("root.yaw", t0)
@@ -380,7 +388,7 @@ def chain(a, legs, scene=None, T0=0.0, start="stand", through=False, dur=None, b
     # phase ends: start standing = a whole number; stop = a whole number; through = the story-time phase
     i_free = min(n - 1, leaps[-1][1] + 2) if leaps else 0
     if start == "moving":
-        p_start = abs_phase(a.name, legs[0]["gait"], T0 + t0, TAB)
+        p_start = abs_phase(a.name, legs[0]["gait"], T0 + t0, TAB, a.avatar)
     else:
         p_start = float(int(tr["phase"]))              # which foot starts differs per friend
     if i_free == 0:
@@ -388,7 +396,7 @@ def chain(a, legs, scene=None, T0=0.0, start="stand", through=False, dur=None, b
     else:
         base, span = ph[i_free], ph[-1] - ph[i_free]
     if through:
-        want = abs_phase(a.name, legs[-1]["gait"], T0 + t_end, TAB) - p_start - base
+        want = abs_phase(a.name, legs[-1]["gait"], T0 + t_end, TAB, a.avatar) - p_start - base
         m = round((span - want) / 2.0)
         want += 2 * m
     else:
@@ -694,6 +702,9 @@ def _xzy(M):
     return math.atan2(-M[1][2], M[1][1]), math.atan2(-M[2][0], M[0][0]), c
 
 
+FRONT_LEG = 0.8 / 0.512   # own body types: a foot lands at most gait front x this x the leg (hip to ankle) ahead of the
+                          # hip: the shared frame's own proportion (hip height 0.8, leg 0.512)
+SWAY_MAX = 0.16       # own body types: the hips sway at most this x the hip height to each side
 STOP_BACK = 6.0       # degrees the torso leans back on the bracing step of a stop
 
 
@@ -723,6 +734,22 @@ def _jointed_layer(C):
     h_a = e_[2] - sL["tip"][2]                         # ankle above the sole
     bh, bt = e_[1] - sL["heel"][1], sL["toe"][1] - e_[1]
     Hs = U - floor                                     # hip above the ground, standing
+    # own body types (2026-12-23): the stride (front / back reach) stays in hip heights, but everything that goes
+    # up and down (bob, hip drop, foot lift, heel kick, start and stop crouch) is measured in LEG lengths, and the
+    # hips sway by their own width. On the shared frame Uv = Us = U and kv = 1.0: the approved run is untouched.
+    B_ = anim.body_nums(a.avatar)
+    if B_ and B_["own"]:
+        Uv = Lrest / 0.64                              # (shared frame: leg 0.512 = 0.64 x hip height 0.8)
+        Us = U * (B_["hip_x"] / B_["hip_z"]) / (0.42 / 0.8)
+    else:
+        Uv = Us = U
+    kv = Uv / U
+    Ug = max(U, Uv)                                    # stride unit: long legs under a short body reach further
+    Ub = min(U, Uv)                                    # bob unit: ... but do not bounce higher for it
+    own = bool(B_ and B_["own"])
+    clear = own                                        # (the free-foot rules below: own body types only, so the
+                                                       # approved motion of friends on the shared frame is identical)
+    k_toe = min(1.0, Uv / (bt / 0.45)) if own else 1.0     # a long foot on a short leg points less in the swing
     pivs = {k: parts[leg_name[k]][0] for k in (0, 1)}  # hips relative to the torso middle
     ph0, ph1 = ph[0], ph[-1]
     moving = start == "moving"
@@ -812,6 +839,17 @@ def _jointed_layer(C):
         return x, y, hd
 
     turns = {}
+    caps = {}
+
+    def back_cap(G):
+        """Own body types: how far behind the hip the ankle's ground spot can be at the push-off (the heel is up
+        by the gait's toe angle, the leg nearly straight)."""
+        if id(G) not in caps:
+            f_ = math.radians(G["toe"])
+            az_ = bt * math.sin(f_) + h_a * math.cos(f_)            # the ankle above the ground on the toes
+            dz_ = max(0.0, Hs * (1 - (1 - G["hip"]) * kv) - az_)
+            caps[id(G)] = 0.92 * (math.sqrt(max(0.0, Lrest * Lrest - dz_ * dz_)) + bt + h_a * math.sin(f_) - bt * math.cos(f_))
+        return caps[id(G)]
 
     def turn(cn):
         """One contact of one foot (cn = the stride phase with this foot under the hip)."""
@@ -822,6 +860,11 @@ def _jointed_layer(C):
             vary = 1.0 + 0.06 * _noise(a.name, cn, 3)
             lf = G["front"] * U * (1 + 0.4 * be) * vary
             lb = G["back"] * U * (1 - 0.3 * be)
+            if own:                                    # a short leg cannot land as far ahead of the hip as the
+                lf0 = min(G["front"] * Ug, FRONT_LEG * G["front"] * Lrest)    # shared legs do (the hips would
+                lf = lf0 * (1 + 0.4 * be) * vary                             # fall onto the ankle): the same
+                lb = min((G["front"] + G["back"]) * Ug - lf0, back_cap(G)) * (1 - 0.3 * be)   # contact, more of it
+                                                       # behind, as far as the leg reaches over the planted toes
             wb, wf = reach(cn, -1.0, lf, 0.5), reach(cn, 1.0, lb, 0.62)
             pa, pb = cn - wb, cn + wf
             sc = s_of_phase(cn)
@@ -845,6 +888,9 @@ def _jointed_layer(C):
         X = tj["A"] - sp
         us = max(0.0, min(1.0, (sp - tj["sc"] + tj["lf"]) / (tj["lf"] + tj["lb"])))   # by where the hip is
         uh, ut = 0.16, G["flat"]
+        if own:                                        # the heel lifts when the ankle is as far behind the hip, in
+            fb_ = (G["flat"] * (G["front"] + G["back"]) - G["front"]) * FRONT_LEG      # leg lengths, as on the
+            ut = max(uh + 0.06, min(ut, (tj["lf"] + fb_ * Lrest) / (tj["lf"] + tj["lb"])))   # shared frame
         if us < uh:
             phi = -G["heel"] * tj["amp"] * (1 - _smooth(us / uh))
             dy, dz = _rot2(-bh, -h_a, math.radians(-phi))
@@ -890,12 +936,15 @@ def _jointed_layer(C):
         G = t1_["G"]
         ground = abs(t1_["A"] - t0_["A"])
         kl = max(0.0, min(1.0, ground / (1.2 * U)))
-        lift = G["lift"] * U * tr["lift"] * (0.35 + 0.65 * kl) * min(1.0, ground / (0.15 * U)) \
+        lift = G["lift"] * Uv * tr["lift"] * (0.35 + 0.65 * kl) * min(1.0, ground / (0.15 * U)) \
             * (1.0 + 0.10 * _noise(a.name, j1, 1))
-        kick = G.get("kick", 0.0) * U * tr["lift"] * kl * math.sin(math.pi * min(1.0, u / 0.62)) ** 2    # heel folds up behind
+        kick = G.get("kick", 0.0) * Uv * tr["lift"] * kl * math.sin(math.pi * min(1.0, u / 0.62)) ** 2    # heel folds up behind
         z = z0 + (z1 - z0) * _smooth(u) + lift * math.sin(math.pi * u ** 0.8) ** 2 + kick * (1 - u)
-        phi = p0 * (1 - _smooth(u / 0.5)) + (10.0 + 90.0 * G.get("kick", 0.0)) * kl * math.sin(math.pi * min(1.0, u / 0.7)) ** 2 \
+        phi = p0 * (1 - _smooth(u / 0.5)) + (10.0 + 90.0 * G.get("kick", 0.0)) * k_toe * kl * math.sin(math.pi * min(1.0, u / 0.7)) ** 2 \
             + p1 * _smooth((u - 0.55) / 0.45)
+        if clear:                                      # the free foot clears the ground with heel and toes
+            lowest = z + min(_rot2(-bh, -h_a, math.radians(-phi))[1], _rot2(bt, -h_a, math.radians(-phi))[1])
+            z += max(0.0, 0.07 * Uv * min(1.0, 8.0 * u * (1 - u)) - lowest)
         return y, z, phi, 0.0, u, ((t0_, 1.0 - _smooth(u)), (t1_, _smooth(u)))
 
     # ---- step sounds exactly on the contacts, a small puff on a push-off only now and then
@@ -1024,7 +1073,9 @@ def _jointed_layer(C):
         s_now = s_of_phase(pc)
         p["root.x"] -= mx * math.cos(yw) - my * math.sin(yw)
         p["root.y"] -= mx * math.sin(yw) + my * math.cos(yw)
-        swx = -G.get("sway", 0.0) * U * W * math.cos(math.pi * pc) * tr["roll"] * (1 - q) * wr   # over the planted foot
+        swx = -G.get("sway", 0.0) * Us * W * math.cos(math.pi * pc) * tr["roll"] * (1 - q) * wr   # over the planted foot
+        if own:                                                     # (a leg has no sideways ankle: more sway than
+            swx = max(-SWAY_MAX * U, min(SWAY_MAX * U, swx))        # this tips the sole on its edge)
         p["root.x"] += swx * math.cos(yw)
         p["root.y"] += swx * math.sin(yw)
         hips = {k: (hips[k][0] - mx + swx, hips[k][1] - my, hips[k][2]) for k in (0, 1)}
@@ -1040,18 +1091,18 @@ def _jointed_layer(C):
             ft[k] = (ya + cy_, za, phi, con, u_, xr)
         # ---- hip height: what the gait wants, but never more than a planted leg can reach
         cosv = math.cos(2 * math.pi * (pc - 0.05))
-        bob = G["bob"] * U * W * var_b
+        bob = G["bob"] * Ub * W * var_b
         if G["bob"] > 0:
             bob *= tr["sink"] if cosv > 0 else tr["bounce"] * G.get("bob_up", G["bob"]) / G["bob"]
-        H = Hs * (1 - W * (1 - G["hip"])) - bob * cosv
+        H = Hs * (1 - W * (1 - G["hip"]) * kv) - bob * cosv
         dip = 0.0
         if not moving:                                              # start: 3-4 frames of crouch, then the push
             u = tt - t0
             if 0 < u < 0.5:                                         # (0.34 U: the head comes down 9 %; 0.17 was not seen; 0.40 slides a foot)
-                dip += 0.34 * U * _smooth(u / 0.15) * (1 - _smooth((u - 0.17) / 0.10))
+                dip += 0.34 * Ub * _smooth(u / 0.15) * (1 - _smooth((u - 0.17) / 0.10))
         if not through and tt > t_brace[0] - 0.13:                  # stop: the weight shows AFTER the bracing foot
             u = tt - t_brace[0] + 0.13                              # lands: lowest 2-3 frames later, up again in 9
-            dip = max(dip, 0.26 * U * max(0.5, B_END) * _smooth(u / 0.1) * (1 - _smooth((u - 0.2) / 0.40)))   # (a
+            dip = max(dip, 0.26 * Ub * max(0.5, B_END) * _smooth(u / 0.1) * (1 - _smooth((u - 0.2) / 0.40)))   # (a
             # two-step run starts and stops at once: the deeper of the two, never both)
         H -= dip
         Lm = Lrest * (1 - 0.015 * W)
@@ -1059,6 +1110,9 @@ def _jointed_layer(C):
         for k in (0, 1):
             dy = ft[k][0] - hips[k][1]
             room = ft[k][1] + math.sqrt(max(1e-6, Lm * Lm - min(dy * dy, Lm * Lm * 0.98))) - hzl[k]
+            if own:                                                 # a leg that also reaches sideways (hips that
+                c_ = math.cos(math.atan2(ft[k][5] - hips[k][0], max(0.3 * U, H)))     # sway wide over the foot) is
+                room = ft[k][1] - h_a + (room + hzl[k] - ft[k][1] + h_a) * c_ - hzl[k]   # shorter straight down
             if ft[k][3] < 0.5:                                      # a free foot lets go of the hips: just after the
                 u_ = ft[k][4]                                       # push-off and until it reaches for the ground
                 room += U * (_smooth(u_ / 0.2) * (1 - _smooth((u_ - 0.72) / 0.28)))
@@ -1073,7 +1127,7 @@ def _jointed_layer(C):
                     if abs(dy) < dmin:
                         lo_ = ft[k][1] + math.sqrt(dmin * dmin - dy * dy) - hzl[k]
                         Zr = max(Zr, min(lo_, Zr + dip))
-        Z0 = Hs * (1 - W * (1 - G["hip"])) - (hzl[0] + hzl[1]) / 2   # head: rides the bob at a third
+        Z0 = Hs * (1 - W * (1 - G["hip"]) * kv) - (hzl[0] + hzl[1]) / 2   # head: rides the bob at a third
         p["head.lift"] = p.get("head.lift", 0.0) + max(-0.2, min(0.2, -G.get("head_ride", 0.8) * (Zr - Z0) / max(1e-6, size))) * W * (1 - q)
         # ---- legs: hip, knee and ankle angles from where the ankle has to be
         tot_pitch = p["torso.pitch"]
@@ -1085,10 +1139,22 @@ def _jointed_layer(C):
                 top = hzw - 0.42 * Lrest                            # the knee stays below it, the shank folds
                 if za > top:
                     za = top - 0.5 * (za - top) / (1.0 + (za - top) / (0.1 * U)) * 0 + 0.0 if False else top + 0.06 * U * math.tanh((za - top) / (0.06 * U))
+                if clear:                                           # ... and never drags its toes or heel through
+                    need = 0.05 * Uv * min(1.0, 6.0 * _u * (1 - _u))    # the ground: under a crouching body (start,
+                    low_ = lambda z_, f_: z_ + min(_rot2(-bh, -h_a, math.radians(-f_))[1], _rot2(bt, -h_a, math.radians(-f_))[1])
+                    for _ in range(14):                             # stop) the foot flattens first, then the knee
+                        if low_(za, phi) >= need:                   # folds as far as it can
+                            break
+                        phi *= 0.7
+                    if low_(za, phi) < need:
+                        za = min(za + need - low_(za, phi), max(za, hzw - DMIN * (l1 + l2)))
             dx = xr - hips[k][0]                                    # the foot stays on its spot, also sideways
             dy, dz = ya - hy, hzw - za
             psi = math.atan2(dx, max(0.3 * U, hzw))                  # (the sole, not the ankle, stays put)
-            dz = dz / math.cos(psi)
+            if own:                                                 # (exactly: the sole is h_a below the ankle
+                dz = (dz + h_a) / math.cos(psi) - h_a               # along the leaning leg)
+            else:
+                dz = dz / math.cos(psi)
             d = math.hypot(dy, dz)
             dd = max(DMIN * (l1 + l2), min(Lm, d))
             if d > 1e-9 and abs(dd - d) > 1e-9:
@@ -1133,6 +1199,7 @@ def _jointed_layer(C):
         fcache[key] = low_feet
 
     a.post.append(_legs)
+    a._flow_wins = getattr(a, "_flow_wins", []) + [(t0, t_fin, moving, through)]   # for moves that lean a standing body (carry.py)
 
     def feet(tt):
         """[(x, y, sole height, planted)] of both feet in root space at tt (contact shadows, checks)."""

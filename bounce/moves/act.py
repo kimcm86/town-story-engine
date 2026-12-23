@@ -305,7 +305,8 @@ def _ear_room(a):
     av = getattr(a, "avatar", None)
     if av not in _EARS:
         import json
-        pth = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "assets", "avatars_classic", str(av), "avatar.json")
+        import joints
+        pth = joints.avatar_file(av)
         try:
             _EARS[av] = 12.0 if any("Ear" in k for k in (json.load(open(pth)).get("flaps") or {})) else 0.0
         except Exception:

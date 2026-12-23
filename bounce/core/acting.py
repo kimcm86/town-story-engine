@@ -46,7 +46,8 @@ _AV = {}
 
 def avatar_info(avatar):
     if avatar not in _AV:
-        p = os.path.join(ROOT, "assets", "avatars_classic", avatar, "avatar.json")
+        import joints
+        p = joints.avatar_file(avatar)
         d = json.load(open(p)) if os.path.exists(p) else {}
         sc = d.get("render_scale", 1.0)
         box = (d.get("boxes") or {}).get("Head")

@@ -358,6 +358,7 @@ def sit(a, t, seat=None, scene=None, face=None):
                                 color=seat.get("color", P["box_color"])))
     hopping = h + 1.5 >= 2.8
     floor_sit = h < 0.05
+    own_body = bool((anim.body_nums(a.avatar) or {}).get("own"))
     ap, sp, lp, ip = P["antic_pitch"], P["sit_pitch"], P["land_pitch"], P["impact_pitch"]
     st = P["leg_stagger_fr"] * F
     dd = (P["hop_fr"] if hopping else P["drop_fr"]) * F
@@ -416,6 +417,10 @@ def sit(a, t, seat=None, scene=None, face=None):
                 wr = pose["rleg.swing"] - pose["torso.pitch"]
                 wv = 0.65 * max(wl, wr) + 0.35 * min(wl, wr)
                 q["lleg.swing"] = q["rleg.swing"] = wv + pose["torso.pitch"]
+                if own_body:                        # an own body type: the same drop on its own legs (the block
+                    e_ = anim.joint_eulers(pose)    # legs are 2 studs long: a short-legged friend sank half a
+                    return (-anim.lowest_point(anim.joint_eulers(q), a.avatar)      # stud into the floor for a frame)
+                            + anim.lowest_point(e_, a.avatar) - anim.lowest_point(e_))
                 return -anim.lowest_point(anim.joint_eulers(q))
             u = (tt - ta) / (tl - ta)
             if not hopping:

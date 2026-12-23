@@ -24,6 +24,43 @@ One fact per line. Values are the ones that work today.
 - Raised floors: `climb_to` sets `a.floor_fn`; each feet entry gets the floor height as a 5th value; dust of `jump` / `hop` / `count3` starts there (`_fx_on_floor`).
 - Trap: `_ground_z` samples the ground 1.9 studs beside the friend. On a raised path or a stone it returns the grass level and the shadow is hidden under the surface. `_floor_at` casts a ray straight down through the friend's own body instead.
 
+## Body types (own frames, 2026-12-23)
+- `core/joints.py body(data)` gives one friend's numbers from avatar.json pivots and boxes: hip_x, hip_z, sh_x, sh_z, head_z, ankle_z, knee_z, leg, hand_r, heel, toe, arm, k_leg, own. `anim.body_nums(avatar)` is the same, scaled for a Sized avatar.
+- `own` = any pivot differs from the shared frame (hip 0.42 / 0.8, shoulder 0.68 / 2.2). Every old model and nubi's new body are on the shared frame: they keep the old expressions to the last bit.
+- Rule: a new body rule goes behind `own`. Never multiply the shared-frame path by a factor that "is 1.0 anyway" without re-proving 0 difference.
+- Proof of 0 difference: bake run_v4, run_v5, nubi_ball, mellow_race, mellow_race2 before and after and compare every number of every frame (scratch tools `bakeall.py`, `cmp.py`). Result 2026-12-23: 0 differing fields in loc, yaw, joints, bends, feet, squash, heads, cameras.
+- avatar.json has no ankle, hand or foot numbers. Derived: ankle = max(0.30, 0.83 x half the leg box width), knee halfway hip to ankle, hand radius 0.40 x arm box width, heel 0.41 and toe 0.58 x the leg box depth behind / ahead of the ankle. An avatar.json `"body": {"ankle_z", "knee_z", "hand_r", "heel", "toe", "cheek"}` wins.
+- `KIDS_AVATARS=<folder>` makes the engine and the renderer take `<folder>/<name>/` before `assets/avatars_classic/<name>/`: test new models without touching assets.
+- Plan `"heights": true`: `heights.size_of` returns 1.0 for an own body type (its model already has its size).
+- Cadence: `cad x k_leg^-0.45`, k_leg = sqrt(hip height ratio x leg length ratio). Measured run at 6 studs/s: moko 3.75 steps/s, lolo 3.69, nubi 3.54, mellow 3.48, tali 2.67. Walk: moko 2.53, lolo 2.44, nubi 2.36, mellow 2.32, tali 1.78.
+- Vertical amounts (lift, kick, start and stop dip) use the leg unit `Uv = rest leg length / 0.64`; the bob and the dips use the smaller of body unit and leg unit (`Ub`), the stride the larger (`Ug`).
+- Failed: bob from the leg unit alone gave tali a hip bob of 0.46 studs (8 % of the height) and 42 % in the air. With `Ub`: 0.39 and 33 %.
+- Failed: one unit for everything. Short legs (moko 0.32, mellow 0.40) saturated between straight and folded, the swing foot grazed the ground and `gait_stats` counted 6-7 steps/s.
+- Front reach of a step is capped at 1.56 x gait front x leg length, back reach at what the leg reaches over planted toes (`back_cap`). Without the cap the hips of a short-legged friend drop 0.19 studs in one frame at a braking step.
+- The heel lifts when the ankle is as far behind the hip, in leg lengths, as on the shared frame. With the fixed share of the stance (`flat`) moko stood on the toes a frame late and the knee popped 20 -> 100 -> 20.
+- Sideways lean of a planted leg lifts the sole by ankle height x (1 - cos). Own bodies get the exact height and a sway cap of 0.16 x unit. Old moko still floats 0.03-0.04 in a walk (4.4 "steps/s" in `check`): left alone for the 0-difference rule.
+- Free foot (own bodies): toe pitch scaled by `k_toe`, the foot flattens and then the knee folds until heel and toes clear the ground by 0.05 x Uv. This removes the "planted foot slides" at start and stop, which was a trailing free foot with its toes under the ground.
+- Trap: on the shared frame that fault is still there (tali 2.8 % in mellow_race2 beat 19, nubi's toes 0.07 under the ground in the start crouch of run_v4). Fixing it changes approved bakes (leg and foot bends up to 36 degrees), so it needs the CEO's yes.
+- Measured on the new bodies (bt_run): run slide 0.0-0.8 % of height, start and stop 0.0-0.6 %, walk 0.0-0.3 %, soles -0.018..0.020.
+- `root.pivot` "hips" point of an own body: the same share of the way from hip to shoulder as on the shared frame (`anim.PIVOT_UP`); pivot 3 is still the feet.
+- Floor sit: the drop uses the friend's own legs on an own body (a frame 0.07-0.30 under the floor instead of 0.49). Seated and standing up: lowest point 0.00.
+- Jump, crouch, landing, shock are angles on top of the ground rule (`lowest_point` from the real boxes): they need no body numbers. Measured jump on the new bodies: lowest point 0.00 standing, 0.80-0.90 at the top.
+- Side hug with an own body on either side (`gesture._side_hug_own`, needs `other=`): stand `gesture.hug_distance(a, b)` apart (cheek + cheek + 0.2; cheek = the smaller of half head width and half head depth, so ears and gills may overlap). Lean 3-12 degrees until the cheeks touch.
+- The body rolls about the chest (pivot Torso, z 3.0), not the hips: a lean moves the head only by (head height - 3) x sin. Heads 0.3 apart at 5 degrees when I assumed a hip pivot.
+- Arms are 1.0-1.6 studs: the near hand of a small friend reaches the big friend's near side, not round the back (lolo to mellow: 1.08 short of the middle; mellow to lolo: 0.38 short). The move takes the furthest point it reaches.
+- Trap: a free search over all arm angles sent the far arm up over the head. Give the search limits per arm (near: swing -50..10, raise 30..92; far: swing 20..80, raise 0..20, twist 0..72).
+- Piggyback: `moves/carry.py`, plan verb `{"who": carrier, "do": "piggyback", "carry": rider[, "on": true]}`. The rider follows the carrier's back each frame (post hook reading `carrier.world(t)`), so the carrier can walk or run.
+- A lean of a STANDING body must turn about the hips: move the root by the hip offset and swing the legs by the pitch. Inside a smooth walk `flow._legs` does this itself (`a._flow_wins` tells where); doing both made the feet jump 0.4 studs at the first step.
+- Piggyback measured (mellow carries nubi): carrier slide 0.6 % while walking, rider hands 0.43 from the back of the carrier's head, carrier hands 1.1 short of the rider's feet. It lasts to the end of the beat; climbing down is not written.
+- Failed: the rider at waist height (hips a third up the carrier's back). The carrier's big head hides the rider completely from the front and from 3/4. The rider's chin now sits a quarter under the top of the carrier's head (`HEAD_IN`), hips at most 0.3 above the carrier's shoulders.
+- Failed: carrier arms up to the rider's feet (swing 150, elbow 125). The shoulder skin of the new mellow creases in dark folds; with preserve volume on it also bulges. Arms are limited to swing 95, elbow 105, and the hands no longer reach the feet.
+- Preserve volume on / off, looked at in grey: straight raised arm (high five, 147 degrees, no elbow bend) 0 pixels differ; approved run on the old models 782 of 518 400 pixels differ (thin edges at elbows and knees, no dent); bent raised arm: on is worse.
+- Trap for test clips: a side camera on five friends in a row shows one friend. Stagger them 3.6 studs along the run and use `track_side` size 0.36, az 72 on kids_meadow; kids_track has bunting in front, baseplate is a walled room.
+- Test clips and number tools: `bounce/tools/body_tests/` (`mk_run.py`, `mk_moves.py` write the clips bt_run and bt_moves; `bakeall.py` + `cmp.py` are the 0-difference proof; `nums.py`, `chk.py`, `chk_hug.py` print the numbers).
+- Skinning: `use_deform_preserve_volume` is off (`kids_joints.PRESERVE_VOLUME`, env `KIDS_PRESERVE_VOLUME=1` for the old look).
+- Soft-part capsules (`FLOPS`) and the foot weight band move with the head / hip height of an own body.
+- Resting face: "happy" is a closed smile (close 1.0); "happy_open" is the old soft open smile. The bake stores face values (`act`), so clips with "happy" differ there by 0.7 and nowhere else.
+
 ## Soft parts
 - Ears, tails, gills, scarf end: spring per part in `kids_joints.flop_keys`; hz 2.1 (ears) / 2.8 (tail), `LIFT` 0.11 (swing out as the body drops).
 - Pivots come from avatar.json `"flaps"`; never hard-code them (the character team moves them).

@@ -140,6 +140,9 @@ for name, avatar in data["actors"].items():
     if LOOK.get("toon") and os.path.isdir(cdir + "_toon") and not os.environ.get("TOON_NO_VARIANT"):              # cartoon looks: a friend's own shape variant
         cdir += "_toon"
     adir = cdir if os.path.isdir(cdir) and not os.environ.get("PAINTED") else os.path.join(ROOT, "assets", "avatars", avatar)
+    _alt = os.environ.get("KIDS_AVATARS")           # models that are not in assets/ yet (test bodies): looked in first
+    if _alt and os.path.exists(os.path.join(_alt, avatar, "avatar.json")):
+        adir = os.path.join(_alt, avatar)
     rig = rbx_import.import_avatar(adir, name)
     rig["root"].rotation_mode = "XYZ"
     s_ = rig["data"].get("render_scale", 1.0)       # opt-in: a smaller body (e.g. "grandma as a kid"); root is at the feet
