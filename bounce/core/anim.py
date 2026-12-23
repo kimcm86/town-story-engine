@@ -627,7 +627,7 @@ def clear_arms(a, t, p):
     """Clamp raised arms in the pose p (in place): the shoulder swing eases into the friend's limit and what is
     cut off turns into opening the arm to the side with a bent elbow (a "W": hands beside the head, not on it)."""
     lim = arm_clear(a.avatar)
-    if not lim:
+    if not lim or os.environ.get("KIDS_ARM_CLEAR") == "0":
         return
     lo = lim["up"] - ARM_KNEE
     for side in ("larm", "rarm"):

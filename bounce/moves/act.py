@@ -354,6 +354,7 @@ def shock(a, t, face="shock", scene=None):
     tarm = t - P["shock_arm_lead_fr"] * F
     a.move(tarm, ta, {"arms.raise": (48, 48), "arms.swing": (14, 14), "arms.twist": (0, 0)}, ease="out")
     t1 = t0 + ta
+    anim.arm_free(a, tarm)                       # hands ON the head: a touch that is meant (until the next pose)
     a.move(tarm + ta, P["shock_up_fr"] * F, _full("hands_on_head"))
     a.move(t1, 2 * F, {"root.z": z0 + 0.06, "torso.pitch": -3, "legs.swing": -3}, ease="smooth")
     a.move(t1 + 2 * F, 2 * F, {"root.z": z0 - 0.18}, ease="smooth")
