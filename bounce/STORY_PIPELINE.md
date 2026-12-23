@@ -583,7 +583,7 @@ the middle of the start line and the friends run toward +y: lanes x = -8.25, -2.
 y 0 (stand at y -1.7), chequered finish y 64 (put `finish_gate_track` there, size 1, yaw 0: ONE gate for the whole track, posts on the grass at x = +-13.6 (inside edge 13.0), banner 8.9 .. 11.0 up, tape and ground line across all four lanes; or only `finish_ribbon_long`, a tape on short posts at x = +-12, when the balloon arch is the gate. NEVER `finish_ribbon_low` on the track: it is 8.4 wide and its posts stand in the lanes), balloon arch y 68. The starter stands
 at `starter` (14.5, 1.5, yaw 0 .. 25: the popper arm points away from the lanes). Side props (`puddle_kids`, never the dark `puddle`; `swing_set_kids` with yaw 90; `sandbox`) go on `side_west_1..3` or
 `side_in_1..3`. Cameras: anywhere in x -23.5 .. 31 (nothing taller than 0.5 except the slim marker flags at
-x +-12.9, listed with everything else a tracking shot passes under `pass_by_things`; put `"pass_by": true` on such a shot); in front of the runners the
+x +-13.3, listed with everything else a tracking shot passes under `pass_by_things`; put `"pass_by": true` on such a shot); in front of the runners the
 straight is clear from y -8 to 110. Whole oval: aim at (25, 32) from about 150 up. Grass, flags, balloons and
 trees sway and clouds drift with the video's clock (`"set_motion": false` switches it off).
 

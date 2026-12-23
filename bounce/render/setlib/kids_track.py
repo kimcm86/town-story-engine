@@ -10,19 +10,19 @@ camera, faces visible). The track is a four-lane oval ("stadium" shape):
   oval            the far straight is centred on x = 50; the bends turn round (25, -8) and (25, 72). Infield
                   grass x 11 .. 39 (28 wide).
   camera band     x -23.5 .. 31 along the whole straight (west verge + track + most of the infield): nothing taller
-                  than 0.5 except six slim marker flags at x = +-12.9 (2.7 high), so cameras can track from either
+                  than 0.5 except six slim marker flags at x = +-13.3 (2.7 high; feet from 13.06 out), so cameras can track from either
                   side, low or high, and back away in front of the runners (x -11 .. 11 is clear up to y 110).
                   The side props (puddle, swing_set, sandbox) stand here: json "places" side_west_1..3, side_in_1..3.
                   The starter stands at (14.5, 1.5): her popper arm then points away from the lanes.
   passing by      things at different distances that slide past a tracking camera (json "pass_by_things"): marker flags
                   and edge grass, saplings at the band's edges, small trees, bushes and a low flag line at the
                   east end of the infield (x 32 .. 38), bushes, benches, poles, ferns and the hedge in the west.
-  finish arch     a round balloon arch over the track at y = 68 (feet x = +-13.2, about 9 high inside).
+  finish arch     a round balloon arch over the track at y = 68 (feet x = +-14.3, inner edge 13.05, about 9 high inside).
   west side       two low two-step benches (x -26.6 / -28.2; y 12 .. 26 and 38 .. 52), bunting on bead-topped
                   poles (x -29.8, y 8 .. 56: not beside the start or the finish), a round hedge (x -32).
   infield         a low three-step podium near the north bend (25, 77), round bollards on the inside of the bends.
   corners         a tub of balls and cushions by bench 1, a towel on bench 2, a watering can by the hedge.
-  start           the line is 1.2 wide; four waving flags beside it (west x -13 .. -13.8, infield x 18.6 .. 20.8),
+  start           the line is 1.2 wide; four waving flags beside it (west x -13.4 .. -13.8, infield x 18.6 .. 20.8),
                   low bushes and flowers outside the south bend behind it (under 1.2 high).
   slopes          ten low grassy mounds (2.6 .. 4.4 high) outside the oval, a low hedge round both bends.
   around          clustered-crown trees, bushes, flowers and grass like kids_meadow, but none in the corridors
@@ -507,11 +507,12 @@ HALF = 11.0             # half the track width (4 lanes x 5.5)
 R = 25.0                # the bends' middle radius; the far straight is centred on x = 2R
 Y0, Y1 = -8.0, 72.0     # the straights
 START_Y, FINISH_Y, ARCH_Y = 0.0, 64.0, 68.0
+ARCH_HX = 14.3          # the arch's feet: pot radius 1.25, so its inner edge is 13.05 (rule: 13.0 or more; it was 13.2 -> 11.95)
 LANES = (-8.25, -2.75, 2.75, 8.25)
 CX, CY = R, (Y0 + Y1) / 2          # the middle of the oval
 LOW = (-23.5, 31.0)     # camera band (x) along the race straight
-START_FLAGS = [(-13.0, 0.0), (-13.8, -5.0), (20.8, -2.0), (18.6, -7.6)]     # waving flags beside the start line
-MARKERS = [(-12.9, 24.0), (-12.9, 40.0), (-12.9, 52.0), (12.9, 20.0), (12.9, 32.0), (12.9, 48.0)]   # slim marker flags
+START_FLAGS = [(-13.4, 0.0), (-13.8, -5.0), (20.8, -2.0), (18.6, -7.6)]     # waving flags beside the start line
+MARKERS = [(-13.3, 24.0), (-13.3, 40.0), (-13.3, 52.0), (13.3, 20.0), (13.3, 32.0), (13.3, 48.0)]   # slim marker flags
 SPINE = [(34.5, 8.0, 0.62), (37.3, 19.0, 0.5), (33.8, 29.0, 0.55), (37.5, 41.0, 0.66), (34.0, 53.0, 0.52), (37.0, 63.0, 0.6)]  # small infield trees
 WEST_SMALL = [(-36.5, 3.0, 0.6), (-37.5, 29.0, 0.7), (-36.0, 61.0, 0.62), (-38.0, 80.0, 0.7)]
 IN_POLES_Y = (22.0, 34.0, 46.0)
@@ -785,7 +786,7 @@ def _start_flag(G, x, y, M, m, m2, rng, h=4.3):
 def _arch(G, balloons, pot, rng):
     """The finish arch: a chain of pastel balloons over the track, in two soft pots. It sways a little."""
     n = 31
-    hx, hz = HALF + 2.2, 10.6
+    hx, hz = ARCH_HX, 10.6
     for k in range(n):
         a = math.pi * k / (n - 1)
         x, z = -hx * math.cos(a), 0.9 + hz * max(0.0, math.sin(a)) ** 0.85
@@ -839,7 +840,7 @@ def _near_thing(x, y, pad=0.0):
         return True
     if math.hypot(x - PODIUM[0], y - PODIUM[1]) < 4.6 + pad:
         return True
-    if abs(y - ARCH_Y) < 2.5 + pad and abs(abs(x) - (HALF + 2.2)) < 2.2 + pad:
+    if abs(y - ARCH_Y) < 2.5 + pad and abs(abs(x) - ARCH_HX) < 2.2 + pad:
         return True
     # the start and the finish, beside the lanes: bare short grass (the starter stands here, low cameras sit here)
     return LOW[0] < x < LOW[1] and (abs(y - START_Y) < 11.0 or abs(y - FINISH_Y) < 8.0)

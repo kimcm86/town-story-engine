@@ -90,8 +90,8 @@ PROPS = {
     "pizza_box_open": dict(size=(2.4, 2.4, 2.6), hand=True),
     "finish_ribbon": dict(size=(8.4, 0.6, 4.8)),
     "finish_ribbon_low": dict(size=(8.4, 0.6, 7.0)),     # kids: tape at 0.95 (belly height at scale 1.4)
-    # the tape for the whole kids track (4 lanes): posts at x = +-12.0, outside the lanes; tape 0.95 in the middle
-    "finish_ribbon_long": dict(size=(24.9, 0.9, 2.0)),
+    # the tape for the whole kids track (4 lanes): posts at x = +-13.6, feet from 13.16 out (rule: 13.0); tape 0.95 in the middle
+    "finish_ribbon_long": dict(size=(28.1, 0.9, 2.0)),          # posts x +-13.6, feet to 14.04
     "finish_gate_track": dict(size=(28.4, 1.2, 11.9)),   # the whole kids track: posts x +-13.6 on the grass, banner 8.9-11.0
     "swing_set_kids_v": dict(size=(15.0, 5.6, 10.3)),    # swing_set_kids with yoke seats (board 2.6)
     # kids asset batch 1 (2026-12-21)
