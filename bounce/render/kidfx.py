@@ -192,15 +192,18 @@ def _blade_mesh():
     return me
 
 
-def grass_bits(e, f0, fps, rng):
-    """Dust on grass. A running step: 2-3 small blades (never bigger than a toe). A LANDING (n >= 5): 7-8 broad
-    blades about a hand long, darker and lighter than the lawn, thrown knee-high in a ring, so the landing reads at
-    phone size. Little arcs, tumbling, gone in about half a second. No cloud."""
+def grass_bits(e, f0, fps, rng, far=1.0):
+    """Dust on grass. A running step: 2-3 small blades (never bigger than a toe). A LANDING (n >= 5): 14 slim
+    blades (many small ones, not a few big leaves), darker and lighter than the lawn, thrown knee-high in a ring, so the landing reads at
+    phone size. Little arcs, tumbling, gone in about half a second. No cloud. far: the camera's distance / 10
+    (1 .. 2.2): in a wide shot the blades are that much bigger, or the landing shows nothing (2026-12-23). The
+    blades start AT the feet, all round, and stay below the knee."""
     import sets as S
     land = e.get("n", 7) >= 5
-    n = max(7, min(8, int(e.get("n", 7)))) if land else max(2, min(3, int(round(e.get("n", 7) * 0.5))))
-    big = (1.7 if land else 1.0) * max(0.6, min(1.3, e.get("size", 0.55) / 0.45))
-    wide = 1.7 if land else 1.0
+    n = 14 if land else max(2, min(3, int(round(e.get("n", 7) * 0.5))))
+    far = max(1.0, min(2.2, far)) if land else 1.0
+    big = (0.95 * far ** 0.7 if land else 1.0) * max(0.6, min(1.3, e.get("size", 0.55) / 0.45))
+    wide = 1.05 if land else 1.0
     spread = e.get("spread", 2.0) * (0.8 if land else 0.55)
     dur = max(5, int(round(min(e.get("dur", 0.45) * (1.3 if land else 1.0), 0.6) * fps)))
     mats = []
@@ -213,10 +216,10 @@ def grass_bits(e, f0, fps, rng):
         ob.data.materials.append(mats[i % 2])
         bpy.context.scene.collection.objects.link(ob)
         ob.visible_shadow = False
-        a = 2 * math.pi * i / n + rng.uniform(-0.6, 0.6)
+        a = 2 * math.pi * i / n + rng.uniform(-0.25, 0.25) if land else 2 * math.pi * i / n + rng.uniform(-0.6, 0.6)
         d = Vector((math.cos(a), math.sin(a), 0.0))
-        p0 = Vector(e["pos"]) + d * 0.35 + Vector((0, 0, 0.12))
-        reach, top = spread * rng.uniform(0.5, 1.0), rng.uniform(0.5, 1.1) if land else rng.uniform(0.45, 0.95) * big
+        p0 = Vector(e["pos"]) + d * (0.75 if land else 0.35) + Vector((0, 0, 0.12))     # just outside the two feet
+        reach, top = spread * rng.uniform(0.5, 1.0), rng.uniform(0.3, 0.7) * far ** 0.5 if land else rng.uniform(0.45, 0.95) * big
         ln = rng.uniform(0.26, 0.4) * big
         r0 = Vector((rng.uniform(0, 6.3), rng.uniform(0, 6.3), a))
         spin = Vector((rng.uniform(-9, 9), rng.uniform(-9, 9), rng.uniform(-5, 5)))

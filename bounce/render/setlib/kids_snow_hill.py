@@ -57,6 +57,16 @@ class Blobs:
         bm.faces.new(rows[0][::-1])
         bm.faces.new(rows[-1])
 
+    def taper(self, base, zr, material, segs=16):
+        """A round trunk whose radius changes smoothly: zr = [(z, r), ...] from the ground up (one skin, no joint)."""
+        bm = self.parts.setdefault(material, bmesh.new())
+        rows = [[bm.verts.new((base[0] + r * math.cos(2 * math.pi * i / segs), base[1] + r * math.sin(2 * math.pi * i / segs),
+                               base[2] + z)) for i in range(segs)] for z, r in zr]
+        for A, B_ in zip(rows, rows[1:]):
+            for i in range(segs):
+                bm.faces.new((A[i], A[(i + 1) % segs], B_[(i + 1) % segs], B_[i]))
+        bm.faces.new(rows[-1])
+
     def fan(self, pts, material):
         """A flat piece: pts[0] is the middle, the rest go round it (cloth flags)."""
         bm = self.parts.setdefault(material, bmesh.new())
@@ -241,12 +251,12 @@ def build(rng, lk):
     def _mix(c0, c1, u):
         h = lambda c: [int(c[i:i + 2], 16) for i in (1, 3, 5)]
         return "#%02X%02X%02X" % tuple(int(round(p + (q - p) * u)) for p, q in zip(h(c0), h(c1)))
-    nb = 6                                               # run-out (2026-12-23): the packed track opens out and fades
-    for kk in range(nb):                                 # into the ground snow's own tone, band by band: no rim, no dish
-        t0_, t1_ = 1.06 + 0.036 * kk, 1.06 + 0.036 * (kk + 1) + 0.002
-        wid = lambda t: 1.5 + 1.9 * ((t - 1.06) / (0.036 * nb)) ** 1.4
+    nb = 22                                              # run-out (2026-12-23): the packed track opens out and fades
+    for kk in range(nb):                                 # into the ground snow's own tone, in 22 fine steps of one tone each: no rim, no dish, no stripes
+        t0_, t1_ = 1.06 + 0.0098 * kk, 1.06 + 0.0098 * (kk + 1) + 0.0005
+        wid = lambda t: 1.5 + 1.9 * ((t - 1.06) / (0.0098 * nb)) ** 1.4
         B.strip(lambda t, d: (TOP[0] + _DX * t - _UY * d * wid(t), TOP[1] + _DY * t + _UX * d * wid(t)), t0_, t1_, -1.0, 1.0,
-                3, 6, lambda x, y: slope_z(x, y) + 0.05 - 0.006 * (kk + 1),
+                1, 6, lambda x, y: slope_z(x, y) + 0.05 - 0.0016 * (kk + 1),
                 mat("snow_runout%d" % kk, _mix("#A3BBD9", "#B8CCE5", (kk + 1.0) / nb), 0.9))
     # a flag line beside the run (far side from the stage): three poles, ONE sagging rope from top to top, and
     # half-moon cloth flags hanging from the rope by their straight edge (the same line as on kids_track)
@@ -298,8 +308,9 @@ def build(rng, lk):
         s = rng.uniform(0.85, 1.2)                       # stick): a trunk that spreads at the foot, a crown of one big
         r2 = _random.Random(977 + k)                     # ball with lobes round it, snow lying on top of each
         lf = leaf[k % len(leaf)]
-        B.cyl((x, y, 0.0), 0.5 * s, 5.9 * s, trunk)
-        B.add((x, y, 0.2 * s), (0.95 * s, 0.95 * s, 1.5 * s), trunk, segs=12, rings=8)                 # root flare
+        B.taper((x, y, -0.1), [(0.0, 1.0 * s), (0.25 * s, 0.84 * s), (0.6 * s, 0.7 * s), (1.1 * s, 0.6 * s), (1.9 * s, 0.53 * s),
+                               (3.2 * s, 0.49 * s), (6.0 * s, 0.45 * s)], trunk)      # one skin: wide at the root, slowly
+                                                                                     # slimmer up to the crown (no joint)
         cz, r = 5.5 * s + 2.4 * s, 2.7 * s
         B.add((x, y, cz), (r, r, r * 0.93), lf, segs=40, rings=20)
         B.add((x, y, cz + 0.42 * r), (r * 0.88, r * 0.88, r * 0.62), drift, segs=40, rings=20)        # snow on the crown
