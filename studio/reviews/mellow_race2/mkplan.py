@@ -306,6 +306,9 @@ beats = [
        cam="hold", size=0.34, height="ground", az=float(os.environ.get("R_AZ", -36)), el=4, side=0.14, pose_at=0.3, pass_by=True, ok=["BACK", "EDGE", "BLOCK"]),
     sh({"x": 0.0, "y": 62.0}, "조금 위 비스듬한 앞 · 멜로는 가운데 오른쪽, 셋이 빈 자리로 들어옴 · 멈춘 카메라", "", at="w1+0.05", **eval(os.environ.get("S23", "dict(size=0.33, height='high', az=-5, el=18)")), pass_by=True, ok=["BACK", "BLOCK", "EDGE", "TINY"])],
    props=[RIB], acting={"listen": False}, contacts=CONTACT),
+ # COUNT3 (the returning ritual of every film: "one" nod, "two" crouch, "three" hop). Until the motion team's shared
+ # move "count3" (driven by the three word times w0, w1, w2) is ready, it is built here from nod / resolve / jump:
+ # replace the three list comprehensions below with one {"do": "count3"} per friend.
  # 18  one shot, no cut: one (nod), two (crouch), three (jump), wobble, laugh, go to Mellow
  B(18, {k: [FIN[k], 61.9, 0] for k in FIN},
    [{"who": k, "do": "nod", "at": "w0+%.2f" % o} for k, o in (("nubi", 0), ("moko", 0.05), ("mellow", 0.1), ("lolo", 0.03))] +
@@ -379,6 +382,78 @@ ACT = ["누비가 늦게 뛰어들어 웅크린다. 모코·로로는 폴짝 뛰
        "멈춘 카메라, 비스듬한 앞: 넷의 온몸이 처음부터 끝까지 화면 안에 있다. 하나에 끄덕, 둘에 웅크림, 셋에 넷이 함께 리본을 넘고, 착지하며 휘청, 서로 본다. 넷은 작다 (화면 높이의 약 18%), 왼쪽에 문 기둥이 서 있다",
        "멜로가 두 팔을 든다. 모코와 로로가 양옆에 붙고 누비가 뒤에서 달려와 42.2초쯤 멜로 등에 업힌다. 몸은 붙지만 팔이 멜로를 감싸지는 않는다",
        "붙어 선 넷, 누비는 멜로 등 위. 멜로가 고개를 기울인다 (윙크는 회색 그림에서 읽히지 않는다). 마지막: 앞 왼쪽에 탈리, 문 안쪽에 붙어 선 친구들"]
+# ---------------------------------------------------------------- mouths (CEO rule, 2026-12-23)
+# A closed smile is the resting face. A mouth opens only while that friend speaks, for a real laugh or for a gasp,
+# and closes again. Never all friends open at once, except the hop on "three" and its landing (beat 18).
+# OPENS[beat] = [(who, face, from, to, reason)]; every other open-mouth cue of the plan is turned into a closed face.
+OPEN_FACES = ("joy_open", "grin_open", "happy", "joy", "grin", "pop_joy", "talk", "surprise", "relief")
+OPENS = {
+    0: [("tali", "talk", 0.0, "w3+0.3", "says: Ready, set..."), ("nubi", "joy_open", "w4+0.1", "end", "laughs at the pop")],
+    1: [("lolo", "joy_open", 0.3, 1.3, "laughs as they zoom off")],
+    3: [("nubi", "grin_open", 0.0, "w2-0.05", "calls: Hurry, Mellow!")],
+    4: [("mellow", "happy", "w2-0.08", "end", "says: Step, step, step")],
+    6: [("lolo", "joy_open", 0.0, 0.95, "says: Just one splash!")],
+    8: [("moko", "joy_open", 0.0, 0.9, "says: Just one swing!")],
+    10: [("nubi", "joy_open", 0.0, 0.5, "says: Just one jump!"), ("nubi", "joy_open", 1.24, "end", "laughs as he pops out of the sand")],
+    12: [("lolo", "joy_open", 0.75, 1.5, "laughs at her second splash")],
+    14: [("nubi", "surprise", 0.05, 0.88, "gasp"), ("moko", "surprise", 0.86, "end", "gasp"), ("lolo", "surprise", 0.92, "end", "gasp")],
+    15: [("nubi", "joy_open", "w7+0.3", "end", "laughs: the sound that makes Mellow look back")],
+    16: [("mellow", "joy_open", 0.0, "end", "says: Come on, friends, let's finish together!")],
+    18: [(k, "joy_open", "w2-0.02", "w3+0.35", "the shared hop on three and the landing") for k in ("nubi", "moko", "lolo", "mellow")],
+    19: [("nubi", "joy_open", 0.0, 1.1, "cheers"), ("lolo", "joy_open", 0.1, 0.9, "cheers")],
+}
+REST = dict(mellow="proud", tali="proud", nubi="proud", moko="proud", lolo="proud")
+TM = json.load(open(os.path.join(ROOT, "bounce", "clips", "mellow_race2", "timings.json")))
+_wt = [t_[0] if isinstance(t_, list) else t_ for t_ in TM["times"]]
+_n0 = [0]
+for l_ in L:
+    _n0.append(_n0[-1] + len(l_.split()))
+_b0 = [_wt[k_] for k_ in _n0[:-1]] + [TM["duration"]]
+
+
+def _sec(i, at):
+    """Seconds from the start of beat i for a cue time (number, 'w3+0.1' or 'end')."""
+    if isinstance(at, (int, float)):
+        return float(at)
+    if at == "end":
+        return _b0[i + 1] - _b0[i]
+    m_ = re.match(r"w(\d+)([+-][\d.]+)?$", at)
+    return _wt[_n0[i] + int(m_.group(1))] - _b0[i] + float(m_.group(2) or 0)
+
+
+def mouths():
+    for i, b in enumerate(beats):
+        wins = [(w, _sec(i, a), _sec(i, z)) for w, _f, a, z, _r in OPENS.get(i, [])]
+        runs = {d["who"] for d in b["do"] if d.get("do") == "run"}
+        rest = lambda w: "determined" if w in runs else REST[w]
+        inside = lambda w, t: any(w == w_ and a - 0.02 <= t < z for w_, a, z in wins)
+        out = []
+        for d in b["do"]:
+            w, t = d.get("who"), _sec(i, d.get("at", 0))
+            if d.get("do") == "face":
+                if inside(w, t):
+                    continue                              # the open window owns the face here
+                if d["face"] in OPEN_FACES:
+                    d = dict(d, face=rest(w))
+            else:
+                for k in ("face", "then", "face_after"):
+                    if d.get(k) in OPEN_FACES and not (k == "face" and d.get("do") == "surprise") and not inside(w, t):
+                        d = dict(d, **{k: rest(w)})
+                if d.get("do") == "surprise" and "then" not in d:
+                    d = dict(d, then=rest(w))
+            out.append(d)
+        for w, f, a, z, _r in OPENS.get(i, []):
+            if f != "surprise":
+                out.append(F(w, f, a))
+            if z != "end":
+                out.append(F(w, rest(w), z))
+        b["do"] = out
+        b["mouths"] = [[w, f, a, z, r] for w, f, a, z, r in OPENS.get(i, [])]
+
+
+if os.environ.get("MOUTHS", "1") == "1":
+    mouths()
+
 for b_, f_, a_ in zip(beats, FEEL, ACT):
     b_["feel"], b_["act_ko"] = f_, a_
 plan = {"cast": {k: k for k in ("nubi", "moko", "lolo", "mellow", "tali")}, "heights": True, "acting": True,
