@@ -648,7 +648,11 @@ def arm_clear(avatar):
             if d.get("style") == "kids3d":
                 lim = dict(ARM_CLEAR, **(d.get("arm_clear") or {}))
                 if "up" not in (d.get("arm_clear") or {}) and (ARM_AUTO or (body_nums(key[0]) or {}).get("own")):
+                    up0 = lim["up"]
                     lim["up"] = _arm_up_auto(key[0], lim)
+                    if "elbow" not in (d.get("arm_clear") or {}):      # a lower limit = a short arm beside a wide
+                        lim["elbow"] = max(8.0, lim["elbow"] - 0.8 * (up0 - lim["up"]))   # head: a straighter
+                        # elbow keeps the waving hand off the cheek (the bend pulls the hand toward the head)
         except Exception:
             lim = None
         _ARM_CLEAR[key] = lim
