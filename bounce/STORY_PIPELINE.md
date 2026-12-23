@@ -838,6 +838,17 @@ character files are not changed, and the standing pose is the approved one). Joi
 - Side hug: `{"who": "lolo", "do": "side_hug", "to": "mellow", "at": "w2"}` (both friends can do it): stand side
   by side 2.8-3.0 studs apart (the big heads just touch); the near arm goes behind the friend's back and wraps forward, the far arm comes
   across the chest, body and head lean in.
+- **The ritual: one, two, three (CEO, 2026-12-23; once in every film).** `{"who": "nubi", "do": "count3"}` for
+  each friend, in the beat whose line has the words "one", "two", "three" (times come from the words; override
+  with `"one": "w3"` etc.). Nod lowest on "one", crouch deepest on "two" and held until 2 frames before
+  "three", take-off on "three", landing lowest 2 frames after the contact and up in 9 frames. `"dy"` / `"to"`:
+  the hop carries them there; `"height"`: studs. Each friend is a little late and has its own size
+  (`ritual.OWN`: nubi 0, moko 0.06, lolo 0.10, mellow 0.15 s; mellow hops 0.7, moko 1.1). Arms stay below the
+  shoulder. Stand 4.6 studs or more apart.
+- Lesson work (2026-12-23, `studio/study/lessons/motion.md`): `surprise` has a 4-frame ready (was 2-3) and holds
+  its pose 12 frames before `then` may start (`"big": true` = 24, `"hold": seconds`); a stop sinks once, lowest
+  2-3 frames after the bracing foot lands, and is up 9 frames later; ears lie back 2 frames before arms that go
+  above 50 degrees (`kids_joints.FOLD`).
 
 The paragraph below describes the old rigid run (bodies without joints).
 
