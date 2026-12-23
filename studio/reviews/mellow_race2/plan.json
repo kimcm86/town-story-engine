@@ -1828,7 +1828,7 @@
    ],
    "props": [
     {
-     "prop": "finish_gate_track",
+     "prop": "finish_ribbon_long",
      "name": "finish ribbon",
      "pos": [
       0,
@@ -2202,7 +2202,7 @@
    ],
    "props": [
     {
-     "prop": "finish_gate_track",
+     "prop": "finish_ribbon_long",
      "name": "finish ribbon",
      "pos": [
       0,
@@ -2327,7 +2327,7 @@
    ],
    "props": [
     {
-     "prop": "finish_gate_track",
+     "prop": "finish_ribbon_long",
      "name": "finish ribbon",
      "pos": [
       0,
@@ -2497,7 +2497,7 @@
    ],
    "props": [
     {
-     "prop": "finish_gate_track",
+     "prop": "finish_ribbon_long",
      "name": "finish ribbon",
      "pos": [
       0,
@@ -2879,7 +2879,7 @@
    ],
    "props": [
     {
-     "prop": "finish_gate_track",
+     "prop": "finish_ribbon_long",
      "name": "finish ribbon",
      "pos": [
       0,
@@ -3220,7 +3220,7 @@
    ],
    "props": [
     {
-     "prop": "finish_gate_track",
+     "prop": "finish_ribbon_long",
      "name": "finish ribbon",
      "pos": [
       0,
@@ -3513,7 +3513,7 @@
    ],
    "props": [
     {
-     "prop": "finish_gate_track",
+     "prop": "finish_ribbon_long",
      "name": "finish ribbon",
      "pos": [
       0,

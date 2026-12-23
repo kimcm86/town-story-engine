@@ -38,8 +38,10 @@ LX = dict(nubi=-8.25, moko=-2.75, lolo=2.75, mellow=8.25)
 FIN = dict(nubi=-4.35, moko=-1.45, mellow=1.45, lolo=4.35)       # side by side at the ribbon
 TALI0 = [16.5, -1.0, 40]
 TALI1 = [8.6, 67.8, 15]            # at the end: the same place in the picture as at the start
-RIB = {"prop": os.environ.get("GATE", "finish_gate_track"), "name": "finish ribbon", "pos": [0, 64, 0]}
+RIB = {"prop": os.environ.get("GATE", "finish_ribbon_long"), "name": "finish ribbon", "pos": [0, 64, 0]}
 PUDDLE = {"prop": "puddle_kids", "name": "puddle", "pos": [PUD[0], PUD[1], 0]}
+# SWING_V: when the motion team connects the body-wide seat (swing_set_kids_v / swing_seatv_*, the seat_prop line in
+# bounce/moves/swing.py), switch the prop below to "swing_set_kids_v".
 SWING = {"prop": "swing_set_kids", "name": "swing", "pos": [SWG[0], SWG[1], 0], "yaw": -90}
 SAND = {"prop": "sandbox", "name": "sandbox", "pos": [SND[0], SND[1], 0]}
 PLAY = [PUDDLE, SWING, SAND]
