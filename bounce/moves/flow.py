@@ -766,7 +766,7 @@ def _jointed_layer(C):
             lean += BURST["lean"] * W * (1 - _smooth((tt - burst_t) / BURST["time"]))
         if not through:                                # the stop: the body leans BACK against the bracing foot
             ub = tt - t_brace[0]                       # for 3-4 frames (vice-president, 2026-12-23)
-            lean -= STOP_BACK * max(0.5, B_END) * _smooth((ub + 0.09) / 0.1) * (1 - _smooth((ub - 0.08) / 0.25))
+            lean -= STOP_BACK * max(0.5, B_END) * _smooth((ub - 0.04) / 0.09) * (1 - _smooth((ub - 0.16) / 0.25))
         if tt <= t_end:
             lean -= G["brake"] * brake(i)
         elif not through:                              # the stop: the lean swings forward past upright and settles
@@ -1044,13 +1044,16 @@ def _jointed_layer(C):
         if G["bob"] > 0:
             bob *= tr["sink"] if cosv > 0 else tr["bounce"] * G.get("bob_up", G["bob"]) / G["bob"]
         H = Hs * (1 - W * (1 - G["hip"])) - bob * cosv
+        dip = 0.0
         if not moving:                                              # start: 3-4 frames of crouch, then the push
             u = tt - t0
-            if 0 < u < 0.5:                                         # (0.40 U = 7 % of the height: 0.17 was not seen)
-                H -= 0.34 * U * _smooth(u / 0.15) * (1 - _smooth((u - 0.17) / 0.10))
+            if 0 < u < 0.5:                                         # (0.34 U: the head comes down 9 %; 0.17 was not seen; 0.40 slides a foot)
+                dip += 0.34 * U * _smooth(u / 0.15) * (1 - _smooth((u - 0.17) / 0.10))
         if not through and tt > t_brace[0] - 0.13:                  # stop: the weight shows AFTER the bracing foot
             u = tt - t_brace[0] + 0.13                              # lands: lowest 2-3 frames later, up again in 9
-            H -= 0.30 * U * max(0.5, B_END) * _smooth(u / 0.1) * (1 - _smooth((u - 0.2) / 0.40))
+            dip = max(dip, 0.26 * U * max(0.5, B_END) * _smooth(u / 0.1) * (1 - _smooth((u - 0.2) / 0.40)))   # (a
+            # two-step run starts and stops at once: the deeper of the two, never both)
+        H -= dip
         Lm = Lrest * (1 - 0.015 * W)
         Zr = H - (hzl[0] + hzl[1]) / 2
         for k in (0, 1):
@@ -1062,6 +1065,14 @@ def _jointed_layer(C):
             Zr = _softmin(Zr, room, 0.02 * U * W + 1e-5)
             if ft[k][3] > 0.5 and G["bob"] < 0:                     # (walk only: the approved run is untouched)
                 Zr = min(Zr, room)                                  # (a planted sole never lifts off)
+        if dip > 0:                                                 # a start / stop crouch never folds a planted
+            for k in (0, 1):                                        # leg past its limit (the foot would slide):
+                if ft[k][3] > 0.5:                                  # the hips stay that far above the ankle
+                    dy = ft[k][0] - hips[k][1]
+                    dmin = DMIN * (l1 + l2) * 1.03
+                    if abs(dy) < dmin:
+                        lo_ = ft[k][1] + math.sqrt(dmin * dmin - dy * dy) - hzl[k]
+                        Zr = max(Zr, min(lo_, Zr + dip))
         Z0 = Hs * (1 - W * (1 - G["hip"])) - (hzl[0] + hzl[1]) / 2   # head: rides the bob at a third
         p["head.lift"] = p.get("head.lift", 0.0) + max(-0.2, min(0.2, -G.get("head_ride", 0.8) * (Zr - Z0) / max(1e-6, size))) * W * (1 - q)
         # ---- legs: hip, knee and ankle angles from where the ankle has to be

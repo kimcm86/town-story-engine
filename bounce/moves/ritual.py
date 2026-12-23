@@ -23,8 +23,10 @@ import anim  # noqa: E402,F401
 
 NOD = 30.0            # degrees, head down on "one" (the chin reaches the scarf); the body bows NOD_BODY with it
 NOD_BODY = 9.0
-CROUCH = 27.0         # degrees the thighs come forward on "two" (knees 54: more and the short legs lift off the floor)
-SQUASH = 0.21         # ... and the whole body squashes this much, so the head comes down 20-25 % of the height
+CROUCH = 40.0         # degrees the thighs come forward on "two" (knees 80). The legs are a fifth of the body:
+                      # knees alone lower the head 3 %, so the bow and the squash below do the rest
+PITCH = 26.0          # degrees the body bows in the crouch (the chin comes up 18 against it: the face shows)
+SQUASH = 0.15         # ... and the body squashes this much: together the head top comes down 21-22 % of the height
 HOP = 1.15            # studs x the friend's size x the friend's bounce
 LAND = 22.0           # degrees the knees give on the landing
 G_AIR = 62.0          # studs / s2 (the kids jump)
@@ -96,8 +98,8 @@ def count3(a, t1, t2, t3, scene=None, offset=0.0, height=None, to=None, partner=
             wide = 1 - _s((tt - t_land - 0.1 - late) / 0.45)
         out["root.z"] = z
         out["root.squash"] = SQUASH * min(1.1, th2 / CROUCH) * c - 0.07 * fly + 0.10 * ld
-        out["torso.pitch"] = NOD_BODY * n + 16.0 * c - 4.0 * fly + 7.0 * ld
-        out["head.nod"] = NOD * n - 12.0 * c - 4.0 * fly + 3.0 * ld          # crouch: chin up, the face stays in view
+        out["torso.pitch"] = NOD_BODY * n + PITCH * c - 4.0 * fly + 7.0 * ld
+        out["head.nod"] = NOD * n - 18.0 * c - 4.0 * fly + 3.0 * ld          # crouch: chin up, the face stays in view
         out["arms.swing"] = 6.0 * n - 42.0 * c + 6.0 * wide                # two: back; three: out to the sides
         out["arms.raise"] = 20.0 * c + 42.0 * wide                         # (below the shoulder, under the ears)
         out["legs.raise"] = 9.0 * c + 5.0 * ld                             # knees apart

@@ -47,6 +47,9 @@ ONLY = {"Scarf": "scarf"}      # soft part -> only meshes whose name has this wo
 GROUP_FLOPS = (("Left Ear", "Head", 2.1, 0.28, 42), ("Right Ear", "Head", 2.1, 0.28, 42), ("Tail", "Torso", 2.8, 0.26, 36))
 FOLD = 0.5           # arms above the shoulder: the ear tips go back by this x the ear's length (about 27 degrees)
 FOLD_LEAD = 2        # frames the ears start before the arms
+EAR_OUT = 26.0       # degrees an ear may swing out from the head (a hanging ear rests about 18 out: the tip stays low)
+EAR_IN = 3.0         # ... and in toward the cheek (a hanging ear lies on it already)
+EAR_FB = 30.0        # ... and to the front / back (FOLD needs about 27)
 LIFT = 0.11          # s: a soft part swings outward / up by (how fast its parent falls) x this, and back in as it rises
 
 
@@ -317,5 +320,23 @@ def flop_keys(rig, frames, name, fps, order, scale=1.0, sub=4):
                 if ang > mx:                                         # soft limit
                     q = Matrix.Rotation(mx, 3, q.axis).to_quaternion()
                     x = M @ (fl["root"] + q @ fl["arm"])
+                if fl["parent"] == "Head" and "Ear" in fl["name"] and os.environ.get("KIDS_EAR_LIMIT", "1") != "0":
+                    # an ear is not a ball on a string: it can swing OUT from the head and a little front / back,
+                    # but not INTO the cheek, and its tip never comes above its root (vice-president, 2026-12-23)
+                    ah_ = fl["arm"].normalized()
+                    o_ = fl["out"].normalized()
+                    b_ = ah_.cross(o_)
+                    dd = q @ fl["arm"]
+                    along = max(1e-6, dd.dot(ah_))
+                    a_o = math.degrees(math.atan2(dd.dot(o_), along))
+                    a_b = math.degrees(math.atan2(dd.dot(b_), along))
+                    hangs = fl["arm"].z < 0
+                    c_o = max(-(EAR_IN if hangs else EAR_OUT), min(EAR_OUT, a_o))
+                    c_b = max(-EAR_FB, min(EAR_FB, a_b))
+                    if abs(c_o - a_o) > 1e-6 or abs(c_b - a_b) > 1e-6 or dd.dot(ah_) <= 0:
+                        d2 = ah_ + o_ * math.tan(math.radians(c_o)) + b_ * math.tan(math.radians(c_b))
+                        q = fl["arm"].rotation_difference(d2)
+                        x = M @ (fl["root"] + q @ fl["arm"])
+                        v = v * 0.5                                  # it meets the head: no bounce back off it
                 j.rotation_quaternion = q
             j.keyframe_insert("rotation_quaternion", frame=i + 1)
