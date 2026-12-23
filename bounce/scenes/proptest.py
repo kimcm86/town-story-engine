@@ -32,6 +32,7 @@ if os.environ.get("ONLY"):                      # ONLY=marker,sandbox -> just th
 
 
 CLEAR = {"kids_meadow": (-14.0, 6.0), "kids_track": (18.0, 30.0), "kids_snow_hill": (9.0, 3.0)}   # open ground per set
+ON_LINE = ("finish_gate_track", "finish_ribbon_long")   # checked across the kids_track finish line (0, 64)
 
 
 def build():
@@ -56,9 +57,11 @@ def build():
         y = -(i // 6) * 14.0
         if len(FLOOR) == 1:                         # one prop alone: on open ground of that set (2026-12-23: the
             x, y = CLEAR.get(os.environ.get("SET", ""), (x, y))     # old spot stood in a tree / a snow drift)
+            if name in ON_LINE and os.environ.get("SET") == "kids_track":      # spans the track: on the finish line
+                x, y = 0.0, 64.0
         x0_, y0_ = (x, y) if i == 0 else (x0_, y0_)
         sx, sy, sz = propinfo.size(name)
-        p = dict(kind="lib", prop=name, name=name, pos=(x, y, 0.0), yaw=20, size=(sx, sy, sz))
+        p = dict(kind="lib", prop=name, name=name, pos=(x, y, 0.0), yaw=0 if (x, y) == (0.0, 64.0) else 20, size=(sx, sy, sz))
         S.props.append(p)
         C.shot(S, k / 24, dict(pos=(x, y, 0.0), size=(max(sx, 1.5), max(sy, 1.5), max(sz, 1.5))), size="medium",
                height="high", az=25, move="hold")

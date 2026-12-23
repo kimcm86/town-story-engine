@@ -495,6 +495,42 @@ def _swing_seat_kids(color, half):
     return build_
 
 
+def _swing_seat_kids_v(color, half):
+    """One kids seat with OPENING hangers (2026-12-23), like a real yoke swing: (1) a small board, 2.6 wide, only
+    as wide as a bottom; (2) a stiff bent bow rises from each end of the board and opens out to +-half at 1.9 above
+    the seat (a bow can hold that shape, a rope could not); (3) each bow ends in an eye and the rope is knotted
+    into it; (4) the ropes go straight up to rings on the bar, so nothing crosses the big head; (5) the bow goes
+    through the board and is held by a round nut under it. Origin = the pivot on the top bar (z 9.9); half = half
+    the distance between the ropes (the same meaning and the same rope places as swing_seatk_*)."""
+    def build_(k, at=(0, 0, 0)):
+        rope, steel = "#efe2c8", "#b9c2cc"
+        L = 9.9 - 1.66
+        ox, oy, oz = at
+        zs = oz - L                                                                      # seat top
+        for s in (-1, 1):
+            pts = []
+            for i in range(13):                                                          # the bow: up, out, up again
+                u = i / 12.0
+                e = u * u * (3 - 2 * u)
+                pts.append((ox + s * (1.05 + (half - 1.05) * e), oy, zs - 0.16 + (1.9 + 0.16) * u))
+            _tube(k, pts, 0.1, steel, sides=10, rough=0.4)
+            k.sphere(0.17, (ox + s * 1.05, oy, zs - 0.2), steel, scale=(1, 1, 0.7), rough=0.4)          # nut under the board
+            k.torus(0.15, 0.055, (ox + s * half, oy, zs + 2.02), steel, rot=(90, 0, 0), seg=14, ring=6)  # eye on the bow
+            k.sphere(0.15, (ox + s * half, oy, zs + 2.2), rope, rough=0.8)                             # rope knot in the eye
+            Lr = L - 2.2
+            k.cyl(0.075, Lr, (ox + s * half, oy, oz - Lr / 2), rope, sides=8, rough=0.8)
+            k.torus(0.16, 0.05, (ox + s * half, oy, oz - 0.12), steel, rot=(90, 0, 0), seg=14, ring=6)   # ring on the bar
+        k.box((2.6, 0.8, 0.16), (ox, oy, zs - 0.08), color, bevel=0.07, rough=0.45)
+    return build_
+
+
+def swing_set_kids_v(k):
+    """The kids swing standing still with the yoke seats (board 2.6, ropes 2 x 1.9 apart above the bows)."""
+    _swing_frame_kids(k)
+    for x, col in ((-3.1, "#ef6a5e"), (3.1, "#4f9df0")):
+        _swing_seat_kids_v(col, 1.9)(k, (x, 0, 9.9))
+
+
 def bleachers(k):
     for i in range(4):
         z = 0.9 + i * 1.0
@@ -1052,6 +1088,38 @@ def finish_ribbon_long(k):
     _tape(k, -11.82, 11.82, 1.45, 0.5, 0.4, "#ff6b6b", n=48)
 
 
+def finish_gate_track(k):
+    """ONE finish gate for the whole kids track (kids_track.HALF = 11: four lanes, 22 wide, soft edge to 11.3).
+    Like a real race finish: (1) the two posts stand on the GRASS outside the outermost lanes (x = +-12.6, the
+    weighted round feet end at 11.65), nothing stands on a lane; (2) the chequered banner hangs high between the
+    posts, held by a rail above and below it (8.9 to 11.0 up: Tali's horns 5.94 + a jump of 2 stay under it);
+    (3) a 0.4 wide red cloth tape is tied to both posts at chest height (1.45 at the posts, 0.95 in the middle);
+    (4) a chequered line lies on the ground from edge to edge under the banner (it covers the set's own line);
+    (5) posts, banner and squares are sized for the 25 wide span (post r 0.42, squares 0.7)."""
+    PX, H = 12.6, 11.3
+    for x in (-PX, PX):
+        k.cyl(0.42, H, (x, 0, H / 2), "#fff8ee", sides=18, rough=0.5)
+        k.sphere(0.56, (x, 0, H + 0.05), "#ff8f80", rough=0.5)
+        k.sphere(0.95, (x, 0, 0.1), "#ff8f80", scale=(1, 1, 0.3), rough=0.6)             # weighted round foot
+        k.torus(0.44, 0.07, (x, 0, 1.45), "#ff6b6b", seg=16, ring=6)                     # the tape goes round the post
+    n, rows, q = 36, 3, 0.7
+    w = 2 * PX / n
+    k.box((2 * PX, 0.2, rows * q), (0, 0, 9.95), "#ffffff", rough=0.6, bevel=0.03)       # the banner cloth
+    for i in range(n):
+        for j in range(rows):
+            if (i + j) % 2:
+                k.box((w, 0.26, q), (-PX + w * (i + 0.5), 0.0, 8.9 + q * (j + 0.5)), "#a58be0", rough=0.6, bevel=0.0)
+    for z in (8.86, 11.04):                                                              # rails holding the banner
+        k.cyl(0.13, 2 * PX, (0, 0, z), "#6fd39b", rot=(0, 90, 0), sides=10, rough=0.5)
+    _tape(k, -PX + 0.42, PX - 0.42, 1.45, 0.5, 0.4, "#ff6b6b", n=48)
+    n2 = 32                                                                              # ground line: 22.3 x 1.5, 2 rows
+    w2 = 22.3 / n2
+    for i in range(n2):
+        for j in range(2):
+            k.box((w2, 0.75, 0.02), (-11.15 + w2 * (i + 0.5), -0.375 + 0.75 * j, 0.08),
+                  "#a58be0" if (i + j) % 2 else "#ffffff", rough=0.85, bevel=0.0)
+
+
 def _pebble(k, r, h, loc, color, sq=1.0, yaw=0.0, rough=0.75, seg=28, rings=8, lob=0.0, side=None, pw=4):
     """A smooth flat-topped pebble: radius r (y squashed by sq), top at loc z + h, round shoulders, no edges.
     lob: how far the outline leaves a plain oval (every stone its own shape). side: a second colour for the flank
@@ -1471,13 +1539,14 @@ BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and name 
     "rocking_chair shelf_photo sandbox slide jungle_gym exam_bed medical_cabinet maze_door maze_slab door_leaf "
     "statue_broken puddle fallen_slab map_paper map_stack map_pile pizza_box_open finish_ribbon finish_ribbon_low "
     "stepping_stones umbrella umbrella_down sled sled_pull snowman swing_frame swing_frame_kids swing_set_kids "
-    "puddle_kids party_popper finish_ribbon_long").split()}
+    "puddle_kids party_popper finish_ribbon_long finish_gate_track swing_set_kids_v").split()}
 for _cn, _cc in (("red", "#ef4444"), ("blue", "#3b82f6")):
     for _h in (55, 100, 150, 190):
         BUILDERS["swing_seat_%s_%d" % (_cn, _h)] = _swing_seat(_cc, _h / 100.0)
 for _cn, _cc in (("red", "#ef6a5e"), ("blue", "#4f9df0")):
     for _h in range(150, 261, 10):
         BUILDERS["swing_seatk_%s_%d" % (_cn, _h)] = _swing_seat_kids(_cc, _h / 100.0)
+        BUILDERS["swing_seatv_%s_%d" % (_cn, _h)] = _swing_seat_kids_v(_cc, _h / 100.0)
 
 
 def build(name, parent=None):

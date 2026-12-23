@@ -193,17 +193,17 @@ def _blade_mesh():
 
 
 def grass_bits(e, f0, fps, rng, far=1.0):
-    """Dust on grass. A running step: 2-3 small blades (never bigger than a toe). A LANDING (n >= 5): 7-8 broad
-    blades about a hand long, darker and lighter than the lawn, thrown knee-high in a ring, so the landing reads at
+    """Dust on grass. A running step: 2-3 small blades (never bigger than a toe). A LANDING (n >= 5): 14 slim
+    blades (many small ones, not a few big leaves), darker and lighter than the lawn, thrown knee-high in a ring, so the landing reads at
     phone size. Little arcs, tumbling, gone in about half a second. No cloud. far: the camera's distance / 10
     (1 .. 2.2): in a wide shot the blades are that much bigger, or the landing shows nothing (2026-12-23). The
     blades start AT the feet, all round, and stay below the knee."""
     import sets as S
     land = e.get("n", 7) >= 5
-    n = max(9, min(10, int(e.get("n", 7)) + 1)) if land else max(2, min(3, int(round(e.get("n", 7) * 0.5))))
+    n = 14 if land else max(2, min(3, int(round(e.get("n", 7) * 0.5))))
     far = max(1.0, min(2.2, far)) if land else 1.0
-    big = (1.35 * far if land else 1.0) * max(0.6, min(1.3, e.get("size", 0.55) / 0.45))
-    wide = 1.7 if land else 1.0
+    big = (0.95 * far ** 0.7 if land else 1.0) * max(0.6, min(1.3, e.get("size", 0.55) / 0.45))
+    wide = 1.05 if land else 1.0
     spread = e.get("spread", 2.0) * (0.8 if land else 0.55)
     dur = max(5, int(round(min(e.get("dur", 0.45) * (1.3 if land else 1.0), 0.6) * fps)))
     mats = []

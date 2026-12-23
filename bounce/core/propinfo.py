@@ -92,6 +92,8 @@ PROPS = {
     "finish_ribbon_low": dict(size=(8.4, 0.6, 7.0)),     # kids: tape at 0.95 (belly height at scale 1.4)
     # the tape for the whole kids track (4 lanes): posts at x = +-12.0, outside the lanes; tape 0.95 in the middle
     "finish_ribbon_long": dict(size=(24.9, 0.9, 2.0)),
+    "finish_gate_track": dict(size=(27.1, 1.9, 11.9)),   # the whole kids track: posts x +-12.6 on the grass, banner 8.9-11.0
+    "swing_set_kids_v": dict(size=(15.0, 5.6, 10.3)),    # swing_set_kids with yoke seats (board 2.6); not a "swing" verb prop yet
     # kids asset batch 1 (2026-12-21)
     # stepping_stones: spots = the five stone tops (x, y, z) in prop space, left to right: hop targets. The tops are
     # 0.4 up, 3.0 apart, each wider than two feet (2026-12-23: a block that stands clear of a kids puddle and of the meadow path), so a friend ON a
@@ -155,6 +157,7 @@ for _c in ("red", "blue"):                                # moving seat + two ro
         PROPS["swing_seat_%s_%d" % (_c, _h)] = dict(size=(_h / 50.0 + 0.3, 0.6, 0.2))
     for _h in range(150, 261, 10):                        # the same for swing_set_kids (longer ropes)
         PROPS["swing_seatk_%s_%d" % (_c, _h)] = dict(size=(_h / 50.0 + 0.3, 0.7, 0.2))
+        PROPS["swing_seatv_%s_%d" % (_c, _h)] = dict(size=(max(2.6, _h / 50.0 + 0.3), 0.8, 0.2))
 HAND = {k for k, v in PROPS.items() if v.get("hand")}
 
 # Furniture tops per set: name -> (x0, y0, x1, y1, z). A prop "on" one gets z = top and x/y clamped inside.
