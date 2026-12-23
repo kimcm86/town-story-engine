@@ -6,8 +6,9 @@
         every frame (walk, run, turn, jump), so the carrier can use any other verb. on=True: already riding at t.
 
 Every place comes from the two bodies' own numbers (core/joints.py body(), avatar.json boxes): the rider's belly
-sits on the carrier's back a third of the way from hip to shoulder, the legs open as wide as the carrier, the
-rider's hands go to the carrier's shoulders, the carrier's hands to the rider's knees. It lasts to the end of
+sits high on the carrier's back (the chin a quarter under the top of the carrier's head: lower, a big head hides
+the rider), the legs come forward over the shoulders, the rider's hands go to the back of the carrier's head,
+the carrier's hands to the rider's feet. It lasts to the end of
 the beat (no climbing down yet).
 """
 import math
@@ -23,7 +24,9 @@ HOP = 0.36            # s in the air on the way up
 READY = 0.2           # s crouch before the hop
 LEAN = 12.0           # deg the carrier leans forward under the load
 RIDER_LEAN = 8.0      # deg the rider leans onto the carrier's back, on top of the carrier's own lean
-SEAT = 0.34           # the rider's hips: this far from the carrier's hip to the shoulder
+SEAT = 0.34           # the rider's hips: at least this far from the carrier's hip to the shoulder
+SEAT_TOP = 0.3        # ... and at most this far above the carrier's shoulders (x the carrier's size)
+HEAD_IN = 0.25        # the rider's chin: this share of the carrier's head height under its top
 KNEE = 38.0           # the rider's knees
 ARMS = ("swing", "raise", "twist", "elbow")
 
@@ -96,13 +99,22 @@ def fit(carrier_av, rider_av):
     tc = joints.avatar_data(carrier_av)["boxes"]["Torso"]
     tr = joints.avatar_data(rider_av)["boxes"]["Torso"]
     thc, thr = 3.0 * kc, 3.0 * kr
+    hc = joints.avatar_data(carrier_av)["boxes"]["Head"]
+    hr = joints.avatar_data(rider_av)["boxes"]["Head"]
     back = max(tc[0][1] * kc, -1.3 * Bc["torso_half"])                 # the back, not the tail
+    back = min(back, 0.75 * hc[0][1] * kc)                             # ... and clear of the back of the big head
     belly = min(tr[1][1] * kr, 1.3 * Br["torso_half"]) * 0.75
-    vc = (0.0, back, Bc["hip_z"] + SEAT * (Bc["sh_z"] - Bc["hip_z"]) - thc)
+    # how high: the heads are as wide as the bodies are long, so a rider at waist height hides behind the
+    # carrier's head. The rider's chin comes to a quarter under the top of the carrier's head, the hips at most
+    # SEAT_TOP above the carrier's shoulders.
+    top = hc[1][2] * kc - HEAD_IN * (hc[1][2] - hc[0][2]) * kc
+    hip = min(top - hr[0][2] * kr + Br["hip_z"], Bc["sh_z"] + SEAT_TOP * kc)
+    hip = max(hip, Bc["hip_z"] + SEAT * (Bc["sh_z"] - Bc["hip_z"]))
+    vc = (0.0, back, hip - thc)
     vr = (0.0, belly, Br["hip_z"] + 0.15 * (Br["sh_z"] - Br["hip_z"]) - thr)
-    # the rider's legs open round the carrier: knees outside the carrier's sides
+    # the rider's legs come forward over the carrier's shoulders
     thigh = Br["hip_z"] - Br["knee_z"]
-    out = math.degrees(math.asin(max(0.0, min(0.85, (Bc["torso_half"] + 0.1 * kc - Br["hip_x"]) / max(0.2, 2.2 * thigh)))))
+    out = math.degrees(math.asin(max(0.0, min(0.77, (0.9 * Bc["sh_x"] - Br["hip_x"]) / max(0.2, 2.2 * thigh)))))
     rider = {"torso.pitch": LEAN + RIDER_LEAN, "lleg.swing": 86.0, "rleg.swing": 86.0, "lleg.raise": out, "rleg.raise": out,
              "lleg.knee": KNEE, "rleg.knee": KNEE, "head.nod": -(LEAN + RIDER_LEAN) * 0.7}
     carrier = {"torso.pitch": LEAN}
@@ -117,15 +129,15 @@ def fit(carrier_av, rider_av):
         return (q[0], q[1] + a_c[1] - b_r[1], q[2] + (a_c[2] + thc) - (b_r[2] + thr))
     left = [0.0, 0.0]
     for side, arm, leg in ((1, "Right Arm", "Right Leg"), (-1, "Left Arm", "Left Leg")):
-        sh = anim._mv(Tc, (side * Bc["sh_x"], 0.0, Bc["sh_z"] - thc))
-        tgt = to_rider((sh[0] * 0.8, sh[1] + 0.1 * kc, sh[2] + thc + 0.12 * kc))    # on top of the shoulder
+        sh = anim._mv(Tc, (side * 0.5 * Bc["torso_half"], 0.5 * hc[0][1] * kc, 0.6 * hc[1][2] * kc + 0.4 * Bc["head_z"] - thc))
+        tgt = to_rider((sh[0], sh[1], sh[2] + thc))                    # on the back of the carrier's head, each side
         d, ch = _reach(rider_av, side, tgt, rider, (80.0, 10.0, 10.0, 30.0), ((40, 110), (0, 40), (-30, 50), (5, 80)))
         rider.update(ch)
         left[0] = max(left[0], d)
         foot = to_carrier(_point(rider_av, leg, "tip", rider))        # the hand holds the rider's foot or shin where
-        hold = (side * max(abs(foot[0]), 0.95 * Bc["torso_half"]), max(foot[1], 0.6 * back), foot[2])   # it comes
-        d, ch = _reach(carrier_av, side, hold, carrier, (-30.0, 20.0, -20.0, 70.0),    # past the carrier's side
-                       ((-70, 10), (0, 60), (-60, 40), (10, 110)))
+        hold = (side * max(abs(foot[0]), 0.9 * Bc["sh_x"]), max(foot[1], 0.6 * back), foot[2])   # it comes
+        d, ch = _reach(carrier_av, side, hold, carrier, (30.0, 20.0, 0.0, 90.0),    # over the carrier's shoulder
+                       ((-40, 95), (0, 50), (-50, 60), (20, 105)))     # (higher, the shoulder skin creases)
         carrier.update(ch)
         left[1] = max(left[1], d)
     return dict(vc=vc, vr=vr, rider=rider, carrier=carrier, left=tuple(left), thc=thc, thr=thr)

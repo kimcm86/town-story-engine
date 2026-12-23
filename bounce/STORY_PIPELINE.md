@@ -865,6 +865,14 @@ character files are not changed, and the standing pose is the approved one). Joi
 - Side hug: `{"who": "lolo", "do": "side_hug", "to": "mellow", "at": "w2"}` (both friends can do it): stand side
   by side 2.8-3.0 studs apart (the big heads just touch); the near arm goes behind the friend's back and wraps forward, the far arm comes
   across the chest, body and head lean in.
+- Side hug with the new body types (a friend whose avatar.json has its own hip / shoulder pivots): the lean and both
+  arms are solved from the two bodies. Place the pair `gesture.hug_distance(a, b)` apart (cheek + cheek + 0.2 studs,
+  about 2.8 for the kids); short arms reach the friend's near side, not round the back.
+- Piggyback (opt-in): `{"who": "mellow", "do": "piggyback", "carry": "nubi", "at": 0.3}`: nubi (placed about 2.6
+  studs behind mellow, same facing) hops onto mellow's back and rides there to the end of the beat; mellow may
+  `walk` or `run` after it. `"on": true` = already riding when the beat starts. No climbing down yet (moves/carry.py).
+- Faces: `"happy"` is the resting face with a CLOSED smile; `"happy_open"` is the soft open smile it used to be.
+- Test models: `KIDS_AVATARS=<folder>` takes `<folder>/<name>/avatar.json` and model before assets/avatars_classic.
 - **The ritual: one, two, three: NOT USED (CEO, 2026-12-23: no opening like this; the move is kept in
   `moves/ritual.py`, do not put `count3` in a plan).** `{"who": "nubi", "do": "count3",
   "with": "mellow"}` for each friend, in the beat whose line has the words "one", "two", "three" (times come
