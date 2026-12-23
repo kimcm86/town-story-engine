@@ -276,10 +276,144 @@ def arm_around(a, t, xy, until=None):
     return t + 0.5
 
 
-def side_hug(a, t, xy, until=None):
+def _fist(avatar, side, pose):
+    """Fist point in the friend's own space (x right, y forward, z up from the feet) for a pose with torso lean
+    and elbow bend (kids3d friends)."""
+    import anim
+    _c, parts, th = anim.body_shape(avatar)
+    nm = "Right Arm" if side > 0 else "Left Arm"
+    seg = anim.limb_geo(avatar)[nm]
+    p = {c: 0.0 for c in anim.ALL}
+    p.update(pose)
+    eul = anim.joint_eulers(p)
+    T = anim._euler(eul["Torso"])
+    M = anim._mm(T, anim.joint_matrix(nm, eul[nm]))
+    pw = anim._mv(T, parts[nm][0])
+    v = anim._mv(M, anim.limb_point(seg, seg["tip"], p[("rarm" if side > 0 else "larm") + ".elbow"]))
+    return (v[0] + pw[0], v[1] + pw[1], v[2] + pw[2] + th)
+
+
+_REACH = {}
+
+
+def _reach_to(avatar, side, point, roll, rest, lim):
+    """Arm channels (swing, raise, twist, elbow) that bring the fist of that arm closest to `point` (own space)
+    under a torso roll; `rest` = the pose it stays near when several reach, lim = ((low, high), ...) of the four
+    channels (the arm stays in a pose that reads). Returns (distance left, channels)."""
+    key = (str(avatar), getattr(avatar, "size", 1.0), side, tuple(round(v, 2) for v in point), round(roll, 1), rest, lim)
+    if key not in _REACH:
+        arm = "rarm" if side > 0 else "larm"
+
+        def cost(q):
+            f = _fist(avatar, side, {"torso.roll": roll, arm + ".swing": q[0], arm + ".raise": q[1],
+                                     arm + ".twist": q[2], arm + ".elbow": q[3]})
+            d = math.sqrt(sum((f[i] - point[i]) ** 2 for i in range(3)))
+            return d + 0.0012 * sum(abs(q[i] - rest[i]) for i in range(4)), d
+        best = None
+        grid = [[lo + (hi - lo) * k / 3.0 for k in range(4)] for lo, hi in lim]
+        for sw in grid[0]:
+            for ra in grid[1]:
+                for tw in grid[2]:
+                    for el in grid[3]:
+                        c = cost((sw, ra, tw, el))
+                        if best is None or c[0] < best[0][0]:
+                            best = (c, [sw, ra, tw, el])
+        step = 10.0
+        while step > 0.9:
+            moved = False
+            for i in range(4):
+                for sg in (1, -1):
+                    q = list(best[1])
+                    q[i] = max(lim[i][0], min(lim[i][1], q[i] + sg * step))
+                    c = cost(q)
+                    if c[0] < best[0][0] - 1e-6:
+                        best, moved = (c, q), True
+            if not moved:
+                step /= 2
+        _REACH[key] = (best[0][1], dict(zip((".swing", ".raise", ".twist", ".elbow"), best[1])))
+    d, ch = _REACH[key]
+    arm = "rarm" if side > 0 else "larm"
+    return d, {arm + k: v for k, v in ch.items()}
+
+
+def cheek_half(avatar):
+    """Half the width of the head where the cheeks are (the head box also holds ears, gills and horns, which may
+    overlap a friend's head): the smaller of half the box width and half its depth; avatar.json body.cheek wins."""
+    import joints
+    d = joints.avatar_data(avatar)
+    if (d.get("body") or {}).get("cheek"):
+        return float(d["body"]["cheek"]) * getattr(avatar, "size", 1.0)
+    lo, hi = (d.get("boxes") or {}).get("Head", [[-1.2, -1.2, 2.5], [1.2, 1.5, 4.9]])
+    return min((hi[0] - lo[0]) / 2, (hi[1] - lo[1]) / 2) * getattr(avatar, "size", 1.0)
+
+
+HUG_GAP = 0.2        # studs between the cheeks of two friends who stand ready for a side hug (the lean closes it)
+
+
+def hug_distance(av_a, av_b):
+    """How far apart two friends stand side by side for a side hug: cheek to cheek plus HUG_GAP."""
+    return cheek_half(av_a) + cheek_half(av_b) + HUG_GAP
+
+
+def _side_hug_own(a, t, xy, other, until):
+    """The side hug from the two bodies' own numbers: lean until the cheeks touch, the near arm round the friend's
+    back as far as it reaches at shoulder-blade height (over the shoulder of a smaller friend, so the hand shows),
+    the far arm across the own chest to the friend's near side."""
+    import anim
+    import joints
+    s, _ang = _side_of(a, t, xy)
+    near, far = ("rarm", "larm") if s > 0 else ("larm", "rarm")
+    Ba, Bb = anim.body_nums(a.avatar), anim.body_nums(other.avatar)
+    x0, y0 = a.value("root.x", t), a.value("root.y", t)
+    d = math.hypot(xy[0] - x0, xy[1] - y0)
+    gap = d - cheek_half(a.avatar) - cheek_half(other.avatar)
+    ka, kb_ = getattr(a.avatar, "size", 1.0), getattr(other.avatar, "size", 1.0)
+    ha = 0.5 * (Ba["head_z"] + Ba["height"]) - 3.0 * ka                        # the body rolls about the chest
+    hb = 0.5 * (Bb["head_z"] + Bb["height"]) - 3.0 * kb_                       # (pivot Torso), the head tilts on
+    lean = math.degrees(math.asin(max(-1.0, min(1.0, gap / (1.5 * (ha + hb))))))   # top: the same angle for both
+    lean = max(3.0, min(12.0, lean))
+    tb = joints.avatar_data(other.avatar)["boxes"]["Torso"]
+    kb = getattr(other.avatar, "size", 1.0)
+    back = max(-0.75 * Bb["torso_half"], 0.5 * tb[0][1] * kb)                # the friend's back, not the tail
+    front = min(0.75 * Bb["torso_half"], 0.6 * tb[1][1] * kb)
+    shift = (Bb["sh_z"] - 3.0 * kb) * math.sin(math.radians(lean))             # the friend leans in too
+    zb = Bb["hip_z"] + 0.72 * (Bb["sh_z"] - Bb["hip_z"])                       # shoulder blades
+    if Ba["sh_z"] > Bb["sh_z"] + 0.25:                                         # a taller friend: over the shoulder
+        zb = Bb["sh_z"] + 0.12
+    best = None
+    for k in range(7):                                                         # from the far shoulder inward
+        xb = d - shift - Bb["sh_x"] + (2 * Bb["sh_x"]) * (1 - k / 6.0)
+        left, ch = _reach_to(a.avatar, s, (s * xb, back, zb), lean * s, (-20.0, 70.0, 0.0, 40.0),
+                              ((-50, 10), (30, 92), (-40, 40), (0, 70)))
+        if best is None or left < best[0] - 0.02:
+            best = (left, ch)
+        if left < 0.1:
+            break
+    pose = dict(best[1])
+    zf = Bb["hip_z"] + 0.45 * (Bb["sh_z"] - Bb["hip_z"])
+    _left, ch = _reach_to(a.avatar, -s, (s * (d - shift - 0.8 * Bb["torso_half"]), front, zf), lean * s,
+                          (58.0, 4.0, 56.0, 58.0), ((20, 80), (0, 20), (0, 72), (20, 90)))
+    pose.update(ch)
+    pose.update({"torso.roll": lean * s, "lleg.raise": -lean * s, "rleg.raise": lean * s, "head.tilt": 0.8 * lean * s,
+                 "head.turn": 8 * s})
+    a.move(t, 0.34, {k: v for k, v in pose.items() if k.startswith(near)})
+    a.move(t + 0.12, 0.36, {k: v for k, v in pose.items() if not k.startswith(near)})
+    if until is not None:
+        _release(a, until, pose)
+    return t + 0.5
+
+
+def side_hug(a, t, xy, until=None, other=None):
     """A hug from the side (stand side by side, 2.8-3.0 studs apart: the big heads just touch): the near arm goes behind the friend's back
     and the forearm wraps forward round it, the far arm comes across the chest to them, the body and head lean
-    in. Both friends can do it at once."""
+    in. Both friends can do it at once.
+    With `other` (the friend's actor) and an own body type on either side, the lean and both arms come from the two
+    bodies' numbers (_side_hug_own); stand hug_distance() apart."""
+    if other is not None:
+        import anim
+        Ba, Bb = anim.body_nums(a.avatar), anim.body_nums(other.avatar)
+        if Ba and Bb and (Ba["own"] or Bb["own"]):
+            return _side_hug_own(a, t, xy, other, until)
     s, _ang = _side_of(a, t, xy)
     near, far = ("rarm", "larm") if s > 0 else ("larm", "rarm")
     pose = {near + ".raise": 74, near + ".swing": -24, near + ".elbow": 64,
@@ -371,7 +505,7 @@ def verb(S, a, d, t, at, actors, dur):
         if d.get("to") in actors:
             return actors[d["to"]]
     elif v == "side_hug":
-        side_hug(a, t, _xy(d, "to", actors, t) or (0.0, 8.0), until=until)
+        side_hug(a, t, _xy(d, "to", actors, t) or (0.0, 8.0), until=until, other=actors.get(d.get("to")))
         if d.get("to") in actors:
             return actors[d["to"]]
     elif v == "present":

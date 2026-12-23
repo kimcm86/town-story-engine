@@ -23,7 +23,10 @@ JOINTS = False       # the renderer sets this when the bake bends elbows / knees
 N = (50, -58, 0, 0.0, 0, 1.0, 0.0, 0.75, 0.0, 0.0)
 EXPR = {
     "neutral": N,
-    "happy": (50, -40, 0, 0.03, -4, 0.3, 0.0, 1.0, 0.0, 0.0),        # soft open smile
+    # the resting face (standing, listening, a wave, a hug): a CLOSED smile since 2026-12-23 (mouths are shut unless
+    # a friend talks or laughs). "happy_open" is the soft open smile "happy" used to be, for a scene that asks for it.
+    "happy": (50, -40, 0, 0.03, -4, 1.0, 0.0, 1.0, 0.0, 0.0),
+    "happy_open": (50, -40, 0, 0.03, -4, 0.3, 0.0, 1.0, 0.0, 0.0),
     "joy": (40, 42, 0, 0.05, -6, 0.0, 0.7, 1.1, 0.0, 0.0),
     "grin": (38, 40, 0, 0.04, -4, 0.55, 0.0, 1.3, 0.0, 0.0),
     # big laugh with the eyes OPEN (running, playing, swinging): wide laughing mouth, bright eyes, the lower

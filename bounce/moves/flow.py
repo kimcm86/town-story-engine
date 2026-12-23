@@ -1199,6 +1199,7 @@ def _jointed_layer(C):
         fcache[key] = low_feet
 
     a.post.append(_legs)
+    a._flow_wins = getattr(a, "_flow_wins", []) + [(t0, t_fin, moving, through)]   # for moves that lean a standing body (carry.py)
 
     def feet(tt):
         """[(x, y, sole height, planted)] of both feet in root space at tt (contact shadows, checks)."""
