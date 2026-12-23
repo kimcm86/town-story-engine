@@ -1026,7 +1026,7 @@
      "why": "",
      "pass_by": true,
      "size": 0.5,
-     "to_size": 0.3,
+     "to_size": 0.4,
      "az": -40,
      "to_az": 150,
      "over": 0.7,
@@ -1202,15 +1202,15 @@
     {
      "at": 0,
      "on": {
-      "x": 17.0,
-      "y": 49.4
+      "x": 16.8,
+      "y": 49.3
      },
      "world_az": true,
      "cam": "hold",
      "name": "S12",
      "ko": "모래밭 앞에 크게 · 낮게 · 멈춘 카메라",
      "why": "",
-     "size": 0.4,
+     "size": 0.56,
      "height": "ground",
      "az": -48,
      "el": 8,
@@ -1705,19 +1705,19 @@
     {
      "who": "moko",
      "do": "face",
-     "face": "happy",
+     "face": "determined",
      "at": 0
     },
     {
      "who": "lolo",
      "do": "face",
-     "face": "happy",
+     "face": "determined",
      "at": 0
     },
     {
      "who": "nubi",
      "do": "face",
-     "face": "happy",
+     "face": "determined",
      "at": 0
     },
     {
@@ -1733,9 +1733,9 @@
     {
      "who": "nubi",
      "do": "surprise",
-     "at": 0.12,
+     "at": 0.05,
      "then": "joy_open",
-     "then_at": 0.8
+     "then_at": 0.88
     },
     {
      "who": "moko",
@@ -1745,14 +1745,14 @@
       62.0,
       3.0
      ],
-     "at": 0.8
+     "at": 0.7
     },
     {
      "who": "moko",
      "do": "surprise",
-     "at": 0.95,
+     "at": 0.86,
      "then": "joy_open",
-     "then_at": 1.5
+     "then_at": 1.84
     },
     {
      "who": "lolo",
@@ -1762,14 +1762,14 @@
       62.0,
       3.0
      ],
-     "at": 0.85
+     "at": 0.7
     },
     {
      "who": "lolo",
      "do": "surprise",
-     "at": 1.03,
+     "at": 0.92,
      "then": "joy_open",
-     "then_at": 1.56
+     "then_at": 1.86
     },
     {
      "who": "nubi",
@@ -2277,7 +2277,7 @@
      "name": "S23",
      "ko": "조금 위 비스듬한 앞 · 멜로는 가운데 오른쪽, 셋이 빈 자리로 들어옴 · 멈춘 카메라",
      "why": "",
-     "size": 0.27,
+     "size": 0.33,
      "height": "high",
      "az": -5,
      "el": 18,
@@ -2716,8 +2716,8 @@
      "name": "S24",
      "ko": "넷 온몸 · 비스듬한 앞 · 멈춘 카메라 (한 컷)",
      "why": "",
-     "size": 0.36,
-     "to_size": 0.27,
+     "size": 0.38,
+     "to_size": 0.3,
      "az": -18,
      "height": "chest",
      "el": 6,
