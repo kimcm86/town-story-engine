@@ -41,8 +41,21 @@ def reviews():
 MEDIA = (".png", ".jpg", ".jpeg", ".webp", ".gif", ".mp4", ".webm", ".mov", ".mp3", ".wav", ".m4a", ".ogg")
 
 
+LOCK = os.path.join(ROOT, "studio", "ceo-lock.json")   # the CEO's switch on the office page; see HANDOFF.md
+
+
+def lock_on():
+    """Off only when the file clearly says so. Missing or broken = on."""
+    try:
+        return json.load(open(LOCK, encoding="utf-8")).get("on") is not False
+    except (OSError, ValueError, AttributeError):
+        return True
+
+
 def hook():
     d = json.load(sys.stdin)
+    if not lock_on():
+        return 0
     t, a = d.get("tool_name", ""), d.get("tool_input") or {}
     if t == "SendUserFile":
         fs = a.get("files") or []

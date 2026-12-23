@@ -69,4 +69,5 @@ studio/archive/lessons.md first, then this file.
 ## 대표님께 보내는 파일의 자동 잠금 (2026-12-23, 대표님 허락 "켜라")
 - 부대표의 `CEO-OK <지문>` 줄이 없는 파일은 `SendUserFile`과 결재함 그림·영상 올리기가 막힌다 (`tools/ceo_gate.py hook`). 순서는 `studio/reviews/gap-ledger.md`.
 - **함정:** 세션이 `/home/user`에서 시작되면 저장소의 `.claude/settings.json`은 읽히지 않는다. 새 컴퓨터에서는 `/root/.claude/settings.json`이 없으면 `tools/setup/ceo-lock-settings.json`을 거기에 복사하고(있으면 hooks만 합치고), 표시 없는 작은 파일을 보내 봐서 "CEO GATE STOP"이 나오는지 꼭 확인한다.
-- 끄는 것은 대표님만 정한다.
+- 끄고 켜는 것은 대표님만 정한다: 오피스 맨 위의 스위치. 누르면 오피스 db `control/request` {on,id,at}가 바뀌고 이 대화가 깨어난다.
+  총괄이 할 일: `control/request`를 직접 읽고 → `studio/ceo-lock.json`에 {on, requestId: 그 id, at} → `ceo_gate.py hook`으로 확인 → `control/state`에 같은 값을 쓰고(ifVersion) → 커밋. 총괄은 `control/request`를 절대 쓰지 않는다. 파일이 없거나 깨지면 켜진 것으로 친다.
