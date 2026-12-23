@@ -646,6 +646,30 @@ def foot_points(eul, avatar, bend=None):
     return out
 
 
+def stand_feet(w, a, floor=0.0):
+    """[[x, y, sole height above the floor, planted]] of both feet in the world for a jointed friend in any pose
+    (w = a.world(t)): the contact shadows of friends who stand, hop, jump or land. Moves with their own planted
+    feet (moves/flow.py) bake theirs instead. None for other avatars and for a friend sunk into the floor."""
+    fp = foot_points(w["eul"], a.avatar, w.get("bend"))
+    if not fp:
+        return None
+    x, y, z = w["loc"]
+    k = a.size
+    cy, sy = math.cos(w["yaw"]), math.sin(w["yaw"])
+    out = []
+    for name in ("Left Leg", "Right Leg"):
+        d = fp[name]
+        lo = min(d["heel"], d["toe"], d["sole"], key=lambda v: v[2])
+        h = z + (lo[2] - fp["floor"]) * k - floor
+        if h < -0.3 * k:
+            return None
+        mx, my = 0.5 * (d["heel"][0] + d["toe"][0]) * k, 0.5 * (d["heel"][1] + d["toe"][1]) * k
+        h = max(0.0, h)
+        out.append([round(x + mx * cy - my * sy, 4), round(y + mx * sy + my * cy, 4), round(h, 4),
+                    1.0 if h < 0.03 * k else 0.0])
+    return out
+
+
 def lowest_point(eul, avatar=None, bend=None):
     """Lowest z of the posed body in root space (root at the feet, torso centre at z=3) for ground contact.
     bend: bends() of the pose; with it the forearms, lower legs and feet of a kids3d friend count where they
@@ -862,6 +886,14 @@ class Scene:
                             [round(x + fx * cy_ - fy * sy_, 4), round(y + fx * sy_ + fy * cy_, 4), round(fz, 4), fc]
                             for fx, fy, fz, fc in ft_]
                         break
+                fl_ = a.floor_fn(t) if getattr(a, "floor_fn", None) else 0.0      # raised floor ("climb", prop spots)
+                if "feet" not in fr["actors"][a.name] and fr["actors"][a.name]["vis"]:
+                    ft_ = stand_feet(w, a, fl_)                       # standing, jumping, landing: same soft shadow
+                    if ft_:
+                        fr["actors"][a.name]["feet"] = ft_
+                if abs(fl_) > 1e-4:                                   # 5th value: the height of the surface they are on
+                    for q_ in fr["actors"][a.name].get("feet", ()):
+                        q_.append(round(fl_, 4))
                 if getattr(a, "act_fn", None):                        # acting kit (core/acting.py): face values + gaze
                     fr["actors"][a.name]["act"] = a.act_fn(t)
                 sq = w["pose"].get("root.squash", 0.0)                # opt-in squash and stretch (moves/flow.py)

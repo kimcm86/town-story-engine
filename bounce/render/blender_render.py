@@ -686,7 +686,8 @@ for i, fr in enumerate(frames):
                     ob_.scale = (0.001, 0.001, 1.0)
                 else:
                     near = max(0.0, 1.0 - ft_[2] / (0.22 * k_))        # 1 on the ground .. 0 well above it
-                    ob_.location = (ft_[0], ft_[1], _ground_z(ft_[0], ft_[1]) + 0.012)
+                    ob_.location = (ft_[0], ft_[1], max(_ground_z(ft_[0], ft_[1]),      # on a stone, a step, a hill:
+                                                        ft_[4] if len(ft_) > 4 else 0.0) + 0.012)  # on that surface
                     ob_.rotation_euler = (0, 0, st["yaw"])
                     ob_.scale = (0.56 * k_ * (0.75 + 0.25 * near), 0.80 * k_ * (0.75 + 0.25 * near), 1.0)
                     ob_.color = (1, 1, 1, 0.95 * near ** 3)             # darkest at contact, a little wider than the

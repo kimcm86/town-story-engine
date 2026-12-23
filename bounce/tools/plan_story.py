@@ -468,6 +468,13 @@ def _climb_z(a, t):
     return z
 
 
+def _fx_on_floor(S, n0, a):
+    """Dust thrown by a move of a friend on a raised floor ("climb", prop spots) starts at that floor's height."""
+    for e in S.effects[n0:]:
+        if e.get("kind") == "dust" and getattr(a, "climb_keys", None):
+            e["pos"] = (e["pos"][0], e["pos"][1], e["pos"][2] + _climb_z(a, e["t"]))
+
+
 def climb_to(a, t, z, dur=None):
     """The actor's floor goes to height z from t: over dur seconds, or (dur None) along the walk that follows."""
     if not hasattr(a, "climb_keys"):
@@ -476,6 +483,7 @@ def climb_to(a, t, z, dur=None):
         @a.layer
         def _climb(actor, tt):
             return {"root.z": _climb_z(actor, tt)}
+        a.floor_fn = lambda tt, _a=a: _climb_z(_a, tt)   # bake: contact shadows and dust lie on this surface
     a.climb_keys.append((t, float(z), None if dur is None else max(0.0, float(dur))))
     a.climb_keys.sort(key=lambda k_: k_[0])
 
@@ -844,10 +852,14 @@ def build_beat(plan, i):
             straighten(a, t + 0.8)
             S.effect(t + 0.7, "sfx", name="boing", gain=0.4)
         elif verb == "jump":
+            n_fx = len(S.effects)
             J.jump(a, t, dx=d.get("dx", 0.0), dy=d.get("dy", 0.0), scene=S,
                    height=d.get("height") if a.size == 1.0 else (d.get("height") or J.P["clearance"]) * a.size)
+            _fx_on_floor(S, n_fx, a)
         elif verb == "hop":
+            n_fx = len(S.effects)
             J.hop(a, t, scene=S, **({} if a.size == 1.0 else {"height": J.P["hop_height"] * a.size}))
+            _fx_on_floor(S, n_fx, a)
         elif verb == "pose":
             A.pose(a, t, d["pose"], face=d.get("face"))
             reactions.append((t, a))
