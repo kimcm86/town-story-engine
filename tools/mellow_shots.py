@@ -30,6 +30,7 @@ z0 = rig["joints"]["Torso"].location.z
 for ob in bpy.data.objects:                        # HIDE=jumper: look at the skin under the clothes
     if os.environ.get("HIDE") and ob.name.split("_")[-1] in os.environ["HIDE"].split(","):
         ob.hide_render = True
+        ob.scale = (0, 0, 0)                       # (the engine shows the mouth's cover again by itself)
 cam_d = bpy.data.cameras.new("cam")
 cam_d.type = "ORTHO"
 cam = bpy.data.objects.new("cam", cam_d)
@@ -120,6 +121,24 @@ for s in os.environ["SHOTS"].split(";"):
     sc.render.resolution_x, sc.render.resolution_y = int(wd * PPU * HT / h), int(HT * PPU)
     cam_d.ortho_scale = max(wd, h)
     cam.location = (-cx, 40, cz)
+    if os.environ.get("PROBE"):                    # PROBE=x,z,half: what lies there, seen from the front (ray casts)
+        from mathutils import Vector
+        px_, pz_, pr_ = (float(v) for v in os.environ["PROBE"].split(","))
+        dg_ = bpy.context.evaluated_depsgraph_get()
+        dg_.update()
+        seen_ = {}
+        n_ = 400
+        for ix in range(n_):
+            for iz in range(n_):
+                x_, z_ = px_ - pr_ + 2 * pr_ * ix / n_, pz_ - pr_ + 2 * pr_ * iz / n_
+                ok_, loc_, nor_, idx_, ob_, _m = sc.ray_cast(dg_, Vector((x_, 30.0, z_)), Vector((0, -1, 0)))
+                if ok_ and (nor_.y < 0.35 or ob_.name.split("_")[-1] not in ("body", "mouthcap")):
+                    k_ = (ob_.name, idx_)
+                    if k_ not in seen_:
+                        seen_[k_] = (round(x_, 4), round(loc_.y, 4), round(z_, 4), tuple(round(c, 2) for c in nor_))
+        print("[probe]", len(seen_), "odd faces")
+        for k_, v_ in list(seen_.items())[:40]:
+            print("[probe]", k_, v_)
     sc.render.filepath = "%s_%s.png" % (out, label)
     bpy.ops.render.render(write_still=True)
     print("[shots] saved", sc.render.filepath, flush=True)

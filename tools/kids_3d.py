@@ -1099,7 +1099,8 @@ def build(name):
             # swung forward pushed its skin through the stretched cloth of the armpit; what is not there cannot.
             hid_ = chunked(cloth_field(g_), V_mesh) < -g_["hide_skin"]
             own_ = np.array([q.part for q in adds])[np.argmin(dist, 1)]      # (not the head's own skin: the cloth's
-            hid_ &= (own_ != "Head") & (Wt[:, PARTS.index("Left Leg")] + Wt[:, PARTS.index("Right Leg")] < 0.02)   # solid runs on inside the head)
+            arm_ = Wt[:, PARTS.index("Left Arm")] + Wt[:, PARTS.index("Right Arm")]      # (head skin that goes with an arm does go: it came through the shoulder seam)
+            hid_ &= ((own_ != "Head") | (arm_ > 0.05)) & (Wt[:, PARTS.index("Left Leg")] + Wt[:, PARTS.index("Right Leg")] < 0.02)   # solid runs on inside the head)
             keep_ = ~np.all(hid_[Q], 1)
             print("[k3d] %s: %d of %d skin faces under the %s left out" % (name, int((~keep_).sum()), len(Q), g_["name"]))
             Q = Q[keep_]
@@ -1174,6 +1175,75 @@ def build(name):
             nn_ /= np.maximum(np.linalg.norm(nn_, axis=1, keepdims=True), 1e-9)
             Vc_ = Vs.copy()
             Vc_[ii_] -= nn_ * (mo["shut_under"] * mk_[ii_])[:, None]
+        if mo.get("shut_relax"):
+            # the ends of the tear, evened out (mellow, 2026-12-23): the last faces of the shut tear stand folded,
+            # a column of points 0.02 off their neighbours, and the fur's rim light made them white dots beside the
+            # shut mouth. Only the outer skin round the two ends moves, each point toward the mean of its neighbours.
+            rr_ = mo["shut_relax"]
+            E_ = np.unique(np.sort(np.concatenate([Q[:, [0, 1]], Q[:, [1, 2]], Q[:, [2, 3]], Q[:, [3, 0]]]), 1), axis=0)
+            de_ = np.sqrt((np.abs(xs_) - W) ** 2 + (zs_h - hm.zline(xs_)) ** 2)
+            wr_ = (1 - smoothstep(0.5 * rr_, rr_, de_)) * (ys_ > mo["y0"] - 0.12)
+            ii_ = np.nonzero(wr_ > 0)[0]
+            Vc_ = np.array(Vc_, float)
+            cnt_ = np.zeros(len(Vs))
+            np.add.at(cnt_, E_[:, 0], 1), np.add.at(cnt_, E_[:, 1], 1)
+            for _ in range(30):
+                sm_ = np.zeros_like(Vc_)
+                np.add.at(sm_, E_[:, 0], Vc_[E_[:, 1]]), np.add.at(sm_, E_[:, 1], Vc_[E_[:, 0]])
+                Vc_[ii_] += (0.6 * wr_[ii_])[:, None] * (sm_[ii_] / np.maximum(cnt_[ii_], 1)[:, None] - Vc_[ii_])
+            # ... and the two rims of the tear closed on each other there: a rim point goes to the middle between
+            # itself and the nearest point of the other rim (a hair's gap let the light of the mouth through).
+            Ea_ = np.sort(np.concatenate([Q[:, [0, 1]], Q[:, [1, 2]], Q[:, [2, 3]], Q[:, [3, 0]]]), 1)
+            eu_, ec_ = np.unique(Ea_, axis=0, return_counts=True)
+            rim_ = np.zeros(len(Vs), bool)
+            rim_[eu_[ec_ == 1].ravel()] = True
+            rim_ &= wr_ > 0
+            ri_ = np.nonzero(rim_)[0]
+            if len(ri_):
+                from mathutils import kdtree as _kd
+                nb_ = {}
+                for a_, b_ in eu_[rim_[eu_[:, 0]] | rim_[eu_[:, 1]]]:
+                    nb_.setdefault(int(a_), set()).add(int(b_)), nb_.setdefault(int(b_), set()).add(int(a_))
+                for _ in range(3):
+                    kt_ = _kd.KDTree(len(ri_))
+                    for j_, i_ in enumerate(ri_):
+                        kt_.insert(Vc_[i_], j_)
+                    kt_.balance()
+                    new_ = Vc_.copy()
+                    for i_ in ri_:
+                        for _c, j_, d_ in kt_.find_n(Vc_[i_], 8):
+                            o_i = int(ri_[j_])
+                            if o_i != i_ and o_i not in nb_.get(int(i_), ()) and d_ < 0.05:
+                                new_[i_] = 0.5 * (Vc_[i_] + Vc_[o_i])
+                                break
+                    Vc_ = new_
+            # ... and what still stands folded over (a face turned against its neighbours shines white in the fur's
+            # rim light: one such face a side was left) is ironed out: its points and their neighbours go to the mean.
+            win_ = (np.abs(xs_) < W + 0.3) & (np.abs(zs_h - zc) < 0.35) & (ys_ > mo["y0"] - 0.12)
+            Qw_ = Q[np.all(win_[Q], 1)]
+            for it_ in range(40):
+                fn_ = np.cross(Vc_[Qw_[:, 2]] - Vc_[Qw_[:, 0]], Vc_[Qw_[:, 3]] - Vc_[Qw_[:, 1]])
+                vn_ = np.zeros_like(Vc_)
+                for k_ in range(4):
+                    np.add.at(vn_, Qw_[:, k_], fn_)
+                vn_ /= np.maximum(np.linalg.norm(vn_, axis=1, keepdims=True), 1e-12)
+                fu_ = fn_ / np.maximum(np.linalg.norm(fn_, axis=1, keepdims=True), 1e-12)
+                bad_ = (fu_[:, None, :] * vn_[Qw_]).sum(2).min(1) < 0.5
+                if not bad_.any():
+                    break
+                mv_ = np.zeros(len(Vs), bool)
+                mv_[Qw_[bad_].ravel()] = True
+                mv_[E_[mv_[E_[:, 0]] | mv_[E_[:, 1]]].ravel()] = True
+                mv_ &= win_
+                sm_ = np.zeros_like(Vc_)
+                np.add.at(sm_, E_[:, 0], Vc_[E_[:, 1]]), np.add.at(sm_, E_[:, 1], Vc_[E_[:, 0]])
+                Vc_[mv_] = 0.3 * Vc_[mv_] + 0.7 * sm_[mv_] / np.maximum(cnt_[mv_], 1)[:, None]
+            if bad_.any():                              # (what will not iron is drawn together into one point)
+                for q_ in Qw_[bad_]:
+                    Vc_[q_] = Vc_[q_].mean(0)
+            print("[k3d] %s shut mouth: %d faces still folded after %d rounds, drawn together" % (name, int(bad_.sum()), it_))
+            print("[k3d] %s shut mouth: %d points round the ends of the tear evened out, most %.3f" % (
+                name, len(ii_), float(np.linalg.norm(Vc_ - Vs, axis=1).max())))
         hkey("close", Vc_)
         Pw = hm.pose(Vs, low_, 1.9)
         Pw[:, 0] += 0.06 * xs_ * g_s
@@ -1312,6 +1382,34 @@ def build(name):
     mn /= np.linalg.norm(mn, axis=1, keepdims=True)
     MVl = MV + mn * (mo.get("cap_lift", 0.006) - (0.014 + mo.get("cap_lift", 0.006))
                      * smoothstep(cr_ - (0.10 if cr_ >= 0.17 else 0.4 * cr_), cr_ - 0.01, mdc))[:, None]      # the border dives under the skin
+    if hm and mo.get("shut_relax"):
+        # arrow-shaped quads round the mouth (mellow, 2026-12-23): where the tear's fan is stitched to the skin a quad
+        # can have one corner inside the triangle of the other three. Its two halves then face opposite ways, and
+        # the half that shows its back shone as a white dot beside the shut mouth. In the base and in every key
+        # the inner corner goes just outside the line between its two neighbours.
+        wq_ = (np.abs(V[:, 0]) < W + 0.3) & (np.abs(V[:, 2] - zc) < 0.5) & (V[:, 1] > mo["y0"] - 0.2)
+        Qa_ = Q[np.all(wq_[Q], 1)]
+        nfix_ = 0
+        for kb_ in body.data.shape_keys.key_blocks:
+            P_ = np.zeros(len(V) * 3)
+            kb_.data.foreach_get("co", P_)
+            P_ = P_.reshape(-1, 3)
+            for _ in range(3):
+                nq_ = np.cross(P_[Qa_[:, 2]] - P_[Qa_[:, 0]], P_[Qa_[:, 3]] - P_[Qa_[:, 1]])
+                done_ = True
+                for c_ in range(4):
+                    a_, b_, d_ = Qa_[:, c_], Qa_[:, (c_ + 1) % 4], Qa_[:, (c_ - 1) % 4]
+                    o_ = Qa_[:, (c_ + 2) % 4]
+                    in_ = (np.cross(P_[b_] - P_[a_], P_[d_] - P_[a_]) * nq_).sum(1) < 0      # this corner points inward
+                    if in_.any():
+                        done_ = False
+                        mid_ = 0.5 * (P_[b_[in_]] + P_[d_[in_]])
+                        P_[a_[in_]] = mid_ + 0.25 * (mid_ - P_[o_[in_]])
+                        nfix_ += int(in_.sum())
+                if done_:
+                    break
+            kb_.data.foreach_set("co", P_.ravel())
+        print("[k3d] %s mouth: %d arrow-shaped quads straightened (all keys)" % (name, nfix_))
     mcap = new_obj("mouthcap", MVl, MQ, col, m_body)
     fix_normals(mcap)
     dd_m = np.stack([q.fn(MV) for q in adds], 1)
@@ -1640,8 +1738,14 @@ def build(name):
                 for _co, j_, d_ in kd_.find_n(v_, 3):
                     GWs[i_] += Wt[j_] / (d_ + 0.01)
             GW = GWs / GWs.sum(1, keepdims=True)
-            for _ in range(g_.get("weight_smooth", 1)):
+            GW0_ = None
+            for i_ in range(g_.get("weight_smooth", 1)):
                 GW = 0.5 * GW + 0.5 * nb_mean(GW, GE, len(GV))
+                if i_ == 2:
+                    GW0_ = GW.copy()                       # (three rounds: the three-neighbour lookup alone is ragged)
+            if g_.get("weight_smooth_top") and GW0_ is not None:      # smooth weights (a round sleeve when the arm lifts: skin-true
+                t_ = smoothstep(*g_["weight_smooth_top"], GV[:, 2])[:, None]      # weights folded the armpit) only below this
+                GW = GW * (1 - t_) + GW0_ * t_              # height: at the collar the cloth must stay on the head's skin
             GW /= GW.sum(1, keepdims=True)
             GW = neck_rule(GV, GW)
         for pn_ in g_.get("not_with", []):                       # parts this garment never follows (a jumper's hem
