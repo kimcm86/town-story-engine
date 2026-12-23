@@ -118,6 +118,32 @@ LOOKS["kids_golden"] = dict(   # opt-in for outdoor kids sets (plan "look": "kid
     sun_glow=dict(color="#ffe9b8", strength=0.35, power=9.0, elev=3.0),           # warm sky low on the sun's side
     sky=[(0.0, "#ffe3b8"), (0.045, "#ffe9c6"), (0.2, "#a6dbff"), (1.0, "#74bff6")],
     clouds=[(0.5, "#fff1e6"), (0.75, "#fffaf2")])
+# Cartoon looks (look R&D 2026-12-22, render/toonlib.py; compare with scenes/lookcompare.py). Opt-in only:
+# plan / bake "look": "toon3d" or "toon2d". The friends themselves are the approved ones; toonlib changes how they
+# are shown (and reads assets/avatars_classic/<name>/toon.json for each friend's own cartoon numbers).
+LOOKS["toon3d"] = dict(        # "만화 같은 3D": clean, bright, front-lit; friends stronger than the set
+    exposure=-0.1, sat=1.18, contrast=0.1, lift=(0.0, 0.0, 0.0),
+    bloom=0.1, bloom_threshold=0.97, bloom_size=0.5,
+    haze=dict(color="#dff0ff", start=55.0, scale=170.0, max=0.38),
+    dof=((20.0, 1.5), (14.0, 4.0), (10.0, 6.0), (5.5, 9.0)),
+    sun=dict(energy=2.25, elev=46.0, az=-38.0, color="#fff1dc", angle=4.0, filter=4.0),     # front, upper left
+    fill=dict(energy=0.3, elev=30.0, az=55.0, color="#eaf2ff", angle=40.0),
+    ambient=dict(color="#dfe6ff", strength=0.6),
+    cam_rim=dict(energy=2.2, elev=34.0, side=46.0, color="#fff6e6", angle=12.0, back=0.5, front=0.8, spec=0.1),
+    sky=[(0.0, "#eaf7ff"), (0.05, "#cdeaff"), (0.25, "#8fd0ff"), (1.0, "#5db6f5")],
+    clouds=[(0.5, "#f4f8ff"), (0.75, "#ffffff")],
+    toon=dict(mode="3d", set_sat=0.88, set_val=0.97, hide_mats=("kid_pebble", "kid_dapple")))
+LOOKS["toon2d"] = dict(        # "그림책 만화": flat colour steps, coloured outlines, a flat painted set
+    exposure=0.0, sat=1.0, contrast=0.0, lift=(0.0, 0.0, 0.0),
+    bloom=0.0, bloom_threshold=1.0, bloom_size=0.5,
+    haze=dict(color="#e6f3ff", start=60.0, scale=150.0, max=0.5),
+    dof=None,
+    sun=dict(energy=3.0, elev=52.0, az=-34.0, color="#ffffff", angle=1.5),        # only draws the friends' shadows
+    ambient=dict(color="#ffffff", strength=0.0),
+    sky=[(0.0, "#f1faff"), (0.06, "#d2eeff"), (0.3, "#9ed8ff"), (1.0, "#74c3f7")],
+    clouds=[(0.5, "#ffffff"), (0.75, "#ffffff")],
+    toon=dict(mode="2d", outline="hull", line_width=0.036, set_sat=0.9, set_val=1.04,
+              hide_mats=("kid_pebble", "kid_dapple")))
 SET_LOOK = {"baseplate": "day", "baseplate_night": "night", "driveway": "day", "interior": "interior",
             "school_hall": "hall", "school_hall_night": "hall_night", "cafeteria": "hall", "bedroom": "room",
             "park": "day", "school_front": "day"}

@@ -537,6 +537,29 @@ A second style for original preschool (3-6) animal-friend stories. Same pipeline
   keys `cam_rim`, `cam_fill`, `air`, `fg_plants`, `sun_glow`, haze `far`, sun `filter`). `"set_motion": false`
   also freezes the air. Test: `LOOK=kids_golden python bounce/run.py bounce/scenes/looktest.py --sheet-only`
   (`CLIP=1` for a 3 s clip). Pictures, score and cost: `studio/reviews/look-kids_golden.md`.
+- **Look `toon3d` = the studio's standard look (CEO chose "look B", 2026-12-23).** Cartoon-like 3D: clear strong
+  colours, soft-toy surfaces (a broad dull highlight, a faint fur / knit grain, no clear coat), bigger heads (x1.07),
+  dark irises with two crisp highlights, thicker brows, stronger face shapes, a calmer paler set so the friends stand
+  out, a front key sun with soft contact shadows, no drifting air and no lens plants.
+  - **One setting:** `NEW_PLAN_KIDS_LOOK = "toon3d"` in `tools/plan_story.py`. `make_video.py new` writes it into
+    the new plan.json as `"kids_look"`; it applies to every beat on a `kids_*` set that names no `"look"`.
+    A plan without `"kids_look"` (every plan made before) renders exactly as it did; `"look"` on the plan or on a
+    beat still wins (`"look": "kids_golden"` = the old look A, `"look": "toon3d"` turns B on in an old plan).
+  - Values: `LOOKS["toon3d"]` in `render/sets.py`; the work is done by `render/toonlib.py` after the scene is built
+    (materials, eyes, brows, head size, face exaggeration, set colours), so the jointed run, squash, blinking and
+    the ear / tail bones are untouched. Per-friend numbers: `assets/avatars_classic/<name>/toon.json`.
+    `TOON_OPTS='{"friend_sat": 1.1}'` overrides numbers for a test.
+  - Cost per frame on this 4-core CPU (EEVEE, 8 samples at 540x960, 16 samples + final quality at 720x1280):
+    540x960: B 13.4 s, A (`kids_golden`) 18.1 s. 720x1280: B 30.4 s, A 34.0 s. (Three frames of
+    `scenes/lookcompare.py`, four friends in the meadow, measured 2026-12-23 between saved frames.) B is not slower.
+  - Test: `LOOK=toon3d python bounce/run.py bounce/scenes/lookcompare.py --sheet-only --frames 25-27`.
+    Proof pictures and clip: `studio/reviews/looks/standard/`. `toon2d` (flat picture-book look C) stays in the
+    code as an experiment only: not finished, do not use it for a video.
+- **mellow (2026-12-23):** new capybara head (flat crown, deep square muzzle, wide-set nostrils on its top front
+  edge, eyes at about 62 % of the head height and facing forward, small ears on the back top corners, flower beside
+  the ear, closed sleeve side). Design: `tools/kids_3d_toon.py` (`mellow2`); rebuild with
+  `KIDS3D_EXTRA=kids_3d_toon blender -b --python tools/kids_3d.py -- mellow`. The approved earlier one is kept in
+  `studio/archive/backup/mellow_high_eyes/`. It is used in every look, old plans included.
 - **Soft landings:** kids avatars never get a pit or hole (2026-12-20: a floor sit drops the root about a stud,
   which used to draw a green hole). Dust puffs stay (they are soft).
 - **Already lying:** `{"do": "sleep", "x", "y", "z", "yaw", "dur": 0.01}` starts a beat lying down (no lie-down
