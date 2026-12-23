@@ -181,7 +181,7 @@ def tali():
             for (x, y) in [(math.sin((i + o) * 2 * math.pi / n), math.cos((i + o) * 2 * math.pi / n)) for i in range(n)]]
     cl_ = K.FR.get("cloth", {})                    # her own body: a straighter, slightly shorter dress
     dress = dict(name="dress", kind="cloth", col=teal, over=["torso", "shoulder"], thick=0.05,
-                 skirt_legs=cl_.get("skirt_legs", 0.3),
+                 skirt_legs=cl_.get("skirt_legs", 0.3), skirt_sym=cl_.get("skirt_sym"), hide_skin=cl_.get("hide_skin"),
                  extra=[K.cone((0, 0.02, 1.75), (0, 0.02, 1.0 + cl_.get("hem", 0)), 0.6, cl_.get("flare", 0.96), k=0.25)],
                  region=[K.box((0, 0, 1.8 + 0.5 * cl_.get("hem", 0)), (0.93, 1.6, 0.85 - 0.5 * cl_.get("hem", 0)), 0.05,
                                op="add", k=0.04),

@@ -1651,6 +1651,8 @@ def build(name):
             f_ = (g_["skirt_legs"] * smoothstep(body_z(1.5), body_z(1.02), GV[:, 2])
                   * smoothstep(-0.2, 0.4, GV[:, 1]))
             sL = smoothstep(0.14, -0.14, GV[:, 0])
+            if g_.get("skirt_sym"):          # every hem point follows BOTH thighs equally: in a run (one leg forward,
+                sL = 0.5 + 0.0 * sL          # one back) the two pulls cancel and the hem stays whole; sitting it rides up
             jt_, jl_, jr_ = PARTS.index("Torso"), PARTS.index("Left Leg"), PARTS.index("Right Leg")
             give = GW[:, jt_] * f_
             GW[:, jl_] += give * sL
@@ -1853,7 +1855,7 @@ BODY = {
                    spread=40),
         neck=dict(y0=0.04, z0=2.1, y1=0.06, z1=2.8, r0=0.30, r1=0.33),
         head=dict(shift=(0, 0.04, -0.07)), map=dict(wx=0.74, wy=0.78), tail_scale=0.74, tail_move=(0, 0.06, 0.04), tail_yaw=30,
-        cloth=dict(flare=0.88, skirt_legs=0.95)),
+        cloth=dict(flare=0.88, skirt_legs=0.28, skirt_sym=True, hide_skin=0.04)),
     # long and lean: straight shoulders a little wider than the hips, long legs, long arms, the long neck
     "tali": dict(
         sh_x=0.58, sh_z=2.49, hip_x=0.30, hip_z=1.20, head_z=2.80,
@@ -1862,7 +1864,7 @@ BODY = {
         limbs=dict(arm_r=0.18, leg_r=0.26, hand=(0.2, 0.23, 0.22), foot=(0.26, 0.38, 0.18), arm_len=1.4, arm_out=0.34,
                    leg_x=0.31, ball=(0.24, 0.22, 0.22), ball_in=0.08),
         head=dict(shift=(0, 0, 0.14)), map=dict(wx=0.76, wy=0.76), neck_r=(0.36, 0.34, 0.31, 0.28),
-        tail_move=(0, 0.06, 0.33), tail_side=True, mane=True, cloth=dict(flare=0.8, hem=-0.12, skirt_legs=0.95)),
+        tail_move=(0, 0.06, 0.33), tail_side=True, mane=True, cloth=dict(flare=0.8, hem=-0.12, skirt_legs=0.28, skirt_sym=True, hide_skin=0.04)),
     # biggest round barrel: widest at the middle of the belly, broad sturdy shoulders, feet firmly under them
     "mellow": dict(
         sh_x=1.0, sh_z=2.30, hip_x=0.56, hip_z=0.78, head_z=2.77,
@@ -2165,7 +2167,8 @@ def lolo():
     lemon = "#FFE06A"
     dress = dict(
         name="dress", kind="cloth", col=lemon, over=["torso", "shoulder"], thick=0.05,
-        skirt_legs=FR.get("cloth", {}).get("skirt_legs", 0.3),
+        skirt_legs=FR.get("cloth", {}).get("skirt_legs", 0.3), skirt_sym=FR.get("cloth", {}).get("skirt_sym"),
+        hide_skin=FR.get("cloth", {}).get("hide_skin"),     # no belly under the dress: it came through the front in a run
         extra=[cone((0, 0.02, 1.75), (0, 0.02, 0.98), 0.6, FR.get("cloth", {}).get("flare", 0.98), k=0.25)],   # flared skirt
         region=[box((0, 0, 1.8), (0.93, 1.6, 0.85), 0.05, op="add", k=0.04),                      # hem .. shoulders
                 ell((0, 0.06, 2.62), (0.43, 0.44, 0.3), op="sub", k=0.04)],                       # neckline

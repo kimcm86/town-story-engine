@@ -18,7 +18,7 @@ import bpy
 
 a = sys.argv[sys.argv.index("--") + 1:]
 src, out, names = a[0], a[1], a[2:]
-SP, HT, PPU = 5.6, 6.8, 80
+SP, HT, PPU = float(os.environ.get("GREY_SP", 5.6)), float(os.environ.get("GREY_HT", 6.8)), int(os.environ.get("GREY_PPU", 80))
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "blender"))
@@ -68,6 +68,20 @@ sc.view_settings.view_transform = "Standard"
 sc.render.image_settings.file_format = "PNG"
 
 
+if os.environ.get("GREY_SKIRT"):       # as blender/kids_joints.py KIDS_SKIRT_LEGS: this share of the built 0.95 hem follow stays
+    keep_ = max(0.0, min(1.0, float(os.environ["GREY_SKIRT"]) / 0.95))
+    for ob in bpy.data.objects:
+        if ob.type != "MESH" or ob.name.split(".")[0] != "dress" or "Torso" not in ob.vertex_groups:
+            continue
+        legs_ = [ob.vertex_groups[n].index for n in ("Left Leg", "Right Leg") if n in ob.vertex_groups]
+        for v in ob.data.vertices:
+            for g in v.groups:
+                if g.group in legs_ and g.weight > 1e-4:
+                    mv = g.weight * (1 - keep_)
+                    ob.vertex_groups[g.group].add([v.index], g.weight - mv, "REPLACE")
+                    ob.vertex_groups["Torso"].add([v.index], mv, "ADD")
+
+
 def pose(rig, kind):
     j, piv, bx = rig["joints"], rig["data"]["pivots"], rig["data"]["boxes"]
     for pn in ("Left Arm", "Right Arm", "Left Leg", "Right Leg"):
@@ -80,6 +94,10 @@ def pose(rig, kind):
         deg = 80 if kind == "arms" else int(kind[4:])
         for pn in ("Left Arm", "Right Arm"):
             j[pn].rotation_euler = (0, math.radians(-deg if piv[pn][0] > 0 else deg), 0)
+    if kind.startswith("run"):                    # the film's run seen from the torso: lean 20 + swing 42 -> thighs +62 / -22
+        f_, b_ = (62, -22) if kind == "run" else (76, -30)        # "runx": a wider stride, for margin
+        j["Left Leg"].rotation_euler = (math.radians(f_), 0, 0)
+        j["Right Leg"].rotation_euler = (math.radians(b_), 0, 0)
     if kind == "sit":
         for pn in ("Left Leg", "Right Leg"):
             sx = 1 if piv[pn][0] > 0 else -1
@@ -92,7 +110,9 @@ def pose(rig, kind):
 
 ROWS = (("front", "stand", 0), ("tq", "stand", 38), ("side", "stand", 90), ("back", "stand", 180),
         ("arms45", "arms45", 0), ("arms60", "arms60", 0), ("arms", "arms", 0), ("raise", "raise", 0), ("raisetq", "raise", 38),
-        ("arms90", "arms90", 0), ("arms110", "arms110", 0), ("sitfront", "sit", 0), ("sittq", "sit", 38), ("sitside", "sit", 90))
+        ("arms90", "arms90", 0), ("arms110", "arms110", 0), ("sitfront", "sit", 0),
+        ("runfront", "run", 0), ("runtq", "run", 38), ("runside", "run", 90), ("runxfront", "runx", 0), ("runxtq", "runx", 38),
+        ("runxside", "runx", 90), ("sittq", "sit", 38), ("sitside", "sit", 90))
 ONLY = os.environ.get("GREY_ROWS", "").split(",") if os.environ.get("GREY_ROWS") else None    # e.g. GREY_ROWS=arms60,raise
 for vn, kind, az in ROWS:
     if ONLY and vn not in ONLY:
