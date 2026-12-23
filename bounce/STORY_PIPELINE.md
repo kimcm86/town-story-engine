@@ -842,6 +842,8 @@ character files are not changed, and the standing pose is the approved one). Joi
 - Side hug: `{"who": "lolo", "do": "side_hug", "to": "mellow", "at": "w2"}` (both friends can do it): stand side
   by side 2.8-3.0 studs apart (the big heads just touch); the near arm goes behind the friend's back and wraps forward, the far arm comes
   across the chest, body and head lean in.
+> **NOT USED (CEO, 2026-12-23: no opening like one-two-three).** Do not put `count3` into any film.
+
 - **The ritual: one, two, three (CEO, 2026-12-23; once in every film).** `{"who": "nubi", "do": "count3"}` for
   each friend, in the beat whose line has the words "one", "two", "three" (times come from the words; override
   with `"one": "w3"` etc.). Nod lowest on "one", crouch deepest on "two" and held until 2 frames before
