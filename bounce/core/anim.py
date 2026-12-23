@@ -350,6 +350,7 @@ class Actor:
                     out[cc] = out.get(cc, 0.0) + vv
         for fn in self.post:
             fn(self, t, out)
+        clear_arms(self, t, out)
         return out
 
     def world(self, t):
@@ -581,6 +582,74 @@ def bends(p):
 _LIMBS = {}
 
 
+# ---- raised arms stay clear of the friend's own face, ears, gills, horns (CEO rule, 2026-12-23) ----
+# One clamp on the final pose of every kids3d friend. Per-friend numbers: avatar.json "arm_clear":
+# {"up": highest shoulder swing in degrees, "out": how far the raised arm opens to the side (twist, degrees),
+#  "elbow": elbow bend of the raised arm}. Below up - ARM_KNEE nothing changes (the approved run swings to 45).
+ARM_CLEAR = dict(up=100.0, out=74.0, elbow=32.0)
+ARM_KNEE = 12.0
+_ARM_CLEAR = {}
+
+
+def arm_clear(avatar):
+    """The arm limit of a kids3d friend (ARM_CLEAR + the friend's own avatar.json "arm_clear"); None for others."""
+    key = str(avatar)
+    if key not in _ARM_CLEAR:
+        lim = None
+        try:
+            fn = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "assets", "avatars_classic",
+                              key, "avatar.json")
+            d = json.load(open(fn)) if os.path.exists(fn) else {}
+            if d.get("style") == "kids3d":
+                lim = dict(ARM_CLEAR, **(d.get("arm_clear") or {}))
+        except Exception:
+            lim = None
+        _ARM_CLEAR[key] = lim
+    return _ARM_CLEAR[key]
+
+
+def arm_free(a, t0, t1=1e9, side=None):
+    """No arm clamp from t0 to t1 (side "larm" / "rarm" / None = both): the hand is MEANT to be at the head or
+    above it (hand on the face, eating, holding swing ropes or an umbrella, a high five)."""
+    if not hasattr(a, "arm_free_keys"):
+        a.arm_free_keys = []
+    a.arm_free_keys.append((t0, t1, side))
+
+
+def arm_free_end(a, t):
+    """Close the open arm_free windows at t (the next pose takes the hand away from the head)."""
+    ks = getattr(a, "arm_free_keys", None)
+    if ks:
+        a.arm_free_keys = [(t0, (t if t0 < t < t1 and t1 > 1e8 else t1), sd) for t0, t1, sd in ks]
+
+
+def clear_arms(a, t, p):
+    """Clamp raised arms in the pose p (in place): the shoulder swing eases into the friend's limit and what is
+    cut off turns into opening the arm to the side with a bent elbow (a "W": hands beside the head, not on it)."""
+    lim = arm_clear(a.avatar)
+    if not lim or os.environ.get("KIDS_ARM_CLEAR") == "0":
+        return
+    lo = lim["up"] - ARM_KNEE
+    for side in ("larm", "rarm"):
+        sw = p[side + ".swing"]
+        if sw <= lo:
+            continue
+        f = 1.0
+        for t0, t1, sd in getattr(a, "arm_free_keys", ()):
+            if sd in (None, side) and t0 - 0.2 < t < t1 + 0.2:
+                f = min(f, max(0.0, max(t0 - t, t - t1) / 0.2))
+        if f <= 0.0:
+            continue
+        e = sw - lo
+        w = min(1.0, e / 45.0)
+        w = w * w * (3 - 2 * w) * f
+        cut = lo + ARM_KNEE * (1.0 - math.exp(-e / ARM_KNEE))
+        p[side + ".swing"] = sw + (cut - sw) * f
+        p[side + ".twist"] = p[side + ".twist"] * (1 - w) - lim["out"] * w
+        p[side + ".raise"] = p[side + ".raise"] * (1 - w)
+        p[side + ".elbow"] = max(p.get(side + ".elbow", 0.0), lim["elbow"] * w)
+
+
 def limb_geo(avatar):
     """Elbow / knee / ankle points and segment boxes of a kids3d avatar (core/joints.py), scaled for a Sized
     avatar; None for other avatars (their limbs stay rigid)."""
@@ -643,6 +712,30 @@ def foot_points(eul, avatar, bend=None):
             d[k] = (v[0] + pw[0], v[1] + pw[1], v[2] + pw[2] + th)
         out[name] = d
     out["floor"] = geo["Left Leg"]["tip"][2] + geo["Left Leg"]["piv"][2]
+    return out
+
+
+def stand_feet(w, a, floor=0.0):
+    """[[x, y, sole height above the floor, planted]] of both feet in the world for a jointed friend in any pose
+    (w = a.world(t)): the contact shadows of friends who stand, hop, jump or land. Moves with their own planted
+    feet (moves/flow.py) bake theirs instead. None for other avatars and for a friend sunk into the floor."""
+    fp = foot_points(w["eul"], a.avatar, w.get("bend"))
+    if not fp:
+        return None
+    x, y, z = w["loc"]
+    k = a.size
+    cy, sy = math.cos(w["yaw"]), math.sin(w["yaw"])
+    out = []
+    for name in ("Left Leg", "Right Leg"):
+        d = fp[name]
+        lo = min(d["heel"], d["toe"], d["sole"], key=lambda v: v[2])
+        h = z + (lo[2] - fp["floor"]) * k - floor
+        if h < -0.3 * k:
+            return None
+        mx, my = 0.5 * (d["heel"][0] + d["toe"][0]) * k, 0.5 * (d["heel"][1] + d["toe"][1]) * k
+        h = max(0.0, h)
+        out.append([round(x + mx * cy - my * sy, 4), round(y + mx * sy + my * cy, 4), round(h, 4),
+                    1.0 if h < 0.03 * k else 0.0])
     return out
 
 
@@ -862,6 +955,14 @@ class Scene:
                             [round(x + fx * cy_ - fy * sy_, 4), round(y + fx * sy_ + fy * cy_, 4), round(fz, 4), fc]
                             for fx, fy, fz, fc in ft_]
                         break
+                fl_ = a.floor_fn(t) if getattr(a, "floor_fn", None) else 0.0      # raised floor ("climb", prop spots)
+                if "feet" not in fr["actors"][a.name] and fr["actors"][a.name]["vis"]:
+                    ft_ = stand_feet(w, a, fl_)                       # standing, jumping, landing: same soft shadow
+                    if ft_:
+                        fr["actors"][a.name]["feet"] = ft_
+                if abs(fl_) > 1e-4:                                   # 5th value: the height of the surface they are on
+                    for q_ in fr["actors"][a.name].get("feet", ()):
+                        q_.append(round(fl_, 4))
                 if getattr(a, "act_fn", None):                        # acting kit (core/acting.py): face values + gaze
                     fr["actors"][a.name]["act"] = a.act_fn(t)
                 sq = w["pose"].get("root.squash", 0.0)                # opt-in squash and stretch (moves/flow.py)

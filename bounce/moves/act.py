@@ -131,6 +131,7 @@ POSES = {
                "head.turn": 10, "torso.twist": 25},
     "wave": {"rarm.raise": -25, "rarm.swing": 162, "head.tilt": 10},
 }
+TOUCH = ("facepalm", "think", "hands_on_head", "hands_on_face", "headscrub", "cover", "scrub")   # hand at the head
 POSES["ta-da"] = POSES["tada"] = POSES["both_arms_up"]
 POSES["carry"] = POSES["hold_forward"]
 
@@ -200,6 +201,9 @@ def pose(a, t, name_or_dict, dur=None, face=None, dip=None, scene=None):
     gravity stop (2 fr to 25 % short, then 3 fr ease-out: ~4 % overshoot, 6B f187.5-192). `dip`: weight dip (None = automatic when both arms swap
     up/down, Mom 0.06 stud). Returns the time the keys arrive (add 3-7 fr of hold before the next pose)."""
     dur = P["travel_fr"] * F if dur is None else dur
+    anim.arm_free_end(a, t)                      # the arm clamp (anim.clear_arms) is back on, except for poses
+    if name_or_dict in TOUCH if isinstance(name_or_dict, str) else False:      # whose hand belongs at the head
+        anim.arm_free(a, t)
     if face:
         a.face(t, face)
         t = t + P["face_lead_fr"] * F
@@ -350,6 +354,7 @@ def shock(a, t, face="shock", scene=None):
     tarm = t - P["shock_arm_lead_fr"] * F
     a.move(tarm, ta, {"arms.raise": (48, 48), "arms.swing": (14, 14), "arms.twist": (0, 0)}, ease="out")
     t1 = t0 + ta
+    anim.arm_free(a, tarm)                       # hands ON the head: a touch that is meant (until the next pose)
     a.move(tarm + ta, P["shock_up_fr"] * F, _full("hands_on_head"))
     a.move(t1, 2 * F, {"root.z": z0 + 0.06, "torso.pitch": -3, "legs.swing": -3}, ease="smooth")
     a.move(t1 + 2 * F, 2 * F, {"root.z": z0 - 0.18}, ease="smooth")

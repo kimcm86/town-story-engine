@@ -22,7 +22,7 @@ import act as A  # noqa: E402
 
 LC = A.P["leg_comp"]
 VERBS = ("look_at", "blink", "eyes_open", "wink", "lids", "focus", "surprise", "resolve", "worry", "shy", "relief", "cheek",
-         "hands_together", "hug_turn", "reach", "arm_around", "lean_in", "present")
+         "hands_together", "hug_turn", "reach", "arm_around", "side_hug", "lean_in", "present")
 QUIET = ("face", "look_at", "blink", "eyes_open", "wink", "lids", "focus", "alive", "hide", "show", "sfx", "climb", "look")
 
 
@@ -95,17 +95,25 @@ def _side_of(a, t, xy):
 
 # ------------------------------------------------------------------ staged emotions
 
-def surprise(a, t, face="surprise", amount=1.0):
+GASP_READY = 0.17     # s: anticipation, about 4 frames at 24 fps (lesson: 3-5)
+GASP_HOLD = 0.5       # s: the gasp pose stays at least 12 frames; "big": true (a story beat) = 24 frames
+
+
+def surprise(a, t, face="surprise", amount=1.0, hold=GASP_HOLD):
+    """A gasp in four parts: ready (lids dip, a small pull back, GASP_READY) -> action (eyes wide, lean in, hands
+    up: on the pose at t + 0.42) -> the pose stays `hold` seconds -> it settles. Returns the first moment a next
+    face or pose may start (t + 0.42 + hold)."""
     act = AC.get(a)
-    act.squint(t, t + 0.09, 0.55)                                   # 1. the lids dip
-    act.stage(t + 0.15, face, lid=0.0, brow=0.03, mouth=0.27, d=(0.12, 0.16, 0.22))   # 2. eyes wide ... 4. mouth
-    act.no_blink.append((t - 0.25, t + 1.5))
+    t_pose = t + 0.42
+    act.squint(t, t + GASP_READY, 0.55)                             # 1. ready: the lids dip
+    act.stage(t + GASP_READY, face, lid=0.0, brow=0.03, mouth=0.1, d=(0.1, 0.14, 0.15))   # 2. eyes wide, mouth
+    act.no_blink.append((t - 0.25, t_pose + hold + 0.3))
     k = amount
-    a.move(t, 0.13, dict(_pitch(-4 * k), **{"head.nod": -3 * k}))    # a tiny pull back
-    a.move(t + 0.27, 0.22, dict(_pitch(9 * k), **{"head.nod": -4 * k}))          # 3. the body leans in, chin up
-    a.move(t + 0.42, 0.2, {"arms.raise": (30 * k, 30 * k), "arms.swing": (24 * k, 24 * k)})   # 4. hands come up
-    a.move(t + 0.95, 0.5, dict(_pitch(5 * k), **{"arms.raise": (16 * k, 16 * k), "arms.swing": (14 * k, 14 * k)}))
-    return t + 0.7
+    a.move(t, GASP_READY, dict(_pitch(-5 * k), **{"head.nod": 4 * k}))           # a small pull back, chin in
+    a.move(t + GASP_READY, 0.2, dict(_pitch(9 * k), **{"head.nod": -4 * k}))     # 3. the body leans in, chin up
+    a.move(t + GASP_READY + 0.05, 0.2, {"arms.raise": (30 * k, 30 * k), "arms.swing": (24 * k, 24 * k)})   # hands up
+    a.move(t_pose + hold, 0.4, dict(_pitch(5 * k), **{"arms.raise": (16 * k, 16 * k), "arms.swing": (14 * k, 14 * k)}))
+    return t_pose + hold
 
 
 def resolve(a, t, face="determined", until=None):
@@ -267,6 +275,22 @@ def arm_around(a, t, xy, until=None):
     return t + 0.5
 
 
+def side_hug(a, t, xy, until=None):
+    """A hug from the side (stand side by side, 2.8-3.0 studs apart: the big heads just touch): the near arm goes behind the friend's back
+    and the forearm wraps forward round it, the far arm comes across the chest to them, the body and head lean
+    in. Both friends can do it at once."""
+    s, _ang = _side_of(a, t, xy)
+    near, far = ("rarm", "larm") if s > 0 else ("larm", "rarm")
+    pose = {near + ".raise": 74, near + ".swing": -24, near + ".elbow": 64,
+            far + ".swing": 58, far + ".twist": 56, far + ".raise": 4, far + ".elbow": 58,
+            "torso.roll": 6 * s, "lleg.raise": -6 * s, "rleg.raise": 6 * s, "head.tilt": 5 * s, "head.turn": 8 * s}
+    a.move(t, 0.34, {k: v for k, v in pose.items() if k.startswith(near)})
+    a.move(t + 0.12, 0.36, {k: v for k, v in pose.items() if not k.startswith(near)})
+    if until is not None:
+        _release(a, until, pose)
+    return t + 0.5
+
+
 def present(a, t, until=None):
     """Hold the thing in the right hand up and out to show it."""
     pose = {"rarm.swing": 84, "rarm.raise": 16, "head.tilt": -4}      # chest height: the face stays clear
@@ -318,9 +342,11 @@ def verb(S, a, d, t, at, actors, dur):
     elif v == "focus":
         pass
     elif v == "surprise":
-        surprise(a, t, face=d.get("face", "surprise"), amount=d.get("amount", 1.0))
-        if d.get("then"):                                 # e.g. surprised, then happy
-            act.stage(at(d["then_at"]) if "then_at" in d else t + 1.3, d["then"], lid=0.0, brow=0.05, mouth=0.12)
+        t_free = surprise(a, t, face=d.get("face", "surprise"), amount=d.get("amount", 1.0),
+                          hold=d.get("hold", 2 * GASP_HOLD if d.get("big") else GASP_HOLD))
+        if d.get("then"):                                 # e.g. surprised, then happy: never before the gasp has
+            act.stage(max(t_free, at(d["then_at"]) if "then_at" in d else t + 1.3), d["then"], lid=0.0, brow=0.05,
+                      mouth=0.12)                         # been held ("hold" s, default 12 frames; "big": 24)
     elif v == "resolve":
         resolve(a, t, face=d.get("face", "determined"), until=until)
     elif v == "worry":
@@ -343,9 +369,13 @@ def verb(S, a, d, t, at, actors, dur):
         arm_around(a, t, _xy(d, "to", actors, t) or (0.0, 8.0), until=until)
         if d.get("to") in actors:
             return actors[d["to"]]
+    elif v == "side_hug":
+        side_hug(a, t, _xy(d, "to", actors, t) or (0.0, 8.0), until=until)
+        if d.get("to") in actors:
+            return actors[d["to"]]
     elif v == "present":
         present(a, t, until=until)
-    if d.get("face") and v in ("cheek", "hands_together", "hug_turn", "reach", "lean_in", "arm_around", "present"):
+    if d.get("face") and v in ("cheek", "hands_together", "hug_turn", "reach", "lean_in", "arm_around", "side_hug", "present"):
         act.stage(t, d["face"], lid=0.0, brow=0.05, mouth=0.14)
     return None
 

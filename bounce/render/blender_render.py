@@ -685,11 +685,13 @@ for i, fr in enumerate(frames):
                     ob_.color = (1, 1, 1, 0.0)
                     ob_.scale = (0.001, 0.001, 1.0)
                 else:
-                    near = max(0.0, 1.0 - ft_[2] / (0.30 * k_))        # 1 on the ground .. 0 well above it
-                    ob_.location = (ft_[0], ft_[1], _ground_z(ft_[0], ft_[1]) + 0.012)
+                    near = max(0.0, 1.0 - ft_[2] / (0.22 * k_))        # 1 on the ground .. 0 well above it
+                    ob_.location = (ft_[0], ft_[1], max(_ground_z(ft_[0], ft_[1]),      # on a stone, a step, a hill:
+                                                        ft_[4] if len(ft_) > 4 else 0.0) + 0.012)  # on that surface
                     ob_.rotation_euler = (0, 0, st["yaw"])
-                    ob_.scale = (0.36 * k_ * (1.7 - 0.7 * near), 0.52 * k_ * (1.7 - 0.7 * near), 1.0)
-                    ob_.color = (1, 1, 1, 0.92 * near * near)
+                    ob_.scale = (0.56 * k_ * (0.75 + 0.25 * near), 0.80 * k_ * (0.75 + 0.25 * near), 1.0)
+                    ob_.color = (1, 1, 1, 0.95 * near ** 3)             # darkest at contact, a little wider than the
+                                                                        # foot, gone a hand's breadth above the ground
                 for dp_ in ("location", "rotation_euler", "scale", "color"):
                     ob_.keyframe_insert(dp_, frame=f)
 for name, rig in rigs.items():           # kids3d: expressions drive eyelids/brows/mouth shape keys (blender/kids3d.py)

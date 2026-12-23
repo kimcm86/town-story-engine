@@ -66,6 +66,7 @@ import use as U  # noqa: E402
 import flow as FLW  # noqa: E402
 import swing as SW  # noqa: E402
 import kidjump as KJ  # noqa: E402
+import ritual as RIT  # noqa: E402
 import heights as HT  # noqa: E402
 import gesture as GS  # noqa: E402
 
@@ -468,6 +469,13 @@ def _climb_z(a, t):
     return z
 
 
+def _fx_on_floor(S, n0, a):
+    """Dust thrown by a move of a friend on a raised floor ("climb", prop spots) starts at that floor's height."""
+    for e in S.effects[n0:]:
+        if e.get("kind") == "dust" and getattr(a, "climb_keys", None):
+            e["pos"] = (e["pos"][0], e["pos"][1], e["pos"][2] + _climb_z(a, e["t"]))
+
+
 def climb_to(a, t, z, dur=None):
     """The actor's floor goes to height z from t: over dur seconds, or (dur None) along the walk that follows."""
     if not hasattr(a, "climb_keys"):
@@ -476,6 +484,7 @@ def climb_to(a, t, z, dur=None):
         @a.layer
         def _climb(actor, tt):
             return {"root.z": _climb_z(actor, tt)}
+        a.floor_fn = lambda tt, _a=a: _climb_z(_a, tt)   # bake: contact shadows and dust lie on this surface
     a.climb_keys.append((t, float(z), None if dur is None else max(0.0, float(dur))))
     a.climb_keys.sort(key=lambda k_: k_[0])
 
@@ -657,7 +666,7 @@ def _depth_at(a, t):
 # ------------------------------------------------------------------ smooth trips (moves/flow.py)
 
 MOVERS_ = ("walk", "run", "scurry", "leap")
-TRIP_BREAK = ("jump", "hop", "sit", "stand", "fall", "drop", "fall_back", "get_up", "lie", "sleep", "ride", "turn",
+TRIP_BREAK = ("jump", "hop", "count3", "sit", "stand", "fall", "drop", "fall_back", "get_up", "lie", "sleep", "ride", "turn",
               "swing", "splash", "slide", "backwards", "rock_race", "hug", "high_five", "scoop", "help_up", "ready")
 
 
@@ -861,10 +870,31 @@ def build_beat(plan, i):
             straighten(a, t + 0.8)
             S.effect(t + 0.7, "sfx", name="boing", gain=0.4)
         elif verb == "jump":
+            n_fx = len(S.effects)
             J.jump(a, t, dx=d.get("dx", 0.0), dy=d.get("dy", 0.0), scene=S,
                    height=d.get("height") if a.size == 1.0 else (d.get("height") or J.P["clearance"]) * a.size)
+            _fx_on_floor(S, n_fx, a)
+        elif verb == "count3":                       # the ritual: nod on "one", crouch on "two", hop on "three".
+            ws = [w.lower().strip(".,!?\"'") for w in _words(b["text"])]        # Times come from the words of
+            tw = []                                  # the beat; {"one": "w3", ...} or seconds override them.
+            for key in ("one", "two", "three"):
+                if key in d:
+                    tw.append(at(d[key]))
+                elif key in ws:
+                    tw.append(at("w%d" % ws.index(key)))
+                else:
+                    raise ValueError("count3: the beat has no word %r (give \"%s\": time)" % (key, key))
+            to_ = d.get("to")                        # "to": [x, y] or "dx" / "dy": the hop carries them there
+            if to_ is None and (d.get("dx") or d.get("dy")):
+                to_ = (a.value("root.x", tw[2]) + d.get("dx", 0.0), a.value("root.y", tw[2]) + d.get("dy", 0.0))
+            n_fx = len(S.effects)
+            RIT.count3(a, tw[0], tw[1], tw[2], scene=S, offset=d.get("offset"), height=d.get("height"), to=to_)
+            _fx_on_floor(S, n_fx, a)
+            reactions.append((tw[2], a))
         elif verb == "hop":
+            n_fx = len(S.effects)
             J.hop(a, t, scene=S, **({} if a.size == 1.0 else {"height": J.P["hop_height"] * a.size}))
+            _fx_on_floor(S, n_fx, a)
         elif verb == "pose":
             A.pose(a, t, d["pose"], face=d.get("face"))
             reactions.append((t, a))
@@ -929,6 +959,7 @@ def build_beat(plan, i):
             t_end = at(d["until"]) if "until" in d else dur
             item = d.get("item", "phone")
             hold_item(a, item, t, t_end)
+            anim.arm_free(a, t - 0.3, t_end + 0.3, "rarm")           # the hand is where the item needs it
             own = propinfo.PROPS.get(item, {}).get("hold_pose")      # e.g. umbrella: arm raised overhead
             if own and d.get("arm") != "down":
                 A.pose(a, t, dict(own), face=d.get("face"))
@@ -973,6 +1004,7 @@ def build_beat(plan, i):
             A.pose(a, t - 0.25, {"rarm.swing": 150, "rarm.raise": -12, "head.nod": -12, "larm.swing": 0},
                    face=d.get("face", "smug"))
             hold_item(a, "phone", max(0.0, t - 0.45), t + 0.9)
+            anim.arm_free(a, t - 0.6, t + 1.2, "rarm")
             S.effect(t, "flash", color="#ffffff", half=1.5, peak=d.get("flash", 0.45), frames=5)
             S.effect(t, "sfx", name="ui_toggle", gain=0.6)
             if d.get("sink", 0.3):
@@ -1136,6 +1168,7 @@ def build_beat(plan, i):
             _contact(S, a, tg, t - 0.4, t + 0.6)
             for p_, q_, arm in ((a, tg, "rarm"), (tg, a, "larm")):
                 W.face(p_, t - 0.25, q_.value("root.x", t), q_.value("root.y", t) + CHEAT, scene=S)
+                anim.arm_free(p_, t - 0.4, t + 0.6, arm)      # the hands must meet: no arm clamp
                 A.pose(p_, t - 0.2, {arm + ".swing": 150, arm + ".raise": -18}, face=d.get("face", "happy"))
                 A.pose(p_, t + 0.45, "neutral")
             mx = (a.value("root.x", t) + tg.value("root.x", t)) / 2
