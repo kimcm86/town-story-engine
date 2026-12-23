@@ -713,13 +713,17 @@ def build(name):
         return HO + (np.array(p, float) - HO) * hs + SH
     base_f = lambda p: field(prims, p)                                        # noqa: E731
 
+    # the face is searched from in front of the head. The start was a fixed y = 2.2: a snout that reaches past it
+    # (mellow's with a bigger head, 2.39) put the smile line and everything "on the surface" inside the head.
+    y_far = max(2.2, max(float(q.hi[1]) for q in prims if q.part == "Head" and q.op == "add") + 0.1)
+
     def surf_y(x, z):
-        ys = np.linspace(2.2, -0.2, 961)
+        ys = np.linspace(y_far, -0.2, 961)
         d = base_f(np.stack([np.full_like(ys, x), ys, np.full_like(ys, z)], 1))
         return float(ys[np.argmax(d < 0)])
 
     def face_y(x, z):                             # the same on the face before the mouth and sockets are cut
-        ys = np.linspace(2.2, -0.2, 961)
+        ys = np.linspace(y_far, -0.2, 961)
         d = face_f(np.stack([np.full_like(ys, x), ys, np.full_like(ys, z)], 1))
         return float(ys[np.argmax(d < 0)])
 
@@ -945,6 +949,13 @@ def build(name):
         key(kn_, dx=dx_, dz=dz_)
     oz, oy = open_dz(-0.35, -0.1)
     key("o", dx=mouth_move("o", x, z, fy)[0], dz=oz, dy=oy)
+    if os.environ.get("K3D_JAW"):
+        # the hinged jaw, first try (2026-12-23): a key that sets the lower lip, the floor of the mouth and the chin
+        # BACK by as much as a jaw turning about a hinge under the ear would (set-back = jaw_back x the drop from
+        # the shut lip line). blender/kids3d.py gives it (1 - close) and 0 while the shut-mouth patch shows, so
+        # the shut face is the same mesh as before, point for point.
+        low_ = np.where(dzr < -h, jaw, np.maximum(full, 0.0))
+        key("jaw", dy=-mo.get("jaw_back", 0.7) * 0.95 * low_)
     # Tried and dropped (2026-12-23): moving lower lip, tongue and chin back in every open shape. The shut face
     # shows the open basis under the mouth patch, so the chin got a dent and a step; see studio/know-how.
 
@@ -1405,7 +1416,7 @@ def limbs(arm_r=0.235, leg_r=0.34, hand=(0.24, 0.27, 0.26), foot=(0.31, 0.44, 0.
         hd = wr + np.array([sx * 0.03, 0.03, -0.16])
         out.append(ell(sh + np.array([-sx * ball_in, 0, 0.0]), ball, part="Torso", col=col, k=0.12,
                        tag="shoulder"))
-        if not old and not os.environ.get("K3D_ARM_FUSED"):
+        if not old and not os.environ.get("K3D_ARM_FUSED") and o_.get("groove", True):
             # the arm lies in its own groove (2026-12-23): below the armpit the body is carved back a little
             # round the hanging arm, so arm and flank are two skins. Fused, the skin between them stretched
             # into a big web when the arm went up.
@@ -1505,42 +1516,43 @@ BODY = {
                ((0, 0.03, 2.16), (0.53, 0.46, 0.44), 0.25)]),
     # small chubby pear: narrow round shoulders, widest low at the hips, very short thick legs, feet wide apart
     "moko": dict(
-        sh_x=0.46, sh_z=1.80, hip_x=0.50, hip_z=0.62, head_z=2.17,
-        torso=[((0, 0.04, 1.02), (1.0, 0.84, 0.53), 0.1), ((0, 0.24, 1.04), (0.76, 0.72, 0.54), 0.3),
-               ((0, 0.02, 1.46), (0.52, 0.5, 0.5), 0.4), ((0, 0.0, 1.80), (0.35, 0.33, 0.34), 0.25)],
-        limbs=dict(arm_r=0.27, leg_r=0.43, hand=(0.26, 0.29, 0.27), foot=(0.37, 0.46, 0.2), arm_len=0.84, arm_out=0.66,
-                   leg_x=0.54, ball=(0.28, 0.26, 0.26)),
-        neck=dict(y0=0.0, z0=1.9, y1=0.04, z1=2.5, r0=0.42, r1=0.46),
-        head=dict(shift=(0, 0, -0.38)), map=dict(wx=1.25, wy=1.28),
-        tail=dict(pts=((0, -0.5, 0.96), (0, -1.22, 0.58), (0, -1.66, 0.76)), r=(0.46, 0.28, 0.11),
-                  plates=((1.84, 0.16), (1.56, 0.17), (1.26, 0.16)))),
+        sh_x=0.51, sh_z=1.88, hip_x=0.50, hip_z=0.70, head_z=2.25,
+        torso=[((0, 0.04, 1.10), (1.0, 0.84, 0.53), 0.1), ((0, 0.24, 1.12), (0.76, 0.72, 0.54), 0.3),
+               ((0, 0.02, 1.54), (0.52, 0.5, 0.5), 0.4), ((0, 0.0, 1.88), (0.37, 0.33, 0.34), 0.25)],
+        limbs=dict(arm_r=0.27, leg_r=0.43, hand=(0.26, 0.29, 0.27), foot=(0.37, 0.46, 0.2), arm_len=0.78, arm_out=0.72,
+                   leg_x=0.54, ball=(0.28, 0.26, 0.26), groove=False),
+        neck=dict(y0=0.0, z0=1.98, y1=0.04, z1=2.58, r0=0.42, r1=0.46),
+        head=dict(shift=(0, 0, -0.30)), map=dict(wx=1.25, wy=1.28),
+        tail=dict(pts=((0, -0.5, 1.04), (0, -1.22, 0.62), (0, -1.66, 0.8)), r=(0.46, 0.28, 0.11),
+                  plates=((1.92, 0.16), (1.64, 0.17), (1.34, 0.16)))),
     # smallest and slim: small sloping shoulders, fine arms and legs, feet together, leaning a little forward
     "lolo": dict(
-        sh_x=0.44, sh_z=2.06, hip_x=0.30, hip_z=0.87, head_z=2.48,
-        torso=[((0, 0.03, 1.46), (0.53, 0.45, 0.72), 0.1), ((0, 0.08, 1.30), (0.48, 0.43, 0.48), 0.2),
-               ((0, 0.05, 2.04), (0.36, 0.33, 0.36), 0.25)],
+        sh_x=0.42, sh_z=2.0, hip_x=0.31, hip_z=0.79, head_z=2.48,
+        torso=[((0, 0.03, 1.40), (0.52, 0.46, 0.75), 0.1), ((0, 0.09, 1.18), (0.58, 0.5, 0.5), 0.25),
+               ((0, 0.05, 2.0), (0.33, 0.31, 0.4), 0.3)],
         limbs=dict(arm_r=0.165, leg_r=0.235, hand=(0.19, 0.215, 0.21), foot=(0.25, 0.37, 0.165), arm_len=1.08,
-                   arm_out=0.40, leg_x=0.31, ball=(0.22, 0.2, 0.2), ball_in=0.08),
+                   arm_out=0.46, leg_x=0.32, ball=(0.2, 0.19, 0.2), ball_in=0.08),
         neck=dict(y0=0.04, z0=2.1, y1=0.06, z1=2.8, r0=0.30, r1=0.33),
         head=dict(shift=(0, 0.04, -0.07)), map=dict(wx=0.74, wy=0.78), tail_scale=0.74, tail_move=(0, 0.06, 0.04)),
     # long and lean: straight shoulders a little wider than the hips, long legs, long arms, the long neck
     "tali": dict(
-        sh_x=0.58, sh_z=2.32, hip_x=0.30, hip_z=1.03, head_z=2.69,
-        torso=[((0, 0.02, 1.68), (0.52, 0.45, 0.76), 0.1), ((0, 0.08, 1.52), (0.46, 0.42, 0.5), 0.2),
-               ((0, 0.0, 2.30), (0.44, 0.36, 0.36), 0.25)],
+        sh_x=0.58, sh_z=2.49, hip_x=0.30, hip_z=1.20, head_z=2.80,
+        torso=[((0, 0.02, 1.85), (0.52, 0.45, 0.76), 0.1), ((0, 0.08, 1.69), (0.46, 0.42, 0.5), 0.2),
+               ((0, 0.0, 2.47), (0.44, 0.36, 0.36), 0.25)],
         limbs=dict(arm_r=0.18, leg_r=0.26, hand=(0.2, 0.23, 0.22), foot=(0.26, 0.38, 0.18), arm_len=1.4, arm_out=0.34,
                    leg_x=0.31, ball=(0.24, 0.22, 0.22), ball_in=0.08),
         head=dict(shift=(0, 0, 0.14)), map=dict(wx=0.76, wy=0.76), neck_r=(0.36, 0.34, 0.31, 0.28),
-        tail_move=(0, 0.06, 0.16)),
+        tail_move=(0, 0.06, 0.33), mane=True),
     # biggest round barrel: widest at the middle of the belly, broad sturdy shoulders, feet firmly under them
     "mellow": dict(
-        sh_x=1.08, sh_z=2.26, hip_x=0.56, hip_z=0.78, head_z=2.69,
-        torso=[((0, 0.04, 1.60), (1.08, 0.94, 0.94), 0.1), ((0, 0.08, 1.55), (1.0, 0.92, 0.7), 0.2),
-               ((0, 0.05, 2.14), (1.06, 0.86, 0.6), 0.3)],
+        sh_x=1.0, sh_z=2.30, hip_x=0.56, hip_z=0.78, head_z=2.77,
+        torso=[((0, 0.04, 1.62), (1.14, 0.96, 0.98), 0.1), ((0, 0.10, 1.50), (1.06, 0.92, 0.72), 0.2),
+               ((0, 0.03, 2.24), (1.0, 0.80, 0.62), 0.3)],
         limbs=dict(arm_r=0.32, leg_r=0.45, hand=(0.31, 0.34, 0.32), foot=(0.42, 0.54, 0.22), arm_len=1.13, arm_out=0.45,
                    leg_x=0.58, ball=(0.36, 0.33, 0.33), ball_in=0.12),
-        neck=dict(y0=0.0, z0=2.4, y1=0.06, z1=3.0, r0=0.66, r1=0.7),
-        head=dict(scale=1.3, shift=(0, 0.06, 0.14)), map=dict(wx=1.5, wy=1.5)),
+        neck=dict(y0=-0.08, z0=2.4, y1=-0.04, z1=3.0, r0=0.76, r1=0.78),
+        head=dict(scale=1.14, shift=(0, 0.06, 0.22)), map=dict(wx=1.5, wy=1.5),
+        face2=dict(eye_z=3.64, eye_x=0.68, muzzle_hx=0.50, flower=(0.45, 0, 3.92))),          # for the look team's head (tools/kids_3d_toon.py mellow2)
 }
 
 

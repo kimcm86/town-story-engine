@@ -44,9 +44,11 @@ def mellow2():
                 if np.allclose(q.col, a, atol=1e-4):
                     q.col = b
         return q
+    f2 = K.FR.get("face2", {})                               # on his own body (K3D_BODY=1): eyes lower, muzzle narrower
+    mhx = f2.get("muzzle_hx", 0.56)
     P = [recol(q) for q in s["prims"] if q.part != "Head"]
     P += [K.ell((0, -0.15, 3.45), (0.88, 0.92, 0.74), part="Head", k=0.1, tag="head"),              # long round skull
-          K.box((0, 0.62, 3.08), (0.56, 0.62, 0.46), 0.2, part="Head", k=0.2, tag="muzzle"),        # narrow, DEEP, blunt
+          K.box((0, 0.62, 3.08), (mhx, 0.62, 0.46), 0.2, part="Head", k=0.2, tag="muzzle"),        # narrow, DEEP, blunt
           K.ell((0, 0.3, 2.86), (0.66, 0.78, 0.34), part="Head", k=0.25, tag="head")]                # soft jaw
     for sx in (-1, 1):
         P += [K.ell((sx * 0.6, -0.72, 4.0), (0.16, 0.11, 0.16), rot=(0, 0, sx * 25), part="Head", col=dark, k=0.1,
@@ -58,7 +60,7 @@ def mellow2():
     for sx in (-1, 1):
         paints.append(K.hpaint((sx * 0.6, -0.64, 4.0), (0.075, 0.1, 0.075), "#E8B5A0", 0.02))            # inner ear
         paints.append(K.hpaint((sx * 0.2, 1.28, 3.4), (0.055, 0.1, 0.045), "#2A1A12", 0.012, rot=(0, sx * 25, 0)))  # nostrils
-    rigid = [dict(name="flower", pos=(0.5, 0, 4.06), on_surface=True, lift=0.02, r=(1, 1, 1), flower=0.1,
+    rigid = [dict(name="flower", pos=f2.get("flower", (0.5, 0, 4.06)), on_surface=True, lift=0.02, r=(1, 1, 1), flower=0.1,
                   col="#FFF6FA", col2="#FFD84D")]
     # Sleeve (the "torn" side and the arm that came out of the sleeve like a beak when raised): the builder gives a
     # garment vertex to the NEAREST source shape; the underside of the sleeve is nearest to the barrel torso and
@@ -69,12 +71,19 @@ def mellow2():
     g["region"] = [q for q in g["region"] if not (q.op == "sub" and abs(0.5 * (q.lo[0] + q.hi[0])) > 0.5)]
     g["extra"] = []
     for sx in (-1, 1):
+        if K.FR:                                             # his own body: the sleeve follows his shoulder and arm
+            lm = K.FR.get("limbs", {})
+            sh = np.array([sx * K.fv("sh_x"), 0.0, K.fv("sh_z")])
+            el = sh + np.array([sx * lm.get("arm_out", 0.56) * 0.55, 0.03, -0.46]) * (lm.get("arm_len") or 1.08)
+            ar = lm.get("arm_r", 0.25)
+            g["extra"].append(K.cone(sh + 0.3 * (el - sh), el, ar + 0.09, ar + 0.1, part=K.side(sx) + " Arm", k=0.05))
+            continue
         sh = np.array([sx * 0.68, 0.0, 2.2])
         el = sh + np.array([sx * 0.56 * 0.55, 0.03, -0.46])
         g["extra"].append(K.cone(sh + 0.3 * (el - sh), el, 0.34, 0.35, part=K.side(sx) + " Arm", k=0.05))
     s.update(prims=P, paints=paints, rigid=rigid, garments=[g], main=car,
              role="kids cast 3: caramel capybara (calm, wise)",
-             eyes=dict(x=0.6, z=3.68, r=0.2, iris="#5A3A20", follow=0.9, flat=0.34),
+             eyes=dict(x=f2.get("eye_x", 0.6), z=f2.get("eye_z", 3.68), r=0.2, iris="#5A3A20", follow=0.9, flat=0.34),
              brow=dict(col="#6A4E38", up=1.3, w=0.13, t=0.04),
              mouth=dict(z=2.86, W=0.26, H=0.1, D=0.26, curve=0.08),
              face=dict(lid_drop=19))

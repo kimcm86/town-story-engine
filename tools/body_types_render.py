@@ -2,9 +2,14 @@
 
     blender -b --python tools/body_types_render.py -- <dir with <name>/character.blend> <out prefix> name [name ...]
 
-Writes <out prefix>_front.png, _tq.png, _side.png (100 px per stud, 4.6 studs per friend, 6.8 studs high).
-Friends are loaded by blender/kids3d.py (so the joints come from each avatar.json). Everything is one grey except the eyes (their own picture), brows and the smile line (dark).
+Writes one strip per row: <out prefix>_front.png, _tq.png, _side.png, _back.png (standing), _arms.png (front, arms
+out at 90 degrees), _sittq.png, _sitside.png (sitting on the ground, legs forward). 80 px per stud, 5.6 studs per
+friend, 6.8 studs high: the whole snout, the gills and the raised arms stay in frame.
+The poses turn the six plain joints only (no elbows, no knees): rough, for looking at the shapes.
+Friends are loaded by blender/kids3d.py (so the joints come from each avatar.json). Everything is one grey except
+the eyes (their own picture), brows and the smile line (dark).
 """
+import json
 import math
 import os
 import sys
@@ -13,20 +18,20 @@ import bpy
 
 a = sys.argv[sys.argv.index("--") + 1:]
 src, out, names = a[0], a[1], a[2:]
-SP, HT, PPU = 4.6, 6.8, 100
+SP, HT, PPU = 5.6, 6.8, 80
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "blender"))
-import json  # noqa: E402
-
 import kids3d  # noqa: E402  (the engine's own loader: joints from each friend's avatar.json, faces by FaceCtl)
 
-holders = []
+rigs = []
 for i, n in enumerate(names):
-    rig = kids3d.load(os.path.join(src, n), n, json.load(open(os.path.join(src, n, "avatar.json"))))
-    rig["face_ctl"].show("proud")                 # the closed smile
+    data = json.load(open(os.path.join(src, n, "avatar.json")))
+    rig = kids3d.load(os.path.join(src, n), n, data)
+    rig["face_ctl"].show(os.environ.get("GREY_FACE", "proud"))     # the closed smile
     rig["root"].location = (-i * SP, 0, 0)
-    holders.append(rig["root"])
+    rig["z0"] = rig["joints"]["Torso"].location.z
+    rigs.append(rig)
 for m in bpy.data.materials:
     nm = m.name.lower()
     if "eye" in nm:
@@ -60,9 +65,31 @@ w.color = (0.93, 0.93, 0.93)
 sc.render.film_transparent = False
 sc.view_settings.view_transform = "Standard"
 sc.render.image_settings.file_format = "PNG"
-for vn, az in (("front", 0), ("tq", 38), ("side", 90)):
-    for h in holders:
-        h.rotation_euler = (0, 0, math.radians(az))
+
+
+def pose(rig, kind):
+    j, piv, bx = rig["joints"], rig["data"]["pivots"], rig["data"]["boxes"]
+    for pn in ("Left Arm", "Right Arm", "Left Leg", "Right Leg"):
+        j[pn].rotation_euler = (0, 0, 0)
+    j["Torso"].location.z = rig["z0"]
+    if kind == "arms":
+        for pn in ("Left Arm", "Right Arm"):
+            j[pn].rotation_euler = (0, math.radians(-80 if piv[pn][0] > 0 else 80), 0)
+    if kind == "sit":
+        for pn in ("Left Leg", "Right Leg"):
+            sx = 1 if piv[pn][0] > 0 else -1
+            j[pn].rotation_euler = (math.radians(86), 0, math.radians(-8 * sx))
+        half = 0.5 * min(bx["Left Leg"][1][0] - bx["Left Leg"][0][0], bx["Left Leg"][1][1] - bx["Left Leg"][0][1])
+        j["Torso"].location.z = rig["z0"] - (piv["Left Leg"][2] - 0.8 * half)
+        for pn in ("Left Arm", "Right Arm"):
+            j[pn].rotation_euler = (math.radians(25), 0, 0)
+
+
+for vn, kind, az in (("front", "stand", 0), ("tq", "stand", 38), ("side", "stand", 90), ("back", "stand", 180),
+                     ("arms", "arms", 0), ("sittq", "sit", 38), ("sitside", "sit", 90)):
+    for rig in rigs:
+        pose(rig, kind)
+        rig["root"].rotation_euler = (0, 0, math.radians(az))
     sc.render.filepath = "%s_%s.png" % (out, vn)
     bpy.ops.render.render(write_still=True)
     print("[grey] saved", sc.render.filepath)

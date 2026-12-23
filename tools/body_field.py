@@ -40,6 +40,7 @@ def K():
             mu.Euler, mu.Matrix, mu.Vector = Euler, object, object
             sys.modules["mathutils"] = mu
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        os.environ.setdefault("KIDS3D_EXTRA", "kids_3d_toon")       # mellow = the look team's head (mellow2)
         import kids_3d
         _K = kids_3d
     return _K
