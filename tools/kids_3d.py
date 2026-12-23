@@ -707,8 +707,16 @@ def build(name):
     sockets = [ell(eyes[sx], (e["r"] * 1.10, e["r"] * 1.10 * EFLAT, e["r"] * 1.10),
                    rot=[math.degrees(a_) for a_ in eframes[sx].to_euler()], op="sub", k=0.02, part="Head")
                for sx in (-1, 1)]
-    tongue = ell((0, mo["y0"] - Dp * 0.45, zc - H * 0.62), (W * 0.62, Dp * 0.5, H * 0.42), part="Head",
-                 col="#FF8FA3", k=0.02, tag="tongue")
+    if os.environ.get("K3D_OLD_MOUTH"):
+        tongue = ell((0, mo["y0"] - Dp * 0.45, zc - H * 0.62), (W * 0.62, Dp * 0.5, H * 0.42), part="Head",
+                     col="#FF8FA3", k=0.02, tag="tongue")
+    else:
+        # the tongue lies inside the mouth (2026-12-23): its tip stays behind the LOWER lip. It was placed from the
+        # front of the face at mouth height, and on a round muzzle the lower lip sits further back than that, so
+        # the tongue stood out in front of the chin as a pink knob in profile.
+        y_low = min(mo["y0"], surf_y(0, zc - H * 0.9) + mo.get("push", 0.0))
+        tongue = ell((0, y_low - Dp * 0.6, zc - H * 0.66), (W * 0.6, Dp * 0.48, H * 0.38), part="Head",
+                     col="#FF8FA3", k=0.02, tag="tongue")
     n_base = len(prims)
     prims0 = list(prims)                                  # the face before sockets and mouth are cut
     face_f = lambda p: field(prims0, p)                                       # noqa: E731
@@ -734,6 +742,19 @@ def build(name):
     Wt[Wt < 0.01] = 0
     Wt /= Wt.sum(1, keepdims=True)
     arm_axes = [(q.axis, PARTS.index(q.part)) for q in adds if getattr(q, "axis", None) is not None]
+    if not os.environ.get("K3D_OLD_HANDS"):
+        # a narrow shoulder (2026-12-23): the smoothing above leaves a wide ring of half arm / half body skin.
+        # The jointed rig skins with "preserve volume", and with the arm turned 110-150 degrees that ring swelled
+        # into a big bubble under the arm. Half the width of the ring: no bubble.
+        for ja in (PARTS.index("Left Arm"), PARTS.index("Right Arm")):
+            new = smoothstep(0.3, 0.7, Wt[:, ja])
+            rest = Wt.sum(1) - Wt[:, ja]
+            sc = np.where(rest > 1e-9, (1 - new) / np.maximum(rest, 1e-9), 0.0)
+            lone = rest <= 1e-9
+            Wt[:, ja] = np.where(lone, 1.0, new)
+            for j in range(Wt.shape[1]):
+                if j != ja:
+                    Wt[:, j] *= sc
     # arm_weights() is NOT applied (2026-12-23): on clothes it gave arm weight to the cloth of the flank and chest
     # that lies inside the hanging arm's radius, and raised arms tore the clothes. Clothes carry no arm weight.
 
@@ -883,7 +904,7 @@ def build(name):
     lipc = lin(spec.get("line_col", spec.get("mouth_col", "#8A1F33"))) * 0.55
     for i in range(n_t):
         t = -1 + 2 * i / (n_t - 1)
-        tx = t * W * 1.1
+        tx = t * W * mo.get("line_w", 1.1)
         hh = H * math.sqrt(max(0.0, 1 - min(1.0, abs(tx / W)) ** 2))
         tz = zc + cv * min((tx / W) ** 2, 1.6) + bias * hh
         ty = face_y(tx, tz) + mo.get("line_lift", 0.004)
@@ -1307,6 +1328,9 @@ def build(name):
 
 # ------------------------------------------------------------------ shared anatomy
 
+ARM_GAP = 0.09       # clearance of the groove the hanging arm lies in
+
+
 def limbs(arm_r=0.235, leg_r=0.34, hand=(0.24, 0.27, 0.26), foot=(0.31, 0.44, 0.19), col=None, hand_col=None,
           foot_col=None, arm_out=0.47, toes=0, toe_col=None, leg_x=0.45, arm_len=None):
     """Arms with soft closed hands (three fingers and a thumb that lies on them), short legs with feet.
@@ -1321,8 +1345,16 @@ def limbs(arm_r=0.235, leg_r=0.34, hand=(0.24, 0.27, 0.26), foot=(0.31, 0.44, 0.
         el = sh + np.array([sx * arm_out * 0.55, 0.03, -0.46]) * al
         wr = sh + np.array([sx * arm_out, 0.09, -0.86]) * al
         hd = wr + np.array([sx * 0.03, 0.03, -0.16])
-        out += [ell(sh + np.array([-sx * 0.1, 0, 0.0]), (0.3, 0.27, 0.27), part="Torso", col=col, k=0.12, tag="shoulder"),
-                cone(sh, el, arm_r * 1.05, arm_r, part=A, col=col, k=0.1, tag="upperarm"),
+        out.append(ell(sh + np.array([-sx * 0.1, 0, 0.0]), (0.3, 0.27, 0.27), part="Torso", col=col, k=0.12,
+                       tag="shoulder"))
+        if not old and not os.environ.get("K3D_ARM_FUSED"):
+            # the arm lies in its own groove (2026-12-23): below the armpit the body is carved back a little
+            # round the hanging arm, so arm and flank are two skins. Fused, the skin between them stretched
+            # into a big web when the arm went up.
+            g0 = sh + (el - sh) * 0.42
+            out += [cone(g0, el, arm_r + ARM_GAP, arm_r + ARM_GAP, op="sub", k=0.03),
+                    cone(el, hd, arm_r + ARM_GAP, max(hand[0], hand[1]) + ARM_GAP * 0.8, op="sub", k=0.03)]
+        out += [cone(sh, el, arm_r * 1.05, arm_r, part=A, col=col, k=0.1, tag="upperarm"),
                 cone(el, wr, arm_r, arm_r * 0.98, part=A, col=col, k=0.06, tag="forearm")]
         out[-2].axis = (sh, el, arm_r)                       # build() cleans the shoulder weights along this line
         if old:
@@ -1408,6 +1440,13 @@ def nubi():
          ell((0, 0.0, 3.46), (1.1, 0.98, 0.95), part="Head", k=0.1, tag="head"),
          ell((0, 0.2, 3.1), (0.95, 0.72, 0.56), part="Head", k=0.25, tag="head"),
          ell((0, 0.8, 3.1), (0.46, 0.4, 0.33), part="Head", k=0.22, tag="muzzle")]
+    if os.environ.get("NUBI_MUZZLE") != "wedge":
+        # the muzzle (2026-12-23): short, round and soft. Two pads under the nose make the upper lip, a small
+        # round chin sits under and BEHIND them, and the mouth lies in the fold between (it was one wedge that
+        # fell straight back to the neck, with the mouth cut into its underside).
+        P[-1] = ell((0, 0.78, 3.13), (0.46, 0.4, 0.31), part="Head", k=0.16, tag="muzzle")
+        P += [ell((sx * 0.17, 0.93, 3.04), (0.25, 0.27, 0.21), part="Head", k=0.1, tag="muzzle") for sx in (-1, 1)]
+        P += [ell((0, 0.7, 2.8), (0.33, 0.3, 0.2), part="Head", k=0.12, tag="muzzle")]
     ear_in, ear_paints = "#EDB184", []
     EAR = {1: dict(pts=[(0.7, -0.08, 3.98), (0.89, -0.06, 4.07), (1.07, -0.02, 3.96), (1.2, 0.03, 3.71),
                         (1.27, 0.07, 3.42), (1.29, 0.1, 3.14), (1.26, 0.12, 2.9)],
@@ -1488,7 +1527,8 @@ def nubi():
     return dict(role="kids cast 3: cream puppy (bouncy, brave)", main=cream, surface="fur", prims=P, paints=paints,
                 eyes=dict(x=0.52, z=3.56, r=0.31, iris="#2F7FD6"),
                 brow=dict(col="#A9683A"),
-                mouth=dict(z=2.93, W=0.27, H=0.14, D=0.3, curve=0.1),
+                mouth=(dict(z=2.93, W=0.27, H=0.14, D=0.3, curve=0.1) if os.environ.get("NUBI_MUZZLE") == "wedge" else
+                       dict(z=2.9, W=0.3, H=0.11, D=0.3, curve=0.13, line_w=1.3)),
                 rigid=rigid,
                 garments=[shorts, scarf])
 
