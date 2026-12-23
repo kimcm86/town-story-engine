@@ -33,19 +33,20 @@ def mellow2():
     s = K.mellow()                                           # body, limbs, jumper: the approved ones
     car, light, dark = "#C48D56", "#E2BF94", "#8E5E36"
     P = [q for q in s["prims"] if q.part != "Head"]
-    P += [K.box((0, -0.12, 3.46), (0.92, 0.86, 0.72), 0.5, part="Head", k=0.1, tag="head"),        # skull: flat crown, flat face
-          K.box((0, 0.66, 3.0), (0.7, 0.64, 0.4), 0.22, part="Head", k=0.12, tag="muzzle"),        # deep square block
-          K.ell((0, 0.3, 2.9), (0.78, 0.8, 0.36), part="Head", k=0.25, tag="head")]                 # soft jaw
+    P += [K.box((0, -0.12, 3.46), (0.9, 0.84, 0.7), 0.62, part="Head", k=0.12, tag="head"),        # loaf skull, flat crown
+          K.box((0, 0.6, 2.98), (0.66, 0.6, 0.38), 0.3, part="Head", k=0.3, tag="muzzle"),          # deep blunt block, soft joins
+          K.ell((0, 0.5, 3.36), (0.3, 0.55, 0.26), part="Head", k=0.3, tag="muzzle"),               # bridge: brow to nose in one line
+          K.ell((0, 0.3, 2.9), (0.76, 0.78, 0.36), part="Head", k=0.25, tag="head")]                # soft jaw
     for sx in (-1, 1):
         P += [K.ell((sx * 0.64, -0.56, 4.12), (0.16, 0.11, 0.16), rot=(0, 0, sx * 25), part="Head", col=dark, k=0.1,
                     tag="ear")]
     paints = [q for q in s["paints"] if q.part != "Head"]
     paints.append(K.hpaint((0, 0.9, 2.66), (0.62, 0.62, 0.2), light, 0.14, 0.6))                     # under the chin only
-    paints.append(K.hpaint((0, 1.2, 3.34), (0.42, 0.2, 0.1), "#8A5936", 0.06, 0.8))                 # darker top front edge
-    paints += K.blush(0.84, 0.7, 3.1, "#F58A7A", 0.4, r=(0.2, 0.3, 0.13))
+    paints.append(K.hpaint((0, 1.16, 3.3), (0.4, 0.2, 0.1), "#8A5936", 0.08, 0.6))                 # darker top front edge
+    paints += K.blush(0.74, 0.6, 3.2, "#F58A7A", 0.4, r=(0.2, 0.4, 0.16))
     for sx in (-1, 1):
         paints.append(K.hpaint((sx * 0.64, -0.48, 4.12), (0.075, 0.1, 0.075), "#F2B7A0", 0.02))          # inner ear
-        paints.append(K.hpaint((sx * 0.29, 1.24, 3.3), (0.05, 0.1, 0.04), "#2E1A10", 0.012, rot=(0, sx * 30, 0)))  # nostrils
+        paints.append(K.hpaint((sx * 0.27, 1.2, 3.27), (0.05, 0.1, 0.04), "#2E1A10", 0.012, rot=(0, sx * 30, 0)))  # nostrils
     rigid = [dict(name="flower", pos=(0.86, -0.3, 3.9), on_surface=True, lift=0.02, r=(1, 1, 1), flower=0.1,
                   col="#FFF6FA", col2="#FFD84D")]
     # the jumper's sleeve was cut by a fat cone that also bit a hole into the side under the arm ("torn"): the

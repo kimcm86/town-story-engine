@@ -212,7 +212,7 @@ def _surface_3d(m, sp, glossy=False):
     nt.links.new(col, b.inputs["Base Color"])
     for l in list(b.inputs["Normal"].links):                      # the fur / knit grain stays, but faint
         if l.from_node.type == "BUMP" and not glossy:
-            l.from_node.inputs["Strength"].default_value *= sp.get("grain", 0.45)
+            l.from_node.inputs["Strength"].default_value *= sp.get("grain", 0.3)
         else:
             nt.links.remove(l)
     # not plastic (CEO chose this look, 2026-12-23): no clear coat, a broad dull highlight, a little of the velvet
@@ -220,7 +220,7 @@ def _surface_3d(m, sp, glossy=False):
     r0 = b.inputs["Roughness"].default_value
     sh0 = b.inputs["Sheen Weight"].default_value if "Sheen Weight" in b.inputs else 0.0
     vals = dict(Roughness=0.22 if glossy else min(0.8, max(0.6, r0)))
-    vals.update({"Sheen Weight": 0.0 if glossy else 0.3 * sh0, "Subsurface Weight": 0.0,
+    vals.update({"Sheen Weight": 0.0 if glossy else 0.15 * sh0, "Subsurface Weight": 0.0,
                  "Coat Weight": 0.25 if glossy else 0.0, "Specular IOR Level": 0.5 if glossy else 0.2})
     for k, v in vals.items():
         if k in b.inputs:
