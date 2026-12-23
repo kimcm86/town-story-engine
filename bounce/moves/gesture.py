@@ -276,14 +276,14 @@ def arm_around(a, t, xy, until=None):
 
 
 def side_hug(a, t, xy, until=None):
-    """A hug from the side (stand side by side, 2.0-2.4 studs apart): the near arm goes behind the friend's back
+    """A hug from the side (stand side by side, 2.8-3.0 studs apart: the big heads just touch): the near arm goes behind the friend's back
     and the forearm wraps forward round it, the far arm comes across the chest to them, the body and head lean
     in. Both friends can do it at once."""
     s, _ang = _side_of(a, t, xy)
     near, far = ("rarm", "larm") if s > 0 else ("larm", "rarm")
     pose = {near + ".raise": 74, near + ".swing": -24, near + ".elbow": 64,
             far + ".swing": 58, far + ".twist": 56, far + ".raise": 4, far + ".elbow": 58,
-            "torso.roll": 8 * s, "lleg.raise": -8 * s, "rleg.raise": 8 * s, "head.tilt": 10 * s, "head.turn": 8 * s}
+            "torso.roll": 6 * s, "lleg.raise": -6 * s, "rleg.raise": 6 * s, "head.tilt": 5 * s, "head.turn": 8 * s}
     a.move(t, 0.34, {k: v for k, v in pose.items() if k.startswith(near)})
     a.move(t + 0.12, 0.36, {k: v for k, v in pose.items() if not k.startswith(near)})
     if until is not None:

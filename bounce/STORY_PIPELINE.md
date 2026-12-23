@@ -823,7 +823,7 @@ character files are not changed, and the standing pose is the approved one). Joi
 - **Raised arms stay clear of the head (CEO rule, 2026-12-23).** `anim.clear_arms` clamps the final pose of every
   kids3d friend: a shoulder swing above the friend's limit eases into the limit, and what is cut off opens the
   arm to the side with a bent elbow (a "W"). Limit per friend in avatar.json:
-  `"arm_clear": {"up": 100, "out": 62, "elbow": 70}` (these are the defaults, `anim.ARM_CLEAR`). Nothing changes
+  `"arm_clear": {"up": 100, "out": 74, "elbow": 32}` (these are the defaults, `anim.ARM_CLEAR`). Nothing changes
   below `up` - 12 degrees (the approved run swings to 45). `KIDS_ARM_CLEAR=0` switches it off.
   `anim.arm_free(a, t0, t1, side)` exempts a hand that is meant to be at the head or above it. Exempt now:
   poses `facepalm`, `think`, `hands_on_head`, `hands_on_face`, `headscrub`, `cover`, `scrub`, the kids `shock`
@@ -836,7 +836,7 @@ character files are not changed, and the standing pose is the approved one). Joi
   exempt: `hands_on_head` 175, `headscrub` 162, `facepalm` 142, `hands_on_face` 140, `think` 118, `cover` 100,
   `eat` 142, `selfie` 150, `high_five` 150, `hold` umbrella 166 / popper 135, ropes 165, lying 150.
 - Side hug: `{"who": "lolo", "do": "side_hug", "to": "mellow", "at": "w2"}` (both friends can do it): stand side
-  by side 2.0-2.4 studs apart; the near arm goes behind the friend's back and wraps forward, the far arm comes
+  by side 2.8-3.0 studs apart (the big heads just touch); the near arm goes behind the friend's back and wraps forward, the far arm comes
   across the chest, body and head lean in.
 
 The paragraph below describes the old rigid run (bodies without joints).

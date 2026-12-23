@@ -586,7 +586,7 @@ _LIMBS = {}
 # One clamp on the final pose of every kids3d friend. Per-friend numbers: avatar.json "arm_clear":
 # {"up": highest shoulder swing in degrees, "out": how far the raised arm opens to the side (twist, degrees),
 #  "elbow": elbow bend of the raised arm}. Below up - ARM_KNEE nothing changes (the approved run swings to 45).
-ARM_CLEAR = dict(up=100.0, out=62.0, elbow=70.0)
+ARM_CLEAR = dict(up=100.0, out=74.0, elbow=32.0)
 ARM_KNEE = 12.0
 _ARM_CLEAR = {}
 
