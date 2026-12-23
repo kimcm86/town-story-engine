@@ -47,6 +47,7 @@ One fact per line. Values are the ones that work today.
 ## Timing (lessons)
 - Gasp (`surprise`): ready 0.17 s (4 frames), on the pose at 0.42 s, held 0.5 s (12 frames) before `then`; `"big": true` holds 24.
 - Look after a stop: the acting kit already leads with the eyes; head follows 2-3 frames later, body 5-6 frames later. Start the look 3 frames after the body is still.
+- `count3` is not used (CEO 2026-12-23 cancelled the ritual). The move stays in `moves/ritual.py`; the lines below are kept for what they teach about crouches, hops and staging.
 - Ritual `count3` (v6): every friend on the same frame. Nod 30 degrees + bow 9, down 6 frames, held 2-3 on "one", up 6: the nose comes down 22-28 % of the height. Crouch on "two": head top 20-22 % down. Hop on "three": nubi 1.46 studs (36 %), mellow 1.17 (30 %). Landing lowest 2 frames after contact, up in 9.
 - The legs are a fifth of a friend: knees alone lower the head 3 %. A crouch that reads needs the bow (26 degrees, chin up 18 against it) and a squash (0.15). Squash 0.21 alone gave 23 % but flattens the head.
 - Trap: bowing the torso lifts the soles (the torso is the root): add the same angle to both leg swings.
@@ -57,6 +58,10 @@ One fact per line. Values are the ones that work today.
 - `jump` on a kids3d friend runs the kids jump with height 0.9 and `spread` 0.45; the wide arms (spread 1.0) trip BLOCK in mellow_race b18, where four friends jump in a row.
 
 ## Rendering and tools
+- Screen left and right: a camera at +y looking toward -y shows world +x on the LEFT. A shot `"side": 0.15` moves the subject 15 % of the frame width to the right.
+- A shot on a list of friends frames the group by itself and ignores `size`; a shot on one friend obeys `size` (about the friend's share of the frame height).
+- Two friends at different distances overlap on screen sooner than their 3D distance says: nubi's head with ears is 4 studs wide, 2.4 studs of sideways gap put the ear over the friend's face. Side by side at the same distance, 5 studs apart, both are whole (each 26-28 % of a 9:16 frame).
+- Check framing with 2-3 single frames (start, lowest pose, top of the jump) before a whole clip.
 - One Blender at a time: `flock /tmp/claude-0/s/391583893702/scratchpad/asset_blender.lock <script>`. The lock is not first-come-first-served; waits of 10-60 minutes are normal.
 - About 14-15 s per frame at 270x480 and at 540x960 alike: do not render small to save time, render fewer frames.
 - Put every render of a round into one script and start it once in the background; check all bakes first.

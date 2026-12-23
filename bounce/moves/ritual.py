@@ -1,4 +1,6 @@
-"""The returning ritual of every kids film (CEO, 2026-12-23): "one" = a clear nod, "two" = crouch, "three" = hop.
+"""NOT USED (CEO, 2026-12-23: the one-two-three ritual is cancelled). The move is kept, not deleted.
+
+The returning ritual of every kids film (CEO, 2026-12-23): "one" = a clear nod, "two" = crouch, "three" = hop.
 
 count3(a, t1, t2, t3) is one move with no hand timing: give it the times of the three words (plan verb "count3"
 reads them from the beat's words) and it is the same every time:
@@ -44,9 +46,10 @@ def _s(u):
 
 
 def count3(a, t1, t2, t3, scene=None, offset=0.0, height=None, to=None, partner=None, faces=True):
-    """The one-two-three ritual for friend a; t1, t2, t3 = the times of the three words. offset: seconds this
+    """NOT USED (CEO, 2026-12-23: no opening ritual like this). Kept, not deleted; do not put it in a plan.
+    The one-two-three ritual for friend a; t1, t2, t3 = the times of the three words. offset: seconds this
     friend is late (0: together). to: (x, y) to land on (a hop across something). partner: the friend (name) they
-    look at before "one" and after the landing. faces: closed smile -> pleased -> wide eyes, mouth shut -> open
+    glance at before "one"; from 0.6 s before "one" to the end they look at the camera. faces: closed smile -> pleased -> wide eyes, mouth shut -> open
     laugh on "three". Returns (take-off time, landing time)."""
     import flow as _FLW
     st = _FLW.STYLES.get(a.name, {})
@@ -117,10 +120,9 @@ def count3(a, t1, t2, t3, scene=None, offset=0.0, height=None, to=None, partner=
     if faces or partner is not None:
         import acting as _AC
         act = _AC.get(a)
-        if partner is not None:                                     # eye contact before, a shared smile after
-            act.look(max(0.0, t1 - 0.8), partner, head=0.5, body=0.0, until=t1 - 0.3)
-            act.look(t1 - 0.3, "camera")
-            act.look(t_land + 0.5, partner, head=0.6, body=0.0)
+        if partner is not None:                                     # a short glance at the friend, then both
+            act.look(max(0.0, t1 - 1.0), partner, head=0.5, body=0.0, until=t1 - 0.7)      # look at the child who
+            act.look(t1 - 0.7, "camera")                                                   # copies them, to the end
         if faces:
             a.face(max(0.0, t1 - 0.9), "neutral")                   # closed smile
             act.stage(t1 - 0.12, "proud", lid=0.0, brow=0.03, mouth=0.05)          # one: pleased, mouth shut

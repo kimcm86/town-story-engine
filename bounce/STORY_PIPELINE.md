@@ -842,7 +842,8 @@ character files are not changed, and the standing pose is the approved one). Joi
 - Side hug: `{"who": "lolo", "do": "side_hug", "to": "mellow", "at": "w2"}` (both friends can do it): stand side
   by side 2.8-3.0 studs apart (the big heads just touch); the near arm goes behind the friend's back and wraps forward, the far arm comes
   across the chest, body and head lean in.
-- **The ritual: one, two, three (CEO, 2026-12-23; once in every film).** `{"who": "nubi", "do": "count3",
+- **The ritual: one, two, three: NOT USED (CEO, 2026-12-23: no opening like this; the move is kept in
+  `moves/ritual.py`, do not put `count3` in a plan).** `{"who": "nubi", "do": "count3",
   "with": "mellow"}` for each friend, in the beat whose line has the words "one", "two", "three" (times come
   from the words; override with `"one": "w3"` etc.). Everybody is on the same frame; friends differ only in
   size (`ritual.OWN`: mellow hops 0.82, moko 1.1) and in how late the arms settle after the landing.
