@@ -77,5 +77,5 @@ def mellow2():
              eyes=dict(x=0.6, z=3.68, r=0.2, iris="#5A3A20", follow=0.9, flat=0.34),
              brow=dict(col="#6A4E38", up=1.3, w=0.13, t=0.04),
              mouth=dict(z=2.86, W=0.26, H=0.1, D=0.26, curve=0.08),
-             face=dict(lid_drop=12))
+             face=dict(lid_drop=19))
     return s

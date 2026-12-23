@@ -100,14 +100,14 @@ def _faces(S):
     """Moment 4 (study lesson: judge a face small, at 180x320): mellow smiling, surprised and winking."""
     T4 = T2 + 2 / 24
     for k, (face, wink) in enumerate((("happy", 0), ("surprise", 0), ("happy", 1))):
-        m = S.actor("mellow_e%d" % k, avatar="mellow", x=-34.0 + 2.6 * (1 - k), y=-14.0, yaw=0)
+        m = S.actor("mellow_e%d" % k, avatar="mellow", x=2.7 * (k - 1), y=24.0, yaw=180)
         m.key(0, {"head.nod": -3})
         m.face(0, face)
         if wink:
             import acting
             acting.get(m).wink(T4 - 0.17, "r", 0.34)
             acting.finalize(S, {m.name: m}, listen=False)
-    S.cut(T4 - 1e-4, tx=-34.0, ty=-14.0, tz=3.5, dist=11.5, az=0, el=3, fov=40)
+    S.cut(T4 - 1e-4, tx=0.0, ty=24.0, tz=3.4, dist=17.5, az=180, el=3, fov=40)
 
 
 def _clip(S):

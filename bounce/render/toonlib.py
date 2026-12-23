@@ -533,7 +533,7 @@ def _wrap_face(fc, sp):
             v[0] += lid                                   # open eyes open a little more
         v[3] = v[3] * bl + (0.02 if v[0] > 44 else 0.0)   # brows travel further
         if (v[6] > 0.4 or v[7] > 1.0) and v[4] <= 0:      # a delighted face: brows raised and rounded, never a frown
-            v[4] -= sp.get("joy_brow", 6.0)
+            v[4] -= sp.get("joy_brow", 10.0)
             v[3] += 0.02
         op = max(0.0, 1.0 - v[5])                          # how open the mouth is
         v[6] = min(1.6, v[6] * k + 0.22 * op * (k - 1.0) * 5)
