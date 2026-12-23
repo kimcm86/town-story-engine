@@ -5,7 +5,7 @@ const {chromium} = require('playwright');
   const [out, ...words] = process.argv.slice(2);
   require('fs').mkdirSync(out, {recursive: true});
   const b = await chromium.launch();
-  await Promise.all(words.map(async (w, i) => {
+  for (const [i, w] of words.entries()) {   // one at a time: together, many pictures stay grey
     const p = await b.newPage({viewport: {width: 1200, height: 1300}, locale: 'ko-KR'});
     try {
       await p.goto('https://search.naver.com/search.naver?where=image&query=' + encodeURIComponent(w), {timeout: 40000, waitUntil: 'domcontentloaded'});
@@ -13,6 +13,7 @@ const {chromium} = require('playwright');
       await p.screenshot({path: `${out}/ref_${i + 1}.jpg`, type: 'jpeg', quality: 75});
       console.log(`${out}/ref_${i + 1}.jpg`, w);
     } catch (e) { console.log('failed', w, e.message.slice(0, 120)); }
-  }));
+    await p.close();
+  }
   await b.close();
 })();
