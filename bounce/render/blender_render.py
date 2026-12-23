@@ -415,6 +415,29 @@ for aname in rigs:
 GROUND = {}      # (round x, round y) -> top of the floor there (sidewalks and paths sit above z = 0)
 
 
+FLOOR_AT = {}
+
+
+def _floor_at(x, y, z0):
+    """Height of whatever a foot at (x, y) stands on, near the height z0 it is said to stand at: a ray straight
+    down through the friend's own body (a raised path, a stone, a step). None when nothing is there."""
+    key = (round(x * 8), round(y * 8), round(z0 * 8))
+    if key not in FLOOR_AT:
+        dg = bpy.context.evaluated_depsgraph_get()
+        rig_objs = {o.name for r in rigs.values() for o in r["collection"].objects}
+        z, best = z0 + 0.45, None
+        for _ in range(8):
+            ok, loc, _n, _i, ob, _m = scene.ray_cast(dg, (x, y, z), (0, 0, -1), distance=z - (z0 - 0.35))
+            if not ok or ob is None:
+                break
+            if ob.name not in rig_objs and "_footsh_" not in ob.name and not ob.name.startswith(("pit", "chunk")):
+                best = loc[2]
+                break
+            z = loc[2] - 0.002
+        FLOOR_AT[key] = best
+    return FLOOR_AT[key]
+
+
 def _ground_z(x, y):
     """Height of the walkable surface around (x, y): rays straight down at the hole's rim (outside the body),
     ignoring characters; the highest floor hit below 0.6 wins. Cached per 0.25 stud."""
@@ -686,8 +709,11 @@ for i, fr in enumerate(frames):
                     ob_.scale = (0.001, 0.001, 1.0)
                 else:
                     near = max(0.0, 1.0 - ft_[2] / (0.22 * k_))        # 1 on the ground .. 0 well above it
-                    ob_.location = (ft_[0], ft_[1], max(_ground_z(ft_[0], ft_[1]),      # on a stone, a step, a hill:
-                                                        ft_[4] if len(ft_) > 4 else 0.0) + 0.012)  # on that surface
+                    z0_ = ft_[4] if len(ft_) > 4 else 0.0               # on a stone, a step, a hill, a raised
+                    zf_ = _floor_at(ft_[0], ft_[1], z0_)                 # path: the shadow lies on that surface
+                    if zf_ is None:
+                        zf_ = max(_ground_z(ft_[0], ft_[1]), z0_)
+                    ob_.location = (ft_[0], ft_[1], zf_ + 0.012)
                     ob_.rotation_euler = (0, 0, st["yaw"])
                     ob_.scale = (0.56 * k_ * (0.75 + 0.25 * near), 0.80 * k_ * (0.75 + 0.25 * near), 1.0)
                     ob_.color = (1, 1, 1, 0.95 * near ** 3)             # darkest at contact, a little wider than the

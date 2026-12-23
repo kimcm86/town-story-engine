@@ -646,8 +646,9 @@ def clear_arms(a, t, p):
         cut = lo + ARM_KNEE * (1.0 - math.exp(-e / ARM_KNEE))
         p[side + ".swing"] = sw + (cut - sw) * f
         p[side + ".twist"] = p[side + ".twist"] * (1 - w) - lim["out"] * w
-        p[side + ".raise"] = p[side + ".raise"] * (1 - w)
-        p[side + ".elbow"] = max(p.get(side + ".elbow", 0.0), lim["elbow"] * w)
+        rock = max(-10.0, min(18.0, -1.2 * p[side + ".raise"] - 20.0))   # a wave rocks the raise: the forearm
+        p[side + ".raise"] = p[side + ".raise"] * (1 - w)                  # keeps that rocking (elbow)
+        p[side + ".elbow"] = max(p.get(side + ".elbow", 0.0), (lim["elbow"] + rock) * w)
 
 
 def limb_geo(avatar):
