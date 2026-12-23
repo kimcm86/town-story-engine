@@ -355,7 +355,7 @@ def hug_distance(av_a, av_b):
     return cheek_half(av_a) + cheek_half(av_b) + HUG_GAP
 
 
-def _side_hug_own(a, t, xy, other, until):
+def _side_hug_own(a, t, xy, other, until, arms="both"):
     """The side hug from the two bodies' own numbers: lean until the cheeks touch, the near arm round the friend's
     back as far as it reaches at shoulder-blade height (over the shoulder of a smaller friend, so the hand shows),
     the far arm across the own chest to the friend's near side."""
@@ -372,6 +372,8 @@ def _side_hug_own(a, t, xy, other, until):
     hb = 0.5 * (Bb["head_z"] + Bb["height"]) - 3.0 * kb_                       # (pivot Torso), the head tilts on
     lean = math.degrees(math.asin(max(-1.0, min(1.0, gap / (1.5 * (ha + hb))))))   # top: the same angle for both
     lean = max(3.0, min(12.0, lean))
+    if arms == "near":                                                         # the friend in the middle of a group
+        lean = 0.0                                                             # hug: one arm round each, no lean
     tb = joints.avatar_data(other.avatar)["boxes"]["Torso"]
     kb = getattr(other.avatar, "size", 1.0)
     back = max(-0.75 * Bb["torso_half"], 0.5 * tb[0][1] * kb)                # the friend's back, not the tail
@@ -390,6 +392,11 @@ def _side_hug_own(a, t, xy, other, until):
         if left < 0.1:
             break
     pose = dict(best[1])
+    if arms == "near":
+        a.move(t, 0.34, pose)
+        if until is not None:
+            _release(a, until, pose)
+        return t + 0.5
     zf = Bb["hip_z"] + 0.45 * (Bb["sh_z"] - Bb["hip_z"])
     _left, ch = _reach_to(a.avatar, -s, (s * (d - shift - 0.8 * Bb["torso_half"]), front, zf), lean * s,
                           (58.0, 4.0, 56.0, 58.0), ((20, 80), (0, 20), (0, 72), (20, 90)))
@@ -403,7 +410,7 @@ def _side_hug_own(a, t, xy, other, until):
     return t + 0.5
 
 
-def side_hug(a, t, xy, until=None, other=None):
+def side_hug(a, t, xy, until=None, other=None, arms="both"):
     """A hug from the side (stand side by side, 2.8-3.0 studs apart: the big heads just touch): the near arm goes behind the friend's back
     and the forearm wraps forward round it, the far arm comes across the chest to them, the body and head lean
     in. Both friends can do it at once.
@@ -413,7 +420,7 @@ def side_hug(a, t, xy, until=None, other=None):
         import anim
         Ba, Bb = anim.body_nums(a.avatar), anim.body_nums(other.avatar)
         if Ba and Bb and (Ba["own"] or Bb["own"]):
-            return _side_hug_own(a, t, xy, other, until)
+            return _side_hug_own(a, t, xy, other, until, arms)
     s, _ang = _side_of(a, t, xy)
     near, far = ("rarm", "larm") if s > 0 else ("larm", "rarm")
     pose = {near + ".raise": 74, near + ".swing": -24, near + ".elbow": 64,
@@ -505,7 +512,8 @@ def verb(S, a, d, t, at, actors, dur):
         if d.get("to") in actors:
             return actors[d["to"]]
     elif v == "side_hug":
-        side_hug(a, t, _xy(d, "to", actors, t) or (0.0, 8.0), until=until, other=actors.get(d.get("to")))
+        side_hug(a, -1.0 if d.get("on") else t, _xy(d, "to", actors, t) or (0.0, 8.0), until=until, other=actors.get(d.get("to")),   # "on": true = already hugging when the beat starts
+                 arms=d.get("arms", "both"))       # "arms": "near" = only the arm on that side (a hug to each side)
         if d.get("to") in actors:
             return actors[d["to"]]
     elif v == "present":

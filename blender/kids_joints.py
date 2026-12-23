@@ -90,6 +90,22 @@ def add(rig, obs, col, name, data, flops=True):
                     dz = body["head_z"] - J.FRAME0["head_z"] if s[1] == "Head" else body["hip_z"] - J.FRAME0["hip_z"]
                     s[2], s[3] = (s[2][0], s[2][1], s[2][2] + dz), (s[3][0], s[3][1], s[3][2] + dz)   # head / the hips
                 soft.append(s + [False])
+    # ---- test switch KIDS_SKIRT_LEGS=<0..0.95>: how much of a dress hem follows the thighs (the model is built
+    # with tools/kids_3d.py cloth skirt_legs 0.95). Less than the built value moves that share back to the torso.
+    sk = os.environ.get("KIDS_SKIRT_LEGS")
+    if sk is not None:
+        keep = max(0.0, min(1.0, float(sk) / 0.95))
+        for ob in meshes:
+            if ob.name.split(".")[0] != "dress" or "Torso" not in ob.vertex_groups:
+                continue
+            legs = [ob.vertex_groups[n].index for n in ("Left Leg", "Right Leg") if n in ob.vertex_groups]
+            tg = ob.vertex_groups["Torso"]
+            for v in ob.data.vertices:
+                for g in v.groups:
+                    if g.group in legs and g.weight > 1e-4:
+                        mv = g.weight * (1 - keep)
+                        ob.vertex_groups[g.group].add([v.index], g.weight - mv, "REPLACE")
+                        tg.add([v.index], mv, "ADD")
     # ---- weights first (object mode)
     for ob in meshes:
         gi = {g.name: g.index for g in ob.vertex_groups}
