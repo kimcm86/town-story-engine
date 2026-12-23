@@ -750,6 +750,38 @@ def build(name):
     bpy.context.scene.collection.children.link(col)
     prims = list(spec["prims"])
     hs, HO, SH = grow_head(spec)
+    # Arms baked SPREAD (2026-12-23, FR["limbs"]["spread"] in degrees): a wide belly and a hanging arm melt into one
+    # skin (a web from wrist to thigh when the arm goes up), and a groove carved round the arm shows as a line and a
+    # pit. So the body is meshed with the arms turned out about the shoulder, where arm and flank are far apart, and
+    # the finished points are turned back down by their own arm weight (un_spread below). At rest the arm lies
+    # against, or a little inside, the flank as a separate skin; raised, it comes away clean.
+    SPREAD = {}
+    if FR.get("limbs", {}).get("spread"):
+        for sx_ in (-1, 1):
+            an_ = math.radians(-sx_ * FR["limbs"]["spread"])
+            Rs = np.array([[math.cos(an_), 0, math.sin(an_)], [0, 1, 0], [-math.sin(an_), 0, math.cos(an_)]])
+            cs_ = np.array(PIV[side(sx_) + " Arm"], float)
+            SPREAD[side(sx_) + " Arm"] = (cs_, Rs)
+            qs_ = list(prims) + list(spec.get("paints", []))
+            for g_ in spec.get("garments", []):
+                qs_ += [q for k_ in ("extra", "extra_after", "region", "paints") for q in g_.get(k_, [])]
+            for q in qs_:
+                if q.part == side(sx_) + " Arm":
+                    q.fn = (lambda p, f0=q.fn, c=cs_, R=Rs: f0((p - c) @ R + c))
+                    cr = np.array([[x_, y_, z_] for x_ in (q.lo[0], q.hi[0]) for y_ in (q.lo[1], q.hi[1])
+                                   for z_ in (q.lo[2], q.hi[2])])
+                    cr = (cr - cs_) @ Rs.T + cs_
+                    q.lo, q.hi = cr.min(0), cr.max(0)
+                    if getattr(q, "axis", None) is not None:
+                        q.axis = tuple((np.array(a_, float) - cs_) @ Rs.T + cs_ for a_ in q.axis[:2]) + (q.axis[2],)
+
+    def un_spread(Pt, Wm):
+        """Points meshed with the arms spread -> the rest pose (arms down), by each point's arm weight."""
+        Pt = Pt.copy()
+        for pn_, (c_, R_) in SPREAD.items():
+            w_ = Wm[:, PARTS.index(pn_)][:, None]
+            Pt += w_ * (((Pt - c_) @ R_ + c_) - Pt)
+        return Pt
 
     def hp(p):
         return HO + (np.array(p, float) - HO) * hs + SH
@@ -949,6 +981,13 @@ def build(name):
 
     kind = spec.get("surface", "fur")
     m_body = mat_surface(name + "_body", kind)
+    if SPREAD:
+        for pn_, (c_, R_) in SPREAD.items():                   # the test of "one skin": half-arm points far down the arm
+            wa_ = Wx[:, PARTS.index(pn_)]
+            far_ = np.linalg.norm(V - c_, axis=1) > 2.6 * FR["limbs"].get("arm_r", 0.235)
+            print("[k3d] %s %s: %d points with half arm weight beyond the armpit (of %d arm points)"
+                  % (name, pn_, int(((wa_ > 0.1) & (wa_ < 0.9) & far_).sum()), int((wa_ > 0.5).sum())))
+        V = un_spread(V, Wx)                                    # from here on the body is in its rest pose
     body = new_obj("body", V, Q, col, m_body)
     fix_normals(body)
     set_attr(body, V, C)
@@ -1643,7 +1682,7 @@ BODY = {
         torso=[((0, 0.04, 1.10), (1.0, 0.84, 0.53), 0.1), ((0, 0.24, 1.12), (0.76, 0.72, 0.54), 0.3),
                ((0, 0.02, 1.54), (0.52, 0.5, 0.5), 0.4), ((0, 0.0, 1.88), (0.37, 0.33, 0.34), 0.25)],
         limbs=dict(arm_r=0.27, leg_r=0.43, hand=(0.26, 0.29, 0.27), foot=(0.37, 0.46, 0.2), arm_len=0.78, arm_out=0.72,
-                   leg_x=0.54, ball=(0.28, 0.26, 0.26), groove=False),
+                   leg_x=0.54, ball=(0.28, 0.26, 0.26), groove=False, spread=50),
         neck=dict(y0=0.0, z0=1.98, y1=0.04, z1=2.58, r0=0.42, r1=0.46),
         head=dict(shift=(0, 0, -0.30)), map=dict(wx=1.25, wy=1.28),
         tail=dict(pts=((0, -0.5, 1.04), (0, -1.22, 0.62), (0, -1.66, 0.8)), r=(0.46, 0.28, 0.11),
@@ -1654,7 +1693,8 @@ BODY = {
         torso=[((0, 0.03, 1.40), (0.52, 0.46, 0.75), 0.1), ((0, 0.09, 1.18), (0.58, 0.5, 0.5), 0.25),
                ((0, 0.05, 2.0), (0.33, 0.31, 0.4), 0.3)],
         limbs=dict(arm_r=0.165, leg_r=0.235, hand=(0.19, 0.215, 0.21), foot=(0.25, 0.37, 0.165), arm_len=1.08,
-                   arm_out=0.46, leg_x=0.32, ball=(0.2, 0.19, 0.2), ball_in=0.08),
+                   arm_out=0.46, leg_x=0.32, ball=(0.2, 0.19, 0.2), ball_in=0.08, groove=False,
+                   spread=40),
         neck=dict(y0=0.04, z0=2.1, y1=0.06, z1=2.8, r0=0.30, r1=0.33),
         head=dict(shift=(0, 0.04, -0.07)), map=dict(wx=0.74, wy=0.78), tail_scale=0.74, tail_move=(0, 0.06, 0.04)),
     # long and lean: straight shoulders a little wider than the hips, long legs, long arms, the long neck
@@ -1672,11 +1712,11 @@ BODY = {
         torso=[((0, 0.04, 1.62), (1.14, 0.96, 0.98), 0.1), ((0, 0.10, 1.50), (1.06, 0.92, 0.72), 0.2),
                ((0, 0.03, 2.24), (1.0, 0.80, 0.62), 0.3)],
         limbs=dict(arm_r=0.32, leg_r=0.45, hand=(0.31, 0.34, 0.32), foot=(0.42, 0.54, 0.22), arm_len=1.13, arm_out=0.45,
-                   leg_x=0.58, ball=(0.36, 0.33, 0.33), ball_in=0.12),
+                   leg_x=0.58, ball=(0.36, 0.33, 0.33), ball_in=0.12, groove=False, spread=45),
         neck=dict(y0=-0.08, z0=2.4, y1=-0.04, z1=3.0, r0=0.76, r1=0.78),
         head=dict(scale=1.14, shift=(0, 0.06, 0.22)), map=dict(wx=1.5, wy=1.5),
-        face2=dict(eye_z=3.64, eye_x=0.52, eye_r=0.22, follow=0.7, lid_drop=2, bridge_w=0.26,
-                   pad=(0.5, 0.36, 3.66, 0.36), flower=(0.5, -0.24, 4.09))),          # for the look team's head (tools/kids_3d_toon.py mellow2)
+        face2=dict(eye_z=3.68, eye_x=0.58, eye_r=0.21, follow=1.0, flat=0.42, lid_drop=-6, bridge_w=0.26,
+                   pad=(0.38, 0.3, 3.7, 0.44), flower=(0.3, 0, 4.0))),          # for the look team's head (tools/kids_3d_toon.py mellow2)
 }
 
 

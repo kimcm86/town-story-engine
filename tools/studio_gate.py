@@ -67,11 +67,11 @@ DEFAULT_FIX = {"storyboard": "storyboard", "animatic": "storyboard", "blocking":
                "asset_check": "asset_build", "asset_review": "asset_build"}
 BUG_FIX = {"episode": "staging", "character": "build", "asset": "asset_build"}
 # which team owns each gate (for hand-off notes)
-OWNER = {"storyboard": "콘티 담당", "animatic": "콘티 담당", "blocking": "영상제작팀", "motion": "영상제작팀",
-         "idea": "기획팀", "script": "대본팀", "pass1": "영상검토팀", "voice": "사운드팀", "staging": "영상제작팀",
-         "render": "영상제작팀", "bugcheck": "영상제작팀", "pass2": "영상검토팀", "copyright": "저작권팀",
-         "legal": "법률검증팀", "gm_test": "총괄팀장", "vp": "부대표", "ceo": "대표님", "concept": "캐릭터개발팀",
-         "build": "캐릭터개발팀", "character_review": "캐릭터검토팀",
+OWNER = {"storyboard": "콘티 담당", "animatic": "콘티 담당", "blocking": "영상팀", "motion": "영상팀",
+         "idea": "기획팀", "script": "대본팀", "pass1": "영상팀 (검토)", "voice": "사운드팀", "staging": "영상팀",
+         "render": "영상팀", "bugcheck": "영상팀", "pass2": "영상팀 (검토)", "copyright": "저작권팀",
+         "legal": "법률검증팀", "gm_test": "총괄팀장", "vp": "부대표", "ceo": "대표님", "concept": "캐릭터팀",
+         "build": "캐릭터팀", "character_review": "캐릭터팀 (검토)",
          "brief": "배경·소품팀(기획)", "asset_build": "배경·소품팀(제작)", "asset_check": "배경·소품팀(검수)",
          "asset_review": "배경·소품팀(검수)"}
 COMMS = os.path.join(ROOT, "studio", "comms.md")
@@ -315,7 +315,7 @@ def main():
         f.write("""# 수정 회의: %s · %s 실패 (되돌이 %d번째)
 
 - 날짜: %s
-- 진행: 총괄팀장 · 참석: 관련 팀장 전원 (%s 담당, %s 담당, 검토부서)
+- 진행: 총괄팀장 · 참석: 관련 팀장 전원 (%s 담당, %s 담당, 검토 담당)
 
 ## 1. 무슨 일
 %s

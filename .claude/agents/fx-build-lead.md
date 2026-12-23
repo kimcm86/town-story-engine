@@ -19,7 +19,7 @@ model: fable
 - 키즈: 눈송이는 크고 둥글게, 비는 짧고 부드러운 파스텔 줄, 천둥·번개·어두운 폭풍 없음, 깜빡임 없음 (광과민 주의: 1초에 3번 넘게 번쩍이지 않기).
 - 쓰는 법은 plan.json에서 한 줄로: 예) beat에 `"fx": [{"type": "snow", "amount": "light"}]`. 사용법을 `bounce/STORY_PIPELINE.md`에 적는다.
 - 테스트는 `tools/asset_check.py`(효과용 `fx` 종류)로. Blender는 이 도구로만 돌린다 (영상 렌더가 먼저, 한 번에 하나).
-- 영상개발팀 영역(렌더 코드)을 건드리므로 바꾼 곳을 보고서에 모두 적고, 기존 영상(nubi_ball 등)의 `check`가 그대로 0건인지 확인한다.
+- 영상팀(개발) 영역(렌더 코드)을 건드리므로 바꾼 곳을 보고서에 모두 적고, 기존 영상(nubi_ball 등)의 `check`가 그대로 0건인지 확인한다.
 
 ## 모든 팀장 공통
 - 일을 시작하기 전에 `STUDIO.md`와 `studio/archive/lessons.md`를 읽는다.

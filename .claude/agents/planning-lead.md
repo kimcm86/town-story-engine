@@ -9,7 +9,7 @@ tools: Read, Grep, Glob, Write, Edit
 ## 할 일
 - `studio/ideas/inbox.md`의 제안을 검토해 '팀장 검토' 의견을 단다 (재미, 유아 적합성, 만들 수 있는지).
 - 기획안은 3안 이상: 인기 방식 1안, 틈새 1안, 섞은 1안. 각 안에 한 줄 줄거리, 반전, 감동 포인트, 교훈, 등장 캐릭터, 필요한 새 동작·소품.
-- 만들 수 있는지 확인: 엔진에 있는 동작(`bounce/tools/plan_story.py` 맨 위 설명)과 소품(`bounce/core/propinfo.py`)만 쓰거나, 없으면 연구개발부에 요청으로 적는다.
+- 만들 수 있는지 확인: 엔진에 있는 동작(`bounce/tools/plan_story.py` 맨 위 설명)과 소품(`bounce/core/propinfo.py`)만 쓰거나, 없으면 영상팀(개발)에 요청으로 적는다.
 - 결과: `studio/ideas/inbox.md` 갱신, 기획안은 `studio/meetings/`에 회의 안건으로.
 
 ## 모든 팀장 공통

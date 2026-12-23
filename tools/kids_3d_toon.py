@@ -38,6 +38,8 @@ def mellow2():
     s = K.mellow()                                           # body, limbs, jumper: the approved ones
     old = dict(car="#C48D56", light="#E2BF94", dark="#8E5E36")
     car, light, dark = "#A98866", "#CDB496", "#74593F"       # drier, greyer brown
+    if K.FR:                                                 # on his own body: the approved caramel again (the VP,
+        car, light, dark = old["car"], old["light"], old["dark"]   # 2026-12-23: nobody asked for a new coat colour)
     swap = [(K.lin(old[k]), K.lin(v)) for k, v in (("car", car), ("light", light), ("dark", dark))]
 
     def recol(q):
@@ -64,10 +66,16 @@ def mellow2():
               K.ell((0, 0.5, 3.48), (f2.get("bridge_w", 0.36), 0.62, 0.2), rot=(-15, 0, 0), part="Head", k=0.3,
                     tag="muzzle")]
         if f2.get("pad"):                                    # a low round cushion under each eye: the eye sits on it
-            px, py, pz, pr = f2["pad"]
-            P += [K.ell((sx * px, py, pz), (pr, pr, pr), part="Head", k=0.25, tag="head") for sx in (-1, 1)]
+            px, py, pz = f2["pad"][:3]
+            pr = tuple(f2["pad"][3:]) * (3 if len(f2["pad"]) == 4 else 1)
+            P += [K.ell((sx * px, py, pz), pr, rot=(0, 0, -sx * f2.get("pad_yaw", 0)), part="Head", k=0.25, tag="head")
+                  for sx in (-1, 1)]
     P += [K.ell((0, 0.3, 2.86), (0.66, 0.78, 0.34), part="Head", k=0.25, tag="head")]                # soft jaw
     for sx in (-1, 1):
+        if K.FR:                                             # ears that grow out of the head: a wide soft root
+            P += [K.ell((sx * 0.6, -0.7, 3.97), (0.17, 0.12, 0.17), rot=(0, 0, sx * 25), part="Head", col=dark, k=0.24,
+                        tag="ear")]
+            continue
         P += [K.ell((sx * 0.6, -0.72, 4.0), (0.16, 0.11, 0.16), rot=(0, 0, sx * 25), part="Head", col=dark, k=0.1,
                     tag="ear")]
     paints = [recol(q) for q in s["paints"] if q.part != "Head"]
@@ -78,7 +86,7 @@ def mellow2():
     for sx in (-1, 1):
         paints.append(K.hpaint((sx * 0.6, -0.64, 4.0), (0.075, 0.1, 0.075), "#E8B5A0", 0.02))            # inner ear
         paints.append(K.hpaint((sx * (0.17 if K.FR else 0.2), ny + 0.02, 3.42 if K.FR else 3.4), (0.055, 0.1, 0.045), "#2A1A12", 0.012, rot=(0, sx * 25, 0)))  # nostrils
-    rigid = [dict(name="flower", pos=f2.get("flower", (0.5, 0, 4.06)), on_surface=not K.FR, lift=0.02, r=(1, 1, 1), flower=0.1,
+    rigid = [dict(name="flower", pos=f2.get("flower", (0.5, 0, 4.06)), on_surface=True, lift=0.02, r=(1, 1, 1), flower=0.1,
                   col="#FFF6FA", col2="#FFD84D")]
     # Sleeve (the "torn" side and the arm that came out of the sleeve like a beak when raised): the builder gives a
     # garment vertex to the NEAREST source shape; the underside of the sleeve is nearest to the barrel torso and
@@ -104,6 +112,6 @@ def mellow2():
              eyes=dict(x=f2.get("eye_x", 0.6), z=f2.get("eye_z", 3.68), r=f2.get("eye_r", 0.2), iris="#5A3A20",
                        follow=f2.get("follow", 0.9), flat=f2.get("flat", 0.34), embed=f2.get("embed", 0.8)),
              brow=dict(col="#6A4E38", up=1.3, w=0.13, t=0.04),
-             mouth=dict(z=2.86, W=0.26, H=0.1, D=0.26, curve=0.08),
+             mouth=dict(z=2.86, W=0.26, H=0.1, D=0.26, curve=0.08, **({"line_w": 0.94} if K.FR else {})),
              face=dict(lid_drop=f2.get("lid_drop", 19)))
     return s
