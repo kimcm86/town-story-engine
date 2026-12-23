@@ -89,20 +89,22 @@ PROPS = {
     "map_pile":     dict(size=(3.0, 2.0, 0.4)),
     "pizza_box_open": dict(size=(2.4, 2.4, 2.6), hand=True),
     "finish_ribbon": dict(size=(8.4, 0.6, 4.8)),
-    "finish_ribbon_low": dict(size=(8.4, 0.6, 4.8)),     # kids: tape at 0.95 (belly height at scale 1.4)
+    "finish_ribbon_low": dict(size=(8.4, 0.6, 7.0)),     # kids: tape at 0.95 (belly height at scale 1.4)
     # the tape for the whole kids track (4 lanes): posts at x = +-12.0, outside the lanes; tape 0.95 in the middle
     "finish_ribbon_long": dict(size=(24.9, 0.9, 2.0)),
+    "finish_gate_track": dict(size=(27.1, 1.9, 11.9)),   # the whole kids track: posts x +-12.6 on the grass, banner 8.9-11.0
+    "swing_set_kids_v": dict(size=(15.0, 5.6, 10.3)),    # swing_set_kids with yoke seats (board 2.6); not a "swing" verb prop yet
     # kids asset batch 1 (2026-12-21)
     # stepping_stones: spots = the five stone tops (x, y, z) in prop space, left to right: hop targets. The tops are
-    # 0.26 up (2026-12-22: thick enough to stand clear of a kids puddle and of the meadow path), so a friend ON a
-    # stone stands at z = 0.26, not 0 (the engine does not read spots yet: give the hop / stand that height;
-    # proptest stands friends at the spot's z). test_with: the recommended water under the stones
+    # 0.4 up, 3.0 apart, each wider than two feet (2026-12-23: a block that stands clear of a kids puddle and of the meadow path), so a friend ON a
+    # stone stands at z = 0.4, not 0. Plan: {"do": "climb", "on": "stones3"} reads this height (plan_story);
+    # proptest stands friends at the spot's z. test_with: the recommended water under the stones
     # (prop, dx, dy[, dz]): three overlapping kids puddles, so all five stones are over water; proptest lays them out.
-    "stepping_stones": dict(size=(10.5, 2.5, 0.26),
-                            spots=((-4.4, 0.35, 0.26), (-2.2, -0.35, 0.26), (0.0, 0.35, 0.26), (2.2, -0.35, 0.26),
-                                   (4.4, 0.35, 0.26)),
-                            test_with=(("puddle_kids", -3.3, 0.0), ("puddle_kids", 0.0, 0.0, 0.004),
-                                       ("puddle_kids", 3.3, 0.0))),
+    "stepping_stones": dict(size=(14.8, 3.3, 0.4),
+                            spots=((-6.0, 0.35, 0.4), (-3.0, -0.35, 0.4), (0.0, 0.35, 0.4), (3.0, -0.35, 0.4),
+                                   (6.0, 0.35, 0.4)),
+                            test_with=(("puddle_kids", -4.3, 0.0), ("puddle_kids", 0.0, 0.0, 0.004),
+                                       ("puddle_kids", 4.3, 0.0))),
     # umbrella: the BIG shared one (canopy 6.5 wide, eight flat panels between eight ribs: two friends under it
     # besides the holder). big_hand=True: a hand prop that is allowed past the 3-stud hand limit;
     # tools/asset_check.py also needs its name on the approved list there.
@@ -127,9 +129,9 @@ PROPS = {
     # own axis: the renderer reads the real mouth from the held prop at the pop (any friend, any height).
     # mouth / aim are only the fall-back (a pop that started in an earlier beat): the holder's own frame at
     # height scale 1 (+x = the holder's right, +y = in front, z up); plan verb "popper" scales and turns them.
-    "party_popper": dict(size=(1.5, 1.5, 2.95), hand=True, grip=(0.0, 0.0, 0.82), hold_rot=(180.0, 0.0, 0.0),
+    "party_popper": dict(size=(1.5, 1.5, 2.95), hand=True, grip=(0.22, 0.0, 0.75), hold_rot=(180.0, 0.0, 0.0),
                          hold_pose={"rarm.swing": 166, "rarm.raise": -38}, mouth_z=2.2,
-                         mouth=(2.58, 0.47, 3.83), aim=(0.4, 0.1, 0.91)),
+                         mouth=(2.59, 0.47, 3.86), aim=(0.4, 0.1, 0.91)),
     # sled (2026-12-22): a long toboggan for THREE friends in a row. seats = (x, y) of each sitter in prop space,
     # FRONT to back (front = +y), seat_h = the seat top. Plan: {"do": "sit", "on": "sled1"} (1 = front); when the
     # sled prop has a "path" the sitter travels with it (STORY_PIPELINE 8, "Sled"). The gaps are the smallest that
@@ -155,6 +157,7 @@ for _c in ("red", "blue"):                                # moving seat + two ro
         PROPS["swing_seat_%s_%d" % (_c, _h)] = dict(size=(_h / 50.0 + 0.3, 0.6, 0.2))
     for _h in range(150, 261, 10):                        # the same for swing_set_kids (longer ropes)
         PROPS["swing_seatk_%s_%d" % (_c, _h)] = dict(size=(_h / 50.0 + 0.3, 0.7, 0.2))
+        PROPS["swing_seatv_%s_%d" % (_c, _h)] = dict(size=(max(2.6, _h / 50.0 + 0.3), 0.8, 0.2))
 HAND = {k for k, v in PROPS.items() if v.get("hand")}
 
 # Furniture tops per set: name -> (x0, y0, x1, y1, z). A prop "on" one gets z = top and x/y clamped inside.

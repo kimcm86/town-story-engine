@@ -186,7 +186,7 @@ Characters use the furniture and do the thing the line says, instead of standing
 
 - **Party popper (kids, 2026-12-22):** `{"who": "tali", "do": "hold", "item": "party_popper", "at": 0}` raises the
   right arm up and out to the holder's side (the prop's `hold_pose`), then `{"who": "tali", "do": "popper", "at": "w0"}`
-  pops it: 220 small paper slips and 12 streamers come out of the cone in one stream (the cone's own loose paper
+  pops it: 220 small paper slips and 6 curled streamers come out of the cone in one stream (the cone's own loose paper
   leaves with them: it is almost empty afterwards) and flutter down for 6 s
   (`render/popfx.py`, effect kind `confetti`; seeded, a formula of time, no flash, no smoke) with a soft `ui_pop`
   sound. The friend acts it: a small gather 0.3 s before, arm up, recoil, the open-eyed laugh `pop_joy` (no blink
@@ -580,7 +580,7 @@ For kids shots of hands, use `"height": "shoulder"`: at "chest" the camera sits 
 
 Pastel sports field with a four-lane oval track (`render/setlib/kids_track.py`, places in its json). The origin is
 the middle of the start line and the friends run toward +y: lanes x = -8.25, -2.75, 2.75, 8.25 (5.5 wide), start
-y 0 (stand at y -1.7), chequered finish y 64 (put `finish_ribbon_long` there: one tape across all four lanes, posts at x = +-12; `finish_ribbon_low` is only 8.4 wide), balloon arch y 68. The starter stands
+y 0 (stand at y -1.7), chequered finish y 64 (put `finish_gate_track` there, size 1, yaw 0: ONE gate for the whole track, posts on the grass at x = +-12.6, banner 8.9 .. 11.0 up, tape and ground line across all four lanes; or only `finish_ribbon_long`, a tape on short posts at x = +-12, when the balloon arch is the gate. NEVER `finish_ribbon_low` on the track: it is 8.4 wide and its posts stand in the lanes), balloon arch y 68. The starter stands
 at `starter` (14.5, 1.5, yaw 0 .. 25: the popper arm points away from the lanes). Side props (`puddle_kids`, never the dark `puddle`; `swing_set_kids` with yaw 90; `sandbox`) go on `side_west_1..3` or
 `side_in_1..3`. Cameras: anywhere in x -23.5 .. 31 (nothing taller than 0.5 except the slim marker flags at
 x +-12.9, listed with everything else a tracking shot passes under `pass_by_things`; put `"pass_by": true` on such a shot); in front of the runners the
@@ -660,8 +660,12 @@ exactly as before.
   that friend rises to 4.8 along the walk. `"dur": 0` sets the height at once (a beat that starts on the hill);
   `"dur": 2` changes it in 2 s. A towed prop rises with its walker; give it `"pitch": 18` to tip the nose up.
   Heights come from the table above (the snow is 7 % lower 1.6 studs to the side of the run's middle).
+- **Stand on a stone.** `{"who": "pipo", "do": "climb", "on": "stones3", "dur": 0.25}` with the hop or walk onto
+  stone 3 of the prop called `stones` (or `stepping_stones`): the height is read from `propinfo` `spots` (0.4 x the
+  prop's scale), so the feet stand on the top. `{"do": "climb", "to": 0, "dur": 0.25}` when stepping off. The x, y
+  of each stone are the same `spots` (prop frame).
 - **Limits.** A sitter on a towed sled does not follow it (seats follow `path` only). `climb` does not know the
-  ground: the plan gives the heights.
+  ground: the plan gives the heights (or a prop spot, above).
 - **Sled motion fixes (2026-12-22, after the review).**
   - Smooth start and stop on a `path`: `"smooth": true` on the prop. Every channel becomes a smooth curve through
     the keys (no overshoot), one key per frame; the sled starts from rest at the first key and eases to a stop on
