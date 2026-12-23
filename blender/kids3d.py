@@ -74,6 +74,7 @@ class FaceCtl:
         self.name, self.obs = name, obs
         self.lid_drop = (opts or {}).get("lid_drop", 0.0)      # sleepy-eyed characters: upper lid sits lower
         self.lid_scale = (opts or {}).get("lid_scale", 1.0)    # deep-set eyes show a smaller cap: lid angles shrink
+        self.hinge = (opts or {}).get("mouth") == "hinge"      # hinged jaw (tools/k3d_hinge.py): shut = "close" 1
         self.teeth = [ob for k, ob in obs.items() if k.startswith("tooth_")]   # rigid front teeth (sori): open mouth only
         self.track = None
         self.eye0 = {}                                         # acting kit: rest turn of each eyeball (gaze)
@@ -168,7 +169,8 @@ class FaceCtl:
             if "tuck" in kb:
                 kb["tuck"].value = 1.0 if shut_m else 0.0
             if shut_m:
-                kb["close"].value = 0.0
+                if not self.hinge:                  # the bowl mouth rests open under the patch; the hinged one is shut
+                    kb["close"].value = 0.0
                 ck = cap.data.shape_keys.key_blocks
                 ck["smile"].value, ck["sad"].value, ck["o"].value = v[7], v[8], v[9]
         if "jaw" in kb:                             # hinged jaw (builder K3D_JAW=1): back as the mouth opens
