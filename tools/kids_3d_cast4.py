@@ -128,11 +128,8 @@ def tali():
               K.ell((sx * 0.375, -0.02, 5.26), (0.145, 0.145, 0.13), part="Head", col=patch, k=0.03, tag="horn"),
               K.ell((sx * 1.04, -0.05, 4.52), (0.36, 0.11, 0.19), rot=(0, -sx * 18, 0), part="Head", k=0.1, tag="ear")]
     # mane (2026-12-23): a short upright brush down the back of the neck (it was a row of beads like a rope)
-    P.append(K.cone((0, -0.3, 2.74), (0, -0.28, 3.84), 0.15, 0.14, flat=(0.3, 1, 1), part="Head", col=patch, k=0.05,
+    P.append(K.cone((0, -0.33, 2.74), (0, -0.31, 3.86), 0.16, 0.15, flat=(0.42, 1, 1), part="Head", col=patch, k=0.05,
                     tag="mane"))
-    for i_, z in enumerate(np.linspace(2.8, 3.82, 9)):                                # the clipped tufts of the brush
-        P.append(K.ell((0, -0.44 + 0.012 * (i_ % 2), z), (0.05, 0.055, 0.075), part="Head", col=patch, k=0.025,
-                       tag="mane"))
     # tail (2026-12-23): a thin stem out of the back of the dress that hangs down to a dark tuft
     TT = [(0, -0.3, 1.4), (0, -0.78, 1.42), (0.02, -1.06, 1.32), (0.05, -1.2, 1.08), (0.08, -1.24, 0.82)]
     P += [K.tube(TT, (0.1, 0.085, 0.07, 0.06, 0.055), part="Torso", k=0.06, tag="tail", name="Tail", t0=0.3),

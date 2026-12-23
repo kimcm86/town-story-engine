@@ -719,19 +719,6 @@ def build(name):
     hi = np.max([q.hi for q in prims], 0)
     D, xs, ys, zs = grid_field(prims, lo, hi, VOX)
     V, Q, E = mesh_of(body_f, D, xs, ys, zs)
-    if not os.environ.get("K3D_OLD_MOUTH"):
-        # the lip rim (2026-12-23): the ring of points nearest the mouth edge is pulled onto one smooth line
-        # along the skin, so the open mouth has a clean edge instead of a saw-tooth of colour and shading
-        for _ in range(3):
-            dcv = cav(V)
-            nr = np.nonzero((np.abs(dcv - 0.012) < 0.6 * VOX) & (tongue.fn(V) > 0.03))[0]
-            if not len(nr):
-                break
-            g_ = grad(cav, V[nr])
-            n_ = grad(body_f, V[nr])
-            n_ /= np.maximum(np.linalg.norm(n_, axis=1, keepdims=True), 1e-9)
-            gt = g_ - (g_ * n_).sum(1, keepdims=True) * n_
-            V[nr] = snap(body_f, V[nr] - (dcv[nr] - 0.012)[:, None] * gt / np.maximum((gt * gt).sum(1, keepdims=True), 0.35), 2)
     print("[k3d] %s body: %d verts %d quads" % (name, len(V), len(Q)))
 
     # ---- skin weights: which shape a point belongs to, smoothed along the surface
@@ -831,7 +818,7 @@ def build(name):
             return np.where(dzr < 0, lo, up) * full, None
         low = dzr < -h
         dz_ = np.where(low, lo * jaw, np.where(dzr < 0, lo, up) * full)
-        return dz_, np.where(low, 0.5 * lo * jaw * smoothstep(0.0, 0.3, depth), 0.0)
+        return dz_, np.where(dzr < 0, 0.45 * dz_, 0.0)      # the lower lip and chin swing back as they drop
     body.shape_key_add(name="Basis")
 
     def key(kname, dx=None, dz=None, dy=None):
