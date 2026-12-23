@@ -192,15 +192,22 @@ def _blade_mesh():
     return me
 
 
-def grass_bits(e, f0, fps, rng):
-    """Dust on grass: 2-5 small blades (never bigger than a toe) on little arcs, tumbling, gone in under half a second."""
+def grass_bits(e, f0, fps, rng, far=1.0):
+    """Dust on grass. A running step: 2-3 small blades (never bigger than a toe). A LANDING (n >= 5): 14 slim
+    blades (many small ones, not a few big leaves), darker and lighter than the lawn, thrown knee-high in a ring, so the landing reads at
+    phone size. Little arcs, tumbling, gone in about half a second. No cloud. far: the camera's distance / 10
+    (1 .. 2.2): in a wide shot the blades are that much bigger, or the landing shows nothing (2026-12-23). The
+    blades start AT the feet, all round, and stay below the knee."""
     import sets as S
-    n = max(2, min(5, int(round(e.get("n", 7) * 0.5))))
-    big = max(0.6, min(1.3, e.get("size", 0.55) / 0.45))
-    spread = e.get("spread", 2.0) * 0.55
-    dur = max(5, int(round(min(e.get("dur", 0.45), 0.5) * fps)))
+    land = e.get("n", 7) >= 5
+    n = 14 if land else max(2, min(3, int(round(e.get("n", 7) * 0.5))))
+    far = max(1.0, min(2.2, far)) if land else 1.0
+    big = (0.95 * far ** 0.7 if land else 1.0) * max(0.6, min(1.3, e.get("size", 0.55) / 0.45))
+    wide = 1.05 if land else 1.0
+    spread = e.get("spread", 2.0) * (0.8 if land else 0.55)
+    dur = max(5, int(round(min(e.get("dur", 0.45) * (1.3 if land else 1.0), 0.6) * fps)))
     mats = []
-    for nm, col in (("kid_bit_a", "#8fd47e"), ("kid_bit_b", "#b4e58e")):
+    for nm, col in (("kid_bit_c", "#3f9c50"), ("kid_bit_d", "#e4f7a8")) if land else (("kid_bit_a", "#8fd47e"), ("kid_bit_b", "#b4e58e")):
         m = bpy.data.materials.get(nm) or S.mat(nm, col, 0.9, emit=0.15)
         m["no_haze"] = True
         mats.append(m)
@@ -209,10 +216,10 @@ def grass_bits(e, f0, fps, rng):
         ob.data.materials.append(mats[i % 2])
         bpy.context.scene.collection.objects.link(ob)
         ob.visible_shadow = False
-        a = 2 * math.pi * i / n + rng.uniform(-0.6, 0.6)
+        a = 2 * math.pi * i / n + rng.uniform(-0.25, 0.25) if land else 2 * math.pi * i / n + rng.uniform(-0.6, 0.6)
         d = Vector((math.cos(a), math.sin(a), 0.0))
-        p0 = Vector(e["pos"]) + d * 0.35 + Vector((0, 0, 0.12))
-        reach, top = spread * rng.uniform(0.5, 1.0), rng.uniform(0.45, 0.95) * big
+        p0 = Vector(e["pos"]) + d * (0.75 if land else 0.35) + Vector((0, 0, 0.12))     # just outside the two feet
+        reach, top = spread * rng.uniform(0.5, 1.0), rng.uniform(0.3, 0.7) * far ** 0.5 if land else rng.uniform(0.45, 0.95) * big
         ln = rng.uniform(0.26, 0.4) * big
         r0 = Vector((rng.uniform(0, 6.3), rng.uniform(0, 6.3), a))
         spin = Vector((rng.uniform(-9, 9), rng.uniform(-9, 9), rng.uniform(-5, 5)))
@@ -222,7 +229,7 @@ def grass_bits(e, f0, fps, rng):
             ob.location = p0 + d * reach * (1 - (1 - u) ** 2) + Vector((0, 0, top * 4 * u * (1 - u)))
             ob.rotation_euler = tuple(r0 + spin * u)
             s = ln * min(1.0, 0.4 + u / 0.15 * 0.6) * (1.0 if u < 0.7 else max(0.0, (1 - u) / 0.3))
-            ob.scale = (s, s, s)
+            ob.scale = (s, s * wide, s)
             ob.keyframe_insert("location", frame=f)
             ob.keyframe_insert("rotation_euler", frame=f)
             ob.keyframe_insert("scale", frame=f)
