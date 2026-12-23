@@ -13,7 +13,7 @@ main{max-width:1560px;margin:0 auto;padding:16px 16px 40px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:8px}
 h1{font-size:28px;line-height:1.15;margin:0 0 2px;letter-spacing:-.5px}
 .layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(360px,1fr);gap:18px;align-items:start}
-.right{min-width:0}
+.right,.left{min-width:0}
 .right .card.first{margin-top:0}
 .left .tabs{margin:0 0 10px;align-items:center}
 .left .now{margin:0}
@@ -23,12 +23,25 @@ details.card summary h2{display:inline;font-size:18px}
 details.card summary:after{content:" ▾";color:var(--dim)}
 details.card[open] summary{margin-bottom:10px}
 #approvals{min-height:120px}
-@media (max-width:980px){.layout{grid-template-columns:1fr}}
+@media (max-width:980px){.layout{grid-template-columns:minmax(0,1fr)}}
 .sub{color:var(--dim);margin:0}
 #clock{font-variant-numeric:tabular-nums}
 .pill{display:inline-flex;align-items:center;gap:8px;background:var(--go);color:#fff;border-radius:999px;padding:7px 16px;font-weight:700}
 .pill:before{content:"";width:9px;height:9px;border-radius:50%;background:#fff;animation:blink 1.4s infinite}
 @keyframes blink{50%{opacity:.25}}
+.lock{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 16px;margin:0 0 14px}
+.lock .txt{flex:1 1 230px;min-width:0}
+.lock b{font-size:16px}
+.lock p{margin:2px 0 0;color:var(--dim);font-size:14px}
+.sw{display:inline-flex;align-items:center;gap:10px;min-height:44px;background:none;border:0;color:var(--ink);font:inherit;font-weight:700;cursor:pointer;padding:4px 6px;border-radius:12px}
+.sw i{position:relative;width:58px;height:32px;border-radius:999px;background:#5a5c64;transition:background .15s}
+.sw i:after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .15s}
+.sw[aria-checked=true] i{background:var(--go)}
+.sw[aria-checked=true] i:after{transform:translateX(26px)}
+.sw:disabled{opacity:.55;cursor:wait}
+.sw:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.sw span{min-width:50px;text-align:left}
+@media (prefers-reduced-motion:reduce){.sw i,.sw i:after{transition:none}}
 .now{color:var(--dim);margin:10px 0 0;font-size:14px}
 .tabs{display:flex;gap:8px;margin:18px 0 12px;flex-wrap:wrap}
 .tabs button{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer}
@@ -66,10 +79,14 @@ ol{margin:0;padding-left:22px}ol li{margin:4px 0}
   <p class="sub">상시 운영 · 직원 <span id="count">0</span>명 · 방 17곳 · <span id="clock">-</span></p></div>
   <span class="pill">실제 작업 중</span>
 </header>
+<section class="lock" id="lock" aria-label="부대표 확인 잠금">
+  <div class="txt"><b>부대표 확인 잠금</b><p id="lockMsg" aria-live="polite">지금 상태를 불러오는 중이에요…</p></div>
+  <button type="button" class="sw" id="lockSw" role="switch" aria-checked="false" aria-label="부대표 확인 잠금" disabled><i></i><span id="lockTx">-</span></button>
+</section>
 <div class="layout">
 <section class="left">
   <div class="tabs" role="group" aria-label="보기"><button data-speed aria-pressed="false">2배속</button>
-    <p class="now"><b>부대표</b>가 새로 왔어요. 완성 영상 전까지의 검토를 맡아요. 지금은 새 달리기(발 딛기, 팔꿈치와 무릎), 누비 귀, 축구공, 전체 검사, 멜로우 콘티를 만들어요. 머리 위 <b style="color:var(--accent)">!</b> = 지금 실제로 일하는 직원.</p></div>
+    <p class="now">대표님이 <b>그림체 B(만화 같은 3D)</b>를 고르셨고 <b>새 달리기</b>도 합격하셨어요. 지금은 친구들 모양(옆모습 입, 옷), 달리기 동작, 멜로우 거친 영상을 만들어요. 머리 위 <b style="color:var(--accent)">!</b> = 지금 실제로 일하는 직원.</p></div>
   <div class="notice" id="notice" aria-live="polite">총괄팀장: 모두 자리에서 일하는 중이에요. 필요하면 제가 회의를 열게요.</div>
   <div class="wrap"><canvas id="office" width="1248" height="1608" aria-label="위에서 내려다본 사무실. 직원을 누르면 지금 하는 일이 나옵니다."></canvas></div>
   <p class="hint">직원을 누르면 지금 하는 일, 방을 누르면 그 팀이 하는 일이 나와요. 회의와 스터디는 총괄팀장이 필요할 때 알아서 열어요.</p>
@@ -111,6 +128,54 @@ ol{margin:0;padding-left:22px}ol li{margin:4px 0}
 const embed = await window.claude?.use?.("embed");
 await embed?.render?.(document.getElementById("approvals"), {server: "Artifacts", tool: "render_artifact",
   input: {slug: "https://claude.ai/artifact/Ms2fhJJFJXDwzbAhbkEZ4w"}, theme: "dark"});
+</script>
+
+<script>
+/* 부대표 확인 잠금: control/request = 대표님이 누른 것, control/state = 총괄이 진짜로 적용한 것 */
+(() => {
+const box = document.getElementById('lock'), sw = document.getElementById('lockSw'), tx = document.getElementById('lockTx'), msg = document.getElementById('lockMsg');
+let db = null, cm = null, thread = null, req = null, st = null, busy = false, note = '';
+const when = t => { try { return new Intl.DateTimeFormat('ko-KR', {timeZone:'Asia/Seoul', month:'long', day:'numeric', hour:'numeric', minute:'2-digit'}).format(new Date(t)); } catch (e) { return ''; } };
+const word = on => on ? '켜기' : '끄기';
+function draw() {
+  if (!st) return;
+  clearTimeout(timer);
+  const pending = req && req.id !== st.requestId;
+  const on = pending ? req.on === true : st.on === true;
+  sw.disabled = busy; sw.setAttribute('aria-checked', String(on)); tx.textContent = pending ? (on ? '켜는 중' : '끄는 중') : (on ? '켜짐' : '꺼짐');
+  if (pending) msg.textContent = '“' + word(req.on === true) + '”를 눌렀어요. 총괄팀장이 적용하는 중이에요. 그때까지는 ' + (st.on ? '켜진' : '꺼진') + ' 상태예요.' + (note ? ' ' + note : '');
+  else msg.textContent = (st.on ? '부대표가 통과시킨 파일만 대표님께 가요.' : '부대표 확인이 없는 파일도 대표님께 갈 수 있어요.') + ' (' + when(st.at) + ' 적용됨)';
+}
+async function tell(on, anchorP) {
+  const text = '[부대표 확인 잠금] 대표님이 오피스에서 "' + word(on) + '"를 누르셨어요. 총괄팀장은 control/request를 읽고 바로 적용한 뒤 control/state에 적어 주세요.';
+  try {
+    if (!cm || (await cm.canSendToClaude()) !== 'available') throw 0;
+    let r = null;
+    if (thread) { try { r = await cm.sendToClaude({threadId: thread, text}); } catch (e) { r = null; } }
+    if (!r) r = await cm.sendToClaude({anchor: await anchorP, text});
+    thread = r.threadId; note = '';
+  } catch (e) { note = '채팅에 바로 전달하지 못했어요. 채팅에 “잠금 ' + word(on) + '”라고 적어 주세요.'; }
+  draw();
+}
+sw.onclick = async () => {
+  if (!db || !st || busy) return;
+  const on = sw.getAttribute('aria-checked') !== 'true';
+  const anchorP = cm ? Promise.resolve(cm.anchorFor(box)).catch(() => null) : null;
+  busy = true; note = ''; sw.disabled = true;
+  const next = {on, id: String(Date.now()), at: new Date().toISOString()};
+  try { await db.doc('control/request').set(next); req = next; busy = false; draw(); tell(on, anchorP); }
+  catch (e) { busy = false; draw(); msg.textContent = '저장하지 못했어요. 잠시 뒤에 다시 눌러 주세요.'; }
+};
+const fail = () => { if (!st) msg.textContent = '잠금 상태를 불러오지 못했어요. 로그인한 상태로 새로고침해 주세요.'; };
+const timer = setTimeout(fail, 10000);
+(async () => {
+  window.claude?.use?.('comments').then(x => { cm = x; }, () => {});
+  db = await window.claude?.use?.('db');
+  if (!db) { fail(); return; }
+  db.doc('control/request').onSnapshot(s => { req = s.exists ? s.data() : null; draw(); }, fail);
+  db.doc('control/state').onSnapshot(s => { st = s.exists ? s.data() : null; draw(); }, fail);
+})();
+})();
 </script>
 
 <script>
@@ -191,9 +256,9 @@ const STAFF_DEF = {
 };
 // what is really happening right now (yellow ! over the head)
 const REAL = {
- '부대표':'새로 왔어요. 완성 영상 전까지의 모든 검토를 맡아요',
+ '부대표':'실제 작업: 완성 영상 전까지의 모든 검토. 누비 새 귀 92점 합격, 새 달리기 80점, 소품 79점, 거친 영상 63점',
  '렌더 담당':'쉬는 중: 고화질은 만들지 않기로 했어요 (대표님 결정). 다음 미리보기를 기다려요',
- '총괄팀장':'실제 작업: 새 달리기, 누비 귀, 축구공, 전체 검사, 멜로우 콘티를 챙기는 중',
+ '총괄팀장':'실제 작업: 그림체 B, 친구들 모양, 멜로우 걸음, 소품, 멜로우 거친 영상을 챙기는 중',
 };
 const HAIR = ['#2b1d14','#4a2f1d','#1c1c22','#6b4423','#a0522d','#3b2a20','#d8b26a'];
 const SKIN = ['#f4cfae','#eebf98','#d9a27a','#f7d9bd','#c98d64'];
@@ -580,14 +645,20 @@ const tick = () => clock.textContent = new Intl.DateTimeFormat('ko-KR', {timeZon
 tick(); setInterval(tick, 15000);
 
 const INBOX = [
- ['run','Step, Step, Mellow! 다시 만들기','대표님 의견: 동작을 더 자세히, 눈은 뜨고, 트랙과 출발 신호, 넓은 화면. 수정 계획이 결재함에 있어요. 고화질은 만들지 않아요.'],
- ['run','달리는 동작 새로 만들기 (가장 먼저)','대표님 의견: 파다닥거리고 부자연스러움. 친구들에게 팔꿈치와 무릎을 만들고, 1초 6걸음을 3~4걸음으로 줄이고, 발로 땅을 딛게 고치는 중. 새 풀밭, 햇살, 표정 연기, 트랙과 폭죽은 완성했어요.'],
+ ['run','그림체 B 다듬기','대표님이 "만화 같은 3D"를 고르셨어요. 플라스틱 같은 반들거림을 줄이고, 멜로우 얼굴을 카피바라답게 고치는 중.'],
+ ['run','친구들 모양 고치기','부대표 검토에서 15명 모두 90점 미만. 입, 손, 소매를 먼저 고치고 멜로우 영상에 나오는 친구부터 고치는 중.'],
+ ['run','Step, Step, Mellow! 다시 만들기','색 없는 거친 영상 63점. 그네, 포옹, 놀라는 표정과 너무 많은 장면을 고치고 새 달리기를 넣는 중.'],
+ ['run','걷기, 출발, 멈춤 다듬기','달리기는 대표님 합격. 멜로우 걸음의 무게, 출발과 멈춤, 발밑 그림자를 고치는 중.'],
+ ['run','소품 고치기','꼭 고칠 17개 중 15개 해결. 폭죽과 징검돌 등 나머지를 고치는 중.'],
+ ['done','새 달리기','대표님 합격 (2026-12-23). 앞으로 모든 영상의 달리기 기준이에요.'],
+ ['done','누비 새 귀와 꼬리','부대표 검토 92점 합격. 새 영상부터 나와요.'],
+ ['done','축구공','진짜 축구공 무늬로 새로 만들었어요.'],
  ['hold','One Sled, Three Friends','대본 승인, 목소리 완성(45초). 눈사람은 대표님 승인 완료, 썰매는 새 움직임 기술이 완성되면 고칠 차례. 장면 배치는 업그레이드가 끝난 뒤에 해요.'],
  ['done','소품: 큰 우산','대표님이 승인하셨어요. 배경과 동작 업그레이드가 끝나면 우산 영상에 써요.'],
  ['hold','배경·소품 첫 묶음의 나머지','배경 2개(바닷가, 침실)와 소품 8개는 아직 시작 전. 대표님 승인은 받았어요.'],
  ['done','배경: 눈 언덕','대표님 승인. 눈 언덕 에피소드에 쓸 수 있어요.'],
  ['done','효과: 눈 내리기 · 비 내리기','대표님 승인. 영상에 쓸 수 있어요.'],
- ['done','소품: 디딤돌','대표님 승인. 웅덩이 편에서 써요.'],
+ ['run','소품: 디딤돌','다시 검토하니 납작해 보이고 발이 묻혀서 고치는 중. 웅덩이 편에서 써요.'],
  ['done','결재함 버튼 연결','버튼을 누르면 총괄팀장 채팅으로 바로 알림이 와요. 시험 통과.'],
  ['done','Where Is Nubi\'s Ball? (40.7초)','고화질 완성, 대표님께 파일 전달.'],
  ['done','친구 15명 출연 승인','cast 3 + cast 4·5 (누비 새 옷 포함).'],
