@@ -924,6 +924,7 @@ def build_beat(plan, i):
             t_end = at(d["until"]) if "until" in d else dur
             item = d.get("item", "phone")
             hold_item(a, item, t, t_end)
+            anim.arm_free(a, t - 0.3, t_end + 0.3, "rarm")           # the hand is where the item needs it
             own = propinfo.PROPS.get(item, {}).get("hold_pose")      # e.g. umbrella: arm raised overhead
             if own and d.get("arm") != "down":
                 A.pose(a, t, dict(own), face=d.get("face"))
@@ -968,6 +969,7 @@ def build_beat(plan, i):
             A.pose(a, t - 0.25, {"rarm.swing": 150, "rarm.raise": -12, "head.nod": -12, "larm.swing": 0},
                    face=d.get("face", "smug"))
             hold_item(a, "phone", max(0.0, t - 0.45), t + 0.9)
+            anim.arm_free(a, t - 0.6, t + 1.2, "rarm")
             S.effect(t, "flash", color="#ffffff", half=1.5, peak=d.get("flash", 0.45), frames=5)
             S.effect(t, "sfx", name="ui_toggle", gain=0.6)
             if d.get("sink", 0.3):
@@ -1128,6 +1130,7 @@ def build_beat(plan, i):
             _contact(S, a, tg, t - 0.4, t + 0.6)
             for p_, q_, arm in ((a, tg, "rarm"), (tg, a, "larm")):
                 W.face(p_, t - 0.25, q_.value("root.x", t), q_.value("root.y", t) + CHEAT, scene=S)
+                anim.arm_free(p_, t - 0.4, t + 0.6, arm)      # the hands must meet: no arm clamp
                 A.pose(p_, t - 0.2, {arm + ".swing": 150, arm + ".raise": -18}, face=d.get("face", "happy"))
                 A.pose(p_, t + 0.45, "neutral")
             mx = (a.value("root.x", t) + tg.value("root.x", t)) / 2

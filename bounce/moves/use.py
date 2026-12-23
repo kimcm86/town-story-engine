@@ -49,6 +49,7 @@ def lie(a, t, x, y, z=0.0, yaw=0.0, dur=0.45, face=None, belly=False):
     if face:
         a.face(t, face)
     if belly:
+        anim.arm_free(a, t - 0.2)                 # arms forward under the chin
         a.move(t, dur, {"root.x": x, "root.y": y, "root.z": z, "root.yaw": yaw, "torso.pitch": 90.0,
                         "torso.roll": 0.0, "torso.twist": 0.0, "head.nod": -70.0, "head.turn": 0.0, "head.tilt": 0.0,
                         "larm.swing": 150.0, "rarm.swing": 150.0, "larm.raise": 18.0, "rarm.raise": 18.0,
@@ -63,6 +64,7 @@ def lie(a, t, x, y, z=0.0, yaw=0.0, dur=0.45, face=None, belly=False):
 
 def hold_ropes(a, t):
     """On a swing: both hands up on the chains beside the head."""
+    anim.arm_free(a, t - 0.1)                     # hands on the ropes
     a.move(t, 0.25, {"larm.swing": 165.0, "rarm.swing": 165.0, "larm.raise": 6.0, "rarm.raise": 6.0}, ease="smooth")
     return t + 0.25
 
@@ -99,6 +101,7 @@ def eat(a, t0, t1, every=0.55):
     """Hand to mouth and back, repeated (pair with a held cookie / pizza_slice / tray)."""
     t = t0
     up = {"rarm.swing": 142.0, "rarm.raise": -18.0, "rarm.twist": 25.0, "head.nod": -6.0}
+    anim.arm_free(a, t0 - 0.2, t1 + 0.3, "rarm")  # hand to the mouth
     down = {"rarm.swing": 70.0, "rarm.raise": -6.0, "rarm.twist": 0.0, "head.nod": 2.0}
     while t + every <= t1:
         a.move(t, every * 0.4, up, ease="smooth")

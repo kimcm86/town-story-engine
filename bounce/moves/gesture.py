@@ -22,7 +22,7 @@ import act as A  # noqa: E402
 
 LC = A.P["leg_comp"]
 VERBS = ("look_at", "blink", "eyes_open", "wink", "lids", "focus", "surprise", "resolve", "worry", "shy", "relief", "cheek",
-         "hands_together", "hug_turn", "reach", "arm_around", "lean_in", "present")
+         "hands_together", "hug_turn", "reach", "arm_around", "side_hug", "lean_in", "present")
 QUIET = ("face", "look_at", "blink", "eyes_open", "wink", "lids", "focus", "alive", "hide", "show", "sfx", "climb", "look")
 
 
@@ -267,6 +267,22 @@ def arm_around(a, t, xy, until=None):
     return t + 0.5
 
 
+def side_hug(a, t, xy, until=None):
+    """A hug from the side (stand side by side, 2.0-2.4 studs apart): the near arm goes behind the friend's back
+    and the forearm wraps forward round it, the far arm comes across the chest to them, the body and head lean
+    in. Both friends can do it at once."""
+    s, _ang = _side_of(a, t, xy)
+    near, far = ("rarm", "larm") if s > 0 else ("larm", "rarm")
+    pose = {near + ".raise": 74, near + ".swing": -24, near + ".elbow": 64,
+            far + ".swing": 58, far + ".twist": 56, far + ".raise": 4, far + ".elbow": 58,
+            "torso.roll": 8 * s, "lleg.raise": -8 * s, "rleg.raise": 8 * s, "head.tilt": 10 * s, "head.turn": 8 * s}
+    a.move(t, 0.34, {k: v for k, v in pose.items() if k.startswith(near)})
+    a.move(t + 0.12, 0.36, {k: v for k, v in pose.items() if not k.startswith(near)})
+    if until is not None:
+        _release(a, until, pose)
+    return t + 0.5
+
+
 def present(a, t, until=None):
     """Hold the thing in the right hand up and out to show it."""
     pose = {"rarm.swing": 84, "rarm.raise": 16, "head.tilt": -4}      # chest height: the face stays clear
@@ -343,9 +359,13 @@ def verb(S, a, d, t, at, actors, dur):
         arm_around(a, t, _xy(d, "to", actors, t) or (0.0, 8.0), until=until)
         if d.get("to") in actors:
             return actors[d["to"]]
+    elif v == "side_hug":
+        side_hug(a, t, _xy(d, "to", actors, t) or (0.0, 8.0), until=until)
+        if d.get("to") in actors:
+            return actors[d["to"]]
     elif v == "present":
         present(a, t, until=until)
-    if d.get("face") and v in ("cheek", "hands_together", "hug_turn", "reach", "lean_in", "arm_around", "present"):
+    if d.get("face") and v in ("cheek", "hands_together", "hug_turn", "reach", "lean_in", "arm_around", "side_hug", "present"):
         act.stage(t, d["face"], lid=0.0, brow=0.05, mouth=0.14)
     return None
 
