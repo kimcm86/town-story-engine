@@ -92,7 +92,7 @@ PROPS = {
     "finish_ribbon_low": dict(size=(8.4, 0.6, 7.0)),     # kids: tape at 0.95 (belly height at scale 1.4)
     # the tape for the whole kids track (4 lanes): posts at x = +-12.0, outside the lanes; tape 0.95 in the middle
     "finish_ribbon_long": dict(size=(24.9, 0.9, 2.0)),
-    "finish_gate_track": dict(size=(27.1, 1.9, 11.9)),   # the whole kids track: posts x +-12.6 on the grass, banner 8.9-11.0
+    "finish_gate_track": dict(size=(28.4, 1.2, 11.9)),   # the whole kids track: posts x +-13.6 on the grass, banner 8.9-11.0
     "swing_set_kids_v": dict(size=(15.0, 5.6, 10.3)),    # swing_set_kids with yoke seats (board 2.6); not a "swing" verb prop yet
     # kids asset batch 1 (2026-12-21)
     # stepping_stones: spots = the five stone tops (x, y, z) in prop space, left to right: hop targets. The tops are
