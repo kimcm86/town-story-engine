@@ -704,6 +704,7 @@ def _xzy(M):
 
 FRONT_LEG = 0.8 / 0.512   # own body types: a foot lands at most gait front x this x the leg (hip to ankle) ahead of the
                           # hip: the shared frame's own proportion (hip height 0.8, leg 0.512)
+TALL_BOB = 0.3        # own body types with hips above the shared 0.8: this share of the extra hip height bobs
 SWAY_MAX = 0.16       # own body types: the hips sway at most this x the hip height to each side
 STOP_BACK = 6.0       # degrees the torso leans back on the bracing step of a stop
 
@@ -746,6 +747,10 @@ def _jointed_layer(C):
     kv = Uv / U
     Ug = max(U, Uv)                                    # stride unit: long legs under a short body reach further
     Ub = min(U, Uv)                                    # bob unit: ... but do not bounce higher for it
+    if B_ and B_["own"]:                               # high hips (tali 1.2): only TALL_BOB of the extra height goes
+        U0 = 0.8 * getattr(a, "size", 1.0)             # into the bob, or a long-legged friend heaves up and down
+        if Ub > U0:
+            Ub = U0 + TALL_BOB * (Ub - U0)
     own = bool(B_ and B_["own"])
     clear = own                                        # (the free-foot rules below: own body types only, so the
                                                        # approved motion of friends on the shared frame is identical)

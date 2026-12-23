@@ -143,7 +143,7 @@ def fit(carrier_av, rider_av):
     return dict(vc=vc, vr=vr, rider=rider, carrier=carrier, left=tuple(left), thc=thc, thr=thr)
 
 
-def piggyback(carrier, rider, t, scene=None, on=False):
+def piggyback(carrier, rider, t, scene=None, on=False, hold=True):
     F_ = fit(carrier.avatar, rider.avatar)
     t0 = -1.0 if on else t + READY
     t1 = -1.0 if on else t0 + HOP
@@ -208,7 +208,7 @@ def piggyback(carrier, rider, t, scene=None, on=False):
             return
         w = 1.0 if on else _smooth((tt - t0 - 0.5 * HOP) / (0.5 * HOP + 0.1))     # takes the load as the rider lands
         for c, v in F_["carrier"].items():
-            if c != "torso.pitch":
+            if c != "torso.pitch" and hold:                            # hold=False: the carrier's arms stay free
                 out[c] = out[c] * (1 - w) + v * w
         # standing: the lean turns about the hips (the torso's own pivot is at the chest), legs plumb, feet where
         # they were. A smooth walk or run does the same itself (flow._legs), so this fades out where one is on.

@@ -115,14 +115,14 @@
     {
      "who": "mellow",
      "do": "face",
-     "face": "proud",
+     "face": "happy",
      "at": 0
     },
     {
      "who": "mellow",
      "do": "wave",
      "at": 0.1,
-     "face": "proud"
+     "face": "happy"
     },
     {
      "who": "mellow",
@@ -252,7 +252,7 @@
     {
      "who": "tali",
      "do": "face",
-     "face": "proud",
+     "face": "happy",
      "at": "w3+0.3"
     },
     {
@@ -442,7 +442,7 @@
     {
      "who": "mellow",
      "do": "face",
-     "face": "proud",
+     "face": "happy",
      "at": 0
     },
     {
@@ -462,7 +462,7 @@
     {
      "who": "tali",
      "do": "face",
-     "face": "proud",
+     "face": "happy",
      "at": 0
     },
     {
@@ -626,14 +626,14 @@
     {
      "who": "mellow",
      "do": "face",
-     "face": "proud",
+     "face": "happy",
      "at": 0
     },
     {
      "who": "tali",
      "do": "wave",
      "at": 0.15,
-     "face": "proud"
+     "face": "happy"
     },
     {
      "who": "tali",
@@ -872,13 +872,13 @@
     {
      "who": "mellow",
      "do": "face",
-     "face": "proud",
+     "face": "happy",
      "at": 0
     },
     {
      "who": "mellow",
      "do": "face",
-     "face": "proud",
+     "face": "happy",
      "at": "w1"
     },
     {
@@ -1082,7 +1082,7 @@
      "who": "lolo",
      "do": "resolve",
      "at": 1.0,
-     "face": "proud"
+     "face": "happy"
     },
     {
      "who": "mellow",
@@ -1099,7 +1099,7 @@
     {
      "who": "mellow",
      "do": "face",
-     "face": "proud",
+     "face": "happy",
      "at": 0
     },
     {
@@ -1111,7 +1111,7 @@
     {
      "who": "lolo",
      "do": "face",
-     "face": "proud",
+     "face": "happy",
      "at": 0.95
     }
    ],
@@ -1317,7 +1317,7 @@
     {
      "who": "mellow",
      "do": "face",
-     "face": "proud",
+     "face": "happy",
      "at": 0
     },
     {
@@ -1329,7 +1329,7 @@
     {
      "who": "moko",
      "do": "face",
-     "face": "proud",
+     "face": "happy",
      "at": 0.9
     }
    ],
@@ -1543,7 +1543,7 @@
     {
      "who": "nubi",
      "do": "face",
-     "face": "proud",
+     "face": "happy",
      "at": 1.1800000000000002
     },
     {
@@ -1567,7 +1567,7 @@
     {
      "who": "mellow",
      "do": "face",
-     "face": "proud",
+     "face": "happy",
      "at": 0
     },
     {
@@ -1579,7 +1579,7 @@
     {
      "who": "nubi",
      "do": "face",
-     "face": "proud",
+     "face": "happy",
      "at": 0.5
     },
     {
@@ -1681,7 +1681,7 @@
     {
      "who": "mellow",
      "do": "face",
-     "face": "proud",
+     "face": "happy",
      "at": 0
     },
     {
@@ -1778,7 +1778,7 @@
     {
      "who": "mellow",
      "do": "face",
-     "face": "proud",
+     "face": "happy",
      "at": 0
     },
     {
@@ -1787,7 +1787,7 @@
      "on": "swing2",
      "at": 0,
      "going": true,
-     "face": "proud",
+     "face": "happy",
      "amp": 30,
      "period": 1.648
     },
@@ -1799,7 +1799,7 @@
     {
      "who": "nubi",
      "do": "face",
-     "face": "proud",
+     "face": "happy",
      "at": 0.26
     },
     {
@@ -1810,7 +1810,7 @@
     {
      "who": "nubi",
      "do": "face",
-     "face": "proud",
+     "face": "happy",
      "at": 1.06
     },
     {
@@ -1822,13 +1822,13 @@
     {
      "who": "lolo",
      "do": "face",
-     "face": "proud",
+     "face": "happy",
      "at": 0
     },
     {
      "who": "nubi",
      "do": "face",
-     "face": "proud",
+     "face": "happy",
      "at": 0
     },
     {
@@ -1840,7 +1840,7 @@
     {
      "who": "lolo",
      "do": "face",
-     "face": "proud",
+     "face": "happy",
      "at": 1.5
     }
    ],
@@ -1951,7 +1951,7 @@
     {
      "who": "mellow",
      "do": "face",
-     "face": "proud",
+     "face": "happy",
      "at": 0
     },
     {
@@ -1974,7 +1974,7 @@
     {
      "who": "mellow",
      "do": "face",
-     "face": "proud",
+     "face": "happy",
      "at": "w7-0.1"
     }
    ],
@@ -2130,7 +2130,7 @@
     {
      "who": "nubi",
      "do": "face",
-     "face": "proud",
+     "face": "happy",
      "at": 0.88
     }
    ],
@@ -2288,7 +2288,7 @@
     {
      "who": "mellow",
      "do": "face",
-     "face": "proud",
+     "face": "happy",
      "at": 0
     },
     {
@@ -2373,7 +2373,7 @@
     {
      "who": "mellow",
      "do": "face",
-     "face": "proud",
+     "face": "happy",
      "at": "w7+0.9"
     },
     {
@@ -2612,7 +2612,7 @@
      "who": "nubi",
      "do": "run",
      "to": [
-      -1.45,
+      -1.77,
       61.9
      ],
      "at": 0,
@@ -2623,7 +2623,7 @@
      "who": "moko",
      "do": "run",
      "to": [
-      -4.35,
+      -5.02,
       61.9
      ],
      "at": 0,
@@ -2634,7 +2634,7 @@
      "who": "lolo",
      "do": "run",
      "to": [
-      4.35,
+      4.83,
       61.9
      ],
      "at": 0,
@@ -2662,14 +2662,14 @@
     {
      "who": "mellow",
      "do": "face",
-     "face": "proud",
+     "face": "happy",
      "at": 0
     },
     {
      "who": "mellow",
      "do": "wave",
      "at": 0.1,
-     "face": "proud"
+     "face": "happy"
     },
     {
      "who": "mellow",
@@ -2771,12 +2771,12 @@
    ],
    "place": {
     "moko": [
-     -4.35,
+     -5.02,
      61.9,
      0
     ],
     "nubi": [
-     -1.45,
+     -1.77,
      61.9,
      0
     ],
@@ -2786,7 +2786,7 @@
      0
     ],
     "lolo": [
-     4.35,
+     4.83,
      61.9,
      0
     ]
@@ -2795,25 +2795,25 @@
     {
      "who": "nubi",
      "do": "face",
-     "face": "proud",
+     "face": "happy",
      "at": 0
     },
     {
      "who": "moko",
      "do": "face",
-     "face": "proud",
+     "face": "happy",
      "at": 0
     },
     {
      "who": "lolo",
      "do": "face",
-     "face": "proud",
+     "face": "happy",
      "at": 0
     },
     {
      "who": "mellow",
      "do": "face",
-     "face": "proud",
+     "face": "happy",
      "at": 0
     },
     {
@@ -2925,7 +2925,7 @@
     {
      "who": "moko",
      "do": "face",
-     "face": "proud",
+     "face": "happy",
      "at": "w2+1.05"
     },
     {
@@ -2999,7 +2999,7 @@
     {
      "who": "mellow",
      "do": "face",
-     "face": "proud",
+     "face": "happy",
      "at": "w2+1.09"
     },
     {
@@ -3008,8 +3008,8 @@
      "pose": {
       "torso.pitch": 14,
       "arms.raise": [
-       55,
-       55
+       30,
+       30
       ],
       "arms.swing": [
        20,
@@ -3024,8 +3024,8 @@
      "pose": {
       "torso.pitch": -10,
       "arms.raise": [
-       55,
-       55
+       30,
+       30
       ],
       "arms.swing": [
        20,
@@ -3040,8 +3040,8 @@
      "pose": {
       "torso.pitch": 12,
       "arms.raise": [
-       55,
-       55
+       30,
+       30
       ],
       "arms.swing": [
        20,
@@ -3056,8 +3056,8 @@
      "pose": {
       "torso.pitch": 9,
       "arms.raise": [
-       55,
-       55
+       30,
+       30
       ],
       "arms.swing": [
        20,
@@ -3125,7 +3125,7 @@
     {
      "who": "nubi",
      "do": "face",
-     "face": "proud",
+     "face": "happy",
      "at": "w3+0.35"
     },
     {
@@ -3137,7 +3137,7 @@
     {
      "who": "moko",
      "do": "face",
-     "face": "proud",
+     "face": "happy",
      "at": "w3+0.35"
     },
     {
@@ -3149,7 +3149,7 @@
     {
      "who": "lolo",
      "do": "face",
-     "face": "proud",
+     "face": "happy",
      "at": "w3+0.35"
     },
     {
@@ -3161,7 +3161,7 @@
     {
      "who": "mellow",
      "do": "face",
-     "face": "proud",
+     "face": "happy",
      "at": "w3+0.35"
     }
    ],
@@ -3281,12 +3281,12 @@
    ],
    "place": {
     "nubi": [
-     -1.45,
+     -1.77,
      65.7,
      0
     ],
     "moko": [
-     -4.35,
+     -5.02,
      65.7,
      0
     ],
@@ -3296,7 +3296,7 @@
      0
     ],
     "lolo": [
-     4.35,
+     4.83,
      65.7,
      0
     ],
@@ -3309,175 +3309,39 @@
    "do": [
     {
      "who": "moko",
-     "do": "jump",
-     "at": 0.12,
-     "dx": 3.0999999999999996,
-     "dy": 0.2,
-     "height": 1.0
-    },
-    {
-     "who": "moko",
      "do": "face",
-     "face": "proud",
+     "face": "happy",
      "at": 0.18
     },
     {
      "who": "moko",
      "do": "face",
-     "face": "proud",
+     "face": "happy",
      "at": 0.42
     },
     {
      "who": "moko",
      "do": "face",
-     "face": "proud",
+     "face": "happy",
      "at": 0.67
     },
     {
      "who": "moko",
      "do": "face",
-     "face": "proud",
+     "face": "happy",
      "at": 0.92
     },
     {
      "who": "moko",
      "do": "face",
-     "face": "proud",
+     "face": "happy",
      "at": 1.17
-    },
-    {
-     "who": "lolo",
-     "do": "walk",
-     "to": [
-      4.15,
-      65.9
-     ],
-     "at": 0.1,
-     "speed": 3.4
-    },
-    {
-     "who": "nubi",
-     "do": "run",
-     "to": [
-      1.3499999999999999,
-      64.5
-     ],
-     "at": 0.0,
-     "speed": 6.0
-    },
-    {
-     "who": "moko",
-     "do": "turn",
-     "yaw": -28,
-     "at": 1.0
-    },
-    {
-     "who": "lolo",
-     "do": "turn",
-     "yaw": 28,
-     "at": 0.62
-    },
-    {
-     "who": "nubi",
-     "do": "turn",
-     "yaw": 0,
-     "at": 0.9
-    },
-    {
-     "who": "nubi",
-     "do": "climb",
-     "to": 1.9,
-     "dur": 0.3,
-     "at": 1.0
     },
     {
      "who": "nubi",
      "do": "look_at",
      "target": "ahead",
      "at": 0.7
-    },
-    {
-     "who": "mellow",
-     "do": "pose",
-     "pose": {
-      "arms.raise": [
-       24,
-       24
-      ]
-     },
-     "at": 0.02
-    },
-    {
-     "who": "moko",
-     "do": "pose",
-     "pose": {
-      "arms.swing": [
-       88,
-       88
-      ],
-      "arms.raise": [
-       -30,
-       -30
-      ],
-      "arms.twist": [
-       0,
-       0
-      ],
-      "head.tilt": 8
-     },
-     "at": "w2+0.00"
-    },
-    {
-     "who": "lolo",
-     "do": "pose",
-     "pose": {
-      "arms.swing": [
-       88,
-       88
-      ],
-      "arms.raise": [
-       -30,
-       -30
-      ],
-      "arms.twist": [
-       0,
-       0
-      ],
-      "head.tilt": 8
-     },
-     "at": "w2+0.06"
-    },
-    {
-     "who": "nubi",
-     "do": "pose",
-     "pose": {
-      "arms.swing": [
-       88,
-       88
-      ],
-      "arms.raise": [
-       -30,
-       -30
-      ],
-      "arms.twist": [
-       0,
-       0
-      ],
-      "head.tilt": 8
-     },
-     "at": "w2+0.20"
-    },
-    {
-     "who": "mellow",
-     "do": "pose",
-     "pose": {
-      "arms.raise": [
-       38,
-       38
-      ],
-      "head.tilt": -6
-     },
-     "at": "w2+0.1"
     },
     {
      "who": "nubi",
@@ -3488,19 +3352,19 @@
     {
      "who": "moko",
      "do": "face",
-     "face": "proud",
+     "face": "happy",
      "at": 0
     },
     {
      "who": "lolo",
      "do": "face",
-     "face": "proud",
+     "face": "happy",
      "at": 0
     },
     {
      "who": "mellow",
      "do": "face",
-     "face": "proud",
+     "face": "happy",
      "at": 0
     },
     {
@@ -3517,7 +3381,7 @@
     {
      "who": "tali",
      "do": "face",
-     "face": "proud",
+     "face": "happy",
      "at": 0
     },
     {
@@ -3541,8 +3405,86 @@
     {
      "who": "lolo",
      "do": "face",
-     "face": "proud",
+     "face": "happy",
      "at": 0.9
+    },
+    {
+     "who": "nubi",
+     "do": "run",
+     "to": [
+      -0.15,
+      63.8
+     ],
+     "at": 0.0,
+     "speed": 6.0
+    },
+    {
+     "who": "nubi",
+     "do": "turn",
+     "yaw": 0,
+     "at": 0.8
+    },
+    {
+     "who": "moko",
+     "do": "jump",
+     "at": 0.12,
+     "dx": 3.82,
+     "dy": 0.0,
+     "height": 1.0
+    },
+    {
+     "who": "lolo",
+     "do": "walk",
+     "to": [
+      4.12,
+      65.7
+     ],
+     "at": 0.1,
+     "speed": 3.4
+    },
+    {
+     "who": "mellow",
+     "do": "pose",
+     "pose": {
+      "arms.raise": [
+       24,
+       24
+      ]
+     },
+     "at": 0.02
+    },
+    {
+     "who": "mellow",
+     "do": "piggyback",
+     "carry": "nubi",
+     "at": 0.95,
+     "hold": false
+    },
+    {
+     "who": "moko",
+     "do": "side_hug",
+     "to": "mellow",
+     "at": "w2+0.00"
+    },
+    {
+     "who": "lolo",
+     "do": "side_hug",
+     "to": "mellow",
+     "at": "w2+0.06"
+    },
+    {
+     "who": "mellow",
+     "do": "side_hug",
+     "to": "moko",
+     "arms": "near",
+     "at": "w2+0.10"
+    },
+    {
+     "who": "mellow",
+     "do": "side_hug",
+     "to": "lolo",
+     "arms": "near",
+     "at": "w2+0.14"
     }
    ],
    "shots": [
@@ -3643,18 +3585,18 @@
    ],
    "place": {
     "moko": [
-     -1.2500000000000002,
-     65.9,
-     -28
+     -1.2,
+     65.7,
+     0
     ],
     "lolo": [
-     4.15,
-     65.9,
-     28
+     4.12,
+     65.7,
+     0
     ],
     "nubi": [
-     1.3499999999999999,
-     64.5,
+     1.45,
+     63.1,
      0
     ],
     "mellow": [
@@ -3670,100 +3612,33 @@
    },
    "do": [
     {
-     "who": "moko",
-     "do": "pose",
-     "pose": {
-      "arms.swing": [
-       88,
-       88
-      ],
-      "arms.raise": [
-       -30,
-       -30
-      ],
-      "arms.twist": [
-       0,
-       0
-      ],
-      "head.tilt": 8
-     },
-     "at": 0.0
-    },
-    {
-     "who": "lolo",
-     "do": "pose",
-     "pose": {
-      "arms.swing": [
-       88,
-       88
-      ],
-      "arms.raise": [
-       -30,
-       -30
-      ],
-      "arms.twist": [
-       0,
-       0
-      ],
-      "head.tilt": 8
-     },
-     "at": 0.0
-    },
-    {
-     "who": "nubi",
-     "do": "pose",
-     "pose": {
-      "arms.swing": [
-       88,
-       88
-      ],
-      "arms.raise": [
-       -30,
-       -30
-      ],
-      "arms.twist": [
-       0,
-       0
-      ],
-      "head.tilt": 8
-     },
-     "at": 0.0
-    },
-    {
-     "who": "nubi",
-     "do": "climb",
-     "to": 1.9,
-     "dur": 0.0,
-     "at": 0.0
-    },
-    {
      "who": "nubi",
      "do": "face",
-     "face": "proud",
+     "face": "happy",
      "at": 0
     },
     {
      "who": "moko",
      "do": "face",
-     "face": "proud",
+     "face": "happy",
      "at": 0
     },
     {
      "who": "lolo",
      "do": "face",
-     "face": "proud",
+     "face": "happy",
      "at": 0
     },
     {
      "who": "mellow",
      "do": "face",
-     "face": "proud",
+     "face": "happy",
      "at": 0
     },
     {
      "who": "tali",
      "do": "face",
-     "face": "proud",
+     "face": "happy",
      "at": 0
     },
     {
@@ -3780,12 +3655,6 @@
      "do": "wink",
      "side": "r",
      "at": 0.45
-    },
-    {
-     "who": "mellow",
-     "do": "pose",
-     "pose": "neutral",
-     "at": 1.0
     },
     {
      "who": "tali",
@@ -3807,7 +3676,126 @@
      "who": "tali",
      "do": "wave",
      "at": 2.1,
-     "face": "proud"
+     "face": "happy"
+    },
+    {
+     "who": "mellow",
+     "do": "pose",
+     "pose": {
+      "head.tilt": 0,
+      "head.nod": 0
+     },
+     "at": 1.0
+    },
+    {
+     "who": "mellow",
+     "do": "pose",
+     "pose": {
+      "head.tilt": 0,
+      "head.nod": 0
+     },
+     "at": 1.0
+    },
+    {
+     "who": "mellow",
+     "do": "pose",
+     "pose": {
+      "head.tilt": 0,
+      "head.nod": 0
+     },
+     "at": 1.0
+    },
+    {
+     "who": "mellow",
+     "do": "pose",
+     "pose": {
+      "head.tilt": 0,
+      "head.nod": 0
+     },
+     "at": 1.0
+    },
+    {
+     "who": "mellow",
+     "do": "pose",
+     "pose": {
+      "head.tilt": 0,
+      "head.nod": 0
+     },
+     "at": 1.0
+    },
+    {
+     "who": "mellow",
+     "do": "pose",
+     "pose": {
+      "head.tilt": 0,
+      "head.nod": 0
+     },
+     "at": 1.0
+    },
+    {
+     "who": "mellow",
+     "do": "pose",
+     "pose": {
+      "head.tilt": 0,
+      "head.nod": 0
+     },
+     "at": 1.0
+    },
+    {
+     "who": "mellow",
+     "do": "pose",
+     "pose": {
+      "head.tilt": 0,
+      "head.nod": 0
+     },
+     "at": 1.0
+    },
+    {
+     "who": "mellow",
+     "do": "piggyback",
+     "carry": "nubi",
+     "at": 0.0,
+     "on": true,
+     "hold": false
+    },
+    {
+     "who": "moko",
+     "do": "side_hug",
+     "to": "mellow",
+     "at": 0.0,
+     "on": true
+    },
+    {
+     "who": "lolo",
+     "do": "side_hug",
+     "to": "mellow",
+     "at": 0.0,
+     "on": true
+    },
+    {
+     "who": "mellow",
+     "do": "side_hug",
+     "to": "moko",
+     "arms": "near",
+     "at": 0.0,
+     "on": true
+    },
+    {
+     "who": "mellow",
+     "do": "side_hug",
+     "to": "lolo",
+     "arms": "near",
+     "at": 0.0,
+     "on": true
+    },
+    {
+     "who": "mellow",
+     "do": "pose",
+     "pose": {
+      "head.tilt": 0,
+      "head.nod": 0
+     },
+     "at": 1.0
     }
    ],
    "shots": [
@@ -3905,5 +3893,6 @@
    "feel": "함께라서 좋다. 한 번 더 보고 싶다",
    "act_ko": "붙어 선 넷 (첫 장부터 누비가 등 위, 네 친구의 눈이 모두 안에). 마지막: 정면, 풍선문 아래 넷과 왼쪽에 리본 뒤로 걸어 들어온 탈리. 다섯 얼굴이 모두 우리 쪽"
   }
- ]
+ ],
+ "skirt_legs": 0.3
 }

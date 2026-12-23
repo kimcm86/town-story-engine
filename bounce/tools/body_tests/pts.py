@@ -1,4 +1,4 @@
-"""World points of a friend in a baked frame: fists, elbows, head box centre, shoulders, lowest body point."""
+"""World points of a friend in a baked frame: fists (bottom of the hand), hands (its middle), elbows, head box centre, shoulders, lowest body point."""
 import json, math, os, sys
 def setup(repo):
     sys.path[:0] = [os.path.join(repo, "bounce", "tools"), os.path.join(repo, "bounce", "core")]
@@ -20,7 +20,8 @@ def points(bake, who, i):
         seg = geo[name]
         M = anim._mm(T, anim.joint_matrix(name, eul[name]))
         pw = anim._mv(T, parts[name][0])
-        for k, q in (("fist", seg["tip"]), ("elbow", seg["mid"])):
+        hr = (anim.body_nums(av) or {}).get("hand_r", 0.26)
+        for k, q in (("fist", seg["tip"]), ("elbow", seg["mid"]), ("hand", (seg["tip"][0], seg["tip"][1], seg["tip"][2] + hr))):
             q = anim.limb_point(seg, q, bend.get(name, 0.0))
             v = anim._mv(M, q)
             out[k + key] = W((v[0] + pw[0], v[1] + pw[1], v[2] + pw[2] + th))

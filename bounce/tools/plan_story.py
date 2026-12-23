@@ -731,6 +731,8 @@ def build_beat(plan, i):
     f0, f1 = frames_of(b["_t0"], b["_t1"])
     T0 = f0 / FPS
     S = anim.Scene("beat_%02d" % i, duration=(f1 - f0) / FPS, set_name=b.get("set", "baseplate"))
+    if b.get("skirt_legs", plan.p.get("skirt_legs")) is not None:   # {"skirt_legs": 0.3}: a film without sitting skirts
+        S.skirt_legs = b.get("skirt_legs", plan.p.get("skirt_legs"))
     look = b.get("look", plan.p.get("look"))         # per beat, or once for the whole plan
     if not look and str(b.get("set", "")).startswith("kids_"):
         look = plan.p.get("kids_look")               # new plans: the studio's standard look (NEW_PLAN_KIDS_LOOK)
@@ -1216,7 +1218,7 @@ def build_beat(plan, i):
             busy.add(d["carry"])                     # carrier may walk, run or turn (moves/carry.py)
             W.release(tg, t)
             _contact(S, a, tg, max(0.0, t - 0.2), dur + 1.0)
-            CY.piggyback(a, tg, t, scene=S, on=bool(d.get("on")))
+            CY.piggyback(a, tg, t, scene=S, on=bool(d.get("on")), hold=d.get("hold", True))
             reactions.append((t, a))
         elif verb == "scoop":                        # {"who": "dad", "target": "lily"}: lifts them into his arms
             tg = actors[d["target"]]

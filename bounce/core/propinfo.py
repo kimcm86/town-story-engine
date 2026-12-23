@@ -155,8 +155,9 @@ PROPS = {
 for _c in ("red", "blue"):                                # moving seat + two ropes, origin at the top bar;
     for _h in (55, 100, 150, 190):                        # the number = half the rope distance x 100
         PROPS["swing_seat_%s_%d" % (_c, _h)] = dict(size=(_h / 50.0 + 0.3, 0.6, 0.2))
-    for _h in range(150, 261, 10):                        # the same for swing_set_kids (longer ropes)
-        PROPS["swing_seatk_%s_%d" % (_c, _h)] = dict(size=(_h / 50.0 + 0.3, 0.7, 0.2))
+    for _h in range(120, 261, 10):                        # the same for swing_set_kids (longer ropes; under 150:
+        PROPS["swing_seatk_%s_%d" % (_c, _h)] = dict(size=(_h / 50.0 + 0.3, 0.7, 0.2))   # own body types)
+    for _h in range(150, 261, 10):
         PROPS["swing_seatv_%s_%d" % (_c, _h)] = dict(size=(max(2.6, _h / 50.0 + 0.3), 0.8, 0.2))
 HAND = {k for k, v in PROPS.items() if v.get("hand")}
 

@@ -1038,6 +1038,8 @@ class Scene:
             extra["abs0"] = round(float(self.abs0), 5)
         if getattr(self, "set_motion", True) is False:                # switch the set's own motion off
             extra["set_motion"] = False
+        if getattr(self, "skirt_legs", None) is not None:             # plan "skirt_legs": how much a dress hem follows
+            extra["skirt_legs"] = float(self.skirt_legs)              # the thighs in this film (blender/kids_joints.py)
         pb = [k + 1 for k, (_t, c) in enumerate(sorted(self.cuts, key=lambda x: x[0])) if getattr(c, "pass_by", False)]
         if pb:                                   # shots where foreground props may pass the lens (opt-in)
             extra["pass_by"] = pb

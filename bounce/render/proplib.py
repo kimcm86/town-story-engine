@@ -1544,6 +1544,8 @@ for _cn, _cc in (("red", "#ef4444"), ("blue", "#3b82f6")):
     for _h in (55, 100, 150, 190):
         BUILDERS["swing_seat_%s_%d" % (_cn, _h)] = _swing_seat(_cc, _h / 100.0)
 for _cn, _cc in (("red", "#ef6a5e"), ("blue", "#4f9df0")):
+    for _h in range(120, 150, 10):                        # narrow ropes for own body types (moves/swing.py)
+        BUILDERS["swing_seatk_%s_%d" % (_cn, _h)] = _swing_seat_kids(_cc, _h / 100.0)
     for _h in range(150, 261, 10):
         BUILDERS["swing_seatk_%s_%d" % (_cn, _h)] = _swing_seat_kids(_cc, _h / 100.0)
         BUILDERS["swing_seatv_%s_%d" % (_cn, _h)] = _swing_seat_kids_v(_cc, _h / 100.0)
