@@ -24,5 +24,21 @@
       "mcp__claude-artifacts__reply_comment",
       "mcp__claude-artifacts__watch"
     ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "SendUserFile|mcp__claude-artifacts__publish_files",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "g=\"$CLAUDE_PROJECT_DIR/tools/ceo_gate.py\"; [ -f \"$g\" ] || g=\"$CLAUDE_PROJECT_DIR/town-story-engine/tools/ceo_gate.py\"; python3 \"$g\" hook",
+            "timeout": 60,
+            "onFailure": "block",
+            "statusMessage": "부대표 확인 표시 검사"
+          }
+        ]
+      }
+    ]
   }
 }

@@ -12,10 +12,10 @@ L1, L2, L3 = -2.75, 2.75, 8.25                 # lanes
 
 C0 = 2.75                                      # nubi in front in the middle, moko and lolo a little behind at the sides
 ba = dict(text=TEXT[0], set="kids_track", life=[0, 0], acting={"listen": False},
-    place={"nubi": [C0, 8.0, 0], "moko": [C0 - 2.4, 3.6, 0], "lolo": [C0 + 2.35, 4.2, 0]},
+    place={"nubi": [C0, 8.0, 0], "moko": [C0 - 3.0, 5.2, 0], "lolo": [C0 + 3.0, 5.6, 0]},
     do=[{"who": "nubi", "do": "run", "to": [C0, 60], "at": 0, "from": "moving", "through": True},
-        {"who": "moko", "do": "run", "to": [C0 - 2.4, 60], "at": 0, "from": "moving", "through": True, "pace": 1.03},
-        {"who": "lolo", "do": "run", "to": [C0 + 2.35, 60], "at": 0, "from": "moving", "through": True},
+        {"who": "moko", "do": "run", "to": [C0 - 3.0, 60], "at": 0, "from": "moving", "through": True, "pace": 1.03},
+        {"who": "lolo", "do": "run", "to": [C0 + 3.0, 60], "at": 0, "from": "moving", "through": True},
         {"who": "nubi", "do": "face", "face": "determined", "at": 0},
         {"who": "nubi", "do": "eyes_open", "at": 0, "until": 0.8},
         {"who": "nubi", "do": "look_at", "target": "moko", "at": 0.85, "until": 1.35},
@@ -30,7 +30,7 @@ ba = dict(text=TEXT[0], set="kids_track", life=[0, 0], acting={"listen": False},
         {"who": "lolo", "do": "blink", "at": 0.5},
         {"who": "lolo", "do": "face", "face": "joy_open", "at": 1.4},
         {"who": "lolo", "do": "look_at", "target": "nubi", "at": 1.5, "until": 2.1}],
-    shots=[{"at": 0, "on": "nubi", "cam": "track_front", "size": 0.47, "height": "chest", "az": 3,
+    shots=[{"at": 0, "on": "nubi", "cam": "track_front", "size": 0.37, "height": "chest", "az": 3,
             "el": 7, "face_y": 0.40, "fov": 40, "follow": True, "pass_by": True}])
 
 bb = dict(text=TEXT[1], set="kids_track", life=[0, 0], acting={"listen": False},
@@ -55,7 +55,8 @@ bd = dict(text=TEXT[3], set="kids_track", life=[0, 0], acting={"listen": False},
     place={"nubi": [L3, 10.0, 0]},
     do=[{"who": "nubi", "do": "face", "face": "happy", "at": 0},
         {"who": "nubi", "do": "run", "to": [L3, 17.6], "at": 0.3},
-        {"who": "nubi", "do": "face", "face": "grin_open", "at": 0.5}],
+        {"who": "nubi", "do": "face", "face": "grin_open", "at": 0.5},
+        {"who": "nubi", "do": "look_at", "target": "camera", "at": 2.42, "body": 0.35}],   # stop, then look: eyes, head, body
     shots=[{"at": 0, "on": "nubi", "cam": "track_side", "size": 0.5, "height": "chest", "az": 76, "el": 5, "face_y": 0.46, "ok": ["BACK"],
             "follow": True, "pass_by": True}])
 
