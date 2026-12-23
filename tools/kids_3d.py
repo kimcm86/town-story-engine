@@ -772,18 +772,45 @@ def build(name):
     n_base = len(prims)
     prims0 = list(prims)                                  # the face before sockets and mouth are cut
     face_f = lambda p: field(prims0, p)                                       # noqa: E731
-    prims += sockets + [cav_p, tongue]
-    body_f = lambda p: field(prims, p)                                        # noqa: E731
+    # the hinged mouth (2026-12-23, tools/k3d_hinge.py): opt-in. The friend's mouth carries "hinge" numbers and
+    # K3D_HINGE names the friend (or is 1 = every friend that has the numbers). Off: nothing here changes.
+    hm = None
+    if mo.get("hinge") is not None and os.environ.get("K3D_HINGE") and \
+            (os.environ["K3D_HINGE"] == "1" or name in os.environ["K3D_HINGE"].split(",")):
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import k3d_hinge
+        prims += sockets
+        shut_f = lambda p: field(prims, p)                                    # noqa: E731
+        hm = k3d_hinge.Hinge(shut_f, mo, mo["hinge"], hs, hp)
+        tongue = Prim(hm.tongue, hm.lo, hm.hi, part="Head", col="#FF8FA3", k=0.02, tag="tongue")
+        S_MESH = 1.9                                      # meshed wide open (most room at the corners), posed after
+        body_f = lambda p: hm.field(p, S_MESH)                                # noqa: E731
+    else:
+        prims += sockets + [cav_p, tongue]
+        body_f = lambda p: field(prims, p)                                    # noqa: E731
 
     lo = np.min([q.lo for q in prims], 0)
     hi = np.max([q.hi for q in prims], 0)
     D, xs, ys, zs = grid_field(prims, lo, hi, VOX)
+    if hm:
+        sl_ = tuple(slice(max(0, np.searchsorted(ax_, hm.lo[i]) - 1), np.searchsorted(ax_, hm.hi[i]) + 1)
+                    for i, ax_ in enumerate((xs, ys, zs)))
+        gx_, gy_, gz_ = np.meshgrid(xs[sl_[0]], ys[sl_[1]], zs[sl_[2]], indexing="ij")
+        D[sl_] = chunked(body_f, np.stack([gx_.ravel(), gy_.ravel(), gz_.ravel()], 1), 150000).reshape(gx_.shape)
     V, Q, E = mesh_of(body_f, D, xs, ys, zs)
+    Vs, low_ = V, None                                    # Vs: where each point lies on the shut head
+    if hm:
+        Vs, low_, tg_d = hm.shut_of(V, S_MESH)
+        V = hm.pose(Vs, low_, 1.0)                        # the rest shape is the open mouth, as before
+        print("[k3d] %s hinged mouth: drop %.3f, %.1f deg, hinge y %.2f z %.2f, %d jaw points" % (
+            name, hm.drop, math.degrees(hm.th0), hm.yh, hm.zh, int((np.abs(V - Vs).max(1) > 1e-4).sum())))
     print("[k3d] %s body: %d verts %d quads" % (name, len(V), len(Q)))
 
     # ---- skin weights: which shape a point belongs to, smoothed along the surface
     adds = [q for q in prims[:n_base] if q.op == "add"] + [tongue]
-    dist = np.stack([q.fn(V) for q in adds], 1)
+    dist = np.stack([q.fn(Vs) for q in adds], 1)
+    if hm:
+        dist[:, -1] = np.where(low_, tg_d, 1e3)           # the tongue belongs to the lower side only
     mem = np.exp(-(dist - dist.min(1, keepdims=True)) / 0.03)
     Wt = np.zeros((len(V), len(PARTS)))
     for i, q in enumerate(adds):
@@ -848,12 +875,21 @@ def build(name):
             a_ = smoothstep(q.edge, -q.edge, q.fn(Pt)) * q.alpha
             Cc = Cc * (1 - a_[:, None]) + q.col * a_[:, None]
         return Cc
-    C = colour_at(V, dist)
-    dc = cav(V)
-    dt = tongue.fn(V)
-    a = smoothstep(0.016, 0.006, dc) * smoothstep(-0.004, 0.006, dt)
+    C = colour_at(Vs, dist)
+    if hm:                                        # inside = the points that are not on the shut head's skin
+        f0_ = chunked(shut_f, Vs)
+        tg_a = smoothstep(0.012, 0.002, tg_d) * low_
+        a = smoothstep(0.010, 0.022, -f0_) * (1 - tg_a)
+        near_ = np.abs(Vs[:, 0]) < hm.hi[0]
+        a, tg_a = a * near_, tg_a * near_
+        C = C * (1 - tg_a[:, None]) + lin("#FF8FA3") * tg_a[:, None]
+        dt = np.where(low_, tg_d, 1.0)
+    else:
+        dc = cav(V)
+        dt = tongue.fn(V)
+        a = smoothstep(0.016, 0.006, dc) * smoothstep(-0.004, 0.006, dt)
     C = C * (1 - a[:, None]) + lin(spec.get("mouth_col", "#8A1F33")) * a[:, None]
-    deep = smoothstep(mo["y0"] - 0.05, mo["y0"] - Dp * 0.8, V[:, 1]) * a      # darker toward the throat
+    deep = smoothstep(mo["y0"] - 0.05, mo["y0"] - Dp * 0.8, Vs[:, 1]) * a      # darker toward the throat
     C *= (1 - 0.45 * deep)[:, None]
 
     kind = spec.get("surface", "fur")
@@ -905,6 +941,25 @@ def build(name):
             P[:, 2] += dz
         kb.data.foreach_set("co", P.ravel())
         kb.slider_min, kb.slider_max = -1.0, 2.0
+    if hm:
+        # every pose is the shut head turned about the hinge: "close" is the shut head itself, "wide" and "o"
+        # turn the jaw further. smile / sad / o move a point by where it lies on the SHUT face, so lips that
+        # meet when shut still meet.
+        xs_, ys_, zs_h = Vs[:, 0], Vs[:, 1], Vs[:, 2]
+        fy_s = smoothstep(mo["y0"] - Dp - 0.35, mo["y0"] - Dp - 0.05, ys_)
+        g_s = np.exp(-((xs_ / (1.7 * W)) ** 2 + ((zs_h - zc) / 0.42) ** 2)) * fy_s
+        lift = np.where(low_, 0.0, (1 - bias) * H * np.sqrt(np.maximum(0.0, 1 - (xs_ / W) ** 2))
+                        * (1 - smoothstep(0.0, 0.22, zs_h - hm.zline(xs_))) * (zs_h > hm.zline(xs_) - 0.02) * fy_s)
+
+        def hkey(kname, P):
+            kb_ = body.shape_key_add(name=kname)
+            kb_.data.foreach_set("co", P.ravel())
+            kb_.slider_min, kb_.slider_max = -1.0, 2.0
+        hkey("close", Vs)
+        Pw = hm.pose(Vs, low_, 1.9)
+        Pw[:, 0] += 0.06 * xs_ * g_s
+        Pw[:, 2] += 0.12 * lift
+        hkey("wide", Pw)
     # shut: squeeze the cavity onto the lip line, even out the folded quads, press a thin groove = the smile line
     Pc = V.copy()
     Pc[:, 2] += 0.95 * full
@@ -922,11 +977,12 @@ def build(name):
     Pc[:, 1] -= 0.16 * inner * fy
     groove = np.sqrt(prof) * np.exp(-((Pc[:, 2] - zline) / 0.022) ** 2) * fy * (np.abs(un) < 1)
     Pc[:, 1] -= mo.get("groove", 0.012) * groove
-    kb = body.shape_key_add(name="close")
-    kb.data.foreach_set("co", Pc.ravel())
-    kb.slider_min, kb.slider_max = -1.0, 2.0
-    wz, wy = open_dz(-0.9, -0.12)
-    key("wide", dz=wz, dy=wy, dx=0.06 * x * g)
+    if not hm:
+        kb = body.shape_key_add(name="close")
+        kb.data.foreach_set("co", Pc.ravel())
+        kb.slider_min, kb.slider_max = -1.0, 2.0
+        wz, wy = open_dz(-0.9, -0.12)
+        key("wide", dz=wz, dy=wy, dx=0.06 * x * g)
 
     def mouth_move(kname, X, Zz, fyv=1.0):
         """(dx, dz) of the smile / sad / o shapes at any point: the body, the lip line and the shut-mouth patch
@@ -942,14 +998,21 @@ def build(name):
     # "tuck": the tongue and the mouth lining pull back (used while the shut-mouth patch covers the lips)
     kb = body.shape_key_add(name="tuck")
     Pt_ = V.copy()
-    Pt_[:, 1] -= 0.4 * np.maximum(inner, smoothstep(0.03, 0.0, dt)) * fy
+    if not hm:                                    # (the hinged mouth has nothing to tuck: the key stays empty)
+        Pt_[:, 1] -= 0.4 * np.maximum(inner, smoothstep(0.03, 0.0, dt)) * fy
     kb.data.foreach_set("co", Pt_.ravel())
     for kn_ in ("smile", "sad"):
-        dx_, dz_ = mouth_move(kn_, x, z, fy)
+        dx_, dz_ = mouth_move(kn_, x, z, fy) if not hm else mouth_move(kn_, xs_, zs_h, fy_s)
         key(kn_, dx=dx_, dz=dz_)
-    oz, oy = open_dz(-0.35, -0.1)
-    key("o", dx=mouth_move("o", x, z, fy)[0], dz=oz, dy=oy)
-    if os.environ.get("K3D_JAW"):
+    if hm:
+        Po = hm.pose(Vs, low_, 1.35)
+        Po[:, 0] += mouth_move("o", xs_, zs_h, fy_s)[0]
+        Po[:, 2] += 0.1 * lift
+        hkey("o", Po)
+    else:
+        oz, oy = open_dz(-0.35, -0.1)
+        key("o", dx=mouth_move("o", x, z, fy)[0], dz=oz, dy=oy)
+    if os.environ.get("K3D_JAW") and not hm:
         # the hinged jaw, first try (2026-12-23): a key that sets the lower lip, the floor of the mouth and the chin
         # BACK by as much as a jaw turning about a hinge under the ear would (set-back = jaw_back x the drop from
         # the shut lip line). blender/kids3d.py gives it (1 - close) and 0 while the shut-mouth patch shows, so
@@ -1375,6 +1438,8 @@ def build(name):
               boxes={pn: bbox(Wt[:, PARTS.index(pn)] > 0.5) for pn in PARTS},
               fist=[float(fist[0]), float(fist[1]), hz],
               face=dict(spec.get("face", {}), lid_scale=round(min(1.0, math.degrees(math.atan(1.0 / EMBED)) / 60.0), 3)))
+    if hm:                                        # the engine keeps "close" on under the shut-mouth patch
+        av["face"]["mouth"] = "hinge"
     if flaps:                                     # secondary-motion hooks: vertex group = bone name, child of "parent"
         av["flaps"] = {fl["name"]: {k_: v for k_, v in fl.items() if k_ != "name"} for fl in flaps}
     json.dump(av, open(old, "w"), indent=1)
@@ -1656,7 +1721,8 @@ def nubi():
     return dict(role="kids cast 3: cream puppy (bouncy, brave)", main=cream, surface="fur", prims=P, paints=paints,
                 eyes=dict(x=0.52, z=3.56, r=0.31, iris="#2F7FD6"),
                 brow=dict(col="#A9683A"),
-                mouth=(dict(z=2.93, W=0.27, H=0.14, D=0.3, curve=0.1) if os.environ.get("NUBI_MUZZLE") != "round" else
+                mouth=(dict(z=2.93, W=0.27, H=0.14, D=0.3, curve=0.1, hinge=dict(hinge=(0.0, 3.3)))     # hinge: K3D_HINGE
+                       if os.environ.get("NUBI_MUZZLE") != "round" else
                        dict(z=2.9, W=0.3, H=0.11, D=0.3, curve=0.13, line_w=1.3)),
                 rigid=rigid,
                 garments=[shorts, scarf])
