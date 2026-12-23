@@ -29,7 +29,7 @@ def air_time(height):
     return 2 * math.sqrt(2 * height / G_AIR)
 
 
-def splash_jump(a, t, height=2.2, scene=None, to=None, splash=True):
+def splash_jump(a, t, height=2.2, scene=None, to=None, splash=True, spread=1.0):
     height *= getattr(a, "size", 1.0)                    # plan "heights": a bigger friend jumps a little higher
     air = air_time(height)
     t_up = t + CROUCH
@@ -61,21 +61,26 @@ def splash_jump(a, t, height=2.2, scene=None, to=None, splash=True):
             dn = _smooth((u - 0.72) / 0.28)
             k0 = 0.65 * (1 - up)
             out["root.squash"] = 0.08 * k0 + (out["root.squash"] - 0.2 * k0)
-            out["torso.pitch"] = 8 * k0 - 7 * up * (1 - dn) + 6 * dn
-            out["head.nod"] = 3 * k0 - 10 * up * (1 - dn)
+            out["torso.pitch"] = 8 * k0 - 4 * up * (1 - dn) + 4 * dn
+            out["head.nod"] = 3 * k0 - 3 * up * (1 - dn)       # (the face stays in view: no head thrown back)
             # arms out to the sides and up with bent elbows (a "W"), never straight up against the neck
             out["arms.swing"] = -30 * k0 + 24 * up * (1 - 0.4 * dn)
-            out["arms.raise"] = 14 + 96 * up * (1 - 0.35 * dn)
+            out["arms.raise"] = 14 + 62 * spread * up * (1 - 0.35 * dn)     # (below the shoulder: clear of ears and gills)
             out["lleg.knee"] = 52 * (1 - up) + 66 * up * (1 - dn) + 14 * dn
             out["rleg.knee"] = 52 * (1 - up) + 40 * up * (1 - dn) + 14 * dn
             out["lleg.foot"] = out["rleg.foot"] = 26 * up * (1 - dn)
+            out["lleg.swing"] = out["lleg.swing"] * (1 - dn) + out["torso.pitch"] * dn     # both feet come down
+            out["rleg.swing"] = out["rleg.swing"] * (1 - dn) + out["torso.pitch"] * dn     # together, under the body
+            out["legs.raise"] = out.get("legs.raise", 0.0) * (1 - dn)
             return _FLW.elbows(36 * (1 - up) + 58 * up * (1 - 0.3 * dn), out=out)
-        u = (tt - t_land) / 0.6
-        w = math.exp(-3.2 * u) * math.cos(6.5 * u) * (1 - u) * _smooth(u / 0.05)
+        us = tt - t_land                                 # landing on both feet: the knees give, lowest 2 frames
+        w = _smooth(us / 0.083) * (1 - _smooth((us - 0.083) / 0.375))     # after the contact, up again in 9 frames
+        u = us / 0.6
         e = (1 - _smooth(u / 0.7))
-        out.update({"root.squash": 0.1 * w, "torso.pitch": 7 * w, "head.nod": 4 * w,
-                    "arms.swing": 14 * e, "arms.raise": 14 + 54 * e * math.exp(-2.2 * u) + 12 * w})
-        return _FLW.elbows(40 * e, out=_FLW.crouch(26 * max(0.0, w), out))
+        out.update({"root.squash": 0.12 * w, "torso.pitch": 6 * w, "head.nod": 3 * w,
+                    "lleg.swing": 6 * w, "rleg.swing": 6 * w,           # legs under the body: soles flat
+                    "arms.swing": 14 * e, "arms.raise": 14 + 40 * spread * e * math.exp(-4.0 * u) + 8 * w})   # arms come down with the body
+        return _FLW.elbows(40 * e, out=_FLW.crouch(26 * w, out))
 
     def _jump0(actor, tt):
         if tt <= t or tt >= t_land + 0.6:

@@ -871,8 +871,15 @@ def build_beat(plan, i):
             S.effect(t + 0.7, "sfx", name="boing", gain=0.4)
         elif verb == "jump":
             n_fx = len(S.effects)
-            J.jump(a, t, dx=d.get("dx", 0.0), dy=d.get("dy", 0.0), scene=S,
-                   height=d.get("height") if a.size == 1.0 else (d.get("height") or J.P["clearance"]) * a.size)
+            if FLW.jointed(a) and d.get("kids", True):   # friends with knees: the kids jump (knees load, the face
+                to_ = None                               # stays in view, both feet land, 9 frames to rise). Same
+                if d.get("dx") or d.get("dy"):           # take-off moment as the block jump (t + 5 frames).
+                    to_ = (a.value("root.x", t) + d.get("dx", 0.0), a.value("root.y", t) + d.get("dy", 0.0))
+                KJ.splash_jump(a, max(0.0, t + 5 * F - KJ.CROUCH), height=d.get("height") or 0.9, scene=S, to=to_,
+                               splash=False, spread=d.get("spread", 0.45))    # arms narrow: friends jump in a row
+            else:
+                J.jump(a, t, dx=d.get("dx", 0.0), dy=d.get("dy", 0.0), scene=S,
+                       height=d.get("height") if a.size == 1.0 else (d.get("height") or J.P["clearance"]) * a.size)
             _fx_on_floor(S, n_fx, a)
         elif verb == "count3":                       # the ritual: nod on "one", crouch on "two", hop on "three".
             ws = [w.lower().strip(".,!?\"'") for w in _words(b["text"])]        # Times come from the words of
@@ -888,7 +895,8 @@ def build_beat(plan, i):
             if to_ is None and (d.get("dx") or d.get("dy")):
                 to_ = (a.value("root.x", tw[2]) + d.get("dx", 0.0), a.value("root.y", tw[2]) + d.get("dy", 0.0))
             n_fx = len(S.effects)
-            RIT.count3(a, tw[0], tw[1], tw[2], scene=S, offset=d.get("offset"), height=d.get("height"), to=to_)
+            RIT.count3(a, tw[0], tw[1], tw[2], scene=S, offset=d.get("offset"), height=d.get("height"), to=to_,
+                       partner=d.get("with"), faces=d.get("faces", True))
             _fx_on_floor(S, n_fx, a)
             reactions.append((tw[2], a))
         elif verb == "hop":
