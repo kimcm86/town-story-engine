@@ -816,6 +816,28 @@ character files are not changed, and the standing pose is the approved one). Joi
   - Each step differs a little (step length and head nod, under 8 %; nod up to 1.5 degrees).
   - nubi's scarf end is a soft part (`kids_joints.FLOPS`, limited to meshes named "scarf" with `ONLY`).
   - `KIDS_FG=0` renders without foreground plants (proof clips where the feet must be visible).
+- Contact shadows everywhere (2026-12-23): a jointed friend without a planted-foot move (standing, idle, hop,
+  jump, landing) gets `"feet"` from the posed soles (`anim.stand_feet`): the same soft shadow, gone in the air,
+  darkest at contact. On a raised floor (`"climb"`, prop spots) each feet entry carries the floor height as a
+  fifth value: the shadow lies on that surface, and the dust of a `jump` / `hop` starts at that height.
+- **Raised arms stay clear of the head (CEO rule, 2026-12-23).** `anim.clear_arms` clamps the final pose of every
+  kids3d friend: a shoulder swing above the friend's limit eases into the limit, and what is cut off opens the
+  arm to the side with a bent elbow (a "W"). Limit per friend in avatar.json:
+  `"arm_clear": {"up": 100, "out": 62, "elbow": 70}` (these are the defaults, `anim.ARM_CLEAR`). Nothing changes
+  below `up` - 12 degrees (the approved run swings to 45). `KIDS_ARM_CLEAR=0` switches it off.
+  `anim.arm_free(a, t0, t1, side)` exempts a hand that is meant to be at the head or above it. Exempt now:
+  poses `facepalm`, `think`, `hands_on_head`, `hands_on_face`, `headscrub`, `cover`, `scrub`, the kids `shock`
+  (hands on the head), `eat`, `hold` (umbrella, popper), `selfie`, `high_five`, swing ropes, lying on the tummy.
+  A "W" is wider than straight arms: keep cheering friends about 6 studs apart.
+  Moves that ask for an arm above the shoulder (requested swing, degrees; all clamped unless exempt):
+  `both_arms_up` / `tada` 168, `wave` 162, `flex_r` / `flex_l` 160, tantrum loop 170, `tantrum_hops` 170,
+  jump air arms 180 (`jump._air_arms`), kids jump 150 (`kidjump`), stick landing 150 (`flow._stick0`),
+  `wsplit` 122-128, `point` 96, `photo` 95, fall forward 150-170;
+  exempt: `hands_on_head` 175, `headscrub` 162, `facepalm` 142, `hands_on_face` 140, `think` 118, `cover` 100,
+  `eat` 142, `selfie` 150, `high_five` 150, `hold` umbrella 166 / popper 135, ropes 165, lying 150.
+- Side hug: `{"who": "lolo", "do": "side_hug", "to": "mellow", "at": "w2"}` (both friends can do it): stand side
+  by side 2.0-2.4 studs apart; the near arm goes behind the friend's back and wraps forward, the far arm comes
+  across the chest, body and head lean in.
 
 The paragraph below describes the old rigid run (bodies without joints).
 
