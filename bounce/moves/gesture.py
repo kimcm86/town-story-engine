@@ -80,7 +80,8 @@ def _aim(a, side, point):
 
 def _head_box(a):
     import json
-    p = os.path.join(AC.ROOT, "assets", "avatars_classic", a.avatar, "avatar.json")
+    import joints
+    p = joints.avatar_file(a.avatar)
     try:
         return json.load(open(p))["boxes"]["Head"]
     except Exception:

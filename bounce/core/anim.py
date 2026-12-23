@@ -549,8 +549,8 @@ def body_shape(avatar):
     try:
         import json as _json
         import os as _os
-        fn = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "assets", "avatars_classic",
-                           str(avatar), "avatar.json")
+        import joints as _joints
+        fn = _joints.avatar_file(avatar)
         d = _json.load(open(fn)) if _os.path.exists(fn) else {}
         if d.get("style") == "kids3d" and d.get("boxes") and d.get("pivots"):
             tc = d["pivots"]["Torso"]
@@ -597,8 +597,8 @@ def arm_clear(avatar):
     if key not in _ARM_CLEAR:
         lim = None
         try:
-            fn = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "assets", "avatars_classic",
-                              key, "avatar.json")
+            import joints as _joints
+            fn = _joints.avatar_file(key)
             d = json.load(open(fn)) if os.path.exists(fn) else {}
             if d.get("style") == "kids3d":
                 lim = dict(ARM_CLEAR, **(d.get("arm_clear") or {}))
@@ -651,6 +651,28 @@ def clear_arms(a, t, p):
         p[side + ".elbow"] = max(p.get(side + ".elbow", 0.0), (lim["elbow"] + rock) * w)
 
 
+_NUMS = {}
+
+
+def body_nums(avatar):
+    """The body numbers of a kids3d friend (core/joints.py body(): hip, shoulder, ankle, knee, leg, arm, hand,
+    foot, `own` = an own body frame), lengths scaled for a Sized avatar; None for other avatars."""
+    key = (str(avatar), getattr(avatar, "size", 1.0))
+    if key not in _NUMS:
+        b = None
+        try:
+            import joints as _joints
+            d = _joints.avatar_data(avatar)
+            if d.get("style") == "kids3d":
+                b = _joints.body(d)
+                if b and key[1] != 1.0:
+                    b = {k: (v * key[1] if isinstance(v, float) and k != "k_leg" else v) for k, v in b.items()}
+        except Exception:
+            b = None
+        _NUMS[key] = b
+    return _NUMS[key]
+
+
 def limb_geo(avatar):
     """Elbow / knee / ankle points and segment boxes of a kids3d avatar (core/joints.py), scaled for a Sized
     avatar; None for other avatars (their limbs stay rigid)."""
@@ -659,8 +681,7 @@ def limb_geo(avatar):
         geo = None
         try:
             import joints as _joints
-            fn = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "assets", "avatars_classic",
-                              str(avatar), "avatar.json")
+            fn = _joints.avatar_file(avatar)
             d = json.load(open(fn)) if os.path.exists(fn) else {}
             if d.get("style") == "kids3d":
                 geo = _joints.geometry(d, key[1])

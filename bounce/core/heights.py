@@ -33,14 +33,19 @@ _DATA = {}
 
 
 def size_of(avatar):
+    """Body size x for plan "heights". A friend with an own body type (own hips / shoulders in avatar.json:
+    joints.own_frame) carries its height in the model itself: 1.0, whatever the table says."""
+    import joints
+    if joints.own_frame(joints.avatar_data(avatar)):
+        return 1.0
     return float(SIZES.get(str(avatar), 1.0))
 
 
 def _data(avatar):
     k = str(avatar)
     if k not in _DATA:
-        fn = os.path.join(_HERE, "..", "..", "assets", "avatars_classic", k, "avatar.json")
-        _DATA[k] = json.load(open(fn)) if os.path.exists(fn) else {}
+        import joints
+        _DATA[k] = joints.avatar_data(k)
     return _DATA[k]
 
 
