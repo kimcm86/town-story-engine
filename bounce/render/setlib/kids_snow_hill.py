@@ -4,7 +4,7 @@ The winter partner of kids_meadow, same round-blob shapes. Actors stand on a fla
 (a slightly bluer oval, 11 x 7). Behind them (-y): a plain round snow house at (-9, -26) with a round door and one small warm
 window (a whole wooden cross in front of the glass); a gentle sled slope that comes down from its top at (20, -33, z 6) to its foot near
 (13, -15.5), with a smooth blue track and a flag line (poles, one sagging rope, half-moon cloth flags); a small frozen pond at (-22, -16);
-lollipop trees in frosty teal wearing snow caps; low snow drifts, a footprint trail to the house and little ice
+round-crowned trees in frosty teal (a big ball with lobes, snow lying on each); low snow drifts, a footprint trail to the house and little ice
 pebbles; far behind, round lilac and sky-blue snow hills. Nothing sharp, nothing dark. The camera side (+y) stays
 open, and inside a ring of about 19 studs round the
 stage (where cameras circle) the snow only ripples, 0.4 studs or lower.
@@ -238,9 +238,16 @@ def build(rng, lk):
 
     B.strip(lambda t, d: (TOP[0] + _DX * t - _UY * d, TOP[1] + _DY * t + _UX * d), -0.04, 1.06, -1.5, 1.5, 40, 4,
             lambda x, y: slope_z(x, y) + 0.05, shade)                                # the smooth sled track
-    for kk, (rr, mm) in enumerate(((3.4, mat("snow_runout", "#B4C8E3", 0.9)), (2.2, mat("snow_runout2", "#ABC1DD", 0.9)))):
-        B.add((END[0] + _UX * (1.6 + 0.5 * kk), END[1] + _UY * (1.6 + 0.5 * kk), 0.0), (rr * 0.8, rr, 0.03 + 0.01 * kk), mm,
-              segs=24, rings=6)                                                      # run-out: the track fades out wide
+    def _mix(c0, c1, u):
+        h = lambda c: [int(c[i:i + 2], 16) for i in (1, 3, 5)]
+        return "#%02X%02X%02X" % tuple(int(round(p + (q - p) * u)) for p, q in zip(h(c0), h(c1)))
+    nb = 6                                               # run-out (2026-12-23): the packed track opens out and fades
+    for kk in range(nb):                                 # into the ground snow's own tone, band by band: no rim, no dish
+        t0_, t1_ = 1.06 + 0.036 * kk, 1.06 + 0.036 * (kk + 1) + 0.002
+        wid = lambda t: 1.5 + 1.9 * ((t - 1.06) / (0.036 * nb)) ** 1.4
+        B.strip(lambda t, d: (TOP[0] + _DX * t - _UY * d * wid(t), TOP[1] + _DY * t + _UX * d * wid(t)), t0_, t1_, -1.0, 1.0,
+                3, 6, lambda x, y: slope_z(x, y) + 0.05 - 0.006 * (kk + 1),
+                mat("snow_runout%d" % kk, _mix("#A3BBD9", "#B8CCE5", (kk + 1.0) / nb), 0.9))
     # a flag line beside the run (far side from the stage): three poles, ONE sagging rope from top to top, and
     # half-moon cloth flags hanging from the rope by their straight edge (the same line as on kids_track)
     poles = []
@@ -286,13 +293,24 @@ def build(rng, lk):
     # no tree in the fan straight behind the stage (|x| < 0.35 |y|): only low hills behind the heads (lesson 7)
     spots = [(-19, -37), (-31, -27), (-35, -7), (-24, -52), (33, -14), (29, -8), (38, -30), (42, -3), (30, -50),
              (-34, -50), (26, -58), (-45, -41), (48, -46)]
-    for k, (x, y) in enumerate(spots):
-        s = rng.uniform(0.85, 1.2)
-        B.cyl((x, y, 0.0), 0.55 * s, 5.5 * s, trunk)
-        cz = 5.5 * s + 2.4 * s
-        B.add((x, y, cz), (3.0 * s, 3.0 * s, 2.8 * s), leaf[k % len(leaf)], segs=40, rings=20)
-        B.add((x, y, cz + 1.25 * s), (2.55 * s, 2.55 * s, 1.75 * s), drift, segs=40, rings=20)       # snow cap (fine mesh: a smooth edge)
-        B.add((x, y, 0.0), (1.5 * s, 1.5 * s, 0.5 * s), drift, segs=14, rings=8)                      # snow at the foot
+    import random as _random
+    for k, (x, y) in enumerate(spots):                   # the meadow's tree in winter (2026-12-23; it was one ball on a
+        s = rng.uniform(0.85, 1.2)                       # stick): a trunk that spreads at the foot, a crown of one big
+        r2 = _random.Random(977 + k)                     # ball with lobes round it, snow lying on top of each
+        lf = leaf[k % len(leaf)]
+        B.cyl((x, y, 0.0), 0.5 * s, 5.9 * s, trunk)
+        B.add((x, y, 0.2 * s), (0.95 * s, 0.95 * s, 1.5 * s), trunk, segs=12, rings=8)                 # root flare
+        cz, r = 5.5 * s + 2.4 * s, 2.7 * s
+        B.add((x, y, cz), (r, r, r * 0.93), lf, segs=40, rings=20)
+        B.add((x, y, cz + 0.42 * r), (r * 0.88, r * 0.88, r * 0.62), drift, segs=40, rings=20)        # snow on the crown
+        a0 = r2.uniform(0, 6.28)
+        for j in range(5):                                # lobes round the middle, each with its own little snow cap
+            a = a0 + 2 * math.pi * j / 5 + r2.uniform(-0.25, 0.25)
+            rr = r * r2.uniform(0.5, 0.62)
+            lx, ly, lz = x + math.cos(a) * r * 0.74, y + math.sin(a) * r * 0.74, cz + r * r2.uniform(-0.3, 0.12)
+            B.add((lx, ly, lz), (rr, rr, rr * 0.92), lf, segs=24, rings=12)
+            B.add((lx, ly, lz + 0.4 * rr), (rr * 0.86, rr * 0.86, rr * 0.6), drift, segs=24, rings=12)
+        B.add((x, y, 0.0), (1.7 * s, 1.7 * s, 0.5 * s), drift, segs=14, rings=8)                      # snow at the foot
 
     # ---------------- front layer (y -6 .. -12): cameras circle the friends out to about 18 studs, so inside
     # that ring the snow only ripples (0.4 or lower, under a ground camera); real piles start outside it ----------

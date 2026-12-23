@@ -744,8 +744,9 @@ def sandbox(k):
             k.cyl(0.52, 1.0, (x, y, 0.5), wood, sides=16, rough=0.8, bevel=0.1)          # corner posts
             k.sphere(0.52, (x, y, 1.0), post, scale=(1, 1, 0.35), rough=0.7)
     k.box((7.8, 7.2, 0.5), (0, 0, 0.3), sand, rough=1.0, bevel=0.0)                       # sand
-    for (x, y, r, h) in ((2.6, 2.1, 1.35, 0.3), (-2.5, -2.2, 1.0, 0.26), (3.0, -0.9, 0.7, 0.2), (-0.6, 2.6, 0.8, 0.16)):
-        k.sphere(r, (x, y, 0.5), sand, scale=(1, 0.9, h / r), rough=1.0)                  # low heaps, all different
+    for (x, y, r, h) in ((2.6, 2.1, 1.35, 0.4), (-2.5, -2.2, 1.0, 0.34), (3.0, -0.9, 0.7, 0.26), (-0.6, 2.6, 0.8, 0.2)):
+        k.sphere(r, (x, y, 0.5), "#e2bd78", scale=(1, 0.9, h / r), rough=1.0)            # low heaps of dug-up, damper
+                                                                                          # sand: one step darker, all different
     # pail: wider at the top, hollow, rolled rim, hoop handle
     bx, by, bz = -2.7, 2.0, 0.5
     pail, pail_in, white = "#ff8a7a", "#ffb3a6", "#fff8ee"
@@ -903,12 +904,14 @@ def _puddle_r(a, base=1.72):
 
 def puddle_kids(k):
     """A friendly light-blue puddle for kids scenes. Like a real one: a wobbly outline (never a circle), flat and
-    thin with an edge that slopes down to the ground, a paler patch where the sky shows in it, two small white
+    thin with a hairline pale edge (shallow water), a paler patch where the sky shows in it, two small white
     glints. No ring on still water: rings come from the "splash" effect. The water lies 0.10 up, so it is whole
     on the meadow path (0.07) and on the track as well as on flat ground. Same footprint as puddle (4.6 x 4.4)."""
-    water, pale, edge = "#55b4f2", "#9bdafb", "#3a97e0"        # (mid blues: pale ones bleach out on bright sand)
-    _blob_disc(k, _puddle_r, 0.094, edge, sc=(1.08, 1.0), rough=0.3, rim=(0.16, -0.03))    # wet edge, sloping down
-    _blob_disc(k, lambda a: _puddle_r(a) - 0.1, 0.1, water, sc=(1.08, 1.0), rough=0.14)
+    water, pale, edge = "#55b4f2", "#9bdafb", "#a6dcf7"        # (mid blue: a pale one bleaches out on bright sand)
+    _blob_disc(k, lambda a: _puddle_r(a) - 0.03, 0.1, water, sc=(1.08, 1.0), rough=0.14)
+    _blob_disc(k, _puddle_r, 0.098, edge, sc=(1.08, 1.0), rough=0.2, rim=(0.05, 0.03))   # a hairline of pale shallow
+                                                                                         # water at the edge (2026-12-23: the
+                                                                                         # dark, wide rim read as a slab's side)
     _blob_disc(k, lambda a: 0.8 * (1 + 0.22 * math.sin(2 * a + 1.0) + 0.12 * math.sin(3 * a)), 0.106, pale,
                at=(-0.3, 0.25), sc=(1.35, 0.8), rough=0.12, n=32)                        # the sky in it
     _blob_disc(k, lambda a: 0.3, 0.112, "#ffffff", at=(0.8, 0.62), sc=(1.5, 0.55), rough=0.1, n=20)
@@ -1009,60 +1012,72 @@ def _finish_post(k, x, h, color="#fff8ee", r=0.19):
 def finish_ribbon_low(k):
     """Kids finish line: a gate of two round posts with a chequered banner on top (the same from the front and
     from behind) and a thin red cloth tape at belly height (0.95 in the middle), sagging a little and tied to the
-    posts with a knot. A friend can hop over it; a front camera sees the tape below the faces."""
+    posts with a knot. A friend can hop over it; a front camera sees the tape below the faces. The banner is 5.0 to
+    6.0 up: above every friend's eyes at size 1 (2026-12-23; it was 3.75 to 4.75, across the eyes)."""
     for x in (-4.0, 4.0):
-        _finish_post(k, x, 4.75)
-    k.box((8.2, 0.2, 1.0), (0, 0, 4.25), "#6fd39b", rough=0.6, bevel=0.08)
+        _finish_post(k, x, 6.0)
+    k.box((8.2, 0.2, 1.0), (0, 0, 5.5), "#6fd39b", rough=0.6, bevel=0.08)
     for x in range(-3, 4):                                         # through the board: both faces show the squares
-        k.box((0.46, 0.26, 0.46), (x * 1.1, 0.0, 4.25), "#a58be0" if x % 2 else "#ffffff", rough=0.6, bevel=0.03)
+        k.box((0.46, 0.26, 0.46), (x * 1.1, 0.0, 5.5), "#a58be0" if x % 2 else "#ffffff", rough=0.6, bevel=0.03)
     _tape(k, -3.86, 3.86, 1.17, 0.22, 0.24, "#ff6b6b")
 
 
 def finish_ribbon_long(k):
     """The finish tape for the WHOLE kids track (four lanes, 22 wide): two short round posts outside the lanes
-    (x = +-12.0) and one long thin red cloth tape between them, 0.95 up in the middle and 1.45 at the posts."""
+    (x = +-12.0) and one long red cloth tape (0.4 wide: it must read from across the track) between them, 0.95 up in the middle and 1.45 at the posts."""
     for x in (-12.0, 12.0):
         _finish_post(k, x, 1.75, r=0.22)
-    _tape(k, -11.82, 11.82, 1.45, 0.5, 0.26, "#ff6b6b", n=48)
+    _tape(k, -11.82, 11.82, 1.45, 0.5, 0.4, "#ff6b6b", n=48)
 
 
-def _pebble(k, r, h, loc, color, sq=1.0, yaw=0.0, rough=0.75, seg=28, rings=8, lob=0.0):
+def _pebble(k, r, h, loc, color, sq=1.0, yaw=0.0, rough=0.75, seg=28, rings=8, lob=0.0, side=None, pw=4):
     """A smooth flat-topped pebble: radius r (y squashed by sq), top at loc z + h, round shoulders, no edges.
-    lob: how far the outline leaves a plain oval (every stone its own shape)."""
+    lob: how far the outline leaves a plain oval (every stone its own shape). side: a second colour for the flank
+    below the shoulder (a separate part). pw: how flat the top is (4 = round, 6 = flat with a clear shoulder)."""
     bm = bmesh.new()
     top = bm.verts.new((0, 0, h))
     rows = []
     for j in range(1, rings + 1):
         u = math.sin(math.pi / 2 * j / rings)
-        z = h * (1 - u ** 4) ** 0.5 if j < rings else -0.06
+        z = h * (1 - u ** pw) ** 0.5 if j < rings else -0.06
         rows.append([bm.verts.new((r * u * (1 + lob * math.sin(3 * 2 * math.pi * i / seg + 5 * r)) * math.cos(2 * math.pi * i / seg),
                                    r * sq * u * (1 + lob * math.sin(3 * 2 * math.pi * i / seg + 5 * r)) * math.sin(2 * math.pi * i / seg), z))
                      for i in range(seg)])
     for i in range(seg):
         bm.faces.new((top, rows[0][i], rows[0][(i + 1) % seg]))
-    for j in range(rings - 1):
+    cut = rings - 3 if side else rings - 1                           # the flank starts just under the shoulder
+    for j in range(cut):
         for i in range(seg):
             bm.faces.new((rows[j][i], rows[j + 1][i], rows[j + 1][(i + 1) % seg], rows[j][(i + 1) % seg]))
+    if side:
+        bs = bmesh.new()
+        co = [[bs.verts.new(v.co) for v in row] for row in rows[cut:]]
+        for j in range(len(co) - 1):
+            for i in range(seg):
+                bs.faces.new((co[j][i], co[j + 1][i], co[j + 1][(i + 1) % seg], co[j][(i + 1) % seg]))
+        k._ob(bs, side, loc, (0, 0, yaw), rough, 0.0, 0.0, True)
     return k._ob(bm, color, loc, (0, 0, yaw), rough, 0.0, 0.0, True)
 
 
-STONE_TOP = 0.26                          # the flat top of every stepping stone (propinfo "spots" z)
+STONE_TOP = 0.4                           # the flat top of every stepping stone (propinfo "spots" z)
 
 
 def stepping_stones(k):
-    """Five stepping stones in a gentle zigzag along x (hop across a puddle, count 1-5). Like real ones: thick
-    enough to stand clear of the water (top 0.26: 0.16 above a kids puddle, 0.19 above the meadow path), a flat
-    top wider than a foot, round shoulders, every stone its own outline and size, a darker wet band at the foot,
-    a patch of moss. Stand ON them: the top is propinfo "spots" z (a friend at z = 0 would sink in)."""
-    cols = ("#AEB2BD", "#BDBBB0", "#A8B4BC")                                   # quiet greys, not candy pastels
-    for i, (x, y, r, sq, yaw, mx, my, mr) in enumerate(((-4.4, 0.35, 0.80, 0.90, 20, 0.40, 0.20, 0.20),
-                                                        (-2.2, -0.35, 0.86, 0.86, -35, -0.38, 0.24, 0.15),
-                                                        (0.0, 0.35, 0.76, 0.96, 60, 0.28, -0.34, 0.22),
-                                                        (2.2, -0.35, 0.88, 0.84, 10, -0.42, -0.18, 0.17),
-                                                        (4.4, 0.35, 0.80, 0.93, -50, 0.10, 0.42, 0.19))):
-        _pebble(k, r * 1.07, 0.12, (x, y, 0.0), "#8F99AA", sq=sq, yaw=yaw, lob=0.07)             # wet band at the foot
-        _pebble(k, r, STONE_TOP, (x, y, 0.0), cols[i % 3], sq=sq, yaw=yaw, lob=0.07)
-        k.sphere(mr, (x + mx, y + my, STONE_TOP - 0.012), "#A9DDB0", scale=(1.0, 0.8, 0.12), rough=0.95)   # one moss patch
+    """Five stepping stones in a gentle zigzag along x (hop across a puddle, count 1-5). Like real ones: a thick
+    block that stands clear of the water (top 0.4: 0.3 above a kids puddle), a flat pale top wider than a friend's
+    two feet, a round shoulder and a DARKER flank (so it reads as a block, not a grey patch), every stone its own
+    outline and size, a dark wet band at the foot, a patch of moss. Stand ON them: the top is propinfo "spots" z
+    (plan: {"do": "climb", "on": "stones3"}; a friend at z = 0 would sink in)."""
+    cols = ("#C4C7CF", "#CFCCC0", "#BFC9CF")                                   # pale quiet greys on top
+    sides = ("#7E8494", "#8A887E", "#788791")                                  # the same stone in shade
+    for i, (x, y, r, sq, yaw, mx, my, mr) in enumerate(((-4.4, 0.35, 0.94, 0.90, 20, 0.45, 0.22, 0.22),
+                                                        (-2.2, -0.35, 1.00, 0.86, -35, -0.42, 0.26, 0.17),
+                                                        (0.0, 0.35, 0.90, 0.96, 60, 0.32, -0.38, 0.24),
+                                                        (2.2, -0.35, 1.02, 0.84, 10, -0.46, -0.2, 0.19),
+                                                        (4.4, 0.35, 0.94, 0.93, -50, 0.12, 0.46, 0.21))):
+        _pebble(k, r * 1.06, 0.1, (x, y, 0.0), "#5F6B7E", sq=sq, yaw=yaw, lob=0.07)              # wet band at the foot
+        _pebble(k, r, STONE_TOP, (x, y, 0.0), cols[i % 3], sq=sq, yaw=yaw, lob=0.07, side=sides[i % 3], pw=6)
+        k.sphere(mr, (x + mx, y + my, STONE_TOP - 0.014), "#A9DDB0", scale=(1.0, 0.8, 0.12), rough=0.95)   # one moss patch
 
 
 def _canopy(k, R, H, z0, color, flip=False, ribs=8, seg=48, rings=9, rough=0.55):
@@ -1213,22 +1228,23 @@ def umbrella_down(k):
 
 
 def party_popper(k):
-    """A chunky paper party popper (kids). Like a real one: a paper cone, narrow and closed at the bottom, wide
-    and OPEN at the top (you look into a hollow, shaded inside); a rolled paper band round the mouth; curly
-    ribbons and paper pieces that start INSIDE the cone and stick out over the rim; a short thin string with a
-    small paper tab under the bottom (never pulled on screen). Paper only: no balls or cream shapes (not a
-    treat), no handle, nothing gun-like. Held on a raised arm, mouth up and outward (propinfo hold_pose); the pop
-    itself is the "confetti" effect (render/popfx.py; plan verb "popper"): at the pop the loose paper (parts
-    marked pop_loose) leaves with it and only a few scraps stay deep inside. Mouth: z = propinfo "mouth_z"."""
-    sky, lilac, white, pink, coral = "#8cc8ff", "#c3a8f0", "#ffffff", "#ff8fbd", "#ff9a7a"
-    z0, z1, r0, r1 = 0.62, 2.2, 0.22, 0.62
-    bands = (sky, white, lilac, white, sky, white)
+    """A chunky paper party popper (kids). Like a real one: a paper cone with a narrow closed tip, wide and OPEN
+    at the top (you look into a hollow, shaded inside); a rolled paper band round the mouth; two big curled
+    ribbons and paper pieces that start INSIDE the cone and stick out over the rim. The friend's fist closes
+    round the narrow tip (propinfo grip): the whole hand shows, the cone stands out of it. Paper only: no balls
+    or cream shapes (not a treat), no handle, no string or tag (nothing is pulled), nothing gun-like. Held on a
+    raised arm, mouth up and outward (propinfo hold_pose); the pop itself is the "confetti" effect
+    (render/popfx.py; plan verb "popper"): at the pop the loose paper (parts marked pop_loose) leaves with it and
+    only a few scraps stay deep inside. Mouth: z = propinfo "mouth_z"."""
+    sky, lilac, white, pink = "#8cc8ff", "#c3a8f0", "#ffffff", "#ff8fbd"
+    z0, z1, r0, r1 = 0.42, 2.2, 0.085, 0.62
+    bands = (lilac, sky, white, lilac, white, sky, white)
     n = len(bands)
     rad = lambda z: r0 + (r1 - r0) * (z - z0) / (z1 - z0)
     for i, c in enumerate(bands):                                    # the cone wall, in paper stripes (open top)
         a, b = z0 + (z1 - z0) * i / n, z0 + (z1 - z0) * (i + 1) / n
         _lathe(k, [(rad(a), a), (rad(b), b + 0.005)], c, rough=0.8)
-    _lathe(k, [(0, z0 - 0.1), (r0 * 0.75, z0 - 0.07), (r0, z0)], lilac, rough=0.8)                 # closed round bottom
+    _lathe(k, [(0, z0 - 0.07), (r0 * 0.75, z0 - 0.05), (r0, z0)], lilac, rough=0.8)                # closed round tip
     _lathe(k, [(r1 - 0.035, z1 + 0.02), (rad(1.25) - 0.03, 1.25), (0, 1.2)], "#8a74c9", rough=1.0)   # the hollow inside
     k.torus(r1 + 0.01, 0.06, (0, 0, z1), pink, seg=28, ring=8, rough=0.8)                          # rolled band round the mouth
     cols = ("#ff8fbd", "#ffd84d", "#7ddfb4", "#8cc8ff", "#c3a8f0", "#ff9a7a")
@@ -1242,25 +1258,24 @@ def party_popper(k):
                    bevel=0.0)
         if not deep:
             loose.append(ob)
-    for j in range(4):                                               # curly ribbons: from inside, over the rim, outward
-        a0 = 2 * math.pi * j / 4 + 0.8
-        ca, sa = math.cos(a0), math.sin(a0)
+    for j, (a0, col) in enumerate(((0.9, "#ffd84d"), (4.0, "#ff8fbd"))):    # two curled ribbons: a round open coil each,
+        ca, sa = math.cos(a0), math.sin(a0)                                 # from inside the mouth, over the rim, outward
         pts, wid = [], []
-        for i in range(41):
-            u = i / 40.0
-            tw = 2 * math.pi * 1.75 * u + j
-            out = 0.2 + 0.55 * u * u                                 # starts well inside the mouth
-            up = z1 - 0.5 + 0.95 * u - 0.25 * u * u * u
-            cr = 0.11 + 0.07 * u                                     # the curl opens toward the end
-            px = out * ca + cr * (math.cos(tw) * ca * 0.4 - math.sin(tw) * sa)
-            py = out * sa + cr * (math.cos(tw) * sa * 0.4 + math.sin(tw) * ca)
-            pts.append((px, py, up + cr * 0.6 * math.cos(tw)))
-            wid.append((0.075 * ca, 0.075 * sa, 0.04))
-        loose.append(_strip(k, pts, wid, cols[(j * 2 + 1) % 6], rough=0.85))
+        for i in range(49):
+            u = i / 48.0
+            out = 0.16 + 0.78 * u                                    # the coil's axis leans out over the rim
+            up = z1 - 0.3 + 0.95 * u - 0.3 * u * u
+            dx, dz = 0.78, 0.95 - 0.6 * u                            # its direction (in the plane through the cone's axis)
+            dl = math.hypot(dx, dz)
+            dx, dz = dx / dl, dz / dl
+            tw = 2 * math.pi * 2.25 * u + 1.7 * j
+            cr = (0.1 + 0.14 * min(1.0, u * 2.5))                    # coil radius: opens to 0.24
+            c, s_ = cr * math.cos(tw), cr * math.sin(tw)             # around the axis: (-dz, dx) in the plane, and sideways
+            pts.append(((out - dz * c) * ca - s_ * sa, (out - dz * c) * sa + s_ * ca, up + dx * c))
+            wid.append((0.085 * dx * ca, 0.085 * dx * sa, 0.085 * dz))      # the band's width lies along the coil's axis
+        loose.append(_strip(k, pts, wid, col, rough=0.85))
     for ob in loose:
         ob["pop_loose"] = 1
-    _tube(k, [(0, 0, z0 - 0.08), (0.02, 0.0, 0.42), (0.07, 0.02, 0.3), (0.1, 0.03, 0.2)], 0.022, white, sides=6, rough=0.8)   # short string
-    k.box((0.13, 0.02, 0.17), (0.11, 0.03, 0.12), coral, rot=(0, 12, 15), rough=0.8, bevel=0.0)   # small paper tab
 
 
 def _sweep(k, pts, w, th, color, x=0.0, cr=None, rough=0.6, n=5):

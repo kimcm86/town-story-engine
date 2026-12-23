@@ -581,6 +581,23 @@ def _prop_seat(b, on):
     return None
 
 
+def _prop_spot(b, on):
+    """"stones3" -> world (x, y, z) of spot 3 of the beat's prop called "stones" (its "name" or its library name)
+    whose propinfo entry lists "spots" (x, y, z in prop space: where a friend stands ON it); else None."""
+    m = re.match(r"(.+?)(\d+)$", str(on))
+    if not m:
+        return None
+    for pr in b.get("props", []):
+        sp = propinfo.PROPS.get(pr.get("prop"), {}).get("spots")
+        k = int(m.group(2)) - 1
+        if sp and m.group(1) in (pr.get("prop"), pr.get("name")) and 0 <= k < len(sp) and pr.get("pos"):
+            sc, yw = pr.get("scale", 1.0), math.radians(pr.get("yaw", 0.0))
+            x, y, z = (v * sc for v in sp[k])
+            pos = list(pr["pos"]) + [0.0]
+            return (pos[0] + x * math.cos(yw) - y * math.sin(yw), pos[1] + x * math.sin(yw) + y * math.cos(yw), pos[2] + z)
+    return None
+
+
 def _seat_world(pr, k, t, at):
     """(x, y, z, yaw) of seat k of a plan prop at segment time t (the prop's yaw and pitch applied)."""
     info = propinfo.PROPS[pr["prop"]]
@@ -932,7 +949,7 @@ def build_beat(plan, i):
             # the fall-back for a pop carried over a cut ("age")
             S.effect(t, "confetti", pos=(round(px + mx * cs - my * sn, 3), round(py + mx * sn + my * cs, 3), round(mz, 3)),
                      aim=(round(ax * cs - ay * sn, 4), round(ax * sn + ay * cs, 4), az), seed=d.get("seed", 7),
-                     n=d.get("n", 220), streamers=d.get("streamers", 12), dur=d.get("dur", 6.0), age=d.get("age", 0.0),
+                     n=d.get("n", 220), streamers=d.get("streamers", 6), dur=d.get("dur", 6.0), age=d.get("age", 0.0),
                      speed=d.get("speed", 1.0), size=d.get("size", 1.0), holder=a.name, mouth_z=info["mouth_z"])
             if not d.get("age"):
                 S.effect(t, "sfx", name=d.get("sfx", "ui_pop"), gain=0.7)
@@ -1026,7 +1043,10 @@ def build_beat(plan, i):
         elif verb == "stand":
             SI.stand_up(a, t, face=d.get("face"))
         elif verb == "climb":                        # {"to": z[, "dur": s]}: the floor under this actor goes to
-            climb_to(a, t, d["to"], d.get("dur"))    # height z: in dur s, or (no dur) along the walk after it
+            sp_ = _prop_spot(b, d["on"]) if "on" in d else None      # height z: in dur s, or (no dur) along the walk
+            if "on" in d and sp_ is None:                            # after it. {"on": "stones3"}: the top of spot 3 of
+                raise ValueError("climb: no prop spot %r in this beat" % (d["on"],))     # that prop (propinfo "spots")
+            climb_to(a, t, sp_[2] if sp_ else d["to"], d.get("dur"))
         elif verb in ("lie", "sleep"):              # {"x", "y", "z" (bed top 2.5), "yaw"} or {"on": "bed"}
             if d.get("on") == "bed":
                 lx, ly, lz, lyaw = -8.6, -3.6, 2.6, 0.0

@@ -186,7 +186,7 @@ Characters use the furniture and do the thing the line says, instead of standing
 
 - **Party popper (kids, 2026-12-22):** `{"who": "tali", "do": "hold", "item": "party_popper", "at": 0}` raises the
   right arm up and out to the holder's side (the prop's `hold_pose`), then `{"who": "tali", "do": "popper", "at": "w0"}`
-  pops it: 220 small paper slips and 12 streamers come out of the cone in one stream (the cone's own loose paper
+  pops it: 220 small paper slips and 6 curled streamers come out of the cone in one stream (the cone's own loose paper
   leaves with them: it is almost empty afterwards) and flutter down for 6 s
   (`render/popfx.py`, effect kind `confetti`; seeded, a formula of time, no flash, no smoke) with a soft `ui_pop`
   sound. The friend acts it: a small gather 0.3 s before, arm up, recoil, the open-eyed laugh `pop_joy` (no blink
@@ -637,8 +637,12 @@ exactly as before.
   that friend rises to 4.8 along the walk. `"dur": 0` sets the height at once (a beat that starts on the hill);
   `"dur": 2` changes it in 2 s. A towed prop rises with its walker; give it `"pitch": 18` to tip the nose up.
   Heights come from the table above (the snow is 7 % lower 1.6 studs to the side of the run's middle).
+- **Stand on a stone.** `{"who": "pipo", "do": "climb", "on": "stones3", "dur": 0.25}` with the hop or walk onto
+  stone 3 of the prop called `stones` (or `stepping_stones`): the height is read from `propinfo` `spots` (0.4 x the
+  prop's scale), so the feet stand on the top. `{"do": "climb", "to": 0, "dur": 0.25}` when stepping off. The x, y
+  of each stone are the same `spots` (prop frame).
 - **Limits.** A sitter on a towed sled does not follow it (seats follow `path` only). `climb` does not know the
-  ground: the plan gives the heights.
+  ground: the plan gives the heights (or a prop spot, above).
 - **Sled motion fixes (2026-12-22, after the review).**
   - Smooth start and stop on a `path`: `"smooth": true` on the prop. Every channel becomes a smooth curve through
     the keys (no overshoot), one key per frame; the sled starts from rest at the first key and eases to a stop on
