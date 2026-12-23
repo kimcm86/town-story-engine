@@ -806,7 +806,53 @@ character files are not changed, and the standing pose is the approved one). Joi
 - Soft parts read `"flaps"` in the friend's avatar.json (`Left Ear`, `Right Ear`, `Tail`: parent, pivot, tip) and
   use the character's own bones of those names. They trail, swing outward when the body drops
   (`kids_joints.LIFT`) and settle after a stop. A wave tilts the arm 12 degrees further out for friends with ears.
-- The contact shadow under each foot is small and dark on the ground and grows and fades as the foot lifts.
+- The contact shadow under each foot is darkest and slightly wider than the foot at contact; it fades and
+  shrinks to nothing by 0.22 studs of sole height (`KIDS_FOOT_SHADOW=0` turns it off).
+- **Approved run (CEO, 2026-12-23, run_v4, commit 5331b98).** `GAITS["run"]` is the standard: do not change its
+  rhythm, bounce, lean, planting or ear lag. To prove it after a change, re-bake `run_v4` and compare seg 1 with
+  the v4 bake: position, torso, arms, legs, feet and bends must differ by 0.
+- Run v5 (2026-12-23), around the approved run:
+  - Walk: the hips rise over the planted leg and fall between steps (`bob` -0.17: about 0.20 studs for mellow,
+    3-4 % of height), more `sway` (0.16) and `roll` (4.2) over the planted foot; `head_ride` 0.15 lets the head
+    follow the body (the run keeps 0.8).
+  - Start: about 4 frames of crouch with the fists up, then the push-off. Stop: braking steps, lean back, one
+    compression and rise; arms stay bent and settle after the feet, ears and scarf after that.
+  - Each step differs a little (step length and head nod, under 8 %; nod up to 1.5 degrees).
+  - nubi's scarf end is a soft part (`kids_joints.FLOPS`, limited to meshes named "scarf" with `ONLY`).
+  - `KIDS_FG=0` renders without foreground plants (proof clips where the feet must be visible).
+- Contact shadows everywhere (2026-12-23): a jointed friend without a planted-foot move (standing, idle, hop,
+  jump, landing) gets `"feet"` from the posed soles (`anim.stand_feet`): the same soft shadow, gone in the air,
+  darkest at contact. On a raised floor (`"climb"`, prop spots) each feet entry carries the floor height as a
+  fifth value: the shadow lies on that surface, and the dust of a `jump` / `hop` starts at that height.
+- **Raised arms stay clear of the head (CEO rule, 2026-12-23).** `anim.clear_arms` clamps the final pose of every
+  kids3d friend: a shoulder swing above the friend's limit eases into the limit, and what is cut off opens the
+  arm to the side with a bent elbow (a "W"). Limit per friend in avatar.json:
+  `"arm_clear": {"up": 100, "out": 74, "elbow": 32}` (these are the defaults, `anim.ARM_CLEAR`). Nothing changes
+  below `up` - 12 degrees (the approved run swings to 45). `KIDS_ARM_CLEAR=0` switches it off.
+  `anim.arm_free(a, t0, t1, side)` exempts a hand that is meant to be at the head or above it. Exempt now:
+  poses `facepalm`, `think`, `hands_on_head`, `hands_on_face`, `headscrub`, `cover`, `scrub`, the kids `shock`
+  (hands on the head), `eat`, `hold` (umbrella, popper), `selfie`, `high_five`, swing ropes, lying on the tummy.
+  A "W" is wider than straight arms: keep cheering friends about 6 studs apart.
+  Moves that ask for an arm above the shoulder (requested swing, degrees; all clamped unless exempt):
+  `both_arms_up` / `tada` 168, `wave` 162, `flex_r` / `flex_l` 160, tantrum loop 170, `tantrum_hops` 170,
+  jump air arms 180 (`jump._air_arms`), kids jump 150 (`kidjump`), stick landing 150 (`flow._stick0`),
+  `wsplit` 122-128, `point` 96, `photo` 95, fall forward 150-170;
+  exempt: `hands_on_head` 175, `headscrub` 162, `facepalm` 142, `hands_on_face` 140, `think` 118, `cover` 100,
+  `eat` 142, `selfie` 150, `high_five` 150, `hold` umbrella 166 / popper 135, ropes 165, lying 150.
+- Side hug: `{"who": "lolo", "do": "side_hug", "to": "mellow", "at": "w2"}` (both friends can do it): stand side
+  by side 2.8-3.0 studs apart (the big heads just touch); the near arm goes behind the friend's back and wraps forward, the far arm comes
+  across the chest, body and head lean in.
+- **The ritual: one, two, three (CEO, 2026-12-23; once in every film).** `{"who": "nubi", "do": "count3"}` for
+  each friend, in the beat whose line has the words "one", "two", "three" (times come from the words; override
+  with `"one": "w3"` etc.). Nod lowest on "one", crouch deepest on "two" and held until 2 frames before
+  "three", take-off on "three", landing lowest 2 frames after the contact and up in 9 frames. `"dy"` / `"to"`:
+  the hop carries them there; `"height"`: studs. Each friend is a little late and has its own size
+  (`ritual.OWN`: nubi 0, moko 0.06, lolo 0.10, mellow 0.15 s; mellow hops 0.7, moko 1.1). Arms stay below the
+  shoulder. Stand 4.6 studs or more apart.
+- Lesson work (2026-12-23, `studio/study/lessons/motion.md`): `surprise` has a 4-frame ready (was 2-3) and holds
+  its pose 12 frames before `then` may start (`"big": true` = 24, `"hold": seconds`); a stop sinks once, lowest
+  2-3 frames after the bracing foot lands, and is up 9 frames later; ears lie back 2 frames before arms that go
+  above 50 degrees (`kids_joints.FOLD`).
 
 The paragraph below describes the old rigid run (bodies without joints).
 

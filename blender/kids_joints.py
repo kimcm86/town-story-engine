@@ -36,13 +36,17 @@ def _sides(nm, parent, root, tip, r, hz, zeta, mx):
 
 FLOPS = {
     "nubi": _sides("Ear", "Head", (0.9, -0.04, 3.98), (1.3, 0.0, 3.0), 0.5, 2.6, 0.32, 34)
-            + [("Tail", "Torso", (0, -0.5, 1.05), (0, -0.98, 1.56), 0.3, 3.4, 0.3, 30)],
+            + [("Tail", "Torso", (0, -0.5, 1.05), (0, -0.98, 1.56), 0.3, 3.4, 0.3, 30),
+               ("Scarf", "Torso", (-0.33, 0.52, 2.42), (-0.3, 0.7, 1.78), 0.5, 2.4, 0.3, 32)],
     "moko": [("Tail", "Torso", (0, -0.55, 1.0), (0, -1.5, 0.92), 0.5, 2.4, 0.4, 20)],
     "lolo": _sides("Gill", "Head", (1.2, -0.2, 3.44), (2.0, -0.5, 3.6), 0.95, 3.0, 0.3, 26)
             + [("Tail", "Torso", (0, -0.5, 1.08), (0, -1.5, 1.25), 0.55, 2.4, 0.35, 24)],
     "tali": _sides("Ear", "Head", (1.0, -0.12, 3.6), (1.75, -0.12, 3.5), 0.85, 3.0, 0.35, 22),
 }
+ONLY = {"Scarf": "scarf"}      # soft part -> only meshes whose name has this word (a garment's loose end)
 GROUP_FLOPS = (("Left Ear", "Head", 2.1, 0.28, 42), ("Right Ear", "Head", 2.1, 0.28, 42), ("Tail", "Torso", 2.8, 0.26, 36))
+FOLD = 0.5           # arms above the shoulder: the ear tips go back by this x the ear's length (about 27 degrees)
+FOLD_LEAD = 2        # frames the ears start before the arms
 LIFT = 0.11          # s: a soft part swings outward / up by (how fast its parent falls) x this, and back in as it rises
 
 
@@ -130,6 +134,8 @@ def add(rig, obs, col, name, data, flops=True):
                         edits.append((ob.vertex_groups[pg], v.index, w * (1 - share)))
                         edits.append((ob.vertex_groups[g_], v.index, w * share))
                 else:
+                    if ONLY.get(s[0]) and ONLY[s[0]] not in ob.name.lower():
+                        continue
                     a_, b_ = Vector(s[2]), Vector(s[3])
                     ab = b_ - a_
                     t = max(0.0, min(1.0, (v.co - a_).dot(ab) / ab.length_squared))
@@ -279,6 +285,12 @@ def flop_keys(rig, frames, name, fps, order, scale=1.0, sub=4):
             vz = (nb["loc"][2] - pv["loc"][2]) * fps / 2.0
             if abs(vz) < 12.0 and frames[min(len(frames) - 1, i + 1)].get("cut", 0) == frames[max(0, i - 1)].get("cut", 0):
                 tgt = tgt + (M.to_3x3() @ fl["out"]).normalized() * (-vz * LIFT * scale)
+            if fl["parent"] == "Head" and "Ear" in fl["name"]:       # arms going up: the ears lie back out of
+                ah = frames[min(len(frames) - 1, i + FOLD_LEAD)]["actors"].get(name) or st     # their way, a little
+                up = max(ah["joints"]["Left Arm"][0], ah["joints"]["Right Arm"][0])           # before the arms
+                u = _smooth((math.degrees(up) - 50.0) / 45.0)
+                if u > 0:
+                    tgt = tgt + (M.to_3x3() @ Vector((0, -1, 0))).normalized() * (FOLD * L * u * scale)
             if x is None or fr.get("cut", 0) != prev_cut or (tgt - prev_tgt).length > 3.0 or not st.get("vis", True):
                 x, v = tgt.copy(), Vector((0, 0, 0))
                 nx = frames[i + 1]["actors"].get(name) if i + 1 < len(frames) else None

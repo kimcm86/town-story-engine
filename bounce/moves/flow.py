@@ -53,13 +53,16 @@ G_AIR = 45.0         # leap gravity (studs/s2): height 2 -> 0.6 s in the air
 # at the push-off; flat = the part of the contact with the whole sole down; lean, pb (pitch bob), roll, twist,
 # arm (shoulder swing each way), arm_fwd, arm_raise, arm_twist, elbow, elbow_var, head (deg); accel / decel s.
 GAITS = dict(
+    # APPROVED RUN (CEO, 2026-12-23, run_v4, commit 5331b98): rhythm, bounce, lean, planting of the run cycle.
+    # Do not change speed, cad, front, back, hip, bob, bob_up, lift, kick, heel, toe, lean, pb, roll, sway, twist,
+    # squash, arm or elbow without a new approval. (brake only acts in a stop.)
     run=dict(speed=6.0, cad=3.45, cad_max=4.0, front=0.36, back=0.86, hip=0.95, bob=0.085, bob_up=0.24, lift=0.40, kick=0.22,
              heel=14.0, toe=58.0, flat=0.5, lean=11.0, pb=1.4, roll=3.2, sway=0.07, twist=8.0, squash=0.05, arm=34.0,
              arm_fwd=-6.0, arm_raise=2.0, arm_twist=18.0, elbow=88.0, elbow_var=16.0, head=-2.0, accel=0.36,
-             decel=0.50, brake=7.0),
-    walk=dict(speed=1.9, cad=2.3, cad_max=3.0, front=0.40, back=0.70, hip=0.965, bob=-0.012, lift=0.16, heel=14.0,
-              toe=34.0, flat=0.6, lean=2.5, pb=0.8, roll=2.6, twist=4.0, arm=17.0, arm_fwd=0.0, arm_raise=0.0,
-              arm_twist=6.0, elbow=24.0, elbow_var=10.0, head=-0.5, accel=0.42, decel=0.50, brake=3.0),
+             decel=0.50, brake=12.0, head_ride=0.8),
+    walk=dict(speed=1.9, cad=2.3, cad_max=3.0, front=0.42, back=0.72, hip=1.0, bob=-0.17, lift=0.2, heel=16.0,
+              toe=36.0, flat=0.6, lean=3.0, pb=1.2, roll=4.2, sway=0.16, twist=5.0, arm=20.0, arm_fwd=0.0, arm_raise=0.0,
+              arm_twist=6.0, elbow=24.0, elbow_var=12.0, head=-0.5, accel=0.42, decel=0.50, brake=3.0, head_ride=0.15),
     scurry=dict(speed=4.2, cad=3.9, cad_max=4.0, front=0.30, back=0.60, hip=0.93, bob=0.03, lift=0.2, heel=8.0,
                 toe=34.0, flat=0.5, lean=6.0, pb=1.0, roll=1.2, twist=3.0, arm=16.0, arm_fwd=-4.0, arm_raise=4.0,
                 arm_twist=20.0, elbow=96.0, elbow_var=8.0, head=-1.0, accel=0.26, decel=0.34, brake=4.0),
@@ -890,6 +893,7 @@ def _jointed_layer(C):
         return y, z, phi, 0.0, u, ((t0_, 1.0 - _smooth(u)), (t1_, _smooth(u)))
 
     # ---- step sounds exactly on the contacts, a small puff on a push-off only now and then
+    t_brace = [t_end]                    # the last contact before a stop: the foot that braces
     c = math.ceil(ph0 - 0.6)
     k_step = 0
     while c <= ph1 + 0.6:
@@ -901,6 +905,7 @@ def _jointed_layer(C):
                 gait = legs[gi[i]]["gait"]
                 a.event(ts[i], "step", gait=gait, foot="lr"[int(c) % 2])
                 k_step += 1
+                t_brace[0] = ts[i]
         c += 1
     if scene is not None and start == "burst":
         x0_, y0_ = C["path"].pos(0.0)
@@ -947,7 +952,7 @@ def _jointed_layer(C):
         tw = -G["twist"] * tr["twist"] * W * math.sin(math.pi * pc) * (1 - q)
         out["torso.pitch"], out["torso.roll"], out["torso.twist"] = pitch, roll, tw
         # ---- head: stays level and keeps looking where it goes
-        out["head.nod"] = (-0.9 * pitch + G["head"] * W) * (1 - q) - 10.0 * q
+        out["head.nod"] = (-0.9 * pitch + G["head"] * W + 1.5 * W * _vary(a.name, pc, 6)) * (1 - q) - 10.0 * q
         out["head.turn"] = -0.9 * tw
         out["head.tilt"] = -0.85 * roll + tr["tilt"] * W * run_k
         # ---- arms: elbows bent, a small swing from the shoulder, the forearm a beat behind
@@ -965,6 +970,15 @@ def _jointed_layer(C):
             el = (G["elbow"] + tr["elbow"]) * W + sgn * G["elbow_var"] * W * math.sin(math.pi * (ph_a - 0.16))
             ra = (G["arm_raise"] + tr["raise_"] * run_k) * W
             tw_a = G["arm_twist"] * W
+            if not through and tt > t_end - 0.05:      # the stop: the arms carry on, swing through and settle late
+                u_ = tt - (t_end - 0.05)
+                k_ = math.exp(-3.6 * u_) * (1 - _smooth((u_ - 0.75) / 0.25))
+                sw += sgn * 20.0 * k_ * math.cos(2 * math.pi * u_ / 0.52) + 10.0 * k_
+                el += 46.0 * k_
+            if not moving and 0 < tt - t0 < 0.4:       # the start: fists come up while the body crouches
+                k_ = _smooth((tt - t0) / 0.12) * (1 - _smooth((tt - t0 - 0.2) / 0.2))
+                el += 50.0 * k_ * (1 - W)
+                sw += -sgn * 14.0 * k_ * (1 - W)
             sw = sw * (1 - q) + q * (150.0 if (g_ == "larm") == lead_l else 120.0)
             ra = ra * (1 - q) + q * 24.0
             el = el * (1 - q) + q * 25.0
@@ -1024,13 +1038,13 @@ def _jointed_layer(C):
         if G["bob"] > 0:
             bob *= tr["sink"] if cosv > 0 else tr["bounce"] * G.get("bob_up", G["bob"]) / G["bob"]
         H = Hs * (1 - W * (1 - G["hip"])) - bob * cosv
-        if not moving:                                              # start: dips into the first push
-            u = (tt - t0) / 0.26
-            if 0 < u < 1:
-                H -= 0.05 * U * math.sin(math.pi * u) ** 2
-        if not through and tt > t_end:                              # stop: sinks, comes up, settles
-            u = tt - t_end
-            H -= 0.07 * U * B_END * math.exp(-5.0 * u) * math.sin(2 * math.pi * min(u, 0.6) / 0.40) * (1.4 if u < 0.2 else 1.0)
+        if not moving:                                              # start: 3-4 frames of crouch, then the push
+            u = tt - t0
+            if 0 < u < 0.42:
+                H -= 0.17 * U * _smooth(u / 0.13) * (1 - _smooth((u - 0.17) / 0.2))
+        if not through and tt > t_brace[0] - 0.13:                  # stop: the weight shows AFTER the bracing foot
+            u = tt - t_brace[0] + 0.13                              # lands: lowest 2-3 frames later, up again in 9
+            H -= 0.17 * U * max(0.5, B_END) * _smooth(u / 0.1) * (1 - _smooth((u - 0.2) / 0.40))
         Lm = Lrest * (1 - 0.015 * W)
         Zr = H - (hzl[0] + hzl[1]) / 2
         for k in (0, 1):
@@ -1040,8 +1054,10 @@ def _jointed_layer(C):
                 u_ = ft[k][4]                                       # push-off and until it reaches for the ground
                 room += U * (_smooth(u_ / 0.2) * (1 - _smooth((u_ - 0.72) / 0.28)))
             Zr = _softmin(Zr, room, 0.02 * U * W + 1e-5)
+            if ft[k][3] > 0.5 and G["bob"] < 0:                     # (walk only: the approved run is untouched)
+                Zr = min(Zr, room)                                  # (a planted sole never lifts off)
         Z0 = Hs * (1 - W * (1 - G["hip"])) - (hzl[0] + hzl[1]) / 2   # head: rides the bob at a third
-        p["head.lift"] = p.get("head.lift", 0.0) + max(-0.2, min(0.2, -0.8 * (Zr - Z0) / max(1e-6, size))) * W * (1 - q)
+        p["head.lift"] = p.get("head.lift", 0.0) + max(-0.2, min(0.2, -G.get("head_ride", 0.8) * (Zr - Z0) / max(1e-6, size))) * W * (1 - q)
         # ---- legs: hip, knee and ankle angles from where the ankle has to be
         tot_pitch = p["torso.pitch"]
         low_feet = []
