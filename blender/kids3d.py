@@ -179,6 +179,8 @@ class FaceCtl:
         if ln is not None:
             lk = ln.data.shape_keys.key_blocks
             t = max(0.0, min(1.0, (v[5] - 0.7) / 0.28))
+            if self.hinge:                          # the hinged mouth's own gap is the line while it opens: the
+                t = 1.0 if (v[5] >= 0.97 and v[6] < 0.05) else 0.0     # drawn line shows only when fully shut
             lk["hide"].value = 1.0 - t * t * (3 - 2 * t)
             lk["smile"].value, lk["sad"].value, lk["o"].value = v[7], v[8], v[9]
 

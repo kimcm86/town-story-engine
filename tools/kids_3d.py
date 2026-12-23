@@ -926,10 +926,14 @@ def build(name):
     if hm:                                        # inside = the points that are not on the shut head's skin
         f0_ = chunked(shut_f, Vs)
         tg_a = smoothstep(0.02, 0.0, tg_d) * low_
-        a = smoothstep(0.012, 0.03, -f0_) * (1 - tg_a)
+        a = smoothstep(0.004, 0.016, -f0_) * (1 - tg_a)
+        # the skin that goes back under the upper lip at the corners: half way to the mouth colour, like a shadow
+        # (left pale it showed as a white sliver in the corner of the open mouth)
+        a = np.maximum(a, 0.5 * low_ * smoothstep(0.35, 0.9, hm.tuck_of(Vs) / hm.tuck)
+                       * (1 - smoothstep(0.03 * hs, 0.11 * hs, hm.zline(Vs[:, 0]) - Vs[:, 2])))
         near_ = np.abs(Vs[:, 0]) < hm.hi[0]
         a, tg_a = a * near_, tg_a * near_
-        for _ in range(2):                        # a soft edge: the colour steps along the lip rim were saw teeth
+        for _ in range(3):                        # a soft edge: the colour steps along the lip rim were saw teeth
             a = 0.5 * a + 0.5 * nb_mean(a[:, None], E, len(V))[:, 0]
             tg_a = 0.5 * tg_a + 0.5 * nb_mean(tg_a[:, None], E, len(V))[:, 0]
         a = a * (1 - tg_a)
@@ -1007,7 +1011,7 @@ def build(name):
             kb_.data.foreach_set("co", P.ravel())
             kb_.slider_min, kb_.slider_max = -1.0, 2.0
         hkey("close", Vs)
-        Pw = hm.pose(Vs, low_, 1.9)
+        Pw = hm.pose(Vs, low_, 1.5)                 # wide open: 15 degrees (19 made the chin a heavy block)
         Pw[:, 0] += 0.06 * xs_ * g_s
         Pw[:, 2] += 0.3 * lift
         hkey("wide", Pw)
@@ -1058,7 +1062,8 @@ def build(name):
     if hm:
         Po = hm.pose(Vs, low_, 1.35)
         Po[:, 0] += mouth_move("o", xs_, zs_h, fy_s)[0]
-        Po[:, 2] += 0.6 * lift
+        # an egg, widest in the middle: the upper lip arches up and the corners come down a little
+        Po[:, 2] += 1.2 * lift - 0.07 * hs * g_s * smoothstep(0.5, 1.0, np.abs(xs_) / W)
         hkey("o", Po)
     else:
         oz, oy = open_dz(-0.35, -0.1)
@@ -1079,9 +1084,11 @@ def build(name):
     lipc = lin(spec.get("line_col", spec.get("mouth_col", "#8A1F33"))) * 0.55
     for i in range(n_t):
         t = -1 + 2 * i / (n_t - 1)
-        tx = t * W * mo.get("line_w", 1.1)
+        tx = t * W * mo.get("line_w", 1.25 if hm else 1.1)
         hh = H * math.sqrt(max(0.0, 1 - min(1.0, abs(tx / W)) ** 2))
         tz = zc + cv * min((tx / W) ** 2, 1.6) + bias * hh
+        if hm:                                    # the hinged mouth's own lip line: no hook at the ends, and it
+            tz = float(hm.zline(np.array([tx]))[0])   # runs a little way back along the muzzle, rising
         if "line_tail" in mo and abs(tx) > W:     # past the corner the line runs back along the muzzle, rising gently
             tz = zc + cv + mo["line_tail"] * (abs(tx) / W - 1)
         ty = face_y(tx, tz) + mo.get("line_lift", 0.004)
