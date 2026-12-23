@@ -962,7 +962,9 @@ def build_beat(plan, i):
             anim.arm_free(a, t - 0.3, t_end + 0.3, "rarm")           # the hand is where the item needs it
             own = propinfo.PROPS.get(item, {}).get("hold_pose")      # e.g. umbrella: arm raised overhead
             if own and d.get("arm") != "down":
-                A.pose(a, t, dict(own), face=d.get("face"))
+                # "carried": True = the friend already held it like this before the beat (a shot that runs on from
+                # the beat before): the pose is keyed half a second early, so frame 0 has the arm up (no snap)
+                A.pose(a, t - (0.5 if d.get("carried") else 0.0), dict(own), face=d.get("face"))
                 if t_end < dur - 0.2:
                     A.pose(a, t_end, {k: 0 for k in own})
             elif item not in ("phone", "camera") and d.get("arm") != "down":   # classic Roblox tool hold
@@ -1078,7 +1080,9 @@ def build_beat(plan, i):
             sp_ = _prop_spot(b, d["on"]) if "on" in d else None      # height z: in dur s, or (no dur) along the walk
             if "on" in d and sp_ is None:                            # after it. {"on": "stones3"}: the top of spot 3 of
                 raise ValueError("climb: no prop spot %r in this beat" % (d["on"],))     # that prop (propinfo "spots")
-            climb_to(a, t, sp_[2] if sp_ else d["to"], d.get("dur"))
+            # a climb with "dur": 0 inside the first frame = already up there when the beat starts (frame 0 too:
+            # cue times carry a tiny order offset, which left the friend on the ground for one frame)
+            climb_to(a, 0.0 if (t < 0.03 and d.get("dur") == 0) else t, sp_[2] if sp_ else d["to"], d.get("dur"))
         elif verb in ("lie", "sleep"):              # {"x", "y", "z" (bed top 2.5), "yaw"} or {"on": "bed"}
             if d.get("on") == "bed":
                 lx, ly, lz, lyaw = -8.6, -3.6, 2.6, 0.0
