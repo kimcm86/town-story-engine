@@ -94,7 +94,7 @@ PROPS = {
     "finish_ribbon_long": dict(size=(24.9, 0.9, 2.0)),
     # kids asset batch 1 (2026-12-21)
     # stepping_stones: spots = the five stone tops (x, y, z) in prop space, left to right: hop targets. The tops are
-    # 0.4 up (2026-12-23: a block that stands clear of a kids puddle and of the meadow path), so a friend ON a
+    # 0.4 up, 3.0 apart, each wider than two feet (2026-12-23: a block that stands clear of a kids puddle and of the meadow path), so a friend ON a
     # stone stands at z = 0.4, not 0. Plan: {"do": "climb", "on": "stones3"} reads this height (plan_story);
     # proptest stands friends at the spot's z. test_with: the recommended water under the stones
     # (prop, dx, dy[, dz]): three overlapping kids puddles, so all five stones are over water; proptest lays them out.
