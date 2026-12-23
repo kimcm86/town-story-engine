@@ -708,7 +708,8 @@ for i, fr in enumerate(frames):
                     ob_.color = (1, 1, 1, 0.0)
                     ob_.scale = (0.001, 0.001, 1.0)
                 else:
-                    near = max(0.0, 1.0 - ft_[2] / (0.22 * k_))        # 1 on the ground .. 0 well above it
+                    near = max(0.0, 1.0 - max(0.0, ft_[2] - 0.04 * k_) / (0.22 * k_))   # (a standing sole reads 0.02-0.05)
+                    #        # 1 on the ground .. 0 well above it
                     z0_ = ft_[4] if len(ft_) > 4 else 0.0               # on a stone, a step, a hill, a raised
                     zf_ = _floor_at(ft_[0], ft_[1], z0_)                 # path: the shadow lies on that surface
                     if zf_ is None:

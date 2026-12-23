@@ -50,3 +50,4 @@ One fact per line. Values are the ones that work today.
 - Kids camera shots need a numeric `size` (0.3-0.6), not "medium"; `face_y` 0.40-0.46 keeps the feet in frame.
 - Side shot of two runners: put the second in the far lane and ahead, or one hides the other; in a front shot keep side friends 3 studs out and 2.5 behind, size 0.37, so nobody is behind an ear.
 - A side view (az 76-84) needs `"ok": ["BACK"]`, or `check` reports the profile as a back view.
+- Standing soles read 0.02-0.05 studs: the contact shadow counts the first 0.04 x size as contact (added after the last render: not yet seen in a picture).
