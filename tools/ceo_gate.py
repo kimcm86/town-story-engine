@@ -3,6 +3,10 @@
     python3 tools/ceo_gate.py id <file>...        print the file's fingerprint (the reviewer writes it in the review)
     python3 tools/ceo_gate.py check <file>...     exit 0 only if EVERY file has a passing vice-president review
 
+    python3 tools/ceo_gate.py hook                automatic lock (.claude/settings.json, approved by the CEO 2026-12-23):
+        reads the tool call on stdin; exit 2 stops it. SendUserFile: every file. Artifact publishing: pictures, films
+        and sounds only, so text pages such as the office can still be updated. Only the CEO may have it turned off.
+
 A review counts when a file in studio/reviews/vp/*.md holds a line written by the vice-president:
     CEO-OK <first 16 characters of the sha256> <short name>
 One changed byte (a new render) gives a new fingerprint, so an old review never covers a new picture or video.
@@ -10,6 +14,7 @@ The maker and the general manager never write this line. Faults still open: stud
 """
 import glob
 import hashlib
+import json
 import os
 import re
 import sys
@@ -33,7 +38,40 @@ def reviews():
     return ok
 
 
+MEDIA = (".png", ".jpg", ".jpeg", ".webp", ".gif", ".mp4", ".webm", ".mov", ".mp3", ".wav", ".m4a", ".ogg")
+
+
+def hook():
+    d = json.load(sys.stdin)
+    t, a = d.get("tool_name", ""), d.get("tool_input") or {}
+    if t == "SendUserFile":
+        fs = a.get("files") or []
+        if isinstance(fs, str):
+            fs = [fs]
+    else:
+        fs = [f.get("path") or f.get("uri") or "" for f in a.get("files") or []
+              if str(f.get("as", "")).lower().endswith(MEDIA) or str(f.get("path", "")).lower().endswith(MEDIA)]
+    ok, bad = reviews(), []
+    for p in fs:
+        q = p if os.path.isabs(p) else os.path.join(d.get("cwd") or ".", p)
+        if not os.path.isfile(q):
+            bad.append("%s: file not found" % p)
+        elif fid(q) not in ok:
+            bad.append("%s  %s: no vice-president review of this exact file" % (fid(q), p))
+    if bad:
+        print("CEO GATE STOP. Get a vice-president review first (studio/reviews/gap-ledger.md, rule 5).\n"
+              + "\n".join(bad), file=sys.stderr)
+        return 2
+    return 0
+
+
 def main(argv):
+    if argv == ["hook"]:
+        try:
+            return hook()
+        except Exception as e:                        # a broken lock stays shut
+            print("CEO GATE STOP: the check itself failed: %r" % e, file=sys.stderr)
+            return 2
     if len(argv) < 2 or argv[0] not in ("id", "check"):
         print(__doc__)
         return 2

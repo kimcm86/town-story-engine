@@ -1,0 +1,18 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "SendUserFile|mcp__claude-artifacts__publish_files",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 /home/user/town-story-engine/tools/ceo_gate.py hook",
+            "timeout": 60,
+            "onFailure": "block",
+            "statusMessage": "부대표 확인 표시 검사"
+          }
+        ]
+      }
+    ]
+  }
+}

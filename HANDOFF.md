@@ -65,3 +65,8 @@ studio/archive/lessons.md first, then this file.
 - Git:
   - Branch `claude/edge-tts-proxy` on the fork `kimcm86/town-story-engine`.
   - `bounce/clips/` and `.claude/settings.json` are gitignored; add them with `git add -f`.
+
+## 대표님께 보내는 파일의 자동 잠금 (2026-12-23, 대표님 허락 "켜라")
+- 부대표의 `CEO-OK <지문>` 줄이 없는 파일은 `SendUserFile`과 결재함 그림·영상 올리기가 막힌다 (`tools/ceo_gate.py hook`). 순서는 `studio/reviews/gap-ledger.md`.
+- **함정:** 세션이 `/home/user`에서 시작되면 저장소의 `.claude/settings.json`은 읽히지 않는다. 새 컴퓨터에서는 `/root/.claude/settings.json`이 없으면 `tools/setup/ceo-lock-settings.json`을 거기에 복사하고(있으면 hooks만 합치고), 표시 없는 작은 파일을 보내 봐서 "CEO GATE STOP"이 나오는지 꼭 확인한다.
+- 끄는 것은 대표님만 정한다.
