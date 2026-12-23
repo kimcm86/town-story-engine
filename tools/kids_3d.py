@@ -80,6 +80,50 @@ def bp(p):
     return (x * m.get("wx", 1.0), y * m.get("wy", 1.0) + m.get("y0", 0.0), z2)
 
 
+def body_z(z):
+    """A height of the shared body on this friend's body."""
+    return bp((0.0, 0.0, z))[2]
+
+
+def bp_inv(P):
+    """bp() backwards for an array of points: a place on this friend's body -> the same place on the shared body."""
+    m = FR.get("map", {})
+    zs_, zn_ = [0.0, FRAME0["hip_z"], FRAME0["sh_z"], FRAME0["head_z"]], [0.0, fv("hip_z"), fv("sh_z"), fv("head_z")]
+    z = np.where(P[:, 2] <= zn_[-1], np.interp(P[:, 2], zn_, zs_), P[:, 2] - zn_[-1] + zs_[-1])
+    return np.stack([P[:, 0] / m.get("wx", 1.0), (P[:, 1] - m.get("y0", 0.0)) / m.get("wy", 1.0), z], 1)
+
+
+def fit_shape(q):
+    """A cloth shape, cut or paint drawn for the shared body -> the same on this friend's body (through bp()).
+    The shape is read at the shared place of each point: its outline lands right, its distances stretch a little.
+    Shapes of the head and the arms, and shapes marked q.own = True (already placed for this body), stay."""
+    if not FR or getattr(q, "own", False) or q.part == "Head" or q.part.endswith("Arm"):
+        return q
+    q.fn = (lambda p, f0=q.fn: f0(bp_inv(p)))
+    cr = np.array([bp((x_, y_, z_)) for x_ in (q.lo[0], q.hi[0]) for y_ in (q.lo[1], q.hi[1]) for z_ in (q.lo[2], q.hi[2])])
+    q.lo, q.hi = cr.min(0), cr.max(0)
+    q.own = True
+    return q
+
+
+def fit_clothes(spec):
+    """Clothes, body paints and buttons of a design drawn on the shared body -> this friend's own body."""
+    if not FR:
+        return
+    for q in spec.get("paints", []):
+        fit_shape(q)
+    for g_ in spec.get("garments", []):
+        for k_ in ("extra", "extra_after", "region", "paints"):
+            for q in g_.get(k_, []):
+                fit_shape(q)
+        if g_.get("box") and not g_.get("box_own"):
+            cr = np.array([bp(c_) for c_ in g_["box"]])
+            g_["box"], g_["box_own"] = (cr.min(0) - 0.1, cr.max(0) + 0.1), True
+    for it in spec.get("rigid", []):
+        if it.get("part", "Head") == "Torso" and not it.get("own"):
+            it["pos"], it["own"] = bp(it["pos"]), True
+
+
 def torso_of(default):
     """The torso shapes: this friend's own (FR["torso"]: centre, radii, blend) or the given shared ones."""
     if not FR.get("torso"):
@@ -749,7 +793,40 @@ def build(name):
     col = bpy.data.collections.new("K3D")
     bpy.context.scene.collection.children.link(col)
     prims = list(spec["prims"])
+    fit_clothes(spec)
     hs, HO, SH = grow_head(spec)
+    # Arms baked SPREAD (2026-12-23, FR["limbs"]["spread"] in degrees): a wide belly and a hanging arm melt into one
+    # skin (a web from wrist to thigh when the arm goes up), and a groove carved round the arm shows as a line and a
+    # pit. So the body is meshed with the arms turned out about the shoulder, where arm and flank are far apart, and
+    # the finished points are turned back down by their own arm weight (un_spread below). At rest the arm lies
+    # against, or a little inside, the flank as a separate skin; raised, it comes away clean.
+    SPREAD = {}
+    if FR.get("limbs", {}).get("spread"):
+        for sx_ in (-1, 1):
+            an_ = math.radians(-sx_ * FR["limbs"]["spread"])
+            Rs = np.array([[math.cos(an_), 0, math.sin(an_)], [0, 1, 0], [-math.sin(an_), 0, math.cos(an_)]])
+            cs_ = np.array(PIV[side(sx_) + " Arm"], float)
+            SPREAD[side(sx_) + " Arm"] = (cs_, Rs)
+            qs_ = list(prims) + list(spec.get("paints", []))
+            for g_ in spec.get("garments", []):
+                qs_ += [q for k_ in ("extra", "extra_after", "region", "paints") for q in g_.get(k_, [])]
+            for q in qs_:
+                if q.part == side(sx_) + " Arm":
+                    q.fn = (lambda p, f0=q.fn, c=cs_, R=Rs: f0((p - c) @ R + c))
+                    cr = np.array([[x_, y_, z_] for x_ in (q.lo[0], q.hi[0]) for y_ in (q.lo[1], q.hi[1])
+                                   for z_ in (q.lo[2], q.hi[2])])
+                    cr = (cr - cs_) @ Rs.T + cs_
+                    q.lo, q.hi = cr.min(0), cr.max(0)
+                    if getattr(q, "axis", None) is not None:
+                        q.axis = tuple((np.array(a_, float) - cs_) @ Rs.T + cs_ for a_ in q.axis[:2]) + (q.axis[2],)
+
+    def un_spread(Pt, Wm):
+        """Points meshed with the arms spread -> the rest pose (arms down), by each point's arm weight."""
+        Pt = Pt.copy()
+        for pn_, (c_, R_) in SPREAD.items():
+            w_ = Wm[:, PARTS.index(pn_)][:, None]
+            Pt += w_ * (((Pt - c_) @ R_ + c_) - Pt)
+        return Pt
 
     def hp(p):
         return HO + (np.array(p, float) - HO) * hs + SH
@@ -945,6 +1022,13 @@ def build(name):
 
     kind = spec.get("surface", "fur")
     m_body = mat_surface(name + "_body", kind)
+    if SPREAD:
+        for pn_, (c_, R_) in SPREAD.items():                   # the test of "one skin": half-arm points far down the arm
+            wa_ = Wx[:, PARTS.index(pn_)]
+            far_ = np.linalg.norm(V - c_, axis=1) > 2.6 * FR["limbs"].get("arm_r", 0.235)
+            print("[k3d] %s %s: %d points with half arm weight beyond the armpit (of %d arm points)"
+                  % (name, pn_, int(((wa_ > 0.1) & (wa_ < 0.9) & far_).sum()), int((wa_ > 0.5).sum())))
+        V = un_spread(V, Wx)                                    # from here on the body is in its rest pose
     body = new_obj("body", V, Q, col, m_body)
     fix_normals(body)
     set_attr(body, V, C)
@@ -1460,13 +1544,18 @@ def build(name):
             GW = 0.5 * GW + 0.5 * nb_mean(GW, GE, len(GV))
         GW /= GW.sum(1, keepdims=True)
         if g_.get("skirt_legs"):                                 # a skirt's front rides up on the thighs (sitting)
-            f_ = g_["skirt_legs"] * smoothstep(1.5, 1.02, GV[:, 2]) * smoothstep(-0.2, 0.4, GV[:, 1])
+            f_ = (g_["skirt_legs"] * smoothstep(body_z(1.5), body_z(1.02), GV[:, 2])
+                  * smoothstep(-0.2, 0.4, GV[:, 1]))
             sL = smoothstep(0.14, -0.14, GV[:, 0])
             jt_, jl_, jr_ = PARTS.index("Torso"), PARTS.index("Left Leg"), PARTS.index("Right Leg")
             give = GW[:, jt_] * f_
             GW[:, jl_] += give * sL
             GW[:, jr_] += give * (1 - sL)
             GW[:, jt_] -= give
+        if SPREAD:                                               # sleeves come down with their arms
+            ob.data.vertices.foreach_set("co", un_spread(GV, GW).ravel())
+            ob.data.update()
+            fix_normals(ob)
         set_weights(ob, GW)
         skin(ob)
         print("[k3d] %s %s: %d verts" % (name, g_["name"], len(GV)))
@@ -1636,7 +1725,7 @@ BODY = {
         torso=[((0, 0.04, 1.10), (1.0, 0.84, 0.53), 0.1), ((0, 0.24, 1.12), (0.76, 0.72, 0.54), 0.3),
                ((0, 0.02, 1.54), (0.52, 0.5, 0.5), 0.4), ((0, 0.0, 1.88), (0.37, 0.33, 0.34), 0.25)],
         limbs=dict(arm_r=0.27, leg_r=0.43, hand=(0.26, 0.29, 0.27), foot=(0.37, 0.46, 0.2), arm_len=0.78, arm_out=0.72,
-                   leg_x=0.54, ball=(0.28, 0.26, 0.26), groove=False),
+                   leg_x=0.54, ball=(0.28, 0.26, 0.26), groove=False, spread=50),
         neck=dict(y0=0.0, z0=1.98, y1=0.04, z1=2.58, r0=0.42, r1=0.46),
         head=dict(shift=(0, 0, -0.30)), map=dict(wx=1.25, wy=1.28),
         tail=dict(pts=((0, -0.5, 1.04), (0, -1.22, 0.62), (0, -1.66, 0.8)), r=(0.46, 0.28, 0.11),
@@ -1647,9 +1736,10 @@ BODY = {
         torso=[((0, 0.03, 1.40), (0.52, 0.46, 0.75), 0.1), ((0, 0.09, 1.18), (0.58, 0.5, 0.5), 0.25),
                ((0, 0.05, 2.0), (0.33, 0.31, 0.4), 0.3)],
         limbs=dict(arm_r=0.165, leg_r=0.235, hand=(0.19, 0.215, 0.21), foot=(0.25, 0.37, 0.165), arm_len=1.08,
-                   arm_out=0.46, leg_x=0.32, ball=(0.2, 0.19, 0.2), ball_in=0.08),
+                   arm_out=0.46, leg_x=0.32, ball=(0.2, 0.19, 0.2), ball_in=0.08, groove=False,
+                   spread=40),
         neck=dict(y0=0.04, z0=2.1, y1=0.06, z1=2.8, r0=0.30, r1=0.33),
-        head=dict(shift=(0, 0.04, -0.07)), map=dict(wx=0.74, wy=0.78), tail_scale=0.74, tail_move=(0, 0.06, 0.04)),
+        head=dict(shift=(0, 0.04, -0.07)), map=dict(wx=0.74, wy=0.78), tail_scale=0.74, tail_move=(0, 0.06, 0.04), cloth=dict(flare=0.88)),
     # long and lean: straight shoulders a little wider than the hips, long legs, long arms, the long neck
     "tali": dict(
         sh_x=0.58, sh_z=2.49, hip_x=0.30, hip_z=1.20, head_z=2.80,
@@ -1658,18 +1748,18 @@ BODY = {
         limbs=dict(arm_r=0.18, leg_r=0.26, hand=(0.2, 0.23, 0.22), foot=(0.26, 0.38, 0.18), arm_len=1.4, arm_out=0.34,
                    leg_x=0.31, ball=(0.24, 0.22, 0.22), ball_in=0.08),
         head=dict(shift=(0, 0, 0.14)), map=dict(wx=0.76, wy=0.76), neck_r=(0.36, 0.34, 0.31, 0.28),
-        tail_move=(0, 0.06, 0.33), mane=True),
+        tail_move=(0, 0.06, 0.33), mane=True, cloth=dict(flare=0.8, hem=-0.12)),
     # biggest round barrel: widest at the middle of the belly, broad sturdy shoulders, feet firmly under them
     "mellow": dict(
         sh_x=1.0, sh_z=2.30, hip_x=0.56, hip_z=0.78, head_z=2.77,
         torso=[((0, 0.04, 1.62), (1.14, 0.96, 0.98), 0.1), ((0, 0.10, 1.50), (1.06, 0.92, 0.72), 0.2),
                ((0, 0.03, 2.24), (1.0, 0.80, 0.62), 0.3)],
         limbs=dict(arm_r=0.32, leg_r=0.45, hand=(0.31, 0.34, 0.32), foot=(0.42, 0.54, 0.22), arm_len=1.13, arm_out=0.45,
-                   leg_x=0.58, ball=(0.36, 0.33, 0.33), ball_in=0.12),
+                   leg_x=0.58, ball=(0.36, 0.33, 0.33), ball_in=0.12, groove=False, spread=45),
         neck=dict(y0=-0.08, z0=2.4, y1=-0.04, z1=3.0, r0=0.76, r1=0.78),
         head=dict(scale=1.14, shift=(0, 0.06, 0.22)), map=dict(wx=1.5, wy=1.5),
-        face2=dict(eye_z=3.64, eye_x=0.52, eye_r=0.22, follow=0.7, lid_drop=2, bridge_w=0.26,
-                   pad=(0.5, 0.36, 3.66, 0.36), flower=(0.5, -0.24, 4.09))),          # for the look team's head (tools/kids_3d_toon.py mellow2)
+        face2=dict(eye_z=3.68, eye_x=0.58, eye_r=0.21, follow=1.0, flat=0.42, lid_drop=-6, bridge_w=0.26,
+                   pad=(0.38, 0.3, 3.7, 0.44), flower=(0.3, 0, 4.0))),          # for the look team's head (tools/kids_3d_toon.py mellow2)
 }
 
 
@@ -1855,8 +1945,8 @@ def moko():
         region=[union(box((0, 0, 1.2), (1.2, 1.2, 0.62), 0.06),                                 # shorts + waist
                       box((0, 0.5, 1.95), (0.36, 0.5, 0.3), 0.1),                                # bib
                       box((0, -0.5, 1.9), (0.34, 0.5, 0.25), 0.1),                               # back panel
-                      box((0.3, 0.0, 2.3), (0.085, 1.2, 0.5), 0.04),                             # straps over the shoulders
-                      box((-0.3, 0.0, 2.3), (0.085, 1.2, 0.5), 0.04), k=0.04, op="add"),
+                      box((0.2 if FR else 0.3, 0.0, 2.3), (0.085, 1.2, 0.5), 0.04),              # straps over the shoulders
+                      box((-0.2 if FR else -0.3, 0.0, 2.3), (0.085, 1.2, 0.5), 0.04), k=0.04, op="add"),   # (his own: narrower)
                 box((0, 0, 0.2), (1.5, 1.5, 0.36), 0.02, op="sub", k=0.03)],
         extra_after=[box((0, 0.74, 1.74), (0.2, 0.08, 0.14), 0.05, k=0.03)],                   # pocket
         paints=[box((0, 0, 1.78), (1.2, 1.2, 0.035), 0.01, op="paint", col="#3B62AE", edge=0.01),
@@ -1932,7 +2022,7 @@ def lolo():
     lemon = "#FFE06A"
     dress = dict(
         name="dress", kind="cloth", col=lemon, over=["torso", "shoulder"], thick=0.05, skirt_legs=0.3,
-        extra=[cone((0, 0.02, 1.75), (0, 0.02, 0.98), 0.6, 0.98, k=0.25)],                       # flared skirt
+        extra=[cone((0, 0.02, 1.75), (0, 0.02, 0.98), 0.6, FR.get("cloth", {}).get("flare", 0.98), k=0.25)],   # flared skirt
         region=[box((0, 0, 1.8), (0.93, 1.6, 0.85), 0.05, op="add", k=0.04),                      # hem .. shoulders
                 ell((0, 0.06, 2.62), (0.43, 0.44, 0.3), op="sub", k=0.04)],                       # neckline
         paints=[box((0, 0, 1.02), (1.6, 1.6, 0.07), 0.01, op="paint", col="#FFFDF2", edge=0.012),  # white hem band
@@ -1974,13 +2064,25 @@ def mellow():
     green = "#6FA868"
     jumper = dict(
         name="jumper", kind="knit", col=green, over=["torso", "shoulder", "upperarm"], thick=0.06,
-        region=[box((0, 0, 1.85), (1.8, 1.6, 0.68), 0.05, op="add", k=0.04),
+        region=[(box((0, 0, 1.72), (1.8, 1.6, 0.82), 0.05, op="add", k=0.04) if FR else       # his own body: the hem
+                 box((0, 0, 1.85), (1.8, 1.6, 0.68), 0.05, op="add", k=0.04)),                 # goes under the belly
                 ell((0, 0.05, 2.62), (0.5, 0.5, 0.22), op="sub", k=0.04)]
         + [cone((sx * 1.04, 0.05, 1.62), (sx * 1.3, 0.1, 1.0), 0.4, 0.44, op="sub", k=0.04) for sx in (-1, 1)],
-        paints=[box((0, 0, 1.25), (1.8, 1.6, 0.07), 0.01, op="paint", col="#5A8F55", edge=0.012),
+        paints=[box((0, 0, 0.98 if FR else 1.25), (1.8, 1.6, 0.07), 0.01, op="paint", col="#5A8F55", edge=0.012),
                 ell((0, 0.05, 2.56), (0.66, 0.66, 0.16), op="paint", col="#5A8F55", edge=0.012),
                 ell((0, 0.85, 1.75), (0.16, 0.3, 0.16), op="paint", col="#FFE27A", edge=0.012)],    # a yellow dot
         box=((-1.6, -1.1, 1.0), (1.6, 1.2, 2.7)))
+    if FR:                                    # his own body: the jumper has a soft rolled collar round the thick neck
+        cq = torus((0, -0.03, 2.83), 0.74, 0.13, scale=(1.0, 0.95, 0.9), k=0.06)
+        cq.own = True
+        nk = cone((0, -0.07, 2.2), (0, -0.03, 2.9), 1.05, 0.9, op="add", k=0.04)   # cloth up the neck to the collar
+        nk.own = True
+        whole = union(fit_shape(jumper["region"][0]), nk, k=0.04, op="add")   # 'add' regions cut to their inside: join, never append
+        whole.own = True
+        jumper["region"][0] = whole
+        del jumper["region"][1]               # no neck hole: stretched to his width it bared the neck under the collar
+        jumper["extra_after"] = [cq]
+        jumper["box"], jumper["box_own"] = ((-2.4, -1.7, 0.6), (2.4, 1.8, 3.1)), True
     rigid = [dict(name="flower", pos=(0.42, 0, 3.95), on_surface=True, lift=0.02, r=(1, 1, 1), flower=0.1,
                   col="#FFF6FA", col2="#FFD84D")]
     return dict(role="kids cast 3: caramel capybara (calm, wise)", main=car, surface="fur", prims=P, paints=paints,

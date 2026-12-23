@@ -62,6 +62,10 @@ for n in (args or ["nubi", "moko", "lolo", "tali", "mellow"]):
         q.fn = fn
     res = k.eye_cover(lambda p: k.field(head + socks, p), eyes, eframes, e["r"], EFLAT, e.get("iris_frac", 0.58),
                       e.get("gaze", 0.3))
+    whole = k.eye_cover(lambda p: k.field(head + socks, p), eyes, eframes, e["r"], EFLAT, 0.94, e.get("gaze", 0.3))
+    yaw = math.degrees(math.atan2(eframes[1][0, 1], eframes[1][1, 1]))
+    print("        whole eye (94 %% of the lens): %d of %d behind fur | lens turned %.0f degrees to the side, flat %.2f"
+          % (whole[1][0], whole[1][1], yaw, EFLAT))
     half = max(abs(float(q.hi[0])) for q in head if q.tag in ("head", "muzzle"))
     print("%-7s iris points behind fur: L %d of %d, R %d of %d | eye outer edge x %.2f, head half width (design) %.2f"
           % (n, res[-1][0], res[-1][1], res[1][0], res[1][1], e["x"] + e["r"], half))

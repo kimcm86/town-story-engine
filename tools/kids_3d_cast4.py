@@ -174,15 +174,18 @@ def tali():
     # CEO loop (2026-12-21): a real outfit. A teal dress with white dots (the kerchief stays: it hides the neck seam)
     dots = [(x, y, z) for z, n, o in ((1.9, 8, 0.0), (1.55, 9, 0.5), (1.22, 10, 0.0))
             for (x, y) in [(math.sin((i + o) * 2 * math.pi / n), math.cos((i + o) * 2 * math.pi / n)) for i in range(n)]]
+    cl_ = K.FR.get("cloth", {})                    # her own body: a straighter, slightly shorter dress
     dress = dict(name="dress", kind="cloth", col=teal, over=["torso", "shoulder"], thick=0.05, skirt_legs=0.3,
-                 extra=[K.cone((0, 0.02, 1.75), (0, 0.02, 1.0), 0.6, 0.96, k=0.25)],
-                 region=[K.box((0, 0, 1.8), (0.93, 1.6, 0.85), 0.05, op="add", k=0.04),
+                 extra=[K.cone((0, 0.02, 1.75), (0, 0.02, 1.0 + cl_.get("hem", 0)), 0.6, cl_.get("flare", 0.96), k=0.25)],
+                 region=[K.box((0, 0, 1.8 + 0.5 * cl_.get("hem", 0)), (0.93, 1.6, 0.85 - 0.5 * cl_.get("hem", 0)), 0.05,
+                               op="add", k=0.04),
                          K.ell((0, 0.03, 2.62), (0.5, 0.5, 0.3), op="sub", k=0.04),
                          K.tube(TT, (0.09, 0.075, 0.06, 0.05, 0.045), op="sub", k=0.0)],        # closes on the tail
-                 paints=[pbox((0, 0, 1.02), (1.6, 1.6, 0.06), "#FFFDF2")]
+                 paints=[pbox((0, 0, 1.02 + cl_.get("hem", 0)), (1.6, 1.6, 0.06), "#FFFDF2")]
                  + [K.cone((x * 0.3, y * 0.3, z), (x * 1.3, y * 1.3, z), 0.075, 0.075, op="paint", col="#FFFDF2",
                            edge=0.012, part="Torso") for (x, y, z) in dots],
                  box=((-1.3, -1.3, 0.8), (1.3, 1.3, 2.7)))
+    dress["region"][2].own = bool(K.FR)            # the tail hole is already at her own tail
     return dict(role="kids cast 4: sand-yellow giraffe (gentle, tall helper)", main=sand, surface="fur", prims=P,
                 paints=paints, head_scale=1.2,
                 eyes=dict(x=0.51, z=4.36, r=0.27, iris="#7A4A22", lash="#3A2416"),
