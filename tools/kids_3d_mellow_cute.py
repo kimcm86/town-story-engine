@@ -81,9 +81,9 @@ IDEAS["m"] = dict(
     IDEAS["c"], final=True,
     ear2=dict(c=(0.59, -0.02, 4.0), r=(0.145, 0.105, 0.15), tilt=22, k=0.2, dish=(0.085, 0.05, 0.09), dish_y=0.125),
     patch=(2.97, 0.255, 0.29, 0.11), patch_edge=0.034,
-    mitten=True, paw_fade=0.16, spread=28, web_in=0.08, seam=-0.05,
+    mitten=True, paw_fade=0.16, spread=28, web_in=0.08, seam=-0.05, jaw=dict(z_fade=(0.14, 0.5)), cloth_smooth=14, cloth_smooth_top=(1.95, 2.25), under=(0.86, 0.5, 0.27, "#E9A860"),
     hem=0.90, dot=(0.0, 1.70, 0.2), skin_w=True,
-    mouth=(2.82, 0.16, 0.08), mouth_kw=dict(line_w=0.83, smile_z=0.17, cap_reach=0.1, cap_lift=0.011), neck_blend=(1.98, 2.68), mouth_col="#C4455A",
+    mouth=(2.82, 0.16, 0.08), mouth_kw=dict(line_w=0.83, smile_z=0.17, cap_reach=0.1, cap_lift=0.011, shut_relax=0.18), neck_blend=(1.98, 2.68), mouth_col="#C4455A",
     flower=(0.414, 3.92),
 )
 ALIAS = {}
@@ -213,6 +213,12 @@ def cute(key):
         for q in paints:
             if q.part == "Torso" and q.col is not None and np.allclose(q.col, K.lin(LIGHT), atol=1e-4):
                 q.fn = (lambda p, f0=q.fn, z0=I["hem"] + 0.3: np.maximum(f0(p), z0 - p[:, 2]))
+    if I.get("under"):
+        # under the hem, between the legs: the underside of the belly turns away from the eye and the fur's sheen
+        # made it a pale patch (the paint there was the coat's colour all along). Painted a little deeper, it reads
+        # as the legs' colour.
+        uz, ux, uzr, uc = I["under"]
+        paints.append(K.ell((0, 0, uz), (ux, 3.0, uzr), part="Torso", op="paint", col=uc, edge=0.12))
     fx, fz = I.get("flower", (ex * 0.74, ez - 0.16))
     rigid = [dict(name="flower", pos=(fx, 0, fz), on_surface=True, lift=0.02, r=(1, 1, 1), flower=I.get("flower_r", 0.115),
                   col="#FFF6FA", col2="#FFD84D")]
@@ -242,7 +248,9 @@ def cute(key):
         g["vox"] = 0.024
         g["box"], g["box_own"] = ((-2.6, -1.9, hz_ - 0.2), (2.6, 2.0, 3.2)), True
         if I.get("skin_w"):
-            g["weights"] = "skin"
+            g["weights"], g["weight_smooth"] = "skin", I.get("cloth_smooth", 1)
+            if I.get("cloth_smooth_top"):
+                g["weight_smooth_top"] = I["cloth_smooth_top"]
             g["hide_skin"] = 0.035
             g["not_with"] = ["Left Leg", "Right Leg"]
     r0, r1, zt = FR.get("cloth_neck", (1.05, 0.9, 2.9))
