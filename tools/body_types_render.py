@@ -72,9 +72,10 @@ def pose(rig, kind):
     for pn in ("Left Arm", "Right Arm", "Left Leg", "Right Leg"):
         j[pn].rotation_euler = (0, 0, 0)
     j["Torso"].location.z = rig["z0"]
-    if kind == "arms":
+    if kind in ("arms", "arms45"):
+        deg = 80 if kind == "arms" else 45
         for pn in ("Left Arm", "Right Arm"):
-            j[pn].rotation_euler = (0, math.radians(-80 if piv[pn][0] > 0 else 80), 0)
+            j[pn].rotation_euler = (0, math.radians(-deg if piv[pn][0] > 0 else deg), 0)
     if kind == "sit":
         for pn in ("Left Leg", "Right Leg"):
             sx = 1 if piv[pn][0] > 0 else -1
@@ -86,7 +87,7 @@ def pose(rig, kind):
 
 
 for vn, kind, az in (("front", "stand", 0), ("tq", "stand", 38), ("side", "stand", 90), ("back", "stand", 180),
-                     ("arms", "arms", 0), ("sittq", "sit", 38), ("sitside", "sit", 90)):
+                     ("arms45", "arms45", 0), ("arms", "arms", 0), ("sittq", "sit", 38), ("sitside", "sit", 90)):
     for rig in rigs:
         pose(rig, kind)
         rig["root"].rotation_euler = (0, 0, math.radians(az))
