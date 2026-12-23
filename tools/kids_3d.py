@@ -734,8 +734,8 @@ def build(name):
     Wt[Wt < 0.01] = 0
     Wt /= Wt.sum(1, keepdims=True)
     arm_axes = [(q.axis, PARTS.index(q.part)) for q in adds if getattr(q, "axis", None) is not None]
-    if not os.environ.get("K3D_OLD_HANDS"):
-        Wt = arm_weights(V, Wt, arm_axes)
+    # arm_weights() is NOT applied (2026-12-23): on clothes it gave arm weight to the cloth of the flank and chest
+    # that lies inside the hanging arm's radius, and raised arms tore the clothes. Clothes carry no arm weight.
 
     # ---- flaps (floppy ears): each gets its own vertex group, 0 at the root -> 1 at the tip, and a bone that
     # is a child of its part's bone. With the bone at rest the flap follows the head exactly as before.
@@ -1261,8 +1261,6 @@ def build(name):
         for _ in range(10):
             GW = 0.5 * GW + 0.5 * nb_mean(GW, GE, len(GV))
         GW /= GW.sum(1, keepdims=True)
-        if not os.environ.get("K3D_OLD_HANDS") and not g_.get("rigid"):
-            GW = arm_weights(GV, GW, arm_axes)                   # sleeves turn with their arms
         if g_.get("skirt_legs"):                                 # a skirt's front rides up on the thighs (sitting)
             f_ = g_["skirt_legs"] * smoothstep(1.5, 1.02, GV[:, 2]) * smoothstep(-0.2, 0.4, GV[:, 1])
             sL = smoothstep(0.14, -0.14, GV[:, 0])
