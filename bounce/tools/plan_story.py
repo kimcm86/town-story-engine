@@ -731,6 +731,7 @@ def build_beat(plan, i):
     f0, f1 = frames_of(b["_t0"], b["_t1"])
     T0 = f0 / FPS
     S = anim.Scene("beat_%02d" % i, duration=(f1 - f0) / FPS, set_name=b.get("set", "baseplate"))
+    anim.ARM_AUTO = bool(plan.p.get("arm_table"))    # {"arm_table": true}: every friend's arm limit from its numbers
     if b.get("skirt_legs", plan.p.get("skirt_legs")) is not None:   # {"skirt_legs": 0.3}: a film without sitting skirts
         S.skirt_legs = b.get("skirt_legs", plan.p.get("skirt_legs"))
     look = b.get("look", plan.p.get("look"))         # per beat, or once for the whole plan

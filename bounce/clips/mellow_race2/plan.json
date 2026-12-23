@@ -271,12 +271,12 @@
      "name": "S01",
      "ko": "낮고 가깝게 · 출발선을 따라 비스듬히: 앞에서부터 멜로, 로로, 모코, 누비 · 탈리는 왼쪽",
      "why": "",
-     "size": 0.3,
-     "to_size": 0.32,
+     "size": 0.34,
+     "to_size": 0.36,
      "height": "chest",
-     "az": -56,
+     "az": -38,
      "el": 5,
-     "side": -0.33,
+     "side": -0.3,
      "pass_by": true,
      "ok": [
       "EDGE",
@@ -672,7 +672,7 @@
      "ko": "발 아주 가까이 · 옆에서 따라감",
      "why": "",
      "part": "feet",
-     "size": 0.17,
+     "size": 0.13,
      "az": -78,
      "el": 2,
      "follow": true,
@@ -680,7 +680,8 @@
      "ok": [
       "BACK",
       "EDGE"
-     ]
+     ],
+     "face_y": 0.35
     }
    ],
    "props": [
@@ -1699,7 +1700,7 @@
      "name": "S14",
      "ko": "옆 낮게 발과 온몸 → 앞으로 돌아 올라가 얼굴",
      "why": "",
-     "size": 0.5,
+     "size": 0.42,
      "to_size": 0.5,
      "height": "ground",
      "to_height": "shoulder",
@@ -2703,7 +2704,7 @@
     {
      "at": "w1+0.05",
      "on": {
-      "x": 0.0,
+      "x": -0.09,
       "y": 60.5
      },
      "world_az": true,
@@ -2711,7 +2712,7 @@
      "name": "S23",
      "ko": "조금 위 정면 · 멜로는 가운데 오른쪽, 셋이 빈 자리로 들어옴 · 멈춘 카메라",
      "why": "",
-     "size": 0.25,
+     "size": 0.21,
      "height": "high",
      "az": -3,
      "el": 18,
@@ -3169,7 +3170,7 @@
     {
      "at": 0,
      "on": {
-      "x": 0.0,
+      "x": -0.09,
       "y": 65.2
      },
      "world_az": true,
@@ -3177,7 +3178,7 @@
      "name": "S24",
      "ko": "넷 온몸 · 정면 · 멈춘 카메라 (한 컷)",
      "why": "",
-     "size": 0.265,
+     "size": 0.225,
      "az": -8,
      "height": "chest",
      "el": 8,
@@ -3496,12 +3497,12 @@
      "name": "S25",
      "ko": "넷이 꼭 붙음 · 가슴 위 · 조금 위에서 · 천천히 돌기",
      "why": "",
-     "size": 0.24,
-     "to_size": 0.36,
+     "size": 0.21,
+     "to_size": 0.3,
      "height": "shoulder",
      "az": 4,
      "el": 10,
-     "side": -0.07,
+     "side": 0.0,
      "pass_by": true,
      "ok": [
       "BACK",
@@ -3752,6 +3753,60 @@
     },
     {
      "who": "mellow",
+     "do": "pose",
+     "pose": {
+      "head.tilt": 0,
+      "head.nod": 0
+     },
+     "at": 1.0
+    },
+    {
+     "who": "mellow",
+     "do": "pose",
+     "pose": {
+      "head.tilt": 0,
+      "head.nod": 0
+     },
+     "at": 1.0
+    },
+    {
+     "who": "mellow",
+     "do": "pose",
+     "pose": {
+      "head.tilt": 0,
+      "head.nod": 0
+     },
+     "at": 1.0
+    },
+    {
+     "who": "mellow",
+     "do": "pose",
+     "pose": {
+      "head.tilt": 0,
+      "head.nod": 0
+     },
+     "at": 1.0
+    },
+    {
+     "who": "mellow",
+     "do": "pose",
+     "pose": {
+      "head.tilt": 0,
+      "head.nod": 0
+     },
+     "at": 1.0
+    },
+    {
+     "who": "mellow",
+     "do": "pose",
+     "pose": {
+      "head.tilt": 0,
+      "head.nod": 0
+     },
+     "at": 1.0
+    },
+    {
+     "who": "mellow",
      "do": "piggyback",
      "carry": "nubi",
      "at": 0.0,
@@ -3815,7 +3870,8 @@
      "ok": [
       "EDGE",
       "BLOCK"
-     ]
+     ],
+     "side": 0.03
     },
     {
      "at": "w3-0.1",
@@ -3894,5 +3950,6 @@
    "act_ko": "붙어 선 넷 (첫 장부터 누비가 등 위, 네 친구의 눈이 모두 안에). 마지막: 정면, 풍선문 아래 넷과 왼쪽에 리본 뒤로 걸어 들어온 탈리. 다섯 얼굴이 모두 우리 쪽"
   }
  ],
- "skirt_legs": 0.3
+ "skirt_legs": 0.3,
+ "arm_table": true
 }

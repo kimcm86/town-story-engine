@@ -2,6 +2,7 @@
 the friends' body numbers. Run it again (with KIDS_AVATARS set, if the models are not installed) whenever a model
 of the film changes, above all mellow's: nothing here is typed in by hand.
   all beats    the resting face "proud" (half-shut lids: sleepy) becomes "happy" (open eyes, closed smile).
+  shots        SHOTS below: framing refitted to the new sizes (the wider row, mellow's short legs, tall tali).
   beats 17-19  the row at the ribbon: neighbours stand half a head box + half a head box apart (lolo's gills may
                reach 15 % into that), never closer than the old 2.9, so heads and ears do not cross in the jump;
                the landing arms open 30 deg (55 put mellow's hand in nubi's face).
@@ -68,6 +69,21 @@ do += [
     {"who": "mellow", "do": "pose", "pose": {"head.tilt": 0, "head.nod": 0}, "at": 1.0},
 ]
 b20["do"] = do
+cx = round((ROW["moko"] + ROW["lolo"]) / 2, 2)
+SHOTS = {"S01": {"size": 0.34, "to_size": 0.36, "side": -0.3, "az": -38},
+         "S05": {"size": 0.13, "face_y": 0.35},
+         "S14": {"size": 0.42, "to_size": 0.5},
+         "S23": {"on": {"x": cx, "y": 60.5}, "size": 0.21},
+         "S24": {"on": {"x": cx, "y": 65.2}, "size": 0.225},
+         "S25": {"side": 0.0, "size": 0.21, "to_size": 0.3},
+         "S26": {"side": 0.03}}
+for bb in plan["beats"]:
+    for sh in bb["shots"]:
+        if sh.get("name") in SHOTS and not sh.get("cont"):
+            sh.update(SHOTS[sh["name"]])
+            for k in [k for k, v in sh.items() if v is None]:
+                del sh[k]
+plan["arm_table"] = True    # nubi too (shared frame): a raised hand went under the hanging ear at 99-104 deg
 plan["skirt_legs"] = 0.3      # nobody in a skirt sits in this film: the hem follows the thighs 0.3 (built: 0.95, which
                               # splits the front hem into a step at every stride of a run)
 for bb in plan["beats"]:

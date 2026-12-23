@@ -607,17 +607,48 @@ ARM_KNEE = 12.0
 _ARM_CLEAR = {}
 
 
+ARM_AUTO = False        # plan "arm_table": true -> friends on the shared frame get their own limit too (below)
+ARM_AUTO_MIN, ARM_AUTO_IN = 60.0, 0.10
+
+
+def _arm_up_auto(key, lim):
+    """The highest shoulder swing (deg, ARM_AUTO_MIN..lim up) at which the hand middle of the opened, bent arm
+    stays out of the friend's own head box (ears, gills, horns are in that box; the hand may dip ARM_AUTO_IN into
+    its rounded corner). From the body numbers alone: every new or changed model gets its limit by itself."""
+    shape, geo, nums = body_shape(key), limb_geo(key), body_nums(key)
+    if not (shape and geo and nums):
+        return lim["up"]
+    _c, parts, th = shape
+    seg, hr = geo["Left Arm"], nums.get("hand_r", 0.26)
+    piv, half, cen = parts["Head"]
+    pa = parts["Left Arm"][0]
+    q0 = limb_point(seg, (seg["tip"][0], seg["tip"][1], seg["tip"][2] + hr), lim["elbow"])
+    up = lim["up"]
+    while up > ARM_AUTO_MIN:
+        M = joint_matrix("Left Arm", (math.radians(up), 0.0, math.radians(lim["out"])))
+        v = _mv(M, q0)
+        d = [abs(v[i] + pa[i] - piv[i] - cen[i]) - half[i] for i in range(3)]
+        if math.sqrt(sum(max(x, 0.0) ** 2 for x in d)) + min(max(d), 0.0) - hr >= -ARM_AUTO_IN:
+            break
+        up -= 1.0
+    return up
+
+
 def arm_clear(avatar):
-    """The arm limit of a kids3d friend (ARM_CLEAR + the friend's own avatar.json "arm_clear"); None for others."""
-    key = str(avatar)
+    """The arm limit of a kids3d friend (ARM_CLEAR + the friend's own avatar.json "arm_clear"); None for others.
+    Without an "up" of its own in avatar.json an own body type gets it from its numbers (_arm_up_auto), a friend on
+    the shared frame only in a film that asks for it (plan "arm_table": true; approved films bake as they did)."""
+    key = (str(avatar), ARM_AUTO)
     if key not in _ARM_CLEAR:
         lim = None
         try:
             import joints as _joints
-            fn = _joints.avatar_file(key)
+            fn = _joints.avatar_file(key[0])
             d = json.load(open(fn)) if os.path.exists(fn) else {}
             if d.get("style") == "kids3d":
                 lim = dict(ARM_CLEAR, **(d.get("arm_clear") or {}))
+                if "up" not in (d.get("arm_clear") or {}) and (ARM_AUTO or (body_nums(key[0]) or {}).get("own")):
+                    lim["up"] = _arm_up_auto(key[0], lim)
         except Exception:
             lim = None
         _ARM_CLEAR[key] = lim

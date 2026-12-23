@@ -109,3 +109,18 @@ One fact per line. Values are the ones that work today.
 - Side shot of two runners: put the second in the far lane and ahead, or one hides the other; in a front shot keep side friends 3 studs out and 2.5 behind, size 0.37, so nobody is behind an ear.
 - A side view (az 76-84) needs `"ok": ["BACK"]`, or `check` reports the profile as a back view.
 - Standing soles read 0.02-0.05 studs: the contact shadow counts the first 0.04 x size as contact (added after the last render: not yet seen in a picture).
+
+## New bodies in a film (mellow_race2, 2026-12-23)
+- Rerun `KIDS_AVATARS=<models> python3 bounce/tools/body_tests/fit_film.py <repo>` after every model change (mellow's final model too). It rewrites the plan from the body numbers: row at the ribbon, group hug, shot sizes, faces, `skirt_legs`, `arm_table`. Then `make_video.py check` and `grey`. `studio/reviews/mellow_race2/mkplan.py` is older than the plan: running it wipes these edits (fit_film restores them).
+- Swing, own bodies (`moves/swing.py` `OWN`): sit on the thighs, the hand MIDDLE holds one fixed rope point, the elbow is solved, the lean shrinks until the arm reaches. Ropes: narrowest pair at least cheek + 0.1 that the arm reaches (shoulder + 0.90 x arm). moko and tali get 1.4 (were 1.5 / 1.9). Hand middle to rope: was up to 0.27, now 0.04 at most. lolo's gills (2.7 wide) fit no rope the arm reaches: do not put lolo on a swing.
+- Trap: measuring the hand bottom ("fist") against the rope said 0.12 while the hand middle was 0.27 off. Measure the hand middle (`body_tests/pts.py` `handL` / `handR`).
+- Trap: a check script without `KIDS_AVATARS` reads the OLD body numbers and reports faults that are not there.
+- Tall friend bob (`flow.py` `TALL_BOB` 0.3): only the part of the bob above 0.8 x size is cut. tali run hip bob 0.75 -> 0.57 (steady 0.31, 5 % of the height), walk 0.55 -> 0.43. Other friends: no change.
+- Row of friends: space them by head box widths, not a fixed 2.9. At 2.9 heads crossed in the jump of S24. Now 3.2-3.5.
+- Group hug (S25-S27): side friends at cheek + cheek - 0.1, `side_hug` with `"arms": "near"` for the middle friend, the rider with `piggyback` `"hold": false`, the next beat starts with `"on": true`. "climb to 1.9" left nubi standing on air with the head inside mellow's head.
+- Arm limit table: `anim.arm_clear` finds `up` from the head box (hand middle may dip 0.10 into the box): nubi 70, moko 77, lolo 80, tali 96, mellow 100. Own bodies always; shared-frame friends only with plan `"arm_table": true` (approved films bake with 0 difference). avatar.json `arm_clear` still wins. Before: nubi's waving hand (99-104 degrees) sat under the hanging ear.
+- Skirt: built hem share 0.95 splits the front hem into a step at every run stride (lolo S22, thigh about 35 degrees forward) and tilts it in the jump (S24). Plan `"skirt_legs": 0.3` (or `KIDS_SKIRT_LEGS`) moves the share back to the torso at load: even hem. Use it for a film where no skirt friend sits.
+- Faces: "proud" has half-shut lids (36) and reads sleepy as a resting face. Resting face is "happy" (open eyes, closed smile).
+- Grey video shows the eye pictures now (`KIDS_GREY_EYES=0` = old flat discs): gaze and lids can be judged in grey.
+- Open mouth in profile: scan the bake for open-mouth faces with the camera 84-96 degrees from the facing; S01 had tali at 94 (az -56 -> -38).
+- Failed: side cameras on a row of friends in a test clip (they hide each other, a tree stands in front); a `feet` close-up at size 0.24 on mellow's short legs shows only thighs (0.13 with `face_y` 0.35 works); neighbours' hands still meet in the S24 jump (mellow and nubi).
