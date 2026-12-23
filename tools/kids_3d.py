@@ -31,8 +31,8 @@ import numpy as np
 from mathutils import Euler, Matrix, Vector
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT = os.path.join(ROOT, "assets", "avatars_classic")
-SPECS = os.path.join(ROOT, "avatars_classic")
+OUT = os.environ.get("K3D_OUT") or os.path.join(ROOT, "assets", "avatars_classic")      # K3D_OUT: build elsewhere
+SPECS = os.path.join(os.environ["K3D_OUT"], "_specs") if os.environ.get("K3D_OUT") else os.path.join(ROOT, "avatars_classic")
 VOX = float(os.environ.get("K3D_VOX", 0.021))        # grid size in studs (smaller = finer, slower)
 BIG = 1e3
 
@@ -40,6 +40,67 @@ BIG = 1e3
 PIVOT = {"Torso": (0, 0, 3.0), "Head": (0, 0, 2.55), "Left Arm": (-0.68, 0, 2.2), "Right Arm": (0.68, 0, 2.2),
          "Left Leg": (-0.42, 0, 0.8), "Right Leg": (0.42, 0, 0.8)}
 PARTS = list(PIVOT)
+
+# ---- the body frame (2026-12-23): per friend. PIVOT and FRAME0 are the shared frame every friend had; BODY (further
+# down, next to the friends) holds each friend's own numbers. FR is the frame of the friend being built: {} means
+# the shared frame, and then every helper below returns exactly the old shapes and pivots.
+FRAME0 = dict(sh_x=0.68, sh_z=2.2, hip_x=0.42, hip_z=0.8, head_z=2.55, top_z=3.0)
+FR = {}
+
+
+def set_frame(name):
+    """Make name's body frame the current one and return its joint pivots (written to avatar.json).
+    K3D_BODY=1 turns the per-friend bodies on (step 1: grey bodies only; clothes, paints and motion are step 2)."""
+    global FR
+    FR = BODY.get(name, {}) if os.environ.get("K3D_BODY") else {}
+    return pivots()
+
+
+def fv(key):
+    return FR.get(key, FRAME0[key])
+
+
+def pivots():
+    if not FR:
+        return PIVOT
+    return {"Torso": (0, 0, fv("top_z")), "Head": (0, 0, fv("head_z")),
+            "Left Arm": (-fv("sh_x"), 0, fv("sh_z")), "Right Arm": (fv("sh_x"), 0, fv("sh_z")),
+            "Left Leg": (-fv("hip_x"), 0, fv("hip_z")), "Right Leg": (fv("hip_x"), 0, fv("hip_z"))}
+
+
+def bp(p):
+    """A point given in the shared body (tail root, back plate, later clothes) -> the same place on this friend's
+    body: heights follow ground / hip / shoulder / neck, x and y follow the torso width and depth ("map")."""
+    if not FR:
+        return p
+    m = FR.get("map", {})
+    x, y, z = (float(v) for v in p)
+    zs_, zn_ = [0.0, FRAME0["hip_z"], FRAME0["sh_z"], FRAME0["head_z"]], [0.0, fv("hip_z"), fv("sh_z"), fv("head_z")]
+    z2 = float(np.interp(z, zs_, zn_)) if z <= zs_[-1] else z - zs_[-1] + zn_[-1]
+    return (x * m.get("wx", 1.0), y * m.get("wy", 1.0) + m.get("y0", 0.0), z2)
+
+
+def torso_of(default):
+    """The torso shapes: this friend's own (FR["torso"]: centre, radii, blend) or the given shared ones."""
+    if not FR.get("torso"):
+        return default
+    return [ell(c, r, part="Torso", k=k, tag="torso") for (c, r, k) in FR["torso"]]
+
+
+def grow_head(spec):
+    """Big-head proportions: everything that belongs to the head grows about the neck (HO), then moves with this
+    friend's neck height (FR["head"]: scale on top of the design's own, shift). Returns (hs, HO, SH)."""
+    hd_ = FR.get("head", {})
+    hs, HO = spec.get("head_scale", 1.26) * hd_.get("scale", 1.0), np.array([0, 0, 2.62])
+    SH = np.array(hd_.get("shift", (0.0, 0.0, 0.0)), float)
+    qs = list(spec["prims"]) + list(spec.get("paints", []))
+    for g_ in spec.get("garments", []):           # head wear (cast 4): garment shapes marked part="Head" grow with it
+        qs += [q for k_ in ("extra", "extra_after", "region", "paints") for q in g_.get(k_, [])]
+    for q in qs:
+        if q.part == "Head":
+            q.fn = (lambda p, f0=q.fn: hs * f0((p - SH - HO) / hs + HO))
+            q.lo, q.hi = HO + (q.lo - HO) * hs + SH, HO + (q.hi - HO) * hs + SH
+    return hs, HO, SH
 
 
 def lin(h):
@@ -637,26 +698,19 @@ def frame_from_normal(n):
 # ------------------------------------------------------------------ character assembly
 
 def build(name):
+    PIV = set_frame(name)
     spec = CAST[name]()
+    if os.environ.get("K3D_NAKED"):               # the bare body: no clothes, no buttons (body studies)
+        spec["garments"] = []
+        spec["rigid"] = [it for it in spec.get("rigid", []) if it.get("part", "Head") == "Head"]
     bpy.ops.wm.read_factory_settings(use_empty=True)
     col = bpy.data.collections.new("K3D")
     bpy.context.scene.collection.children.link(col)
     prims = list(spec["prims"])
-    # big-head proportions: everything that belongs to the head grows about the neck
-    hs, HO = spec.get("head_scale", 1.26), np.array([0, 0, 2.62])
-    for q in prims + list(spec.get("paints", [])):
-        if q.part == "Head":
-            q.fn = (lambda p, f0=q.fn: hs * f0((p - HO) / hs + HO))
-            q.lo, q.hi = HO + (q.lo - HO) * hs, HO + (q.hi - HO) * hs
-
-    for g_ in spec.get("garments", []):           # head wear (cast 4): garment shapes marked part="Head" grow with it
-        for q in [q for k_ in ("extra", "extra_after", "region", "paints") for q in g_.get(k_, [])]:
-            if q.part == "Head":
-                q.fn = (lambda p, f0=q.fn: hs * f0((p - HO) / hs + HO))
-                q.lo, q.hi = HO + (q.lo - HO) * hs, HO + (q.hi - HO) * hs
+    hs, HO, SH = grow_head(spec)
 
     def hp(p):
-        return HO + (np.array(p, float) - HO) * hs
+        return HO + (np.array(p, float) - HO) * hs + SH
     base_f = lambda p: field(prims, p)                                        # noqa: E731
 
     def surf_y(x, z):
@@ -759,7 +813,7 @@ def build(name):
         fl = getattr(q, "flap", None)
         if not fl:
             continue
-        inv = (lambda p: (p - HO) / hs + HO) if q.part == "Head" else (lambda p: p)
+        inv = (lambda p: (p - SH - HO) / hs + HO) if q.part == "Head" else (lambda p: p)
         own = [i] + [k_ for k_, q2 in enumerate(adds) if getattr(q2, "flap_of", None) == fl["name"]]   # fins, tufts
         fw = mem[:, own].sum(1) / mem.sum(1) * smoothstep(fl.get("t0", 0.16), 1.0, fl["tfn"](inv(V)))
         for _ in range(6):
@@ -995,9 +1049,9 @@ def build(name):
     bpy.ops.object.mode_set(mode="EDIT")
     for pn in PARTS:
         eb = arm_d.edit_bones.new(pn)
-        eb.head = PIVOT[pn]
-        eb.tail = Vector(PIVOT[pn]) + Vector((0, 0.3, 0))
-        eb.matrix = Matrix.Translation(PIVOT[pn])
+        eb.head = PIV[pn]
+        eb.tail = Vector(PIV[pn]) + Vector((0, 0.3, 0))
+        eb.matrix = Matrix.Translation(PIV[pn])
         if pn != "Torso":
             eb.parent = arm_d.edit_bones["Torso"]
     for fl in flaps:                              # flap bones: children of their part, rest = identity at the root
@@ -1305,7 +1359,7 @@ def build(name):
     hand = V[(Wt[:, PARTS.index("Right Arm")] > 0.5)]
     hz = float(hand[:, 2].min())
     fist = hand[hand[:, 2] < hz + 0.3].mean(0)
-    av = dict(name=name, rig="R6", height=1.0, style="kids3d", blend="character.blend", pivots=PIVOT,
+    av = dict(name=name, rig="R6", height=1.0, style="kids3d", blend="character.blend", pivots=PIV,
               parts={}, accessories=[],
               boxes={pn: bbox(Wt[:, PARTS.index(pn)] > 0.5) for pn in PARTS},
               fist=[float(fist[0]), float(fist[1]), hz],
@@ -1313,6 +1367,7 @@ def build(name):
     if flaps:                                     # secondary-motion hooks: vertex group = bone name, child of "parent"
         av["flaps"] = {fl["name"]: {k_: v for k_, v in fl.items() if k_ != "name"} for fl in flaps}
     json.dump(av, open(old, "w"), indent=1)
+    os.makedirs(SPECS, exist_ok=True)
     json.dump(dict(name=name, role=spec["role"], style="kids3d", height=1.0),
               open(os.path.join(SPECS, name + ".json"), "w"), indent=2)
     for blk in (bpy.data.objects, bpy.data.meshes):
@@ -1335,15 +1390,20 @@ def limbs(arm_r=0.235, leg_r=0.34, hand=(0.24, 0.27, 0.26), foot=(0.31, 0.44, 0.
     Rest pose: arms hang a little outward. arm_len 1.08 (2026-12-23): raised hands reach past the big head.
     K3D_OLD_HANDS=1 builds the first mitten hands and arm length."""
     old = bool(os.environ.get("K3D_OLD_HANDS"))
+    o_ = FR.get("limbs", {})                 # this friend's own limbs win over the design's call
+    arm_r, leg_r, hand, foot = o_.get("arm_r", arm_r), o_.get("leg_r", leg_r), o_.get("hand", hand), o_.get("foot", foot)
+    arm_out, leg_x, arm_len = o_.get("arm_out", arm_out), o_.get("leg_x", leg_x), o_.get("arm_len", arm_len)
+    ball, ball_in, ankle_z, leg_top = (o_.get("ball", (0.3, 0.27, 0.27)), o_.get("ball_in", 0.1), o_.get("ankle_z", 0.3),
+                                       o_.get("leg_top", 0.1))
     al = arm_len or (1.0 if old else 1.08)
     out = []
     for sx in (-1, 1):
         A, L = side(sx) + " Arm", side(sx) + " Leg"
-        sh = np.array([sx * 0.68, 0.0, 2.2])
+        sh = np.array([sx * fv("sh_x"), 0.0, fv("sh_z")])
         el = sh + np.array([sx * arm_out * 0.55, 0.03, -0.46]) * al
         wr = sh + np.array([sx * arm_out, 0.09, -0.86]) * al
         hd = wr + np.array([sx * 0.03, 0.03, -0.16])
-        out.append(ell(sh + np.array([-sx * 0.1, 0, 0.0]), (0.3, 0.27, 0.27), part="Torso", col=col, k=0.12,
+        out.append(ell(sh + np.array([-sx * ball_in, 0, 0.0]), ball, part="Torso", col=col, k=0.12,
                        tag="shoulder"))
         if not old and not os.environ.get("K3D_ARM_FUSED"):
             # the arm lies in its own groove (2026-12-23): below the armpit the body is carved back a little
@@ -1372,9 +1432,11 @@ def limbs(arm_r=0.235, leg_r=0.34, hand=(0.24, 0.27, 0.26), foot=(0.31, 0.44, 0.
                 c = hd + np.array([sx * math.sin(a_) * hx * 0.6, math.cos(a_) * hy * 0.58, -hz * 0.42])
                 out.append(ell(c, (hx * 0.41, hy * 0.38, hz * 0.6), rot=(0, 0, -sx * deg), part=A, col=hand_col or col,
                                k=0.022, tag="finger"))
-        hp = np.array([sx * 0.42, 0.0, 0.8])
-        an = np.array([sx * leg_x, 0.02, 0.3])
-        out += [cone(hp + np.array([0, 0, 0.1]), an, leg_r * 1.05, leg_r * 0.86, part=L, col=col, k=0.1, tag="leg"),
+        hp = np.array([sx * fv("hip_x"), 0.0, fv("hip_z")])
+        if FR:                                   # a thick leg's round end must not go through the ground
+            ankle_z = max(ankle_z, leg_r * 0.86 + 0.01)
+        an = np.array([sx * leg_x, 0.02, ankle_z])
+        out += [cone(hp + np.array([0, 0, leg_top]), an, leg_r * 1.05, leg_r * 0.86, part=L, col=col, k=0.1, tag="leg"),
                 ell(np.array([sx * (leg_x + 0.02), 0.2, foot[2]]), foot, rot=(0, 0, -sx * 8), part=L,
                     col=foot_col or col, k=0.1, tag="foot")]
         for t in range(toes):
@@ -1414,6 +1476,10 @@ def arm_weights(Pt, Wm, axes):
 
 def neck(r=0.4, **kw):
     """A short thick neck so the head never sits on a stick."""
+    o_ = FR.get("neck")
+    if o_:                                        # this friend's own neck: (y, z) of both ends and the two radii
+        return [cone((0, o_["y0"], o_["z0"]), (0, o_["y1"], o_["z1"]), o_["r0"], o_["r1"], part="Torso", k=o_.get("k", 0.15),
+                     tag="neck", **kw)]
     return [cone((0, 0.0, 2.3), (0, 0.04, 2.9), r, r * 1.1, part="Torso", k=0.15, tag="neck", **kw)]
 
 
@@ -1426,15 +1492,67 @@ def hpaint(c, r, col, edge=0.05, alpha=1.0, rot=(0, 0, 0)):
     return ell(c, r, rot=rot, op="paint", col=col, edge=edge, alpha=alpha, part="Head")
 
 
+# ------------------------------------------------------------------ each friend's own body (K3D_BODY=1)
+# Step 1 of the body types (2026-12-23, studio/study/2026-12-23-body-types.md): only the bare grey body is designed.
+# Keys: sh_x sh_z (shoulder joint), hip_x hip_z (hip joint), head_z (neck joint), top_z; torso = (centre, radii, blend)
+# shapes in place of the design's three; limbs / neck = values for limbs() and neck(); head = scale on top of the
+# design's head scale and a shift; map = how wide and deep the torso is against the shared one (for bp()).
+BODY = {
+    # healthy middle: the frame, legs and hips stay (the run is approved); the belly sits a little less forward
+    # and the chest is a little fuller
+    "nubi": dict(
+        torso=[((0, 0.02, 1.5), (0.7, 0.6, 0.8), 0.1), ((0, 0.10, 1.38), (0.6, 0.53, 0.55), 0.2),
+               ((0, 0.03, 2.16), (0.53, 0.46, 0.44), 0.25)]),
+    # small chubby pear: narrow round shoulders, widest low at the hips, very short thick legs, feet wide apart
+    "moko": dict(
+        sh_x=0.46, sh_z=1.80, hip_x=0.50, hip_z=0.62, head_z=2.17,
+        torso=[((0, 0.04, 1.02), (1.0, 0.84, 0.53), 0.1), ((0, 0.24, 1.04), (0.76, 0.72, 0.54), 0.3),
+               ((0, 0.02, 1.46), (0.52, 0.5, 0.5), 0.4), ((0, 0.0, 1.80), (0.35, 0.33, 0.34), 0.25)],
+        limbs=dict(arm_r=0.27, leg_r=0.43, hand=(0.26, 0.29, 0.27), foot=(0.37, 0.46, 0.2), arm_len=0.84, arm_out=0.66,
+                   leg_x=0.54, ball=(0.28, 0.26, 0.26)),
+        neck=dict(y0=0.0, z0=1.9, y1=0.04, z1=2.5, r0=0.42, r1=0.46),
+        head=dict(shift=(0, 0, -0.38)), map=dict(wx=1.25, wy=1.28),
+        tail=dict(pts=((0, -0.5, 0.96), (0, -1.22, 0.58), (0, -1.66, 0.76)), r=(0.46, 0.28, 0.11),
+                  plates=((1.84, 0.16), (1.56, 0.17), (1.26, 0.16)))),
+    # smallest and slim: small sloping shoulders, fine arms and legs, feet together, leaning a little forward
+    "lolo": dict(
+        sh_x=0.44, sh_z=2.06, hip_x=0.30, hip_z=0.87, head_z=2.48,
+        torso=[((0, 0.03, 1.46), (0.53, 0.45, 0.72), 0.1), ((0, 0.08, 1.30), (0.48, 0.43, 0.48), 0.2),
+               ((0, 0.05, 2.04), (0.36, 0.33, 0.36), 0.25)],
+        limbs=dict(arm_r=0.165, leg_r=0.235, hand=(0.19, 0.215, 0.21), foot=(0.25, 0.37, 0.165), arm_len=1.08,
+                   arm_out=0.40, leg_x=0.31, ball=(0.22, 0.2, 0.2), ball_in=0.08),
+        neck=dict(y0=0.04, z0=2.1, y1=0.06, z1=2.8, r0=0.30, r1=0.33),
+        head=dict(shift=(0, 0.04, -0.07)), map=dict(wx=0.74, wy=0.78), tail_scale=0.74, tail_move=(0, 0.06, 0.04)),
+    # long and lean: straight shoulders a little wider than the hips, long legs, long arms, the long neck
+    "tali": dict(
+        sh_x=0.58, sh_z=2.32, hip_x=0.30, hip_z=1.03, head_z=2.69,
+        torso=[((0, 0.02, 1.68), (0.52, 0.45, 0.76), 0.1), ((0, 0.08, 1.52), (0.46, 0.42, 0.5), 0.2),
+               ((0, 0.0, 2.30), (0.44, 0.36, 0.36), 0.25)],
+        limbs=dict(arm_r=0.18, leg_r=0.26, hand=(0.2, 0.23, 0.22), foot=(0.26, 0.38, 0.18), arm_len=1.4, arm_out=0.34,
+                   leg_x=0.31, ball=(0.24, 0.22, 0.22), ball_in=0.08),
+        head=dict(shift=(0, 0, 0.14)), map=dict(wx=0.76, wy=0.76), neck_r=(0.36, 0.34, 0.31, 0.28),
+        tail_move=(0, 0.06, 0.16)),
+    # biggest round barrel: widest at the middle of the belly, broad sturdy shoulders, feet firmly under them
+    "mellow": dict(
+        sh_x=1.08, sh_z=2.26, hip_x=0.56, hip_z=0.78, head_z=2.69,
+        torso=[((0, 0.04, 1.60), (1.08, 0.94, 0.94), 0.1), ((0, 0.08, 1.55), (1.0, 0.92, 0.7), 0.2),
+               ((0, 0.05, 2.14), (1.06, 0.86, 0.6), 0.3)],
+        limbs=dict(arm_r=0.32, leg_r=0.45, hand=(0.31, 0.34, 0.32), foot=(0.42, 0.54, 0.22), arm_len=1.13, arm_out=0.45,
+                   leg_x=0.58, ball=(0.36, 0.33, 0.33), ball_in=0.12),
+        neck=dict(y0=0.0, z0=2.4, y1=0.06, z1=3.0, r0=0.66, r1=0.7),
+        head=dict(scale=1.3, shift=(0, 0.06, 0.14)), map=dict(wx=1.5, wy=1.5)),
+}
+
+
 # ------------------------------------------------------------------ the four friends
 
 def nubi():
     """Cream puppy: floppy caramel ears, a caramel patch over one eye, red knitted scarf, mustard overall shorts."""
     cream, car, pad, white = "#F8E4C4", "#D08A52", "#F2B0A0", "#FCF2E2"
-    P = [ell((0, 0.02, 1.5), (0.7, 0.6, 0.8), part="Torso", tag="torso"),
-         ell((0, 0.14, 1.38), (0.6, 0.55, 0.55), part="Torso", k=0.2, tag="torso"),
-         ell((0, 0.0, 2.2), (0.5, 0.42, 0.42), part="Torso", k=0.25, tag="torso"),
-         # head: a wide soft skull, chubby cheeks, a short muzzle
+    P = torso_of([ell((0, 0.02, 1.5), (0.7, 0.6, 0.8), part="Torso", tag="torso"),
+                  ell((0, 0.14, 1.38), (0.6, 0.55, 0.55), part="Torso", k=0.2, tag="torso"),
+                  ell((0, 0.0, 2.2), (0.5, 0.42, 0.42), part="Torso", k=0.25, tag="torso")])
+    P += [  # head: a wide soft skull, chubby cheeks, a short muzzle
          ell((0, 0.0, 3.46), (1.1, 0.98, 0.95), part="Head", k=0.1, tag="head"),
          ell((0, 0.2, 3.1), (0.95, 0.72, 0.56), part="Head", k=0.25, tag="head"),
          ell((0, 0.8, 3.1), (0.46, 0.4, 0.33), part="Head", k=0.22, tag="muzzle")]
@@ -1479,6 +1597,7 @@ def nubi():
     # caramel from the root, set just under the waistband, leaning a little to one side. NUBI_TAIL=stick builds the first one (a straight brown cone)
     TAIL = [(0, -0.3, 1.36), (0, -0.6, 1.35), (0.06, -0.84, 1.43), (0.2, -0.97, 1.63), (0.36, -0.97, 1.84),
             (0.47, -0.88, 1.97)]
+    TAIL = [bp(p_) for p_ in TAIL]
     if os.environ.get("NUBI_TAIL") == "stick":
         P += [cone((0, -0.5, 1.05), (0, -0.92, 1.5), 0.15, 0.1, part="Torso", col=car, k=0.1, tag="tail")]
     else:
@@ -1534,10 +1653,11 @@ def nubi():
 def moko():
     """Mint baby dinosaur: blunt snout, coral back plates, thick short tail, three-toed feet, blue overalls."""
     mint, coral, belly, dark = "#7FD8B4", "#FF8870", "#FFF2C2", "#4FB890"
-    P = [ell((0, 0.02, 1.48), (0.74, 0.64, 0.8), part="Torso", tag="torso"),
-         ell((0, 0.2, 1.32), (0.64, 0.58, 0.56), part="Torso", k=0.2, tag="torso"),          # round tummy
-         ell((0, 0.0, 2.2), (0.5, 0.42, 0.42), part="Torso", k=0.25, tag="torso"),
-         # head: tall dome, wide jaw, short blunt snout
+    P = torso_of([ell((0, 0.02, 1.48), (0.74, 0.64, 0.8), part="Torso", tag="torso"),
+                  ell((0, 0.2, 1.32), (0.64, 0.58, 0.56), part="Torso", k=0.2, tag="torso"),          # round tummy
+                  ell((0, 0.0, 2.2), (0.5, 0.42, 0.42), part="Torso", k=0.25, tag="torso")])
+    torso_f = (lambda p, T=list(P): field(T, p))                                # noqa: E731
+    P += [  # head: tall dome, wide jaw, short blunt snout
          ell((0, -0.05, 3.52), (1.02, 0.95, 0.9), part="Head", k=0.1, tag="head"),
          ell((0, 0.25, 3.08), (0.92, 0.8, 0.55), part="Head", k=0.28, tag="head"),
          ell((0, 0.78, 3.08), (0.62, 0.5, 0.4), part="Head", k=0.25, tag="muzzle")]
@@ -1561,17 +1681,35 @@ def moko():
         a_ = math.radians(2 + i_ * 10.5)
         pt = hc + np.array([0, -math.sin(a_) * hr[1], math.cos(a_) * hr[2]])
         P.append(ell(pt, (0.06, 0.12, 0.12), part="Head", col=coral, k=0.08, tag="plate"))
-    for (y, z, ty, tz, r) in ((-0.5, 2.22, -0.82, 2.36, 0.17), (-0.6, 1.9, -0.93, 1.98, 0.17),
-                              (-0.64, 1.58, -0.95, 1.6, 0.16)):
-        P.append(cone((0, y, z), (0, ty, tz), r, 0.055, flat=(0.4, 1, 1), part="Torso", col=coral, k=0.07, tag="plate"))
-    P += [cone((0, -0.4, 1.05), (0, -1.05, 0.72), 0.36, 0.24, part="Torso", k=0.16, tag="tail"),
-          cone((0, -1.05, 0.72), (0, -1.5, 0.92), 0.24, 0.1, part="Torso", k=0.1, tag="tail"),
-          cone((0, -0.78, 1.0), (0, -0.92, 1.26), 0.15, 0.05, flat=(0.4, 1, 1), part="Torso", col=coral, k=0.07,
-               tag="plate"),
-          cone((0, -1.08, 0.9), (0, -1.26, 1.1), 0.12, 0.045, flat=(0.4, 1, 1), part="Torso", col=coral, k=0.06,
-               tag="plate"),
-          cone((0, -1.32, 0.9), (0, -1.46, 1.05), 0.09, 0.04, flat=(0.4, 1, 1), part="Torso", col=coral, k=0.05,
-               tag="plate")]
+    if FR.get("tail"):
+        # his own body (2026-12-23): the back plates sit on the new back (found on the torso shapes), and the tail
+        # grows thick out of the wide hips, low, and thins to the tip
+        ys_ = np.linspace(0.0, -1.6, 321)
+        for i_, (z, r) in enumerate(FR["tail"]["plates"]):
+            y = float(ys_[np.argmax(torso_f(np.stack([np.zeros(321), ys_, np.full(321, z)], 1)) > 0)])
+            P.append(cone((0, y + 0.12, z), (0, y - 0.3, z + (0.12, 0.07, 0.02)[min(i_, 2)]), r, 0.055, flat=(0.4, 1, 1),
+                          part="Torso", col=coral, k=0.07, tag="plate"))
+        (t0, t1, t2), (r0, r1, r2) = FR["tail"]["pts"], FR["tail"]["r"]
+        t0, t1, t2 = np.array(t0, float), np.array(t1, float), np.array(t2, float)
+        P += [cone(t0, t1, r0, r1, part="Torso", k=0.2, tag="tail"), cone(t1, t2, r1, r2, part="Torso", k=0.1, tag="tail")]
+        for (seg, u, r) in (((t0, t1), 0.55, 0.15), ((t1, t2), 0.12, 0.12), ((t1, t2), 0.62, 0.09)):
+            c = seg[0] + (seg[1] - seg[0]) * u
+            rad = (r0 + (r1 - r0) * u) if seg[0] is t0 else (r1 + (r2 - r1) * u)
+            P.append(cone(c + np.array([0, 0, rad - 0.08]), c + np.array([0, -0.14, rad + 0.2 * r / 0.15]), r, 0.045,
+                          flat=(0.4, 1, 1), part="Torso", col=coral, k=0.06, tag="plate"))
+    else:
+        for (y, z, ty, tz, r) in ((-0.5, 2.22, -0.82, 2.36, 0.17), (-0.6, 1.9, -0.93, 1.98, 0.17),
+                                  (-0.64, 1.58, -0.95, 1.6, 0.16)):
+            P.append(cone((0, y, z), (0, ty, tz), r, 0.055, flat=(0.4, 1, 1), part="Torso", col=coral, k=0.07,
+                          tag="plate"))
+        P += [cone((0, -0.4, 1.05), (0, -1.05, 0.72), 0.36, 0.24, part="Torso", k=0.16, tag="tail"),
+              cone((0, -1.05, 0.72), (0, -1.5, 0.92), 0.24, 0.1, part="Torso", k=0.1, tag="tail"),
+              cone((0, -0.78, 1.0), (0, -0.92, 1.26), 0.15, 0.05, flat=(0.4, 1, 1), part="Torso", col=coral, k=0.07,
+                   tag="plate"),
+              cone((0, -1.08, 0.9), (0, -1.26, 1.1), 0.12, 0.045, flat=(0.4, 1, 1), part="Torso", col=coral, k=0.06,
+                   tag="plate"),
+              cone((0, -1.32, 0.9), (0, -1.46, 1.05), 0.09, 0.04, flat=(0.4, 1, 1), part="Torso", col=coral, k=0.05,
+                   tag="plate")]
     P += limbs(arm_r=0.24, leg_r=0.35, foot=(0.33, 0.42, 0.2), toes=3, toe_col="#FFF6DC") + neck(0.4)
     paints = [ell((0, 0.55, 1.38), (0.52, 0.45, 0.62), op="paint", col=belly, edge=0.05)]
     paints += blush(0.86, 0.75, 3.08, "#FF8A9A", 0.42)
@@ -1615,10 +1753,10 @@ LOLO_EYES = {
 def lolo():
     """Pink axolotl: wide flat head, eyes far apart, three frilly gill stalks each side, a tail fin, lemon dress."""
     pink, gill, light, fin = "#FFB4CF", "#FF5F9E", "#FFE3EE", "#FF8FBC"
-    P = [ell((0, 0.02, 1.52), (0.62, 0.54, 0.78), part="Torso", tag="torso"),
-         ell((0, 0.1, 1.36), (0.56, 0.5, 0.52), part="Torso", k=0.2, tag="torso"),
-         ell((0, 0.0, 2.2), (0.46, 0.4, 0.42), part="Torso", k=0.25, tag="torso"),
-         # head: wide and a little flat, with a broad smiling snout and a soft chin
+    P = torso_of([ell((0, 0.02, 1.52), (0.62, 0.54, 0.78), part="Torso", tag="torso"),
+                  ell((0, 0.1, 1.36), (0.56, 0.5, 0.52), part="Torso", k=0.2, tag="torso"),
+                  ell((0, 0.0, 2.2), (0.46, 0.4, 0.42), part="Torso", k=0.25, tag="torso")])
+    P += [  # head: wide and a little flat, with a broad smiling snout and a soft chin
          ell((0, 0.0, 3.32), (1.34, 0.95, 0.74), part="Head", k=0.1, tag="head"),
          ell((0, 0.12, 2.98), (0.84, 0.7, 0.46), part="Head", k=0.25, tag="head"),
          ell((0, 0.5, 3.16), (0.86, 0.62, 0.48), part="Head", k=0.3, tag="muzzle")]
@@ -1641,9 +1779,17 @@ def lolo():
     # the tail (2026-12-23): grows thick out of the hips and thins to the tip; a soft wavy fin runs along its top
     # and round the end (it was a flat paddle that showed as a thin line from behind)
     LTAIL = [(0, -0.3, 1.14), (0, -0.72, 1.04), (0.0, -1.12, 0.98), (0.03, -1.48, 1.08), (0.07, -1.74, 1.3)]
-    P.append(tube(LTAIL, (0.33, 0.29, 0.22, 0.15, 0.085), part="Torso", k=0.14, tag="tail", name="Tail", t0=0.25))
+    ts_, to_ = FR.get("tail_scale", 1.0), np.array(FR.get("tail_move", (0.0, 0.0, 0.0)))   # her own body: a finer tail
+    if FR:
+        LTAIL = [tuple(np.array(LTAIL[0]) + to_ + (np.array(p_) - np.array(LTAIL[0])) * (1, ts_ ** 0.5, ts_ ** 0.5))
+                 for p_ in LTAIL]
+    P.append(tube(LTAIL, tuple(r_ * ts_ for r_ in (0.33, 0.29, 0.22, 0.15, 0.085)), part="Torso", k=0.14, tag="tail",
+                  name="Tail", t0=0.25))
     for (y, z, ry, rz, tilt) in ((-0.86, 1.3, 0.2, 0.15, -8), (-1.16, 1.3, 0.2, 0.2, -4), (-1.46, 1.38, 0.19, 0.22, 14),
                                  (-1.74, 1.56, 0.15, 0.2, 34), (-1.84, 1.3, 0.12, 0.14, 80)):
+        if FR:
+            y, z = (np.array([0, -0.3, 1.14]) + to_ + (np.array([0, y, z]) - np.array([0, -0.3, 1.14])) * ts_ ** 0.5)[1:]
+            ry, rz = ry * ts_ ** 0.5, rz * ts_ ** 0.5
         P.append(ell((0.04, y, z), (0.085, ry, rz), rot=(tilt, 0, 0), part="Torso", col=fin, k=0.07, tag="tail"))
         P[-1].flap_of = "Tail"
     paints = [ell((0, 0.5, 1.4), (0.44, 0.4, 0.56), op="paint", col=light, edge=0.06),
@@ -1676,10 +1822,10 @@ def mellow():
     front (no nose pad), tiny round ears set high and back, small sleepy eyes high and wide apart, a barrel body,
     a moss-green knitted jumper and a daisy."""
     car, light, dark = "#C48D56", "#E2BF94", "#8E5E36"
-    P = [ell((0, 0.02, 1.5), (0.88, 0.76, 0.86), part="Torso", tag="torso"),                     # barrel
-         ell((0, 0.12, 1.3), (0.8, 0.7, 0.6), part="Torso", k=0.2, tag="torso"),
-         ell((0, 0.0, 2.15), (0.66, 0.56, 0.48), part="Torso", k=0.3, tag="torso"),
-         # head: a round skull flowing into a long, blunt, forward snout (all round shapes, no flat faces)
+    P = torso_of([ell((0, 0.02, 1.5), (0.88, 0.76, 0.86), part="Torso", tag="torso"),                     # barrel
+                  ell((0, 0.12, 1.3), (0.8, 0.7, 0.6), part="Torso", k=0.2, tag="torso"),
+                  ell((0, 0.0, 2.15), (0.66, 0.56, 0.48), part="Torso", k=0.3, tag="torso")])
+    P += [  # head: a round skull flowing into a long, blunt, forward snout (all round shapes, no flat faces)
          ell((0, -0.2, 3.42), (0.9, 0.86, 0.66), part="Head", k=0.1, tag="head"),         # flat-topped
          box((0, 0.62, 3.2), (0.44, 0.8, 0.42), 0.3, part="Head", k=0.1, tag="muzzle"),          # long soft block
          ell((0, 0.25, 3.0), (0.7, 0.8, 0.38), part="Head", k=0.3, tag="head")]                   # soft jaw

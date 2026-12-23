@@ -116,9 +116,10 @@ def sleeve_cuts(top=1.56, x0=1.08, x1=1.3, r0=0.3, r1=0.34):
 def tali():
     """Giraffe: the neck is part of the head joint, so it bends from the shoulders like a real neck."""
     sand, patch, cream, hoof, pink = "#F6CC78", "#C4803F", "#FCE9C2", "#8A5A36", "#F7B7A3"
-    P = torso(0.66, 0.58)
-    P += [K.cone((0, 0.0, 2.2), (0, 0.02, 2.62), 0.42, 0.4, part="Torso", k=0.15, tag="neck"),
-          K.cone((0, 0.0, 2.45), (0, 0.1, 3.62), 0.34, 0.31, part="Head", k=0.12, tag="neck"),
+    P = K.torso_of(torso(0.66, 0.58))
+    nr_ = K.FR.get("neck_r", (0.42, 0.4, 0.34, 0.31))                 # her own body: a finer neck
+    P += [K.cone(K.bp((0, 0.0, 2.2)), K.bp((0, 0.02, 2.62)), nr_[0], nr_[1], part="Torso", k=0.15, tag="neck"),
+          K.cone((0, 0.0, 2.45), (0, 0.1, 3.62), nr_[2], nr_[3], part="Head", k=0.12, tag="neck"),
           K.ell((0, 0.12, 4.14), (1.0, 0.9, 0.84), part="Head", k=0.12, tag="head"),
           K.ell((0, 0.3, 3.84), (0.8, 0.66, 0.5), part="Head", k=0.25, tag="head"),
           K.ell((0, 0.84, 3.78), (0.56, 0.5, 0.38), part="Head", k=0.22, tag="muzzle")]
@@ -132,8 +133,12 @@ def tali():
                     tag="mane"))
     # tail (2026-12-23): a thin stem out of the back of the dress that hangs down to a dark tuft
     TT = [(0, -0.3, 1.4), (0, -0.78, 1.42), (0.02, -1.06, 1.32), (0.05, -1.2, 1.08), (0.08, -1.24, 0.82)]
+    tm_ = np.array(K.FR.get("tail_move", (0.0, 0.0, 0.0)))            # her own body: the tail root follows the hips
+    if K.FR:
+        TT = [tuple(np.array(p_) + tm_) for p_ in TT]
     P += [K.tube(TT, (0.1, 0.085, 0.07, 0.06, 0.055), part="Torso", k=0.06, tag="tail", name="Tail", t0=0.3),
-          K.ell((0.09, -1.25, 0.66), (0.12, 0.13, 0.2), rot=(6, 0, 0), part="Torso", col=patch, k=0.05, tag="tail")]
+          K.ell(np.array((0.09, -1.25, 0.66)) + tm_, (0.12, 0.13, 0.2), rot=(6, 0, 0), part="Torso", col=patch, k=0.05,
+                tag="tail")]
     P[-1].flap_of = "Tail"
     P += limbs(arm_r=0.215, leg_r=0.3, foot=(0.29, 0.4, 0.19), foot_col=hoof)
     paints = [paint((0, 0.55, 1.4), (0.46, 0.4, 0.56), cream, 0.08, 0.9),
