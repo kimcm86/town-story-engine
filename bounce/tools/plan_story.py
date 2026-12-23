@@ -890,7 +890,7 @@ def build_beat(plan, i):
                 if d.get("dx") or d.get("dy"):           # take-off moment as the block jump (t + 5 frames).
                     to_ = (a.value("root.x", t) + d.get("dx", 0.0), a.value("root.y", t) + d.get("dy", 0.0))
                 KJ.splash_jump(a, max(0.0, t + 5 * F - KJ.CROUCH), height=d.get("height") or 0.9, scene=S, to=to_,
-                               splash=False, spread=d.get("spread", 0.45), open=d.get("open", 14.0))    # arms narrow: friends jump in a row
+                               splash=False, spread=d.get("spread", 0.45), open=d.get("open", 14.0), fwd=d.get("fwd", 0.0))    # arms narrow: friends jump in a row
             else:
                 J.jump(a, t, dx=d.get("dx", 0.0), dy=d.get("dy", 0.0), scene=S,
                        height=d.get("height") if a.size == 1.0 else (d.get("height") or J.P["clearance"]) * a.size)
