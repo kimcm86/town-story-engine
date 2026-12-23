@@ -205,7 +205,7 @@ beats = [
     F("lolo", "joy_open"), {"who": "lolo", "do": "resolve", "at": 1.2, "face": "grin_open"},
     Wk("mellow", [LX["mellow"], 40], 0, **TH), F("mellow", "happy")],
    [sh({"x": PUD[0], "y": PUD[1]}, "온몸 · 아주 낮고 가깝게 · 멈춘 카메라", "",
-       size=0.46, height="ground", az=-76, el=1, pass_by=True)],
+       size=0.54, height="ground", az=-76, el=1, pass_by=True)],
    props=[PUDDLE], still_ok=True, acting={"listen": False}),
  # 7
  B(7, {"moko": FROM([6.0, 23.5], [15.2, 30.6], 1.4)},
@@ -230,9 +230,9 @@ beats = [
  # 10  gag 3: leap in, down into the sand (only the top of the head and the ears), pop up
  B(10, {"nubi": [15.7, 49.25, -84], "mellow": [LX["mellow"], MY[10], 0]},
    [{"who": "nubi", "do": "leap", "to": [SND[0] - 0.4, SND[1]], "at": "w1-0.05", "height": 1.7},
-    {"who": "nubi", "do": "sink", "to": float(os.environ.get("SINK", 3.0)), "at": float(os.environ.get("SINK_T", 0.68)), "dur": float(os.environ.get("SINK_D", 0.3))},
-    {"who": "nubi", "do": "pop", "at": float(os.environ.get("SINK_T", 0.68)) + 0.52, "dur": float(os.environ.get("POP_D", 0.26))},
-    F("nubi", "joy_open"), F("nubi", "joy_open", float(os.environ.get("SINK_T", 0.68)) + 0.62), F("nubi", "joy_open", float(os.environ.get("SINK_T", 0.68)) + 0.8),
+    {"who": "nubi", "do": "sink", "to": float(os.environ.get("SINK", 3.0)), "at": float(os.environ.get("SINK_T", 0.64)), "dur": float(os.environ.get("SINK_D", 0.3))},
+    {"who": "nubi", "do": "pop", "at": float(os.environ.get("SINK_T", 0.64)) + float(os.environ.get("POP_O", 0.42)), "dur": float(os.environ.get("POP_D", 0.26))},
+    F("nubi", "joy_open"), F("nubi", "joy_open", float(os.environ.get("SINK_T", 0.64)) + 0.62), F("nubi", "joy_open", float(os.environ.get("SINK_T", 0.64)) + 0.8),
     Wk("mellow", [LX["mellow"], 60], 0, **TH), F("mellow", "happy")],
    [sh({"x": SND[0], "y": SND[1]}, "모래 턱 높이 · 멈춘 카메라", "",
        size=0.36, height="ground", az=-96, el=0, pass_by=True)],

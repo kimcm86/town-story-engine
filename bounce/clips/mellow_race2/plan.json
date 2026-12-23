@@ -932,7 +932,7 @@
      "name": "S09",
      "ko": "온몸 · 아주 낮고 가깝게 · 멈춘 카메라",
      "why": "",
-     "size": 0.46,
+     "size": 0.54,
      "height": "ground",
      "az": -76,
      "el": 1,
@@ -1255,13 +1255,13 @@
      "who": "nubi",
      "do": "sink",
      "to": 3.0,
-     "at": 0.68,
+     "at": 0.64,
      "dur": 0.3
     },
     {
      "who": "nubi",
      "do": "pop",
-     "at": 1.2000000000000002,
+     "at": 1.06,
      "dur": 0.26
     },
     {
@@ -1274,13 +1274,13 @@
      "who": "nubi",
      "do": "face",
      "face": "joy_open",
-     "at": 1.3
+     "at": 1.26
     },
     {
      "who": "nubi",
      "do": "face",
      "face": "joy_open",
-     "at": 1.48
+     "at": 1.44
     },
     {
      "who": "mellow",
