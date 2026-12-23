@@ -142,10 +142,15 @@ def tali():
     # tail (2026-12-23): a thin stem out of the back of the dress that hangs down to a dark tuft
     TT = [(0, -0.3, 1.4), (0, -0.78, 1.42), (0.02, -1.06, 1.32), (0.05, -1.2, 1.08), (0.08, -1.24, 0.82)]
     tm_ = np.array(K.FR.get("tail_move", (0.0, 0.0, 0.0)))            # her own body: the tail root follows the hips
+    tuft_, trot_ = np.array((0.09, -1.25, 0.66)) + tm_, (6, 0, 0)
     if K.FR:
         TT = [tuple(np.array(p_) + tm_) for p_ in TT]
+    if K.FR.get("tail_side"):      # her own body: the tail swings out to one side and the tuft turns up (it hung between the legs)
+        TT = [tuple(np.array(p_) + tm_) for p_ in ((0, -0.3, 1.4), (0.1, -0.7, 1.36), (0.4, -0.93, 1.2), (0.7, -0.98, 1.2),
+                                                    (0.9, -0.95, 1.42))]
+        tuft_, trot_ = np.array((0.96, -0.94, 1.58)) + tm_, (0, 20, 0)
     P += [K.tube(TT, (0.1, 0.085, 0.07, 0.06, 0.055), part="Torso", k=0.06, tag="tail", name="Tail", t0=0.3),
-          K.ell(np.array((0.09, -1.25, 0.66)) + tm_, (0.12, 0.13, 0.2), rot=(6, 0, 0), part="Torso", col=patch, k=0.05,
+          K.ell(tuft_, (0.12, 0.13, 0.2), rot=trot_, part="Torso", col=patch, k=0.05,
                 tag="tail")]
     P[-1].flap_of = "Tail"
     P += limbs(arm_r=0.215, leg_r=0.3, foot=(0.29, 0.4, 0.19), foot_col=hoof)
@@ -175,7 +180,8 @@ def tali():
     dots = [(x, y, z) for z, n, o in ((1.9, 8, 0.0), (1.55, 9, 0.5), (1.22, 10, 0.0))
             for (x, y) in [(math.sin((i + o) * 2 * math.pi / n), math.cos((i + o) * 2 * math.pi / n)) for i in range(n)]]
     cl_ = K.FR.get("cloth", {})                    # her own body: a straighter, slightly shorter dress
-    dress = dict(name="dress", kind="cloth", col=teal, over=["torso", "shoulder"], thick=0.05, skirt_legs=0.3,
+    dress = dict(name="dress", kind="cloth", col=teal, over=["torso", "shoulder"], thick=0.05,
+                 skirt_legs=cl_.get("skirt_legs", 0.3),
                  extra=[K.cone((0, 0.02, 1.75), (0, 0.02, 1.0 + cl_.get("hem", 0)), 0.6, cl_.get("flare", 0.96), k=0.25)],
                  region=[K.box((0, 0, 1.8 + 0.5 * cl_.get("hem", 0)), (0.93, 1.6, 0.85 - 0.5 * cl_.get("hem", 0)), 0.05,
                                op="add", k=0.04),

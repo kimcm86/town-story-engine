@@ -13,7 +13,7 @@ import bpy
 
 a = sys.argv[sys.argv.index("--") + 1:]
 out, face, items = a[0], a[1], [x.rsplit(":", 1) for x in a[2:]]
-SP, HT, PPU = 4.6, 6.2, 110
+SP, HT, PPU = float(os.environ.get("COL_SP", 4.6)), float(os.environ.get("COL_HT", 6.2)), int(os.environ.get("COL_PPU", 110))
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "blender"))
