@@ -550,7 +550,8 @@ A second style for original preschool (3-6) animal-friend stories. Same pipeline
     the ear / tail bones are untouched. Per-friend numbers: `assets/avatars_classic/<name>/toon.json`.
     `TOON_OPTS='{"friend_sat": 1.1}'` overrides numbers for a test.
   - Cost per frame on this 4-core CPU (EEVEE, 8 samples at 540x960, 16 samples + final quality at 720x1280):
-    @@TIMES@@
+    540x960: B 13.4 s, A (`kids_golden`) 18.1 s. 720x1280: B 30.4 s, A 34.0 s. (Three frames of
+    `scenes/lookcompare.py`, four friends in the meadow, measured 2026-12-23 between saved frames.) B is not slower.
   - Test: `LOOK=toon3d python bounce/run.py bounce/scenes/lookcompare.py --sheet-only --frames 25-27`.
     Proof pictures and clip: `studio/reviews/looks/standard/`. `toon2d` (flat picture-book look C) stays in the
     code as an experiment only: not finished, do not use it for a video.
