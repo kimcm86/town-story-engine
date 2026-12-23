@@ -830,7 +830,7 @@ character files are not changed, and the standing pose is the approved one). Joi
   `"arm_clear": {"up": 100, "out": 74, "elbow": 32}` (these are the defaults, `anim.ARM_CLEAR`). Nothing changes
   below `up` - 12 degrees (the approved run swings to 45). `KIDS_ARM_CLEAR=0` switches it off.
   `anim.arm_free(a, t0, t1, side)` exempts a hand that is meant to be at the head or above it. Exempt now:
-  poses `facepalm`, `think`, `hands_on_head`, `hands_on_face`, `headscrub`, `cover`, `scrub`, the kids `shock`
+  poses `facepalm`, `think`, `hands_on_head`, `hands_on_face`, `headscrub`, `cover`, `scrub`, the block `shock`
   (hands on the head), `eat`, `hold` (umbrella, popper), `selfie`, `high_five`, swing ropes, lying on the tummy.
   A "W" is wider than straight arms: keep cheering friends about 6 studs apart.
   Moves that ask for an arm above the shoulder (requested swing, degrees; all clamped unless exempt):
@@ -842,13 +842,31 @@ character files are not changed, and the standing pose is the approved one). Joi
 - Side hug: `{"who": "lolo", "do": "side_hug", "to": "mellow", "at": "w2"}` (both friends can do it): stand side
   by side 2.8-3.0 studs apart (the big heads just touch); the near arm goes behind the friend's back and wraps forward, the far arm comes
   across the chest, body and head lean in.
-- **The ritual: one, two, three (CEO, 2026-12-23; once in every film).** `{"who": "nubi", "do": "count3"}` for
-  each friend, in the beat whose line has the words "one", "two", "three" (times come from the words; override
-  with `"one": "w3"` etc.). Nod lowest on "one", crouch deepest on "two" and held until 2 frames before
-  "three", take-off on "three", landing lowest 2 frames after the contact and up in 9 frames. `"dy"` / `"to"`:
-  the hop carries them there; `"height"`: studs. Each friend is a little late and has its own size
-  (`ritual.OWN`: nubi 0, moko 0.06, lolo 0.10, mellow 0.15 s; mellow hops 0.7, moko 1.1). Arms stay below the
-  shoulder. Stand 4.6 studs or more apart.
+- **The ritual: one, two, three (CEO, 2026-12-23; once in every film).** `{"who": "nubi", "do": "count3",
+  "with": "mellow"}` for each friend, in the beat whose line has the words "one", "two", "three" (times come
+  from the words; override with `"one": "w3"` etc.). Everybody is on the same frame; friends differ only in
+  size (`ritual.OWN`: mellow hops 0.82, moko 1.1) and in how late the arms settle after the landing.
+  One: the head nods 30 degrees and the body bows 9, down in 6 frames, held 2-3 frames on the word, up in 6.
+  Two: the crouch, lowest on the word and held until 2 frames before "three": the head top comes down 20-22 %
+  of the height (knees 80, a 26 degree bow, squash 0.15), arms back, chin up so the face shows.
+  Three: take-off on the word, arms wide to the sides below the shoulder, both feet land, lowest 2 frames after
+  the contact, up in 9. Faces grow with the count: closed smile, pleased (`proud`), big eyes with the mouth
+  shut (`wide`), open laugh on "three" (`"faces": false` leaves the faces to the plan). `"with"`: the friend
+  they look at before "one" and after the landing. Three rising notes (`count1/2/3`, C-E-G) play on the words.
+  `"dy"` / `"to"`: the hop carries them there; `"height"`: studs. Stand 4.8 studs or more apart (3D distance).
+  Timing: 0.85 s between the words reads and can be copied (crouch held 18 frames); 0.5 s still works but the
+  crouch is held 11 frames. Leave 0.3 s before "one" in the same beat: the nod starts 6 frames before the word.
+- **Jump for friends with knees (2026-12-23).** `jump` on a kids3d friend is the kids jump (`kidjump`): knees
+  load, the face stays in view (head back 3 degrees, was 12), both feet land together under the body, lowest
+  2 frames after the contact, up in 9 frames. Default height 0.9 studs, arms narrow (`"spread": 0.45`; 1.0 =
+  the wide `splash` arms). `"kids": false` gives the old block jump.
+- **Shock for friends with big heads (2026-12-23).** Straight-up arms go into the head sides and the ears, so on
+  kids3d friends `shock` brings the hands up in front of the chest, under the cheeks, elbows bent 132
+  (`act.KIDS_SHOCK`); no exemption from the arm clamp is needed. Named poses reset the elbows.
+- **Start and stop (2026-12-23).** A start crouches 0.34 x hip height for 4 frames (head 8-9 % down) and
+  springs; a stop compresses 0.26 x (head 8 % down, lowest 3-4 frames after the bracing step) and the body
+  leans back 6 degrees more for 4 frames. Only at a start from standing and at a real stop: `from: "moving"` /
+  `through` runs are untouched.
 - Lesson work (2026-12-23, `studio/study/lessons/motion.md`): `surprise` has a 4-frame ready (was 2-3) and holds
   its pose 12 frames before `then` may start (`"big": true` = 24, `"hold": seconds`); a stop sinks once, lowest
   2-3 frames after the bracing foot lands, and is up 9 frames later; ears lie back 2 frames before arms that go
@@ -899,6 +917,9 @@ lens or touch a neighbour (`check` reports it). The old snappy `walk` (no `"moti
   other one higher), a low water sheet that opens under them, tiny droplets, one wide ripple at once and a second
   small ripple 0.3 s later (`bounce/render/kidfx.py`). The landing squash is softer and reads for 4-5 frames.
   `{"prop": "puddle_kids", "name": "puddle", "pos": [0, 0, 0]}` + `{"who": "lolo", "do": "splash", "at": "w1"}`
+- **Swing with the yoke seat.** `swing_set_kids_v` works with `swing` like `swing_set_kids` (same frame, seats
+  `swing_seatv_*`). The hands hold the bows at chest height, at one fixed point, and the elbows bend as the body
+  pumps (0-80 degrees); the hands do not slide.
 - **Swing.** Use the prop `swing_set_kids` in kids scenes: a frame sized for the friends (bar 9.9 up, 15 wide, seats
   at x -3.1 / +3.1 of the prop, round honey-wood posts). `sit` / `swing` on `"swing1"` / `"swing2"` work as before;
   stand the friend 1.5 studs in front of the seat. On this swing both hands hold the ropes out to the sides, a
