@@ -1,6 +1,6 @@
 """How alike are the bare bodies? (test list 1 and 2 of studio/study/2026-12-23-body-types.md, no Blender)
 
-    python3 tools/body_overlap.py [--old] [--vox 0.03] [--shift 10] [names...]      default: the five friends, new bodies
+    python3 tools/body_overlap.py [--old] [--clothed] [--vox 0.03] [--shift 10] [names...]      default: the five friends, new bodies
 
 Bodies are black shapes without head, ears, horns, gills, crest and tail (the neck stays, cut at the chin), arms
 hanging, feet on the ground. For every pair: shared area / joined area
@@ -26,9 +26,9 @@ if __name__ == "__main__":
     skip = {i for k in ("--vox", "--shift") if k in a for i in (a.index(k), a.index(k) + 1)}
     names = [v for i, v in enumerate(a) if i not in skip and not v.startswith("--")] or FIVE
     bodies = [bf.body(n, new) for n in names]
-    ov = bf.overlaps(bodies, vox=vox, shift=shift)
-    print("%s bodies, %d px, shift up to %d px. Limits: real size %.2f, equal height %.2f" %
-          ("new" if new else "old", 180, shift, LIMIT["real"], LIMIT["equal"]))
+    ov = bf.overlaps(bodies, vox=vox, shift=shift, cloth="--clothed" in a)
+    print("%s bodies%s, %d px, shift up to %d px. Limits: real size %.2f, equal height %.2f" %
+          ("new" if new else "old", " in their clothes" if "--clothed" in a else "", 180, shift, LIMIT["real"], LIMIT["equal"]))
     print("| pair | front real | side real | front equal | side equal | over |")
     print("|---|---|---|---|---|---|")
     bad = 0

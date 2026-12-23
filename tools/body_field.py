@@ -94,13 +94,51 @@ def _resample(F, a0, a1, c0, c1, ppu, half_w, height):
     return map_coordinates(np.minimum(F, 1.0), [gu, gv], order=1, mode="constant", cval=1.0)
 
 
-def silhouettes(b, ppu, vox=0.03, half_w=2.5, height=6.0, headless=True):
+def cloth_grid(b, D, xs, ys, zs):
+    """The same grid with the friend's clothes added (the builder's garment fields, fitted to this body)."""
+    k = K()
+    old_env = os.environ.pop("K3D_BODY", None)
+    if b["frame"]:
+        os.environ["K3D_BODY"] = "1"
+    try:
+        k.set_frame(b["name"])
+        spec = k.CAST[b["name"]]()
+        k.fit_clothes(spec)
+        k.grow_head(spec)
+        P = np.stack(np.meshgrid(xs, ys, zs, indexing="ij"), -1).reshape(-1, 3)
+        adds = [q for q in spec["prims"] if q.op == "add"]
+        for g_ in spec.get("garments", []):
+            sub = [q for q in adds if q.tag in g_["over"] or q.part in g_["over"]]
+            th = g_.get("thick", 0.05)
+            out = []
+            for i in range(0, len(P), 400000):
+                p = P[i:i + 400000]
+                d = k.field(sub, p) - th if sub else np.full(len(p), 1e3)
+                for q in g_.get("extra", []):
+                    d = k.smin(d, q.fn(p), q.k)
+                for q in g_.get("region", []):
+                    d = k.smax(d, q.fn(p) if q.op == "add" else -q.fn(p), q.k)
+                for q in g_.get("extra_after", []):
+                    d = k.smin(d, q.fn(p), q.k)
+                out.append(d)
+            D = np.minimum(D, np.concatenate(out).reshape(D.shape))
+    finally:
+        os.environ.pop("K3D_BODY", None)
+        if old_env is not None:
+            os.environ["K3D_BODY"] = old_env
+        k.set_frame(b["name"])
+    return D
+
+
+def silhouettes(b, ppu, vox=0.03, half_w=2.5, height=6.0, headless=True, cloth=False):
     """(front, side) bool pictures at ppu pixels per stud, the root axis in the middle column, the ground on the
     last row. The body is cut at the chin when headless. front: x across. side: y across (the friend looks right)."""
-    key = ("proj", vox, headless)
+    key = ("proj", vox, headless, cloth)
     if key not in b:
         prims = bare(b) if headless else b["prims"]
         D, xs, ys, zs = grid(prims, vox)
+        if cloth:
+            D = cloth_grid(b, D, xs, ys, zs)
         if headless:
             D = np.where(zs[None, None, :] > b["chin"], 1.0, D)
         b[key] = (D.min(1), D.min(0), xs, ys, zs)
@@ -133,10 +171,10 @@ def iou(a, c, shift=0):
     return best
 
 
-def overlaps(bodies, px=180, nubi_h=4.875, vox=0.03, shift=10):
-    """{(a, b): dict(front_real, side_real, front_equal, side_equal)} for every pair."""
-    real = {b["name"]: silhouettes(b, px / nubi_h, vox) for b in bodies}
-    eq = {b["name"]: tuple(fit(m_, px + 8, 3 * px) for m_ in silhouettes(b, px / body_height(b, vox), vox))
+def overlaps(bodies, px=180, nubi_h=4.875, vox=0.03, shift=10, cloth=False):
+    """{(a, b): dict(front_real, side_real, front_equal, side_equal)} for every pair. cloth: with their clothes on."""
+    real = {b["name"]: silhouettes(b, px / nubi_h, vox, cloth=cloth) for b in bodies}
+    eq = {b["name"]: tuple(fit(m_, px + 8, 3 * px) for m_ in silhouettes(b, px / body_height(b, vox), vox, cloth=cloth))
           for b in bodies}
     out = {}
     for i, a in enumerate(bodies):

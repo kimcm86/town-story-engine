@@ -2,7 +2,7 @@
 
     blender -b --python tools/colour_lineup.py -- <out prefix> <face> <dir>:<name> [<dir>:<name> ...]
 
-Writes <out prefix>_<face>_front.png, _tq.png, _side.png: 4.6 studs per friend, 6.2 studs high, 110 px per stud.
+Writes <out prefix>_<face>_front.png, _tq.png, _side.png, _back.png: 4.6 studs per friend, 6.2 studs high, 110 px per stud.
 """
 import json
 import math
@@ -54,7 +54,7 @@ sc.render.resolution_x, sc.render.resolution_y = int(SP * len(items) * PPU), int
 sc.render.resolution_percentage = 100
 sc.render.image_settings.file_format = "PNG"
 sc.view_settings.view_transform = "Standard"
-for vn, az in (("front", 0), ("tq", 38), ("side", 90)):
+for vn, az in (("front", 0), ("tq", 38), ("side", 90), ("back", 180)):
     for rig in rigs:
         rig["root"].rotation_euler = (0, 0, math.radians(az))
     sc.render.filepath = "%s_%s_%s.png" % (out, face, vn)
