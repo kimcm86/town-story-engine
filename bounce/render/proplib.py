@@ -1090,19 +1090,19 @@ def finish_ribbon_long(k):
 
 def finish_gate_track(k):
     """ONE finish gate for the whole kids track (kids_track.HALF = 11: four lanes, 22 wide, soft edge to 11.3).
-    Like a real race finish: (1) the two posts stand on the GRASS outside the outermost lanes (x = +-12.6, the
-    weighted round feet end at 11.65), nothing stands on a lane; (2) the chequered banner hangs high between the
+    Like a real race finish: (1) the two posts stand on the GRASS outside the outermost lanes (x = +-13.6: the
+    inside of post and foot is 13.0 or more, 1.7 of grass between it and the track edge; lesson props 1), nothing stands on a lane; (2) the chequered banner hangs high between the
     posts, held by a rail above and below it (8.9 to 11.0 up: Tali's horns 5.94 + a jump of 2 stay under it);
     (3) a 0.4 wide red cloth tape is tied to both posts at chest height (1.45 at the posts, 0.95 in the middle);
     (4) a chequered line lies on the ground from edge to edge under the banner (it covers the set's own line);
-    (5) posts, banner and squares are sized for the 25 wide span (post r 0.42, squares 0.7)."""
-    PX, H = 12.6, 11.3
+    (5) posts, banner and squares are sized for the 27 wide span (post r 0.42, squares 0.7)."""
+    PX, H = 13.6, 11.3
     for x in (-PX, PX):
         k.cyl(0.42, H, (x, 0, H / 2), "#fff8ee", sides=18, rough=0.5)
         k.sphere(0.56, (x, 0, H + 0.05), "#ff8f80", rough=0.5)
-        k.sphere(0.95, (x, 0, 0.1), "#ff8f80", scale=(1, 1, 0.3), rough=0.6)             # weighted round foot
+        k.sphere(0.6, (x, 0, 0.1), "#ff8f80", scale=(1, 1, 0.4), rough=0.6)             # weighted round foot
         k.torus(0.44, 0.07, (x, 0, 1.45), "#ff6b6b", seg=16, ring=6)                     # the tape goes round the post
-    n, rows, q = 36, 3, 0.7
+    n, rows, q = 38, 3, 0.7
     w = 2 * PX / n
     k.box((2 * PX, 0.2, rows * q), (0, 0, 9.95), "#ffffff", rough=0.6, bevel=0.03)       # the banner cloth
     for i in range(n):
