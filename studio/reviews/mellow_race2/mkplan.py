@@ -131,7 +131,7 @@ SWING_P = float(os.environ.get("SWING_P", 1.648))      # one full back-and-forth
 START = dict(size=float(os.environ.get("ST_S", 0.24)), height="chest", az=float(os.environ.get("ST_A", -42)), el=0, side=float(os.environ.get("ST_SD", -0.34)), pass_by=True, ok=["BACK", "EDGE", "BLOCK", "TINY"])
 ROW = dict(size=float(os.environ.get("ROW_SIZE", 0.3)), height="ground", az=-32, el=-2, pass_by=True, ok=["BACK", "BLOCK", "EDGE", "TINY"])
 ROW_ON = ["moko", "mellow"]
-MOKO_ST, LOLO_ST = [16.6, 33.2, 28], [12.2, 31.0, 28]
+MOKO_ST, LOLO_ST = [18.6, 32.8, 28], [14.2, 30.6, 28]
 NUBI_ED = [10.8, 52.0, 40]
 NB19 = [-1.9, 64.3, -70]
 
@@ -152,7 +152,7 @@ beats = [
     {"who": "mellow", "do": "eyes_open", "at": "w4-0.1"}, LOOK("mellow", "ahead", "w4+0.1"),
     Wk("mellow", [LX["mellow"], 30], "w4+0.12", through=True)],
    [sh(eval(os.environ.get("S1_ON", "'lolo'")), "낮고 가깝게 · 출발선을 따라 비스듬히: 앞에서부터 멜로, 로로, 모코, 누비 · 탈리는 왼쪽", "",
-       **eval(os.environ.get("S1", "dict(cam='zoom_in', size=0.18, to_size=0.19, height='chest', az=-62, el=5, side=0.2)")), pass_by=True, ok=["EDGE", "BLOCK", "BACK", "TINY"]),
+       **eval(os.environ.get("S1", "dict(cam='zoom_in', size=0.175, to_size=0.18, height='chest', az=-62, el=5, side=0.17)")), pass_by=True, ok=["EDGE", "BLOCK", "BACK", "TINY"]),
     sh("tali", "탈리(왼쪽)와 출발선의 친구들 · 낮게 · 멈춘 카메라", "", at="w2", **START)],
    sfx=[["whoosh", "w4+0.05", 0.5]], acting={"listen": False}),
  # 1
@@ -168,7 +168,7 @@ beats = [
     Wk("mellow", [LX["mellow"], 30], 0, **TH)],
    [sh("tali", "(같은 컷이 이어짐)", "", cont=True, **START),
     sh("moko", "얼굴 → 넓게 · 앞에서 물러나며 줌아웃 · 살짝 기울임", "",
-       at="w1+0.25", cam="track_front", size=0.29, to_size=0.26, height="chest", az=-38, el=7, side=0.08, follow=True, pass_by=True, roll=3, to_roll=7)],
+       at="w1+0.25", cam="track_front", size=0.27, to_size=0.24, height="chest", az=-44, el=7, side=0.06, follow=True, pass_by=True, roll=3, to_roll=7)],
    acting={"listen": False}),
  # 2
  B(2, {"mellow": [LX["mellow"], MY[2], 0], "tali": [14.5, 1.5, 20]},
@@ -275,7 +275,7 @@ beats = [
     {"who": "lolo", "do": "surprise", "at": 0.92, "then": "joy_open", "then_at": 1.86},
     {"who": "nubi", "do": "eyes_open", "at": 0}, {"who": "moko", "do": "eyes_open", "at": 0}, {"who": "lolo", "do": "eyes_open", "at": 0}],
    [sh("nubi", "얼굴 가까이 (0.9초) · 살짝 줌인", "", cam="zoom_in", size=0.56, to_size=0.62, height="shoulder", az=52, el=9, pass_by=True),
-    sh(eval(os.environ.get("G_ON", "{'x': 14.4, 'y': 32.1}")), "그네 앞에 선 모코와 로로 · 가슴 위 · 두 얼굴이 우리 쪽", "", at=0.9, size=float(os.environ.get("G_S", 0.36)), height="shoulder", az=float(os.environ.get("G_AZ", 28)), side=float(os.environ.get("G_SIDE", 0.0)),
+    sh(eval(os.environ.get("G_ON", "{'x': 16.4, 'y': 31.7}")), "그네 앞에 선 모코와 로로 · 가슴 위 · 두 얼굴이 우리 쪽", "", at=0.9, size=float(os.environ.get("G_S", 0.36)), height="shoulder", az=float(os.environ.get("G_AZ", 28)), side=float(os.environ.get("G_SIDE", 0.0)),
        pass_by=True, ok=["BACK", "EDGE", "BLOCK"])],
    props=PLAY, acting={"listen": False},
    not_shown={"gasp": "the gasp is the acting kit's staged surprise (lids, eyes, brows, mouth)"}),
@@ -305,8 +305,8 @@ beats = [
     F("nubi", "joy_open"), F("moko", "grin_open"), F("lolo", "joy_open"), F("mellow", "joy_open"),
     {"who": "mellow", "do": "wave", "at": 0.1, "face": "joy_open"}, {"who": "mellow", "do": "turn", "yaw": 0, "at": "w5"}],
    [sh("moko", "셋이 달려와 커짐 · 낮게 · 멈춘 카메라", "",
-       cam="hold", size=0.34, height="ground", az=float(os.environ.get("R_AZ", -36)), el=4, side=0.14, pose_at=0.3, pass_by=True, ok=["BACK", "EDGE", "BLOCK"]),
-    sh({"x": 0.0, "y": 62.0}, "조금 위 비스듬한 앞 · 멜로는 가운데 오른쪽, 셋이 빈 자리로 들어옴 · 멈춘 카메라", "", at="w1+0.05", **eval(os.environ.get("S23", "dict(size=0.33, height='high', az=-5, el=18)")), pass_by=True, ok=["BACK", "BLOCK", "EDGE", "TINY"])],
+       cam="hold", size=0.28, height="ground", az=float(os.environ.get("R_AZ", -36)), el=4, side=0.1, pose_at=0.3, pass_by=True, ok=["BACK", "EDGE", "BLOCK"]),
+    sh({"x": 0.0, "y": 62.0}, "조금 위 비스듬한 앞 · 멜로는 가운데 오른쪽, 셋이 빈 자리로 들어옴 · 멈춘 카메라", "", at="w1+0.05", **eval(os.environ.get("S23", "dict(size=0.28, height='high', az=-5, el=18)")), pass_by=True, ok=["BACK", "BLOCK", "EDGE", "TINY"])],
    props=[RIB], acting={"listen": False}, contacts=CONTACT),
  # COUNT3 (the returning ritual of every film: "one" nod, "two" crouch, "three" hop). Until the motion team's shared
  # move "count3" (driven by the three word times w0, w1, w2) is ready, it is built here from nod / resolve / jump:
@@ -324,7 +324,7 @@ beats = [
    [{"who": k, "do": "pose", "pose": "neutral", "at": "w3%+.2f" % (o + 0.3)} for k, o in (("nubi", 0.0), ("moko", 0.05), ("lolo", 0.02), ("mellow", 0.1))] +
    [LOOK("moko", "mellow", "w4"), LOOK("lolo", "mellow", "w4"), LOOK("nubi", "mellow", "w4"), LOOK("mellow", "moko", "w4", until="w6", then="lolo")] +
    ([Wk("nubi", NB19[:2], os.environ.get("NB_T", "w5"), speed=3.2)] if os.environ.get("NB_W", "0") == "1" else []),
-   [sh(ROW_ON, "넷 온몸 · 비스듬한 앞 · 멈춘 카메라 (한 컷)", "", **eval(os.environ.get("S18", "dict(cam='zoom_out', size=0.38, to_size=0.3, az=-18, height='chest', el=6, pose_at='w2+0.3')")), pass_by=True, ok=["BACK", "BLOCK", "EDGE", "TINY"])],
+   [sh(ROW_ON, "넷 온몸 · 비스듬한 앞 · 멈춘 카메라 (한 컷)", "", **eval(os.environ.get("S18", "dict(size=0.27, az=-8, height='chest', el=8, pose_at='w3+0.1')")), pass_by=True, ok=["BACK", "BLOCK", "EDGE", "TINY"])],
    props=[RIB], still_ok=True, acting={"listen": False}, contacts=ALLC),
  # 19  arms up, then the hug: Moko and Lolo from the sides, Nubi from behind
  B(19, {"nubi": NB19 if os.environ.get("NB_W", "0") == "1" else [FIN["nubi"], 65.7, 0], "moko": [FIN["moko"], 65.7, 0], "mellow": [MX, 65.7, 0], "lolo": [FIN["lolo"], 65.7, 0], "tali": [16.5, 65.5, 30]},
@@ -352,7 +352,7 @@ beats = [
     LOOK("mellow", "lolo", "w7", until="w7+0.5", then="moko")],
    [sh("mellow", "얼굴 크게 · 조금 위에서 비스듬히", "", size=0.5, height="high", az=8, el=float(os.environ.get("WINK_E", 16)), pass_by=True, ok=["EDGE", "BLOCK"]),
     sh("mellow", "첫 장면과 같은 쪽에서 · 앞 왼쪽에 탈리 · 천천히 줌아웃", "",
-       at="w3-0.1", cam="zoom_in", to_size=float(os.environ.get("E_S", 0.27)), side=float(os.environ.get("E_SIDE", 0.2)), **dict(OPEN, size=float(os.environ.get("E_S", 0.27)) - 0.02), ok=["EDGE", "BLOCK", "BACK"])],
+       at="w3-0.1", cam="zoom_in", to_size=float(os.environ.get("E_S", 0.255)), side=float(os.environ.get("E_SIDE", 0.2)), **dict(OPEN, size=float(os.environ.get("E_S", 0.255)) - 0.02), ok=["EDGE", "BLOCK", "BACK"])],
    props=[RIB], still_ok=True, acting={"listen": False}, contacts=ALLC),
 ]
 assert len(beats) == len(L) == 21
@@ -433,8 +433,13 @@ def mouths():
         for d in b["do"]:
             w, t = d.get("who"), _sec(i, d.get("at", 0))
             if d.get("do") == "face":
-                if inside(w, t):
-                    continue                              # the open window owns the face here
+                fw = [f_ for (w_, f_, a_, z_, _r) in OPENS.get(i, []) if w_ == w and _sec(i, a_) - 0.02 <= t < _sec(i, z_)]
+                if fw:                                    # the open window owns the face here
+                    if fw[0] == "surprise":
+                        continue
+                    d = dict(d, face=fw[0])
+                    out.append(d)
+                    continue
                 if d["face"] in OPEN_FACES:
                     d = dict(d, face=rest(w))
             else:
