@@ -893,6 +893,7 @@ def _jointed_layer(C):
         return y, z, phi, 0.0, u, ((t0_, 1.0 - _smooth(u)), (t1_, _smooth(u)))
 
     # ---- step sounds exactly on the contacts, a small puff on a push-off only now and then
+    t_brace = [t_end]                    # the last contact before a stop: the foot that braces
     c = math.ceil(ph0 - 0.6)
     k_step = 0
     while c <= ph1 + 0.6:
@@ -904,6 +905,7 @@ def _jointed_layer(C):
                 gait = legs[gi[i]]["gait"]
                 a.event(ts[i], "step", gait=gait, foot="lr"[int(c) % 2])
                 k_step += 1
+                t_brace[0] = ts[i]
         c += 1
     if scene is not None and start == "burst":
         x0_, y0_ = C["path"].pos(0.0)
@@ -1040,9 +1042,9 @@ def _jointed_layer(C):
             u = tt - t0
             if 0 < u < 0.42:
                 H -= 0.17 * U * _smooth(u / 0.13) * (1 - _smooth((u - 0.17) / 0.2))
-        if not through and tt > t_end:                              # stop: sinks, comes up, settles
-            u = tt - t_end
-            H -= 0.19 * U * max(0.5, B_END) * math.exp(-4.2 * u) * math.sin(2 * math.pi * min(u, 0.75) / 0.50) * (1.25 if u < 0.25 else 1.0)
+        if not through and tt > t_brace[0] - 0.13:                  # stop: the weight shows AFTER the bracing foot
+            u = tt - t_brace[0] + 0.13                              # lands: lowest 2-3 frames later, up again in 9
+            H -= 0.17 * U * max(0.5, B_END) * _smooth(u / 0.1) * (1 - _smooth((u - 0.2) / 0.40))
         Lm = Lrest * (1 - 0.015 * W)
         Zr = H - (hzl[0] + hzl[1]) / 2
         for k in (0, 1):
