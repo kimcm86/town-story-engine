@@ -53,7 +53,7 @@ def _evidence(b):
             ev.update({"verb:swing", "prop:swing"})
         if v == "swing":                                 # really swinging (moves/swing.py)
             ev.add("prop:swing")
-        if v in ("splash", "leap"):                      # kids jumps (moves/kidjump.py, flow.py) are jumps
+        if v in ("splash", "leap", "count3"):            # kids jumps (moves/kidjump.py, flow.py, ritual.py) are jumps
             ev.update({"verb:jump", "verb:hop"})
         if v == "leap":
             ev.add("verb:run")

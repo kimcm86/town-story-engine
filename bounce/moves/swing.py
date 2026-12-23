@@ -40,6 +40,20 @@ KINDS = {
                            frame="swing_frame_kids", seat_prop="swing_seatk_%s_%d",
                            seats=((-3.1, 0.0), (3.1, 0.0)), low_grip=True, amp=27.0, period=2.0, hang=0.2),
 }
+# The yoke seat (prop swing_set_kids_v, 2026-12-23): the same frame and rope places, but a small board (2.6) with a
+# stiff bow from each board end (x 1.05) opening out to the rope at 1.9 above the seat. Below the eye the hand
+# holds the BOW, which is further in than the rope: bow = (x at the board, height of the eye, sink under the board).
+KINDS["swing_set_kids_v"] = dict(KINDS["swing_set_kids"], seat_prop="swing_seatv_%s_%d", bow=(1.05, 1.9, 0.16))
+
+
+def hanger_x(K, half_prop, lam):
+    """Distance from the seat middle to the thing a hand can hold at height lam above the seat top (prop units):
+    the rope, or the bow of a yoke seat below its eye."""
+    bow = K.get("bow")
+    if not bow or lam >= bow[1]:
+        return half_prop
+    u = max(0.0, (lam + bow[2]) / (bow[1] + bow[2]))
+    return bow[0] + (half_prop - bow[0]) * u * u * (3 - 2 * u)
 
 
 def _smooth(u):
@@ -178,6 +192,15 @@ def swing(a, t, seat, scene=None, T0=0.0, until=None, going=False, amp=None, per
         return -math.sin(psi(tt) + 0.6) * min(1.0, 0.45 + 0.55 * k) * (1.0 if (going or tt >= t2) else 0.0)
 
     arm_cache = {}
+    seg_arm = (anim.limb_geo(a.avatar) or {}).get("Right Arm")
+    bow_grip = None
+    if K.get("bow"):                                  # the grip: on the bow, 0.3 arm lengths under the shoulder of
+        T7 = _torso(7)                                # the neutral seat, never above the eye
+        sh7 = anim._mv(T7, arm_piv["r"])
+        z7 = anim._mv(T7, v0)[2] + sh7[2]
+        lam_g = max(0.5, min(K["bow"][1] * scale - 0.15, z7 - 0.3 * math.sqrt(sum(v * v for v in f0))))
+        bow_grip = (lam_g, hanger_x(K, half_prop, lam_g / scale) * scale)
+    grip = {}                                         # side -> (x, height above the seat, reach / arm length)
 
     def arms_for(pitch):
         key = round(pitch)
@@ -191,15 +214,31 @@ def swing(a, t, seat, scene=None, T0=0.0, until=None, going=False, amp=None, per
                 shw = (c[0] + sh[0], c[1] + sh[1], c[2] + sh[2])
                 Lf = math.sqrt(sum(v * v for v in f0)) * 0.97
                 # rope: (sgn*half, 0, lam); the point at arm's length from the shoulder, upper one
-                dx, dy = sgn * half - shw[0], -shw[1]
-                rr = Lf * Lf - dx * dx - dy * dy
-                if K["low_grip"]:                     # the lower point: hands out to the sides under the cheeks
-                    lam = shw[2] - (math.sqrt(rr) if rr > 0 else 0.0)
+                hx = half
+                fb, el = f0, 0.0
+                if K.get("bow"):                      # a yoke seat: the hand stays on ONE point of the bow, at
+                    lam, hx = bow_grip                # chest height, and the elbow takes up the distance
+                    dd_ = math.sqrt((sgn * hx - shw[0]) ** 2 + shw[1] ** 2 + (lam - shw[2]) ** 2)
+                    if seg_arm is not None and dd_ < Lf:
+                        lo_, hi_ = 0.0, 150.0
+                        for _it in range(18):
+                            el = 0.5 * (lo_ + hi_)
+                            fb = anim.limb_point(seg_arm, f0, el)
+                            if math.sqrt(sum(v * v for v in fb)) * 0.97 > dd_:
+                                lo_ = el
+                            else:
+                                hi_ = el
                 else:
-                    lam = shw[2] + (math.sqrt(rr) if rr > 0 else 0.35)
-                lam = max(0.4, min(Lr - 0.2, lam))
-                tw = (sgn * half - shw[0], -shw[1], lam - shw[2])
-                res[side] = _solve_arm(side, anim._mv(Tt, tw), f0, -60 if K["low_grip"] else 40)
+                    dx, dy = sgn * hx - shw[0], -shw[1]
+                    rr = Lf * Lf - dx * dx - dy * dy
+                    if K["low_grip"]:                 # the lower point: hands out to the sides under the cheeks
+                        lam = shw[2] - (math.sqrt(rr) if rr > 0 else 0.0)
+                    else:
+                        lam = shw[2] + (math.sqrt(rr) if rr > 0 else 0.35)
+                    lam = max(0.4, min(Lr - 0.2, lam))
+                tw = (sgn * hx - shw[0], -shw[1], lam - shw[2])
+                grip[(side, key)] = (round(sgn * hx, 3), round(lam, 3), round(math.sqrt(max(0.0, sum(v * v for v in tw))) / Lf, 3))
+                res[side] = tuple(_solve_arm(side, anim._mv(Tt, tw), fb, -60 if K["low_grip"] else 40)) + (el,)
             arm_cache[key] = res
         return arm_cache[key]
 
@@ -207,7 +246,7 @@ def swing(a, t, seat, scene=None, T0=0.0, until=None, going=False, amp=None, per
         lo = math.floor(pitch)
         k = pitch - lo
         a0, a1 = arms_for(lo), arms_for(lo + 1)
-        return {s: tuple(a0[s][i] * (1 - k) + a1[s][i] * k for i in range(2)) for s in "lr"}
+        return {s: tuple(a0[s][i] * (1 - k) + a1[s][i] * k for i in range(3)) for s in "lr"}
 
     def seated(tt):
         """Absolute pose + torso centre (world) on the swing at tt."""
@@ -222,6 +261,7 @@ def swing(a, t, seat, scene=None, T0=0.0, until=None, going=False, amp=None, per
                   "lleg.raise": 4.0, "rleg.raise": 4.0,
                   "larm.swing": ar["l"][0], "larm.raise": ar["l"][1],
                   "rarm.swing": ar["r"][0], "rarm.raise": ar["r"][1],
+                  "larm.elbow": ar["l"][2], "rarm.elbow": ar["r"][2],
                   "head.nod": -0.5 * (pitch - 7.0 - theta(tt - 0.09)) + 2.0,      # the face stays up, a little late
                   "head.tilt": 2.0 * math.sin(psi(tt) * 0.5)})
         T = _torso(pitch)
@@ -277,7 +317,7 @@ def swing(a, t, seat, scene=None, T0=0.0, until=None, going=False, amp=None, per
     if not going:
         a.event(t1, "takeoff")
         a.event(t2, "sit")
-    a._swing = dict(theta=theta, half=half_prop, t_sit=max(0.0, t2), seat=(sx, sy, syaw), scale=scale, kind=kind)
+    a._swing = dict(theta=theta, grip=grip, half=half_prop, t_sit=max(0.0, t2), seat=(sx, sy, syaw), scale=scale, kind=kind)
     return a._swing
 
 

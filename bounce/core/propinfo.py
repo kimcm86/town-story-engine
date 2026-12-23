@@ -93,7 +93,7 @@ PROPS = {
     # the tape for the whole kids track (4 lanes): posts at x = +-12.0, outside the lanes; tape 0.95 in the middle
     "finish_ribbon_long": dict(size=(24.9, 0.9, 2.0)),
     "finish_gate_track": dict(size=(28.4, 1.2, 11.9)),   # the whole kids track: posts x +-13.6 on the grass, banner 8.9-11.0
-    "swing_set_kids_v": dict(size=(15.0, 5.6, 10.3)),    # swing_set_kids with yoke seats (board 2.6); not a "swing" verb prop yet
+    "swing_set_kids_v": dict(size=(15.0, 5.6, 10.3)),    # swing_set_kids with yoke seats (board 2.6)
     # kids asset batch 1 (2026-12-21)
     # stepping_stones: spots = the five stone tops (x, y, z) in prop space, left to right: hop targets. The tops are
     # 0.4 up, 3.0 apart, each wider than two feet (2026-12-23: a block that stands clear of a kids puddle and of the meadow path), so a friend ON a
@@ -181,7 +181,7 @@ SEATS = {
 }
 SWING_SEATS = ((-2.2, 0.0), (2.2, 0.0))       # seat offsets inside a swing_set prop; seat top 1.66
 SWING_SEATS_KIDS = ((-3.1, 0.0), (3.1, 0.0))  # ... inside a swing_set_kids prop; seat top 1.66
-SWING_PROPS = ("swing_set", "swing_set_kids")
+SWING_PROPS = ("swing_set", "swing_set_kids", "swing_set_kids_v")
 
 
 def seat(set_name, name, props=()):
@@ -191,7 +191,7 @@ def seat(set_name, name, props=()):
         k = int(name[5:] or 1) - 1
         for p in props:
             if p.get("prop") in SWING_PROPS:
-                ox, oy = (SWING_SEATS_KIDS if p["prop"] == "swing_set_kids" else SWING_SEATS)[k]
+                ox, oy = (SWING_SEATS if p["prop"] == "swing_set" else SWING_SEATS_KIDS)[k]
                 c, s = math.cos(math.radians(p.get("yaw", 0))), math.sin(math.radians(p.get("yaw", 0)))
                 x, y = p["pos"][0] + ox * c - oy * s, p["pos"][1] + ox * s + oy * c
                 return dict(x=x, y=y, yaw=p.get("yaw", 0), h=1.66)

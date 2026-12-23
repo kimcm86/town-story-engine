@@ -142,6 +142,7 @@ def _full(name_or_dict):
     """Named pose -> full upper-body dict (unlisted channels 0). Dict -> expanded, partial."""
     if isinstance(name_or_dict, str):
         out = {c: 0.0 for c in UPPER}
+        out["larm.elbow"] = out["rarm.elbow"] = 0.0     # (a pose with bent elbows, like the kids shock, ends here)
         out.update(anim._expand(POSES[name_or_dict]))
         return out
     return anim._expand(name_or_dict)
@@ -341,6 +342,9 @@ def wave(a, t, side="r", n=2, face="happy", scene=None):
     return end
 
 
+KIDS_SHOCK = {"arms.swing": (10, 10), "arms.raise": (2, 2), "larm.elbow": 132, "rarm.elbow": 132, "head.nod": -4}
+
+
 def shock(a, t, face="shock", scene=None):
     """Shock (Kid f372-381, face swap f373.5 = t): body keys start 1 fr BEFORE t (the spring delays them ~1 fr,
     so the visible sink starts at t). Visible: sink ~0.22 stud bottom ~t+1.5..2 with the arms swung down/out
@@ -354,8 +358,13 @@ def shock(a, t, face="shock", scene=None):
     tarm = t - P["shock_arm_lead_fr"] * F
     a.move(tarm, ta, {"arms.raise": (48, 48), "arms.swing": (14, 14), "arms.twist": (0, 0)}, ease="out")
     t1 = t0 + ta
-    anim.arm_free(a, tarm)                       # hands ON the head: a touch that is meant (until the next pose)
-    a.move(tarm + ta, P["shock_up_fr"] * F, _full("hands_on_head"))
+    if anim.limb_geo(a.avatar):                  # friends with big heads (kids3d): straight-up arms go INTO the
+        pz = _full("hands_on_head")              # head sides and the ears (arm x 1.0-1.8, head side 1.25, ears
+        pz.update(anim._expand(KIDS_SHOCK))      # 1.2-1.7), so the hands come up in front of the chest instead,
+        a.move(tarm + ta, P["shock_up_fr"] * F, pz)      # elbows bent, under the chin: nothing touches the face
+    else:
+        anim.arm_free(a, tarm)                   # hands ON the head: a touch that is meant (until the next pose)
+        a.move(tarm + ta, P["shock_up_fr"] * F, _full("hands_on_head"))
     a.move(t1, 2 * F, {"root.z": z0 + 0.06, "torso.pitch": -3, "legs.swing": -3}, ease="smooth")
     a.move(t1 + 2 * F, 2 * F, {"root.z": z0 - 0.18}, ease="smooth")
     a.move(t1 + 4 * F, 2 * F, {"root.z": z0, "torso.pitch": 0, "legs.swing": 0}, ease="smooth")
