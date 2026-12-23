@@ -107,7 +107,7 @@ if "lip" in PARTS:
         faces(v)
         shot("lip_%s.png" % st, 90, 1.5, zhead - 0.75, PX, PX, dx=-1.0)
 if "phone" in PARTS:
-    for st in ("shut", "open", "laugh"):
+    for st in ("shut", "half", "open", "o", "laugh"):
         faces(FACES[st])
         for vn, az in VIEWS:
             shot("phone_%s_%s.png" % (st, vn), az, 3.375, 2.9, 180, 320)

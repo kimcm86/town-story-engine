@@ -43,8 +43,8 @@ if have("lip_shut_a.png"):
     grid([[im("lip_%s_%s.png" % (s, t)) for s in ST] for t in "ba"],
          [["%s %s, muzzle from the side" % ("BEFORE" if t == "b" else "AFTER", s) for s in ST] for t in "ba"], pre + "-lip.jpg")
 if have("phone_shut_front.png"):
-    grid([[im("phone_%s_%s.png" % (s, v)) for v in ("front", "tq", "side")] for s in ("shut", "open", "laugh")],
-         [["%s %s: BEFORE | AFTER" % (s, v) for v in ("front", "tq", "side")] for s in ("shut", "open", "laugh")], pre + "-phone.jpg")
+    grid([[im("phone_%s_%s.png" % (s, v)) for v in ("front", "tq", "side")] for s in ST],
+         [["%s %s: BEFORE | AFTER" % (s, v) for v in ("front", "tq", "side")] for s in ST], pre + "-phone.jpg")
 if have("strip_00_a.png"):
     grid([[im("strip_%02d_%s.png" % (f, t)) for f in range(12)] for t in "ba"],
          [["%s f%d" % ("BEFORE" if t == "b" else "AFTER", f) for f in range(12)] for t in "ba"], pre + "-strip.jpg")
