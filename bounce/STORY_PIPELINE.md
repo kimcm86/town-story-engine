@@ -802,7 +802,20 @@ character files are not changed, and the standing pose is the approved one). Joi
 - Soft parts read `"flaps"` in the friend's avatar.json (`Left Ear`, `Right Ear`, `Tail`: parent, pivot, tip) and
   use the character's own bones of those names. They trail, swing outward when the body drops
   (`kids_joints.LIFT`) and settle after a stop. A wave tilts the arm 12 degrees further out for friends with ears.
-- The contact shadow under each foot is small and dark on the ground and grows and fades as the foot lifts.
+- The contact shadow under each foot is darkest and slightly wider than the foot at contact; it fades and
+  shrinks to nothing by 0.22 studs of sole height (`KIDS_FOOT_SHADOW=0` turns it off).
+- **Approved run (CEO, 2026-12-23, run_v4, commit 5331b98).** `GAITS["run"]` is the standard: do not change its
+  rhythm, bounce, lean, planting or ear lag. To prove it after a change, re-bake `run_v4` and compare seg 1 with
+  the v4 bake: position, torso, arms, legs, feet and bends must differ by 0.
+- Run v5 (2026-12-23), around the approved run:
+  - Walk: the hips rise over the planted leg and fall between steps (`bob` -0.17: about 0.20 studs for mellow,
+    3-4 % of height), more `sway` (0.16) and `roll` (4.2) over the planted foot; `head_ride` 0.15 lets the head
+    follow the body (the run keeps 0.8).
+  - Start: about 4 frames of crouch with the fists up, then the push-off. Stop: braking steps, lean back, one
+    compression and rise; arms stay bent and settle after the feet, ears and scarf after that.
+  - Each step differs a little (step length and head nod, under 8 %; nod up to 1.5 degrees).
+  - nubi's scarf end is a soft part (`kids_joints.FLOPS`, limited to meshes named "scarf" with `ONLY`).
+  - `KIDS_FG=0` renders without foreground plants (proof clips where the feet must be visible).
 
 The paragraph below describes the old rigid run (bodies without joints).
 
