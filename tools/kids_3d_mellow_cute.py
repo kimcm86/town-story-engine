@@ -23,6 +23,7 @@ import os
 import numpy as np
 
 K = None
+BASE = None
 CAR, LIGHT = "#EDBB7E", "#F8DFB8"                 # light warm caramel (the approved coat was #C48D56)
 PATCH, PAW, EARC, EARIN = "#B07642", "#AA7240", "#E2AE72", "#BC8350"
 
@@ -68,7 +69,25 @@ IDEAS = dict(
            eye=(0.6, 3.36, 0.26), eyes=SHINY, ear=(0.9, 0.0, 4.03, 0.14), mouth=(2.86, 0.14, 0.06), nost=(0.12, 3.2),
            patch=(3.03, 0.29, 0.3, 0.11), hs=1.06, dz=0.05, body="SOFT"),
 )
+# The finished mellow (2026-12-23): the CEO chose C. Friend name "mellow". Everything of C stays (egg, eyes, brows,
+# lids, colours, blush, daisy, jumper); only the faults are repaired, each by a key read in cute():
+#   ear2      small flat round ears that grow out of the crown (wide blend), a shallow dish in front, darker inside
+#   patch     a little narrower beside the eyes, a softer edge
+#   mitten    round mitten paws (kids_3d.limbs mitten), the dark tint fades in along the forearm (paw_fade)
+#   hem       the jumper ends lower, the pale belly ends above the hem; dot = a true circle seen from the front
+#   skin_w    the jumper takes the skin's joint weights (no skin-coloured slits at the armpit)
+#   mouth     the hinged mouth: W 0.16 (0.12 shows nothing from the side), the smile line as short as C's
+IDEAS["m"] = dict(
+    IDEAS["c"], final=True,
+    ear2=dict(c=(0.59, -0.02, 4.0), r=(0.145, 0.105, 0.15), tilt=22, k=0.2, dish=(0.085, 0.05, 0.09), dish_y=0.125),
+    patch=(2.97, 0.255, 0.29, 0.11), patch_edge=0.034,
+    mitten=True, paw_fade=0.16, spread=28, web_in=0.08, seam=-0.05,
+    hem=0.90, dot=(0.0, 1.70, 0.2), skin_w=True,
+    mouth=(2.82, 0.16, 0.08), mouth_kw=dict(line_w=0.83, smile_z=0.17, cap_reach=0.1, cap_lift=0.011), neck_blend=(1.98, 2.68), mouth_col="#C4455A",
+    flower=(0.414, 3.92),
+)
 ALIAS = {}
+NAMES = {"m": "mellow"}                           # key -> friend name (the others are mellow_<key>)
 # Thrown away on the numpy sheets (2026-12-23, tools/mellow_prev.py, next to nubi):
 #   first set, pale muzzle and nubi-style nostrils, before the CEO's direction: loaf, gumdrop, big soft nose, wide
 #     bean, nubi's head, tall egg (the zoological head made short), baby ball, shelf muzzle
@@ -99,7 +118,7 @@ BODIES = dict(
 
 def body_of(key):
     I = IDEAS[key]
-    b = copy.deepcopy(K.BODY["mellow"])
+    b = copy.deepcopy(BASE)
     b.pop("face2", None)
     ch = copy.deepcopy(BODIES[I.get("body", "SOFT")])
     ch.update(I.get("body_kw", {}))
@@ -109,6 +128,13 @@ def body_of(key):
     for k_, v in ch.items():
         b[k_] = dict(b[k_], **v) if isinstance(v, dict) and isinstance(b.get(k_), dict) else v
     b["head"] = dict(scale=I["hs"], shift=(0, I.get("dy", 0.04), I["dz"]))
+    if I.get("mitten"):
+        b["limbs"] = dict(b["limbs"], mitten=I["mitten"])
+    if I.get("spread"):
+        b["limbs"] = dict(b["limbs"], spread=I["spread"], web_in=I.get("web_in", 0.0))
+    if I.get("neck_blend"):
+        b["neck_blend"] = I["neck_blend"]
+        b["leg_top"] = (I["hem"] + 0.1, I["hem"] - 0.04)
     return b
 
 
@@ -122,6 +148,8 @@ def cute(key):
     for q in P:
         if q.tag in ("hand", "finger", "foot"):
             q.col = K.lin(I.get("paw", PAW))
+        if q.tag == "hand" and I.get("paw_fade"):            # the paw's tint is painted along the arm instead (below)
+            q.col = K.lin("#C48D56")
     sk = I["skull"]
     P += [K.box(sk[1], sk[2], sk[3], part="Head", k=I.get("hk", 0.1), tag="head") if sk[0] == "box" else
           K.ell(sk[0], sk[1], part="Head", k=I.get("hk", 0.1), tag="head")]
@@ -134,7 +162,14 @@ def cute(key):
             for sx in ((-1, 1) if c[0] else (1,)):
                 P += [K.ell((sx * c[0], c[1], c[2]), r, part="Head", k=k_, tag=tag)]
     ex, ey, ez, er = I["ear"]
+    E2 = I.get("ear2")
     for sx in (-1, 1):
+        if E2:                                               # a flat round ear leaning out, grown from the crown
+            (cx, cy, cz), rr = E2["c"], E2["r"]
+            P += [K.ell((sx * cx, cy, cz), rr, rot=(0, sx * E2["tilt"], 0), part="Head", k=E2["k"], tag="ear"),
+                  K.ell((sx * (cx + 0.02), cy + E2["dish_y"], cz + 0.035), E2["dish"], rot=(0, sx * E2["tilt"], 0),
+                        part="Head", op="sub", k=0.05)]
+            continue
         P += [K.ell((sx * ex, ey, ez), (er, er * 0.9, er), rot=(0, 0, sx * 20), part="Head", col=I.get("ear_col", EARC),
                     k=I.get("ear_k", 0.16), tag="ear")]
     paints = [q for q in s["paints"] if q.part != "Head"]
@@ -142,17 +177,42 @@ def cute(key):
         if q.col is not None and np.allclose(q.col, K.lin("#E2BF94"), atol=1e-4):
             q.col = K.lin(LIGHT)
     pz, phx, phz, pr = I["patch"]
-    pt = K.box((0, 1.6, pz), (phx, 1.5, phz), pr, op="paint", col=I.get("patch_col", PATCH), edge=0.02, alpha=1.0,
-               part="Head")
+    pt = K.box((0, 1.6, pz), (phx, 1.5, phz), pr, op="paint", col=I.get("patch_col", PATCH),
+               edge=I.get("patch_edge", 0.02), alpha=1.0, part="Head")
     paints.append(pt)
     nx, nz = I["nost"]
     for sx in (-1, 1):
         paints.append(K.hpaint((sx * nx, 1.0, nz), I.get("nost_r", (0.03, 0.9, 0.044)), "#3E2414", 0.012, 1.0,
                                rot=(0, sx * I.get("nost_tilt", 14), 0)))
+        if E2:                                               # the dish of the ear: darker, a soft edge
+            (cx, cy, cz), dd = E2["c"], E2["dish"]
+            paints.append(K.hpaint((sx * (cx + 0.02), cy + E2["dish_y"], cz + 0.035), (dd[0] * 1.0, dd[1] * 1.2, dd[2] * 1.0),
+                                   I.get("ear_in", EARIN), 0.03, 1.0, rot=(0, sx * E2["tilt"], 0)))
+            continue
         paints.append(K.hpaint((sx * ex, ey + er * 0.5, ez), (er * 0.52, er * 0.4, er * 0.52), I.get("ear_in", EARIN),
                                0.03, 0.9))
     bx, bz = I.get("blush", (I["eye"][0] + 0.22, I["eye"][1] - 0.24))
     paints += K.blush(bx, 0.6, bz, "#FF8E9E", I.get("blush_a", 0.62), r=I.get("blush_r", (0.21, 0.5, 0.15)))
+    if I.get("paw_fade"):
+        # the dark paw fades in evenly along the forearm: a painted ramp across the arm's own axis (the shapes'
+        # own colours meet in a narrow, wavy band and the finger pads made stripes)
+        lm = FR.get("limbs", {})
+        al, ao, ed = lm.get("arm_len") or 1.08, lm.get("arm_out", 0.56), I["paw_fade"]
+        for sx in (-1, 1):
+            sh = np.array([sx * K.fv("sh_x"), 0.0, K.fv("sh_z")])
+            wr = sh + np.array([sx * ao, 0.09, -0.86]) * al
+            hd = wr + np.array([sx * 0.03, 0.03, -0.16])
+            d = (hd - sh) / np.linalg.norm(hd - sh)
+            p0 = wr - d * I.get("paw_at", 0.02)
+
+            def fn(p, p0=p0, d=d, hd=hd):
+                return np.maximum(-(p - p0) @ d, np.linalg.norm(p - hd, axis=1) - 0.75)
+            paints.append(K.Prim(fn, hd - 0.8, hd + 0.8, part=K.side(sx) + " Arm", col=I.get("paw", PAW), op="paint",
+                                 edge=ed, alpha=1.0))
+    if I.get("hem"):                                         # the pale belly ends above the hem
+        for q in paints:
+            if q.part == "Torso" and q.col is not None and np.allclose(q.col, K.lin(LIGHT), atol=1e-4):
+                q.fn = (lambda p, f0=q.fn, z0=I["hem"] + 0.3: np.maximum(f0(p), z0 - p[:, 2]))
     fx, fz = I.get("flower", (ex * 0.74, ez - 0.16))
     rigid = [dict(name="flower", pos=(fx, 0, fz), on_surface=True, lift=0.02, r=(1, 1, 1), flower=I.get("flower_r", 0.115),
                   col="#FFF6FA", col2="#FFD84D")]
@@ -163,17 +223,50 @@ def cute(key):
     g["over"] = list(g["over"]) + ["neck"]
     bx0 = K.box((0, 0, 1.72), (1.8, 1.6, 0.82), 0.05, op="add", k=0.04)
     K.fit_shape(bx0)
+    if I.get("hem"):                                         # the finished one: the hem at its own height
+        hz_ = I["hem"]
+        bx0 = K.box((0, 0, hz_ + 1.5), (2.6, 2.2, 1.5), 0.05, op="add", k=0.04)
+        bx0.own = True
+        band = K.box((0, 0, hz_ + 0.03), (2.6, 2.2, 0.1), 0.01, op="paint", col="#5A8F55", edge=0.02)
+        band.own = True
+        dx_, dz_, dr_ = I["dot"]
+        dot = K.ell((dx_, 0.9, dz_), (dr_, 1.2, dr_), op="paint", col="#FFE27A", edge=0.022)
+        dot.own = True
+        g["paints"] = [band, dot]                            # (the old collar band is under the rolled collar)
+        # the hem lies over the tops of the legs; the head too: where the cheek melts into the shoulder the skin
+        # belongs to the head, and cloth made only over body and arm lay UNDER that skin (the skin-coloured wedge
+        # on top of each shoulder). The cut at the collar keeps the cloth off the face.
+        g["over"] = g["over"] + ["leg"] + (["head"] if I.get("taper") else [])
+        if I.get("taper"):                                   # tried: cloth over the head too, thinned to nothing at a
+            g["taper"] = I["taper"]                          # collar line. A clean line, but not C's seam under the cheeks
+        g["vox"] = 0.024
+        g["box"], g["box_own"] = ((-2.6, -1.9, hz_ - 0.2), (2.6, 2.0, 3.2)), True
+        if I.get("skin_w"):
+            g["weights"] = "skin"
+            g["hide_skin"] = 0.035
+            g["not_with"] = ["Left Leg", "Right Leg"]
     r0, r1, zt = FR.get("cloth_neck", (1.05, 0.9, 2.9))
     nk = K.cone((0, -0.05, 2.2), (0, -0.03, zt), r0, r1, op="add", k=0.04)
     whole = K.union(bx0, nk, k=0.04, op="add")
     whole.own = True
     cz, cR, cr = FR.get("collar", (2.83, 0.74, 0.13))
-    top = K.box((0, 0, cz + 0.06 + 2.0), (3.0, 3.0, 2.0), 0.02, op="sub", k=0.03)   # no cloth inside the head
+    top = K.box((0, 0, cz + (0.16 if I.get("taper") else 0.06) + 2.0), (3.0, 3.0, 2.0), 0.02, op="sub", k=0.03)   # no cloth inside the head
     top.own = True
     g["region"] = [whole, top]
+    if I.get("seam"):
+        # no cloth deep inside the head (seam < 0: deeper than that under the head's skin). The jumper is a solid
+        # that runs on up inside the head, and the open mouth's pocket cut into it: a green stripe on the tongue.
+        # (seam > 0, the cloth stopping short of the head's skin, was tried against the shoulder wedge: no help.)
+        hq = [q for q in P if q.part == "Head" and q.op == "add" and q.tag in ("head", "muzzle")]
+
+        def hf(p, hq=hq, m=I["seam"]):
+            return K.field(hq, p) - m
+        cut = K.Prim(hf, (-3, -3, 0), (3, 3, 6), op="sub", k=0.03)
+        cut.own = True
+        g["region"].append(cut)
     cq = K.torus((0, -0.02, cz), cR, cr, scale=(1.0, 0.9, 0.9), k=0.06)
     cq.own = True
-    g["extra_after"] = [cq]
+    g["extra_after"] = [] if (I.get("taper") or I.get("seam")) else [cq]   # (the collar torus lies inside the head)
     g["extra"] = []
     lm = FR.get("limbs", {})
     for sx in (-1, 1):
@@ -186,32 +279,34 @@ def cute(key):
         if q.col is not None and np.allclose(q.col, old, atol=1e-4):
             q.col = K.lin(car)
     s.update(prims=P, paints=paints, rigid=rigid, garments=[g], main=car,
-             role="kids cast 3: caramel capybara (calm, wise), cute redesign %s" % key,
+             role="kids cast 3: caramel capybara (calm, wise)" + ("" if I.get("final") else ", cute redesign %s" % key),
              eyes=dict(x=I["eye"][0], z=I["eye"][1], r=I["eye"][2],
                        **{k_: v for k_, v in dict(I["eyes"], **I.get("eye_kw", {})).items() if k_ != "lid_drop"}),
              brow=dict(col=I.get("brow_col", "#C08A52"), **I.get("brow", dict(w=0.1, t=0.028, up=1.5))),
              mouth=dict(z=mz, W=mw, H=I.get("mouth_H", 0.08), D=I.get("mouth_D", 0.2), curve=mc,
                         **I.get("mouth_kw", {})),
-             line_col=I.get("line_col", "#5A2A1C"),
+             line_col=I.get("line_col", "#5A2A1C"), **({"mouth_col": I["mouth_col"]} if I.get("mouth_col") else {}),
              face=dict(lid_drop=I.get("lid_drop", I["eyes"].get("lid_drop", -14))))        # lids well up: never half shut
     return s
 
 
 def register(k3d):
-    global K
+    global K, BASE
     K = k3d
     out = {}
+    if BASE is None:
+        BASE = copy.deepcopy(K.BODY["mellow"])               # the barrel body the candidates start from
     if os.environ.get("MELLOW_CUTE"):                        # tuning only: {"a": {"eye": [..], ...}} laid over IDEAS
         import json
         for k_, v in json.loads(os.environ["MELLOW_CUTE"]).items():
             IDEAS[k_] = dict(IDEAS[k_], **v)
     for key in list(IDEAS) + list(ALIAS):
-        name = "mellow_" + key
+        name = NAMES.get(key, "mellow_" + key)
         IDEAS.setdefault(key, IDEAS[ALIAS.get(key, key)])
         K.BODY[name] = body_of(key)
         I = IDEAS[key]
         # the hinged mouth later (tools/k3d_hinge.py): the axis as far above the lip line as 0.27 x the distance
         # from the axis to the lips (nubi's rule); the lips of these heads lie at about y 1.0 design units
-        K.HINGE[name] = dict(hinge=(0.0, round(I["mouth"][0] + 0.27 * I.get("lip_y", 1.0), 2)))
+        K.HINGE[name] = dict(hinge=(0.0, round(I["mouth"][0] + 0.27 * I.get("lip_y", 1.0), 2)), **I.get("jaw", {}))
         out[name] = (lambda key=key: cute(key))
     return out
