@@ -719,6 +719,19 @@ def build(name):
     hi = np.max([q.hi for q in prims], 0)
     D, xs, ys, zs = grid_field(prims, lo, hi, VOX)
     V, Q, E = mesh_of(body_f, D, xs, ys, zs)
+    if not os.environ.get("K3D_OLD_MOUTH"):
+        # the lip rim (2026-12-23): the ring of points nearest the mouth edge is pulled onto one smooth line
+        # along the skin, so the open mouth has a clean edge instead of a saw-tooth of colour and shading
+        for _ in range(3):
+            dcv = cav(V)
+            nr = np.nonzero((np.abs(dcv - 0.012) < 0.6 * VOX) & (tongue.fn(V) > 0.03))[0]
+            if not len(nr):
+                break
+            g_ = grad(cav, V[nr])
+            n_ = grad(body_f, V[nr])
+            n_ /= np.maximum(np.linalg.norm(n_, axis=1, keepdims=True), 1e-9)
+            gt = g_ - (g_ * n_).sum(1, keepdims=True) * n_
+            V[nr] = snap(body_f, V[nr] - (dcv[nr] - 0.012)[:, None] * gt / np.maximum((gt * gt).sum(1, keepdims=True), 0.35), 2)
     print("[k3d] %s body: %d verts %d quads" % (name, len(V), len(Q)))
 
     # ---- skin weights: which shape a point belongs to, smoothed along the surface
@@ -733,6 +746,9 @@ def build(name):
         Wt = 0.5 * Wt + 0.5 * nb_mean(Wt, E, len(V))
     Wt[Wt < 0.01] = 0
     Wt /= Wt.sum(1, keepdims=True)
+    arm_axes = [(q.axis, PARTS.index(q.part)) for q in adds if getattr(q, "axis", None) is not None]
+    if not os.environ.get("K3D_OLD_HANDS"):
+        Wt = arm_weights(V, Wt, arm_axes)
 
     # ---- flaps (floppy ears): each gets its own vertex group, 0 at the root -> 1 at the tip, and a bone that
     # is a child of its part's bone. With the bone at rest the flap follows the head exactly as before.
@@ -742,7 +758,8 @@ def build(name):
         if not fl:
             continue
         inv = (lambda p: (p - HO) / hs + HO) if q.part == "Head" else (lambda p: p)
-        fw = mem[:, i] / mem.sum(1) * smoothstep(fl.get("t0", 0.16), 1.0, fl["tfn"](inv(V)))
+        own = [i] + [k_ for k_, q2 in enumerate(adds) if getattr(q2, "flap_of", None) == fl["name"]]   # fins, tufts
+        fw = mem[:, own].sum(1) / mem.sum(1) * smoothstep(fl.get("t0", 0.16), 1.0, fl["tfn"](inv(V)))
         for _ in range(6):
             fw = 0.5 * fw + 0.5 * nb_mean(fw[:, None], E, len(V))[:, 0]
         j = PARTS.index(q.part)
@@ -801,13 +818,29 @@ def build(name):
     full = np.where(np.abs(dzr) <= h, zline - z, np.where(dzr > 0, -(1 - bias) * h * fall_up, (1 + bias) * h * fall_dn))
     full = full * fy                                                   # displacement that shuts the mouth
     g = np.exp(-((x / (1.7 * W)) ** 2 + ((z - zc) / 0.42) ** 2)) * fy
+    # the jaw (2026-12-23): when the mouth opens wide the whole chin drops and swings back a little with the
+    # lower lip (before, only the lip dropped and stood out as a lump in profile). At the lip itself the move
+    # is the old one, so the lip shapes still meet.
+    depth = np.maximum(-dzr - h, 0.0)
+    h_jaw = h + (H * np.exp(-(x / (1.7 * W)) ** 2) - h) * smoothstep(0.0, 0.22, depth)
+    jaw = (1 + bias) * h_jaw * (1 - smoothstep(0.08, 0.95, depth)) * fy
+    old_mouth = bool(os.environ.get("K3D_OLD_MOUTH"))
+
+    def open_dz(lo, up):
+        if old_mouth:
+            return np.where(dzr < 0, lo, up) * full, None
+        low = dzr < -h
+        dz_ = np.where(low, lo * jaw, np.where(dzr < 0, lo, up) * full)
+        return dz_, np.where(low, 0.5 * lo * jaw * smoothstep(0.0, 0.3, depth), 0.0)
     body.shape_key_add(name="Basis")
 
-    def key(kname, dx=None, dz=None):
+    def key(kname, dx=None, dz=None, dy=None):
         kb = body.shape_key_add(name=kname)
         P = V.copy()
         if dx is not None:
             P[:, 0] += dx
+        if dy is not None:
+            P[:, 1] += dy
         if dz is not None:
             P[:, 2] += dz
         kb.data.foreach_set("co", P.ravel())
@@ -832,7 +865,8 @@ def build(name):
     kb = body.shape_key_add(name="close")
     kb.data.foreach_set("co", Pc.ravel())
     kb.slider_min, kb.slider_max = -1.0, 2.0
-    key("wide", dz=np.where(dzr < 0, -0.9, -0.12) * full, dx=0.06 * x * g)
+    wz, wy = open_dz(-0.9, -0.12)
+    key("wide", dz=wz, dy=wy, dx=0.06 * x * g)
 
     def mouth_move(kname, X, Zz, fyv=1.0):
         """(dx, dz) of the smile / sad / o shapes at any point: the body, the lip line and the shut-mouth patch
@@ -853,7 +887,8 @@ def build(name):
     for kn_ in ("smile", "sad"):
         dx_, dz_ = mouth_move(kn_, x, z, fy)
         key(kn_, dx=dx_, dz=dz_)
-    key("o", dx=mouth_move("o", x, z, fy)[0], dz=np.where(dzr < 0, -0.35, -0.1) * full)
+    oz, oy = open_dz(-0.35, -0.1)
+    key("o", dx=mouth_move("o", x, z, fy)[0], dz=oz, dy=oy)
 
     # ---- the closed-mouth line: a thin dark tapered tube on the lips (covers the folded slit, hidden when open)
     n_t, n_r = 49, 8
@@ -1239,6 +1274,16 @@ def build(name):
         for _ in range(10):
             GW = 0.5 * GW + 0.5 * nb_mean(GW, GE, len(GV))
         GW /= GW.sum(1, keepdims=True)
+        if not os.environ.get("K3D_OLD_HANDS") and not g_.get("rigid"):
+            GW = arm_weights(GV, GW, arm_axes)                   # sleeves turn with their arms
+        if g_.get("skirt_legs"):                                 # a skirt's front rides up on the thighs (sitting)
+            f_ = g_["skirt_legs"] * smoothstep(1.5, 1.02, GV[:, 2]) * smoothstep(-0.2, 0.4, GV[:, 1])
+            sL = smoothstep(0.14, -0.14, GV[:, 0])
+            jt_, jl_, jr_ = PARTS.index("Torso"), PARTS.index("Left Leg"), PARTS.index("Right Leg")
+            give = GW[:, jt_] * f_
+            GW[:, jl_] += give * sL
+            GW[:, jr_] += give * (1 - sL)
+            GW[:, jt_] -= give
         set_weights(ob, GW)
         skin(ob)
         print("[k3d] %s %s: %d verts" % (name, g_["name"], len(GV)))
@@ -1278,21 +1323,40 @@ def build(name):
 # ------------------------------------------------------------------ shared anatomy
 
 def limbs(arm_r=0.235, leg_r=0.34, hand=(0.24, 0.27, 0.26), foot=(0.31, 0.44, 0.19), col=None, hand_col=None,
-          foot_col=None, arm_out=0.47, toes=0, toe_col=None, leg_x=0.45):
-    """Arms with mitten hands and thumbs, short legs with feet. Rest pose: arms hang a little outward."""
+          foot_col=None, arm_out=0.47, toes=0, toe_col=None, leg_x=0.45, arm_len=None):
+    """Arms with soft closed hands (three fingers and a thumb that lies on them), short legs with feet.
+    Rest pose: arms hang a little outward. arm_len 1.08 (2026-12-23): raised hands reach past the big head.
+    K3D_OLD_HANDS=1 builds the first mitten hands and arm length."""
+    old = bool(os.environ.get("K3D_OLD_HANDS"))
+    al = arm_len or (1.0 if old else 1.08)
     out = []
     for sx in (-1, 1):
         A, L = side(sx) + " Arm", side(sx) + " Leg"
         sh = np.array([sx * 0.68, 0.0, 2.2])
-        el = sh + np.array([sx * arm_out * 0.55, 0.03, -0.46])
-        wr = sh + np.array([sx * arm_out, 0.09, -0.86])
+        el = sh + np.array([sx * arm_out * 0.55, 0.03, -0.46]) * al
+        wr = sh + np.array([sx * arm_out, 0.09, -0.86]) * al
         hd = wr + np.array([sx * 0.03, 0.03, -0.16])
         out += [ell(sh + np.array([-sx * 0.1, 0, 0.0]), (0.3, 0.27, 0.27), part="Torso", col=col, k=0.12, tag="shoulder"),
                 cone(sh, el, arm_r * 1.05, arm_r, part=A, col=col, k=0.1, tag="upperarm"),
-                cone(el, wr, arm_r, arm_r * 0.98, part=A, col=col, k=0.06, tag="forearm"),
-                ell(hd, hand, rot=(0, sx * 12, 0), part=A, col=hand_col or col, k=0.07, tag="hand"),
-                cone(hd + np.array([-sx * 0.1, 0.12, 0.04]), hd + np.array([-sx * 0.24, 0.22, -0.05]), 0.1, 0.085,
-                     part=A, col=hand_col or col, k=0.045, tag="hand")]
+                cone(el, wr, arm_r, arm_r * 0.98, part=A, col=col, k=0.06, tag="forearm")]
+        out[-2].axis = (sh, el, arm_r)                       # build() cleans the shoulder weights along this line
+        if old:
+            out += [ell(hd, hand, rot=(0, sx * 12, 0), part=A, col=hand_col or col, k=0.07, tag="hand"),
+                    cone(hd + np.array([-sx * 0.1, 0.12, 0.04]), hd + np.array([-sx * 0.24, 0.22, -0.05]), 0.1, 0.085,
+                         part=A, col=hand_col or col, k=0.045, tag="hand")]
+        else:
+            hx, hy, hz = hand
+            # a soft fist: palm, a thumb lying along the front inner side, three finger pads round the lower
+            # outer front (the grooves between them show from the front, three-quarter and side)
+            out += [ell(hd + np.array([0, 0, 0.03]), (hx * 0.92, hy * 0.9, hz * 0.9), rot=(0, sx * 12, 0), part=A,
+                        col=hand_col or col, k=0.07, tag="hand"),
+                    ell(hd + np.array([-sx * hx * 0.62, hy * 0.52, 0.0]), (hx * 0.4, hy * 0.42, hz * 0.6),
+                        rot=(18, -sx * 10, sx * 30), part=A, col=hand_col or col, k=0.05, tag="hand")]
+            for deg in (2, 48, 94):
+                a_ = math.radians(deg)
+                c = hd + np.array([sx * math.sin(a_) * hx * 0.6, math.cos(a_) * hy * 0.58, -hz * 0.42])
+                out.append(ell(c, (hx * 0.41, hy * 0.38, hz * 0.6), rot=(0, 0, -sx * deg), part=A, col=hand_col or col,
+                               k=0.022, tag="finger"))
         hp = np.array([sx * 0.42, 0.0, 0.8])
         an = np.array([sx * leg_x, 0.02, 0.3])
         out += [cone(hp + np.array([0, 0, 0.1]), an, leg_r * 1.05, leg_r * 0.86, part=L, col=col, k=0.1, tag="leg"),
@@ -1303,6 +1367,34 @@ def limbs(arm_r=0.235, leg_r=0.34, hand=(0.24, 0.27, 0.26), foot=(0.31, 0.44, 0.
             out.append(ell((sx * (leg_x + 0.06) + o * 0.19, 0.2 + foot[1] * 0.84 - abs(o) * 0.06, foot[2] * 0.75),
                            (0.1, 0.12, 0.105), part=L, col=toe_col or foot_col or col, k=0.04, tag="foot"))
     return out
+
+
+def arm_weights(Pt, Wm, axes):
+    """Shoulder clean-up (2026-12-23): an arm's weight belongs to the arm tube. Flank and chest skin (or cloth)
+    that surface smoothing gave to the arm goes back to the body, the tube itself goes fully to the arm, so a
+    raised arm does not drag a plate of body with it and a sleeve turns with its arm."""
+    Wm = Wm.copy()
+    jt = PARTS.index("Torso")
+    for (sh, el, r), ja in axes:
+        d = (el - sh) / np.linalg.norm(el - sh)
+        v = Pt - sh
+        sl = v @ d
+        rho = np.linalg.norm(v - np.outer(sl, d), axis=1)
+        tube = smoothstep(r * 1.9, r * 1.3, rho)
+        geo = tube * smoothstep(-0.16, 0.14, sl)
+        zone = smoothstep(0.62, 0.42, sl) * smoothstep(-0.7, -0.4, sl)        # only round the shoulder, not the hand
+        new = np.clip(np.maximum(Wm[:, ja] * tube * smoothstep(-0.3, 0.0, sl), geo), 0, 1)
+        new = zone * new + (1 - zone) * Wm[:, ja]
+        rest = Wm.sum(1) - Wm[:, ja]
+        Wm[:, jt] += np.maximum(Wm[:, ja] - new, 0)                           # what the arm gives up goes to the body
+        Wm[:, ja] = new
+        oth = [j for j in range(Wm.shape[1]) if j != ja]
+        tot = Wm[:, oth].sum(1)
+        sc = np.where(tot > 1e-9, np.maximum(1 - new, 0) / np.maximum(tot, 1e-9), 0)
+        Wm[:, oth] *= sc[:, None]
+        lone = (tot <= 1e-9) & (new < 1)
+        Wm[lone, jt] = 1 - new[lone]
+    return Wm
 
 
 def neck(r=0.4, **kw):
@@ -1351,9 +1443,11 @@ def nubi():
         # at the root, widest in the lower third, round tip, front edge curled out so the lighter inner side
         # shows. The left ear (x < 0) hangs a touch lower and more open than the right one.
         e_ = EAR[sx]
-        P += [ell((sx * 0.9, -0.05, 4.01), (0.3, 0.33, 0.15), rot=(0, sx * 44, 0), part="Head", col=car, k=0.16,
+        P += [ell((sx * 0.9, -0.06, 4.0), (0.3, 0.255, 0.13), rot=(0, sx * 44, 0), part="Head", col=car, k=0.16,
                   tag="ear"),
-              leaf(e_["pts"], sx=sx, part="Head", col=car, k=0.05, tag="ear",
+              ell((sx * 1.1, -0.1, 3.86), (0.1, 0.2, 0.2), rot=(0, sx * 20, 0), part="Head", col=car, k=0.12,
+                  tag="ear"),                                  # fills the gap under the fold (seen from behind)
+              leaf(e_["pts"], sx=sx, part="Head", col=car, k=0.05, tag="ear", thick=(0.085, 0.058),
                    name="Right Ear" if sx > 0 else "Left Ear", **e_["kw"])]
         ear_paints.append(leaf(e_["pts"], sx=sx, part="Head", op="paint", col=ear_in, edge=0.012, alpha=0.95,
                                shift=0.6, inset=0.035, grow=0.78, t_from=0.26, u_from=-0.75, wrap=0.6,
@@ -1361,8 +1455,8 @@ def nubi():
     P += limbs(col=None) + neck(0.38)
     # the tail (2026-12-22): grows out of the back through the shorts, slim, tapering, curving up;
     # caramel from the root, set just under the waistband, leaning a little to one side. NUBI_TAIL=stick builds the first one (a straight brown cone)
-    TAIL = [(0, -0.3, 1.36), (0, -0.6, 1.35), (0.03, -0.84, 1.43), (0.09, -0.98, 1.64), (0.16, -1.0, 1.86),
-            (0.21, -0.93, 2.02)]
+    TAIL = [(0, -0.3, 1.36), (0, -0.6, 1.35), (0.06, -0.84, 1.43), (0.2, -0.97, 1.63), (0.36, -0.97, 1.84),
+            (0.47, -0.88, 1.97)]
     if os.environ.get("NUBI_TAIL") == "stick":
         P += [cone((0, -0.5, 1.05), (0, -0.92, 1.5), 0.15, 0.1, part="Torso", col=car, k=0.1, tag="tail")]
     else:
@@ -1397,7 +1491,8 @@ def nubi():
                 (cone((0, -0.42, 1.0), (0, -0.98, 1.56), 0.21, 0.17, op="sub", k=0.03)           # a hole for the tail
                  if os.environ.get("NUBI_TAIL") == "stick" else
                  tube(TAIL, (0.165, 0.15, 0.125, 0.105, 0.085, 0.06), op="sub", k=0.0))],   # the cloth closes on the tail
-        extra_after=[box((0.13, 0.69, 1.74), (0.19, 0.08, 0.13), 0.05, k=0.03)],                # chest pocket (clear of the scarf end)
+        extra_after=[box((0.13, 0.69, 1.74), (0.19, 0.08, 0.13), 0.05, k=0.03),                 # chest pocket (clear of the scarf end)
+                     torus((0.0, -0.66, 1.36), 0.2, 0.05, rot=(90, 0, 0), k=0.07)],              # cloth gathered round the tail
         paints=[box((0.13, 0.8, 1.74), (0.21, 0.22, 0.15), 0.01, op="paint", col=pcream, edge=0.01),
                 box((0, 0, 1.5), (1.2, 1.2, 0.03), 0.01, op="paint", col=seam, edge=0.01),
                 box((0, 0, 0.74), (1.2, 1.2, 0.045), 0.01, op="paint", col=seam, edge=0.01)],
@@ -1425,21 +1520,40 @@ def moko():
          ell((0, 0.78, 3.08), (0.62, 0.5, 0.4), part="Head", k=0.25, tag="muzzle")]
     for sx in (-1, 1):
         P += [ell((sx * 0.6, 0.4, 3.0), (0.4, 0.42, 0.36), part="Head", k=0.22, tag="head"),
-              ell((sx * 0.2, 1.2, 3.3), (0.085, 0.07, 0.075), part="Head", k=0.07, tag="muzzle")]     # nostril bumps
-    # back plates from the crown down to the tail (rounded triangles, flattened sideways)
-    for (y, z, ty, tz, r, part) in ((-0.1, 4.3, -0.16, 4.66, 0.2, "Head"), (-0.6, 4.0, -0.86, 4.3, 0.22, "Head"),
-                                    (-0.88, 3.45, -1.22, 3.56, 0.2, "Head"), (-0.5, 2.1, -0.84, 2.2, 0.17, "Torso"),
-                                    (-0.62, 1.6, -0.98, 1.66, 0.18, "Torso")):
-        P.append(cone((0, y, z), (0, ty, tz), r, 0.07, flat=(0.42, 1, 1), part=part, col=coral, k=0.04, tag="plate"))
+              # nostrils rise out of the top of the snout as two low mounds (they were two beads)
+              ell((sx * 0.21, 1.1, 3.31), (0.15, 0.17, 0.11), part="Head", k=0.13, tag="muzzle")]
+    # back plates (2026-12-23): one ridge from the crown to the tail tip. Each plate has a broad base that melts
+    # into the next one over a low coral keel, and the sizes rise and fall along the line (no stuck-on cones)
+    hc, hr = np.array([0, -0.05, 3.52]), np.array([1.02, 0.95, 0.9])
+    for deg, hgt, r in ((4, 0.27, 0.19), (27, 0.36, 0.22), (50, 0.4, 0.23), (73, 0.36, 0.22), (95, 0.28, 0.19),
+                        (114, 0.2, 0.16)):
+        a_ = math.radians(deg)
+        nrm = np.array([0, -math.sin(a_) / hr[1], math.cos(a_) / hr[2]])
+        nrm /= np.linalg.norm(nrm)
+        pt = hc + np.array([0, -math.sin(a_) * hr[1], math.cos(a_) * hr[2]])
+        lean = np.array([0, -math.cos(a_), -math.sin(a_)]) * 0.07          # tips lean a little down the back
+        P.append(cone(pt - nrm * 0.12, pt + nrm * hgt + lean, r, 0.06, flat=(0.4, 1, 1), part="Head", col=coral,
+                      k=0.07, tag="plate"))
+    for i_ in range(12):                                                   # the keel under the head plates
+        a_ = math.radians(2 + i_ * 10.5)
+        pt = hc + np.array([0, -math.sin(a_) * hr[1], math.cos(a_) * hr[2]])
+        P.append(ell(pt, (0.06, 0.12, 0.12), part="Head", col=coral, k=0.08, tag="plate"))
+    for (y, z, ty, tz, r) in ((-0.5, 2.22, -0.82, 2.36, 0.17), (-0.6, 1.9, -0.93, 1.98, 0.17),
+                              (-0.64, 1.58, -0.95, 1.6, 0.16)):
+        P.append(cone((0, y, z), (0, ty, tz), r, 0.055, flat=(0.4, 1, 1), part="Torso", col=coral, k=0.07, tag="plate"))
     P += [cone((0, -0.4, 1.05), (0, -1.05, 0.72), 0.36, 0.24, part="Torso", k=0.16, tag="tail"),
           cone((0, -1.05, 0.72), (0, -1.5, 0.92), 0.24, 0.1, part="Torso", k=0.1, tag="tail"),
-          cone((0, -1.0, 0.92), (0, -1.2, 1.14), 0.13, 0.06, flat=(0.42, 1, 1), part="Torso", col=coral, k=0.04,
+          cone((0, -0.78, 1.0), (0, -0.92, 1.26), 0.15, 0.05, flat=(0.4, 1, 1), part="Torso", col=coral, k=0.07,
+               tag="plate"),
+          cone((0, -1.08, 0.9), (0, -1.26, 1.1), 0.12, 0.045, flat=(0.4, 1, 1), part="Torso", col=coral, k=0.06,
+               tag="plate"),
+          cone((0, -1.32, 0.9), (0, -1.46, 1.05), 0.09, 0.04, flat=(0.4, 1, 1), part="Torso", col=coral, k=0.05,
                tag="plate")]
     P += limbs(arm_r=0.24, leg_r=0.35, foot=(0.33, 0.42, 0.2), toes=3, toe_col="#FFF6DC") + neck(0.4)
     paints = [ell((0, 0.55, 1.38), (0.52, 0.45, 0.62), op="paint", col=belly, edge=0.05)]
     paints += blush(0.86, 0.75, 3.08, "#FF8A9A", 0.42)
     for sx in (-1, 1):
-        paints.append(hpaint((sx * 0.2, 1.27, 3.31), (0.035, 0.05, 0.03), "#2E7F66", 0.01))
+        paints.append(hpaint((sx * 0.21, 1.22, 3.33), (0.04, 0.12, 0.032), "#2E7F66", 0.012))
         for (x, y, z, r) in ((0.72, 0.1, 4.12, 0.09), (0.5, 0.32, 4.3, 0.06), (0.9, -0.2, 3.95, 0.07)):
             paints.append(hpaint((sx * x, y, z), (r * 1.6,) * 3, dark, 0.015, 0.75))                  # freckle spots
         for (x, y, z, r) in ((0.55, -0.5, 2.0, 0.07), (0.66, -0.3, 1.2, 0.09)):
@@ -1491,18 +1605,24 @@ def lolo():
         # gill stalks: up, out, down; each a curved soft stalk with little frill buds
         for (a, ln) in ((52, 0.9), (12, 0.96), (-28, 0.8)):
             ca, sa = math.cos(math.radians(a)), math.sin(math.radians(a))
-            b0 = np.array([sx * 1.14, -0.18, 3.44 + 0.2 * sa])
-            b1 = b0 + np.array([sx * ca * ln * 0.55, -0.12, sa * ln * 0.55])
-            b2 = b0 + np.array([sx * ca * ln, -0.36, sa * ln + 0.1])
+            fan = {52: -0.2, 12: 0.0, -28: 0.24}[a]              # the stalks fan out front to back (not one flat plate)
+            b0 = np.array([sx * 1.14, -0.18 + fan * 0.35, 3.44 + 0.2 * sa])
+            b1 = b0 + np.array([sx * ca * ln * 0.55, -0.12 + fan * 0.6, sa * ln * 0.55])
+            b2 = b0 + np.array([sx * ca * ln, -0.36 + fan, sa * ln + 0.1])
             P += [cone(b0, b1, 0.15, 0.12, flat=(1, 0.6, 1), part="Head", col=gill, k=0.1, tag="gill"),
                   cone(b1, b2, 0.12, 0.07, flat=(1, 0.6, 1), part="Head", col=gill, k=0.05, tag="gill")]
             for t, o in ((0.3, 1), (0.45, -1), (0.62, 1), (0.78, -1), (0.92, 1)):                    # frill buds
                 c = b0 + (b2 - b0) * t + np.array([-sx * sa, 0, ca]) * o * 0.12
                 P.append(ell(c, (0.075, 0.05, 0.075), part="Head", col="#FF86B5", k=0.05, tag="gill"))
     P += limbs(arm_r=0.215, leg_r=0.31, hand=(0.22, 0.25, 0.24), foot=(0.29, 0.42, 0.18), toes=0) + neck(0.36)
-    P += [cone((0, -0.4, 1.1), (0, -0.95, 0.95), 0.27, 0.17, part="Torso", k=0.14, tag="tail"),
-          cone((0, -0.95, 0.95), (0, -1.5, 1.2), 0.17, 0.08, part="Torso", k=0.08, tag="tail"),
-          ell((0, -1.12, 1.28), (0.06, 0.5, 0.36), rot=(-22, 0, 0), part="Torso", col=fin, k=0.1, tag="tail")]
+    # the tail (2026-12-23): grows thick out of the hips and thins to the tip; a soft wavy fin runs along its top
+    # and round the end (it was a flat paddle that showed as a thin line from behind)
+    LTAIL = [(0, -0.3, 1.14), (0, -0.72, 1.04), (0.0, -1.12, 0.98), (0.03, -1.48, 1.08), (0.07, -1.74, 1.3)]
+    P.append(tube(LTAIL, (0.33, 0.29, 0.22, 0.15, 0.085), part="Torso", k=0.14, tag="tail", name="Tail", t0=0.25))
+    for (y, z, ry, rz, tilt) in ((-0.86, 1.3, 0.2, 0.15, -8), (-1.16, 1.3, 0.2, 0.2, -4), (-1.46, 1.38, 0.19, 0.22, 14),
+                                 (-1.74, 1.56, 0.15, 0.2, 34), (-1.84, 1.3, 0.12, 0.14, 80)):
+        P.append(ell((0.04, y, z), (0.085, ry, rz), rot=(tilt, 0, 0), part="Torso", col=fin, k=0.07, tag="tail"))
+        P[-1].flap_of = "Tail"
     paints = [ell((0, 0.5, 1.4), (0.44, 0.4, 0.56), op="paint", col=light, edge=0.06),
               hpaint((0, 0.9, 2.95), (0.6, 0.5, 0.26), light, 0.08, 0.8)]
     paints += blush(0.92, 0.7, 3.12, "#FF6F9C", 0.5)
@@ -1512,7 +1632,7 @@ def lolo():
         paints.append(hpaint((sx * 0.13, 1.1, 3.3), (0.045, 0.12, 0.04), "#E0729B", 0.015))
     lemon = "#FFE06A"
     dress = dict(
-        name="dress", kind="cloth", col=lemon, over=["torso", "shoulder"], thick=0.05,
+        name="dress", kind="cloth", col=lemon, over=["torso", "shoulder"], thick=0.05, skirt_legs=0.3,
         extra=[cone((0, 0.02, 1.75), (0, 0.02, 0.98), 0.6, 0.98, k=0.25)],                       # flared skirt
         region=[box((0, 0, 1.8), (0.93, 1.6, 0.85), 0.05, op="add", k=0.04),                      # hem .. shoulders
                 ell((0, 0.06, 2.62), (0.43, 0.44, 0.3), op="sub", k=0.04)],                       # neckline

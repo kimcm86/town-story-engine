@@ -65,6 +65,8 @@ def limbs(wing=False, leg_col=None, arm_col=None, shoulder_col=None, **kw):
     L = K.limbs(**kw)
     out, seen = [], 0
     for q in L:
+        if q.tag == "finger" and wing:          # wings have no fingers
+            continue
         if q.tag == "hand":
             seen += 1
             if wing and seen % 2 == 0:          # the second 'hand' shape of each side is the thumb
@@ -125,10 +127,17 @@ def tali():
               K.cone((sx * 0.3, 0.02, 4.82), (sx * 0.37, -0.02, 5.20), 0.1, 0.085, part="Head", k=0.06, tag="horn"),
               K.ell((sx * 0.375, -0.02, 5.26), (0.145, 0.145, 0.13), part="Head", col=patch, k=0.03, tag="horn"),
               K.ell((sx * 1.04, -0.05, 4.52), (0.36, 0.11, 0.19), rot=(0, -sx * 18, 0), part="Head", k=0.1, tag="ear")]
-    for z in (2.72, 2.98, 3.24, 3.5, 3.74):                                           # short mane down the neck
-        P.append(K.ell((0, -0.33, z), (0.09, 0.13, 0.17), part="Head", col=patch, k=0.05, tag="mane"))
-    P += [K.cone((0, -0.5, 1.1), (0, -0.92, 0.88), 0.085, 0.07, part="Torso", k=0.08, tag="tail"),
-          K.ell((0, -0.98, 0.83), (0.13, 0.15, 0.17), part="Torso", col=patch, k=0.05, tag="tail")]
+    # mane (2026-12-23): a short upright brush down the back of the neck (it was a row of beads like a rope)
+    P.append(K.cone((0, -0.3, 2.74), (0, -0.28, 3.84), 0.15, 0.14, flat=(0.3, 1, 1), part="Head", col=patch, k=0.05,
+                    tag="mane"))
+    for i_, z in enumerate(np.linspace(2.8, 3.82, 9)):                                # the clipped tufts of the brush
+        P.append(K.ell((0, -0.44 + 0.012 * (i_ % 2), z), (0.05, 0.055, 0.075), part="Head", col=patch, k=0.025,
+                       tag="mane"))
+    # tail (2026-12-23): a thin stem out of the back of the dress that hangs down to a dark tuft
+    TT = [(0, -0.3, 1.4), (0, -0.78, 1.42), (0.02, -1.06, 1.32), (0.05, -1.2, 1.08), (0.08, -1.24, 0.82)]
+    P += [K.tube(TT, (0.1, 0.085, 0.07, 0.06, 0.055), part="Torso", k=0.06, tag="tail", name="Tail", t0=0.3),
+          K.ell((0.09, -1.25, 0.66), (0.12, 0.13, 0.2), rot=(6, 0, 0), part="Torso", col=patch, k=0.05, tag="tail")]
+    P[-1].flap_of = "Tail"
     P += limbs(arm_r=0.215, leg_r=0.3, foot=(0.29, 0.4, 0.19), foot_col=hoof)
     paints = [paint((0, 0.55, 1.4), (0.46, 0.4, 0.56), cream, 0.08, 0.9),
               paint((0, 1.0, 3.74), (0.62, 0.5, 0.42), cream, 0.1, 0.95, head=True)]      # soft cream muzzle
@@ -155,10 +164,11 @@ def tali():
     # CEO loop (2026-12-21): a real outfit. A teal dress with white dots (the kerchief stays: it hides the neck seam)
     dots = [(x, y, z) for z, n, o in ((1.9, 8, 0.0), (1.55, 9, 0.5), (1.22, 10, 0.0))
             for (x, y) in [(math.sin((i + o) * 2 * math.pi / n), math.cos((i + o) * 2 * math.pi / n)) for i in range(n)]]
-    dress = dict(name="dress", kind="cloth", col=teal, over=["torso", "shoulder"], thick=0.05,
+    dress = dict(name="dress", kind="cloth", col=teal, over=["torso", "shoulder"], thick=0.05, skirt_legs=0.3,
                  extra=[K.cone((0, 0.02, 1.75), (0, 0.02, 1.0), 0.6, 0.96, k=0.25)],
                  region=[K.box((0, 0, 1.8), (0.93, 1.6, 0.85), 0.05, op="add", k=0.04),
-                         K.ell((0, 0.03, 2.62), (0.5, 0.5, 0.3), op="sub", k=0.04)],
+                         K.ell((0, 0.03, 2.62), (0.5, 0.5, 0.3), op="sub", k=0.04),
+                         K.tube(TT, (0.09, 0.075, 0.06, 0.05, 0.045), op="sub", k=0.0)],        # closes on the tail
                  paints=[pbox((0, 0, 1.02), (1.6, 1.6, 0.06), "#FFFDF2")]
                  + [K.cone((x * 0.3, y * 0.3, z), (x * 1.3, y * 1.3, z), 0.075, 0.075, op="paint", col="#FFFDF2",
                            edge=0.012, part="Torso") for (x, y, z) in dots],
