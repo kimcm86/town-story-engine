@@ -29,7 +29,7 @@ def air_time(height):
     return 2 * math.sqrt(2 * height / G_AIR)
 
 
-def splash_jump(a, t, height=2.2, scene=None, to=None, splash=True, spread=1.0, open=14.0):
+def splash_jump(a, t, height=2.2, scene=None, to=None, splash=True, spread=1.0, open=14.0, fwd=0.0):
     height *= getattr(a, "size", 1.0)                    # plan "heights": a bigger friend jumps a little higher
     air = air_time(height)
     t_up = t + CROUCH
@@ -64,7 +64,7 @@ def splash_jump(a, t, height=2.2, scene=None, to=None, splash=True, spread=1.0, 
             out["torso.pitch"] = 8 * k0 - 4 * up * (1 - dn) + 4 * dn
             out["head.nod"] = 3 * k0 - 3 * up * (1 - dn)       # (the face stays in view: no head thrown back)
             # arms out to the sides and up with bent elbows (a "W"), never straight up against the neck
-            out["arms.swing"] = -30 * k0 + 24 * up * (1 - 0.4 * dn)
+            out["arms.swing"] = -30 * k0 + (24 + fwd) * up * (1 - 0.4 * dn)     # fwd: a row of friends throws the arms forward, not out
             out["arms.raise"] = open + 62 * spread * up * (1 - 0.35 * dn)     # (below the shoulder: clear of ears and gills)
             out["lleg.knee"] = 52 * (1 - up) + 66 * up * (1 - dn) + 14 * dn
             out["rleg.knee"] = 52 * (1 - up) + 40 * up * (1 - dn) + 14 * dn
@@ -79,7 +79,7 @@ def splash_jump(a, t, height=2.2, scene=None, to=None, splash=True, spread=1.0, 
         e = (1 - _smooth(u / 0.7))
         out.update({"root.squash": 0.12 * w, "torso.pitch": 6 * w, "head.nod": 3 * w,
                     "lleg.swing": 6 * w, "rleg.swing": 6 * w,           # legs under the body: soles flat
-                    "arms.swing": 14 * e, "arms.raise": open + 40 * spread * e * math.exp(-4.0 * u) + 8 * w * open / 14.0})   # arms come down with the body
+                    "arms.swing": (14 + 0.6 * fwd) * e, "arms.raise": open + 40 * spread * e * math.exp(-4.0 * u) + 8 * w * open / 14.0})   # arms come down with the body
         return _FLW.elbows(40 * e, out=_FLW.crouch(26 * w, out))
 
     def _jump0(actor, tt):

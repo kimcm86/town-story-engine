@@ -131,3 +131,8 @@ One fact per line. Values are the ones that work today.
 - Failed in S27: tali behind lolo (lolo's gills cover her face: tali's face is at gill height, not above); tali walking straight to the group (through the ribbon). Now she hops over the ribbon and lands beside lolo; the five are 11.5 wide, so the last picture is at size 0.29.
 - Failed in S01: az -62 aimed at tali put the camera inside a set piece (frame all beige). Aim at a point on the line and look at frame 1.
 - Trap: tali turned 15 degrees to the S01 camera holds the popper in front of her own face. Yaw 0.
+- Final mellow in the film (2026-12-23): `fit_film.py` with the final models gave check 0 at once; row -4.48 / -1.56 / 1.45 / 4.52, hug 2.70 and 2.72 away. Walk: slide 0.2 % of the height, planted 100 %.
+- Jump arms in a tight row: what cannot open to the side goes forward (`jump` keys `open` and new `fwd`; kidjump adds `fwd` to the arm swing in the air). Hand middles stay 0.70-0.81 apart and the jump is not stiff.
+- A talking friend who turns the head across the camera's 90 degrees: move the look target, not the camera. tali in S01 looked at lolo (105 degrees, face turned away); a point ahead of the runners [11, 12, 4] keeps her under 80.
+- Trap: mellow has no neck. Looking down at the ribbon (nod 20) with the crouch (pitch 7-13) shows the top of the head from a camera above eye height. Keep the camera low (el 5) for mellow's jumps.
+- Trap: two `make_video.py grey` runs at once on the same clip break the ffmpeg step. One at a time.

@@ -68,6 +68,7 @@ for d in b18["do"]:
         d["pose"]["arms.raise"] = [10, 10] if OUT[d["who"]] >= 20 else [0, 0]   # (adds to the jump's own landing arms)
     if d["do"] == "jump":
         d["open"] = min(14.0, OUT[d["who"]])
+        d["fwd"] = round(36.0 * (1.0 - OUT[d["who"]] / 22.0), 1)   # what cannot open to the side goes forward
         d["spread"] = round(max(0.0, min(0.45, (OUT[d["who"]] - 14.0) / 62.0)), 2)
 print("S24 arms open (deg):", OUT)
 print("row at the ribbon:", ROW)
@@ -115,17 +116,20 @@ b20["do"] += [{"who": "tali", "do": "walk", "to": [xt, round(RIBBON - 1.1, 2)], 
               {"who": "tali", "do": "turn", "yaw": 14, "at": 1.85},
               {"who": "tali", "do": "wave", "at": 2.0, "face": "happy"}]
 plan["beats"][0]["place"]["tali"][2] = plan["beats"][1]["place"]["tali"][2] = 0
+for d in plan["beats"][0]["do"]:               # her second look went to lolo: the talking mouth crossed the profile
+    if d["who"] == "tali" and d["do"] == "look_at" and d.get("at") == "w2+0.1":      # (84-86 deg) and ended at
+        d["target"] = [11.0, 12.0, 4.0]          # 105 (face turned away). Now down the track ahead of the runners.
 SHOTS = {"S01": {"on": {"x": 9, "y": -2.4}, "az": -66, "size": 0.27, "to_size": 0.29, "side": 0.0, "el": 8},
          "S02": {"size": 0.3, "az": -40, "side": 0.08},
          "S03": {"size": 0.36, "to_size": 0.34},
          "S05": {"size": 0.13, "face_y": 0.45, "az": -42, "el": 5},
          "S14": {"size": 0.42, "to_size": 0.5},
          "S23": {"on": {"x": cx, "y": round(Y0 - 1.8, 2)}, "size": 0.26, "face_y": 0.38},
-         "S24": {"on": {"x": cx, "y": round(Y0 + 2.9, 2)}, "size": 0.29, "face_y": 0.38},
-         "S25": {"side": 0.0, "size": 0.27, "to_size": 0.35, "face_y": 0.38},
+         "S24": {"on": {"x": cx, "y": round(Y0 + 2.9, 2)}, "size": 0.29, "face_y": 0.46, "el": 5},
+         "S25": {"side": -0.1, "size": 0.25, "to_size": 0.35, "face_y": 0.46},
          "S26": {"side": 0.03, "size": 0.36},
-         "S27": {"on": {"x": gx, "y": y}, "size": 0.25, "to_size": round(5.65 * 0.5625 / (gw - 0.4), 3), "az": -4, "el": 8,
-                 "face_y": 0.48}}
+         "S27": {"on": {"x": gx, "y": y}, "size": 0.25, "to_size": round(5.65 * 0.5625 / (gw + 0.3), 3), "az": -4, "el": 8,
+                 "face_y": 0.52}}
 for bb in plan["beats"]:
     for sh in bb["shots"]:
         if sh.get("name") in SHOTS:
