@@ -115,6 +115,9 @@ def _expand(pose):
     return out
 
 
+PIVOT_UP = (2.0 - 0.8) / (2.2 - 0.8)     # the root.pivot "hips" point of the shared kids frame, from hip to shoulder
+
+
 class Sized(str):
     """An avatar name that carries a body size (plan "heights": core/heights.py). body_shape() returns the part
     boxes of a Sized avatar scaled about the feet, so every move that asks for the body's shape gets the real one."""
@@ -151,6 +154,12 @@ class Actor:
         self.spring_keys = {}    # channel or group -> [(t, spec)]: spring spec switches at t (spring_at)
         self.pitch_legs = 0.0    # 1 = legs counter-swing torso.pitch after the springs so planted feet stay down
         self.pivot_z = -1.0      # root.pivot point below the torso centre: -1 = hips, -3 = feet
+        try:                     # an own body type (kids3d, core/joints.py): the same place between its own hips
+            _b = body_nums(self.avatar)                              # and shoulders (the shared frame: 2.0 of 0.8..2.2)
+            if _b and _b["own"]:
+                self.pivot_z = (_b["hip_z"] + PIVOT_UP * (_b["sh_z"] - _b["hip_z"])) / self.size - 3.0
+        except Exception:
+            pass
         self._nospring = {}     # channel -> [(t0, t1)]: spring off (follows keys exactly) inside the window
         self.layers = []        # callables (actor, t) -> {channel: additive offset}
         self.post = []          # callables (actor, t, pose): run after every layer and may rewrite the pose
@@ -184,11 +193,19 @@ class Actor:
         for c in (channels or ALL):
             self.ch[c].key(t, self.ch[c].sample(t), "smooth")
 
+    def _pivot_point(self, T, pv):
+        """Horizontal shift (root space, size 1) that keeps the root.pivot point still under the torso pose T:
+        pv 1 = the pivot_z point (hips), 3 = the feet, between them a straight blend."""
+        if self.pivot_z == -1.0 or pv <= 1.0:
+            hx, hy, _ = _mv(T, (0, 0, self.pivot_z))
+            return -hx * pv, -hy * pv
+        hx, hy, _ = _mv(T, (0, 0, self.pivot_z + (pv - 1.0) / 2.0 * (-3.0 - self.pivot_z)))
+        return -hx, -hy
+
     def _pivot_offset(self, t, pv):
         p = {c: self.ch[c].sample(t) for c in ALL}
         T = _euler(joint_eulers(p)["Torso"])
-        hx, hy, _ = _mv(T, (0, 0, self.pivot_z))
-        dx, dy = -hx * pv, -hy * pv
+        dx, dy = self._pivot_point(T, pv)
         yw = math.radians(p["root.yaw"])
         return dx * math.cos(yw) - dy * math.sin(yw), dx * math.sin(yw) + dy * math.cos(yw)
 
@@ -363,8 +380,7 @@ class Actor:
             # rotate the torso about a point below its centre (hips/feet) instead of its centre: shift the root
             # so that point stays where it was (horizontal only; height is handled by ground contact)
             T = _euler(eul["Torso"])
-            hx, hy, _ = _mv(T, (0, 0, self.pivot_z))
-            dx, dy = -hx * pv, -hy * pv
+            dx, dy = self._pivot_point(T, pv)
             if self.size != 1.0:
                 dx, dy = dx * self.size, dy * self.size
             yw = math.radians(p["root.yaw"])
@@ -549,8 +565,8 @@ def body_shape(avatar):
     try:
         import json as _json
         import os as _os
-        fn = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "assets", "avatars_classic",
-                           str(avatar), "avatar.json")
+        import joints as _joints
+        fn = _joints.avatar_file(avatar)
         d = _json.load(open(fn)) if _os.path.exists(fn) else {}
         if d.get("style") == "kids3d" and d.get("boxes") and d.get("pivots"):
             tc = d["pivots"]["Torso"]
@@ -597,8 +613,8 @@ def arm_clear(avatar):
     if key not in _ARM_CLEAR:
         lim = None
         try:
-            fn = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "assets", "avatars_classic",
-                              key, "avatar.json")
+            import joints as _joints
+            fn = _joints.avatar_file(key)
             d = json.load(open(fn)) if os.path.exists(fn) else {}
             if d.get("style") == "kids3d":
                 lim = dict(ARM_CLEAR, **(d.get("arm_clear") or {}))
@@ -651,6 +667,28 @@ def clear_arms(a, t, p):
         p[side + ".elbow"] = max(p.get(side + ".elbow", 0.0), (lim["elbow"] + rock) * w)
 
 
+_NUMS = {}
+
+
+def body_nums(avatar):
+    """The body numbers of a kids3d friend (core/joints.py body(): hip, shoulder, ankle, knee, leg, arm, hand,
+    foot, `own` = an own body frame), lengths scaled for a Sized avatar; None for other avatars."""
+    key = (str(avatar), getattr(avatar, "size", 1.0))
+    if key not in _NUMS:
+        b = None
+        try:
+            import joints as _joints
+            d = _joints.avatar_data(avatar)
+            if d.get("style") == "kids3d":
+                b = _joints.body(d)
+                if b and key[1] != 1.0:
+                    b = {k: (v * key[1] if isinstance(v, float) and k != "k_leg" else v) for k, v in b.items()}
+        except Exception:
+            b = None
+        _NUMS[key] = b
+    return _NUMS[key]
+
+
 def limb_geo(avatar):
     """Elbow / knee / ankle points and segment boxes of a kids3d avatar (core/joints.py), scaled for a Sized
     avatar; None for other avatars (their limbs stay rigid)."""
@@ -659,8 +697,7 @@ def limb_geo(avatar):
         geo = None
         try:
             import joints as _joints
-            fn = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "assets", "avatars_classic",
-                              str(avatar), "avatar.json")
+            fn = _joints.avatar_file(avatar)
             d = json.load(open(fn)) if os.path.exists(fn) else {}
             if d.get("style") == "kids3d":
                 geo = _joints.geometry(d, key[1])

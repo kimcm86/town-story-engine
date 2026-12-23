@@ -70,6 +70,7 @@ import kidjump as KJ  # noqa: E402
 import ritual as RIT  # noqa: E402
 import heights as HT  # noqa: E402
 import gesture as GS  # noqa: E402
+import carry as CY  # noqa: E402
 
 F = anim.F30
 FPS = 24
@@ -1210,6 +1211,13 @@ def build_beat(plan, i):
             if t_end < dur - 0.2:
                 A.pose(a, t_end, "neutral")
             S.effect(t + 0.1, "sfx", name="ui_pop", gain=0.3)
+        elif verb == "piggyback":                    # {"who": "mellow", "carry": "nubi"[, "on": true]}: the rider hops
+            tg = actors[d["carry"]]                  # onto the carrier's back and stays there for the beat; the
+            busy.add(d["carry"])                     # carrier may walk, run or turn (moves/carry.py)
+            W.release(tg, t)
+            _contact(S, a, tg, max(0.0, t - 0.2), dur + 1.0)
+            CY.piggyback(a, tg, t, scene=S, on=bool(d.get("on")))
+            reactions.append((t, a))
         elif verb == "scoop":                        # {"who": "dad", "target": "lily"}: lifts them into his arms
             tg = actors[d["target"]]
             busy.add(d["target"])
