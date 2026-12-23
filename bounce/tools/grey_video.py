@@ -281,6 +281,10 @@ def board(clip, size="360x640", engine="workbench"):
         for name, ko, why, k0, k1, bf in sh:
             t0, t1 = (f0 + k0) / FPS, (f0 + k1) / FPS
             said = " ".join(w for w, (w0, _w1) in zip(tm["words"], tm["times"]) if t0 - 0.12 <= w0 < t1 - 0.12)
+            if cells and cells[-1][1] == name:       # a shot that carries on over the beat ("cont": true): one cell
+                c = cells[-1]
+                cells[-1] = (c[0], name, c[2], t1, (c[4] + " " + said).strip(), c[5], c[6])
+                continue
             cells.append((os.path.join(bdir, "%04d.png" % (bf + 1)), name, t0, t1, said, ko, why))
     cols, cw, pad = 4, 270, 10
     ph = cw * int(size.split("x")[1]) // int(size.split("x")[0])
