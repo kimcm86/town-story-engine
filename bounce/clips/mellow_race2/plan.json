@@ -1641,6 +1641,7 @@
      "az": -168,
      "to_az": -25,
      "el": -6,
+     "over": 1.25,
      "follow": true,
      "pass_by": true,
      "ok": [
@@ -1683,9 +1684,9 @@
      -90
     ],
     "lolo": [
-     25.2,
-     30.4,
-     -20
+     19.6,
+     28.2,
+     20
     ]
    },
    "do": [
@@ -1796,19 +1797,16 @@
     },
     {
      "at": 0.9,
-     "on": [
-      "moko",
-      "lolo"
-     ],
+     "on": "moko",
      "world_az": true,
      "cam": "hold",
      "name": "S18",
      "ko": "그네의 모코와 옆에 온 로로",
      "why": "",
-     "size": 0.4,
+     "size": 0.3,
      "height": "shoulder",
-     "az": -60.0,
-     "side": 0.0,
+     "az": 40.0,
+     "side": -0.14,
      "pass_by": true,
      "ok": [
       "BACK",
@@ -2260,7 +2258,7 @@
      ]
     },
     {
-     "at": "w1+0.3",
+     "at": "w1+0.2",
      "on": "mellow",
      "world_az": true,
      "cam": "hold",
@@ -2271,7 +2269,7 @@
      "height": "shoulder",
      "az": -16,
      "el": 4,
-     "pose_at": "w1+0.3",
+     "pose_at": "w1+0.2",
      "pass_by": true,
      "ok": [
       "BACK",
@@ -2708,7 +2706,7 @@
      "name": "S24",
      "ko": "넷 온몸 · 비스듬한 앞 · 멈춘 카메라 (한 컷)",
      "why": "",
-     "size": 0.25,
+     "size": 0.26,
      "az": -30,
      "height": "chest",
      "el": 6,
@@ -2836,7 +2834,7 @@
       64.5
      ],
      "at": 0.0,
-     "speed": 3.2
+     "speed": 6.0
     },
     {
      "who": "moko",
@@ -2854,20 +2852,20 @@
      "who": "nubi",
      "do": "turn",
      "yaw": 0,
-     "at": 0.85
+     "at": 0.9
     },
     {
      "who": "nubi",
      "do": "climb",
      "to": 1.9,
      "dur": 0.3,
-     "at": 0.95
+     "at": 1.0
     },
     {
      "who": "nubi",
      "do": "look_at",
      "target": "ahead",
-     "at": 0.9
+     "at": 0.7
     },
     {
      "who": "mellow",
@@ -3280,9 +3278,9 @@
      "name": "S27",
      "ko": "첫 장면과 같은 쪽에서 · 앞 왼쪽에 탈리 · 천천히 줌아웃",
      "why": "",
-     "to_size": 0.28,
-     "side": 0.17,
-     "size": 0.33,
+     "to_size": 0.23,
+     "side": 0.2,
+     "size": 0.28,
      "height": "chest",
      "az": -30,
      "el": 10,
