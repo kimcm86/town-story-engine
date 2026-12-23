@@ -6,6 +6,7 @@ The SAME moments in the SAME framing for every look (LOOK=kids_golden | toon3d |
         frame 25 = moment 1: four friends outdoors, happily calling and waving at the camera
         frame 26 = moment 2: close-up, nubi surprised and delighted at the ball
         frame 27 = mellow from the front and three-quarter (his cartoon-look head, CEO 2026-12-22)
+        frame 28 = mellow's smile, surprise and wink side by side (to be judged at 180x320)
     CLIP=1 LOOK=toon2d python bounce/run.py bounce/scenes/lookcompare.py ...
         a 2.5 s test: nubi waves and hops with joy (no running), to judge outline flicker and render time
 
@@ -40,7 +41,7 @@ def _group(S):
     slow big wave, moko jumps with everything he has. (+x is the LEFT of the picture.)"""
     nubi = S.actor("nubi", avatar="nubi", x=0.1, y=4.3, yaw=-4)
     lolo = S.actor("lolo", avatar="lolo", x=2.3, y=0.4, yaw=8)
-    mellow = S.actor("mellow", avatar="mellow", x=-2.45, y=0.2, yaw=-9)
+    mellow = S.actor("mellow", avatar="mellow", x=-2.2, y=0.2, yaw=-9)
     moko = S.actor("moko", avatar="moko", x=-0.1, y=-3.3, yaw=3)
     # nubi: one curve from the planted right foot up through the body into the waving right hand; the left hand
     # reaches toward the camera, the left leg kicks back; chin up into the lens.
@@ -50,13 +51,13 @@ def _group(S):
     nubi.face(0, "joy_open")
     # lolo: a little hop, both hands cupped beside the mouth, head thrown to one side: "he-e-ey!"
     lolo.key(0, {"root.z": 1.15, "root.ground": 0.0, "torso.pitch": 8, "torso.roll": 8, "head.nod": -22, "head.tilt": -12,
-                 "head.turn": 0, "larm.swing": 126, "larm.raise": 26, "larm.twist": 34, "rarm.swing": 122, "rarm.raise": 30,
-                 "rarm.twist": 30, "lleg.swing": -24, "rleg.swing": 16, "legs.raise": 6})
+                 "head.turn": 0, "larm.swing": 150, "larm.raise": -66, "larm.twist": -8, "rarm.swing": 146, "rarm.raise": -62,
+                 "rarm.twist": 8, "lleg.swing": -24, "rleg.swing": 16, "legs.raise": 6})
     lolo.face(0, "joy_open")
     _const(lolo, **{"root.squash": -0.06})
     # mellow: both feet on the ground, weight on one leg, one slow wide wave, the other hand on his tummy.
     mellow.key(0, {"root.z": 0.55, "root.ground": 0.0, "torso.roll": 7, "torso.pitch": 2, "torso.twist": 0, "head.tilt": 9, "head.nod": -15, "head.turn": 0,
-                   "larm.swing": 160, "larm.raise": -60, "larm.twist": -8, "rarm.swing": 46, "rarm.raise": 8, "rarm.twist": 52,
+                   "rarm.swing": 160, "rarm.raise": -60, "rarm.twist": 8, "larm.swing": 46, "larm.raise": 8, "larm.twist": -52,
                    "rleg.raise": 8, "lleg.raise": 3})
     mellow.face(0, "happy")
     # moko: the top of a big jump, arms flung wide, legs apart, stretched long.
@@ -72,7 +73,7 @@ def _group(S):
 def _close(S):
     """Moment 2. Nubi has just found the ball: leaning in over it, hands flung up, eyes wide, laughing mouth."""
     n2 = S.actor("nubi2", avatar="nubi", x=X2 - 0.75, y=0.0, yaw=-33)
-    n2.key(0, {"torso.pitch": 17, "torso.roll": 8, "torso.twist": -8, "head.nod": 15, "head.tilt": -11, "head.turn": -6,
+    n2.key(0, {"torso.pitch": 17, "torso.roll": 8, "torso.twist": -8, "head.nod": 7, "head.tilt": -11, "head.turn": -6,
                "larm.swing": 112, "larm.raise": -64, "larm.twist": -10, "rarm.swing": 126, "rarm.raise": -50, "rarm.twist": -6,
                "rleg.swing": -32, "rleg.raise": 8, "lleg.swing": 12})
     n2.face(0, "pop_joy")
@@ -95,6 +96,20 @@ def _mellow(S):
     S.cut(T3 - 1e-4, tx=-34.0, ty=8.1, tz=3.2, dist=16.0, az=0, el=5, fov=40)
 
 
+def _faces(S):
+    """Moment 4 (study lesson: judge a face small, at 180x320): mellow smiling, surprised and winking."""
+    T4 = T2 + 2 / 24
+    for k, (face, wink) in enumerate((("happy", 0), ("surprise", 0), ("happy", 1))):
+        m = S.actor("mellow_e%d" % k, avatar="mellow", x=-34.0 + 2.6 * (1 - k), y=-14.0, yaw=0)
+        m.key(0, {"head.nod": -3})
+        m.face(0, face)
+        if wink:
+            import acting
+            acting.get(m).wink(T4 - 0.17, "r", 0.34)
+            acting.finalize(S, {m.name: m}, listen=False)
+    S.cut(T4 - 1e-4, tx=-34.0, ty=-14.0, tz=3.5, dist=11.5, az=0, el=3, fov=40)
+
+
 def _clip(S):
     """Motion test (2.5 s): nubi waves, then two joyful hops on the spot. Camera: medium, a slow push."""
     import kidjump
@@ -113,7 +128,7 @@ def _clip(S):
 
 def build():
     clip = bool(os.environ.get("CLIP"))
-    S = anim.Scene("lookcompare", duration=2.5 if clip else T2 + 3 / 24, set_name="kids_meadow")
+    S = anim.Scene("lookcompare", duration=2.5 if clip else T2 + 4 / 24, set_name="kids_meadow")
     S.look = os.environ.get("LOOK", "kids_golden")
     S.fx_heads = True
     S.abs0 = 12.0
@@ -123,6 +138,7 @@ def build():
         _group(S)
         _close(S)
         _mellow(S)
+        _faces(S)
     return S
 
 

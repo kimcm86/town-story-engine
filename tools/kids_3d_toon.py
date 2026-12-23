@@ -26,37 +26,56 @@ def register(k3d):
 
 
 def mellow2():
-    """mellow, second design (CEO chose look B, 2026-12-23; the first cartoon head read as a bear).
-    Capybara = a BOX: flat crown, flat face, and a muzzle that is a deep square block almost as wide as the head,
-    its top just under the eyes, nostrils far apart on its top front edge, no nose pad and no pale bear patch.
-    Small round ears on the back top corners. The flower sits beside the ear, not on the brow."""
+    """mellow, second design (CEO chose look B, 2026-12-23). Third pass after the coordinator's notes: the loaf
+    with a wide low muzzle read as a hippo or a bear from the front.
+    Capybara: a LONG head whose muzzle is narrow but DEEP (a tall blunt block, box-like from the side), its top
+    running level from between the eyes to the nose with no stop and no bump; nose and nostrils at the very front
+    and high; eyes beside the muzzle top, high, turned a little out but both seen from the front; small round ears
+    far back; a dry grey-brown coat. Calm open eyes with soft brows (half lids + raised brows read as smug).
+    The flower lies on the crown in front of the ear."""
     s = K.mellow()                                           # body, limbs, jumper: the approved ones
-    car, light, dark = "#C48D56", "#E2BF94", "#8E5E36"
-    P = [q for q in s["prims"] if q.part != "Head"]
-    P += [K.box((0, -0.12, 3.46), (0.9, 0.84, 0.7), 0.62, part="Head", k=0.12, tag="head"),        # loaf skull, flat crown
-          K.box((0, 0.6, 2.98), (0.66, 0.6, 0.38), 0.3, part="Head", k=0.3, tag="muzzle"),          # deep blunt block, soft joins
-          K.ell((0, 0.5, 3.36), (0.3, 0.55, 0.26), part="Head", k=0.3, tag="muzzle"),               # bridge: brow to nose in one line
-          K.ell((0, 0.3, 2.9), (0.76, 0.78, 0.36), part="Head", k=0.25, tag="head")]                # soft jaw
+    old = dict(car="#C48D56", light="#E2BF94", dark="#8E5E36")
+    car, light, dark = "#A98866", "#CDB496", "#74593F"       # drier, greyer brown
+    swap = [(K.lin(old[k]), K.lin(v)) for k, v in (("car", car), ("light", light), ("dark", dark))]
+
+    def recol(q):
+        if q.col is not None:
+            for a, b in swap:
+                if np.allclose(q.col, a, atol=1e-4):
+                    q.col = b
+        return q
+    P = [recol(q) for q in s["prims"] if q.part != "Head"]
+    P += [K.ell((0, -0.15, 3.45), (0.88, 0.92, 0.74), part="Head", k=0.1, tag="head"),              # long round skull
+          K.box((0, 0.62, 3.08), (0.56, 0.62, 0.46), 0.2, part="Head", k=0.2, tag="muzzle"),        # narrow, DEEP, blunt
+          K.ell((0, 0.3, 2.86), (0.66, 0.78, 0.34), part="Head", k=0.25, tag="head")]                # soft jaw
     for sx in (-1, 1):
-        P += [K.ell((sx * 0.64, -0.56, 4.12), (0.16, 0.11, 0.16), rot=(0, 0, sx * 25), part="Head", col=dark, k=0.1,
+        P += [K.ell((sx * 0.6, -0.72, 4.0), (0.16, 0.11, 0.16), rot=(0, 0, sx * 25), part="Head", col=dark, k=0.1,
                     tag="ear")]
-    paints = [q for q in s["paints"] if q.part != "Head"]
-    paints.append(K.hpaint((0, 0.9, 2.66), (0.62, 0.62, 0.2), light, 0.14, 0.6))                     # under the chin only
-    paints.append(K.hpaint((0, 1.16, 3.3), (0.4, 0.2, 0.1), "#8A5936", 0.08, 0.6))                 # darker top front edge
-    paints += K.blush(0.74, 0.6, 3.2, "#F58A7A", 0.4, r=(0.2, 0.4, 0.16))
+    paints = [recol(q) for q in s["paints"] if q.part != "Head"]
+    paints.append(K.hpaint((0, 0.9, 2.62), (0.56, 0.62, 0.2), light, 0.14, 0.6))                     # under the chin only
+    paints.append(K.hpaint((0, 1.26, 3.4), (0.34, 0.14, 0.13), "#5E4636", 0.05, 0.85))              # nose: front, high
+    paints += K.blush(0.7, 0.62, 3.12, "#F0907C", 0.36, r=(0.18, 0.4, 0.15))
     for sx in (-1, 1):
-        paints.append(K.hpaint((sx * 0.64, -0.48, 4.12), (0.075, 0.1, 0.075), "#F2B7A0", 0.02))          # inner ear
-        paints.append(K.hpaint((sx * 0.27, 1.2, 3.27), (0.05, 0.1, 0.04), "#2E1A10", 0.012, rot=(0, sx * 30, 0)))  # nostrils
-    rigid = [dict(name="flower", pos=(0.86, -0.3, 3.9), on_surface=True, lift=0.02, r=(1, 1, 1), flower=0.1,
+        paints.append(K.hpaint((sx * 0.6, -0.64, 4.0), (0.075, 0.1, 0.075), "#E8B5A0", 0.02))            # inner ear
+        paints.append(K.hpaint((sx * 0.2, 1.28, 3.4), (0.055, 0.1, 0.045), "#2A1A12", 0.012, rot=(0, sx * 25, 0)))  # nostrils
+    rigid = [dict(name="flower", pos=(0.5, 0, 4.06), on_surface=True, lift=0.02, r=(1, 1, 1), flower=0.1,
                   col="#FFF6FA", col2="#FFD84D")]
-    # the jumper's sleeve was cut by a fat cone that also bit a hole into the side under the arm ("torn"): the
-    # sleeve now simply ends round at the elbow
+    # Sleeve (the "torn" side and the arm that came out of the sleeve like a beak when raised): the builder gives a
+    # garment vertex to the NEAREST source shape; the underside of the sleeve is nearest to the barrel torso and
+    # to the shoulder ball (both "Torso"), so it stayed on the body while the arm turned. Fix here, in the design:
+    # the sleeve is its own shape that belongs to the arm (a short puffed sleeve), and the cone that cut the old
+    # sleeve end (and bit a hole into the side under the arm) is gone.
     g = dict(s["garments"][0])
     g["region"] = [q for q in g["region"] if not (q.op == "sub" and abs(0.5 * (q.lo[0] + q.hi[0])) > 0.5)]
-    s.update(prims=P, paints=paints, rigid=rigid, garments=[g],
+    g["extra"] = []
+    for sx in (-1, 1):
+        sh = np.array([sx * 0.68, 0.0, 2.2])
+        el = sh + np.array([sx * 0.56 * 0.55, 0.03, -0.46])
+        g["extra"].append(K.cone(sh + 0.3 * (el - sh), el, 0.34, 0.35, part=K.side(sx) + " Arm", k=0.05))
+    s.update(prims=P, paints=paints, rigid=rigid, garments=[g], main=car,
              role="kids cast 3: caramel capybara (calm, wise)",
-             eyes=dict(x=0.46, z=3.6, r=0.215, iris="#6A3C18", follow=0.9, flat=0.3),
-             brow=dict(col="#7A4E2C", up=1.42, w=0.15, t=0.045),
-             mouth=dict(z=2.9, W=0.28, H=0.1, D=0.26, curve=0.08),
-             face=dict(lid_drop=27))
+             eyes=dict(x=0.6, z=3.68, r=0.2, iris="#5A3A20", follow=0.9, flat=0.34),
+             brow=dict(col="#6A4E38", up=1.3, w=0.13, t=0.04),
+             mouth=dict(z=2.86, W=0.26, H=0.1, D=0.26, curve=0.08),
+             face=dict(lid_drop=12))
     return s

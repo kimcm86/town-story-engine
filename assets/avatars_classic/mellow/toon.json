@@ -1,9 +1,9 @@
 {
  "_note": "Cartoon-look numbers for this friend (render/toonlib.py). The approved character.blend is not changed.",
  "all": {
-  "iris": "#6A3C18",
+  "iris": "#5A3A20",
   "line": "#5E3418",
-  "lid_open": 0.0
+  "lid_open": 3.0
  },
  "toon3d": {
   "eye": 1.0
