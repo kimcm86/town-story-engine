@@ -95,17 +95,25 @@ def _side_of(a, t, xy):
 
 # ------------------------------------------------------------------ staged emotions
 
-def surprise(a, t, face="surprise", amount=1.0):
+GASP_READY = 0.17     # s: anticipation, about 4 frames at 24 fps (lesson: 3-5)
+GASP_HOLD = 0.5       # s: the gasp pose stays at least 12 frames; "big": true (a story beat) = 24 frames
+
+
+def surprise(a, t, face="surprise", amount=1.0, hold=GASP_HOLD):
+    """A gasp in four parts: ready (lids dip, a small pull back, GASP_READY) -> action (eyes wide, lean in, hands
+    up: on the pose at t + 0.42) -> the pose stays `hold` seconds -> it settles. Returns the first moment a next
+    face or pose may start (t + 0.42 + hold)."""
     act = AC.get(a)
-    act.squint(t, t + 0.09, 0.55)                                   # 1. the lids dip
-    act.stage(t + 0.15, face, lid=0.0, brow=0.03, mouth=0.27, d=(0.12, 0.16, 0.22))   # 2. eyes wide ... 4. mouth
-    act.no_blink.append((t - 0.25, t + 1.5))
+    t_pose = t + 0.42
+    act.squint(t, t + GASP_READY, 0.55)                             # 1. ready: the lids dip
+    act.stage(t + GASP_READY, face, lid=0.0, brow=0.03, mouth=0.1, d=(0.1, 0.14, 0.15))   # 2. eyes wide, mouth
+    act.no_blink.append((t - 0.25, t_pose + hold + 0.3))
     k = amount
-    a.move(t, 0.13, dict(_pitch(-4 * k), **{"head.nod": -3 * k}))    # a tiny pull back
-    a.move(t + 0.27, 0.22, dict(_pitch(9 * k), **{"head.nod": -4 * k}))          # 3. the body leans in, chin up
-    a.move(t + 0.42, 0.2, {"arms.raise": (30 * k, 30 * k), "arms.swing": (24 * k, 24 * k)})   # 4. hands come up
-    a.move(t + 0.95, 0.5, dict(_pitch(5 * k), **{"arms.raise": (16 * k, 16 * k), "arms.swing": (14 * k, 14 * k)}))
-    return t + 0.7
+    a.move(t, GASP_READY, dict(_pitch(-5 * k), **{"head.nod": 4 * k}))           # a small pull back, chin in
+    a.move(t + GASP_READY, 0.2, dict(_pitch(9 * k), **{"head.nod": -4 * k}))     # 3. the body leans in, chin up
+    a.move(t + GASP_READY + 0.05, 0.2, {"arms.raise": (30 * k, 30 * k), "arms.swing": (24 * k, 24 * k)})   # hands up
+    a.move(t_pose + hold, 0.4, dict(_pitch(5 * k), **{"arms.raise": (16 * k, 16 * k), "arms.swing": (14 * k, 14 * k)}))
+    return t_pose + hold
 
 
 def resolve(a, t, face="determined", until=None):
@@ -334,9 +342,11 @@ def verb(S, a, d, t, at, actors, dur):
     elif v == "focus":
         pass
     elif v == "surprise":
-        surprise(a, t, face=d.get("face", "surprise"), amount=d.get("amount", 1.0))
-        if d.get("then"):                                 # e.g. surprised, then happy
-            act.stage(at(d["then_at"]) if "then_at" in d else t + 1.3, d["then"], lid=0.0, brow=0.05, mouth=0.12)
+        t_free = surprise(a, t, face=d.get("face", "surprise"), amount=d.get("amount", 1.0),
+                          hold=d.get("hold", 2 * GASP_HOLD if d.get("big") else GASP_HOLD))
+        if d.get("then"):                                 # e.g. surprised, then happy: never before the gasp has
+            act.stage(max(t_free, at(d["then_at"]) if "then_at" in d else t + 1.3), d["then"], lid=0.0, brow=0.05,
+                      mouth=0.12)                         # been held ("hold" s, default 12 frames; "big": 24)
     elif v == "resolve":
         resolve(a, t, face=d.get("face", "determined"), until=until)
     elif v == "worry":

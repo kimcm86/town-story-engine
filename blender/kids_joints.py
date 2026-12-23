@@ -45,6 +45,8 @@ FLOPS = {
 }
 ONLY = {"Scarf": "scarf"}      # soft part -> only meshes whose name has this word (a garment's loose end)
 GROUP_FLOPS = (("Left Ear", "Head", 2.1, 0.28, 42), ("Right Ear", "Head", 2.1, 0.28, 42), ("Tail", "Torso", 2.8, 0.26, 36))
+FOLD = 0.5           # arms above the shoulder: the ear tips go back by this x the ear's length (about 27 degrees)
+FOLD_LEAD = 2        # frames the ears start before the arms
 LIFT = 0.11          # s: a soft part swings outward / up by (how fast its parent falls) x this, and back in as it rises
 
 
@@ -283,6 +285,12 @@ def flop_keys(rig, frames, name, fps, order, scale=1.0, sub=4):
             vz = (nb["loc"][2] - pv["loc"][2]) * fps / 2.0
             if abs(vz) < 12.0 and frames[min(len(frames) - 1, i + 1)].get("cut", 0) == frames[max(0, i - 1)].get("cut", 0):
                 tgt = tgt + (M.to_3x3() @ fl["out"]).normalized() * (-vz * LIFT * scale)
+            if fl["parent"] == "Head" and "Ear" in fl["name"]:       # arms going up: the ears lie back out of
+                ah = frames[min(len(frames) - 1, i + FOLD_LEAD)]["actors"].get(name) or st     # their way, a little
+                up = max(ah["joints"]["Left Arm"][0], ah["joints"]["Right Arm"][0])           # before the arms
+                u = _smooth((math.degrees(up) - 50.0) / 45.0)
+                if u > 0:
+                    tgt = tgt + (M.to_3x3() @ Vector((0, -1, 0))).normalized() * (FOLD * L * u * scale)
             if x is None or fr.get("cut", 0) != prev_cut or (tgt - prev_tgt).length > 3.0 or not st.get("vis", True):
                 x, v = tgt.copy(), Vector((0, 0, 0))
                 nx = frames[i + 1]["actors"].get(name) if i + 1 < len(frames) else None
