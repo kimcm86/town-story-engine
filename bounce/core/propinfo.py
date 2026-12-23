@@ -89,7 +89,7 @@ PROPS = {
     "map_pile":     dict(size=(3.0, 2.0, 0.4)),
     "pizza_box_open": dict(size=(2.4, 2.4, 2.6), hand=True),
     "finish_ribbon": dict(size=(8.4, 0.6, 4.8)),
-    "finish_ribbon_low": dict(size=(8.4, 0.6, 6.05)),     # kids: tape at 0.95 (belly height at scale 1.4)
+    "finish_ribbon_low": dict(size=(8.4, 0.6, 7.0)),     # kids: tape at 0.95 (belly height at scale 1.4)
     # the tape for the whole kids track (4 lanes): posts at x = +-12.0, outside the lanes; tape 0.95 in the middle
     "finish_ribbon_long": dict(size=(24.9, 0.9, 2.0)),
     # kids asset batch 1 (2026-12-21)
@@ -98,11 +98,11 @@ PROPS = {
     # stone stands at z = 0.4, not 0. Plan: {"do": "climb", "on": "stones3"} reads this height (plan_story);
     # proptest stands friends at the spot's z. test_with: the recommended water under the stones
     # (prop, dx, dy[, dz]): three overlapping kids puddles, so all five stones are over water; proptest lays them out.
-    "stepping_stones": dict(size=(10.9, 2.8, 0.4),
-                            spots=((-4.4, 0.35, 0.4), (-2.2, -0.35, 0.4), (0.0, 0.35, 0.4), (2.2, -0.35, 0.4),
-                                   (4.4, 0.35, 0.4)),
-                            test_with=(("puddle_kids", -3.3, 0.0), ("puddle_kids", 0.0, 0.0, 0.004),
-                                       ("puddle_kids", 3.3, 0.0))),
+    "stepping_stones": dict(size=(14.8, 3.3, 0.4),
+                            spots=((-6.0, 0.35, 0.4), (-3.0, -0.35, 0.4), (0.0, 0.35, 0.4), (3.0, -0.35, 0.4),
+                                   (6.0, 0.35, 0.4)),
+                            test_with=(("puddle_kids", -4.3, 0.0), ("puddle_kids", 0.0, 0.0, 0.004),
+                                       ("puddle_kids", 4.3, 0.0))),
     # umbrella: the BIG shared one (canopy 6.5 wide, eight flat panels between eight ribs: two friends under it
     # besides the holder). big_hand=True: a hand prop that is allowed past the 3-stud hand limit;
     # tools/asset_check.py also needs its name on the approved list there.
@@ -127,9 +127,9 @@ PROPS = {
     # own axis: the renderer reads the real mouth from the held prop at the pop (any friend, any height).
     # mouth / aim are only the fall-back (a pop that started in an earlier beat): the holder's own frame at
     # height scale 1 (+x = the holder's right, +y = in front, z up); plan verb "popper" scales and turns them.
-    "party_popper": dict(size=(1.5, 1.5, 2.95), hand=True, grip=(0.0, 0.0, 0.12), hold_rot=(180.0, 0.0, 0.0),
+    "party_popper": dict(size=(1.5, 1.5, 2.95), hand=True, grip=(0.22, 0.0, 0.75), hold_rot=(180.0, 0.0, 0.0),
                          hold_pose={"rarm.swing": 166, "rarm.raise": -38}, mouth_z=2.2,
-                         mouth=(2.73, 0.51, 4.18), aim=(0.4, 0.1, 0.91)),
+                         mouth=(2.59, 0.47, 3.86), aim=(0.4, 0.1, 0.91)),
     # sled (2026-12-22): a long toboggan for THREE friends in a row. seats = (x, y) of each sitter in prop space,
     # FRONT to back (front = +y), seat_h = the seat top. Plan: {"do": "sit", "on": "sled1"} (1 = front); when the
     # sled prop has a "path" the sitter travels with it (STORY_PIPELINE 8, "Sled"). The gaps are the smallest that

@@ -1492,7 +1492,9 @@ def build_effects(data):
                 continue
             if gk == "grass":                     # grass: a few small blades fly up, no cloud
                 import kidfx
-                kidfx.grass_bits(e, f0, fps, rng)
+                fr_ = (data.get("frames") or [{}])[min(max(f0, 0), max(len(data.get("frames") or [1]) - 1, 0))]
+                cp_ = (fr_.get("cam") or {}).get("pos")
+                kidfx.grass_bits(e, f0, fps, rng, far=math.dist(cp_, e["pos"]) / 10.0 if cp_ else 1.0)
                 continue
             soft = None
             if gk in ("sand", "snow"):            # sand / snow: small, light, see-through puffs in the ground's colour

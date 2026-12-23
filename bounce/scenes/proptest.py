@@ -31,6 +31,9 @@ if os.environ.get("ONLY"):                      # ONLY=marker,sandbox -> just th
     FLOOR, HAND = [n for n in FLOOR if n in _only], [n for n in HAND if n in _only]
 
 
+CLEAR = {"kids_meadow": (-14.0, 6.0), "kids_track": (18.0, 30.0), "kids_snow_hill": (9.0, 3.0)}   # open ground per set
+
+
 def build():
     n = len(FLOOR) + len(HAND)
     STAND = [w for w in os.environ.get("STAND", os.environ.get("HOLDER", "red")).split(",") if w][:3]
@@ -51,6 +54,9 @@ def build():
     for i, name in enumerate(FLOOR):
         x = (i % 6) * 14.0 - 35
         y = -(i // 6) * 14.0
+        if len(FLOOR) == 1:                         # one prop alone: on open ground of that set (2026-12-23: the
+            x, y = CLEAR.get(os.environ.get("SET", ""), (x, y))     # old spot stood in a tree / a snow drift)
+        x0_, y0_ = (x, y) if i == 0 else (x0_, y0_)
         sx, sy, sz = propinfo.size(name)
         p = dict(kind="lib", prop=name, name=name, pos=(x, y, 0.0), yaw=20, size=(sx, sy, sz))
         S.props.append(p)
@@ -72,7 +78,7 @@ def build():
         for a_, i in zip(actors, pick):             # on top of the spot (stone tops are above the ground)
             a_.ch["root.z"].default = spots[i][2] if len(spots[i]) > 2 else 0.0
         box = dict(pos=(0.0, 0.0, 0.0), size=(max(sx, 1.5), max(sy, 1.5), 1.5))
-        C.shot(S, k / 24, dict(pos=(-35.0, 0.0, 0.0), size=(max(sx, 1.5), max(sx, 1.5) * 0.5, 1.5), yaw=20), size="wide",
+        C.shot(S, k / 24, dict(pos=(x0_, y0_, 0.0), size=(max(sx, 1.5), max(sx, 1.5) * 0.5, 1.5), yaw=20), size="wide",
                height="high", az=72, move="hold")            # the bare first copy along its row: every spot
         k += 1
         C.shot(S, k / 24, box, size="wide", height="top", az=10, move="hold")         # in use, from above
