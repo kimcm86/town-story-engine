@@ -24,7 +24,11 @@ K = None
 def register(k3d):
     global K
     K = k3d
-    return {"mellow": mellow2}
+    import kids_3d_mellow_cute                               # the finished mellow (the CEO's choice C, 2026-12-23)
+    out = {"mellow2": mellow2}                               # (the second design, kept to look at: not in the cast)
+    k3d.BODY["mellow2"] = k3d.BODY["mellow"]
+    out.update(kids_3d_mellow_cute.register(k3d))
+    return out
 
 
 def mellow2():

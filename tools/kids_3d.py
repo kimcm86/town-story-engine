@@ -946,6 +946,29 @@ def build(name):
         Wt = 0.5 * Wt + 0.5 * nb_mean(Wt, E, len(V))
     Wt[Wt < 0.01] = 0
     Wt /= Wt.sum(1, keepdims=True)
+    def neck_rule(Pt, Wm):
+        """A body with no neck (FR["neck_blend"] = (z0, z1), mellow 2026-12-23): head and trunk share their weight
+        by HEIGHT alone, all trunk below z0, all head above z1. Every level turns as one slice, so skin and cloth at
+        the same height always move together (no skin through the collar, no gap), and the turn is spread over the
+        whole band instead of one crease. The band lies under the jumper; the collar is above it and goes with the head."""
+        nb_ = FR.get("neck_blend")
+        if not nb_:
+            return Wm
+        Wm = Wm.copy()
+        jh_, jt_ = PARTS.index("Head"), PARTS.index("Torso")
+        t_ = np.clip((Pt[:, 2] - nb_[0]) / (nb_[1] - nb_[0]), 0.0, 1.0)
+        w_ = 0.5 * t_ + 0.5 * t_ * t_ * (3 - 2 * t_)          # half straight, half eased: the steepest place is gentler
+        tot_ = Wm[:, jh_] + Wm[:, jt_]
+        Wm[:, jh_], Wm[:, jt_] = tot_ * w_, tot_ * (1 - w_)
+        lt_ = FR.get("leg_top")                    # (z all body, z leg as it was): no leg weight above the hem, so
+        if lt_:                                    # all skin under the jumper is body and a leg never drags it
+            f_ = smoothstep(lt_[0], lt_[1], Pt[:, 2])
+            for pn_ in ("Left Leg", "Right Leg"):
+                jl_ = PARTS.index(pn_)
+                Wm[:, jt_] += Wm[:, jl_] * (1 - f_)
+                Wm[:, jl_] *= f_
+        return Wm
+    Wt = neck_rule(Vs, Wt)
     arm_axes = [(q.axis, PARTS.index(q.part)) for q in adds if getattr(q, "axis", None) is not None]
     if not os.environ.get("K3D_OLD_HANDS"):
         # a narrow shoulder (2026-12-23): the smoothing above leaves a wide ring of half arm / half body skin.
@@ -1024,6 +1047,7 @@ def build(name):
 
     kind = spec.get("surface", "fur")
     m_body = mat_surface(name + "_body", kind)
+    V_mesh = V
     if SPREAD:
         for pn_, (c_, R_) in SPREAD.items():                   # the test of "one skin": half-arm points far down the arm
             wa_ = Wx[:, PARTS.index(pn_)]
@@ -1031,8 +1055,54 @@ def build(name):
             print("[k3d] %s %s: %d points with half arm weight beyond the armpit (of %d arm points)"
                   % (name, pn_, int(((wa_ > 0.1) & (wa_ < 0.9) & far_).sum()), int((wa_ > 0.5).sum())))
         same_ = Vs is V
+        V_mesh = V                                              # (as meshed, arms spread: clothes look their skin up here)
         V = un_spread(V, Wx)                                    # from here on the body is in its rest pose
         Vs = V if same_ else un_spread(Vs, Wx)                  # (the shut head of the hinged mouth too: arms came out spread)
+        if FR["limbs"].get("web_in"):
+            # The skin between arm and body (half arm weight) is stretched flat by the turn back down: on top of
+            # the shoulder it is a band from the cheek to the arm that lies ON the sleeve at a flat angle (a
+            # saw-toothed skin-coloured wedge). It is pulled in toward the arm's own line, under the cloth.
+            for (ax_, ja_) in arm_axes:
+                c_, R_ = SPREAD[PARTS[ja_]]
+                a0_, a1_ = ((np.array(p_, float) - c_) @ R_ + c_ for p_ in ax_[:2])
+                d_ = (a1_ - a0_) / np.linalg.norm(a1_ - a0_)
+                w_ = Wx[:, ja_]
+                m_ = (4 * w_ * (1 - w_))[:, None] * FR["limbs"]["web_in"]
+                for P_ in ([V] if same_ else [V, Vs]):
+                    t_ = np.clip((P_ - a0_) @ d_, -0.2, None)
+                    r_ = a0_ + np.outer(t_, d_) - P_
+                    P_ += m_ * r_ / np.maximum(np.linalg.norm(r_, axis=1, keepdims=True), 1e-6)
+            if same_:
+                Vs = V
+    def cloth_field(g_):
+        """A garment as a field: the shapes it lies over pushed out by its thickness, cut by its region."""
+        sub = [q for q in prims[:n_base] if q.op == "add" and (q.tag in g_["over"] or q.part in g_["over"])]
+        reg, extra, th = g_.get("region", []), g_.get("extra", []), g_.get("thick", 0.05)
+
+        def gf(p):
+            d = field(sub, p) - th if sub else np.full(len(p), BIG)
+            if g_.get("taper"):                    # (z full, z under): toward its top edge the cloth thins and dives
+                tz_ = g_["taper"]                  # under the skin: a clean line with no standing rim
+                d = field(sub, p) - th * (1.3 * smoothstep(tz_[1], tz_[0], p[:, 2]) - 0.3)
+            for q in extra:
+                d = smin(d, q.fn(p), q.k)
+            for q in reg:                          # 'add' region = keep inside it, 'sub' region = cut it away
+                d = smax(d, q.fn(p) if q.op == "add" else -q.fn(p), q.k)
+            for q in g_.get("extra_after", []):
+                d = smin(d, q.fn(p), q.k)
+            return d
+        return gf
+    for g_ in spec.get("garments", []):
+        if g_.get("hide_skin"):
+            # No skin under the cloth (mellow's jumper, 2026-12-23): the faces whose corners all lie deeper under the
+            # cloth than hide_skin are left out (the points stay, so keys and weights keep their order). An arm
+            # swung forward pushed its skin through the stretched cloth of the armpit; what is not there cannot.
+            hid_ = chunked(cloth_field(g_), V_mesh) < -g_["hide_skin"]
+            own_ = np.array([q.part for q in adds])[np.argmin(dist, 1)]      # (not the head's own skin: the cloth's
+            hid_ &= (own_ != "Head") & (Wt[:, PARTS.index("Left Leg")] + Wt[:, PARTS.index("Right Leg")] < 0.02)   # solid runs on inside the head)
+            keep_ = ~np.all(hid_[Q], 1)
+            print("[k3d] %s: %d of %d skin faces under the %s left out" % (name, int((~keep_).sum()), len(Q), g_["name"]))
+            Q = Q[keep_]
     body = new_obj("body", V, Q, col, m_body)
     fix_normals(body)
     set_attr(body, V, C)
@@ -1094,7 +1164,17 @@ def build(name):
             kb_ = body.shape_key_add(name=kname)
             kb_.data.foreach_set("co", P.ravel())
             kb_.slider_min, kb_.slider_max = -1.0, 2.0
-        hkey("close", Vs)
+        Vc_ = Vs
+        if mo.get("shut_under"):
+            # the shut skin under the mouth patch sinks a little (mellow, 2026-12-23): at the ends of the tear
+            # stand tiny folded faces, and the fur's rim light made them white dots beside the shut mouth
+            mk_ = smoothstep(mo.get("cap_reach", 0.17) - 0.01, mo.get("cap_reach", 0.17) - 0.05, cav(Vs)) * fy_s
+            ii_ = np.nonzero(mk_ > 0)[0]
+            nn_ = grad(face_f, Vs[ii_])
+            nn_ /= np.maximum(np.linalg.norm(nn_, axis=1, keepdims=True), 1e-9)
+            Vc_ = Vs.copy()
+            Vc_[ii_] -= nn_ * (mo["shut_under"] * mk_[ii_])[:, None]
+        hkey("close", Vc_)
         Pw = hm.pose(Vs, low_, 1.9)
         Pw[:, 0] += 0.06 * xs_ * g_s
         Pw[:, 2] += 0.3 * lift
@@ -1128,6 +1208,8 @@ def build(name):
         all use this one rule, so they move together."""
         u_ = X / W
         g_ = np.exp(-((X / (1.7 * W)) ** 2 + ((Zz - zc) / 0.42) ** 2)) * fyv
+        if kname == "smile" and mo.get("smile_z"):   # a small mouth on a painted patch: the smile stays near the lips
+            g_ = np.exp(-((X / (1.7 * W)) ** 2 + ((Zz - zc) / mo["smile_z"]) ** 2)) * fyv
         if kname == "smile":
             return 0.16 * X * g_, 0.13 * g_ * (2.2 * np.tanh(u_ ** 2 / 2.2) - 0.3)
         if kname == "sad":                         # corners down and the middle up: a wide, soft frown (no chin fold)
@@ -1219,7 +1301,8 @@ def build(name):
     for _ in range(3):
         MV = snap(face_f, 0.5 * MV + 0.5 * nb_mean(MV, edges_of(MQ), len(MV)), 2)
     mdc = cav(MV)
-    keepv = (mdc < 0.17) & inside
+    cr_ = mo.get("cap_reach", 0.17)                # how far the patch reaches past the mouth (a small mouth: less)
+    keepv = (mdc < cr_) & inside
     MQ = MQ[np.all(keepv[MQ], 1)]
     used = np.unique(MQ)
     remap = -np.ones(len(MV), int)
@@ -1227,7 +1310,8 @@ def build(name):
     MV, MQ, mdc = MV[used], remap[MQ], mdc[used]
     mn = grad(face_f, MV)
     mn /= np.linalg.norm(mn, axis=1, keepdims=True)
-    MVl = MV + mn * (0.006 - 0.02 * smoothstep(0.07, 0.16, mdc))[:, None]      # the border dives under the skin
+    MVl = MV + mn * (mo.get("cap_lift", 0.006) - (0.014 + mo.get("cap_lift", 0.006))
+                     * smoothstep(cr_ - (0.10 if cr_ >= 0.17 else 0.4 * cr_), cr_ - 0.01, mdc))[:, None]      # the border dives under the skin
     mcap = new_obj("mouthcap", MVl, MQ, col, m_body)
     fix_normals(mcap)
     dd_m = np.stack([q.fn(MV) for q in adds], 1)
@@ -1511,15 +1595,7 @@ def build(name):
         extra = g_.get("extra", [])
         th = g_.get("thick", 0.05)
 
-        def gf(p, sub=sub, reg=reg, extra=extra, th=th, g_=g_):
-            d = field(sub, p) - th if sub else np.full(len(p), BIG)
-            for q in extra:
-                d = smin(d, q.fn(p), q.k)
-            for q in reg:                          # 'add' region = keep inside it, 'sub' region = cut it away
-                d = smax(d, q.fn(p) if q.op == "add" else -q.fn(p), q.k)
-            for q in g_.get("extra_after", []):
-                d = smin(d, q.fn(p), q.k)
-            return d
+        gf = cloth_field(g_)
         allp = sub + extra + g_.get("extra_after", [])
         glo = np.min([q.lo for q in allp], 0) - th - 0.05
         ghi = np.max([q.hi for q in allp], 0) + th + 0.05
@@ -1547,6 +1623,30 @@ def build(name):
         for _ in range(10):
             GW = 0.5 * GW + 0.5 * nb_mean(GW, GE, len(GV))
         GW /= GW.sum(1, keepdims=True)
+        if g_.get("weights") == "skin":
+            # the cloth moves exactly as the skin under it (mellow's jumper, 2026-12-23): each cloth point takes the
+            # joint weights of the nearest skin points, looked up in the pose the body was meshed in (arms spread:
+            # the hem is far from the hand there). Own weights from the source shapes left skin-coloured slits at
+            # the armpit, because cloth and skin drew the border between arm and body at different places.
+            from mathutils import kdtree
+            kd_ = kdtree.KDTree(len(V_mesh))
+            for i_, v_ in enumerate(V_mesh):
+                kd_.insert(v_, i_)
+            kd_.balance()
+            GWs = np.zeros_like(GW)
+            gn_ = grad(gf, GV)                                   # look straight down through the cloth, not sideways:
+            gn_ /= np.maximum(np.linalg.norm(gn_, axis=1, keepdims=True), 1e-9)   # in a crease the nearest skin is the wrong part
+            for i_, v_ in enumerate(GV - gn_ * th):                 # (kd-tree in Blender's own maths: no scipy there)
+                for _co, j_, d_ in kd_.find_n(v_, 3):
+                    GWs[i_] += Wt[j_] / (d_ + 0.01)
+            GW = GWs / GWs.sum(1, keepdims=True)
+            for _ in range(g_.get("weight_smooth", 1)):
+                GW = 0.5 * GW + 0.5 * nb_mean(GW, GE, len(GV))
+            GW /= GW.sum(1, keepdims=True)
+            GW = neck_rule(GV, GW)
+        for pn_ in g_.get("not_with", []):                       # parts this garment never follows (a jumper's hem
+            GW[:, PARTS.index("Torso")] += GW[:, PARTS.index(pn_)]      # stays on the body when a leg swings)
+            GW[:, PARTS.index(pn_)] = 0.0
         if g_.get("skirt_legs"):                                 # a skirt's front rides up on the thighs (sitting)
             f_ = (g_["skirt_legs"] * smoothstep(body_z(1.5), body_z(1.02), GV[:, 2])
                   * smoothstep(-0.2, 0.4, GV[:, 1]))
@@ -1639,6 +1739,14 @@ def limbs(arm_r=0.235, leg_r=0.34, hand=(0.24, 0.27, 0.26), foot=(0.31, 0.44, 0.
             out += [ell(hd, hand, rot=(0, sx * 12, 0), part=A, col=hand_col or col, k=0.07, tag="hand"),
                     cone(hd + np.array([-sx * 0.1, 0.12, 0.04]), hd + np.array([-sx * 0.24, 0.22, -0.05]), 0.1, 0.085,
                          part=A, col=hand_col or col, k=0.045, tag="hand")]
+        elif o_.get("mitten"):
+            # a soft round mitten paw (mellow, 2026-12-23: three finger pads on a short thick arm read as claws):
+            # one round paw and a low thumb bump melted into it, no grooves
+            hx, hy, hz = (v_ * float(o_["mitten"]) for v_ in hand)       # (mitten = its size against the fist's)
+            out += [ell(hd + np.array([0, 0, 0.02]), (hx, hy, hz), rot=(0, sx * 10, 0), part=A,
+                        col=hand_col or col, k=0.09, tag="hand"),
+                    ell(hd + np.array([-sx * hx * 0.66, hy * 0.42, 0.03]), (hx * 0.4, hy * 0.42, hz * 0.5),
+                        rot=(10, -sx * 10, sx * 25), part=A, col=hand_col or col, k=0.11, tag="hand")]
         else:
             hx, hy, hz = hand
             # a soft fist: palm, a thumb lying along the front inner side, three finger pads round the lower
