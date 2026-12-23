@@ -227,8 +227,8 @@ beats = [
  B(9, {"nubi": FROM([0.0, 44.4], [15.2, 49.2], 1.45)},
    [R("nubi", [15.2, 49.2], 0, **TH), F("nubi", "joy_open"),
     LOOK("nubi", "prop:sandbox", "w1-0.1"), F("nubi", "wide", "w1"), F("nubi", "grin_open", "w3")],
-   [sh({"x": 16.8, "y": 49.3}, "모래밭 앞에 크게 · 낮게 · 멈춘 카메라", "",
-       **eval(os.environ.get("S9", "dict(size=0.56, height='ground', az=-48, el=8)")), pass_by=True, ok=["TINY", "EDGE"])],
+   [sh({"x": 17.0, "y": 49.3}, "모래밭 앞에 크게 · 낮게 · 멈춘 카메라", "",
+       **eval(os.environ.get("S9", "dict(size=0.5, height='ground', az=-48, el=8)")), pass_by=True, ok=["TINY", "EDGE"])],
    props=[SAND]),
  # 10  gag 3: leap in, down into the sand (only the top of the head and the ears), pop up
  B(10, {"nubi": [15.7, 49.25, -84], "mellow": [LX["mellow"], MY[10], 0]},
