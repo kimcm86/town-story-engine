@@ -854,6 +854,8 @@ def build(name):
     # the hinged mouth (2026-12-23, tools/k3d_hinge.py): opt-in. The friend's mouth carries "hinge" numbers and
     # K3D_HINGE names the friend (or is 1 = every friend that has the numbers). Off: nothing here changes.
     hm = None
+    if "hinge" not in mo and name in HINGE:           # friends whose numbers live in the table (HINGE, below BODY)
+        mo["hinge"] = dict(HINGE[name])
     if mo.get("hinge") is not None and os.environ.get("K3D_HINGE") and \
             (os.environ["K3D_HINGE"] == "1" or name in os.environ["K3D_HINGE"].split(",")):
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -958,14 +960,10 @@ def build(name):
     if hm:                                        # inside = the points that are not on the shut head's skin
         f0_ = chunked(shut_f, Vs)
         tg_a = smoothstep(0.02, 0.0, tg_d) * low_
-        a = smoothstep(0.004, 0.016, -f0_) * (1 - tg_a)
-        # the skin that goes back under the upper lip at the corners: half way to the mouth colour, like a shadow
-        # (left pale it showed as a white sliver in the corner of the open mouth)
-        a = np.maximum(a, 0.5 * low_ * smoothstep(0.35, 0.9, hm.tuck_of(Vs) / hm.tuck)
-                       * (1 - smoothstep(0.03 * hs, 0.11 * hs, hm.zline(Vs[:, 0]) - Vs[:, 2])))
+        a = smoothstep(0.012, 0.03, -f0_) * (1 - tg_a)
         near_ = np.abs(Vs[:, 0]) < hm.hi[0]
         a, tg_a = a * near_, tg_a * near_
-        for _ in range(3):                        # a soft edge: the colour steps along the lip rim were saw teeth
+        for _ in range(2):                        # a soft edge: the colour steps along the lip rim were saw teeth
             a = 0.5 * a + 0.5 * nb_mean(a[:, None], E, len(V))[:, 0]
             tg_a = 0.5 * tg_a + 0.5 * nb_mean(tg_a[:, None], E, len(V))[:, 0]
         a = a * (1 - tg_a)
@@ -1050,7 +1048,7 @@ def build(name):
             kb_.data.foreach_set("co", P.ravel())
             kb_.slider_min, kb_.slider_max = -1.0, 2.0
         hkey("close", Vs)
-        Pw = hm.pose(Vs, low_, 1.5)                 # wide open: 15 degrees (19 made the chin a heavy block)
+        Pw = hm.pose(Vs, low_, 1.9)
         Pw[:, 0] += 0.06 * xs_ * g_s
         Pw[:, 2] += 0.3 * lift
         hkey("wide", Pw)
@@ -1101,8 +1099,7 @@ def build(name):
     if hm:
         Po = hm.pose(Vs, low_, 1.35)
         Po[:, 0] += mouth_move("o", xs_, zs_h, fy_s)[0]
-        # an egg, widest in the middle: the upper lip arches up and the corners come down a little
-        Po[:, 2] += 1.2 * lift - 0.07 * hs * g_s * smoothstep(0.5, 1.0, np.abs(xs_) / W)
+        Po[:, 2] += 0.6 * lift
         hkey("o", Po)
     else:
         oz, oy = open_dz(-0.35, -0.1)
@@ -1123,11 +1120,9 @@ def build(name):
     lipc = lin(spec.get("line_col", spec.get("mouth_col", "#8A1F33"))) * 0.55
     for i in range(n_t):
         t = -1 + 2 * i / (n_t - 1)
-        tx = t * W * mo.get("line_w", 1.25 if hm else 1.1)
+        tx = t * W * mo.get("line_w", 1.1)
         hh = H * math.sqrt(max(0.0, 1 - min(1.0, abs(tx / W)) ** 2))
         tz = zc + cv * min((tx / W) ** 2, 1.6) + bias * hh
-        if hm:                                    # the hinged mouth's own lip line: no hook at the ends, and it
-            tz = float(hm.zline(np.array([tx]))[0])   # runs a little way back along the muzzle, rising
         if "line_tail" in mo and abs(tx) > W:     # past the corner the line runs back along the muzzle, rising gently
             tz = zc + cv + mo["line_tail"] * (abs(tx) / W - 1)
         ty = face_y(tx, tz) + mo.get("line_lift", 0.004)
@@ -1718,6 +1713,13 @@ BODY = {
         face2=dict(eye_z=3.68, eye_x=0.58, eye_r=0.21, follow=1.0, flat=0.42, lid_drop=-6, bridge_w=0.26,
                    pad=(0.38, 0.3, 3.7, 0.44), flower=(0.3, 0, 4.0))),          # for the look team's head (tools/kids_3d_toon.py mellow2)
 }
+
+
+# The hinged mouth (K3D_HINGE, tools/k3d_hinge.py) of the friends whose spec does not carry the numbers itself
+# (nubi's are in its spec). hinge = (y, z) of the jaw's axis in design units, under the ear: as far above the lip
+# line as 0.27 x the distance from the axis to the lips, like nubi's. Everything else is nubi's (build 2).
+HINGE = dict(tali=dict(hinge=(0.0, 4.0)), moko=dict(hinge=(0.0, 3.32)), mellow=dict(hinge=(0.0, 3.24)),
+             lolo=dict(hinge=(0.0, 3.33)))
 
 
 # ------------------------------------------------------------------ the four friends
