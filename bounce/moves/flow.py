@@ -694,6 +694,9 @@ def _xzy(M):
     return math.atan2(-M[1][2], M[1][1]), math.atan2(-M[2][0], M[0][0]), c
 
 
+STOP_BACK = 6.0       # degrees the torso leans back on the bracing step of a stop
+
+
 def _jointed_layer(C):
     """The walk / run of a friend with knees and ankles. Classic key poses, driven by the stride phase:
     CONTACT (the foot lands a little ahead of the hip, heel first), DOWN (whole sole on the ground, the knee
@@ -761,6 +764,9 @@ def _jointed_layer(C):
             lean += (0.6 * legs[0]["G"]["lean"] + 2.0) * math.sin(math.pi * max(0.0, min(1.0, u))) ** 2 * (1 - 0.5 * u if u < 1 else 0)
         if burst_t is not None and tt - burst_t < BURST["time"]:
             lean += BURST["lean"] * W * (1 - _smooth((tt - burst_t) / BURST["time"]))
+        if not through:                                # the stop: the body leans BACK against the bracing foot
+            ub = tt - t_brace[0]                       # for 3-4 frames (vice-president, 2026-12-23)
+            lean -= STOP_BACK * max(0.5, B_END) * _smooth((ub + 0.09) / 0.1) * (1 - _smooth((ub - 0.08) / 0.25))
         if tt <= t_end:
             lean -= G["brake"] * brake(i)
         elif not through:                              # the stop: the lean swings forward past upright and settles
@@ -1040,11 +1046,11 @@ def _jointed_layer(C):
         H = Hs * (1 - W * (1 - G["hip"])) - bob * cosv
         if not moving:                                              # start: 3-4 frames of crouch, then the push
             u = tt - t0
-            if 0 < u < 0.42:
-                H -= 0.17 * U * _smooth(u / 0.13) * (1 - _smooth((u - 0.17) / 0.2))
+            if 0 < u < 0.5:                                         # (0.40 U = 7 % of the height: 0.17 was not seen)
+                H -= 0.34 * U * _smooth(u / 0.15) * (1 - _smooth((u - 0.17) / 0.10))
         if not through and tt > t_brace[0] - 0.13:                  # stop: the weight shows AFTER the bracing foot
             u = tt - t_brace[0] + 0.13                              # lands: lowest 2-3 frames later, up again in 9
-            H -= 0.17 * U * max(0.5, B_END) * _smooth(u / 0.1) * (1 - _smooth((u - 0.2) / 0.40))
+            H -= 0.30 * U * max(0.5, B_END) * _smooth(u / 0.1) * (1 - _smooth((u - 0.2) / 0.40))
         Lm = Lrest * (1 - 0.015 * W)
         Zr = H - (hzl[0] + hzl[1]) / 2
         for k in (0, 1):
