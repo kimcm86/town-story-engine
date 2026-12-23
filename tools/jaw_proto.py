@@ -45,7 +45,7 @@ print("hs %.2f y0 %.3f zc %.3f W %.3f H %.3f drop %.3f th0 %.1f deg hinge %.2f %
 lo = np.array([-1.0 * hs, mo["y0"] - 1.35, mo["z"] - 0.86])
 hi = np.array([1.0 * hs, mo["y0"] + 0.31, mo["z"] + 0.94])
 YC = mo["y0"] - 0.69
-for un in (1.0, kh.DEFAULT["ext"]):                  # how far behind the middle of the lip the mouth corner lies
+for un in (1.0, kh.DEFAULT.get("ext", 1.0)):                  # how far behind the middle of the lip the mouth corner lies
     x_ = un * mo["W"]
     z_ = float(hm.zline(np.array([x_]))[0])
     print("corner at %.2f W: %.3f behind the middle of the lip" % (un, mo["y0"] - float(
