@@ -707,16 +707,10 @@ def build(name):
     sockets = [ell(eyes[sx], (e["r"] * 1.10, e["r"] * 1.10 * EFLAT, e["r"] * 1.10),
                    rot=[math.degrees(a_) for a_ in eframes[sx].to_euler()], op="sub", k=0.02, part="Head")
                for sx in (-1, 1)]
-    if os.environ.get("K3D_OLD_MOUTH"):
-        tongue = ell((0, mo["y0"] - Dp * 0.45, zc - H * 0.62), (W * 0.62, Dp * 0.5, H * 0.42), part="Head",
-                     col="#FF8FA3", k=0.02, tag="tongue")
-    else:
-        # the tongue lies inside the mouth (2026-12-23): its tip stays behind the LOWER lip. It was placed from the
-        # front of the face at mouth height, and on a round muzzle the lower lip sits further back than that, so
-        # the tongue stood out in front of the chin as a pink knob in profile.
-        y_low = min(mo["y0"], surf_y(0, zc - H * 0.9) + mo.get("push", 0.0))
-        tongue = ell((0, y_low - Dp * 0.6, zc - H * 0.66), (W * 0.6, Dp * 0.48, H * 0.38), part="Head",
-                     col="#FF8FA3", k=0.02, tag="tongue")
+    # The tongue stays in the bowl of the mouth. Tried (2026-12-23): placing it behind the lower lip. There is
+    # no hollow there (the bowl is cut from the front of the face), so it sank into the chin and vanished.
+    tongue = ell((0, mo["y0"] - Dp * 0.45, zc - H * 0.62), (W * 0.62, Dp * 0.5, H * 0.42), part="Head",
+                 col="#FF8FA3", k=0.02, tag="tongue")
     n_base = len(prims)
     prims0 = list(prims)                                  # the face before sockets and mouth are cut
     face_f = lambda p: field(prims0, p)                                       # noqa: E731
@@ -897,6 +891,8 @@ def build(name):
         key(kn_, dx=dx_, dz=dz_)
     oz, oy = open_dz(-0.35, -0.1)
     key("o", dx=mouth_move("o", x, z, fy)[0], dz=oz, dy=oy)
+    # Tried and dropped (2026-12-23): moving lower lip, tongue and chin back in every open shape. The shut face
+    # shows the open basis under the mouth patch, so the chin got a dent and a step; see studio/know-how.
 
     # ---- the closed-mouth line: a thin dark tapered tube on the lips (covers the folded slit, hidden when open)
     n_t, n_r = 49, 8
@@ -907,6 +903,8 @@ def build(name):
         tx = t * W * mo.get("line_w", 1.1)
         hh = H * math.sqrt(max(0.0, 1 - min(1.0, abs(tx / W)) ** 2))
         tz = zc + cv * min((tx / W) ** 2, 1.6) + bias * hh
+        if "line_tail" in mo and abs(tx) > W:     # past the corner the line runs back along the muzzle, rising gently
+            tz = zc + cv + mo["line_tail"] * (abs(tx) / W - 1)
         ty = face_y(tx, tz) + mo.get("line_lift", 0.004)
         rad = mo.get("line_r", 0.016) * hs * max(0.0, 1 - t * t) ** 0.4
         for j in range(n_r):
@@ -1440,7 +1438,7 @@ def nubi():
          ell((0, 0.0, 3.46), (1.1, 0.98, 0.95), part="Head", k=0.1, tag="head"),
          ell((0, 0.2, 3.1), (0.95, 0.72, 0.56), part="Head", k=0.25, tag="head"),
          ell((0, 0.8, 3.1), (0.46, 0.4, 0.33), part="Head", k=0.22, tag="muzzle")]
-    if os.environ.get("NUBI_MUZZLE") != "wedge":
+    if os.environ.get("NUBI_MUZZLE") == "round":      # a trial, not the standard: see studio/reviews
         # the muzzle (2026-12-23): short, round and soft. Two pads under the nose make the upper lip, a small
         # round chin sits under and BEHIND them, and the mouth lies in the fold between (it was one wedge that
         # fell straight back to the neck, with the mouth cut into its underside).
@@ -1527,7 +1525,7 @@ def nubi():
     return dict(role="kids cast 3: cream puppy (bouncy, brave)", main=cream, surface="fur", prims=P, paints=paints,
                 eyes=dict(x=0.52, z=3.56, r=0.31, iris="#2F7FD6"),
                 brow=dict(col="#A9683A"),
-                mouth=(dict(z=2.93, W=0.27, H=0.14, D=0.3, curve=0.1) if os.environ.get("NUBI_MUZZLE") == "wedge" else
+                mouth=(dict(z=2.93, W=0.27, H=0.14, D=0.3, curve=0.1) if os.environ.get("NUBI_MUZZLE") != "round" else
                        dict(z=2.9, W=0.3, H=0.11, D=0.3, curve=0.13, line_w=1.3)),
                 rigid=rigid,
                 garments=[shorts, scarf])
