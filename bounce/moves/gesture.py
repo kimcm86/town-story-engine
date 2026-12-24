@@ -100,13 +100,14 @@ GASP_READY = 0.17     # s: anticipation, about 4 frames at 24 fps (lesson: 3-5)
 GASP_HOLD = 0.5       # s: the gasp pose stays at least 12 frames; "big": true (a story beat) = 24 frames
 
 
-def surprise(a, t, face="surprise", amount=1.0, hold=GASP_HOLD):
+def surprise(a, t, face="surprise", amount=1.0, hold=GASP_HOLD, dip=0.55):
     """A gasp in four parts: ready (lids dip, a small pull back, GASP_READY) -> action (eyes wide, lean in, hands
     up: on the pose at t + 0.42) -> the pose stays `hold` seconds -> it settles. Returns the first moment a next
     face or pose may start (t + 0.42 + hold)."""
     act = AC.get(a)
     t_pose = t + 0.42
-    act.squint(t, t + GASP_READY, 0.55)                             # 1. ready: the lids dip
+    if dip > 0:                                                     # (plan "dip": 0: no lid dip. On big eyes the
+        act.squint(t, t + GASP_READY, dip)                          # dip reads as a glare.) 1. ready: the lids dip
     act.stage(t + GASP_READY, face, lid=0.0, brow=0.03, mouth=0.1, d=(0.1, 0.14, 0.15))   # 2. eyes wide, mouth
     act.no_blink.append((t - 0.25, t_pose + hold + 0.3))
     k = amount
@@ -355,7 +356,7 @@ def hug_distance(av_a, av_b):
     return cheek_half(av_a) + cheek_half(av_b) + HUG_GAP
 
 
-def _side_hug_own(a, t, xy, other, until, arms="both"):
+def _side_hug_own(a, t, xy, other, until, arms="both", turn=0.0):
     """The side hug from the two bodies' own numbers: lean until the cheeks touch, the near arm round the friend's
     back as far as it reaches at shoulder-blade height (over the shoulder of a smaller friend, so the hand shows),
     the far arm across the own chest to the friend's near side."""
@@ -398,6 +399,26 @@ def _side_hug_own(a, t, xy, other, until, arms="both"):
             _release(a, until, pose)
         return t + 0.5
     zf = Bb["hip_z"] + 0.45 * (Bb["sh_z"] - Bb["hip_z"])
+    if turn:                                   # turned toward the friend (plan "turn": 40): the body faces them, no
+        lean = 0.0                             # lean; the far hand lies on the friend's belly side, the near arm
+        th = math.radians(s * turn)            # goes behind their back as far as it reaches. Points in the turned
+        cs, sn = math.cos(th), math.sin(th)    # body's own space:
+
+        def tw(q):
+            return (q[0] * cs - q[1] * sn, q[0] * sn + q[1] * cs, q[2])
+        _l, ch = _reach_to(a.avatar, s, tw((s * (d - Bb["sh_x"]), back, zb)), 0.0, (-20.0, 70.0, 0.0, 40.0),
+                           ((-50, 30), (20, 92), (-40, 40), (0, 70)))
+        pose = dict(ch)
+        fr_ = min(Bb["torso_half"], 0.9 * tb[1][1] * kb)
+        _left, ch = _reach_to(a.avatar, -s, tw((s * (d - 0.9 * Bb["torso_half"]), fr_, zf)), 0.0,
+                              (58.0, 4.0, 40.0, 40.0), ((10, 95), (0, 30), (-20, 72), (5, 90)))
+        pose.update(ch)
+        pose.update({"head.turn": 0.5 * s * turn, "head.tilt": 5 * s})     # the face comes back toward the camera
+        yaw = other.value("root.yaw", max(0.0, t)) - s * turn
+        a.move(t, 0.34, dict(pose, **{"root.yaw": yaw}))
+        if until is not None:
+            _release(a, until, pose)
+        return t + 0.5
     _left, ch = _reach_to(a.avatar, -s, (s * (d - shift - 0.8 * Bb["torso_half"]), front, zf), lean * s,
                           (58.0, 4.0, 56.0, 58.0), ((20, 80), (0, 20), (0, 72), (20, 90)))
     pose.update(ch)
@@ -410,7 +431,7 @@ def _side_hug_own(a, t, xy, other, until, arms="both"):
     return t + 0.5
 
 
-def side_hug(a, t, xy, until=None, other=None, arms="both"):
+def side_hug(a, t, xy, until=None, other=None, arms="both", turn=0.0):
     """A hug from the side (stand side by side, 2.8-3.0 studs apart: the big heads just touch): the near arm goes behind the friend's back
     and the forearm wraps forward round it, the far arm comes across the chest to them, the body and head lean
     in. Both friends can do it at once.
@@ -420,7 +441,7 @@ def side_hug(a, t, xy, until=None, other=None, arms="both"):
         import anim
         Ba, Bb = anim.body_nums(a.avatar), anim.body_nums(other.avatar)
         if Ba and Bb and (Ba["own"] or Bb["own"]):
-            return _side_hug_own(a, t, xy, other, until, arms)
+            return _side_hug_own(a, t, xy, other, until, arms, turn)
     s, _ang = _side_of(a, t, xy)
     near, far = ("rarm", "larm") if s > 0 else ("larm", "rarm")
     pose = {near + ".raise": 74, near + ".swing": -24, near + ".elbow": 64,
@@ -484,7 +505,7 @@ def verb(S, a, d, t, at, actors, dur):
     elif v == "focus":
         pass
     elif v == "surprise":
-        t_free = surprise(a, t, face=d.get("face", "surprise"), amount=d.get("amount", 1.0),
+        t_free = surprise(a, t, face=d.get("face", "surprise"), amount=d.get("amount", 1.0), dip=d.get("dip", 0.55),
                           hold=d.get("hold", 2 * GASP_HOLD if d.get("big") else GASP_HOLD))
         if d.get("then"):                                 # e.g. surprised, then happy: never before the gasp has
             act.stage(max(t_free, at(d["then_at"]) if "then_at" in d else t + 1.3), d["then"], lid=0.0, brow=0.05,
@@ -513,7 +534,7 @@ def verb(S, a, d, t, at, actors, dur):
             return actors[d["to"]]
     elif v == "side_hug":
         side_hug(a, -1.0 if d.get("on") else t, _xy(d, "to", actors, t) or (0.0, 8.0), until=until, other=actors.get(d.get("to")),   # "on": true = already hugging when the beat starts
-                 arms=d.get("arms", "both"))       # "arms": "near" = only the arm on that side (a hug to each side)
+                 arms=d.get("arms", "both"), turn=d.get("turn", 0.0))   # "arms": "near" = only the arm on that side (a hug to each side); "turn": 40 = the body turned to the friend
         if d.get("to") in actors:
             return actors[d["to"]]
     elif v == "present":
