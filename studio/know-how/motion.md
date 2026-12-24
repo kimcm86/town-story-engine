@@ -184,3 +184,4 @@ One fact per line. Values are the ones that work today.
 - **A hop closes the eyes until the next `face`**: set `happy` again 0.4 s later.
 - **Sled on snow**: rest height and pitch come from both runner ends on the slope function (mkplan.py `lie`), not by eye; the old table was 0.3 under the snow at the foot.
 - **Fast stills**: `studio/reviews/one_sled/look.py out.jpg 5:1-49/3 6:2,8` merges beats into one Blender start (about 75 s for 25 pictures). Snow puffs show only in ranges with step 1.
+- **A big head dives when a small friend sits down** (body 36 + nod 41 deg for one frame): `{"do": "soft"}` over the 0.75 s of the sit.

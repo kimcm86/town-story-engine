@@ -7040,6 +7040,12 @@
      "target": "pipo",
      "at": 0.6399999999999999,
      "until": 3.01
+    },
+    {
+     "who": "pipo",
+     "do": "soft",
+     "at": 0.21999999999999986,
+     "until": 0.97
     }
    ],
    "shots": [
@@ -11978,6 +11984,12 @@
      "target": "pipo",
      "at": 0,
      "until": 3.09
+    },
+    {
+     "who": "pipo",
+     "do": "soft",
+     "at": 0.02,
+     "until": 0.77
     }
    ],
    "shots": [
@@ -12784,6 +12796,18 @@
      ],
      "at": 1.7900000000000034,
      "until": 3.94
+    },
+    {
+     "who": "miso",
+     "do": "soft",
+     "at": 0.0,
+     "until": 0.75
+    },
+    {
+     "who": "tavi",
+     "do": "soft",
+     "at": 0.24,
+     "until": 0.99
     }
    ],
    "shots": [
@@ -16075,6 +16099,24 @@
      "target": "camera",
      "at": 1.36,
      "until": 3.03
+    },
+    {
+     "who": "tavi",
+     "do": "eyes_open",
+     "at": 1.36,
+     "until": 3.0279999999999987
+    },
+    {
+     "who": "pipo",
+     "do": "eyes_open",
+     "at": 1.36,
+     "until": 3.0279999999999987
+    },
+    {
+     "who": "miso",
+     "do": "eyes_open",
+     "at": 1.36,
+     "until": 3.0279999999999987
     }
    ],
    "shots": [

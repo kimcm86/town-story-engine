@@ -723,6 +723,8 @@ def _sled_play(S, b, a, d, t, at, actors, dur):
         SLP.scoot(a, t, du, dx, dy, lambda tt: _prop_at(ps[0], tt, at)[3], hop=d.get("hop", 0.14))
     elif v == "curve":
         SLP.curve(a, t, d["ch"])
+    elif v == "soft":
+        SLP.soft(a, t, min(t1, dur + 1.0), d.get("pitch", 18.0), d.get("nod", 10.0))
     elif v == "puff":
         S.effect(t, "dust", pos=tuple(d["pos"]), n=d.get("n", 6), spread=d.get("spread", 1.4), size=d.get("size", 0.6),
                  dur=d.get("dur", 0.5))

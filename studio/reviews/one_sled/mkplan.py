@@ -184,6 +184,7 @@ def B(i, place, do, shots, props=(), **kw):
          "props": list(props), "still_ok": True, "contacts": CONT}
     b.update(kw)
     do += [F(d["who"], "happy", round(d["at"] + 0.4, 3)) for d in do if d["do"] == "hop"]     # a hop shuts the eyes: open again
+    do += [{"who": d["who"], "do": "soft", "at": d["at"], "until": round(d["at"] + 0.75, 3)} for d in do if d["do"] == "sit" and not d.get("seated")]
     for d in do:                               # without an end the acting kit takes the look over at the next speaker
         if d["do"] == "look_at" and "until" not in d:
             d["until"] = round(LEN[i] + 1.0, 2)
@@ -678,7 +679,7 @@ do19 += [CURVE("miso", 0.1, torso_pitch=[[0, 0], [0.4, 9]], head_tilt=[[0, 0], [
          HOLD("miso", 0.12, ease=0.4, left=["pipo", -0.55, -0.1, -0.4], right=["pipo", 0.6, 0.0, -0.4]),
          HOLD("tavi", 0.22, ease=0.4, left=["miso", -0.55, -0.25, -0.75], right=["miso", 0.62, -0.2, -0.75])]
 do19 += [F(w, "blushing", 0.50 + 0.05 * k) for k, w in enumerate(ALL)] + [F(w, "happy", 1.36 + 0.04 * k) for k, w in enumerate(ALL)]
-do19 += [LOOK("pipo", head(R, C4 - 4, 14, 3.2), 0), LOOK("miso", head(R, C4, 14, 3.4), 0), LOOK("tavi", head(R, C4, 14, 3.4), 0)] + [LOOK(w, "camera", 1.36) for w in ALL]
+do19 += [LOOK("pipo", head(R, C4 - 4, 14, 3.2), 0), LOOK("miso", head(R, C4, 14, 3.4), 0), LOOK("tavi", head(R, C4, 14, 3.4), 0)] + [LOOK(w, "camera", 1.36) for w in ALL] + [{"who": w, "do": "eyes_open", "at": 1.36, "until": LEN[19] + 1} for w in ALL]
 B(19, {w: [*R, YR] for w in RIDE}, do19,
   [sh(pt(loc(R, YR, 0, 0.9)), "셋이 꼭 붙어 안음 · 천천히 줌인", cam="zoom_in", size=0.41, to_size=0.47, az=C4, el=8, face_y=0.41)],
   [sled(19, lambda t: slide(S_REST, YR))], mouths=[],

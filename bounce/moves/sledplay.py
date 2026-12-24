@@ -24,6 +24,8 @@ and breathing stay as they are. Hold points are given in the thing's own frame a
   {"who", "do": "curve", "at", "ch": {"torso.pitch": [[0, 0], [0.2, -8], [0.5, 0]]}}    extra motion, added; times
         from "at"; smooth between the keys; held after the last key
   {"who", "do": "puff", "at", "pos": [x, y, z], "n": 6, "spread": 1.4, "size": 0.6, "dur": 0.5}   snow flies up there
+  {"who", "do": "soft", "at", "until", "pitch": 18, "nod": 10}   body and head never bow further than this (a sit from
+        a small height threw a big head 77 deg forward for one frame)
   {"who", "do": "laugh", "at", "until", "amp": 1.0}      shaking shoulders and belly, head back
 """
 import math
@@ -34,7 +36,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), "core"))
 import anim  # noqa: E402
 
-VERBS = ("hold_on", "tug", "plop", "scoot", "seat_at", "curve", "laugh", "puff")
+VERBS = ("hold_on", "tug", "plop", "scoot", "seat_at", "curve", "laugh", "puff", "soft")
 
 
 def _s(u):
@@ -407,3 +409,15 @@ def laugh(a, t0, t1, amp=1.0):
         return {"root.squash": amp * w * g * 0.045 * (1 - b), "torso.pitch": amp * w * (-4.0 + 3.2 * g * b),
                 "head.nod": amp * w * (-6.0 + 4.5 * g * (1 - b)), "torso.roll": amp * w * 3.0 * math.sin(2 * math.pi * 0.8 * (tt - t0) + 6 * ph),
                 "arms.raise": amp * w * 5.0 * g * b, "arms.swing": amp * w * 6.0 * b}
+
+
+def soft(a, t0, t1, pitch=18.0, nod=10.0):
+    """Upper limits with a soft knee on the bow of the body and the nod."""
+    def lim(v, m):
+        k = 0.7 * m
+        return v if v <= k else k + (m - k) * (1.0 - math.exp(-(v - k) / (m - k)))
+
+    def _soft(actor, t, p):
+        if t0 <= t <= t1:
+            p["torso.pitch"], p["head.nod"] = lim(p["torso.pitch"], pitch), lim(p["head.nod"], nod)
+    a.post.insert(0, _soft)
