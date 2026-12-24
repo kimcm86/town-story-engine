@@ -1521,9 +1521,17 @@ def build(name):
             # the lid wears the face's own colours (taken on the face just in front of it)
             face_pts = c + ((LV / np.linalg.norm(LV, axis=1, keepdims=True) * np.array([1, EFLAT, 1])) @ Lf.T) * r * 1.1
             LCc = colour_at(face_pts)
+            LC0 = LC
             LC = np.array([lash if is_l else LCc[i] * f_ for i, (is_l, f_) in enumerate(LC)])
             lid = new_obj("lid%s_%s" % ("U" if up > 0 else "D", sd), LV, np.array(LQ), col, m_lid)
             fix_normals(lid)
+            if up < 0 and FR.get("rim") == "low":
+                # film 2 friends: under their big eyes a wide strip of lower lid shows. Lit as a ball it read as a
+                # pouch ("eye bags"): light it almost like the flat face around it, and no darker edge.
+                ln0_ = LV / np.linalg.norm(LV, axis=1, keepdims=True)
+                ln0_ = 0.3 * ln0_ + np.array([0.0, 0.7, 0.0])
+                lid.data.normals_split_custom_set_from_vertices((ln0_ / np.linalg.norm(ln0_, axis=1, keepdims=True)).tolist())
+                LC = np.array([lash if is_l else LCc[i] for i, (is_l, f_) in enumerate(LC0)])
             set_attr(lid, LV * r + c, LC)
             lid.parent = lframe
             lid.rotation_mode = "XYZ"
@@ -1594,6 +1602,9 @@ def build(name):
         # (the ring also stands a little proud, like a soft lid edge, so in profile the eye stays inside the head line)
         prof_ = [(-0.13, -0.09), (-0.10, -0.04), (-0.075, -0.005 * lsc), (-0.05, 0.012 * lsc), (-0.025, 0.02 * lsc),
                  (0.02, 0.023 * lsc), (0.08, 0.021 * lsc), (0.16, 0.014 * lsc), (0.25, 0.004 * lsc), (0.31, -0.01), (0.38, -0.035)]
+        if FR.get("rim") == "low":                 # film 2 friends: a narrow, low ring. The wide proud one stood off their
+            prof_ = [(-0.13, -0.09), (-0.10, -0.04), (-0.075, -0.005), (-0.05, 0.006), (-0.025, 0.01), (0.0, 0.011),   # faces and
+                     (0.03, 0.009), (0.06, 0.005), (0.09, 0.0), (0.12, -0.01), (0.16, -0.03)]        # read as bags under the eyes
         RP = np.array([c + rdir[i] * (rstar[i] + dr_) * r for dr_, _l in prof_ for i in range(NR)])
         RS0 = onto_face(RP)
         rn_ = grad(face_f, RS0)
@@ -1664,6 +1675,23 @@ def build(name):
         if it.get("rot") is not None:              # a set direction (whiskers): euler degrees, the long axis is r[0]
             Rm = rotm(it["rot"])
         GV = SV * np.array(it["r"]) * (hs if head_it else 1.0)
+        if it.get("hair"):                         # a whisker: root at pos, lies along the cheek and stands off toward the tip;
+            sg_, bend_ = it["hair"]                # evenly thin, a fine tapered tip, a gentle curve. (side +1 / -1, bend share)
+            t_ = np.clip(0.5 + 0.5 * SV[:, 0] / max(1e-9, float(np.abs(SV[:, 0]).max())), 0.0, 1.0)
+            ln_, up_, th_ = 2 * it["r"][0] * hs, math.radians(it.get("up", 0.0)), it["r"][1] * hs
+            ts_ = np.linspace(0.0, 1.0, 17)
+            cx_ = p[0] + sg_ * math.cos(up_) * ln_ * ts_
+            cz_ = p[2] + math.sin(up_) * ln_ * ts_ + bend_ * ln_ * ts_ ** 2
+            cy_ = np.array([float(surf_y(x_, z_)) for x_, z_ in zip(cx_, cz_)]) + 0.4 * th_
+            cy_[cy_ > y_far - 0.05] = -9.0             # past the edge of the head: no cheek there
+            for i_ in range(1, len(ts_)):          # never dive after the cheek where it turns away: flare off the face
+                cy_[i_] = max(cy_[i_], cy_[i_ - 1] - 0.5 * ln_ / 16)
+            prof_ = np.sqrt(np.clip(1.0 - (2 * t_ - 1) ** 2, 0, 1))                   # the sphere's own profile
+            want_ = np.minimum(1.0, 6.0 * t_ + 0.35) * (1.0 - smoothstep(0.5, 1.0, t_)) ** 0.8
+            sc_ = np.where(prof_ > 1e-6, want_ / np.maximum(prof_, 1e-6), 0.0)
+            GV = np.stack([np.interp(t_, ts_, cx_) - p[0], np.interp(t_, ts_, cy_) - p[1] + GV[:, 1] * sc_,
+                           np.interp(t_, ts_, cz_) - p[2] + GV[:, 2] * sc_], 1)
+            Rm = np.eye(3)
         if it.get("flower"):                       # five petals + a centre, flat on the surface
             pet, GQs, n0 = [], [], 0
             for j in range(6):
@@ -1991,7 +2019,7 @@ BODY = {
         limbs=dict(arm_r=0.2, leg_r=0.27, hand=(0.22, 0.25, 0.24), foot=(0.28, 0.42, 0.18), arm_len=1.18, arm_out=0.4,
                    leg_x=0.37, ball=(0.27, 0.25, 0.25), groove=False, spread=40),
         neck=dict(y0=0.0, z0=2.42, y1=0.04, z1=3.05, r0=0.35, r1=0.39),
-        head=dict(shift=(0, 0, 0.15)), map=dict(wx=0.86, wy=0.88)),
+        head=dict(shift=(0, 0, 0.15)), map=dict(wx=0.86, wy=0.88), rim="low"),
     # tiny round egg: one round body with no waist, thin legs right at the bottom, small low wings
     "pipo": dict(
         sh_x=0.52, sh_z=1.74, hip_x=0.3, hip_z=0.5, head_z=2.04,
@@ -2000,7 +2028,7 @@ BODY = {
         limbs=dict(arm_r=0.2, leg_r=0.15, foot=(0.28, 0.4, 0.15), arm_len=0.8, arm_out=0.62, leg_x=0.31,
                    ball=(0.25, 0.23, 0.23), ball_in=0.08, groove=False, spread=45),
         neck=dict(y0=0.0, z0=1.78, y1=0.04, z1=2.36, r0=0.4, r1=0.43),
-        head=dict(scale=0.92, shift=(0, 0, -0.51)), map=dict(wx=1.02, wy=1.06)),
+        head=dict(scale=0.92, shift=(0, 0, -0.51)), map=dict(wx=1.02, wy=1.06), rim="low"),
     # small soft bean: narrow sloping shoulders, a long back, a little low belly, short legs
     "miso": dict(
         sh_x=0.5, sh_z=2.06, hip_x=0.36, hip_z=0.66, head_z=2.4,
@@ -2009,7 +2037,7 @@ BODY = {
         limbs=dict(arm_r=0.19, leg_r=0.3, hand=(0.21, 0.24, 0.23), foot=(0.29, 0.4, 0.18), arm_len=0.98, arm_out=0.44,
                    leg_x=0.38, ball=(0.23, 0.21, 0.22), ball_in=0.08, groove=False, spread=40),
         neck=dict(y0=0.0, z0=2.1, y1=0.04, z1=2.76, r0=0.33, r1=0.36),
-        head=dict(shift=(0, 0, -0.15)), map=dict(wx=0.88, wy=0.9)),
+        head=dict(shift=(0, 0, -0.15)), map=dict(wx=0.88, wy=0.9), rim="low"),
 }
 
 

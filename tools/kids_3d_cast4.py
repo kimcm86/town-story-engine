@@ -21,6 +21,7 @@ CEO changes 2026-12-21: the koala (hodu) left the cast (its design stays below, 
 assets/avatars_classic/hodu); the turtle duru joined; tali, pipo, tori, bomi, wobi and somi got real outfits.
 All designs are original (see studio/reviews/character-cast4.md).
 """
+import os
 import math
 
 import numpy as np
@@ -118,16 +119,18 @@ def tp(p):
     return tuple(K.bp(p)) if K.FR else p
 
 
-def whiskers(rows, col, sx_yaw=28.0, thick=0.042):
-    """Whiskers (2026-12-24, CEO wish for miso and tavi): a few short, thick, soft strokes on each cheek beside the
-    muzzle, fanned a little, below the eyes and clear of the mouth. Each is a thin ellipsoid half sunk in the cheek,
-    fixed to the head. rows: (x, z, half length, tip up in degrees)."""
+def whiskers(rows, col, thick=0.042):
+    """Whiskers (2026-12-24, CEO wish for miso and tavi; CEO: the first ones were "too thick"): three fine strokes on
+    each cheek, outside the mouth corners and below the eyes, fanned a little. Each lies along the cheek and stands
+    off the face toward the tip (a straight stick from the cheek dived into the head and vanished): evenly thin, a fine tapered tip, a gentle upward curve. Fixed to the head.
+    rows: (root x, root z, length, tip up in degrees). K3D_WHISK = thickness as a share of the first build (0.042)."""
+    th = thick * float(os.environ.get("K3D_WHISK", 0.45))
     out = []
     for sx in (-1, 1):
         for i, (x, z, ln, up) in enumerate(rows):
             out.append(dict(name="whisker_%s%d" % ("L" if sx > 0 else "R", i), pos=(sx * x, 0, z), on_surface=True,
-                            lift=0.0, r=(ln, thick, thick), rot=(0, -sx * up, -sx * sx_yaw), col=col, gloss=False,
-                            kind="skin"))
+                            lift=0.0, r=(ln / 2, th, th), up=up, hair=(sx, 0.08),
+                            col=col, gloss=False, kind="skin"))
     return out
 
 
@@ -253,7 +256,7 @@ def miso():
     rigid += [dict(name="vest_button_%d" % i, pos=(0.13, 0.6, z), on_surface=True, lift=0.075, r=(0.065, 0.03, 0.065),
                    col="#FFFDF2", part="Torso", rough=0.3) for i, z in enumerate((2.05, 1.7))]
     if K.FR:
-        rigid += whiskers(((0.68, 3.13, 0.23, 10), (0.71, 3.03, 0.26, 0), (0.66, 2.94, 0.21, -13)), white)
+        rigid += whiskers(((0.5, 3.13, 0.56, 12), (0.52, 3.03, 0.62, 0), (0.5, 2.94, 0.52, -14)), white)
     return dict(role="kids cast 4: tuxedo cat (clever, a little shy)", main=slate, surface="fur", prims=P,
                 paints=paints,
                 eyes=dict(x=0.52, z=3.56, r=0.31, iris="#6DBB3C", lash="#1E2230"),
@@ -465,7 +468,7 @@ def tavi():
     rigid = [dict(name="nose", pos=(0, 0, 3.14), on_surface=True, lift=-0.03, r=(0.16, 0.12, 0.125), col="#2B1B1E")]
     if K.FR:
         hoodie["weights"], hoodie["hide_skin"] = "skin", 0.03       # sleeves as mellow's jumper: move with the skin
-        rigid += whiskers(((0.56, 3.1, 0.2, 12), (0.6, 3.0, 0.22, -2), (0.54, 2.9, 0.18, -16)), dark, sx_yaw=34.0)
+        rigid += whiskers(((0.4, 3.1, 0.48, 12), (0.43, 3.0, 0.54, -2), (0.4, 2.9, 0.44, -16)), dark)
     return dict(role="kids cast 4: orange fox (quick, full of ideas)", main=orange, surface="fur", prims=P,
                 paints=paints,
                 eyes=dict(x=0.5, z=3.58, r=0.29, iris="#C9891B", lash="#3A2014"),
