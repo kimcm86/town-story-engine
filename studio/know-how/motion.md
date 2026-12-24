@@ -154,3 +154,12 @@ One fact per line. Values are the ones that work today.
 - **Swing seen from the front: plan `"legs": "low"`** keeps the feet hanging forward-down; legs straight at the lens are two bare lumps on the overalls.
 - **Background blur per beat: plan beat `"dof": -1`** (bake "dof", blender_render). The focus is the shot target; a friend far behind a prop target is soft.
 - **Shot `size` on a point target with a zoom: check both ends**; S27 zoomed OUT from 0.25 to the fitted size and cut moko in its first half.
+- **A hug on a phone needs three signs at once**: heads tilted 10 deg to the friend (`side_hug` `"tilt": 10`; the 3 deg body lean alone is not seen), eyes shut in a smile for about 1 s across the cut (face "blushing": closed eyes with soft brows), and one hand of a long-armed friend visible on the middle one's belly side (`"arms": "both"` for lolo; short arms keep `"lean"`).
+- **Hiding a friend for one shot: `show` at the cut time** (`{"do": "show", "at": "w3-0.1"}`) and place them at the final spot. A far waiting place made the last picture wide and still left a sliver at the edge.
+- **Failure: a hidden friend showed two floating eyes.** kids3d FaceCtl sets hide_render of eyes and lids every frame after the visibility pass; blender_render now hides the whole collection again after the face when `vis` is false.
+- **Last group picture: fit the width to the row plus 0.9 studs, `face_y` 0.585**: feet land at about 0.73 of the height, just above the caption (0.77). face_y 0.52 left the lower half empty.
+- **After a jump toward the camera the row is wider on screen**: fit a held shot to the landing, not to the start (S24 0.24 -> 0.212; moko and lolo's gill were cut after landing).
+- **A new voice moves the words**: shift the actions tied to a word by the same amount (S24 jump 0.18 s earlier) and hold the eyes open through the jump (`eyes_open` 0.85-2.1 s); a talking face ends when its word ends (beat 0: 0.9 s).
+- **`splash` `"gain"`**: a splash far in the background plays at 0.3 (default 1.0).
+- **Sun check (toon3d, sun -38)**: only a camera near az 170-180 on a face gave a dark face (beat 16, `sun_az` 134). az 200 on nubi (beat 3), az 26 and 52 (beats 12, 14) show lit faces; az -168 (beat 13) shows a back.
+- **A wider head with gills needs room at every edge**: after a model change look at the first and last frame of each shot with that friend at a frame edge (S02, S03, S24 were cut by lolo's new gills).

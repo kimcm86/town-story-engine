@@ -83,8 +83,21 @@ def keep(d, who=("moko", "lolo", "nubi", "mellow")):
 CHEER = {"moko": 80, "lolo": 125, "nubi": 125, "mellow": 108}     # arms up in a V; moko's straps and mellow's sleeves set theirs
 STEP = 1.3
 yh = round(y + STEP, 2)
-HUGS = [("nubi", "mellow", "lean"), ("lolo", "mellow", "lean"), ("moko", "nubi", "lean"),
-        ("mellow", "nubi", "near"), ("mellow", "lolo", "near"), ("nubi", "moko", "near")]
+# (who, to, arms, least head tilt): heads tilt 10 deg to the friend so the cheeks nearly touch; lolo's outer hand
+# comes across to mellow's belly side ("both"), the short-armed ones keep the far arm down ("lean")
+HUGS = [("nubi", "mellow", "lean", 10), ("lolo", "mellow", "both", 10), ("moko", "nubi", "lean", 10),
+        ("mellow", "nubi", "near", None), ("mellow", "lolo", "near", None), ("nubi", "moko", "near", None)]
+def hug_do(at_, on=False):
+    out = []
+    for k, (p, q, m, tl) in enumerate(HUGS):
+        d = {"who": p, "do": "side_hug", "to": q, "arms": m, "at": 0.0 if on else round(at_ + 0.01 * k, 2)}
+        if tl:
+            d["tilt"] = tl
+        if on:
+            d["on"] = True
+        out.append(d)
+    return out
+SHUT = "blushing"                              # the closed-eye smile (soft brows): about 1 s across the cut 19 -> 20
 do = [d for d in b19["do"] if keep(d)]
 do += [{"who": w, "do": "pose", "pose": {"arms.swing": [0, 0], "arms.raise": [CHEER[w], CHEER[w]], "arms.elbow": [10, 10]}, "at": 0.02, "keep": True} for w in CHEER]
 do += [{"who": w, "do": "pose", "pose": {"arms.raise": [0, 0], "arms.elbow": [0, 0]}, "at": 0.38, "keep": True} for w in CHEER]
@@ -93,7 +106,9 @@ do += [{"who": w, "do": "pose", "pose": {"arms.raise": [0, 0], "arms.elbow": [0,
 do += [{"who": w, "do": "walk", "to": [x_, yh], "at": 0.36, "speed": 2.6 if w == "lolo" else 3.4} for w, x_ in   # (lolo at 3.4: a planted foot slid 4.5 %)
        (("nubi", xn), ("lolo", xl), ("moko", xk), ("mellow", xm))]
 # no turn back to the front: they arrive turned 8-35 deg toward the middle, which suits a hug (a turn slid the feet)
-do += [{"who": p, "do": "side_hug", "to": q, "arms": m, "at": round(1.33 + 0.01 * k, 2)} for k, (p, q, m) in enumerate(HUGS)]
+do += hug_do(1.33)
+do = [d for d in do if not d.get("hug_face")]
+do += [{"who": w, "do": "face", "face": SHUT, "at": 1.42, "hug_face": True} for w in CHEER]
 b19["do"] = do
 def head_(w, x_):                              # the yaw they arrive with (beat 20 starts as beat 19 ends)
     x0_, y0_ = b19["place"][w][:2]
@@ -103,8 +118,11 @@ b20["place"].update({"moko": [xk, yh, head_("moko", xk)], "lolo": [xl, yh, head_
 RESET = {"who": "mellow", "do": "pose", "pose": {"head.tilt": 0, "head.nod": 0}, "at": 1.0, "keep": True}
 do = [d for d in b20["do"] if {k: v for k, v in d.items() if k != "keep"} != {k: v for k, v in RESET.items() if k != "keep"} and keep(d, ("moko", "lolo", "nubi")) and not (d["who"] == "mellow" and d["do"] == "pose" and d["pose"] == "neutral")
       and not (d["who"] == "mellow" and d["do"] in ("side_hug", "piggyback"))]
-do += [{"who": p, "do": "side_hug", "to": q, "arms": m, "at": 0.0, "on": True} for p, q, m in HUGS]
+do += hug_do(0.0, on=True)
 do += [dict(RESET)]
+do = [d for d in do if not d.get("hug_face") and not (d["do"] == "face" and d["who"] in CHEER and d.get("at") in (0, 0.0))]
+do += [{"who": w, "do": "face", "face": SHUT, "at": 0.0, "hug_face": True} for w in CHEER]
+do += [{"who": w, "do": "face", "face": "happy", "at": 0.3 if w == "mellow" else 0.75, "hug_face": True} for w in CHEER]   # (mellow winks at 0.45)
 b20["do"] = do
 for bb in (b19, b20):
     bb.pop("contacts", None)
@@ -117,19 +135,21 @@ RIBBON = 64.0
 TALI_OUT = 2.2                                 # tali stands this far outside the S26 frame edge
 cx4 = round((xk - hw("moko") + xl + hw("lolo")) / 2, 2)        # middle of the four in the hug
 w4 = xl + hw("lolo") - xk + hw("moko")                         # and their width
-S26 = round(5.65 * 0.5625 / (w4 + 0.6), 3)                     # S26: the four, edge to edge
-xt, yt = round(cx4 + (w4 + 0.6) / 2 + hw("tali") + TALI_OUT, 2), round(RIBBON - 0.7, 2)
+S26 = round(5.65 * 0.5625 / (w4 + 1.1), 3)                     # S26: the four, a little room for lolo's gills
+# VP 2026-12-24 (2): tali stands just behind lolo's outer side, so the last picture is close. She is HIDDEN during S26
+# ("show" at the S27 cut) and waits far outside in beat 19: no bit of her at a frame edge.
+xt, yt = round(xl + 0.9 * hw("lolo") + 0.5 * hw("tali") + 0.3, 2), round(RIBBON - 0.7, 2)
+x_out = round(cx4 + (w4 + 0.6) / 2 + hw("tali") + 4.0, 2)
 gx = round((xk - hw("moko") + xt + hw("tali")) / 2, 2)          # middle of the five
 gw = xt + hw("tali") - xk + hw("moko")                          # and their width
-for d in b19["do"]:                            # she waits outside the S26 frame (a sliver of her showed at its edge)
+for d in b19["do"]:
     if d["who"] == "tali" and d["do"] == "walk":
-        d["to"] = [round(xt + 0.6, 2), 61.2]
-b20["place"]["tali"][:2] = [round(xt + 0.6, 2), 61.2]
-b20["do"] = [d for d in b20["do"] if d["who"] != "tali" or d["do"] not in ("walk", "turn", "wave", "jump")]
-b20["do"] += [{"who": "tali", "do": "walk", "to": [xt, yt], "at": 0.0, "speed": 4.2, "from": "moving"},
-              {"who": "tali", "do": "turn", "yaw": 12, "at": 0.92},
-              {"who": "tali", "do": "wave", "at": 1.15, "face": "happy"},
-              {"who": "tali", "do": "wave", "at": 2.1, "face": "happy"}]
+        d["to"] = [x_out, 61.2]
+b20["place"]["tali"] = [xt, yt, 12]
+b20["do"] = [d for d in b20["do"] if d["who"] != "tali" or d["do"] not in ("walk", "turn", "wave", "jump", "show")]
+b20["do"] += [{"who": "tali", "do": "show", "at": "w3-0.1"},
+              {"who": "tali", "do": "wave", "at": 1.25, "face": "happy"},
+              {"who": "tali", "do": "wave", "at": 2.15, "face": "happy"}]
 # S20 (VP): mellow looks round to nubi once, slowly: eyes and head first, the body over 0.45 s; no second turn.
 b15 = plan["beats"][15]
 b15["do"] = [d for d in b15["do"] if not (d["who"] == "mellow" and d["do"] == "turn")]
@@ -150,18 +170,19 @@ for d in plan["beats"][0]["do"]:               # her second look went to lolo: t
     if d["who"] == "tali" and d["do"] == "look_at" and d.get("at") == "w2+0.1":      # (84-86 deg) and ended at
         d["target"] = [11.0, 12.0, 4.0]          # 105 (face turned away). Now down the track ahead of the runners.
 SHOTS = {"S01": {"on": {"x": 9, "y": -2.4}, "az": -66, "size": 0.27, "to_size": 0.29, "side": 0.0, "el": 8},
-         "S02": {"on": {"x": -2.75, "y": 1.0}, "size": 0.18, "az": -32, "side": -0.04},
-         "S03": {"size": 0.24, "to_size": 0.24, "az": -64, "to_az": None, "height": "high", "el": 9},   # above the 2.6 marker flag: it passes under the faces
+         "S02": {"on": {"x": -2.75, "y": 1.0}, "size": 0.168, "az": -32, "side": -0.04},
+         "S03": {"size": 0.205, "to_size": 0.205, "az": -64, "to_az": None, "height": "high", "el": 9},   # above the 2.6 marker flag: it passes under the faces
          "S10": {"az": -60},
          "S12": {"az": -40},
          "S05": {"size": 0.26, "face_y": 0.42, "az": -42, "el": 2},
          "S14": {"size": 0.42, "to_size": 0.5},
-         "S23": {"on": {"x": cx, "y": round(Y0 - 1.8, 2)}, "size": 0.26, "face_y": 0.38},
-         "S24": {"on": {"x": cx, "y": round(Y0 + 2.9, 2)}, "size": 0.24, "face_y": 0.46, "el": 5, "az": 0},
-         "S25": {"on": {"x": cx4, "y": y}, "side": 0.0, "size": 0.222, "to_size": 0.235, "face_y": 0.46},
+         "S23": {"on": {"x": cx, "y": round(Y0 - 1.8, 2)}, "size": 0.21, "face_y": 0.38},
+         "S18": {"on": {"x": 16.6, "y": 31.2}, "size": 0.34},
+         "S24": {"on": {"x": cx, "y": round(Y0 + 2.9, 2)}, "size": 0.212, "face_y": 0.46, "el": 5, "az": 0},
+         "S25": {"on": {"x": cx4, "y": y}, "side": 0.0, "size": round(S26 - 0.022, 3), "to_size": round(S26 - 0.008, 3), "face_y": 0.46},
          "S26": {"on": {"x": cx4, "y": yh}, "side": 0.0, "size": S26, "face_y": 0.46},
-         "S27": {"on": {"x": gx, "y": yh}, "size": round(5.65 * 0.5625 / (gw + 0.3) - 0.008, 3), "to_size": round(5.65 * 0.5625 / (gw + 0.3), 3), "az": -4, "el": 8,
-                 "face_y": 0.52}}
+         "S27": {"on": {"x": gx, "y": yh}, "size": round(5.65 * 0.5625 / (gw + 0.9) - 0.008, 3), "to_size": round(5.65 * 0.5625 / (gw + 0.9), 3), "az": -4, "el": 8,
+                 "face_y": 0.585}}
 for bb in plan["beats"]:
     for sh in bb["shots"]:
         if sh.get("name") in SHOTS:
@@ -170,6 +191,27 @@ for bb in plan["beats"]:
                 del sh[k]
 # ---- VP colour review 2026-12-24 ----
 B = plan["beats"]
+for d in B[0]["do"]:                           # the new voice ends "set" at 0.85 s: tali's mouth stops at 0.9
+    if d["who"] == "tali" and d["do"] == "face" and d["face"] == "happy" and d.get("at") in ("w3+0.3", 0.9):
+        d["at"] = 0.9
+for m_ in B[0].get("mouths", []):
+    if m_[0] == "tali":
+        m_[3] = 0.9
+EARLY = 0.18                                   # S24: the new voice says "three" 0.27 s earlier: the jump follows
+if not B[18].get("jump_early"):
+    B[18]["jump_early"] = EARLY
+    for d in B[18]["do"]:
+        a_ = d.get("at")
+        if isinstance(a_, str) and a_[:2] in ("w2", "w3"):
+            d["at"] = "%s%+.2f" % (a_[:2], float(a_[2:] or 0) - EARLY)
+B[18]["do"] = [d for d in B[18]["do"] if d["do"] != "eyes_open"]
+B[18]["do"] += [{"who": w, "do": "eyes_open", "at": 0.85, "until": 2.1} for w in ("nubi", "moko", "lolo", "mellow")]   # 38.7-40.0 s: no half-shut blinks in the air
+for _b in (14, 15):
+  if B[_b]["place"]["lolo"][0] == 15.2:           # S18: lolo's wide gills lay over moko's head on screen: 0.6 apart
+    B[_b]["place"]["lolo"][0] = 14.6
+for d in B[12]["do"]:                          # lolo's splash far in the background, under "all three"
+    if d["do"] == "splash":
+        d["gain"] = 0.3
 for d in B[18]["do"]:                          # S24: faces to the front in the jump (looking down at the ribbon showed
     if d["do"] == "look_at":                   # the tops of the heads: no necks)
         if d.get("then") == "prop:finish ribbon":
@@ -213,4 +255,4 @@ for bb in plan["beats"]:
         if d.get("then") == "proud":
             d["then"] = "happy"
 json.dump(plan, open(fn, "w", encoding="utf8"), ensure_ascii=False, indent=1)
-print("hug row: moko %.2f, nubi %.2f, mellow %.2f, lolo %.2f; tali %.2f; S26 size %.3f" % (xk, xn, xm, xl, xt, S26))
+print("hug row: moko %.2f, nubi %.2f, mellow %.2f, lolo %.2f; tali %.2f; S26 size %.3f; five wide %.2f" % (xk, xn, xm, xl, xt, S26, gw))

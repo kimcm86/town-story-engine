@@ -34,7 +34,7 @@ ap.add_argument("--ambience", action="store_true", help="add per-set ambience be
 ap.add_argument("--jobs", type=int, default=3, help="segments rendered at the same time")
 ap.add_argument("--grade", default="vivid", help="colour grade preset from grade.py, or none")
 ap.add_argument("--caption-y", type=float, default=None, help="baseline of the word captions, 0 = top, 1 = bottom")
-ap.add_argument("--music-db", default="21", help="music bed level under the voice, dB")
+ap.add_argument("--music-db", default="15", help="music bed level under the voice, dB")
 args = ap.parse_args()
 clip = os.path.abspath(args.clip)
 

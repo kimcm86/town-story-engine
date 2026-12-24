@@ -257,7 +257,7 @@
      "who": "tali",
      "do": "face",
      "face": "happy",
-     "at": "w3+0.3"
+     "at": 0.9
     },
     {
      "who": "nubi",
@@ -303,7 +303,7 @@
      "name": "S02",
      "ko": "트랙 앞 낮게 · 정면 · 셋이 우리 쪽으로 달려와 커지고 멜로만 뒤에 남음 · 멈춘 카메라",
      "why": "",
-     "size": 0.18,
+     "size": 0.168,
      "height": "ground",
      "az": -32,
      "el": 9,
@@ -343,7 +343,7 @@
      "tali",
      "talk",
      0.0,
-     "w3+0.3",
+     0.9,
      "says: Ready, set..."
     ],
     [
@@ -532,7 +532,7 @@
      "ko": "(같은 컷이 이어짐)",
      "why": "",
      "cont": true,
-     "size": 0.18,
+     "size": 0.168,
      "height": "ground",
      "az": -32,
      "el": 9,
@@ -553,8 +553,8 @@
      "name": "S03",
      "ko": "비스듬한 앞에서 함께 물러남 · 깃대 둘이 렌즈 앞을 스침 · 살짝 기울임",
      "why": "",
-     "size": 0.24,
-     "to_size": 0.24,
+     "size": 0.205,
+     "to_size": 0.205,
      "height": "high",
      "az": -64,
      "el": 9,
@@ -1827,7 +1827,8 @@
      "who": "lolo",
      "do": "splash",
      "at": 0.1,
-     "height": 1.6
+     "height": 1.6,
+     "gain": 0.3
     },
     {
      "who": "lolo",
@@ -2047,7 +2048,7 @@
      28
     ],
     "lolo": [
-     15.2,
+     14.6,
      29.6,
      28
     ]
@@ -2166,7 +2167,7 @@
     {
      "at": 0.9,
      "on": {
-      "x": 16.9,
+      "x": 16.6,
       "y": 31.2
      },
      "world_az": true,
@@ -2174,7 +2175,7 @@
      "name": "S18",
      "ko": "그네 앞에 선 모코와 로로 · 가슴 위 · 두 얼굴이 우리 쪽",
      "why": "",
-     "size": 0.36,
+     "size": 0.34,
      "height": "shoulder",
      "az": 2.0,
      "side": 0.0,
@@ -2281,7 +2282,7 @@
      28
     ],
     "lolo": [
-     15.2,
+     14.6,
      29.6,
      28
     ]
@@ -2496,7 +2497,8 @@
   },
   {
    "text": "\"Come on, friends, let's finish together!\"",
-   "sun_az": 134, "set": "kids_track",
+   "sun_az": 134,
+   "set": "kids_track",
    "life": [
     0,
     0
@@ -2643,7 +2645,7 @@
      "who": "lolo",
      "do": "run",
      "to": [
-      4.52,
+      4.53,
       61.2
      ],
      "at": 0,
@@ -2706,7 +2708,7 @@
     {
      "at": "w1+0.05",
      "on": {
-      "x": -0.26,
+      "x": -0.25,
       "y": 60.5
      },
      "world_az": true,
@@ -2714,7 +2716,7 @@
      "name": "S23",
      "ko": "조금 위 정면 · 멜로는 가운데 오른쪽, 셋이 빈 자리로 들어옴 · 멈춘 카메라",
      "why": "",
-     "size": 0.26,
+     "size": 0.21,
      "height": "high",
      "az": -3,
      "el": 18,
@@ -2790,7 +2792,7 @@
      0
     ],
     "lolo": [
-     4.52,
+     4.53,
      61.2,
      0
     ]
@@ -2861,7 +2863,7 @@
     {
      "who": "nubi",
      "do": "jump",
-     "at": "w2-0.04",
+     "at": "w2-0.22",
      "dy": 3.8,
      "height": 2.6,
      "spread": 0.0,
@@ -2872,36 +2874,36 @@
      "who": "nubi",
      "do": "face",
      "face": "joy_open",
-     "at": "w2+0.02"
+     "at": "w2-0.16"
     },
     {
      "who": "nubi",
      "do": "face",
      "face": "joy_open",
-     "at": "w2+0.26"
+     "at": "w2+0.08"
     },
     {
      "who": "nubi",
      "do": "face",
      "face": "joy_open",
-     "at": "w2+0.51"
+     "at": "w2+0.33"
     },
     {
      "who": "nubi",
      "do": "face",
      "face": "joy_open",
-     "at": "w2+0.76"
+     "at": "w2+0.58"
     },
     {
      "who": "nubi",
      "do": "face",
      "face": "joy_open",
-     "at": "w2+1.01"
+     "at": "w2+0.83"
     },
     {
      "who": "moko",
      "do": "jump",
-     "at": "w2+0.00",
+     "at": "w2-0.18",
      "dy": 3.8,
      "height": 2.4,
      "spread": 0.0,
@@ -2912,111 +2914,111 @@
      "who": "moko",
      "do": "face",
      "face": "joy_open",
-     "at": "w2+0.06"
+     "at": "w2-0.12"
     },
     {
      "who": "moko",
      "do": "face",
      "face": "joy_open",
-     "at": "w2+0.30"
+     "at": "w2+0.12"
     },
     {
      "who": "moko",
      "do": "face",
      "face": "joy_open",
-     "at": "w2+0.55"
+     "at": "w2+0.37"
     },
     {
      "who": "moko",
      "do": "face",
      "face": "joy_open",
-     "at": "w2+0.80"
+     "at": "w2+0.62"
     },
     {
      "who": "moko",
      "do": "face",
      "face": "happy",
-     "at": "w2+1.05"
+     "at": "w2+0.87"
     },
     {
      "who": "lolo",
      "do": "jump",
-     "at": "w2-0.02",
+     "at": "w2-0.20",
      "dy": 3.8,
      "height": 2.3,
-     "spread": 0.05,
+     "spread": 0.06,
      "open": 14.0,
-     "fwd": 8.2
+     "fwd": 6.5
     },
     {
      "who": "lolo",
      "do": "face",
      "face": "joy_open",
-     "at": "w2+0.04"
+     "at": "w2-0.14"
     },
     {
      "who": "lolo",
-     "do": "face",
-     "face": "joy_open",
-     "at": "w2+0.28"
-    },
-    {
-     "who": "lolo",
-     "do": "face",
-     "face": "joy_open",
-     "at": "w2+0.53"
-    },
-    {
-     "who": "lolo",
-     "do": "face",
-     "face": "joy_open",
-     "at": "w2+0.78"
-    },
-    {
-     "who": "lolo",
-     "do": "face",
-     "face": "joy_open",
-     "at": "w2+1.03"
-    },
-    {
-     "who": "mellow",
-     "do": "jump",
-     "at": "w2+0.04",
-     "dy": 3.8,
-     "height": 1.9,
-     "spread": 0.05,
-     "open": 14.0,
-     "fwd": 8.2
-    },
-    {
-     "who": "mellow",
      "do": "face",
      "face": "joy_open",
      "at": "w2+0.10"
     },
     {
-     "who": "mellow",
+     "who": "lolo",
      "do": "face",
      "face": "joy_open",
-     "at": "w2+0.34"
+     "at": "w2+0.35"
+    },
+    {
+     "who": "lolo",
+     "do": "face",
+     "face": "joy_open",
+     "at": "w2+0.60"
+    },
+    {
+     "who": "lolo",
+     "do": "face",
+     "face": "joy_open",
+     "at": "w2+0.85"
+    },
+    {
+     "who": "mellow",
+     "do": "jump",
+     "at": "w2-0.14",
+     "dy": 3.8,
+     "height": 1.9,
+     "spread": 0.06,
+     "open": 14.0,
+     "fwd": 6.5
     },
     {
      "who": "mellow",
      "do": "face",
      "face": "joy_open",
-     "at": "w2+0.59"
+     "at": "w2-0.08"
     },
     {
      "who": "mellow",
      "do": "face",
      "face": "joy_open",
-     "at": "w2+0.84"
+     "at": "w2+0.16"
+    },
+    {
+     "who": "mellow",
+     "do": "face",
+     "face": "joy_open",
+     "at": "w2+0.41"
+    },
+    {
+     "who": "mellow",
+     "do": "face",
+     "face": "joy_open",
+     "at": "w2+0.66"
     },
     {
      "who": "mellow",
      "do": "face",
      "face": "happy",
-     "at": "w2+1.09"
+     "at": "w2+0.91"
     },
     {
      "who": "nubi",
@@ -3032,7 +3034,7 @@
        -20
       ]
      },
-     "at": "w3+0.00"
+     "at": "w3-0.18"
     },
     {
      "who": "moko",
@@ -3048,7 +3050,7 @@
        -20
       ]
      },
-     "at": "w3+0.05"
+     "at": "w3-0.13"
     },
     {
      "who": "lolo",
@@ -3064,7 +3066,7 @@
        -20
       ]
      },
-     "at": "w3+0.02"
+     "at": "w3-0.16"
     },
     {
      "who": "mellow",
@@ -3080,31 +3082,31 @@
        -20
       ]
      },
-     "at": "w3+0.10"
+     "at": "w3-0.08"
     },
     {
      "who": "nubi",
      "do": "pose",
      "pose": "neutral",
-     "at": "w3+0.30"
+     "at": "w3+0.12"
     },
     {
      "who": "moko",
      "do": "pose",
      "pose": "neutral",
-     "at": "w3+0.35"
+     "at": "w3+0.17"
     },
     {
      "who": "lolo",
      "do": "pose",
      "pose": "neutral",
-     "at": "w3+0.32"
+     "at": "w3+0.14"
     },
     {
      "who": "mellow",
      "do": "pose",
      "pose": "neutral",
-     "at": "w3+0.40"
+     "at": "w3+0.22"
     },
     {
      "who": "moko",
@@ -3136,56 +3138,80 @@
      "who": "nubi",
      "do": "face",
      "face": "joy_open",
-     "at": "w2-0.02"
+     "at": "w2-0.20"
     },
     {
      "who": "nubi",
      "do": "face",
      "face": "happy",
-     "at": "w3+0.35"
+     "at": "w3+0.17"
     },
     {
      "who": "moko",
      "do": "face",
      "face": "joy_open",
-     "at": "w2-0.02"
+     "at": "w2-0.20"
     },
     {
      "who": "moko",
      "do": "face",
      "face": "happy",
-     "at": "w3+0.35"
+     "at": "w3+0.17"
     },
     {
      "who": "lolo",
      "do": "face",
      "face": "joy_open",
-     "at": "w2-0.02"
+     "at": "w2-0.20"
     },
     {
      "who": "lolo",
      "do": "face",
      "face": "happy",
-     "at": "w3+0.35"
+     "at": "w3+0.17"
     },
     {
      "who": "mellow",
      "do": "face",
      "face": "joy_open",
-     "at": "w2-0.02"
+     "at": "w2-0.20"
     },
     {
      "who": "mellow",
      "do": "face",
      "face": "happy",
-     "at": "w3+0.35"
+     "at": "w3+0.17"
+    },
+    {
+     "who": "nubi",
+     "do": "eyes_open",
+     "at": 0.85,
+     "until": 2.1
+    },
+    {
+     "who": "moko",
+     "do": "eyes_open",
+     "at": 0.85,
+     "until": 2.1
+    },
+    {
+     "who": "lolo",
+     "do": "eyes_open",
+     "at": 0.85,
+     "until": 2.1
+    },
+    {
+     "who": "mellow",
+     "do": "eyes_open",
+     "at": 0.85,
+     "until": 2.1
     }
    ],
    "shots": [
     {
      "at": 0,
      "on": {
-      "x": -0.26,
+      "x": -0.25,
       "y": 65.2
      },
      "world_az": true,
@@ -3193,7 +3219,7 @@
      "name": "S24",
      "ko": "넷 온몸 · 정면 · 멈춘 카메라 (한 컷)",
      "why": "",
-     "size": 0.24,
+     "size": 0.212,
      "az": 0,
      "height": "chest",
      "el": 5,
@@ -3286,7 +3312,8 @@
     ]
    ],
    "feel": "하나, 둘, 셋! (함께 세는 즐거움)",
-   "act_ko": "정면, 멈춘 카메라, 한 컷: 넷이 서로와 리본을 본다 (입 다문 미소) → 무릎을 굽힌다 → 'three'에 함께 리본을 뛰어넘으며 웃는다 → 착지 뒤 입을 다문다. 위에는 풍선문"
+   "act_ko": "정면, 멈춘 카메라, 한 컷: 넷이 서로와 리본을 본다 (입 다문 미소) → 무릎을 굽힌다 → 'three'에 함께 리본을 뛰어넘으며 웃는다 → 착지 뒤 입을 다문다. 위에는 풍선문",
+   "jump_early": 0.18
   },
   {
    "text": "Everyone cheers and hugs Mellow.",
@@ -3312,7 +3339,7 @@
      0
     ],
     "lolo": [
-     4.52,
+     4.53,
      65.0,
      0
     ],
@@ -3387,7 +3414,7 @@
      "who": "tali",
      "do": "walk",
      "to": [
-      11.65,
+      12.83,
       61.2
      ],
      "at": 0,
@@ -3582,7 +3609,7 @@
      "who": "lolo",
      "do": "walk",
      "to": [
-      4.17,
+      4.15,
       67.4
      ],
      "at": 0.36,
@@ -3613,21 +3640,24 @@
      "do": "side_hug",
      "to": "mellow",
      "arms": "lean",
-     "at": 1.33
+     "at": 1.33,
+     "tilt": 10
     },
     {
      "who": "lolo",
      "do": "side_hug",
      "to": "mellow",
-     "arms": "lean",
-     "at": 1.34
+     "arms": "both",
+     "at": 1.34,
+     "tilt": 10
     },
     {
      "who": "moko",
      "do": "side_hug",
      "to": "nubi",
      "arms": "lean",
-     "at": 1.35
+     "at": 1.35,
+     "tilt": 10
     },
     {
      "who": "mellow",
@@ -3649,13 +3679,41 @@
      "to": "moko",
      "arms": "near",
      "at": 1.38
+    },
+    {
+     "who": "moko",
+     "do": "face",
+     "face": "blushing",
+     "at": 1.42,
+     "hug_face": true
+    },
+    {
+     "who": "lolo",
+     "do": "face",
+     "face": "blushing",
+     "at": 1.42,
+     "hug_face": true
+    },
+    {
+     "who": "nubi",
+     "do": "face",
+     "face": "blushing",
+     "at": 1.42,
+     "hug_face": true
+    },
+    {
+     "who": "mellow",
+     "do": "face",
+     "face": "blushing",
+     "at": 1.42,
+     "hug_face": true
     }
    ],
    "shots": [
     {
      "at": 0,
      "on": {
-      "x": 0.75,
+      "x": 0.74,
       "y": 66.1
      },
      "world_az": true,
@@ -3663,8 +3721,8 @@
      "name": "S25",
      "ko": "넷이 꼭 붙음 · 가슴 위 · 조금 위에서 · 천천히 돌기",
      "why": "",
-     "size": 0.222,
-     "to_size": 0.235,
+     "size": 0.216,
+     "to_size": 0.23,
      "height": "shoulder",
      "az": 4,
      "el": 10,
@@ -3746,9 +3804,9 @@
      -35.6
     ],
     "lolo": [
-     4.17,
+     4.15,
      67.4,
-     8.3
+     9.0
     ],
     "nubi": [
      -1.34,
@@ -3761,36 +3819,12 @@
      0
     ],
     "tali": [
-     11.65,
-     61.2,
-     75
+     7.73,
+     63.3,
+     12
     ]
    },
    "do": [
-    {
-     "who": "nubi",
-     "do": "face",
-     "face": "happy",
-     "at": 0
-    },
-    {
-     "who": "moko",
-     "do": "face",
-     "face": "happy",
-     "at": 0
-    },
-    {
-     "who": "lolo",
-     "do": "face",
-     "face": "happy",
-     "at": 0
-    },
-    {
-     "who": "mellow",
-     "do": "face",
-     "face": "happy",
-     "at": 0
-    },
     {
      "who": "tali",
      "do": "face",
@@ -3818,14 +3852,16 @@
      "to": "mellow",
      "arms": "lean",
      "at": 0.0,
+     "tilt": 10,
      "on": true
     },
     {
      "who": "lolo",
      "do": "side_hug",
      "to": "mellow",
-     "arms": "lean",
+     "arms": "both",
      "at": 0.0,
+     "tilt": 10,
      "on": true
     },
     {
@@ -3834,6 +3870,7 @@
      "to": "nubi",
      "arms": "lean",
      "at": 0.0,
+     "tilt": 10,
      "on": true
     },
     {
@@ -3871,32 +3908,76 @@
      "keep": true
     },
     {
-     "who": "tali",
-     "do": "walk",
-     "to": [
-      11.05,
-      63.3
-     ],
+     "who": "moko",
+     "do": "face",
+     "face": "blushing",
      "at": 0.0,
-     "speed": 4.2,
-     "from": "moving"
+     "hug_face": true
+    },
+    {
+     "who": "lolo",
+     "do": "face",
+     "face": "blushing",
+     "at": 0.0,
+     "hug_face": true
+    },
+    {
+     "who": "nubi",
+     "do": "face",
+     "face": "blushing",
+     "at": 0.0,
+     "hug_face": true
+    },
+    {
+     "who": "mellow",
+     "do": "face",
+     "face": "blushing",
+     "at": 0.0,
+     "hug_face": true
+    },
+    {
+     "who": "moko",
+     "do": "face",
+     "face": "happy",
+     "at": 0.75,
+     "hug_face": true
+    },
+    {
+     "who": "lolo",
+     "do": "face",
+     "face": "happy",
+     "at": 0.75,
+     "hug_face": true
+    },
+    {
+     "who": "nubi",
+     "do": "face",
+     "face": "happy",
+     "at": 0.75,
+     "hug_face": true
+    },
+    {
+     "who": "mellow",
+     "do": "face",
+     "face": "happy",
+     "at": 0.3,
+     "hug_face": true
     },
     {
      "who": "tali",
-     "do": "turn",
-     "yaw": 12,
-     "at": 0.92
+     "do": "show",
+     "at": "w3-0.1"
     },
     {
      "who": "tali",
      "do": "wave",
-     "at": 1.15,
+     "at": 1.25,
      "face": "happy"
     },
     {
      "who": "tali",
      "do": "wave",
-     "at": 2.1,
+     "at": 2.15,
      "face": "happy"
     }
    ],
@@ -3904,7 +3985,7 @@
     {
      "at": 0,
      "on": {
-      "x": 0.75,
+      "x": 0.74,
       "y": 67.4
      },
      "world_az": true,
@@ -3912,7 +3993,7 @@
      "name": "S26",
      "ko": "얼굴 크게 · 조금 위에서 비스듬히",
      "why": "",
-     "size": 0.247,
+     "size": 0.238,
      "height": "high",
      "az": 8,
      "el": 16.0,
@@ -3927,7 +4008,7 @@
     {
      "at": "w3-0.1",
      "on": {
-      "x": 3.66,
+      "x": 2.0,
       "y": 67.4
      },
      "world_az": true,
@@ -3935,8 +4016,8 @@
      "name": "S27",
      "ko": "다섯이 함께 · 정면 · 탈리는 리본 뒤에서 어깨 너머로 · 아주 천천히 줌인",
      "why": "",
-     "size": 0.165,
-     "to_size": 0.173,
+     "size": 0.195,
+     "to_size": 0.203,
      "height": "chest",
      "az": -4,
      "el": 8,
@@ -3947,7 +4028,7 @@
       "BACK",
       "TINY"
      ],
-     "face_y": 0.52
+     "face_y": 0.585
     }
    ],
    "props": [
