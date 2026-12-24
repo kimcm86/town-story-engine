@@ -71,6 +71,7 @@ import ritual as RIT  # noqa: E402
 import heights as HT  # noqa: E402
 import gesture as GS  # noqa: E402
 import carry as CY  # noqa: E402
+import sledplay as SLP  # noqa: E402
 
 F = anim.F30
 FPS = 24
@@ -655,6 +656,73 @@ def sit_on_prop(S, a, t, pr, k, at, face=None, seated=False):
     # a "follow" camera rides along with the sitter: the ride is a layer, which the keyed root does not show
     a.ride_fn = lambda tt: tuple(p - q for p, q in zip(_seat_world(pr, k, max(tt, t), at)[:3], (x0, y0, z0)))
     return done
+
+
+def _prop_now(b, name, t, at, actors):
+    """(x, y, z, yaw, pitch) of the beat's prop `name` at t: its "path", or the walker it is towed by, or its place."""
+    pr = next(p for p in b.get("props", []) if name in (p.get("name"), p.get("prop")))
+    if pr.get("tow") in actors:
+        o = actors[pr["tow"]]
+        px, py, pz = (list(pr["pos"]) + [0.0])[:3]
+        return (px + o.value("root.x", t) - o.value("root.x", 0.0), py + o.value("root.y", t) - o.value("root.y", 0.0),
+                pz + _climb_z(o, t) - _climb_z(o, 0.0), float(pr.get("yaw", 0)), float(pr.get("pitch", 0)))
+    return _prop_at(pr, t, at)
+
+
+def _sled_play(S, b, a, d, t, at, actors, dur):
+    """The verbs of moves/sledplay.py (its docstring says what each one does)."""
+    v = d["do"]
+    t1 = at(d["until"]) if "until" in d else dur + 1.0
+
+    def point(P):
+        """["prop:sled", x, y, z] or ["pipo", x, y, z] -> fn(t) = world point."""
+        if P is None:
+            return None
+        nm, q = P[0], [float(c) for c in P[1:4]] if P[0] != "world" else None
+        if nm == a.name:                              # an own place (a hand on the lap): from the shoulder line
+            sh_ = anim.body_nums(a.avatar)["sh_z"] - anim.body_shape(a.avatar)[2]
+            return lambda tt: ("self", (q[0], q[1], q[2] + sh_))
+        if nm.startswith("prop:"):
+            def fn(tt):
+                x, y, z, yaw, pitch = _prop_now(b, nm[5:], tt, at, actors)
+                r = anim._mm(anim._rz(math.radians(yaw)), anim._rx(math.radians(pitch)))
+                w = anim._mv(r, q)
+                return (x + w[0], y + w[1], z + w[2])
+            return fn
+        if nm == "world":                             # ["world", [[time, x, y, z], ...]]: a place, or a hand's way
+            tr = [SLP._track([(at(k[0]), k[c]) for k in P[1]]) for c in (1, 2, 3)]
+            return lambda tt: tuple(f_(tt) for f_ in tr)
+        o = actors[nm]
+        sh = anim.body_nums(o.avatar)["sh_z"] - anim.body_shape(o.avatar)[2]
+
+        def fo(tt):
+            w = o.world(tt)
+            T = anim._euler(w["eul"]["Torso"])
+            th = anim.body_shape(o.avatar)[2]
+            return SLP._to_world(T, w["loc"][0], w["loc"][1], w["loc"][2] + th, w["yaw"], (q[0], q[1], q[2] + sh))
+        return fo
+    if v == "hold_on":
+        SLP.hold_on(a, t, t1, left=point(d.get("left")), right=point(d.get("right")), ease=d.get("ease", 0.15),
+                    ease_out=d.get("ease_out", 0.12), tw=d.get("tw", 0.0), front=d.get("front", True), on=bool(d.get("on")) or t < 0.03)
+    elif v == "tug":
+        SLP.tug(a, t, t1, lean=d.get("lean", 12.0), low=d.get("low", 14.0), pulls=[at(p) for p in d.get("pulls", [])],
+                more=d.get("more", 9.0), dur=d.get("dur", 0.34), on=bool(d.get("on")), floor=_climb_z(a, t))
+    elif v == "plop":
+        SLP.plop(a, t, dist=d.get("dist", 1.2), scene=S, off=d.get("off"), h=d.get("h", 0.5), drag=d.get("drag", 0.0),
+                 air=d.get("air", 0.26), dirn=d.get("dir"))
+    elif v in ("scoot", "seat_at"):
+        dx, dy = d["to"]
+        if v == "seat_at":
+            t, du = -1.0, 0.0
+        else:
+            du = d.get("dur", 0.35)
+        on = next((e["on"] for e in b["do"] if e.get("who") == a.name and e["do"] == "sit"), None)
+        ps = _prop_seat(b, on)
+        SLP.scoot(a, t, du, dx, dy, lambda tt: _prop_at(ps[0], tt, at)[3], hop=d.get("hop", 0.14))
+    elif v == "curve":
+        SLP.curve(a, t, d["ch"])
+    elif v == "laugh":
+        SLP.laugh(a, t, min(t1, dur + 1.0), d.get("amp", 1.0))
 
 
 def _path_pos(keys, t):
@@ -1284,6 +1352,10 @@ def build_beat(plan, i):
             S.effect(t, "sfx", name="ui_pop", gain=0.5)
         elif verb == "show":
             a.visible = [(0.0, False), (t, True)]
+        elif verb in SLP.VERBS:                      # sled play (moves/sledplay.py): hold_on, tug, plop, scoot ...
+            _sled_play(S, b, a, d, t, at, actors, dur)
+            if verb in ("tug", "plop"):
+                reactions.append((t, a))
         else:
             raise ValueError("unknown verb %r in beat %d" % (verb, i))
     for d in b.get("do", []):
@@ -1425,6 +1497,8 @@ def build_beat(plan, i):
                 px.visible = [(0.0, False)]
                 px.extra = False
                 SI.hold(px, 0.0, dur, kind="dead")
+                if on.get("z"):                      # a spot up on a hill
+                    px.layer(lambda _a, _t, z_=float(on["z"]): {"root.z": z_})
                 subj = px
                 # a spot is usually a small creature: frame it wide from chest height (never inside it)
                 sh = dict(sh, size="medium" if sh.get("size") in ("close", None) else sh["size"],
@@ -1567,7 +1641,8 @@ def _kids_cam(S, sh, t, t_end, subj, actors, at):
             r0 = lead.ride_fn(t)                         # its height (the keyed root stands still on the seat)
             R.off(lambda tt: dict(zip(("dx", "dy", "dz"), (p - q for p, q in zip(lead.ride_fn(tt), r0)))))
         else:
-            R.off(lambda tt: dict(dx=path(tt)[0] - p0[0], dy=path(tt)[1] - p0[1]))
+            up = (lambda tt: _climb_z(lead, tt) - _climb_z(lead, t)) if sh["follow"] == "up" else (lambda tt: 0.0)
+            R.off(lambda tt: dict(dx=path(tt)[0] - p0[0], dy=path(tt)[1] - p0[1], dz=up(tt)))
     elif sh.get("follow") and subs and isinstance(subs[0], dict) and subs[0].get("pos_fn"):      # a moving prop
         fn_, q0 = subs[0]["pos_fn"], subs[0]["pos_fn"](t)
         R.off(lambda tt: dict(zip(("dx", "dy", "dz"), (p - q for p, q in zip(fn_(tt), q0)))))

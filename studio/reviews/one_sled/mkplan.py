@@ -2,10 +2,17 @@
 
     python3 studio/reviews/one_sled/mkplan.py     -> bounce/clips/one_sled/plan.json
 
-One beat per script line (20), all on kids_snow_hill. The camera side is +y. The sled run comes down from near the
-top (18.95, -30.38, z 5.26) to the yard; the ride ends at REST (8, -3). The snowman stands at SNOW, west of the
-yard. Friends: tavi (fox, slid first), pipo (chick, goes first in the end), miso (cat).
-Seats: pipo 1 (front), miso 2, tavi 3 (longest muzzle sits last).
+One beat per script line (20), all on kids_snow_hill. World: +y = the free camera side, screen left = the side
+that is 90 degrees to the right of the sled when the lens looks at its nose. Everything about the sled is written in
+the SLED'S OWN frame (x right, y ahead, nose curl at y 4.2) with loc(): friends stand and hold there.
+
+The idea of the staging (2026-12-24, second plan):
+  act 1  the sled stops with its nose to the camera; pipo and miso pull the curl from both sides, tavi sits behind
+         it and holds on: three faces round one thing. It slips FORWARD, out from under tavi, past the lens.
+  act 2  whoever looks after the sled looks at us: sad faces from the front, the hill behind them.
+  act 3  up the hill from its free side (+x; the flag line stands on the other side), the empty seats toward us,
+         and down again; the last pictures from the same side of the sled.
+Friends: tavi (fox, slid first), pipo (chick, goes first in the end), miso (cat). Seats: pipo 1, miso 2, tavi 3.
 """
 import json
 import math
@@ -25,13 +32,58 @@ L = ['Whoosh! Tavi slides down the snowy hill!', '"Again, again!" laughs Tavi.',
 TM = json.load(open(os.path.join(CLIP, "timings.json")))
 assert " ".join(L).split() == open(os.path.join(CLIP, "script.txt"), encoding="utf8").read().split()
 
-# ---- the sled run (STORY_PIPELINE 8, "Sled"): x, y, z, pitch from near the top down to the flat
-RUN = [(18.95, -30.38, 5.26, -16.1), (17.9, -27.75, 4.38, -19.0), (16.85, -25.12, 3.39, -20.2),
-       (15.8, -22.5, 2.37, -20.0), (14.75, -19.88, 1.41, -18.2), (13.7, -17.25, 0.64, -13.5),
-       (12.65, -14.62, 0.23, -4.1), (11.6, -12.0, 0.05, 0.0)]
+# ---- the hill (render/setlib/kids_snow_hill.py slope_z) and the sled lying on it
+TOP_, FOOT_, H_ = (20.0, -33.0), (13.0, -15.5), 6.0
+SL = math.hypot(FOOT_[0] - TOP_[0], FOOT_[1] - TOP_[1])
+UX, UY = (FOOT_[0] - TOP_[0]) / SL, (FOOT_[1] - TOP_[1]) / SL
 RY = 21.8                                      # yaw of the run (nose down the hill)
-REST = (8.0, -3.0)                             # sled_end
-FR = 1 / 24.0
+FPS = 24
+
+
+def slope_z(x, y):
+    px, py = x - TOP_[0], y - TOP_[1]
+    t, d = (px * UX + py * UY) / SL, px * -UY + py * UX
+    if t <= 0.0:
+        a = math.exp(-((t * SL) / 6.5) ** 2)
+    elif t < 1.0:
+        a = 1.0 - (0.65 * t + 0.35 * t * t * (3 - 2 * t))
+    else:
+        a = 0.0
+    return H_ * a * math.exp(-(d / 6.0) ** 2)
+
+
+def on_run(s):
+    return TOP_[0] + UX * s, TOP_[1] + UY * s
+
+
+_REST = {}
+
+
+def lie(s):
+    """(z, pitch) of the 10 long sled lying on the run with its middle s studs below the top: both runner ends (or
+    the middle, on the round top) touch the packed snow and nothing goes under it."""
+    k = round(s * 20)
+    if k not in _REST:
+        s_ = k / 20.0
+        f = lambda q: slope_z(*on_run(q)) + 0.05
+        ys = [-4.85 + 0.25 * i for i in range(37)]
+        best = None
+        for p in range(-240, 10, 2):
+            tp, cp = math.tan(math.radians(p / 10.0)), math.cos(math.radians(p / 10.0))
+            z = max(f(s_ + y * cp) - y * cp * tp for y in ys)
+            if best is None or z < best[0]:
+                best = (z, p / 10.0)
+        _REST[k] = best
+    return _REST[k]
+
+
+def ride(s):
+    """(x, y, z, pitch) on the run, smooth between the measured places."""
+    a = math.floor(s * 4) / 4.0
+    q = (s - a) * 4
+    (z0, p0), (z1, p1) = lie(a), lie(a + 0.25)
+    x, y = on_run(s)
+    return x, y, z0 + (z1 - z0) * q, p0 + (p1 - p0) * q
 
 
 def fwd(yaw):
@@ -45,44 +97,77 @@ def rgt(yaw):
 def loc(c, yaw, x, y):
     """Prop-frame (x right, y ahead) -> world."""
     f, r = fwd(yaw), rgt(yaw)
-    return [round(c[0] + x * r[0] + y * f[0], 2), round(c[1] + x * r[1] + y * f[1], 2)]
+    return [round(c[0] + x * r[0] + y * f[0], 3), round(c[1] + x * r[1] + y * f[1], 3)]
 
 
-def hill(r):
-    """Run coordinate r (studs up the hill from the foot, RUN[6]) -> (x, y, z)."""
-    pts = [(2.83 * k, RUN[6 - k]) for k in range(7)]
-    if r <= 0:
-        u = fwd(RY)
-        return (RUN[6][0] - r * u[0], RUN[6][1] - r * u[1], max(0.05, 0.23 + r * 0.064))
-    if r >= pts[-1][0]:
-        u = fwd(RY)
-        d = r - pts[-1][0]
-        return (RUN[0][0] - d * u[0], RUN[0][1] - d * u[1], RUN[0][2] + 0.26 * d)
-    k = int(r / 2.83)
-    a, b = pts[k][1], pts[k + 1][1]
-    q = (r - pts[k][0]) / 2.83
-    return tuple(a[i] + (b[i] - a[i]) * q for i in range(3))
+def track(keys):
+    """Smooth no-overshoot curve through [(t, v)] (the same as moves/sledplay.py)."""
+    ts, vs = [k[0] for k in keys], [k[1] for k in keys]
+    n = len(ts)
+    m = [0.0] * n
+    for i in range(1, n - 1):
+        d0, d1 = (vs[i] - vs[i - 1]) / (ts[i] - ts[i - 1]), (vs[i + 1] - vs[i]) / (ts[i + 1] - ts[i])
+        m[i] = 0.0 if d0 * d1 <= 0 else 2 * d0 * d1 / (d0 + d1)
+    if n > 2:                                          # it may start and end moving
+        m[0] = (vs[1] - vs[0]) / (ts[1] - ts[0])
+        if abs(vs[-1] - vs[-2]) < 1e-9:
+            m[-1] = 0.0
+
+    def fn(t):
+        if t <= ts[0]:
+            return vs[0]
+        if t >= ts[-1]:
+            return vs[-1]
+        i = max(k for k in range(n) if ts[k] <= t)
+        h = ts[i + 1] - ts[i]
+        u = (t - ts[i]) / h
+        u2, u3 = u * u, u * u * u
+        return ((2 * u3 - 3 * u2 + 1) * vs[i] + (u3 - 2 * u2 + u) * h * m[i] + (3 * u2 - 2 * u3) * vs[i + 1]
+                + (u3 - u2) * h * m[i + 1])
+    return fn
 
 
 SEAT = {1: 2.6, 2: -0.1, 3: -3.55}             # propinfo "sled" seats (y in the sled frame)
 RIDE = dict(pipo=1, miso=2, tavi=3)
+SNUG = dict(pipo=(-0.5, 0.1), miso=(0.02, 0.6), tavi=(0.62, 1.4))       # "squeeze": this far from the seat (x, y)
 N = [0]
+
+
+def T(i):
+    return TM["times"][W0[i]][0]
+
+
+W0, _k = [], 0
+for l_ in L:
+    W0.append(_k)
+    _k += len(l_.split())
+LEN = [(TM["times"][W0[i + 1]][0] if i < 19 else TM["duration"]) - (T(i) if i else 0.0) for i in range(20)]
+
+
+def wt(i, k):
+    """Time of word k in beat i, from the beat's start."""
+    return TM["times"][W0[i] + k][0] - (T(i) if i else 0.0)
 
 
 def sh(on, ko, at=0, **k):
     N[0] += 1
-    d = {"at": at, "on": on, "world_az": True, "cam": "hold", "name": "S%02d" % N[0], "ko": ko, "why": ""}
+    d = {"at": at, "on": on, "world_az": True, "cam": "hold", "name": "S%02d" % N[0], "ko": ko, "why": "",
+         "pass_by": True, "ok": ["EDGE", "BLOCK", "TINY", "BACK"]}
     d.update(k)
     return d
 
 
-def pt(p):
-    return {"x": round(p[0], 2), "y": round(p[1], 2)}
+def pt(p, z=0.0):
+    return {"x": round(p[0], 2), "y": round(p[1], 2), "z": round(z, 2)}
 
 
 F = lambda who, face, at=0: {"who": who, "do": "face", "face": face, "at": at}
 LOOK = lambda who, tg, at=0, **k: dict({"who": who, "do": "look_at", "target": tg, "at": at}, **k)
-POSE = lambda who, pose, at=0, **k: dict({"who": who, "do": "pose", "pose": pose, "at": at}, **k)
+POSE = lambda who, pose, at=0, **k: dict({"who": who, "do": "pose", "pose": pose, "at": at, "keep": True}, **k)
+CURVE = lambda who, at=0, **ch: {"who": who, "do": "curve", "at": at, "ch": {k.replace("_", "."): v for k, v in ch.items()}}
+HOLD = lambda who, at=0, **k: dict({"who": who, "do": "hold_on", "at": at}, **k)
+SITS = lambda who, n, **k: dict({"who": who, "do": "sit", "on": "sled%d" % n, "seated": True, "at": 0}, **k)
+FLOOR = lambda who: {"who": who, "do": "sit", "on": "floor", "seated": True, "at": 0}
 ALL = ("tavi", "pipo", "miso")
 
 
@@ -91,405 +176,459 @@ def talk(who, t0, t1, why, rest="happy"):
     return [F(who, "talk", t0), F(who, rest, t1)], [who, "talk", t0, t1, why]
 
 
+CONT = [["pipo", "miso", -1.0, "end"], ["miso", "tavi", -1.0, "end"], ["pipo", "tavi", -1.0, "end"]]     # meant touches
+
+
 def B(i, place, do, shots, props=(), **kw):
     b = {"text": L[i], "set": "kids_snow_hill", "life": [0, 0], "place": place, "do": do, "shots": shots,
-         "props": list(props)}
+         "props": list(props), "still_ok": True, "contacts": CONT}
     b.update(kw)
-    return b
+    beats.append(b)
 
 
-def sled(pos, yaw, z=0.05, pitch=0.0, kind="sled", **k):
-    """A sled that lies still (a constant path, so that it can be tipped on the hill)."""
-    d = {"prop": kind, "name": "sled", "pos": [pos[0], pos[1], z], "yaw": yaw}
-    if pitch:
-        d["path"] = [[0.0, pos[0], pos[1], yaw, z, pitch], [9.0, pos[0], pos[1], yaw, z, pitch]]
+def sled(i, fn, kind="sled", **k):
+    """The sled of beat i on its way: fn(t) = (x, y, yaw, z, pitch), one key per frame."""
+    n = int(round(LEN[i] * FPS)) + 2
+    path = [[round(q / FPS, 5)] + [round(v, 4) for v in fn(q / FPS)] for q in range(n + 1)]
+    p = path[0]
+    if all(all(abs(a - b) < 1e-4 for a, b in zip(p[1:], q[1:])) for q in path):
+        path = [path[0], path[-1]]
+    d = {"prop": kind, "name": "sled", "pos": [p[1], p[2], p[4]], "yaw": p[3], "path": path}
     d.update(k)
     return d
 
 
-SNOW = (-15.0, -6.5)
-SNOWMAN = {"prop": "snowman", "name": "snowman", "pos": [SNOW[0], SNOW[1], 0], "yaw": -70}
-Y0 = 50.0                                      # the sled after tavi's ride: three-quarters to the camera
-C0 = REST
-C5, Y5 = (7.2, -2.4), 95.0                     # the sled in the tug: broadside, nose to the west
-TUG = dict(pipo=[1.3, -1.6, -100], miso=[13.7, -2.6, 95], tavi=[7.4, -5.2, 5])
-WAIT = dict(pipo=[2.9, -5.2, -45], miso=[14.3, -6.6, 50])     # beside the place where the sled stops
-SLID = (-7.85, -6.3)                           # where the empty sled stops, nose at the snowman
-YS = 99.0
+def head(c, az, dist, z):
+    """A place to look at: from c, dist studs toward the camera direction az."""
+    f = fwd(az)
+    return [round(c[0] + f[0] * dist, 2), round(c[1] + f[1] * dist, 2), z]
+
+
 beats = []
+YR = 40.0                                      # the sled at rest: nose to the camera
+S_REST = math.hypot(12.0, 30.0)                # its place on the run line = (8, -3)
+R = (8.0, -3.0)
+CAM = 34.0                                     # the camera of act 1 and 2 looks up the run: hill behind the friends
+WAIT = dict(pipo=loc(R, YR, -3.5, 3.4) + [YR - 48], miso=loc(R, YR, 3.7, 3.2) + [YR + 48])
+CURL = (4.02, 1.24)                            # y, z of the cream roll on the curl: the grip
+TP = dict(pipo=(-1.98, 3.55), miso=(2.18, 3.4))     # where they stand to pull it: beside it, half turned to us
+TA = 56.0                                      # that much turned from the sled's nose direction
+TUG = dict(pipo=loc(R, YR, *TP["pipo"]) + [YR - TA], miso=loc(R, YR, *TP["miso"]) + [YR + TA])
+GRIP = dict(pipo=dict(left=["prop:sled", -1.2, CURL[0] + 0.24, CURL[1]], right=["prop:sled", -1.2, CURL[0] - 0.22, CURL[1]]),
+            miso=dict(left=["prop:sled", 1.2, CURL[0] - 0.24, CURL[1]], right=["prop:sled", 1.2, CURL[0] + 0.24, CURL[1]]),
+            tavi=dict(left=["prop:sled", -1.12, 1.75, 0.62], right=["prop:sled", 1.12, 1.75, 0.62], front=False))      # the two side rails
+FWD = -1.25                                    # tavi alone sits this much behind seat 1 (three heads need room)
+
+
+def rest(yaw=0.0, back=0.0):
+    c = loc(R, YR, 0.0, back)
+    return (c[0], c[1], YR + yaw, 0.05, 0.0)
+
 
 # ---- 0 Whoosh! Tavi slides down the snowy hill!
-p0 = [[round(0.125 * k, 4), x, y, RY, z, pi] for k, (x, y, z, pi) in enumerate(RUN)]
-p0 += [[1.5, 9.4, -6.3, 30.0, 0.05, 0], [1.875, C0[0], C0[1], Y0, 0.05, 0]]
-beats.append(B(0, dict(tavi=[RUN[0][0], RUN[0][1], RY], **WAIT),
-               [{"who": "tavi", "do": "sit", "on": "sled2", "seated": True, "at": 0}, F("tavi", "joy_open", 0),
-                POSE("tavi", {"arms.raise": [60, 60]}, 0.02, keep=True),
-                POSE("tavi", {"arms.raise": [20, 20]}, 1.9, keep=True),
-                F("pipo", "happy"), F("miso", "happy"), LOOK("pipo", "tavi", 0), LOOK("miso", "tavi", 0),
-                {"who": "pipo", "do": "hop", "at": 1.55}, F("pipo", "happy", 1.62)],
-               [sh("tavi", "타비 정면 비스듬히 · 내려오는 썰매를 따라가며 줌아웃", cam="zoom_out", size=0.36, to_size=0.18,
-                   az=4, el=7, follow=True, pass_by=True, ok=["EDGE", "BLOCK", "TINY"])],
-               [dict(sled(RUN[0][:2], RY, RUN[0][2]), path=p0, smooth=True, **{"from": "moving"})],
-               mouths=[["tavi", "joy_open", 0, "end", "laughs all the way down"]],
-               feel="신난다!", act_ko="타비가 썰매를 타고 언덕을 쌩 내려와 마당에서 옆으로 미끄러지며 멈춘다. 피포와 미소가 기다리며 본다"))
+BUMP = 25.8                                    # a low snow heap lies across the run here: a little hop
+s0 = track([(0.0, 3.4), (0.5, 10.2), (0.875, 17.4), (1.125, 22.4), (1.292, 25.4), (1.5, 28.7), (1.75, 31.3), (2.0, S_REST), (2.4, S_REST)])
+
+
+def slide(s, yaw_to, s_turn=27.5):
+    x, y, z, pi = ride(s)
+    b = max(0.0, 1.0 - abs(s - BUMP - 0.4) / 3.6)
+    b = b * b * (3 - 2 * b)
+    db = 6.0 * max(-1.0, min(1.0, (BUMP + 0.4 - s) / 2.0)) * (1.0 if abs(s - BUMP - 0.4) < 3.6 else 0.0) * min(1.0, 3 * b)
+    q = max(0.0, min(1.0, (s - s_turn) / (S_REST - s_turn)))
+    return (x, y, RY + (yaw_to - RY) * q * q * (3 - 2 * q), z + 0.42 * b, pi + db)
+
+
+t_b = next(q / 240.0 for q in range(480) if s0(q / 240.0) > BUMP + 1.0)
+B(0, dict(tavi=[*on_run(3.4), RY], **WAIT),
+  [SITS("tavi", 1), {"who": "tavi", "do": "seat_at", "to": [0, FWD]}, F("tavi", "joy_open", 0),
+   POSE("tavi", {"arms.raise": [84, 84], "arms.swing": [22, 22]}, 0.0),
+   HOLD("tavi", t_b - 0.05, ease=0.2, **GRIP["tavi"]),
+   CURVE("tavi", 0, torso_pitch=[[0, -10], [0.6, -14], [t_b - 0.1, -6], [t_b + 0.05, 8], [1.62, 13], [2.0, -7], [2.3, 0]],
+         head_nod=[[0, 8], [0.6, 11], [t_b, 0], [1.62, -5], [2.0, 4], [2.3, 0]],
+         root_squash=[[0, 0], [t_b - 0.2, 0], [t_b - 0.06, -0.05], [t_b + 0.09, 0.10], [t_b + 0.26, -0.02], [t_b + 0.42, 0]],
+         arms_raise=[[0, 0], [0.3, 9], [0.6, -5], [0.9, 8], [1.2, 0]]),
+   F("pipo", "happy"), F("miso", "happy"), LOOK("pipo", "tavi", 0), LOOK("miso", "tavi", 0),
+   {"who": "pipo", "do": "hop", "at": 1.5}],
+  [sh("tavi", "타비 정면 비스듬히 · 내려오는 썰매 앞에서 물러나며 줌아웃", cam="zoom_out", size=0.40, to_size=0.235, az=RY + 14, to_az=CAM - 6, el=9,
+      follow=True, over=1.75)],
+  [sled(0, lambda t: slide(s0(t), YR))],
+  mouths=[["tavi", "joy_open", 0, "end", "laughs all the way down"]],
+  feel="신난다!", act_ko="타비가 두 팔을 벌리고 언덕을 쌩 내려와, 눈 둔덕에서 통 튀고, 앞을 잡으며 옆으로 돌아 멈춘다. 피포와 미소가 양쪽에서 기다린다")
 
 # ---- 1 "Again, again!" laughs Tavi.
-d, m = talk("tavi", 0, "w2", "says: Again, again!", rest="joy_open")
-beats.append(B(1, dict(tavi=[C0[0], C0[1], Y0], **WAIT),
-               [{"who": "tavi", "do": "sit", "on": "sled2", "seated": True, "at": 0}] + d +
-               [F("tavi", "happy", "w3+0.3"),
-                POSE("tavi", {"arms.raise": [78, 78]}, 0.05, keep=True), POSE("tavi", {"arms.raise": [40, 40]}, "w1-0.05", keep=True),
-                POSE("tavi", {"arms.raise": [78, 78]}, "w1+0.12", keep=True), POSE("tavi", {"arms.raise": [0, 0]}, "w3", keep=True),
-                F("pipo", "happy"), F("miso", "happy"),
-                LOOK("pipo", "prop:sled", "w2"), LOOK("miso", "prop:sled", "w2+0.15"),
-                LOOK("tavi", "pipo", "w2", then="miso", until="w3")],
-               [sh("tavi", "타비 가슴 위 · 조금 낮게 · 천천히 줌인", cam="zoom_in", size=0.47, to_size=0.52, side=-0.06, az=8, el=3,
-                   pass_by=True, ok=["EDGE", "BLOCK"])],
-               [sled(C0, Y0)],
-               mouths=[m, ["tavi", "joy_open", "w2", "w3+0.3", "laughs"]],
-               feel="또 타고 싶어!", act_ko="타비가 썰매에 앉은 채 두 팔을 번쩍 들고 \"또, 또!\" 하며 웃는다"))
+d, m = talk("tavi", 0, wt(1, 1) + 0.42, "says: Again, again!", rest="joy_open")
+w1 = wt(1, 1)
+B(1, dict(tavi=[*R, YR], **WAIT),
+  [SITS("tavi", 1), {"who": "tavi", "do": "seat_at", "to": [0, FWD]}] + d +
+  [F("tavi", "happy", 1.62), {"who": "tavi", "do": "laugh", "at": wt(1, 2) - 0.05, "until": 1.6, "amp": 1.0},
+   POSE("tavi", {"arms.raise": [78, 78], "arms.swing": [30, 30]}, 0.0),
+   POSE("tavi", {"arms.raise": [30, 30], "arms.swing": [30, 30]}, wt(1, 2) + 0.05),
+   CURVE("tavi", 0, root_squash=[[0, 0.09], [0.14, -0.05], [0.28, 0.0], [w1 - 0.08, 0.10], [w1 + 0.1, -0.05], [w1 + 0.26, 0.0]],
+         arms_raise=[[0, -34], [0.14, 14], [w1 - 0.08, -34], [w1 + 0.1, 14], [w1 + 0.4, 0]],
+         torso_pitch=[[0, 8], [0.14, -7], [w1 - 0.08, 7], [w1 + 0.1, -8], [w1 + 0.4, 0]],
+         head_nod=[[0, 0], [0.14, -4], [w1 - 0.08, 3], [w1 + 0.1, -5], [w1 + 0.4, 0]]),
+   F("pipo", "happy"), F("miso", "happy"), LOOK("pipo", "tavi", 0), LOOK("miso", "tavi", 0),
+   LOOK("pipo", "prop:sled", wt(1, 2)), LOOK("miso", "prop:sled", wt(1, 2) + 0.15),
+   LOOK("tavi", head(R, CAM + 4, 14, 3.0), 0)],
+  [sh("tavi", "타비 가슴 위 · 두 팔 번쩍 두 번 · 천천히 줌인", cam="zoom_in", size=0.33, to_size=0.37, az=CAM - 4, el=7, face_y=0.38)],
+  [sled(1, lambda t: rest())],
+  mouths=[m, ["tavi", "joy_open", wt(1, 1) + 0.42, 1.62, "laughs"]],
+  feel="또 타고 싶어!", act_ko="타비가 썰매에 앉은 채 \"또, 또!\"에 맞춰 두 번 들썩이며 팔을 번쩍 들고 깔깔 웃는다")
 
 # ---- 2 But there is only one sled.
-beats.append(B(2, dict(tavi=[C0[0], C0[1], Y0], **WAIT),
-               [{"who": "tavi", "do": "sit", "on": "sled2", "seated": True, "at": 0}, F("tavi", "happy"),
-                F("pipo", "happy"), F("miso", "happy"),
-                {"who": "pipo", "do": "focus", "on": "prop:sled", "at": 0},
-                {"who": "pipo", "do": "lean_in", "to": [C0[0], C0[1]], "at": "w3", "face": "wide"},
-                {"who": "miso", "do": "lean_in", "to": [C0[0], C0[1]], "at": "w3+0.2", "face": "wide"},
-                LOOK("tavi", "pipo", "w2", then="miso", until="w4"),
-                {"who": "tavi", "do": "worry", "at": "w4", "hands": False}],
-               [sh(pt((C0[0], C0[1] - 0.3)), "셋과 썰매 한 화면 · 조금 위에서 · 가운데 썰매 하나", size=0.2, height="high", az=24, el=16,
-                   pass_by=True, ok=["EDGE", "BLOCK", "TINY"])],
-               [sled(C0, Y0)], mouths=[],
-               feel="어, 썰매가 하나뿐이네", act_ko="피포와 미소가 양쪽에서 썰매 쪽으로 몸을 기울여 본다. 타비는 둘을 번갈아 보고 조금 걱정한다"))
+B(2, dict(tavi=[*R, YR], **WAIT),
+  [SITS("tavi", 1), {"who": "tavi", "do": "seat_at", "to": [0, FWD]}, F("tavi", "happy"), F("pipo", "happy"), F("miso", "happy"),
+   {"who": "pipo", "do": "walk", "to": TUG["pipo"][:2], "at": 0.12, "speed": 1.9, "start": "stand"},
+   {"who": "miso", "do": "walk", "to": TUG["miso"][:2], "at": 0.2, "speed": 1.9, "start": "stand"},
+   LOOK("pipo", "prop:sled", 0), LOOK("miso", "prop:sled", 0), LOOK("pipo", "miso", wt(2, 5)), LOOK("miso", "pipo", wt(2, 5) + 0.08),
+   F("pipo", "wide", wt(2, 5)), F("miso", "wide", wt(2, 5) + 0.08), F("tavi", "wide", wt(2, 5) + 0.15),
+   LOOK("tavi", "pipo", wt(2, 1), then="miso", until=wt(2, 4)),
+   POSE("tavi", {"arms.raise": [16, 16], "arms.swing": [30, 30]}, 0.0)],
+  [sh(pt(loc(R, YR, 0, 1.6)), "셋과 썰매 하나 · 위에서 · 양쪽에서 썰매로 다가옴", size=0.38, az=CAM, el=14, face_y=0.40)],
+  [sled(2, lambda t: rest())], mouths=[],
+  feel="어, 썰매가 하나뿐이네", act_ko="피포와 미소가 양쪽에서 썰매로 다가온다. 그러다 서로를 보고 눈이 커진다. 타비는 둘을 번갈아 본다")
 
 # ---- 3 "My turn!" says Pipo.
-Y3, C3 = 72.0, (7.6, -2.7)
-d, m = talk("pipo", 0, "w2", "says: My turn!", rest="determined")
-beats.append(B(3, dict(tavi=[C0[0], C0[1], Y0], pipo=TUG["pipo"], miso=WAIT["miso"]),
-               [{"who": "tavi", "do": "sit", "on": "sled2", "seated": True, "at": 0}, F("tavi", "wide"),
-                LOOK("tavi", "pipo", 0), F("miso", "wide"), LOOK("miso", "pipo", 0.1)] + d +
-               [POSE("pipo", {"arms.swing": [62, 62], "torso.pitch": 8}, 0.02, keep=True),
-                POSE("pipo", {"arms.swing": [48, 48], "torso.pitch": -12}, 0.3, keep=True),
-                LOOK("pipo", "tavi", 0)],
-               [sh("pipo", "피포 가슴 위 · 썰매 앞머리를 잡아당김", size=0.42, az=-42, el=4, pass_by=True, ok=["EDGE", "BLOCK"])],
-               [dict(sled(C0, Y0), path=[[0.0, C0[0], C0[1], Y0, 0.05, 0], [0.25, C0[0], C0[1], Y0, 0.05, 0],
-                                         [0.625, C3[0], C3[1], Y3, 0.05, 0], [9, C3[0], C3[1], Y3, 0.05, 0]], smooth=True)],
-               mouths=[m], feel="내 차례야!", act_ko="피포가 썰매 앞머리를 두 손으로 잡고 몸을 뒤로 젖혀 당긴다. 썰매가 피포 쪽으로 돌아간다"))
+d, m = talk("pipo", 0, wt(3, 2) + 0.05, "says: My turn!", rest="determined")
+t3 = wt(3, 1)
+y3 = track([(0.0, 0.0), (0.14, 0.0), (0.36, 6.5), (0.7, 5.0), (0.95, 5.2), (1.2, 7.5), (1.8, 6.4)])
+B(3, dict(tavi=[*R, YR], **TUG),
+  [SITS("tavi", 1), {"who": "tavi", "do": "seat_at", "to": [0, FWD]}, F("tavi", "wide"), LOOK("tavi", "pipo", 0),
+   F("miso", "wide"), LOOK("miso", "pipo", 0.1),
+   CURVE("tavi", 0, torso_roll=[[0, 0], [0.16, 0], [0.4, 9], [0.8, -3], [1.2, 5], [1.6, 0]]),
+   {"who": "pipo", "do": "tug", "at": 0.02, "lean": 9, "low": 10, "pulls": [0.14, 0.98], "more": 11, "dur": 0.5},
+   HOLD("pipo", 0, ease=0.1, **GRIP["pipo"])] + d +
+  [LOOK("pipo", loc(R, YR, 1.2, 8.5) + [3.2], 0)],
+  [sh("pipo", "피포 · 썰매 앞머리를 두 손으로 잡고 뒤로 젖혀 당김", size=0.42, az=YR - 26, el=7, side=0.10, face_y=0.42)],
+  [sled(3, lambda t: rest(y3(t)))], mouths=[m],
+  feel="내 차례야!", act_ko="피포가 썰매 앞머리를 두 손으로 꽉 잡고 발을 버티며 온몸으로 젖혀 당긴다. 썰매가 타비를 태운 채 피포 쪽으로 돌아간다")
 
 # ---- 4 "No, my turn!" says Miso.
-d, m = talk("miso", 0, "w3", "says: No, my turn!", rest="determined")
-beats.append(B(4, dict(tavi=[C3[0], C3[1], Y3], pipo=TUG["pipo"], miso=TUG["miso"]),
-               [{"who": "tavi", "do": "sit", "on": "sled2", "seated": True, "at": 0}, F("tavi", "worried"),
-                LOOK("tavi", "miso", 0), F("pipo", "determined"), LOOK("pipo", "miso", 0.1),
-                POSE("pipo", {"arms.swing": [48, 48], "torso.pitch": -12}, 0, keep=True)] + d +
-               [POSE("miso", {"arms.swing": [62, 62], "torso.pitch": 8}, 0.02, keep=True),
-                POSE("miso", {"arms.swing": [48, 48], "torso.pitch": -12}, 0.45, keep=True),
-                LOOK("miso", "pipo", 0)],
-               [sh("miso", "미소 가슴 위 · 썰매 꼬리를 잡아당김", size=0.42, az=42, el=4, pass_by=True, ok=["EDGE", "BLOCK"])],
-               [dict(sled(C3, Y3), path=[[0.0, C3[0], C3[1], Y3, 0.05, 0], [0.375, C3[0], C3[1], Y3, 0.05, 0],
-                                         [0.75, C5[0], C5[1], Y5, 0.05, 0], [9, C5[0], C5[1], Y5, 0.05, 0]], smooth=True)],
-               mouths=[m], feel="아니야, 내 차례야!", act_ko="미소가 썰매 꼬리를 잡아당긴다. 썰매가 다시 돌아간다. 가운데 타비는 난처하다"))
+d, m = talk("miso", 0, wt(4, 3) + 0.05, "says: No, my turn!", rest="determined")
+t4 = wt(4, 1)
+y4 = track([(0.0, 6.4), (0.14, 6.4), (0.42, -4.0), (0.62, -3.0), (0.86, -6.4), (1.2, -5.0), (1.9, -6.0)])
+B(4, dict(tavi=[*R, YR], **TUG),
+  [SITS("tavi", 1), {"who": "tavi", "do": "seat_at", "to": [0, FWD]}, F("tavi", "worried"), LOOK("tavi", "miso", 0),
+   CURVE("tavi", 0, torso_roll=[[0, 0], [0.16, 0], [0.44, -10], [0.8, 3], [1.2, -5], [1.6, 0]]),
+   F("pipo", "determined"), LOOK("pipo", "miso", 0.1),
+   {"who": "pipo", "do": "tug", "at": 0, "on": True, "lean": 4, "low": 12, "pulls": [1.25], "more": 7},
+   HOLD("pipo", 0, **GRIP["pipo"]),
+   {"who": "miso", "do": "tug", "at": 0.02, "lean": 9, "low": 16, "pulls": [0.14, 0.62, 1.4], "more": 10, "dur": 0.42},
+   HOLD("miso", 0, ease=0.1, **GRIP["miso"])] + d +
+  [LOOK("miso", loc(R, YR, -1.2, 8.5) + [3.4], 0)],
+  [sh("miso", "미소 · 반대쪽에서 앞머리를 잡아당김 · 뒤에 난처한 타비", size=0.44, az=YR + 26, el=7, side=-0.10, face_y=0.42)],
+  [sled(4, lambda t: rest(y4(t)))], mouths=[m],
+  feel="아니야, 내 차례야!", act_ko="미소가 반대쪽에서 앞머리를 잡고 젖혀 당긴다. 썰매가 이번에는 미소 쪽으로 돈다. 피포도 놓지 않는다. 타비가 흔들흔들한다")
 
 # ---- 5 Pull, pull, pull! Everyone pulls.
-BACK = {"arms.swing": [46, 46], "torso.pitch": -14}
-FRONT = {"arms.swing": [60, 60], "torso.pitch": 4}
+P5 = [wt(5, k) for k in range(3)] + [wt(5, 3), wt(5, 4)]
+yk = [(0.0, -6.0)]
+for k, t_ in enumerate(P5):                    # each pull swings the nose to the other side; the last ones shake it
+    yk += [(max(t_ + 0.02, yk[-1][0] + 0.04), yk[-1][1]), (t_ + 0.18, (6.0, -6.0, 5.0, -4.0, 0.0)[k])]
+yk += [(LEN[5] + 0.1, 0.0)]
+y5 = track(yk)
+bk = track([(0.0, 0.0)] + [q for t_ in P5 for q in ((t_ + 0.03, 0.0), (t_ + 0.16, -0.16))][:-1] + [(P5[-1] + 0.3, -0.3), (LEN[5] + 0.1, -0.3)])
 do5 = [F(w, "determined") for w in ALL]
-for who, off in (("pipo", 0.0), ("miso", 0.06), ("tavi", 0.03)):
-    do5 += [POSE(who, FRONT, 0, keep=True)]
-    for k, w in enumerate(("w0", "w1", "w2", "w3", "w4")):
-        do5 += [POSE(who, BACK, "%s+%.2f" % (w, off), keep=True), POSE(who, FRONT, "%s+%.2f" % (w, off + 0.17), keep=True)]
-do5 += [LOOK("pipo", "miso", 0), LOOK("miso", "pipo", 0), LOOK("tavi", "prop:sled", 0)]
-wig = [[0.0, C5[0], C5[1], Y5, 0.05, 0]]
-for k, (t, dx, dy, dyaw) in enumerate(((0.0, -0.35, 0.0, -3), (0.292, 0.35, 0.05, 3), (0.625, 0.0, -0.3, 0),
-                                       (1.0, -0.4, 0.1, -4), (1.458, 0.4, -0.1, 4))):
-    wig += [[round(t + 0.125, 3), C5[0] + dx, C5[1] + dy, Y5 + dyaw, 0.05, 0]]
-wig += [[1.875, C5[0], C5[1], Y5, 0.05, 0]]
-beats.append(B(5, dict(TUG), do5,
-               [sh(pt((C5[0], C5[1] - 0.6)), "셋이 썰매를 서로 당김 · 조금 위 비스듬히", size=0.2, height="high", az=-24, el=15,
-                   pass_by=True, ok=["EDGE", "BLOCK", "TINY"]),
-                sh("tavi", "낮게 다가가서 · 힘주는 타비 얼굴", at="w3", size=0.44, az=4, el=1,
-                   pass_by=True, ok=["EDGE", "BLOCK", "TINY"])],
-               [dict(sled(C5, Y5), path=wig, smooth=True)], mouths=[],
-               contacts=[], still_ok=True,
-               feel="내 거야, 내 거야!", act_ko="피포는 앞머리, 미소는 꼬리, 타비는 가운데 뒤에서 썰매를 당긴다. \"당겨\" 할 때마다 한 번씩 젖힌다. 썰매가 이리저리 흔들린다"))
+do5 += [SITS("tavi", 1), {"who": "tavi", "do": "seat_at", "to": [0, FWD]}, HOLD("tavi", 0, **GRIP["tavi"]),
+        CURVE("tavi", 0, torso_pitch=[[0, 4]] + [q for t_ in P5[:4] for q in ([t_ + 0.04, 6], [t_ + 0.17, -13])] + [[P5[4], -2], [P5[4] + 0.25, -17], [LEN[5], -16]],
+              head_nod=[[0, 0]] + [q for t_ in P5[:4] for q in ([t_ + 0.04, 2], [t_ + 0.17, 8])] + [[P5[4] + 0.3, 10]])]
+for who, off, on in (("pipo", 0.0, 4), ("miso", 0.05, 12)):
+    do5 += [{"who": who, "do": "tug", "at": 0, "on": True, "lean": on, "low": 14, "more": 11, "dur": 0.27,
+             "pulls": [round(t_ + off, 3) for t_ in P5]}, HOLD(who, 0, **GRIP[who])]
+do5 += [LOOK("pipo", loc(R, YR, 1.6, 6.4) + [2.8], 0), LOOK("miso", loc(R, YR, -1.6, 6.6) + [2.8], 0), LOOK("tavi", loc(R, YR, 0, 7.5) + [2.4], 0)]
+B(5, dict(tavi=[*R, YR], **TUG), do5,
+  [sh(pt(loc(R, YR, 0, 3.0)), "셋이 썰매 앞머리를 서로 당김 · 정면 · 천천히 다가감", cam="zoom_in", size=0.41, to_size=0.46, az=YR - 3, el=8, face_y=0.38)],
+  [sled(5, lambda t: rest(y5(t), bk(t)))], mouths=[],
+  feel="내 거야, 내 거야!", act_ko="피포는 왼쪽, 미소는 오른쪽에서, 타비는 앉은 채 뒤로. \"당겨\" 할 때마다 한 번씩 온몸을 젖힌다. 앞머리가 이쪽저쪽으로 흔들린다")
 
-# ---- 6 Oops! The sled slides away all by itself!
-u6 = ((SLID[0] - C5[0]), (SLID[1] - C5[1]))
-D6 = math.hypot(*u6)
-at6 = lambda q: (C5[0] + u6[0] * q, C5[1] + u6[1] * q)
-T6 = TM["times"][39][0] - TM["times"][31][0]          # length of beat 6 (Oops .. It)
-q_cut = 0.5
-do6 = []
-for who, t in (("pipo", 0.05), ("miso", 0.1), ("tavi", 0.16)):
-    do6 += [POSE(who, BACK, 0, keep=True), F(who, "determined", 0), F(who, "surprise", t),
-            {"who": who, "do": "backwards", "dist": 1.3, "dur": 0.3, "at": t},
-            {"who": who, "do": "sit", "on": "floor", "at": t + 0.24},
-            F(who, "wide", "w2"), LOOK(who, "prop:sled", 0.6),
-            {"who": who, "do": "stand", "at": "w4+%.2f" % (t * 2), "face": "worried"}]
-beats.append(B(6, dict(TUG), do6,
-               [sh(pt((C5[0] + 0.9, C5[1] - 1.0)), "셋이 엉덩방아 · 썰매가 쏙 빠져나감 · 조금 위", size=0.16, height="high", az=-12, el=15,
-                   pass_by=True, ok=["EDGE", "BLOCK", "TINY"]),
-                sh("prop:sled", "혼자 미끄러지는 빈 썰매를 옆에서 따라감", at="w2", cam="track_side", size=0.085, az=22, el=9,
-                   follow=True, pass_by=True, ok=["EDGE", "BLOCK", "TINY", "BACK"])],
-               [dict(sled(C5, Y5), path=[[0.0, C5[0], C5[1], Y5, 0.05, 0], [0.125, C5[0], C5[1], Y5, 0.05, 0],
-                                         [0.75, at6(0.12)[0], at6(0.12)[1], YS, 0.05, 0],
-                                         [round(round(T6 * 24) / 24.0, 4), at6(q_cut)[0], at6(q_cut)[1], YS, 0.05, 0]],
-                     smooth=True, through=True)],
-               mouths=[[w, "surprise", 0, "w2", "Oops: the sled slips out of their hands"] for w in ALL],
-               feel="앗! 놓쳤다!", act_ko="셋이 한꺼번에 손을 놓쳐 엉덩방아를 찧는다. 빈 썰매가 서쪽으로 혼자 미끄러져 간다. 셋이 눈이 커져서 본다"))
+# ---- 6 Oops! The sled slides away all by itself!      7 It slides ... right to the snowman.
+SLIP = 0.10
+HIT = LEN[6] + wt(7, 7) + 0.02                 # the nose touches the snowman on the word
+_v = lambda q: (3.4 + 13.0 * math.exp(-q / 1.05)) * min(1.0, q / 0.14)
+_acc, _x = [0.0], 0.0
+for q in range(int((HIT - SLIP) * 240) + 2):
+    _x += _v(q / 240.0) / 240.0
+    _acc.append(_x)
+D_HIT = _acc[int((HIT - SLIP) * 240)]
+out_ = track([(0.0, 0.0), (0.05, 0.06), (0.22, -0.32), (0.45, -0.26), (3.0, -0.26)])
 
-# ---- 7 It slides, slides, slides, right to the snowman.
-AZG = 46.0                                     # the camera of beats 8-10: the three stand side by side for it
-G8 = (0.0, -1.4)                               # pipo (west end, nearest the sled), then tavi, then miso
-_p = (math.cos(math.radians(AZG)), math.sin(math.radians(AZG)))
-GAP = 4.2
-GRP = dict(pipo=[G8[0], G8[1], 80], tavi=[round(G8[0] + GAP * _p[0], 2), round(G8[1] + GAP * _p[1], 2), 84],
-           miso=[round(G8[0] + (2 * GAP + 0.6) * _p[0], 2), round(G8[1] + (2 * GAP + 0.6) * _p[1], 2), 88])      # where they stop, looking after it
-SAT = dict(pipo=[G8[0], G8[1], -100], miso=[15.0, -2.5, 95], tavi=[7.4, -6.5, 5])    # on their bottoms after the plop
+
+def away(t):
+    """The empty sled, t from the start of beat 6."""
+    q = t - SLIP
+    d = -0.3 if q <= 0 else (_acc[min(len(_acc) - 1, int(q * 240))] - 0.3 if t < HIT else D_HIT - 0.3 + out_(t - HIT))
+    wig = 5.0 * math.sin(2 * math.pi * (q - 0.55) / 1.55) * max(0.0, min(1.0, (q - 0.55) / 0.5)) * max(0.0, min(1.0, (HIT - t) / 1.2)) if q > 0.55 else 0.0
+    c = loc(R, YR, 0.0, d)
+    return (c[0], c[1], YR + wig, 0.05, 0.0)
+
+
+t_off = next(q / 240.0 for q in range(480) if _acc[q] > 2.6 + FWD + 5.0 - 0.75)      # the tail has passed under tavi
+SP = loc(R, YR, 0.0, D_HIT + 4.62 + 1.28)     # the snowman's place
+BK = lambda w, d: [TUG[w][0] - fwd(TUG[w][2])[0] * d, TUG[w][1] - fwd(TUG[w][2])[1] * d, TUG[w][2]]
+SAT = dict(pipo=BK("pipo", 1.35), miso=BK("miso", 1.45),
+           tavi=loc(R, YR, 0.0, 2.6 + FWD + 0.35) + [YR])
+do6 = [SITS("tavi", 1), {"who": "tavi", "do": "seat_at", "to": [0, FWD]}, HOLD("tavi", 0, until=SLIP, ease_out=0.06, **GRIP["tavi"]),
+       CURVE("tavi", 0, torso_pitch=[[0, -16], [SLIP + 0.02, -17]]),
+       {"who": "tavi", "do": "plop", "at": SLIP + 0.02, "off": round(t_off, 3), "h": 0.5, "drag": 0.35}]
+for who, t_, dst in (("pipo", SLIP, 1.35), ("miso", SLIP + 0.03, 1.45)):
+    do6 += [{"who": who, "do": "tug", "at": 0, "on": True, "lean": 16 if who == "miso" else 18, "low": 16, "until": t_},
+            HOLD(who, 0, until=t_, ease_out=0.05, **GRIP[who]), {"who": who, "do": "plop", "at": t_, "dist": dst, "air": 0.27}]
+for w, t_ in (("pipo", 0.05), ("miso", 0.09), ("tavi", 0.07)):
+    do6 += [F(w, "determined", 0), F(w, "surprise", t_ + 0.04), F(w, "wide", 0.95), LOOK(w, "prop:sled", 0.35), {"who": w, "do": "eyes_open", "at": 0, "until": 2.6}]
+B(6, dict(tavi=[*R, YR], **TUG), do6,
+  [sh(pt(loc(R, YR, 0, 3.2)), "셋이 엉덩방아 · 썰매가 타비 밑에서 쏙 빠져 카메라 옆으로 지나감", cam="zoom_out", size=0.43, to_size=0.34, az=CAM - 12, el=10, face_y=0.38, over=0.7),
+   sh("prop:sled", "혼자 미끄러지는 빈 썰매 앞에서 · 뒤에 멀어지는 셋", at="w4", cam="track_front", size=0.17, az=YR - 13, el=12, follow=True, face_y=0.62)],
+  [sled(6, away)],
+  mouths=[[w, "surprise", 0, 0.95, "Oops: the sled slips out of their hands"] for w in ALL],
+  feel="앗! 놓쳤다!", act_ko="손이 미끄러진다. 피포와 미소는 양옆으로, 타비는 썰매가 엉덩이 밑에서 쏙 빠지며 제자리에 엉덩방아를 찧는다. 빈 썰매가 혼자 미끄러져 간다")
+
+SNOWYAW = YR - 66.0                            # the snowman looks at us, the sled comes from behind its shoulder
+kn = track([(0.0, 0.0), (0.10, -9.0), (0.30, 5.0), (0.52, -2.6), (0.75, 1.2), (1.0, 0.0), (4.0, 0.0)])
+snowman = lambda wob=None: dict({"prop": "snowman", "name": "snowman", "pos": [SP[0], SP[1], 0.0], "yaw": SNOWYAW},
+                                **({} if wob is None else {"path": wob}))
+t7 = HIT - LEN[6]
+wob7 = [[round(q / FPS, 5), SP[0], SP[1], SNOWYAW, 0.0, round(kn(q / FPS - t7) if q / FPS > t7 else 0.0, 3)] for q in range(int(LEN[7] * FPS) + 3)]
 do7 = []
-for who, t, verb, v in (("tavi", 0.1, "run", 4.2), ("miso", 0.0, "run", 5.0)):
-    do7 += [F(who, "worried", 0), {"who": who, "do": verb, "to": GRP[who][:2], "at": t, "speed": v, "start": "stand"},
-            LOOK(who, "prop:sled", 0)]
-do7 += [F("pipo", "worried", 0), LOOK("pipo", "prop:sled", 0), {"who": "pipo", "do": "turn", "yaw": GRP["pipo"][2], "dur": 0.5, "at": 0.2}]
-beats.append(B(7, {w: SAT[w] for w in ALL}, do7,
-               [sh("prop:sled", "빈 썰매를 앞에서 따라감 · 뒤에 셋이 일어남", cam="track_front", size=0.09, az=YS - 24, el=9,
-                   follow=True, pass_by=True, ok=["EDGE", "BLOCK", "TINY", "BACK"]),
-                sh(pt((SNOW[0] + 3.2, SNOW[1] + 0.4)), "눈사람 앞 · 썰매가 미끄러져 와서 멈춤", at="w4", size=0.26, az=38, el=6,
-                   pass_by=True, ok=["EDGE", "BLOCK", "TINY", "BACK"])],
-               [dict(sled(at6(q_cut), YS), path=[[0.0, at6(q_cut)[0], at6(q_cut)[1], YS, 0.05, 0],
-                                                 [2.5, SLID[0], SLID[1], YS, 0.05, 0]], smooth=True, **{"from": "moving"}),
-                SNOWMAN], mouths=[], still_ok=True,
-               feel="어어, 저기까지 가네...", act_ko="빈 썰매가 쭉 미끄러져 눈사람 바로 앞에서 멈춘다. 뒤에서 셋이 일어나 몇 걸음 따라오다 멈춘다"))
+for w, t_ in (("pipo", 1.1), ("miso", 0.9), ("tavi", 1.0)):
+    do7 += [FLOOR(w), F(w, "wide"), LOOK(w, "prop:sled", 0)]
+B(7, {w: SAT[w] for w in ALL}, do7,
+  [sh("prop:sled", "빈 썰매 옆을 따라감 · 앞머리가 이리저리", cam="track_side", size=0.17, to_size=0.15, az=YR - 48, el=13, follow=True, face_y=0.55),
+   sh(pt(loc(SP, YR, -0.6, -2.4)), "눈사람 · 썰매가 와서 톡 · 눈사람이 흔들", at="w4", size=0.42, az=YR - 38, el=8, face_y=0.36)],
+  [sled(7, lambda t: away(t + LEN[6])), snowman(wob7)], mouths=[],
+  feel="어어, 저기까지 가네...", act_ko="빈 썰매가 이리저리 흔들리며 쭉 미끄러져 눈사람에 톡 닿는다. 눈사람이 뒤뚱 흔들린다. 셋은 멀리 앉아서 본다")
 
 # ---- 8 Now nobody can slide.
-beats.append(B(8, dict(GRP),
-               [F("pipo", "sad"), F("tavi", "worried"), F("miso", "worried")] +
-               [LOOK(w, "prop:sled", 0) for w in ALL] +
-               [{"who": "tavi", "do": "worry", "at": 0.1}, LOOK("miso", "tavi", "w1+0.2"), LOOK("tavi", "pipo", "w2")],
-               [sh(pt(GRP["tavi"]), "셋의 얼굴 · 시무룩 · 가슴 위", size=0.24, az=AZG, el=4, pass_by=True, ok=["EDGE", "BLOCK"])],
-               [sled(SLID, YS), SNOWMAN], mouths=[], still_ok=True,
-               not_shown={"slide": "the sled they slide on has gone away to the snowman; the three stand without it"},
-               feel="이제 아무도 못 타...", act_ko="셋이 나란히 서서 멀리 간 썰매를 본다. 어깨가 처진다"))
+G = loc(R, YR, 0.0, 3.0)                       # act 2: they stand where they fell, a little closer, all looking after it
+GRP = dict(pipo=loc(G, CAM, -2.95, 0.45) + [CAM + 4], tavi=loc(G, CAM, 0.12, -1.1) + [CAM - 2], miso=loc(G, CAM, 3.1, 0.3) + [CAM - 6])
+FAR = head(G, YR, 30, 1.5)
+SLED8 = away(HIT + 2.0)
+B(8, dict(GRP),
+  [F("pipo", "sad"), F("tavi", "worried"), F("miso", "worried")] + [LOOK(w, FAR, 0) for w in ALL] +
+  [CURVE(w, o, torso_pitch=[[0, 0], [0.22, -4], [0.6, 11]], head_nod=[[0, 0], [0.22, -5], [0.62, 7]],
+         arms_swing=[[0, 0], [0.6, 14]], root_squash=[[0, 0], [0.22, -0.015], [0.6, 0.035]]) for w, o in (("tavi", 0.30), ("pipo", 0.42), ("miso", 0.52))] +
+  [LOOK("tavi", head(G, CAM, 7, 0.4), 0.75), LOOK("pipo", head(G, CAM, 6, 0.2), 1.0), LOOK("miso", "tavi", 1.05)],
+  [sh(pt(G), "셋의 얼굴 · 시무룩 · 정면", size=0.365, az=CAM, el=6, face_y=0.40)],
+  [sled(8, lambda t: SLED8), snowman()], mouths=[],
+  not_shown={"slide": "the sled they slide on has gone away to the snowman; the three stand without it"},
+  feel="이제 아무도 못 타...", act_ko="셋이 나란히 서서 멀리 간 썰매를 본다. 한숨과 함께 어깨가 툭 처진다")
 
 # ---- 9 Pipo sits down and feels sad.
-beats.append(B(9, dict(GRP),
-               [F("pipo", "sad"), {"who": "pipo", "do": "sit", "on": "floor", "at": "w1-0.1", "face": "sad"},
-                POSE("pipo", {"head.nod": 14}, "w4", keep=True),
-                F("tavi", "worried"), F("miso", "worried"), LOOK("tavi", "pipo", "w1"), LOOK("miso", "pipo", "w1+0.2")],
-               [sh("pipo", "피포 크게 · 조금 위에서 · 천천히 줌인", cam="zoom_in", size=0.44, to_size=0.52, side=-0.17, height="high", az=AZG + 6, el=14,
-                   pass_by=True, ok=["EDGE", "BLOCK"])],
-               [sled(SLID, YS), SNOWMAN], mouths=[], still_ok=True,
-               feel="속상해...", act_ko="피포가 눈 위에 털썩 앉아 고개를 숙인다. 타비와 미소가 피포를 본다"))
+HANDS = dict(left=["pipo", -0.2, 0.62, -0.62], right=["pipo", 0.2, 0.62, -0.62])      # in the lap
+SAD = {"torso_pitch": [[0, 0], [0.5, 9]], "head_nod": [[0, 0], [0.5, 15]]}
+B(9, dict(GRP),
+  [F("pipo", "sad"), {"who": "pipo", "do": "sit", "on": "floor", "at": wt(9, 1) - 0.12, "face": "sad"},
+   HOLD("pipo", wt(9, 1) - 0.1, ease=0.22, **HANDS), CURVE("pipo", wt(9, 3), **SAD), LOOK("pipo", "ahead", 0),
+   CURVE("tavi", 0, torso_pitch=[[0, 11]], head_nod=[[0, 7]], arms_swing=[[0, 14]]), CURVE("miso", 0, torso_pitch=[[0, 11]], head_nod=[[0, 7]], arms_swing=[[0, 14]]),
+   F("tavi", "worried"), F("miso", "worried"), LOOK("tavi", loc(GRP["pipo"], CAM, 0.6, 2.2) + [1.8], wt(9, 1) + 0.1), LOOK("miso", "pipo", wt(9, 1) + 0.3)],
+  [sh("pipo", "피포 크게 · 조금 위에서 · 천천히 줌인", cam="zoom_in", size=0.42, to_size=0.50, side=0.06, az=CAM - 4, el=12, face_y=0.46)],
+  [sled(9, lambda t: SLED8), snowman()], mouths=[],
+  feel="속상해...", act_ko="피포가 눈 위에 털썩 앉아 두 손을 무릎에 놓고 고개를 숙인다. 타비와 미소가 피포를 본다")
 
 # ---- 10 "Sorry, Pipo," says Tavi. "You go first."
-d1, m1 = talk("tavi", 0, "w2", "says: Sorry, Pipo", rest="concern")
-d2, m2 = talk("tavi", "w4", "w6+0.5", "says: You go first")
-beats.append(B(10, dict(GRP),
-               [{"who": "pipo", "do": "sit", "on": "floor", "seated": True, "at": 0}, F("pipo", "sad"),
-                F("miso", "concern"), LOOK("miso", "pipo", 0)] + d1 + d2 +
-               [{"who": "tavi", "do": "lean_in", "to": "pipo", "at": 0.05}, LOOK("tavi", "pipo", 0),
-                LOOK("pipo", "tavi", "w1"), F("pipo", "wide", "w5"),
-                {"who": "tavi", "do": "reach", "to": "pipo", "at": "w4-0.1", "until": "w6+0.3", "amount": 0.6},
-                {"who": "pipo", "do": "stand", "at": "w5+0.1"},
-                F("pipo", "happy", "w6+0.3"), F("miso", "happy", "w6"), {"who": "miso", "do": "nod", "at": "w6+0.1"}],
-               [sh(pt(((GRP["pipo"][0] + GRP["tavi"][0]) / 2, (GRP["pipo"][1] + GRP["tavi"][1]) / 2)), "타비와 피포 · 타비가 몸을 숙여 손을 내밂", size=0.36, side=0.04, az=AZG + 2, el=6,
-                   pass_by=True, ok=["EDGE", "BLOCK"]),
-                sh("pipo", "피포 얼굴 · 일어나며 밝아짐", at="w5+0.1", size=0.44, side=-0.13, az=AZG + 8, el=3, pass_by=True, ok=["EDGE", "BLOCK"])],
-               [sled(SLID, YS), SNOWMAN], mouths=[m1, m2], still_ok=True,
-               feel="미안해. 네가 먼저 타", act_ko="타비가 피포에게 몸을 숙여 사과하고, 손을 내밀어 일으켜 준다. 피포 얼굴이 밝아진다. 미소가 끄덕인다"))
+P10 = GRP["pipo"][:2]
+T10 = loc(P10, CAM, 2.5, -0.35) + [CAM + 34]          # beside pipo, turned to them, face three-quarters to us
+M10 = loc(P10, CAM, 5.0, -1.3) + [CAM + 22]
+d1, m1 = talk("tavi", 0, wt(10, 2) + 0.05, "says: Sorry, Pipo", rest="concern")
+d2, m2 = talk("tavi", wt(10, 4), wt(10, 6) + 0.42, "says: You go first")
+up = wt(10, 5) + 0.05
+hz = [loc(P10, CAM, 1.18, 0.55) + [1.25], loc(P10, CAM, 1.10, 0.55) + [1.55]]
+B(10, dict(pipo=P10 + [CAM - 14], tavi=T10, miso=M10),
+  [FLOOR("pipo"), F("pipo", "sad"), F("miso", "concern"), LOOK("miso", "pipo", 0)] + d1 + d2 +
+  [CURVE("pipo", 0, **{k: [[0, v[-1][1]], [up - 0.35, v[-1][1]], [up, 0]] for k, v in SAD.items()}),
+   CURVE("tavi", 0, torso_pitch=[[0, 10], [0.35, 24], [wt(10, 4), 22], [up + 0.12, 26], [up + 0.5, 4], [LEN[10], 2]],
+         legs_swing=[[0, 14], [0.35, 38], [up + 0.12, 42], [up + 0.5, 6], [LEN[10], 2]], legs_knee=[[0, 8], [0.35, 28], [up + 0.12, 32], [up + 0.5, 4], [LEN[10], 0]],
+         legs_foot=[[0, 4], [0.35, 14], [up + 0.12, 16], [up + 0.5, 2], [LEN[10], 0]],
+         head_nod=[[0, 0], [0.35, -10], [up, -10], [up + 0.5, 0]], head_tilt=[[0, 0], [0.4, 9], [wt(10, 4), 4], [up + 0.5, 0]]),
+   LOOK("tavi", loc(P10, CAM, 0.5, 1.9) + [2.0], 0), LOOK("tavi", loc(P10, CAM, 0.4, 1.9) + [3.0], up + 0.2), LOOK("pipo", loc(P10, CAM, 1.9, 2.0) + [3.8], wt(10, 1)),
+   HOLD("pipo", 0, on=True, until=wt(10, 4) + 0.2, ease_out=0.2, **HANDS), F("pipo", "wide", wt(10, 4) + 0.1), F("pipo", "happy", wt(10, 6)),
+   HOLD("tavi", 0.18, until=wt(10, 4) - 0.1, ease=0.25, ease_out=0.2, front=False, left=["pipo", 0.45, 0.05, 0.14]),
+   HOLD("tavi", wt(10, 4), until=up + 0.75, ease=0.25, ease_out=0.3, left=["world", [[up, *hz[0]], [up + 0.4, *hz[1]]]]),
+   HOLD("pipo", wt(10, 4) + 0.22, until=up + 0.75, ease=0.22, ease_out=0.3, right=["world", [[up, *hz[0]], [up + 0.4, *hz[1]]]]),
+   {"who": "pipo", "do": "stand", "at": up}, {"who": "pipo", "do": "hop", "at": up + 0.62},
+   F("miso", "happy", wt(10, 6)), {"who": "miso", "do": "nod", "at": wt(10, 6) + 0.1}],
+  [sh(pt(loc(P10, CAM, 1.75, 0)), "타비와 피포 · 어깨에 손 · 손을 내밀어 일으킴", cam="zoom_in", size=0.38, to_size=0.43, az=CAM - 4, el=7, face_y=0.40)],
+  [sled(10, lambda t: SLED8), snowman()], mouths=[m1, m2],
+  feel="미안해. 네가 먼저 타", act_ko="타비가 무릎을 굽혀 피포 어깨에 손을 얹고 사과한다. 그리고 손을 내밀어 일으켜 준다. 피포가 웃으며 폴짝, 미소가 끄덕인다")
 
-# ---- 11 They all pull the sled up the hill.
-SPOT = dict(pipo=(-1.6, 6.55, "r"), miso=(1.6, 6.55, "l"), tavi=(-1.6, 9.85, "r"))     # propinfo sled_pull pull_spots
-LEAD = 0.9                                     # tavi walks this much further ahead (big heads: 3.3 apart overlapped)
-C11 = (-4.5, -6.2)
-H11 = (RUN[6][0] - C11[0], RUN[6][1] - C11[1])
-Y11 = math.degrees(math.atan2(-H11[0], H11[1]))
-V11 = float(os.environ.get("V11", 2.6))
+# ---- 11 They all pull the sled up the hill.     12 Pull, pull, pull! Together, it is easy!
+YU = RY - 180.0
+V = 2.6
+SPOT = dict(pipo=(-1.08, 10.4, "right"), miso=(1.2, 8.3, "left"), tavi=(-1.1, 6.45, "right"))     # beside the rope
 
 
-def pull(c, yaw, v, T, climb=None, moving=True):
-    """The three on the rope: places and walks (the sled is towed by tavi)."""
+def hill_walk(i, s_a):
+    """Beat i: the sled goes up from s_a at V studs a second, everybody on the snow under their own feet."""
+    n = LEN[i] + 0.1
+    pos = lambda t: ride(s_a - V * t)
     place, do = {}, []
-    f = fwd(yaw)
     for who, (sx, sy, hand) in SPOT.items():
-        p = loc(c, yaw, sx - (0.3 if who == "tavi" else 0.0), sy + (LEAD if who == "tavi" else 0.0))
-        place[who] = p + [round(yaw, 1)]
-        if climb:
-            do += [{"who": who, "do": "climb", "to": round(climb[who][0], 2), "dur": 0, "at": 0},
-                   {"who": who, "do": "climb", "to": round(climb[who][1], 2), "at": 0.01}]
-        w = {"who": who, "do": "walk", "to": [round(p[0] + f[0] * v * T, 2), round(p[1] + f[1] * v * T, 2)], "at": 0.02,
-             "speed": v, "lean": 9, "through": True}
-        if moving:
-            w["from"] = "moving"
-        do += [w, {"who": who, "do": "grab", "z": 1.19, "hand": hand, "at": 0.0}, F(who, "happy")]
-    return place, do
+        c = pos(0.0)
+        p0, p1 = loc(c[:2], YU, sx, sy), loc(on_run(s_a - V * n), YU, sx, sy)
+        place[who] = p0 + [YU]
+        zs = lambda t: slope_z(*loc(on_run(s_a - V * t), YU, sx, sy)) + 0.02
+        do += [{"who": who, "do": "climb", "to": round(zs(0), 3), "dur": 0, "at": 0}]
+        q = 0.0
+        while q < n:
+            do += [{"who": who, "do": "climb", "to": round(zs(q + 0.125), 3), "dur": 0.125, "at": round(q + 0.001, 4)}]
+            q += 0.125
+        z_h = 1.19 if who != "tavi" else 1.19
+        do += [{"who": who, "do": "walk", "to": p1, "at": 0.0, "speed": V, "lean": 13, "through": True, "from": "moving"},
+               HOLD(who, 0, front=False, **{hand: ["prop:sled", 0.0, sy - 0.42, z_h]}), F(who, "happy")]
+    path = lambda t: (lambda c: (c[0], c[1], YU, c[2], -c[3]))(pos(t))
+    return place, do, path
 
 
-pl, do = pull(C11, Y11, V11, 1.6)
-beats.append(B(11, pl, do + [LOOK("pipo", "miso", 0.3), LOOK("miso", "pipo", 0.5), LOOK("tavi", "ahead", 0)],
-               [sh("pipo", "셋이 줄을 잡고 썰매를 끎 · 앞에서 비스듬히 · 뒤에 눈사람", cam="track_front", size=0.27, az=round(Y11 + 62, 1), height="high", el=15,
-                   follow=True, pass_by=True, ok=["EDGE", "BLOCK", "TINY"])],
-               [{"prop": "sled_pull", "name": "sled", "pos": [C11[0], C11[1], 0.05], "yaw": round(Y11, 1), "tow": "tavi"},
-                SNOWMAN], mouths=[], contacts=[["pipo", "miso", -1.0, "end"]], sun_az=round(Y11 + 62 - 38, 1),
-               feel="같이 끌자!", act_ko="셋이 한 줄을 잡고 썰매를 언덕 쪽으로 끌고 간다. 타비가 앞, 피포와 미소가 나란히"))
+pl, do, path = hill_walk(11, 27.0)
+for w, o in (("tavi", 0.0), ("pipo", 0.12), ("miso", 0.06)):
+    do += [CURVE(w, 0, torso_pitch=[[0, 4], [0.35 + o, 9], [0.75 + o, 3], [1.15 + o, 9], [1.55 + o, 4]])]
+B(11, pl, do + [F(w, "determined", 0) for w in ALL] + [F(w, "happy", 0.75) for w in ALL] + [LOOK("pipo", "miso", 0.75), LOOK("miso", "pipo", 0.85), LOOK("tavi", "ahead", 0)],
+  [sh("miso", "셋이 줄을 잡고 언덕으로 · 앞 옆에서", cam="track_front", size=0.32, az=YU + 14, el=24, follow="up", face_y=0.40)],
+  [sled(11, path, kind="sled_pull")], mouths=[], sun_az=round(YU + 14 - 38, 1),
+  feel="같이 끌자!", act_ko="셋이 한 줄을 잡고 몸을 앞으로 기울여 썰매를 끌며 언덕을 오르기 시작한다")
 
-# ---- 12 Pull, pull, pull! Together, it is easy!
-YU = RY + 180.0 - 360.0                        # facing up the hill
-R0, V12, T12 = 2.83, 2.6, 2.64
-cl = {}
-for who, (sx, sy, hand) in SPOT.items():
-    k = 0.93                                   # the snow is 7 % lower 1.6 studs beside the middle of the run
-    cl[who] = (hill(R0 + sy)[2] * k, hill(R0 + sy + V12 * T12)[2] * k)
-h0 = hill(R0)
-pl, do = pull(h0[:2], YU, V12, T12, climb=cl)
-for who, off in (("tavi", 0.0), ("pipo", 0.05), ("miso", 0.1)):
-    for w in ("w0", "w1", "w2"):
-        do += [POSE(who, {"torso.pitch": 16}, "%s+%.2f" % (w, off)), POSE(who, {"torso.pitch": 6}, "%s+%.2f" % (w, off + 0.16))]
-do += [F(w, "joy_open", "w3") for w in ALL] + [F(w, "happy", "w6+0.45") for w in ALL]
-do += [LOOK("pipo", "miso", "w3"), LOOK("miso", "pipo", "w3+0.1"), LOOK("tavi", "ahead", 0)]
-beats.append(B(12, pl, do,
-               [sh("miso", "언덕 위에서 내려다봄 · 셋이 힘을 모아 올라옴", cam="track_front", size=0.26, az=round(YU + 60, 1), height="high", el=18,
-                   follow=True, pass_by=True, ok=["EDGE", "BLOCK", "TINY"])],
-               [{"prop": "sled_pull", "name": "sled", "pos": [h0[0], h0[1], round(h0[2], 2)], "yaw": round(YU, 1), "tow": "tavi",
-                 "pitch": 19}], mouths=[[w, "joy_open", "w3", "w6+0.45", "Together it is easy: they laugh"] for w in ALL],
-               contacts=[["pipo", "miso", -1.0, "end"]], sun_az=round(YU + 60 - 38, 1),
-               feel="같이 하니까 쉽다!", act_ko="비탈에서 셋이 \"당겨\"에 맞춰 몸을 숙여 끈다. 썰매가 쑥쑥 올라온다. 서로 보며 웃는다"))
+pl, do, path = hill_walk(12, 16.5)
+P12 = [wt(12, k) for k in range(3)]
+for w, o in (("tavi", 0.0), ("pipo", 0.03), ("miso", 0.05)):
+    ks = [[0, 3]]
+    for t_ in P12:
+        ks += [[t_ + 0.03 + o, 2], [t_ + 0.2 + o, 15]]
+    do += [CURVE(w, 0, torso_pitch=ks + [[wt(12, 3), 3], [LEN[12], 1]], head_nod=[[0, 0], [0.2, -6], [wt(12, 3), 0]])]
+do += [F(w, "determined", 0) for w in ALL] + [F(w, "joy_open", wt(12, 3) + 0.05 * k) for k, w in enumerate(ALL)] + [F(w, "happy", wt(12, 6) + 0.42) for w in ALL]
+do += [LOOK("pipo", "miso", wt(12, 3)), LOOK("miso", "pipo", wt(12, 3) + 0.1), LOOK("tavi", "ahead", 0)]
+B(12, pl, do,
+  [sh("miso", "언덕 중턱 · 셋이 \"당겨\"에 맞춰 몸을 숙임 · 웃음", cam="track_front", size=0.33, to_size=0.36, az=YU + 16, to_az=YU + 30, el=19, follow="up", face_y=0.40)],
+  [sled(12, path, kind="sled_pull")], mouths=[[w, "joy_open", wt(12, 3), wt(12, 6) + 0.42, "Together it is easy: they laugh"] for w in ALL],
+  sun_az=round(YU + 22 - 38, 1),
+  feel="같이 하니까 쉽다!", act_ko="비탈에서 셋이 \"당겨\"에 맞춰 한꺼번에 몸을 숙여 끈다. 썰매가 쑥쑥 올라온다. 서로 보며 웃는다")
 
-# ---- the sled at the top, ready (beats 13-15)
-TOP = RUN[0]
+# ---- the sled at the top, ready (beats 13-15): the camera on its free side
+S_TOP = 3.4
+TX, TY, TZ, TPI = ride(S_TOP)
+TOP = (TX, TY)
+topsled = lambda i: sled(i, lambda t: (TX, TY, RY, TZ, TPI))
+C3 = RY - 58.0
 
 
-def seat_xy(c, yaw, n):
-    return loc(c, yaw, 0.0, SEAT[n])
+def stand_top(who, x, y, yaw):
+    p = loc(TOP, RY, x, y)
+    return p + [yaw], [{"who": who, "do": "climb", "to": round(slope_z(*p) + 0.02, 2), "dur": 0, "at": 0}]
 
 
-def beside(n, side, d=2.1):
-    """Standing on the hill beside seat n (side +1 = the sled's right); n may be a y in the sled frame."""
-    sy = SEAT.get(n, n)
-    p = loc(TOP[:2], RY, side * d, sy)
-    r = 17.0 - sy
-    return p + [RY], round(hill(r)[2] * 0.91, 2)
-
-
-def stand_top(who, n, side, d=2.1, yaw=None):
-    p, z = beside(n, side, d)
-    if yaw is not None:
-        p[2] = yaw
-    return p, [{"who": who, "do": "climb", "to": z, "dur": 0, "at": 0}]
-
-
-TOPSLED = sled(TOP[:2], RY, TOP[2], TOP[3])
-pp, cp = stand_top("pipo", 1, -1, 1.5)
-pm, cm = stand_top("miso", -1.3, 1, 2.6, yaw=RY - 60)        # level with their own seats, a step away from the sled
-ptv, ct = stand_top("tavi", -4.9, 1, 2.4, yaw=RY - 50)
-beats.append(B(13, dict(pipo=pp, miso=pm, tavi=ptv),
-               cp + cm + ct + [F(w, "happy") for w in ALL] +
-               [{"who": "pipo", "do": "sit", "on": "sled1", "at": 0.1}, LOOK("pipo", "ahead", 0),
-                LOOK("pipo", "miso", "w6-0.15"), F("pipo", "wide", "w7"),
-                LOOK("miso", "pipo", 0), LOOK("tavi", "pipo", 0)],
-               [sh(pt(seat_xy(TOP[:2], RY, 2)), "언덕 꼭대기 · 피포가 썰매 맨 앞에 앉아 뒤를 돌아봄 · 뒤에 미소와 타비", size=0.24, height="high", az=RY - 26, el=13,
-                   pass_by=True, ok=["EDGE", "BLOCK", "TINY"])],
-               [TOPSLED], mouths=[], still_ok=True,
-               feel="내가 먼저! 어? 뒤에 자리가...", act_ko="피포가 썰매 맨 앞자리에 앉는다. 그리고 뒤를 돌아본다. 뒤에 긴 빈자리가 있다"))
+pm, cm = stand_top("miso", -2.3, 0.1, RY - 72)             # on the far side, by their own seats: the empty sled is in front
+ptv, ct = stand_top("tavi", -2.5, -3.6, RY - 62)
+pp, cp = stand_top("pipo", -1.5, 3.0, RY)
+BACK_ = loc(TOP, RY, 5.0, -6.0) + [TZ + 1.8]               # over the right shoulder, along the empty seats
+B(13, dict(pipo=pp, miso=pm, tavi=ptv),
+  cp + cm + ct + [F(w, "happy") for w in ALL] +
+  [{"who": "pipo", "do": "sit", "on": "sled1", "at": 0.02}, LOOK("pipo", "ahead", 0),
+   LOOK("pipo", BACK_, wt(13, 6) - 0.15), F("pipo", "wide", wt(13, 7)),
+   CURVE("pipo", wt(13, 6) - 0.1, torso_twist=[[0, 0], [0.4, -34]]),
+   LOOK("miso", "pipo", 0), LOOK("tavi", "pipo", 0)],
+  [sh(pt(loc(TOP, RY, 0.2, 0.0), TZ), "언덕 꼭대기 · 피포가 맨 앞에 앉아 뒤를 돌아봄 · 빈자리 둘", size=0.36, az=C3, el=10, face_y=0.42)],
+  [topsled(13)], mouths=[],
+  feel="내가 먼저! 어? 뒤에 자리가...", act_ko="피포가 폴짝 맨 앞자리에 앉는다. 그리고 어깨 너머로 뒤를 돌아본다. 뒤에 긴 빈자리가 있다")
 
 # ---- 14 "Look!" says Pipo. "Room for three!"
-d1, m1 = talk("pipo", 0, "w1", "says: Look!", rest="joy_open")
-d2, m2 = talk("pipo", "w3", "w5+0.5", "says: Room for three!")
-s3 = seat_xy(TOP[:2], RY, 3)
-beats.append(B(14, dict(pipo=seat_xy(TOP[:2], RY, 1) + [RY], miso=pm, tavi=ptv),
-               cm + ct + [{"who": "pipo", "do": "sit", "on": "sled1", "seated": True, "at": 0}] + d1 + d2 +
-               [F("pipo", "happy", "w1"), {"who": "pipo", "do": "point", "xy": s3, "at": 0.05},
-                LOOK("pipo", "miso", 0, then="tavi", until="w3"),
-                F("miso", "wide", "w3"), F("tavi", "wide", "w3+0.15"), F("miso", "happy", "w5+0.3"), F("tavi", "happy", "w5+0.4"),
-                LOOK("miso", "prop:sled", "w3"), LOOK("tavi", "prop:sled", "w3+0.1"),
-                {"who": "miso", "do": "nod", "at": "w5+0.2"}],
-               [sh(pt(loc(TOP[:2], RY, 0.6, -0.4)), "위에서 내려다봄 · 긴 썰매의 빈자리 둘 · 피포가 가리킴", size=0.25, height="high", az=58, el=30,
-                   pass_by=True, ok=["EDGE", "BLOCK", "TINY", "BACK"])],
-               [TOPSLED], mouths=[m1, m2], still_ok=True,
-               not_shown={"room": "room = the two empty seats on the sled, which the picture shows"},
-               feel="봐! 셋이 탈 수 있어!", act_ko="피포가 뒤의 빈자리를 가리키며 외친다. 미소와 타비가 빈자리를 보고 눈이 커지고, 미소가 폴짝 뛴다"))
+d1, m1 = talk("pipo", 0, wt(14, 1) + 0.05, "says: Look!", rest="wide")
+d2, m2 = talk("pipo", wt(14, 3), wt(14, 5) + 0.45, "says: Room for three!")
+MS14 = {"torso_twist": [[0, -34], [LEN[14], -34]]}
+B(14, dict(pipo=[*TOP, RY], miso=pm, tavi=ptv),
+  cm + ct + [SITS("pipo", 1)] + d1 + d2 +
+  [CURVE("pipo", 0, root_squash=[[0, 0.05], [0.14, -0.04], [0.3, 0], [wt(14, 3), 0.05], [wt(14, 3) + 0.14, -0.04], [wt(14, 3) + 0.3, 0]], **MS14),
+   LOOK("pipo", loc(TOP, RY, 7.0, -2.0) + [TZ + 2.4], 0),
+   HOLD("pipo", 0.02, ease=0.16, front=False, right=["world", [[0, *loc(TOP, RY, 1.25, 1.35), TZ + 1.9], [wt(14, 3) - 0.1, *loc(TOP, RY, 1.2, 1.3), TZ + 1.75],
+                                                              [wt(14, 3) + 0.15, *loc(TOP, RY, 0.9, 1.0), TZ + 1.2], [wt(14, 5), *loc(TOP, RY, 1.2, 1.2), TZ + 1.65]]]),
+   F("miso", "wide", wt(14, 3)), F("tavi", "wide", wt(14, 3) + 0.15), F("miso", "happy", wt(14, 5) + 0.15), F("tavi", "happy", wt(14, 5) + 0.25),
+   LOOK("miso", "pipo", 0), LOOK("tavi", "pipo", 0), LOOK("miso", loc(TOP, RY, 0.6, -0.4) + [TZ + 0.5], wt(14, 3) + 0.05), LOOK("tavi", loc(TOP, RY, 0.6, -3.2) + [TZ + 0.5], wt(14, 3) + 0.15),
+   {"who": "miso", "do": "hop", "at": wt(14, 5) + 0.05}, {"who": "tavi", "do": "nod", "at": wt(14, 5) + 0.12}],
+  [sh("pipo", "피포 얼굴 · 뒤를 가리키며 \"봐!\"", size=0.44, az=C3 - 14, el=6, side=0.12, face_y=0.44),
+   sh(pt(loc(TOP, RY, 0.0, 0.0), TZ), "긴 썰매의 빈자리 둘 · 피포가 가리키고 둘이 좋아함", at="w3-0.05", size=0.36, az=C3 - 8, el=17, face_y=0.42)],
+  [topsled(14)], mouths=[m1, m2],
+  not_shown={"room": "room = the two empty seats on the sled, which the picture shows"},
+  feel="봐! 셋이 탈 수 있어!", act_ko="피포가 몸을 돌려 뒤의 빈자리를 가리키며 외친다. 미소와 타비가 빈자리를 보고 눈이 커지고, 미소가 폴짝 뛴다")
 
 # ---- 15 Squeeze, squeeze, squeeze! One, two, three friends!
-pm2, cm2 = stand_top("miso", 2, 1, 1.5)
-pt2, ct2 = stand_top("tavi", 3, 1, 1.5)
-do15 = cm + ct + [{"who": "pipo", "do": "sit", "on": "sled1", "seated": True, "at": 0},
-                  {"who": "miso", "do": "sit", "on": "sled2", "at": 0.05}, {"who": "tavi", "do": "sit", "on": "sled3", "at": "w1-0.1"}]
+SNUGD = lambda w: {"who": w, "do": "seat_at", "to": list(SNUG[w])}
+ONE = [wt(15, 3), wt(15, 4), wt(15, 5)]
+do15 = cm + ct + [SITS("pipo", 1), {"who": "miso", "do": "sit", "on": "sled2", "at": 0.0}, {"who": "tavi", "do": "sit", "on": "sled3", "at": 0.24}]
+do15 += [{"who": "miso", "do": "scoot", "at": wt(15, 1) + 0.12, "dur": 0.3, "to": list(SNUG["miso"])},
+         {"who": "tavi", "do": "scoot", "at": wt(15, 2) - 0.02, "dur": 0.34, "to": list(SNUG["tavi"])},
+         {"who": "pipo", "do": "scoot", "at": wt(15, 2) + 0.2, "dur": 0.26, "to": list(SNUG["pipo"]), "hop": 0.1}]
 do15 += [F(w, "happy") for w in ALL]
-for who, w in (("pipo", "w3"), ("miso", "w4"), ("tavi", "w5")):
-    do15 += [POSE(who, {"rarm.raise": 80}, w, keep=True), POSE(who, {"rarm.raise": 0}, w + "+0.5", keep=True)]
-do15 += [LOOK(w, "ahead", "w3") for w in ALL]
-beats.append(B(15, dict(pipo=seat_xy(TOP[:2], RY, 1) + [RY], miso=pm, tavi=ptv), do15,
-               [sh(pt(seat_xy(TOP[:2], RY, 2)), "셋이 차례로 꼭꼭 앉음 · 앞 옆에서 · 세 얼굴이 줄줄이", size=0.3, az=RY + 34, el=6,
-                   pass_by=True, ok=["EDGE", "BLOCK", "TINY"])],
-               [TOPSLED], mouths=[], contacts=[["pipo", "miso", -1.0, "end"], ["miso", "tavi", -1.0, "end"]], still_ok=True,
-               feel="꼭, 꼭, 꼭! 다 탔다!", act_ko="미소가 피포 뒤에, 타비가 맨 뒤에 꼭 붙어 앉는다. \"하나, 둘, 셋\"에 맞춰 앞에서부터 한 손씩 든다"))
+for who, t_ in zip(("pipo", "miso", "tavi"), ONE):
+    do15 += [CURVE(who, t_ - 0.1, root_squash=[[0, 0], [0.08, 0.08], [0.22, -0.05], [0.36, 0.0]], arms_raise=[[0, 0], [0.08, -8], [0.24, 52], [0.75, 44]],
+                   head_nod=[[0, 0], [0.08, 6], [0.24, -6], [0.5, 0]])]
+do15 += [LOOK("pipo", "miso", 0), LOOK("pipo", head(TOP, RY - 30, 12, 7.0), ONE[0] - 0.2), LOOK("miso", "tavi", 0.5), LOOK("miso", head(TOP, RY - 34, 12, 7.0), ONE[1] - 0.25),
+         LOOK("tavi", head(TOP, RY - 40, 12, 7.0), ONE[2] - 0.3)]
+B(15, dict(pipo=[*TOP, RY], miso=pm, tavi=ptv), do15,
+  [sh(pt(loc(TOP, RY, 0, 0.8), TZ), "셋이 차례로 꼭꼭 붙어 앉음 · 앞 옆에서", cam="zoom_in", size=0.36, to_size=0.42, az=RY - 44, el=9, face_y=0.42, over=1.5)],
+  [topsled(15)], mouths=[],
+  feel="꼭, 꼭, 꼭! 다 탔다!", act_ko="미소가 피포 뒤에, 타비가 맨 뒤에 앉아 \"꼭, 꼭\" 하며 엉덩이로 당겨 붙는다. \"하나, 둘, 셋\"에 맞춰 앞에서부터 들썩 하며 팔을 벌린다")
 
-# ---- 16 Whoosh! They all slide down together!
-T16 = TM["times"][106][0] - TM["times"][100][0]
-ride = [dict(who=w, do="sit", on="sled%d" % n, seated=True, at=0) for w, n in RIDE.items()]
-k0, dt = 6, 4                                   # frames: a short push-off, then 4 frames a piece
-p16 = [[0.0, TOP[0], TOP[1], RY, TOP[2], TOP[3]]]
-p16 += [[round((k0 + dt * k) * FR, 4), x, y, RY, z, pi] for k, (x, y, z, pi) in enumerate(RUN) if k]
-tf = (k0 + dt * 7) * FR                         # on the flat
-CUT16 = (9.21, -6.02)
-Y2 = 40.0                                       # the last stop: three-quarters to the camera
-p16 += [[round(round(T16 * 24) * FR, 4), CUT16[0], CUT16[1], RY + 6, 0.05, 0]]
-beats.append(B(16, {w: seat_xy(TOP[:2], RY, n) + [RY] for w, n in RIDE.items()},
-               ride + [F(w, "joy_open") for w in ALL] +
-               [POSE(w, {"arms.raise": [70, 70]}, 0.3 + 0.08 * n, keep=True) for w, n in RIDE.items() if w != "pipo"],
-               [sh("miso", "셋이 탄 썰매 · 앞 옆에서 따라가며 줌아웃 · 살짝 기울인 화면", cam="zoom_out", size=0.3, to_size=0.23, az=RY + 34,
-                   el=9, follow=True, roll=-6, pass_by=True, ok=["EDGE", "BLOCK", "TINY"])],
-               [dict(sled(TOP[:2], RY, TOP[2]), path=p16, smooth=True, through=True)],
-               mouths=[[w, "joy_open", 0, "end", "whoosh: all three laugh on the ride"] for w in ALL],
-               contacts=[["pipo", "miso", -1.0, "end"], ["miso", "tavi", -1.0, "end"]],
-               feel="쌩! 신난다!", act_ko="셋이 탄 썰매가 언덕을 쌩 내려온다. 미소와 타비는 두 팔을 든다"))
+# ---- 16 Whoosh! They all slide down together!     17 They stop in soft snow and laugh.
+s16 = track([(0.0, S_TOP), (0.17, S_TOP + 0.45), (0.6, 7.2), (1.0, 13.8), (1.3, 19.6), (1.6, 25.4), (1.8, 28.4), (2.0, 30.4), (2.25, 31.8), (2.6, S_REST), (6.0, S_REST)])
+t_b = next(q / 240.0 for q in range(600) if s16(q / 240.0) > BUMP + 1.0)
+trio = [SITS(w, n) for w, n in RIDE.items()] + [SNUGD(w) for w in RIDE]
+down = []
+for w, n in RIDE.items():
+    o = 0.05 * (n - 1)
+    down += [CURVE(w, 0, torso_pitch=[[0, 4], [0.2 + o, 7], [0.55 + o, -12], [1.2 + o, -14], [t_b - 0.05 + o, -7], [t_b + 0.12 + o, 9], [LEN[16] + 0.2, 6]],
+                   head_nod=[[0, 0], [0.55 + o, 10], [1.2 + o, 11], [t_b + 0.1 + o, -2], [LEN[16] + 0.2, -3]],
+                   root_squash=[[0, 0], [t_b - 0.2 + o, 0], [t_b - 0.05 + o, -0.05], [t_b + 0.09 + o, 0.10], [t_b + 0.26 + o, -0.02], [t_b + 0.4 + o, 0]],
+                   torso_roll=[[0, 0], [0.5 + o, 5], [0.9 + o, -5], [1.3 + o, 4], [1.7 + o, 0]])]
+B(16, {w: [*TOP, RY] for w in RIDE},
+  trio + down + [F(w, "joy_open") for w in ALL] +
+  [POSE(w, {"arms.raise": [84, 84], "arms.swing": [16, 16]}, 0.22 + 0.08 * n) for w, n in RIDE.items()],
+  [sh("miso", "셋이 탄 썰매 · 앞 옆에서 따라가며 줌아웃 · 살짝 기울인 화면", cam="zoom_out", size=0.36, to_size=0.27, az=RY - 40, to_az=RY - 24,
+      el=9, follow=True, roll=-6, to_roll=0, face_y=0.40)],
+  [sled(16, lambda t: slide(s16(t), YR))], mouths=[[w, "joy_open", 0, "end", "whoosh: all three laugh on the ride"] for w in ALL],
+  feel="쌩! 신난다!", act_ko="셋이 탄 썰매가 언덕을 쌩 내려온다. 몸이 뒤로 젖혀지고 팔이 벌어지고, 눈 둔덕에서 함께 통 튄다")
 
-# ---- 17 They stop in soft snow and laugh.
-C2 = REST
-beats.append(B(17, {w: seat_xy(CUT16, RY + 6, n) + [RY + 6] for w, n in RIDE.items()},
-               ride + [F(w, "joy_open") for w in ALL] + [F(w, "happy", "w2") for w in ALL] +
-               [F(w, "joy", "w6+%.2f" % (0.05 * n)) for w, n in RIDE.items()] +
-               [F(w, "joy_open", "w6+%.2f" % (0.6 + 0.05 * n)) for w, n in RIDE.items()] +
-               [POSE(w, {"arms.raise": [0, 0]}, 0.3, keep=True) for w in ("miso", "tavi")],
-               [sh(pt((C2[0], C2[1] + 0.3)), "썰매가 폭신한 눈에 멈춤 · 정면 옆에서", size=0.27, az=Y2 - 46, el=6,
-                   pass_by=True, ok=["EDGE", "BLOCK", "TINY"]),
-                sh("miso", "세 얼굴 가까이 · 깔깔 웃음", at="w5+0.1", size=0.31, az=Y2 - 37, el=4, pass_by=True, ok=["EDGE", "BLOCK"])],
-               [dict(sled(CUT16, RY + 6), path=[[0.0, CUT16[0], CUT16[1], RY + 6, 0.05, 0],
-                                                [0.5833, C2[0], C2[1], Y2, 0.05, 0]], smooth=True, **{"from": "moving"})],
-               mouths=[[w, "joy_open", 0, "w2", "still laughing as the sled stops"] for w in ALL] +
-                      [[w, "joy", "w6", "end", "they laugh"] for w in ALL],
-               contacts=[["pipo", "miso", -1.0, "end"], ["miso", "tavi", -1.0, "end"]], still_ok=True,
-               feel="하하하!", act_ko="썰매가 마당의 폭신한 눈에서 스르르 멈춘다. 셋이 마주 보고 깔깔 웃는다"))
+C4 = YR - 32.0                                 # the last pictures
+do17 = list(trio)
+for w, n in RIDE.items():
+    o = 0.05 * (n - 1)
+    do17 += [CURVE(w, 0, torso_pitch=[[0, 6], [0.3 + o, 16], [0.62 + o, 12], [0.95 + o, -9], [1.3 + o, 0]], head_nod=[[0, -3], [0.4 + o, -8], [0.95 + o, 4], [1.3 + o, 0]]),
+             F(w, "joy_open"), F(w, "happy", 0.62 + o), F(w, "joy", wt(17, 6) - 0.12 + o), F(w, "joy_open", wt(17, 6) + 0.40 + o),
+             {"who": w, "do": "laugh", "at": wt(17, 6) - 0.22 + o, "until": LEN[17] + 1, "amp": 1.3},
+             POSE(w, {"arms.raise": [84, 84], "arms.swing": [16, 16]}, 0.0), POSE(w, {"arms.raise": [26, 26], "arms.swing": [24, 24]}, 0.16 + o)]
+do17 += [LOOK("pipo", head(R, C4 - 6, 14, 3), 0), LOOK("miso", head(R, C4, 14, 3.4), 0), LOOK("tavi", head(R, C4, 14, 3.4), 0)]
+B(17, {w: [*R, YR] for w in RIDE}, do17,
+  [sh(pt(loc(R, YR, 0, 0.9)), "썰매가 폭신한 눈에 푹 멈춤 · 앞 옆에서 · 다가감", cam="zoom_in", size=0.36, to_size=0.43, az=C4, el=9, face_y=0.40, lead_in=0.5)],
+  [sled(17, lambda t: slide(s16(t + LEN[16]), YR))],
+  mouths=[[w, "joy_open", 0, 0.75, "still laughing as the sled stops"] for w in ALL] + [[w, "joy", wt(17, 6), "end", "they laugh"] for w in ALL],
+  feel="하하하!", act_ko="썰매가 폭신한 눈에 푹 멈추며 셋이 앞으로 쏠렸다가 뒤로 돌아온다. 그리고 어깨를 들썩이며 깔깔 웃는다")
 
 # ---- 18 "Again, again!" they all cheer.
-seats2 = {w: seat_xy(C2, Y2, n) + [Y2] for w, n in RIDE.items()}
-do18 = list(ride)
+do18 = list(trio)
+w1 = wt(18, 1)
 for w, n in RIDE.items():
-    o = 0.06 * (n - 1)
-    do18 += [F(w, "talk", o), F(w, "joy_open", "w1+0.3"), F(w, "happy", "w3"),
-             POSE(w, {"arms.raise": [80, 80]}, 0.04 + o, keep=True), POSE(w, {"arms.raise": [45, 45]}, "w1-0.08", keep=True),
-             POSE(w, {"arms.raise": [80, 80]}, "w1+0.1", keep=True), POSE(w, {"arms.raise": [0, 0]}, "w3+0.2", keep=True)]
-beats.append(B(18, seats2, do18,
-               [sh(pt(seat_xy(C2, Y2, 2)), "셋이 썰매에 앉아 만세 · 낮게 올려다봄", size=0.3, az=Y2 - 48, el=1, pass_by=True,
-                   ok=["EDGE", "BLOCK", "TINY"])],
-               [sled(C2, Y2)], mouths=[[w, "talk", 0, "w3", "all cheer: Again, again!"] for w in ALL],
-               contacts=[["pipo", "miso", -1.0, "end"], ["miso", "tavi", -1.0, "end"]], still_ok=True,
-               feel="또, 또!", act_ko="셋이 썰매에 앉은 채 두 팔을 들고 \"또, 또!\" 외친다"))
+    o = 0.05 * (n - 1)
+    do18 += [F(w, "talk", o), F(w, "joy_open", w1 + 0.4), F(w, "happy", wt(18, 4) + 0.2),
+             POSE(w, {"arms.raise": [78, 78], "arms.swing": [26, 26]}, 0.0), POSE(w, {"arms.raise": [30, 30], "arms.swing": [26, 26]}, wt(18, 4) + 0.1 + o),
+             CURVE(w, o, root_squash=[[0, 0.10], [0.14, -0.05], [0.28, 0.0], [w1 - 0.08, 0.10], [w1 + 0.1, -0.05], [w1 + 0.26, 0.0]],
+                   arms_raise=[[0, -40], [0.14, 14], [w1 - 0.08, -34], [w1 + 0.1, 14], [w1 + 0.4, 0]],
+                   torso_pitch=[[0, 7], [0.14, -6], [w1 - 0.08, 7], [w1 + 0.1, -7], [w1 + 0.4, 0]])]
+do18 += [LOOK("pipo", head(R, C4 - 4, 14, 3.4), 0), LOOK("miso", head(R, C4 + 2, 14, 3.8), 0), LOOK("tavi", head(R, C4 + 4, 14, 3.8), 0)]
+B(18, {w: [*R, YR] for w in RIDE}, do18,
+  [sh(pt(loc(R, YR, 0, 0.9)), "셋이 썰매에 앉아 두 번 만세", size=0.41, az=C4 + 6, el=5, face_y=0.40)],
+  [sled(18, lambda t: slide(S_REST, YR))], mouths=[[w, "talk", 0, wt(18, 4) + 0.2, "all cheer: Again, again!"] for w in ALL],
+  feel="또, 또!", act_ko="셋이 썰매에 앉은 채 \"또, 또!\"에 맞춰 함께 들썩이며 두 팔을 번쩍 든다")
 
 # ---- 19 Sharing makes every ride more fun!
-do19 = list(ride) + [F(w, "happy") for w in ALL]
-do19 += [POSE("miso", {"arms.swing": [40, 40], "head.tilt": 8}, 0.15, keep=True),
-         POSE("tavi", {"arms.swing": [40, 40], "head.tilt": -8}, 0.25, keep=True),
-         POSE("pipo", {"head.tilt": -6}, 0.2, keep=True)]
-do19 += [F(w, "blushing", 0.45) for w in ALL] + [F(w, "happy", 1.4) for w in ALL]
-do19 += [LOOK(w, "camera", 1.45) for w in ALL]
-beats.append(B(19, seats2, do19,
-               [sh(pt(seat_xy(C2, Y2, 2)), "셋이 꼭 붙어 앉아 안음 · 천천히 줌인", cam="zoom_in", size=0.31, to_size=0.36, az=Y2 - 42, el=5,
-                   pass_by=True, ok=["EDGE", "BLOCK", "TINY"])],
-               [sled(C2, Y2)], mouths=[],
-               contacts=[["pipo", "miso", -1.0, "end"], ["miso", "tavi", -1.0, "end"]], still_ok=True,
-               feel="같이 타니까 더 좋아", act_ko="미소가 피포를, 타비가 미소를 뒤에서 살며시 안는다. 셋이 눈을 감고 웃다가 우리를 본다"))
+do19 = list(trio) + [F(w, "happy") for w in ALL]
+do19 += [CURVE("miso", 0.1, torso_pitch=[[0, 0], [0.4, 17]], head_tilt=[[0, 0], [0.45, 11]], head_nod=[[0, 0], [0.45, -10]]),
+         CURVE("tavi", 0.2, torso_pitch=[[0, 0], [0.45, 20]], head_tilt=[[0, 0], [0.5, 9]], head_nod=[[0, 0], [0.5, -12]]),
+         CURVE("pipo", 0.2, torso_pitch=[[0, 0], [0.45, -7]], head_tilt=[[0, 0], [0.5, -8]]),
+         HOLD("miso", 0.12, ease=0.4, left=["pipo", -0.55, -0.25, 0.0], right=["pipo", 0.6, 0.0, -0.05]),
+         HOLD("tavi", 0.22, ease=0.4, left=["miso", -0.6, -0.25, 0.0], right=["miso", 0.62, 0.0, -0.05])]
+do19 += [F(w, "blushing", 0.50 + 0.05 * k) for k, w in enumerate(ALL)] + [F(w, "happy", 1.36 + 0.04 * k) for k, w in enumerate(ALL)]
+do19 += [LOOK("pipo", head(R, C4 - 4, 14, 3.2), 0), LOOK("miso", head(R, C4, 14, 3.4), 0), LOOK("tavi", head(R, C4, 14, 3.4), 0)] + [LOOK(w, "camera", 1.36) for w in ALL]
+B(19, {w: [*R, YR] for w in RIDE}, do19,
+  [sh(pt(loc(R, YR, 0, 0.9)), "셋이 꼭 붙어 안음 · 천천히 줌인", cam="zoom_in", size=0.41, to_size=0.47, az=C4, el=8, face_y=0.41)],
+  [sled(19, lambda t: slide(S_REST, YR))], mouths=[],
+  feel="같이 타니까 더 좋아", act_ko="미소가 피포를, 타비가 미소를 뒤에서 꼭 안는다. 셋이 눈을 감고 웃다가 우리를 본다")
 
 plan = {"cast": {w: w for w in ALL}, "heights": True, "acting": True, "motion": "smooth", "look": "toon3d",
         "title": "One Sled, Three Friends", "arm_table": True, "beats": beats}

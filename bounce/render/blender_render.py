@@ -830,7 +830,7 @@ def _grey_setup():
     friends keep their own colour so they can be told apart, the set goes pale so the friends and the ground lines
     read; Workbench adds a soft shadow and cavity lines, so feet on the ground are easy to judge."""
     FRIEND = dict(nubi=(0.93, 0.85, 0.62), moko=(0.35, 0.80, 0.66), lolo=(0.96, 0.56, 0.72), mellow=(0.70, 0.46, 0.24),
-                  tali=(0.97, 0.78, 0.25))                  # used when a friend's material gives no plain colour
+                  tali=(0.97, 0.78, 0.25), tavi=(0.95, 0.52, 0.22), pipo=(0.98, 0.84, 0.30), miso=(0.55, 0.58, 0.68))                  # used when a friend's material gives no plain colour
     mat_owner = {}
     for n_, rig in rigs.items():
         for ob in rig["collection"].objects:
