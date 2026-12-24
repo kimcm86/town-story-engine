@@ -201,5 +201,5 @@ One fact per line. Values are the ones that work today.
 - **Turning round between two shots**: open the second one with the last 0.45 s of it (24 deg, a friend pushes from the side in walking direction), so left and right do not flip without a reason.
 - **A long snout needs more than one arm of room**: 0.6 more rope cured what a lifted head did not. Look at tails too.
 - **Shot `side`**: bigger = the friends move to the RIGHT in the picture.
-- **Dark crescent beside a foot in grey** = the grey foot disc under the flat yard mesh, not in colour (disc is now higher). A single colour still: `ENGINE=toon SAMPLES=8 look.py out.jpg 2:34`.
+- **Dark crescent beside a foot in grey** = the grey foot disc under the flat yard mesh, not in colour. Nothing to repair in the set. A single colour still: `ENGINE=toon SAMPLES=8 look.py out.jpg 2:34`.
 - **Seat height is a number to check, not a look.** On a tilted sled, a "keep the feet on the hill" step that goes on after the hop lifts the seated friend 1–2 units above the deck. End that step at the hop (`until`), and let a scoot along the deck go down or up with it. Check hip height over the deck: about 0.6–0.9 for a seated friend, the same before and after a cut.
