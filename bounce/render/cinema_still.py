@@ -38,7 +38,7 @@ BAKE, OUT = A[0], A[1]
 MODE = arg("--mode", "cinema")
 RES = arg("--res", "720x1280")
 SAMPLES = int(arg("--samples", 96))
-FSTOP = float(arg("--fstop", 1.2))
+FSTOP = float(arg("--fstop", 0.6))
 FOCUS = arg("--focus", "mellow")
 FUR = [n for n in arg("--fur", "mellow,nubi").split(",") if n]
 T0 = time.time()
@@ -128,7 +128,7 @@ def is_cloth(m):
     return any(n.type in ("TEX_VORONOI", "TEX_WAVE") for n in m.node_tree.nodes)
 
 
-def grow_fur(name, rig, length=0.07, count=330000, width=0.013):
+def grow_fur(name, rig, length=0.06, count=330000, width=0.013):
     """Fine strands on the posed body: one thin triangle each, leaning out and a little down."""
     obs = {ob.name[len(name) + 1:]: ob for ob in rig["collection"].objects if ob.name.startswith(name + "_") and ob.type == "MESH"}
     body = obs.get("body")
@@ -155,16 +155,21 @@ def grow_fur(name, rig, length=0.07, count=330000, width=0.013):
     L = np.full(count, length) * (0.75 + 0.5 * RNG.random(count))
     # the mouth's inside (dark red) grows no fur
     keep &= ~((Cc[:, 1] < 0.25 * Cc[:, 0]) & (Cc[:, 2] < 0.4 * Cc[:, 0]))
-    # eyes: none on or right at the eye, shorter round it
+    # eyes: shorter round the eye; none where a strand would stand in front of it (ray test below)
+    EV, ET = [], []
     for k_, ob in obs.items():
         if k_.startswith("eye_"):
             bb = np.array([ob.matrix_world @ Vector(c) for c in ob.bound_box])
             c0, r0 = bb.mean(0), 0.5 * (bb.max(0) - bb.min(0)).max()
             d = np.linalg.norm(P - c0, axis=1)
-            keep &= d > 1.3 * r0
-            L = np.where(d < 2.2 * r0, L * (0.3 + 0.7 * np.clip((d - 1.3 * r0) / (0.9 * r0), 0, 1)), L)
+            L = np.where(d < 1.5 * r0, L * 0.45, L)
+            Vo, _, To, _ = world_mesh(ob)
+            To = To + sum(len(v_) for v_ in EV)
+            EV.append(Vo)
+            ET.append(To)
     # anything lying on the body (clothes, lids, nose, buttons, the mouth line): no fur under or through it
-    others = [ob for k_, ob in obs.items() if k_ != "body" and not k_.startswith("eye_") and not ob.hide_render]
+    others = [ob for k_, ob in obs.items() if k_ != "body" and not k_.startswith(("eye_", "lid", "rim_", "capline_", "mouthcap"))
+              and not ob.hide_render]         # (open lids lie folded round the eye: they left a bare ring)
     PV, PT, LV, LT = [], [], [], []
     for ob in others:
         try:
@@ -182,14 +187,17 @@ def grow_fur(name, rig, length=0.07, count=330000, width=0.013):
             return None
         vs, ts = np.concatenate(vs), np.concatenate(ts)
         return BVHTree.FromPolygons([Vector(p) for p in vs], [tuple(int(i) for i in t) for t in ts])
-    cover, lips = tree(PV, PT), tree(LV, LT)
+    cover, lips, eyes_t = tree(PV, PT), tree(LV, LT), tree(EV, ET)
     reach = length * 2.2
     for i in np.nonzero(keep)[0]:
         p, n = Vector(P[i]), Vector(N[i])
         if cover is not None and (cover.ray_cast(p - n * 0.01, n, reach)[0] is not None
                                   or cover.find_nearest(p, 0.012)[0] is not None):
             keep[i] = False
-        elif lips is not None and lips.find_nearest(p, 0.04)[0] is not None:
+        elif lips is not None and lips.find_nearest(p, 0.03)[0] is not None:
+            keep[i] = False
+        elif eyes_t is not None and (eyes_t.ray_cast(p - n * 0.01, n, reach)[0] is not None
+                                     or eyes_t.find_nearest(p, 0.02)[0] is not None):
             keep[i] = False
     P, N, Cc, L = P[keep], N[keep], Cc[keep], L[keep]
     n = len(P)
@@ -205,8 +213,8 @@ def grow_fur(name, rig, length=0.07, count=330000, width=0.013):
     tone = (0.94 + 0.12 * RNG.random(n))[:, None]
     CC = np.empty((n, 3, 4))
     CC[:, :, 3] = 1.0
-    CC[:, 0, :3] = CC[:, 1, :3] = Cc * tone * 0.9
-    CC[:, 2, :3] = np.clip(Cc * tone * 1.12 + 0.02, 0, 1)
+    CC[:, 0, :3] = CC[:, 1, :3] = Cc * tone * 1.0
+    CC[:, 2, :3] = np.clip(Cc * tone * 1.14 + 0.01, 0, 1)
     me = bpy.data.meshes.new(name + "_fur")
     me.from_pydata(VV.reshape(-1, 3).tolist(), [], np.arange(n * 3).reshape(n, 3).tolist())
     me.update()
@@ -226,6 +234,7 @@ def grow_fur(name, rig, length=0.07, count=330000, width=0.013):
     me.materials.append(m)
     ob = bpy.data.objects.new(name + "_fur", me)
     scene.collection.objects.link(ob)
+    ob.visible_shadow = False                  # strands shading each other turned the coat two steps darker
     print("CINE fur %s: %d strands (of %d tried), length %.3f" % (name, n, count, length), flush=True)
 
 
@@ -294,14 +303,14 @@ def sun(nm, travel, energy, colour, angle):
     return ob
 
 
-KEY_E = float(arg("--key", 1.15)) * key_e
+KEY_E = float(arg("--key", 0.72)) * key_e
 sun("cine_key", fwd * 0.62 + right * 0.72 - up * 0.36, KEY_E, (1.0, 0.86, 0.68), 5.0)
-sun("cine_rim", -fwd * 0.8 - right * 0.5 - up * 0.42, KEY_E * float(arg("--rim", 1.1)), (1.0, 0.8, 0.58), 3.0)
+sun("cine_rim", -fwd * 0.8 - right * 0.5 - up * 0.42, KEY_E * float(arg("--rim", 1.6)), (1.0, 0.8, 0.58), 3.0)
 if scene.world and scene.world.use_nodes:
     for n in scene.world.node_tree.nodes:
         if n.type == "BACKGROUND":
             if not n.inputs["Strength"].is_linked:
-                n.inputs["Strength"].default_value *= float(arg("--sky", 0.6))
+                n.inputs["Strength"].default_value *= float(arg("--sky", 0.85))
 
 # ---- camera: shallow focus on one friend's head
 fo = rigs.get(FOCUS)
