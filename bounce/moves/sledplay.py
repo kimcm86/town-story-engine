@@ -11,7 +11,8 @@ and breathing stay as they are. Hold points are given in the thing's own frame a
   {"who", "do": "tug", "at", "until", "lean": 12, "low": 14, "pulls": ["w0", "w1"], "more": 9, "dur": 0.34}
         standing pull: feet nailed where the friend stands, heels dug in, the whole body hangs back `lean` degrees
         from the feet, knees give `low`; at each pull `more` degrees further back (quick), then half way up again.
-        "let_go": time = the pull stops there (follow it with "plop").
+        "keys": [[time, lean, low], ...] instead: lean < 0 = dragged forward by the others. End it with "until"
+        and follow it with "plop" when the grip is lost.
   {"who", "do": "plop", "at", "dist": 1.2, "on": height the friend falls from}
         lands on the bottom: thrown back by the lost grip, arms up, snow puff, squash, a small second bounce.
         Stays seated. For a friend on a sled seat ("off": seconds until the sled is gone from under): stays in the
@@ -184,7 +185,7 @@ def hold_on(a, t0, t1, left=None, right=None, ease=0.15, ease_out=0.12, tw=0.0, 
 
 # ------------------------------------------------------------------ the standing pull
 
-def tug(a, t0, t1, lean=12.0, low=14.0, pulls=(), more=9.0, dur=0.34, on=False, floor=0.0, start=None):
+def tug(a, t0, t1, lean=12.0, low=14.0, pulls=(), more=9.0, dur=0.34, on=False, floor=0.0, keys=None):
     """The body hangs back from planted feet. Everything is solved from the ankles, so nothing slides."""
     x0, y0, yaw0 = a.value("root.x", t0), a.value("root.y", t0), a.value("root.yaw", t0)
     ks = [(t0, lean if on else 0.0)] + ([] if on else [(t0 + 0.22, lean)])
@@ -196,6 +197,8 @@ def tug(a, t0, t1, lean=12.0, low=14.0, pulls=(), more=9.0, dur=0.34, on=False, 
         lo += [(tp, low * 0.7), (tp + 0.42 * dur, low * 1.7), (tp + dur, low * 1.2)]
     kx = lambda q: _track([(t, v) for i, (t, v) in enumerate(q) if i == 0 or t > q[i - 1][0] + 1e-4])
     fl, fk = kx(ks), kx(lo)
+    if keys:                                          # [[time, lean, low], ...]: the whole to and fro by hand
+        fl, fk = _track([k[:2] for k in keys]), _track([(k[0], k[2]) for k in keys])
 
     def ankle(p):
         eul = anim.joint_eulers(p)

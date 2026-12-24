@@ -706,7 +706,8 @@ def _sled_play(S, b, a, d, t, at, actors, dur):
                     ease_out=d.get("ease_out", 0.12), tw=d.get("tw", 0.0), front=d.get("front", True), on=bool(d.get("on")) or t < 0.03)
     elif v == "tug":
         SLP.tug(a, t, t1, lean=d.get("lean", 12.0), low=d.get("low", 14.0), pulls=[at(p) for p in d.get("pulls", [])],
-                more=d.get("more", 9.0), dur=d.get("dur", 0.34), on=bool(d.get("on")), floor=_climb_z(a, t))
+                more=d.get("more", 9.0), dur=d.get("dur", 0.34), on=bool(d.get("on")), floor=_climb_z(a, t),
+                keys=[[at(k[0]), k[1], k[2]] for k in d["keys"]] if d.get("keys") else None)
     elif v == "plop":
         SLP.plop(a, t, dist=d.get("dist", 1.2), scene=S, off=d.get("off"), h=d.get("h", 0.5), drag=d.get("drag", 0.0),
                  air=d.get("air", 0.26), dirn=d.get("dir"))
