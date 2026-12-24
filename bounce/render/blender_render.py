@@ -976,6 +976,7 @@ def _foot_spots():
             st = fr["actors"].get(n_)
             if not st or not st.get("vis", True) or leg not in st["joints"] or st.get("feet_off"):
                 ob.hide_render = True
+                ob.location = (0.0, 0.0, -60.0)                   # hide_render alone is not seen in the middle of a render
                 continue
             parts, th, sz = shapes[n_]
             q_ = 1.0 - st.get("squash", 0.0)

@@ -711,13 +711,13 @@ B(18, {w: [*R, YR] for w in RIDE}, do18,
 # ---- 19 Sharing makes every ride more fun!    The hug: miso's near arm round pipo, tavi's round miso, pipo's hand on miso's.
 C19 = YR - 44.0
 do19 = list(BUNCH) + [TIP(w) for w in ("pipo", "tavi")] + [F(w, "happy") for w in ALL]
-do19 += [{"who": "miso", "do": "scoot", "at": 0.06, "dur": 0.34, "to": [0.18, 1.1], "hop": 0.1}, {"who": "tavi", "do": "scoot", "at": 0.14, "dur": 0.38, "to": [0.74, 2.7], "hop": 0.1}]
-do19 += [CURVE("miso", 0.1, torso_pitch=[[0, 0], [0.4, 8]], torso_twist=[[0, 0], [0.4, 20]], torso_roll=[[0, 0], [0.4, 3]], head_turn=[[0, 0], [0.4, -14]], head_nod=[[0, 0], [0.45, -10]], head_tilt=[[0, 0], [0.5, 6]]),
+do19 += [{"who": "miso", "do": "scoot", "at": 0.06, "dur": 0.34, "to": [0.32, 1.12], "hop": 0.1}, {"who": "tavi", "do": "scoot", "at": 0.14, "dur": 0.38, "to": [0.96, 2.72], "hop": 0.1}]
+do19 += [CURVE("miso", 0.1, torso_pitch=[[0, 0], [0.4, 4]], torso_twist=[[0, 0], [0.4, 20]], torso_roll=[[0, 0], [0.4, 3]], head_turn=[[0, 0], [0.4, -14]], head_nod=[[0, 0], [0.45, -10]], head_tilt=[[0, 0], [0.5, 6]]),
          CURVE("tavi", 0.2, torso_pitch=[[0, 0], [0.45, 5]], torso_twist=[[0, 0], [0.45, 20]], torso_roll=[[0, 0], [0.45, 7]], head_turn=[[0, 0], [0.45, -14]], head_nod=[[0, 0], [0.5, -8]]),
-         CURVE("pipo", 0.2, torso_pitch=[[0, 0], [0.45, -2]], torso_roll=[[0, 0], [0.45, -7]], head_tilt=[[0, 0], [0.5, 2]]),
-         HOLD("miso", 0.12, ease=0.4, front=False, right=["pipo", 0.56, 0.30, -0.55]),
+         CURVE("pipo", 0.2, torso_pitch=[[0, 0], [0.45, -2]], torso_roll=[[0, 0], [0.45, -11]], head_tilt=[[0, 0], [0.5, 2]]),
+         HOLD("miso", 0.12, ease=0.4, front=False, right=["pipo", 0.66, 0.16, -0.52]),
          HOLD("tavi", 0.22, ease=0.45, front=True, right=["miso", 0.66, -0.12, -0.45]),
-         HOLD("pipo", 0.6, ease=0.3, left=["pipo", -0.1, 0.70, -0.55], right=["pipo", 0.60, 0.44, -0.46])]
+         HOLD("pipo", 0.6, ease=0.3, left=["pipo", -0.1, 0.70, -0.55], right=["pipo", 0.70, 0.30, -0.43])]
 do19 += [F(w, "blushing", 0.50 + 0.05 * k) for k, w in enumerate(ALL)] + [F(w, "happy", 1.36 + 0.04 * k) for k, w in enumerate(ALL)]
 do19 += [LOOK(w, head(R, C19, 14, 4.6), 0) for w in ALL] + [LOOK(w, "camera", 1.36) for w in ALL] + [{"who": w, "do": "eyes_open", "at": 1.36, "until": LEN[19] + 1} for w in ALL]
 B(19, {w: [*R, YR] for w in RIDE}, do19,

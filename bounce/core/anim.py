@@ -1040,7 +1040,7 @@ class Scene:
                     if t0_ <= t <= t1_:
                         fr["actors"][a.name].pop("feet", None)
                         fr["actors"][a.name]["feet_off"] = True
-                if getattr(a, "foot_ground", None):                   # on a hill: over the snow that is under each foot
+                if getattr(a, "foot_ground", None) and not fr["actors"][a.name].get("feet_off"):   # on a hill: over the snow that is under each foot
                     ft_ = [(q_, a.foot_ground(q_[0], q_[1])) for q_ in stand_feet(w, a, -100.0) or ()]
                     fr["actors"][a.name]["feet"] = [[q_[0], q_[1], round(max(0.0, q_[2] - 100.0 - g_), 4),
                                                      1.0 if q_[2] - 100.0 - g_ < 0.05 else 0.0, round(g_, 4)] for q_, g_ in ft_]

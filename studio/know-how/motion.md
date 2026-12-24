@@ -194,3 +194,5 @@ One fact per line. Values are the ones that work today.
 - **Look back from a seat**: the look target straight behind gives no head turn. Share it: root 20, `torso_twist` 56, `head_turn` 70, and hold it 0.5 s before the word.
 - **The middle one of a pulling row bends less** (14 deg, the others 22), or the face dips behind the backpack in front.
 - **`feet_off` for seated friends**, or the foot shadows stay on the snow under the sled.
+- **A thing hidden in the middle of a grey render stays in the picture**: Workbench does not see `hide_render` set by the frame handler. Move it away (z -60) as well. Found only by enlarging frames after "0 problems".
+- **Seated hug, three heads**: the hugger 0.3 to the side of the friend in front and body almost upright; closer or leaning puts one head into the next one's eye.
