@@ -33,6 +33,7 @@ ap.add_argument("--only-post", action="store_true")
 ap.add_argument("--ambience", action="store_true", help="add per-set ambience beds (off by default: user 2026-11-18)")
 ap.add_argument("--jobs", type=int, default=3, help="segments rendered at the same time")
 ap.add_argument("--grade", default="vivid", help="colour grade preset from grade.py, or none")
+ap.add_argument("--caption-y", type=float, default=None, help="baseline of the word captions, 0 = top, 1 = bottom")
 ap.add_argument("--music-db", default="21", help="music bed level under the voice, dB")
 args = ap.parse_args()
 clip = os.path.abspath(args.clip)
@@ -117,6 +118,10 @@ for k, w in enumerate(words):
     text = w.strip('".,!?;:¿¡').lower()
     if text:
         caps.append([t0, t1, text, "word"])
+if args.caption_y is None and all(str(g[3]).startswith("kids") for g in story.SEGMENTS):
+    args.caption_y = 0.77                        # kids: under the friends, never on a face (Shorts buttons start lower)
+if args.caption_y is not None:
+    post.STYLES["word"]["base"] = args.caption_y
 data = dict(fps=FPS, captions=caps, effects=[])
 post.captions(fdir, data)
 
