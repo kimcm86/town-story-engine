@@ -1661,6 +1661,8 @@ def build(name):
         if it.get("on_surface"):
             p[1] = (face_y if it.get("uncut") else surf_y)(p[0], p[2]) + it.get("lift", 0.0)
         Rm = np.array(frame_from_normal(surf_n(p))) if it.get("align", True) else np.eye(3)
+        if it.get("rot") is not None:              # a set direction (whiskers): euler degrees, the long axis is r[0]
+            Rm = rotm(it["rot"])
         GV = SV * np.array(it["r"]) * (hs if head_it else 1.0)
         if it.get("flower"):                       # five petals + a centre, flat on the surface
             pet, GQs, n0 = [], [], 0
@@ -1980,6 +1982,34 @@ BODY = {
         head=dict(scale=1.14, shift=(0, 0.06, 0.22)), map=dict(wx=1.5, wy=1.5),
         face2=dict(eye_z=3.68, eye_x=0.58, eye_r=0.21, follow=1.0, flat=0.42, lid_drop=-6, bridge_w=0.26,
                    pad=(0.38, 0.3, 3.7, 0.44), flower=(0.3, 0, 4.0))),          # for the look team's head (tools/kids_3d_toon.py mellow2)
+    # ---- film 2 "One Sled, Three Friends" (2026-12-24): three more body types, each unlike the five above
+    # quick and sporty: shoulders wider than the hips, a short chest, long legs, a little taller than nubi
+    "tavi": dict(
+        sh_x=0.62, sh_z=2.36, hip_x=0.36, hip_z=1.0, head_z=2.7,
+        torso=[((0, 0.02, 1.7), (0.6, 0.52, 0.7), 0.1), ((0, 0.09, 1.52), (0.5, 0.46, 0.46), 0.2),
+               ((0, 0.03, 2.3), (0.52, 0.43, 0.4), 0.25)],
+        limbs=dict(arm_r=0.2, leg_r=0.27, hand=(0.22, 0.25, 0.24), foot=(0.28, 0.42, 0.18), arm_len=1.18, arm_out=0.4,
+                   leg_x=0.37, ball=(0.27, 0.25, 0.25), groove=False, spread=40),
+        neck=dict(y0=0.0, z0=2.42, y1=0.04, z1=3.05, r0=0.35, r1=0.39),
+        head=dict(shift=(0, 0, 0.15)), map=dict(wx=0.86, wy=0.88)),
+    # tiny round egg: one round body with no waist, thin legs right at the bottom, small low wings
+    "pipo": dict(
+        sh_x=0.52, sh_z=1.74, hip_x=0.3, hip_z=0.5, head_z=2.04,
+        torso=[((0, 0.02, 1.12), (0.74, 0.68, 0.66), 0.1), ((0, 0.13, 1.0), (0.68, 0.62, 0.5), 0.2),
+               ((0, 0.0, 1.7), (0.47, 0.42, 0.36), 0.25)],
+        limbs=dict(arm_r=0.2, leg_r=0.15, foot=(0.28, 0.4, 0.15), arm_len=0.8, arm_out=0.62, leg_x=0.31,
+                   ball=(0.25, 0.23, 0.23), ball_in=0.08, groove=False, spread=45),
+        neck=dict(y0=0.0, z0=1.78, y1=0.04, z1=2.36, r0=0.4, r1=0.43),
+        head=dict(scale=0.92, shift=(0, 0, -0.51)), map=dict(wx=1.02, wy=1.06)),
+    # small soft bean: narrow sloping shoulders, a long back, a little low belly, short legs
+    "miso": dict(
+        sh_x=0.5, sh_z=2.06, hip_x=0.36, hip_z=0.66, head_z=2.4,
+        torso=[((0, 0.02, 1.36), (0.6, 0.52, 0.74), 0.1), ((0, 0.12, 1.14), (0.58, 0.52, 0.46), 0.25),
+               ((0, 0.02, 2.04), (0.4, 0.36, 0.38), 0.3)],
+        limbs=dict(arm_r=0.19, leg_r=0.3, hand=(0.21, 0.24, 0.23), foot=(0.29, 0.4, 0.18), arm_len=0.98, arm_out=0.44,
+                   leg_x=0.38, ball=(0.23, 0.21, 0.22), ball_in=0.08, groove=False, spread=40),
+        neck=dict(y0=0.0, z0=2.1, y1=0.04, z1=2.76, r0=0.33, r1=0.36),
+        head=dict(shift=(0, 0, -0.15)), map=dict(wx=0.88, wy=0.9)),
 }
 
 
@@ -1987,7 +2017,8 @@ BODY = {
 # (nubi's are in its spec). hinge = (y, z) of the jaw's axis in design units, under the ear: as far above the lip
 # line as 0.27 x the distance from the axis to the lips, like nubi's. Everything else is nubi's (build 2).
 HINGE = dict(tali=dict(hinge=(0.0, 4.0)), moko=dict(hinge=(0.0, 3.32)), mellow=dict(hinge=(0.0, 3.24)),
-             lolo=dict(hinge=(0.0, 3.33)))
+             lolo=dict(hinge=(0.0, 3.33)),
+             tavi=dict(hinge=(0.0, 3.37)), miso=dict(hinge=(0.0, 3.28)))   # film 2 (pipo: in its spec)
 
 
 # ------------------------------------------------------------------ the four friends

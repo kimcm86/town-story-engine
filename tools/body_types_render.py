@@ -94,6 +94,8 @@ def pose(rig, kind):
         deg = 80 if kind == "arms" else int(kind[4:])
         for pn in ("Left Arm", "Right Arm"):
             j[pn].rotation_euler = (0, math.radians(-deg if piv[pn][0] > 0 else deg), 0)
+    if "Head" in j:
+        j["Head"].rotation_euler = (math.radians({"lookup": 25, "lookdown": -25}.get(kind, 0)), 0, 0)
     if kind.startswith("run"):                    # the film's run seen from the torso: lean 20 + swing 42 -> thighs +62 / -22
         f_, b_ = (62, -22) if kind == "run" else (76, -30)        # "runx": a wider stride, for margin
         j["Left Leg"].rotation_euler = (math.radians(f_), 0, 0)
@@ -112,7 +114,9 @@ ROWS = (("front", "stand", 0), ("tq", "stand", 38), ("side", "stand", 90), ("bac
         ("arms45", "arms45", 0), ("arms60", "arms60", 0), ("arms", "arms", 0), ("raise", "raise", 0), ("raisetq", "raise", 38),
         ("arms90", "arms90", 0), ("arms110", "arms110", 0), ("sitfront", "sit", 0),
         ("runfront", "run", 0), ("runtq", "run", 38), ("runside", "run", 90), ("runxfront", "runx", 0), ("runxtq", "runx", 38),
-        ("runxside", "runx", 90), ("sittq", "sit", 38), ("sitside", "sit", 90))
+        ("runxside", "runx", 90), ("sittq", "sit", 38), ("sitside", "sit", 90),
+        ("arms120", "arms120", 0), ("arms120tq", "arms120", 38), ("upside", "lookup", 90), ("uptq", "lookup", 38),
+        ("downside", "lookdown", 90), ("downtq", "lookdown", 38))
 ONLY = os.environ.get("GREY_ROWS", "").split(",") if os.environ.get("GREY_ROWS") else None    # e.g. GREY_ROWS=arms60,raise
 for vn, kind, az in ROWS:
     if ONLY and vn not in ONLY:
