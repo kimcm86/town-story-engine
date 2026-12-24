@@ -123,8 +123,8 @@ def whiskers(rows, col, thick=0.042):
     """Whiskers (2026-12-24, CEO wish for miso and tavi; CEO: the first ones were "too thick"): three fine strokes on
     each cheek, outside the mouth corners and below the eyes, fanned a little. Each lies along the cheek and stands
     off the face toward the tip (a straight stick from the cheek dived into the head and vanished): evenly thin, a fine tapered tip, a gentle upward curve. Fixed to the head.
-    rows: (root x, root z, length, tip up in degrees). K3D_WHISK = thickness as a share of the first build (0.042)."""
-    th = thick * float(os.environ.get("K3D_WHISK", 0.45))
+    rows: (root x, root z, length, tip up in degrees). K3D_WHISK = thickness as a share of the first build (0.042); CEO chose 30 %."""
+    th = thick * float(os.environ.get("K3D_WHISK", 0.30))
     out = []
     for sx in (-1, 1):
         for i, (x, z, ln, up) in enumerate(rows):
