@@ -133,6 +133,10 @@ class FaceCtl:
             if d_ < 0:                             # wide-awake eyes (mellow, -14): the extra opening fades out as the lids
                 d_ *= max(0.0, min(1.0, (up - lo - 1.0) / 30.0))   # come together, or a shut-eye laugh never shuts (a white
             up -= d_                               # slit stayed open and the socket ring showed under it)
+        if lo > -25 and up > lo:                   # a laugh that shuts the eyes pushes the lower lid up: the upper lid must
+            r_ = min(1.0, (lo + 25) / 30.0)        # come down to meet it, or an arc of white stays above it for a frame or
+            lo = min(lo, -5.0)                     # two (nubi, 2026-12-24)
+            up += r_ * (lo - up)
         up, lo = up * self.lid_scale, lo * self.lid_scale
         wink = v[10] if len(v) > 10 else 0.0       # acting kit: + shuts the R eye, - the L eye (0..1)
         for sd, sx in (("L", -1), ("R", 1)):
