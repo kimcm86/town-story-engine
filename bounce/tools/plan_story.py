@@ -640,7 +640,11 @@ def sit_on_prop(S, a, t, pr, k, at, face=None, seated=False):
                   "head.nod": SI.P["head_rest"]})
         done = t
     else:
-        done = SI.sit(a, t, seat=dict(x=x0, y=y0, yaw=yaw0, h=h, box=False), scene=S, face=face)
+        far = math.hypot(x0 - a.value("root.x", t), y0 - a.value("root.y", t))
+        seat = dict(x=x0, y=y0, yaw=yaw0, h=h, box=False)
+        if far > 1.3:                                       # stepping in from beside the prop: the way onto the seat
+            seat["drop_fr"] = round(far / 0.4)              # takes longer (at most 0.4 studs a frame on average)
+        done = SI.sit(a, t, seat=seat, scene=S, face=face)
 
     @a.layer
     def _ride(actor, tt):
@@ -648,7 +652,23 @@ def sit_on_prop(S, a, t, pr, k, at, face=None, seated=False):
             return {}
         x, y, z, yaw = _seat_world(pr, k, tt, at)
         return {"root.x": x - x0, "root.y": y - y0, "root.z": z - z0, "root.yaw": yaw - yaw0}
+    # a "follow" camera rides along with the sitter: the ride is a layer, which the keyed root does not show
+    a.ride_fn = lambda tt: tuple(p - q for p, q in zip(_seat_world(pr, k, max(tt, t), at)[:3], (x0, y0, z0)))
     return done
+
+
+def _path_pos(keys, t):
+    """(x, y, z) of a baked prop path [(t, x, y, yaw, z, ...), ...] at time t (linear between keys)."""
+    if t <= keys[0][0]:
+        k = keys[0]
+        return (k[1], k[2], k[4] if len(k) > 4 else 0.0)
+    for a_, b_ in zip(keys, keys[1:]):
+        if t <= b_[0]:
+            q = (t - a_[0]) / max(1e-9, b_[0] - a_[0])
+            za, zb = (a_[4] if len(a_) > 4 else 0.0), (b_[4] if len(b_) > 4 else 0.0)
+            return (a_[1] + (b_[1] - a_[1]) * q, a_[2] + (b_[2] - a_[2]) * q, za + (zb - za) * q)
+    k = keys[-1]
+    return (k[1], k[2], k[4] if len(k) > 4 else 0.0)
 
 
 def hold_item(a, item, t0, t1):
@@ -1065,6 +1085,17 @@ def build_beat(plan, i):
                 SI.sit_idle(a, done, at(d["until"]) if "until" in d else dur)
                 reactions.append((t, a))
                 continue
+            if on == "floor" and d.get("seated"):    # {"on": "floor", "seated": true}: the beat opens with the friend
+                SI.use_hip_pivot(a)                  # already sitting on the ground (sat down in the beat before)
+                sp_ = SI.P["sit_pitch"]
+                if d.get("face"):
+                    a.face(max(0.0, t - F), d["face"])
+                a.key(t, {"root.z": 0.0, "torso.pitch": sp_, "legs.swing": 90 + sp_, "legs.twist": -SI.P["leg_splay"],
+                          "legs.raise": 0, "arms.raise": SI.P["sit_arms_raise"], "arms.swing": SI.P["sit_arms_swing"],
+                          "head.nod": SI.P["head_rest"]})
+                SI.sit_idle(a, t, at(d["until"]) if "until" in d else dur)
+                reactions.append((t, a))
+                continue
             if on == "floor":
                 st_ = dict(h=0.0)
             else:
@@ -1404,6 +1435,12 @@ def build_beat(plan, i):
                         pn = n[5:].lower()
                         for pr in S.props:
                             if pn in ((pr.get("name") or "").lower(), (pr.get("prop") or "").lower()):
+                                if pr.get("path") and (sh.get("follow") or at(sh.get("at", 0.0)) > 0.06):
+                                    # a moving prop (the empty sled): frame it where it is when the shot starts,
+                                    # and a "follow" shot rides along with it
+                                    fn = lambda tt, _k=pr["path"]: _path_pos(_k, tt)
+                                    return dict(pos=fn(at(sh.get("at", 0.0))), size=pr["size"], yaw=pr.get("yaw", 0),
+                                                pos_fn=fn)
                                 return dict(pos=pr["pos"], size=pr["size"], yaw=pr.get("yaw", 0))
                         raise ValueError("beat %d: shot on unknown prop %r" % (i, n))
                     return actors[n]
@@ -1526,7 +1563,14 @@ def _kids_cam(S, sh, t, t_end, subj, actors, at):
             ys = [lead.value("root.y", tt + k) for k in (-0.06, 0.0, 0.06)]
             return sum(xs) / 3, sum(ys) / 3
         p0 = path(t)
-        R.off(lambda tt: dict(dx=path(tt)[0] - p0[0], dy=path(tt)[1] - p0[1]))
+        if getattr(lead, "ride_fn", None):               # sitting on a moving prop seat (sled): follow the ride, with
+            r0 = lead.ride_fn(t)                         # its height (the keyed root stands still on the seat)
+            R.off(lambda tt: dict(zip(("dx", "dy", "dz"), (p - q for p, q in zip(lead.ride_fn(tt), r0)))))
+        else:
+            R.off(lambda tt: dict(dx=path(tt)[0] - p0[0], dy=path(tt)[1] - p0[1]))
+    elif sh.get("follow") and subs and isinstance(subs[0], dict) and subs[0].get("pos_fn"):      # a moving prop
+        fn_, q0 = subs[0]["pos_fn"], subs[0]["pos_fn"](t)
+        R.off(lambda tt: dict(zip(("dx", "dy", "dz"), (p - q for p, q in zip(fn_(tt), q0)))))
     cam.info = dict(t=t, kind="shot", subjects=[x for x in subs if C._is_actor(x)], frame=v0, fg=None,
                     waive=waive + (["BLOCK"] if sh.get("pass_by") else []))
     return cam

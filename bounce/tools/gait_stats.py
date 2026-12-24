@@ -43,7 +43,12 @@ def feet(bake, who):
         fp = anim.foot_points(st["joints"], av, st.get("bend"))
         if fp is None:
             return None
-        out.append({leg: {k: _world(st, q) for k, q in fp[leg].items()} for leg in ("Left Leg", "Right Leg")})
+        fl = 0.0                                           # a raised floor (plan "climb": walking up a hill): the bake
+        for q in st.get("feet", ()):                       # carries its height as the 5th value of each foot
+            if len(q) > 4:
+                fl = q[4]
+        out.append({leg: {k: (lambda p: (p[0], p[1], p[2] - fl))(_world(st, q)) for k, q in fp[leg].items()}
+                    for leg in ("Left Leg", "Right Leg")})
     return out
 
 

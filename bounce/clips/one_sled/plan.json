@@ -1,203 +1,4729 @@
 {
-  "cast": {},
-  "beats": [
+ "cast": {
+  "tavi": "tavi",
+  "pipo": "pipo",
+  "miso": "miso"
+ },
+ "heights": true,
+ "acting": true,
+ "motion": "smooth",
+ "look": "toon3d",
+ "title": "One Sled, Three Friends",
+ "arm_table": true,
+ "beats": [
+  {
+   "text": "Whoosh! Tavi slides down the snowy hill!",
+   "set": "kids_snow_hill",
+   "life": [
+    0,
+    0
+   ],
+   "place": {
+    "tavi": [
+     18.95,
+     -30.38,
+     21.8
+    ],
+    "pipo": [
+     2.9,
+     -5.2,
+     -45
+    ],
+    "miso": [
+     14.3,
+     -6.6,
+     50
+    ]
+   },
+   "do": [
     {
-      "text": "Whoosh!",
-      "set": "baseplate",
-      "place": {},
-      "do": []
+     "who": "tavi",
+     "do": "sit",
+     "on": "sled2",
+     "seated": true,
+     "at": 0
     },
     {
-      "text": "Tavi slides down the snowy hill!",
-      "set": "baseplate",
-      "place": {},
-      "do": []
+     "who": "tavi",
+     "do": "face",
+     "face": "joy_open",
+     "at": 0
     },
     {
-      "text": "\"Again, again!\"",
-      "set": "baseplate",
-      "place": {},
-      "do": []
+     "who": "tavi",
+     "do": "pose",
+     "pose": {
+      "arms.raise": [
+       60,
+       60
+      ]
+     },
+     "at": 0.02,
+     "keep": true
     },
     {
-      "text": "laughs Tavi.",
-      "set": "baseplate",
-      "place": {},
-      "do": []
+     "who": "tavi",
+     "do": "pose",
+     "pose": {
+      "arms.raise": [
+       20,
+       20
+      ]
+     },
+     "at": 1.9,
+     "keep": true
     },
     {
-      "text": "But there is only one sled.",
-      "set": "baseplate",
-      "place": {},
-      "do": []
+     "who": "pipo",
+     "do": "face",
+     "face": "happy",
+     "at": 0
     },
     {
-      "text": "\"My turn!\"",
-      "set": "baseplate",
-      "place": {},
-      "do": []
+     "who": "miso",
+     "do": "face",
+     "face": "happy",
+     "at": 0
     },
     {
-      "text": "says Pipo.",
-      "set": "baseplate",
-      "place": {},
-      "do": []
+     "who": "pipo",
+     "do": "look_at",
+     "target": "tavi",
+     "at": 0
     },
     {
-      "text": "\"No, my turn!\"",
-      "set": "baseplate",
-      "place": {},
-      "do": []
+     "who": "miso",
+     "do": "look_at",
+     "target": "tavi",
+     "at": 0
     },
     {
-      "text": "says Miso.",
-      "set": "baseplate",
-      "place": {},
-      "do": []
+     "who": "pipo",
+     "do": "hop",
+     "at": 1.55
     },
     {
-      "text": "Pull, pull, pull!",
-      "set": "baseplate",
-      "place": {},
-      "do": []
-    },
-    {
-      "text": "Everyone pulls.",
-      "set": "baseplate",
-      "place": {},
-      "do": []
-    },
-    {
-      "text": "Oops!",
-      "set": "baseplate",
-      "place": {},
-      "do": []
-    },
-    {
-      "text": "The sled slides away all by itself!",
-      "set": "baseplate",
-      "place": {},
-      "do": []
-    },
-    {
-      "text": "It slides, slides, slides, right to the snowman.",
-      "set": "baseplate",
-      "place": {},
-      "do": []
-    },
-    {
-      "text": "Now nobody can slide.",
-      "set": "baseplate",
-      "place": {},
-      "do": []
-    },
-    {
-      "text": "Pipo sits down and feels sad.",
-      "set": "baseplate",
-      "place": {},
-      "do": []
-    },
-    {
-      "text": "\"Sorry, Pipo,\" says Tavi.",
-      "set": "baseplate",
-      "place": {},
-      "do": []
-    },
-    {
-      "text": "\"You go first.\"",
-      "set": "baseplate",
-      "place": {},
-      "do": []
-    },
-    {
-      "text": "They all pull the sled up the hill.",
-      "set": "baseplate",
-      "place": {},
-      "do": []
-    },
-    {
-      "text": "Pull, pull, pull!",
-      "set": "baseplate",
-      "place": {},
-      "do": []
-    },
-    {
-      "text": "Together, it is easy!",
-      "set": "baseplate",
-      "place": {},
-      "do": []
-    },
-    {
-      "text": "Pipo sits on the sled and looks back.",
-      "set": "baseplate",
-      "place": {},
-      "do": []
-    },
-    {
-      "text": "\"Look!\"",
-      "set": "baseplate",
-      "place": {},
-      "do": []
-    },
-    {
-      "text": "says Pipo.",
-      "set": "baseplate",
-      "place": {},
-      "do": []
-    },
-    {
-      "text": "\"Room for three!\"",
-      "set": "baseplate",
-      "place": {},
-      "do": []
-    },
-    {
-      "text": "Squeeze, squeeze, squeeze!",
-      "set": "baseplate",
-      "place": {},
-      "do": []
-    },
-    {
-      "text": "One, two, three friends!",
-      "set": "baseplate",
-      "place": {},
-      "do": []
-    },
-    {
-      "text": "Whoosh!",
-      "set": "baseplate",
-      "place": {},
-      "do": []
-    },
-    {
-      "text": "They all slide down together!",
-      "set": "baseplate",
-      "place": {},
-      "do": []
-    },
-    {
-      "text": "They stop in soft snow and laugh.",
-      "set": "baseplate",
-      "place": {},
-      "do": []
-    },
-    {
-      "text": "\"Again, again!\"",
-      "set": "baseplate",
-      "place": {},
-      "do": []
-    },
-    {
-      "text": "they all cheer.",
-      "set": "baseplate",
-      "place": {},
-      "do": []
-    },
-    {
-      "text": "Sharing makes every ride more fun!",
-      "set": "baseplate",
-      "place": {},
-      "do": []
+     "who": "pipo",
+     "do": "face",
+     "face": "happy",
+     "at": 1.62
     }
-  ]
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": "tavi",
+     "world_az": true,
+     "cam": "zoom_out",
+     "name": "S01",
+     "ko": "타비 정면 비스듬히 · 내려오는 썰매를 따라가며 줌아웃",
+     "why": "",
+     "size": 0.36,
+     "to_size": 0.18,
+     "az": 4,
+     "el": 7,
+     "follow": true,
+     "pass_by": true,
+     "ok": [
+      "EDGE",
+      "BLOCK",
+      "TINY"
+     ]
+    }
+   ],
+   "props": [
+    {
+     "prop": "sled",
+     "name": "sled",
+     "pos": [
+      18.95,
+      -30.38,
+      5.26
+     ],
+     "yaw": 21.8,
+     "path": [
+      [
+       0.0,
+       18.95,
+       -30.38,
+       21.8,
+       5.26,
+       -16.1
+      ],
+      [
+       0.125,
+       17.9,
+       -27.75,
+       21.8,
+       4.38,
+       -19.0
+      ],
+      [
+       0.25,
+       16.85,
+       -25.12,
+       21.8,
+       3.39,
+       -20.2
+      ],
+      [
+       0.375,
+       15.8,
+       -22.5,
+       21.8,
+       2.37,
+       -20.0
+      ],
+      [
+       0.5,
+       14.75,
+       -19.88,
+       21.8,
+       1.41,
+       -18.2
+      ],
+      [
+       0.625,
+       13.7,
+       -17.25,
+       21.8,
+       0.64,
+       -13.5
+      ],
+      [
+       0.75,
+       12.65,
+       -14.62,
+       21.8,
+       0.23,
+       -4.1
+      ],
+      [
+       0.875,
+       11.6,
+       -12.0,
+       21.8,
+       0.05,
+       0.0
+      ],
+      [
+       1.5,
+       9.4,
+       -6.3,
+       30.0,
+       0.05,
+       0
+      ],
+      [
+       1.875,
+       8.0,
+       -3.0,
+       50.0,
+       0.05,
+       0
+      ]
+     ],
+     "smooth": true,
+     "from": "moving"
+    }
+   ],
+   "mouths": [
+    [
+     "tavi",
+     "joy_open",
+     0,
+     "end",
+     "laughs all the way down"
+    ]
+   ],
+   "feel": "신난다!",
+   "act_ko": "타비가 썰매를 타고 언덕을 쌩 내려와 마당에서 옆으로 미끄러지며 멈춘다. 피포와 미소가 기다리며 본다"
+  },
+  {
+   "text": "\"Again, again!\" laughs Tavi.",
+   "set": "kids_snow_hill",
+   "life": [
+    0,
+    0
+   ],
+   "place": {
+    "tavi": [
+     8.0,
+     -3.0,
+     50.0
+    ],
+    "pipo": [
+     2.9,
+     -5.2,
+     -45
+    ],
+    "miso": [
+     14.3,
+     -6.6,
+     50
+    ]
+   },
+   "do": [
+    {
+     "who": "tavi",
+     "do": "sit",
+     "on": "sled2",
+     "seated": true,
+     "at": 0
+    },
+    {
+     "who": "tavi",
+     "do": "face",
+     "face": "talk",
+     "at": 0
+    },
+    {
+     "who": "tavi",
+     "do": "face",
+     "face": "joy_open",
+     "at": "w2"
+    },
+    {
+     "who": "tavi",
+     "do": "face",
+     "face": "happy",
+     "at": "w3+0.3"
+    },
+    {
+     "who": "tavi",
+     "do": "pose",
+     "pose": {
+      "arms.raise": [
+       78,
+       78
+      ]
+     },
+     "at": 0.05,
+     "keep": true
+    },
+    {
+     "who": "tavi",
+     "do": "pose",
+     "pose": {
+      "arms.raise": [
+       40,
+       40
+      ]
+     },
+     "at": "w1-0.05",
+     "keep": true
+    },
+    {
+     "who": "tavi",
+     "do": "pose",
+     "pose": {
+      "arms.raise": [
+       78,
+       78
+      ]
+     },
+     "at": "w1+0.12",
+     "keep": true
+    },
+    {
+     "who": "tavi",
+     "do": "pose",
+     "pose": {
+      "arms.raise": [
+       0,
+       0
+      ]
+     },
+     "at": "w3",
+     "keep": true
+    },
+    {
+     "who": "pipo",
+     "do": "face",
+     "face": "happy",
+     "at": 0
+    },
+    {
+     "who": "miso",
+     "do": "face",
+     "face": "happy",
+     "at": 0
+    },
+    {
+     "who": "pipo",
+     "do": "look_at",
+     "target": "prop:sled",
+     "at": "w2"
+    },
+    {
+     "who": "miso",
+     "do": "look_at",
+     "target": "prop:sled",
+     "at": "w2+0.15"
+    },
+    {
+     "who": "tavi",
+     "do": "look_at",
+     "target": "pipo",
+     "at": "w2",
+     "then": "miso",
+     "until": "w3"
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": "tavi",
+     "world_az": true,
+     "cam": "zoom_in",
+     "name": "S02",
+     "ko": "타비 가슴 위 · 조금 낮게 · 천천히 줌인",
+     "why": "",
+     "size": 0.47,
+     "to_size": 0.52,
+     "side": -0.06,
+     "az": 8,
+     "el": 3,
+     "pass_by": true,
+     "ok": [
+      "EDGE",
+      "BLOCK"
+     ]
+    }
+   ],
+   "props": [
+    {
+     "prop": "sled",
+     "name": "sled",
+     "pos": [
+      8.0,
+      -3.0,
+      0.05
+     ],
+     "yaw": 50.0
+    }
+   ],
+   "mouths": [
+    [
+     "tavi",
+     "talk",
+     0,
+     "w2",
+     "says: Again, again!"
+    ],
+    [
+     "tavi",
+     "joy_open",
+     "w2",
+     "w3+0.3",
+     "laughs"
+    ]
+   ],
+   "feel": "또 타고 싶어!",
+   "act_ko": "타비가 썰매에 앉은 채 두 팔을 번쩍 들고 \"또, 또!\" 하며 웃는다"
+  },
+  {
+   "text": "But there is only one sled.",
+   "set": "kids_snow_hill",
+   "life": [
+    0,
+    0
+   ],
+   "place": {
+    "tavi": [
+     8.0,
+     -3.0,
+     50.0
+    ],
+    "pipo": [
+     2.9,
+     -5.2,
+     -45
+    ],
+    "miso": [
+     14.3,
+     -6.6,
+     50
+    ]
+   },
+   "do": [
+    {
+     "who": "tavi",
+     "do": "sit",
+     "on": "sled2",
+     "seated": true,
+     "at": 0
+    },
+    {
+     "who": "tavi",
+     "do": "face",
+     "face": "happy",
+     "at": 0
+    },
+    {
+     "who": "pipo",
+     "do": "face",
+     "face": "happy",
+     "at": 0
+    },
+    {
+     "who": "miso",
+     "do": "face",
+     "face": "happy",
+     "at": 0
+    },
+    {
+     "who": "pipo",
+     "do": "focus",
+     "on": "prop:sled",
+     "at": 0
+    },
+    {
+     "who": "pipo",
+     "do": "lean_in",
+     "to": [
+      8.0,
+      -3.0
+     ],
+     "at": "w3",
+     "face": "wide"
+    },
+    {
+     "who": "miso",
+     "do": "lean_in",
+     "to": [
+      8.0,
+      -3.0
+     ],
+     "at": "w3+0.2",
+     "face": "wide"
+    },
+    {
+     "who": "tavi",
+     "do": "look_at",
+     "target": "pipo",
+     "at": "w2",
+     "then": "miso",
+     "until": "w4"
+    },
+    {
+     "who": "tavi",
+     "do": "worry",
+     "at": "w4",
+     "hands": false
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": {
+      "x": 8.0,
+      "y": -3.3
+     },
+     "world_az": true,
+     "cam": "hold",
+     "name": "S03",
+     "ko": "셋과 썰매 한 화면 · 조금 위에서 · 가운데 썰매 하나",
+     "why": "",
+     "size": 0.2,
+     "height": "high",
+     "az": 24,
+     "el": 16,
+     "pass_by": true,
+     "ok": [
+      "EDGE",
+      "BLOCK",
+      "TINY"
+     ]
+    }
+   ],
+   "props": [
+    {
+     "prop": "sled",
+     "name": "sled",
+     "pos": [
+      8.0,
+      -3.0,
+      0.05
+     ],
+     "yaw": 50.0
+    }
+   ],
+   "mouths": [],
+   "feel": "어, 썰매가 하나뿐이네",
+   "act_ko": "피포와 미소가 양쪽에서 썰매 쪽으로 몸을 기울여 본다. 타비는 둘을 번갈아 보고 조금 걱정한다"
+  },
+  {
+   "text": "\"My turn!\" says Pipo.",
+   "set": "kids_snow_hill",
+   "life": [
+    0,
+    0
+   ],
+   "place": {
+    "tavi": [
+     8.0,
+     -3.0,
+     50.0
+    ],
+    "pipo": [
+     1.3,
+     -1.6,
+     -100
+    ],
+    "miso": [
+     14.3,
+     -6.6,
+     50
+    ]
+   },
+   "do": [
+    {
+     "who": "tavi",
+     "do": "sit",
+     "on": "sled2",
+     "seated": true,
+     "at": 0
+    },
+    {
+     "who": "tavi",
+     "do": "face",
+     "face": "wide",
+     "at": 0
+    },
+    {
+     "who": "tavi",
+     "do": "look_at",
+     "target": "pipo",
+     "at": 0
+    },
+    {
+     "who": "miso",
+     "do": "face",
+     "face": "wide",
+     "at": 0
+    },
+    {
+     "who": "miso",
+     "do": "look_at",
+     "target": "pipo",
+     "at": 0.1
+    },
+    {
+     "who": "pipo",
+     "do": "face",
+     "face": "talk",
+     "at": 0
+    },
+    {
+     "who": "pipo",
+     "do": "face",
+     "face": "determined",
+     "at": "w2"
+    },
+    {
+     "who": "pipo",
+     "do": "pose",
+     "pose": {
+      "arms.swing": [
+       62,
+       62
+      ],
+      "torso.pitch": 8
+     },
+     "at": 0.02,
+     "keep": true
+    },
+    {
+     "who": "pipo",
+     "do": "pose",
+     "pose": {
+      "arms.swing": [
+       48,
+       48
+      ],
+      "torso.pitch": -12
+     },
+     "at": 0.3,
+     "keep": true
+    },
+    {
+     "who": "pipo",
+     "do": "look_at",
+     "target": "tavi",
+     "at": 0
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": "pipo",
+     "world_az": true,
+     "cam": "hold",
+     "name": "S04",
+     "ko": "피포 가슴 위 · 썰매 앞머리를 잡아당김",
+     "why": "",
+     "size": 0.42,
+     "az": -42,
+     "el": 4,
+     "pass_by": true,
+     "ok": [
+      "EDGE",
+      "BLOCK"
+     ]
+    }
+   ],
+   "props": [
+    {
+     "prop": "sled",
+     "name": "sled",
+     "pos": [
+      8.0,
+      -3.0,
+      0.05
+     ],
+     "yaw": 50.0,
+     "path": [
+      [
+       0.0,
+       8.0,
+       -3.0,
+       50.0,
+       0.05,
+       0
+      ],
+      [
+       0.25,
+       8.0,
+       -3.0,
+       50.0,
+       0.05,
+       0
+      ],
+      [
+       0.625,
+       7.6,
+       -2.7,
+       72.0,
+       0.05,
+       0
+      ],
+      [
+       9,
+       7.6,
+       -2.7,
+       72.0,
+       0.05,
+       0
+      ]
+     ],
+     "smooth": true
+    }
+   ],
+   "mouths": [
+    [
+     "pipo",
+     "talk",
+     0,
+     "w2",
+     "says: My turn!"
+    ]
+   ],
+   "feel": "내 차례야!",
+   "act_ko": "피포가 썰매 앞머리를 두 손으로 잡고 몸을 뒤로 젖혀 당긴다. 썰매가 피포 쪽으로 돌아간다"
+  },
+  {
+   "text": "\"No, my turn!\" says Miso.",
+   "set": "kids_snow_hill",
+   "life": [
+    0,
+    0
+   ],
+   "place": {
+    "tavi": [
+     7.6,
+     -2.7,
+     72.0
+    ],
+    "pipo": [
+     1.3,
+     -1.6,
+     -100
+    ],
+    "miso": [
+     13.7,
+     -2.6,
+     95
+    ]
+   },
+   "do": [
+    {
+     "who": "tavi",
+     "do": "sit",
+     "on": "sled2",
+     "seated": true,
+     "at": 0
+    },
+    {
+     "who": "tavi",
+     "do": "face",
+     "face": "worried",
+     "at": 0
+    },
+    {
+     "who": "tavi",
+     "do": "look_at",
+     "target": "miso",
+     "at": 0
+    },
+    {
+     "who": "pipo",
+     "do": "face",
+     "face": "determined",
+     "at": 0
+    },
+    {
+     "who": "pipo",
+     "do": "look_at",
+     "target": "miso",
+     "at": 0.1
+    },
+    {
+     "who": "pipo",
+     "do": "pose",
+     "pose": {
+      "arms.swing": [
+       48,
+       48
+      ],
+      "torso.pitch": -12
+     },
+     "at": 0,
+     "keep": true
+    },
+    {
+     "who": "miso",
+     "do": "face",
+     "face": "talk",
+     "at": 0
+    },
+    {
+     "who": "miso",
+     "do": "face",
+     "face": "determined",
+     "at": "w3"
+    },
+    {
+     "who": "miso",
+     "do": "pose",
+     "pose": {
+      "arms.swing": [
+       62,
+       62
+      ],
+      "torso.pitch": 8
+     },
+     "at": 0.02,
+     "keep": true
+    },
+    {
+     "who": "miso",
+     "do": "pose",
+     "pose": {
+      "arms.swing": [
+       48,
+       48
+      ],
+      "torso.pitch": -12
+     },
+     "at": 0.45,
+     "keep": true
+    },
+    {
+     "who": "miso",
+     "do": "look_at",
+     "target": "pipo",
+     "at": 0
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": "miso",
+     "world_az": true,
+     "cam": "hold",
+     "name": "S05",
+     "ko": "미소 가슴 위 · 썰매 꼬리를 잡아당김",
+     "why": "",
+     "size": 0.42,
+     "az": 42,
+     "el": 4,
+     "pass_by": true,
+     "ok": [
+      "EDGE",
+      "BLOCK"
+     ]
+    }
+   ],
+   "props": [
+    {
+     "prop": "sled",
+     "name": "sled",
+     "pos": [
+      7.6,
+      -2.7,
+      0.05
+     ],
+     "yaw": 72.0,
+     "path": [
+      [
+       0.0,
+       7.6,
+       -2.7,
+       72.0,
+       0.05,
+       0
+      ],
+      [
+       0.375,
+       7.6,
+       -2.7,
+       72.0,
+       0.05,
+       0
+      ],
+      [
+       0.75,
+       7.2,
+       -2.4,
+       95.0,
+       0.05,
+       0
+      ],
+      [
+       9,
+       7.2,
+       -2.4,
+       95.0,
+       0.05,
+       0
+      ]
+     ],
+     "smooth": true
+    }
+   ],
+   "mouths": [
+    [
+     "miso",
+     "talk",
+     0,
+     "w3",
+     "says: No, my turn!"
+    ]
+   ],
+   "feel": "아니야, 내 차례야!",
+   "act_ko": "미소가 썰매 꼬리를 잡아당긴다. 썰매가 다시 돌아간다. 가운데 타비는 난처하다"
+  },
+  {
+   "text": "Pull, pull, pull! Everyone pulls.",
+   "set": "kids_snow_hill",
+   "life": [
+    0,
+    0
+   ],
+   "place": {
+    "pipo": [
+     1.3,
+     -1.6,
+     -100
+    ],
+    "miso": [
+     13.7,
+     -2.6,
+     95
+    ],
+    "tavi": [
+     7.4,
+     -5.2,
+     5
+    ]
+   },
+   "do": [
+    {
+     "who": "tavi",
+     "do": "face",
+     "face": "determined",
+     "at": 0
+    },
+    {
+     "who": "pipo",
+     "do": "face",
+     "face": "determined",
+     "at": 0
+    },
+    {
+     "who": "miso",
+     "do": "face",
+     "face": "determined",
+     "at": 0
+    },
+    {
+     "who": "pipo",
+     "do": "pose",
+     "pose": {
+      "arms.swing": [
+       60,
+       60
+      ],
+      "torso.pitch": 4
+     },
+     "at": 0,
+     "keep": true
+    },
+    {
+     "who": "pipo",
+     "do": "pose",
+     "pose": {
+      "arms.swing": [
+       46,
+       46
+      ],
+      "torso.pitch": -14
+     },
+     "at": "w0+0.00",
+     "keep": true
+    },
+    {
+     "who": "pipo",
+     "do": "pose",
+     "pose": {
+      "arms.swing": [
+       60,
+       60
+      ],
+      "torso.pitch": 4
+     },
+     "at": "w0+0.17",
+     "keep": true
+    },
+    {
+     "who": "pipo",
+     "do": "pose",
+     "pose": {
+      "arms.swing": [
+       46,
+       46
+      ],
+      "torso.pitch": -14
+     },
+     "at": "w1+0.00",
+     "keep": true
+    },
+    {
+     "who": "pipo",
+     "do": "pose",
+     "pose": {
+      "arms.swing": [
+       60,
+       60
+      ],
+      "torso.pitch": 4
+     },
+     "at": "w1+0.17",
+     "keep": true
+    },
+    {
+     "who": "pipo",
+     "do": "pose",
+     "pose": {
+      "arms.swing": [
+       46,
+       46
+      ],
+      "torso.pitch": -14
+     },
+     "at": "w2+0.00",
+     "keep": true
+    },
+    {
+     "who": "pipo",
+     "do": "pose",
+     "pose": {
+      "arms.swing": [
+       60,
+       60
+      ],
+      "torso.pitch": 4
+     },
+     "at": "w2+0.17",
+     "keep": true
+    },
+    {
+     "who": "pipo",
+     "do": "pose",
+     "pose": {
+      "arms.swing": [
+       46,
+       46
+      ],
+      "torso.pitch": -14
+     },
+     "at": "w3+0.00",
+     "keep": true
+    },
+    {
+     "who": "pipo",
+     "do": "pose",
+     "pose": {
+      "arms.swing": [
+       60,
+       60
+      ],
+      "torso.pitch": 4
+     },
+     "at": "w3+0.17",
+     "keep": true
+    },
+    {
+     "who": "pipo",
+     "do": "pose",
+     "pose": {
+      "arms.swing": [
+       46,
+       46
+      ],
+      "torso.pitch": -14
+     },
+     "at": "w4+0.00",
+     "keep": true
+    },
+    {
+     "who": "pipo",
+     "do": "pose",
+     "pose": {
+      "arms.swing": [
+       60,
+       60
+      ],
+      "torso.pitch": 4
+     },
+     "at": "w4+0.17",
+     "keep": true
+    },
+    {
+     "who": "miso",
+     "do": "pose",
+     "pose": {
+      "arms.swing": [
+       60,
+       60
+      ],
+      "torso.pitch": 4
+     },
+     "at": 0,
+     "keep": true
+    },
+    {
+     "who": "miso",
+     "do": "pose",
+     "pose": {
+      "arms.swing": [
+       46,
+       46
+      ],
+      "torso.pitch": -14
+     },
+     "at": "w0+0.06",
+     "keep": true
+    },
+    {
+     "who": "miso",
+     "do": "pose",
+     "pose": {
+      "arms.swing": [
+       60,
+       60
+      ],
+      "torso.pitch": 4
+     },
+     "at": "w0+0.23",
+     "keep": true
+    },
+    {
+     "who": "miso",
+     "do": "pose",
+     "pose": {
+      "arms.swing": [
+       46,
+       46
+      ],
+      "torso.pitch": -14
+     },
+     "at": "w1+0.06",
+     "keep": true
+    },
+    {
+     "who": "miso",
+     "do": "pose",
+     "pose": {
+      "arms.swing": [
+       60,
+       60
+      ],
+      "torso.pitch": 4
+     },
+     "at": "w1+0.23",
+     "keep": true
+    },
+    {
+     "who": "miso",
+     "do": "pose",
+     "pose": {
+      "arms.swing": [
+       46,
+       46
+      ],
+      "torso.pitch": -14
+     },
+     "at": "w2+0.06",
+     "keep": true
+    },
+    {
+     "who": "miso",
+     "do": "pose",
+     "pose": {
+      "arms.swing": [
+       60,
+       60
+      ],
+      "torso.pitch": 4
+     },
+     "at": "w2+0.23",
+     "keep": true
+    },
+    {
+     "who": "miso",
+     "do": "pose",
+     "pose": {
+      "arms.swing": [
+       46,
+       46
+      ],
+      "torso.pitch": -14
+     },
+     "at": "w3+0.06",
+     "keep": true
+    },
+    {
+     "who": "miso",
+     "do": "pose",
+     "pose": {
+      "arms.swing": [
+       60,
+       60
+      ],
+      "torso.pitch": 4
+     },
+     "at": "w3+0.23",
+     "keep": true
+    },
+    {
+     "who": "miso",
+     "do": "pose",
+     "pose": {
+      "arms.swing": [
+       46,
+       46
+      ],
+      "torso.pitch": -14
+     },
+     "at": "w4+0.06",
+     "keep": true
+    },
+    {
+     "who": "miso",
+     "do": "pose",
+     "pose": {
+      "arms.swing": [
+       60,
+       60
+      ],
+      "torso.pitch": 4
+     },
+     "at": "w4+0.23",
+     "keep": true
+    },
+    {
+     "who": "tavi",
+     "do": "pose",
+     "pose": {
+      "arms.swing": [
+       60,
+       60
+      ],
+      "torso.pitch": 4
+     },
+     "at": 0,
+     "keep": true
+    },
+    {
+     "who": "tavi",
+     "do": "pose",
+     "pose": {
+      "arms.swing": [
+       46,
+       46
+      ],
+      "torso.pitch": -14
+     },
+     "at": "w0+0.03",
+     "keep": true
+    },
+    {
+     "who": "tavi",
+     "do": "pose",
+     "pose": {
+      "arms.swing": [
+       60,
+       60
+      ],
+      "torso.pitch": 4
+     },
+     "at": "w0+0.20",
+     "keep": true
+    },
+    {
+     "who": "tavi",
+     "do": "pose",
+     "pose": {
+      "arms.swing": [
+       46,
+       46
+      ],
+      "torso.pitch": -14
+     },
+     "at": "w1+0.03",
+     "keep": true
+    },
+    {
+     "who": "tavi",
+     "do": "pose",
+     "pose": {
+      "arms.swing": [
+       60,
+       60
+      ],
+      "torso.pitch": 4
+     },
+     "at": "w1+0.20",
+     "keep": true
+    },
+    {
+     "who": "tavi",
+     "do": "pose",
+     "pose": {
+      "arms.swing": [
+       46,
+       46
+      ],
+      "torso.pitch": -14
+     },
+     "at": "w2+0.03",
+     "keep": true
+    },
+    {
+     "who": "tavi",
+     "do": "pose",
+     "pose": {
+      "arms.swing": [
+       60,
+       60
+      ],
+      "torso.pitch": 4
+     },
+     "at": "w2+0.20",
+     "keep": true
+    },
+    {
+     "who": "tavi",
+     "do": "pose",
+     "pose": {
+      "arms.swing": [
+       46,
+       46
+      ],
+      "torso.pitch": -14
+     },
+     "at": "w3+0.03",
+     "keep": true
+    },
+    {
+     "who": "tavi",
+     "do": "pose",
+     "pose": {
+      "arms.swing": [
+       60,
+       60
+      ],
+      "torso.pitch": 4
+     },
+     "at": "w3+0.20",
+     "keep": true
+    },
+    {
+     "who": "tavi",
+     "do": "pose",
+     "pose": {
+      "arms.swing": [
+       46,
+       46
+      ],
+      "torso.pitch": -14
+     },
+     "at": "w4+0.03",
+     "keep": true
+    },
+    {
+     "who": "tavi",
+     "do": "pose",
+     "pose": {
+      "arms.swing": [
+       60,
+       60
+      ],
+      "torso.pitch": 4
+     },
+     "at": "w4+0.20",
+     "keep": true
+    },
+    {
+     "who": "pipo",
+     "do": "look_at",
+     "target": "miso",
+     "at": 0
+    },
+    {
+     "who": "miso",
+     "do": "look_at",
+     "target": "pipo",
+     "at": 0
+    },
+    {
+     "who": "tavi",
+     "do": "look_at",
+     "target": "prop:sled",
+     "at": 0
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": {
+      "x": 7.2,
+      "y": -3.0
+     },
+     "world_az": true,
+     "cam": "hold",
+     "name": "S06",
+     "ko": "셋이 썰매를 서로 당김 · 조금 위 비스듬히",
+     "why": "",
+     "size": 0.2,
+     "height": "high",
+     "az": -24,
+     "el": 15,
+     "pass_by": true,
+     "ok": [
+      "EDGE",
+      "BLOCK",
+      "TINY"
+     ]
+    },
+    {
+     "at": "w3",
+     "on": "tavi",
+     "world_az": true,
+     "cam": "hold",
+     "name": "S07",
+     "ko": "낮게 다가가서 · 힘주는 타비 얼굴",
+     "why": "",
+     "size": 0.44,
+     "az": 4,
+     "el": 1,
+     "pass_by": true,
+     "ok": [
+      "EDGE",
+      "BLOCK",
+      "TINY"
+     ]
+    }
+   ],
+   "props": [
+    {
+     "prop": "sled",
+     "name": "sled",
+     "pos": [
+      7.2,
+      -2.4,
+      0.05
+     ],
+     "yaw": 95.0,
+     "path": [
+      [
+       0.0,
+       7.2,
+       -2.4,
+       95.0,
+       0.05,
+       0
+      ],
+      [
+       0.125,
+       6.8500000000000005,
+       -2.4,
+       92.0,
+       0.05,
+       0
+      ],
+      [
+       0.417,
+       7.55,
+       -2.35,
+       98.0,
+       0.05,
+       0
+      ],
+      [
+       0.75,
+       7.2,
+       -2.6999999999999997,
+       95.0,
+       0.05,
+       0
+      ],
+      [
+       1.125,
+       6.8,
+       -2.3,
+       91.0,
+       0.05,
+       0
+      ],
+      [
+       1.583,
+       7.6000000000000005,
+       -2.5,
+       99.0,
+       0.05,
+       0
+      ],
+      [
+       1.875,
+       7.2,
+       -2.4,
+       95.0,
+       0.05,
+       0
+      ]
+     ],
+     "smooth": true
+    }
+   ],
+   "mouths": [],
+   "contacts": [],
+   "still_ok": true,
+   "feel": "내 거야, 내 거야!",
+   "act_ko": "피포는 앞머리, 미소는 꼬리, 타비는 가운데 뒤에서 썰매를 당긴다. \"당겨\" 할 때마다 한 번씩 젖힌다. 썰매가 이리저리 흔들린다"
+  },
+  {
+   "text": "Oops! The sled slides away all by itself!",
+   "set": "kids_snow_hill",
+   "life": [
+    0,
+    0
+   ],
+   "place": {
+    "pipo": [
+     1.3,
+     -1.6,
+     -100
+    ],
+    "miso": [
+     13.7,
+     -2.6,
+     95
+    ],
+    "tavi": [
+     7.4,
+     -5.2,
+     5
+    ]
+   },
+   "do": [
+    {
+     "who": "pipo",
+     "do": "pose",
+     "pose": {
+      "arms.swing": [
+       46,
+       46
+      ],
+      "torso.pitch": -14
+     },
+     "at": 0,
+     "keep": true
+    },
+    {
+     "who": "pipo",
+     "do": "face",
+     "face": "determined",
+     "at": 0
+    },
+    {
+     "who": "pipo",
+     "do": "face",
+     "face": "surprise",
+     "at": 0.05
+    },
+    {
+     "who": "pipo",
+     "do": "backwards",
+     "dist": 1.3,
+     "dur": 0.3,
+     "at": 0.05
+    },
+    {
+     "who": "pipo",
+     "do": "sit",
+     "on": "floor",
+     "at": 0.29
+    },
+    {
+     "who": "pipo",
+     "do": "face",
+     "face": "wide",
+     "at": "w2"
+    },
+    {
+     "who": "pipo",
+     "do": "look_at",
+     "target": "prop:sled",
+     "at": 0.6
+    },
+    {
+     "who": "pipo",
+     "do": "stand",
+     "at": "w4+0.10",
+     "face": "worried"
+    },
+    {
+     "who": "miso",
+     "do": "pose",
+     "pose": {
+      "arms.swing": [
+       46,
+       46
+      ],
+      "torso.pitch": -14
+     },
+     "at": 0,
+     "keep": true
+    },
+    {
+     "who": "miso",
+     "do": "face",
+     "face": "determined",
+     "at": 0
+    },
+    {
+     "who": "miso",
+     "do": "face",
+     "face": "surprise",
+     "at": 0.1
+    },
+    {
+     "who": "miso",
+     "do": "backwards",
+     "dist": 1.3,
+     "dur": 0.3,
+     "at": 0.1
+    },
+    {
+     "who": "miso",
+     "do": "sit",
+     "on": "floor",
+     "at": 0.33999999999999997
+    },
+    {
+     "who": "miso",
+     "do": "face",
+     "face": "wide",
+     "at": "w2"
+    },
+    {
+     "who": "miso",
+     "do": "look_at",
+     "target": "prop:sled",
+     "at": 0.6
+    },
+    {
+     "who": "miso",
+     "do": "stand",
+     "at": "w4+0.20",
+     "face": "worried"
+    },
+    {
+     "who": "tavi",
+     "do": "pose",
+     "pose": {
+      "arms.swing": [
+       46,
+       46
+      ],
+      "torso.pitch": -14
+     },
+     "at": 0,
+     "keep": true
+    },
+    {
+     "who": "tavi",
+     "do": "face",
+     "face": "determined",
+     "at": 0
+    },
+    {
+     "who": "tavi",
+     "do": "face",
+     "face": "surprise",
+     "at": 0.16
+    },
+    {
+     "who": "tavi",
+     "do": "backwards",
+     "dist": 1.3,
+     "dur": 0.3,
+     "at": 0.16
+    },
+    {
+     "who": "tavi",
+     "do": "sit",
+     "on": "floor",
+     "at": 0.4
+    },
+    {
+     "who": "tavi",
+     "do": "face",
+     "face": "wide",
+     "at": "w2"
+    },
+    {
+     "who": "tavi",
+     "do": "look_at",
+     "target": "prop:sled",
+     "at": 0.6
+    },
+    {
+     "who": "tavi",
+     "do": "stand",
+     "at": "w4+0.32",
+     "face": "worried"
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": {
+      "x": 8.1,
+      "y": -3.4
+     },
+     "world_az": true,
+     "cam": "hold",
+     "name": "S08",
+     "ko": "셋이 엉덩방아 · 썰매가 쏙 빠져나감 · 조금 위",
+     "why": "",
+     "size": 0.16,
+     "height": "high",
+     "az": -12,
+     "el": 15,
+     "pass_by": true,
+     "ok": [
+      "EDGE",
+      "BLOCK",
+      "TINY"
+     ]
+    },
+    {
+     "at": "w2",
+     "on": "prop:sled",
+     "world_az": true,
+     "cam": "track_side",
+     "name": "S09",
+     "ko": "혼자 미끄러지는 빈 썰매를 옆에서 따라감",
+     "why": "",
+     "size": 0.085,
+     "az": 22,
+     "el": 9,
+     "follow": true,
+     "pass_by": true,
+     "ok": [
+      "EDGE",
+      "BLOCK",
+      "TINY",
+      "BACK"
+     ]
+    }
+   ],
+   "props": [
+    {
+     "prop": "sled",
+     "name": "sled",
+     "pos": [
+      7.2,
+      -2.4,
+      0.05
+     ],
+     "yaw": 95.0,
+     "path": [
+      [
+       0.0,
+       7.2,
+       -2.4,
+       95.0,
+       0.05,
+       0
+      ],
+      [
+       0.125,
+       7.2,
+       -2.4,
+       95.0,
+       0.05,
+       0
+      ],
+      [
+       0.75,
+       5.394,
+       -2.868,
+       99.0,
+       0.05,
+       0
+      ],
+      [
+       2.875,
+       -0.3250000000000002,
+       -4.35,
+       99.0,
+       0.05,
+       0
+      ]
+     ],
+     "smooth": true,
+     "through": true
+    }
+   ],
+   "mouths": [
+    [
+     "tavi",
+     "surprise",
+     0,
+     "w2",
+     "Oops: the sled slips out of their hands"
+    ],
+    [
+     "pipo",
+     "surprise",
+     0,
+     "w2",
+     "Oops: the sled slips out of their hands"
+    ],
+    [
+     "miso",
+     "surprise",
+     0,
+     "w2",
+     "Oops: the sled slips out of their hands"
+    ]
+   ],
+   "feel": "앗! 놓쳤다!",
+   "act_ko": "셋이 한꺼번에 손을 놓쳐 엉덩방아를 찧는다. 빈 썰매가 서쪽으로 혼자 미끄러져 간다. 셋이 눈이 커져서 본다"
+  },
+  {
+   "text": "It slides, slides, slides, right to the snowman.",
+   "set": "kids_snow_hill",
+   "life": [
+    0,
+    0
+   ],
+   "place": {
+    "tavi": [
+     7.4,
+     -6.5,
+     5
+    ],
+    "pipo": [
+     0.0,
+     -1.4,
+     -100
+    ],
+    "miso": [
+     15.0,
+     -2.5,
+     95
+    ]
+   },
+   "do": [
+    {
+     "who": "tavi",
+     "do": "face",
+     "face": "worried",
+     "at": 0
+    },
+    {
+     "who": "tavi",
+     "do": "run",
+     "to": [
+      2.92,
+      1.62
+     ],
+     "at": 0.1,
+     "speed": 4.2,
+     "start": "stand"
+    },
+    {
+     "who": "tavi",
+     "do": "look_at",
+     "target": "prop:sled",
+     "at": 0
+    },
+    {
+     "who": "miso",
+     "do": "face",
+     "face": "worried",
+     "at": 0
+    },
+    {
+     "who": "miso",
+     "do": "run",
+     "to": [
+      6.25,
+      5.07
+     ],
+     "at": 0.0,
+     "speed": 5.0,
+     "start": "stand"
+    },
+    {
+     "who": "miso",
+     "do": "look_at",
+     "target": "prop:sled",
+     "at": 0
+    },
+    {
+     "who": "pipo",
+     "do": "face",
+     "face": "worried",
+     "at": 0
+    },
+    {
+     "who": "pipo",
+     "do": "look_at",
+     "target": "prop:sled",
+     "at": 0
+    },
+    {
+     "who": "pipo",
+     "do": "turn",
+     "yaw": 80,
+     "dur": 0.5,
+     "at": 0.2
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": "prop:sled",
+     "world_az": true,
+     "cam": "track_front",
+     "name": "S10",
+     "ko": "빈 썰매를 앞에서 따라감 · 뒤에 셋이 일어남",
+     "why": "",
+     "size": 0.09,
+     "az": 75.0,
+     "el": 9,
+     "follow": true,
+     "pass_by": true,
+     "ok": [
+      "EDGE",
+      "BLOCK",
+      "TINY",
+      "BACK"
+     ]
+    },
+    {
+     "at": "w4",
+     "on": {
+      "x": -11.8,
+      "y": -6.1
+     },
+     "world_az": true,
+     "cam": "hold",
+     "name": "S11",
+     "ko": "눈사람 앞 · 썰매가 미끄러져 와서 멈춤",
+     "why": "",
+     "size": 0.26,
+     "az": 38,
+     "el": 6,
+     "pass_by": true,
+     "ok": [
+      "EDGE",
+      "BLOCK",
+      "TINY",
+      "BACK"
+     ]
+    }
+   ],
+   "props": [
+    {
+     "prop": "sled",
+     "name": "sled",
+     "pos": [
+      -0.3250000000000002,
+      -4.35,
+      0.05
+     ],
+     "yaw": 99.0,
+     "path": [
+      [
+       0.0,
+       -0.3250000000000002,
+       -4.35,
+       99.0,
+       0.05,
+       0
+      ],
+      [
+       2.5,
+       -7.85,
+       -6.3,
+       99.0,
+       0.05,
+       0
+      ]
+     ],
+     "smooth": true,
+     "from": "moving"
+    },
+    {
+     "prop": "snowman",
+     "name": "snowman",
+     "pos": [
+      -15.0,
+      -6.5,
+      0
+     ],
+     "yaw": -70
+    }
+   ],
+   "mouths": [],
+   "still_ok": true,
+   "feel": "어어, 저기까지 가네...",
+   "act_ko": "빈 썰매가 쭉 미끄러져 눈사람 바로 앞에서 멈춘다. 뒤에서 셋이 일어나 몇 걸음 따라오다 멈춘다"
+  },
+  {
+   "text": "Now nobody can slide.",
+   "set": "kids_snow_hill",
+   "life": [
+    0,
+    0
+   ],
+   "place": {
+    "pipo": [
+     0.0,
+     -1.4,
+     80
+    ],
+    "tavi": [
+     2.92,
+     1.62,
+     84
+    ],
+    "miso": [
+     6.25,
+     5.07,
+     88
+    ]
+   },
+   "do": [
+    {
+     "who": "pipo",
+     "do": "face",
+     "face": "sad",
+     "at": 0
+    },
+    {
+     "who": "tavi",
+     "do": "face",
+     "face": "worried",
+     "at": 0
+    },
+    {
+     "who": "miso",
+     "do": "face",
+     "face": "worried",
+     "at": 0
+    },
+    {
+     "who": "tavi",
+     "do": "look_at",
+     "target": "prop:sled",
+     "at": 0
+    },
+    {
+     "who": "pipo",
+     "do": "look_at",
+     "target": "prop:sled",
+     "at": 0
+    },
+    {
+     "who": "miso",
+     "do": "look_at",
+     "target": "prop:sled",
+     "at": 0
+    },
+    {
+     "who": "tavi",
+     "do": "worry",
+     "at": 0.1
+    },
+    {
+     "who": "miso",
+     "do": "look_at",
+     "target": "tavi",
+     "at": "w1+0.2"
+    },
+    {
+     "who": "tavi",
+     "do": "look_at",
+     "target": "pipo",
+     "at": "w2"
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": {
+      "x": 2.92,
+      "y": 1.62
+     },
+     "world_az": true,
+     "cam": "hold",
+     "name": "S12",
+     "ko": "셋의 얼굴 · 시무룩 · 가슴 위",
+     "why": "",
+     "size": 0.24,
+     "az": 46.0,
+     "el": 4,
+     "pass_by": true,
+     "ok": [
+      "EDGE",
+      "BLOCK"
+     ]
+    }
+   ],
+   "props": [
+    {
+     "prop": "sled",
+     "name": "sled",
+     "pos": [
+      -7.85,
+      -6.3,
+      0.05
+     ],
+     "yaw": 99.0
+    },
+    {
+     "prop": "snowman",
+     "name": "snowman",
+     "pos": [
+      -15.0,
+      -6.5,
+      0
+     ],
+     "yaw": -70
+    }
+   ],
+   "mouths": [],
+   "still_ok": true,
+   "not_shown": {
+    "slide": "the sled they slide on has gone away to the snowman; the three stand without it"
+   },
+   "feel": "이제 아무도 못 타...",
+   "act_ko": "셋이 나란히 서서 멀리 간 썰매를 본다. 어깨가 처진다"
+  },
+  {
+   "text": "Pipo sits down and feels sad.",
+   "set": "kids_snow_hill",
+   "life": [
+    0,
+    0
+   ],
+   "place": {
+    "pipo": [
+     0.0,
+     -1.4,
+     80
+    ],
+    "tavi": [
+     2.92,
+     1.62,
+     84
+    ],
+    "miso": [
+     6.25,
+     5.07,
+     88
+    ]
+   },
+   "do": [
+    {
+     "who": "pipo",
+     "do": "face",
+     "face": "sad",
+     "at": 0
+    },
+    {
+     "who": "pipo",
+     "do": "sit",
+     "on": "floor",
+     "at": "w1-0.1",
+     "face": "sad"
+    },
+    {
+     "who": "pipo",
+     "do": "pose",
+     "pose": {
+      "head.nod": 14
+     },
+     "at": "w4",
+     "keep": true
+    },
+    {
+     "who": "tavi",
+     "do": "face",
+     "face": "worried",
+     "at": 0
+    },
+    {
+     "who": "miso",
+     "do": "face",
+     "face": "worried",
+     "at": 0
+    },
+    {
+     "who": "tavi",
+     "do": "look_at",
+     "target": "pipo",
+     "at": "w1"
+    },
+    {
+     "who": "miso",
+     "do": "look_at",
+     "target": "pipo",
+     "at": "w1+0.2"
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": "pipo",
+     "world_az": true,
+     "cam": "zoom_in",
+     "name": "S13",
+     "ko": "피포 크게 · 조금 위에서 · 천천히 줌인",
+     "why": "",
+     "size": 0.44,
+     "to_size": 0.52,
+     "side": -0.17,
+     "height": "high",
+     "az": 52.0,
+     "el": 14,
+     "pass_by": true,
+     "ok": [
+      "EDGE",
+      "BLOCK"
+     ]
+    }
+   ],
+   "props": [
+    {
+     "prop": "sled",
+     "name": "sled",
+     "pos": [
+      -7.85,
+      -6.3,
+      0.05
+     ],
+     "yaw": 99.0
+    },
+    {
+     "prop": "snowman",
+     "name": "snowman",
+     "pos": [
+      -15.0,
+      -6.5,
+      0
+     ],
+     "yaw": -70
+    }
+   ],
+   "mouths": [],
+   "still_ok": true,
+   "feel": "속상해...",
+   "act_ko": "피포가 눈 위에 털썩 앉아 고개를 숙인다. 타비와 미소가 피포를 본다"
+  },
+  {
+   "text": "\"Sorry, Pipo,\" says Tavi. \"You go first.\"",
+   "set": "kids_snow_hill",
+   "life": [
+    0,
+    0
+   ],
+   "place": {
+    "pipo": [
+     0.0,
+     -1.4,
+     80
+    ],
+    "tavi": [
+     2.92,
+     1.62,
+     84
+    ],
+    "miso": [
+     6.25,
+     5.07,
+     88
+    ]
+   },
+   "do": [
+    {
+     "who": "pipo",
+     "do": "sit",
+     "on": "floor",
+     "seated": true,
+     "at": 0
+    },
+    {
+     "who": "pipo",
+     "do": "face",
+     "face": "sad",
+     "at": 0
+    },
+    {
+     "who": "miso",
+     "do": "face",
+     "face": "concern",
+     "at": 0
+    },
+    {
+     "who": "miso",
+     "do": "look_at",
+     "target": "pipo",
+     "at": 0
+    },
+    {
+     "who": "tavi",
+     "do": "face",
+     "face": "talk",
+     "at": 0
+    },
+    {
+     "who": "tavi",
+     "do": "face",
+     "face": "concern",
+     "at": "w2"
+    },
+    {
+     "who": "tavi",
+     "do": "face",
+     "face": "talk",
+     "at": "w4"
+    },
+    {
+     "who": "tavi",
+     "do": "face",
+     "face": "happy",
+     "at": "w6+0.5"
+    },
+    {
+     "who": "tavi",
+     "do": "lean_in",
+     "to": "pipo",
+     "at": 0.05
+    },
+    {
+     "who": "tavi",
+     "do": "look_at",
+     "target": "pipo",
+     "at": 0
+    },
+    {
+     "who": "pipo",
+     "do": "look_at",
+     "target": "tavi",
+     "at": "w1"
+    },
+    {
+     "who": "pipo",
+     "do": "face",
+     "face": "wide",
+     "at": "w5"
+    },
+    {
+     "who": "tavi",
+     "do": "reach",
+     "to": "pipo",
+     "at": "w4-0.1",
+     "until": "w6+0.3",
+     "amount": 0.6
+    },
+    {
+     "who": "pipo",
+     "do": "stand",
+     "at": "w5+0.1"
+    },
+    {
+     "who": "pipo",
+     "do": "face",
+     "face": "happy",
+     "at": "w6+0.3"
+    },
+    {
+     "who": "miso",
+     "do": "face",
+     "face": "happy",
+     "at": "w6"
+    },
+    {
+     "who": "miso",
+     "do": "nod",
+     "at": "w6+0.1"
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": {
+      "x": 1.46,
+      "y": 0.11
+     },
+     "world_az": true,
+     "cam": "hold",
+     "name": "S14",
+     "ko": "타비와 피포 · 타비가 몸을 숙여 손을 내밂",
+     "why": "",
+     "size": 0.36,
+     "side": 0.04,
+     "az": 48.0,
+     "el": 6,
+     "pass_by": true,
+     "ok": [
+      "EDGE",
+      "BLOCK"
+     ]
+    },
+    {
+     "at": "w5+0.1",
+     "on": "pipo",
+     "world_az": true,
+     "cam": "hold",
+     "name": "S15",
+     "ko": "피포 얼굴 · 일어나며 밝아짐",
+     "why": "",
+     "size": 0.44,
+     "side": -0.13,
+     "az": 54.0,
+     "el": 3,
+     "pass_by": true,
+     "ok": [
+      "EDGE",
+      "BLOCK"
+     ]
+    }
+   ],
+   "props": [
+    {
+     "prop": "sled",
+     "name": "sled",
+     "pos": [
+      -7.85,
+      -6.3,
+      0.05
+     ],
+     "yaw": 99.0
+    },
+    {
+     "prop": "snowman",
+     "name": "snowman",
+     "pos": [
+      -15.0,
+      -6.5,
+      0
+     ],
+     "yaw": -70
+    }
+   ],
+   "mouths": [
+    [
+     "tavi",
+     "talk",
+     0,
+     "w2",
+     "says: Sorry, Pipo"
+    ],
+    [
+     "tavi",
+     "talk",
+     "w4",
+     "w6+0.5",
+     "says: You go first"
+    ]
+   ],
+   "still_ok": true,
+   "feel": "미안해. 네가 먼저 타",
+   "act_ko": "타비가 피포에게 몸을 숙여 사과하고, 손을 내밀어 일으켜 준다. 피포 얼굴이 밝아진다. 미소가 끄덕인다"
+  },
+  {
+   "text": "They all pull the sled up the hill.",
+   "set": "kids_snow_hill",
+   "life": [
+    0,
+    0
+   ],
+   "place": {
+    "pipo": [
+     2.08,
+     -7.65,
+     -116.1
+    ],
+    "miso": [
+     0.67,
+     -10.52,
+     -116.1
+    ],
+    "tavi": [
+     5.99,
+     -9.23,
+     -116.1
+    ]
+   },
+   "do": [
+    {
+     "who": "pipo",
+     "do": "walk",
+     "to": [
+      5.81,
+      -9.48
+     ],
+     "at": 0.02,
+     "speed": 2.6,
+     "lean": 9,
+     "through": true,
+     "from": "moving"
+    },
+    {
+     "who": "pipo",
+     "do": "grab",
+     "z": 1.19,
+     "hand": "r",
+     "at": 0.0
+    },
+    {
+     "who": "pipo",
+     "do": "face",
+     "face": "happy",
+     "at": 0
+    },
+    {
+     "who": "miso",
+     "do": "walk",
+     "to": [
+      4.4,
+      -12.35
+     ],
+     "at": 0.02,
+     "speed": 2.6,
+     "lean": 9,
+     "through": true,
+     "from": "moving"
+    },
+    {
+     "who": "miso",
+     "do": "grab",
+     "z": 1.19,
+     "hand": "l",
+     "at": 0.0
+    },
+    {
+     "who": "miso",
+     "do": "face",
+     "face": "happy",
+     "at": 0
+    },
+    {
+     "who": "tavi",
+     "do": "walk",
+     "to": [
+      9.72,
+      -11.06
+     ],
+     "at": 0.02,
+     "speed": 2.6,
+     "lean": 9,
+     "through": true,
+     "from": "moving"
+    },
+    {
+     "who": "tavi",
+     "do": "grab",
+     "z": 1.19,
+     "hand": "r",
+     "at": 0.0
+    },
+    {
+     "who": "tavi",
+     "do": "face",
+     "face": "happy",
+     "at": 0
+    },
+    {
+     "who": "pipo",
+     "do": "look_at",
+     "target": "miso",
+     "at": 0.3
+    },
+    {
+     "who": "miso",
+     "do": "look_at",
+     "target": "pipo",
+     "at": 0.5
+    },
+    {
+     "who": "tavi",
+     "do": "look_at",
+     "target": "ahead",
+     "at": 0
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": "pipo",
+     "world_az": true,
+     "cam": "track_front",
+     "name": "S16",
+     "ko": "셋이 줄을 잡고 썰매를 끎 · 앞에서 비스듬히 · 뒤에 눈사람",
+     "why": "",
+     "size": 0.27,
+     "az": -54.1,
+     "height": "high",
+     "el": 15,
+     "follow": true,
+     "pass_by": true,
+     "ok": [
+      "EDGE",
+      "BLOCK",
+      "TINY"
+     ]
+    }
+   ],
+   "props": [
+    {
+     "prop": "sled_pull",
+     "name": "sled",
+     "pos": [
+      -4.5,
+      -6.2,
+      0.05
+     ],
+     "yaw": -116.1,
+     "tow": "tavi"
+    },
+    {
+     "prop": "snowman",
+     "name": "snowman",
+     "pos": [
+      -15.0,
+      -6.5,
+      0
+     ],
+     "yaw": -70
+    }
+   ],
+   "mouths": [],
+   "contacts": [
+    [
+     "pipo",
+     "miso",
+     -1.0,
+     "end"
+    ]
+   ],
+   "sun_az": -92.1,
+   "feel": "같이 끌자!",
+   "act_ko": "셋이 한 줄을 잡고 썰매를 언덕 쪽으로 끌고 간다. 타비가 앞, 피포와 미소가 나란히"
+  },
+  {
+   "text": "Pull, pull, pull! Together, it is easy!",
+   "set": "kids_snow_hill",
+   "life": [
+    0,
+    0
+   ],
+   "place": {
+    "pipo": [
+     17.62,
+     -22.74,
+     -158.2
+    ],
+    "miso": [
+     14.65,
+     -23.93,
+     -158.2
+    ],
+    "tavi": [
+     19.46,
+     -26.53,
+     -158.2
+    ]
+   },
+   "do": [
+    {
+     "who": "pipo",
+     "do": "climb",
+     "to": 2.5,
+     "dur": 0,
+     "at": 0
+    },
+    {
+     "who": "pipo",
+     "do": "climb",
+     "to": 4.68,
+     "at": 0.01
+    },
+    {
+     "who": "pipo",
+     "do": "walk",
+     "to": [
+      20.17,
+      -29.11
+     ],
+     "at": 0.02,
+     "speed": 2.6,
+     "lean": 9,
+     "through": true,
+     "from": "moving"
+    },
+    {
+     "who": "pipo",
+     "do": "grab",
+     "z": 1.19,
+     "hand": "r",
+     "at": 0.0
+    },
+    {
+     "who": "pipo",
+     "do": "face",
+     "face": "happy",
+     "at": 0
+    },
+    {
+     "who": "miso",
+     "do": "climb",
+     "to": 2.5,
+     "dur": 0,
+     "at": 0
+    },
+    {
+     "who": "miso",
+     "do": "climb",
+     "to": 4.68,
+     "at": 0.01
+    },
+    {
+     "who": "miso",
+     "do": "walk",
+     "to": [
+      17.2,
+      -30.3
+     ],
+     "at": 0.02,
+     "speed": 2.6,
+     "lean": 9,
+     "through": true,
+     "from": "moving"
+    },
+    {
+     "who": "miso",
+     "do": "grab",
+     "z": 1.19,
+     "hand": "l",
+     "at": 0.0
+    },
+    {
+     "who": "miso",
+     "do": "face",
+     "face": "happy",
+     "at": 0
+    },
+    {
+     "who": "tavi",
+     "do": "climb",
+     "to": 3.6,
+     "dur": 0,
+     "at": 0
+    },
+    {
+     "who": "tavi",
+     "do": "climb",
+     "to": 5.51,
+     "at": 0.01
+    },
+    {
+     "who": "tavi",
+     "do": "walk",
+     "to": [
+      22.01,
+      -32.9
+     ],
+     "at": 0.02,
+     "speed": 2.6,
+     "lean": 9,
+     "through": true,
+     "from": "moving"
+    },
+    {
+     "who": "tavi",
+     "do": "grab",
+     "z": 1.19,
+     "hand": "r",
+     "at": 0.0
+    },
+    {
+     "who": "tavi",
+     "do": "face",
+     "face": "happy",
+     "at": 0
+    },
+    {
+     "who": "tavi",
+     "do": "pose",
+     "pose": {
+      "torso.pitch": 16
+     },
+     "at": "w0+0.00"
+    },
+    {
+     "who": "tavi",
+     "do": "pose",
+     "pose": {
+      "torso.pitch": 6
+     },
+     "at": "w0+0.16"
+    },
+    {
+     "who": "tavi",
+     "do": "pose",
+     "pose": {
+      "torso.pitch": 16
+     },
+     "at": "w1+0.00"
+    },
+    {
+     "who": "tavi",
+     "do": "pose",
+     "pose": {
+      "torso.pitch": 6
+     },
+     "at": "w1+0.16"
+    },
+    {
+     "who": "tavi",
+     "do": "pose",
+     "pose": {
+      "torso.pitch": 16
+     },
+     "at": "w2+0.00"
+    },
+    {
+     "who": "tavi",
+     "do": "pose",
+     "pose": {
+      "torso.pitch": 6
+     },
+     "at": "w2+0.16"
+    },
+    {
+     "who": "pipo",
+     "do": "pose",
+     "pose": {
+      "torso.pitch": 16
+     },
+     "at": "w0+0.05"
+    },
+    {
+     "who": "pipo",
+     "do": "pose",
+     "pose": {
+      "torso.pitch": 6
+     },
+     "at": "w0+0.21"
+    },
+    {
+     "who": "pipo",
+     "do": "pose",
+     "pose": {
+      "torso.pitch": 16
+     },
+     "at": "w1+0.05"
+    },
+    {
+     "who": "pipo",
+     "do": "pose",
+     "pose": {
+      "torso.pitch": 6
+     },
+     "at": "w1+0.21"
+    },
+    {
+     "who": "pipo",
+     "do": "pose",
+     "pose": {
+      "torso.pitch": 16
+     },
+     "at": "w2+0.05"
+    },
+    {
+     "who": "pipo",
+     "do": "pose",
+     "pose": {
+      "torso.pitch": 6
+     },
+     "at": "w2+0.21"
+    },
+    {
+     "who": "miso",
+     "do": "pose",
+     "pose": {
+      "torso.pitch": 16
+     },
+     "at": "w0+0.10"
+    },
+    {
+     "who": "miso",
+     "do": "pose",
+     "pose": {
+      "torso.pitch": 6
+     },
+     "at": "w0+0.26"
+    },
+    {
+     "who": "miso",
+     "do": "pose",
+     "pose": {
+      "torso.pitch": 16
+     },
+     "at": "w1+0.10"
+    },
+    {
+     "who": "miso",
+     "do": "pose",
+     "pose": {
+      "torso.pitch": 6
+     },
+     "at": "w1+0.26"
+    },
+    {
+     "who": "miso",
+     "do": "pose",
+     "pose": {
+      "torso.pitch": 16
+     },
+     "at": "w2+0.10"
+    },
+    {
+     "who": "miso",
+     "do": "pose",
+     "pose": {
+      "torso.pitch": 6
+     },
+     "at": "w2+0.26"
+    },
+    {
+     "who": "tavi",
+     "do": "face",
+     "face": "joy_open",
+     "at": "w3"
+    },
+    {
+     "who": "pipo",
+     "do": "face",
+     "face": "joy_open",
+     "at": "w3"
+    },
+    {
+     "who": "miso",
+     "do": "face",
+     "face": "joy_open",
+     "at": "w3"
+    },
+    {
+     "who": "tavi",
+     "do": "face",
+     "face": "happy",
+     "at": "w6+0.45"
+    },
+    {
+     "who": "pipo",
+     "do": "face",
+     "face": "happy",
+     "at": "w6+0.45"
+    },
+    {
+     "who": "miso",
+     "do": "face",
+     "face": "happy",
+     "at": "w6+0.45"
+    },
+    {
+     "who": "pipo",
+     "do": "look_at",
+     "target": "miso",
+     "at": "w3"
+    },
+    {
+     "who": "miso",
+     "do": "look_at",
+     "target": "pipo",
+     "at": "w3+0.1"
+    },
+    {
+     "who": "tavi",
+     "do": "look_at",
+     "target": "ahead",
+     "at": 0
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": "miso",
+     "world_az": true,
+     "cam": "track_front",
+     "name": "S17",
+     "ko": "언덕 위에서 내려다봄 · 셋이 힘을 모아 올라옴",
+     "why": "",
+     "size": 0.26,
+     "az": -98.2,
+     "height": "high",
+     "el": 18,
+     "follow": true,
+     "pass_by": true,
+     "ok": [
+      "EDGE",
+      "BLOCK",
+      "TINY"
+     ]
+    }
+   ],
+   "props": [
+    {
+     "prop": "sled_pull",
+     "name": "sled",
+     "pos": [
+      13.7,
+      -17.25,
+      0.64
+     ],
+     "yaw": -158.2,
+     "tow": "tavi",
+     "pitch": 19
+    }
+   ],
+   "mouths": [
+    [
+     "tavi",
+     "joy_open",
+     "w3",
+     "w6+0.45",
+     "Together it is easy: they laugh"
+    ],
+    [
+     "pipo",
+     "joy_open",
+     "w3",
+     "w6+0.45",
+     "Together it is easy: they laugh"
+    ],
+    [
+     "miso",
+     "joy_open",
+     "w3",
+     "w6+0.45",
+     "Together it is easy: they laugh"
+    ]
+   ],
+   "contacts": [
+    [
+     "pipo",
+     "miso",
+     -1.0,
+     "end"
+    ]
+   ],
+   "sun_az": -136.2,
+   "feel": "같이 하니까 쉽다!",
+   "act_ko": "비탈에서 셋이 \"당겨\"에 맞춰 몸을 숙여 끈다. 썰매가 쑥쑥 올라온다. 서로 보며 웃는다"
+  },
+  {
+   "text": "Pipo sits on the sled and looks back.",
+   "set": "kids_snow_hill",
+   "life": [
+    0,
+    0
+   ],
+   "place": {
+    "pipo": [
+     16.59,
+     -28.52,
+     21.8
+    ],
+    "miso": [
+     21.85,
+     -30.62,
+     -38.2
+    ],
+    "tavi": [
+     23.0,
+     -34.04,
+     -28.2
+    ]
+   },
+   "do": [
+    {
+     "who": "pipo",
+     "do": "climb",
+     "to": 4.06,
+     "dur": 0,
+     "at": 0
+    },
+    {
+     "who": "miso",
+     "do": "climb",
+     "to": 5.1,
+     "dur": 0,
+     "at": 0
+    },
+    {
+     "who": "tavi",
+     "do": "climb",
+     "to": 5.95,
+     "dur": 0,
+     "at": 0
+    },
+    {
+     "who": "tavi",
+     "do": "face",
+     "face": "happy",
+     "at": 0
+    },
+    {
+     "who": "pipo",
+     "do": "face",
+     "face": "happy",
+     "at": 0
+    },
+    {
+     "who": "miso",
+     "do": "face",
+     "face": "happy",
+     "at": 0
+    },
+    {
+     "who": "pipo",
+     "do": "sit",
+     "on": "sled1",
+     "at": 0.1
+    },
+    {
+     "who": "pipo",
+     "do": "look_at",
+     "target": "ahead",
+     "at": 0
+    },
+    {
+     "who": "pipo",
+     "do": "look_at",
+     "target": "miso",
+     "at": "w6-0.15"
+    },
+    {
+     "who": "pipo",
+     "do": "face",
+     "face": "wide",
+     "at": "w7"
+    },
+    {
+     "who": "miso",
+     "do": "look_at",
+     "target": "pipo",
+     "at": 0
+    },
+    {
+     "who": "tavi",
+     "do": "look_at",
+     "target": "pipo",
+     "at": 0
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": {
+      "x": 18.99,
+      "y": -30.47
+     },
+     "world_az": true,
+     "cam": "hold",
+     "name": "S18",
+     "ko": "언덕 꼭대기 · 피포가 썰매 맨 앞에 앉아 뒤를 돌아봄 · 뒤에 미소와 타비",
+     "why": "",
+     "size": 0.24,
+     "height": "high",
+     "az": -4.199999999999999,
+     "el": 13,
+     "pass_by": true,
+     "ok": [
+      "EDGE",
+      "BLOCK",
+      "TINY"
+     ]
+    }
+   ],
+   "props": [
+    {
+     "prop": "sled",
+     "name": "sled",
+     "pos": [
+      18.95,
+      -30.38,
+      5.26
+     ],
+     "yaw": 21.8,
+     "path": [
+      [
+       0.0,
+       18.95,
+       -30.38,
+       21.8,
+       5.26,
+       -16.1
+      ],
+      [
+       9.0,
+       18.95,
+       -30.38,
+       21.8,
+       5.26,
+       -16.1
+      ]
+     ]
+    }
+   ],
+   "mouths": [],
+   "still_ok": true,
+   "feel": "내가 먼저! 어? 뒤에 자리가...",
+   "act_ko": "피포가 썰매 맨 앞자리에 앉는다. 그리고 뒤를 돌아본다. 뒤에 긴 빈자리가 있다"
+  },
+  {
+   "text": "\"Look!\" says Pipo. \"Room for three!\"",
+   "set": "kids_snow_hill",
+   "life": [
+    0,
+    0
+   ],
+   "place": {
+    "pipo": [
+     17.98,
+     -27.97,
+     21.8
+    ],
+    "miso": [
+     21.85,
+     -30.62,
+     -38.2
+    ],
+    "tavi": [
+     23.0,
+     -34.04,
+     -28.2
+    ]
+   },
+   "do": [
+    {
+     "who": "miso",
+     "do": "climb",
+     "to": 5.1,
+     "dur": 0,
+     "at": 0
+    },
+    {
+     "who": "tavi",
+     "do": "climb",
+     "to": 5.95,
+     "dur": 0,
+     "at": 0
+    },
+    {
+     "who": "pipo",
+     "do": "sit",
+     "on": "sled1",
+     "seated": true,
+     "at": 0
+    },
+    {
+     "who": "pipo",
+     "do": "face",
+     "face": "talk",
+     "at": 0
+    },
+    {
+     "who": "pipo",
+     "do": "face",
+     "face": "joy_open",
+     "at": "w1"
+    },
+    {
+     "who": "pipo",
+     "do": "face",
+     "face": "talk",
+     "at": "w3"
+    },
+    {
+     "who": "pipo",
+     "do": "face",
+     "face": "happy",
+     "at": "w5+0.5"
+    },
+    {
+     "who": "pipo",
+     "do": "face",
+     "face": "happy",
+     "at": "w1"
+    },
+    {
+     "who": "pipo",
+     "do": "point",
+     "xy": [
+      20.27,
+      -33.68
+     ],
+     "at": 0.05
+    },
+    {
+     "who": "pipo",
+     "do": "look_at",
+     "target": "miso",
+     "at": 0,
+     "then": "tavi",
+     "until": "w3"
+    },
+    {
+     "who": "miso",
+     "do": "face",
+     "face": "wide",
+     "at": "w3"
+    },
+    {
+     "who": "tavi",
+     "do": "face",
+     "face": "wide",
+     "at": "w3+0.15"
+    },
+    {
+     "who": "miso",
+     "do": "face",
+     "face": "happy",
+     "at": "w5+0.3"
+    },
+    {
+     "who": "tavi",
+     "do": "face",
+     "face": "happy",
+     "at": "w5+0.4"
+    },
+    {
+     "who": "miso",
+     "do": "look_at",
+     "target": "prop:sled",
+     "at": "w3"
+    },
+    {
+     "who": "tavi",
+     "do": "look_at",
+     "target": "prop:sled",
+     "at": "w3+0.1"
+    },
+    {
+     "who": "miso",
+     "do": "nod",
+     "at": "w5+0.2"
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": {
+      "x": 19.66,
+      "y": -30.53
+     },
+     "world_az": true,
+     "cam": "hold",
+     "name": "S19",
+     "ko": "위에서 내려다봄 · 긴 썰매의 빈자리 둘 · 피포가 가리킴",
+     "why": "",
+     "size": 0.25,
+     "height": "high",
+     "az": 58,
+     "el": 30,
+     "pass_by": true,
+     "ok": [
+      "EDGE",
+      "BLOCK",
+      "TINY",
+      "BACK"
+     ]
+    }
+   ],
+   "props": [
+    {
+     "prop": "sled",
+     "name": "sled",
+     "pos": [
+      18.95,
+      -30.38,
+      5.26
+     ],
+     "yaw": 21.8,
+     "path": [
+      [
+       0.0,
+       18.95,
+       -30.38,
+       21.8,
+       5.26,
+       -16.1
+      ],
+      [
+       9.0,
+       18.95,
+       -30.38,
+       21.8,
+       5.26,
+       -16.1
+      ]
+     ]
+    }
+   ],
+   "mouths": [
+    [
+     "pipo",
+     "talk",
+     0,
+     "w1",
+     "says: Look!"
+    ],
+    [
+     "pipo",
+     "talk",
+     "w3",
+     "w5+0.5",
+     "says: Room for three!"
+    ]
+   ],
+   "still_ok": true,
+   "not_shown": {
+    "room": "room = the two empty seats on the sled, which the picture shows"
+   },
+   "feel": "봐! 셋이 탈 수 있어!",
+   "act_ko": "피포가 뒤의 빈자리를 가리키며 외친다. 미소와 타비가 빈자리를 보고 눈이 커지고, 미소가 폴짝 뛴다"
+  },
+  {
+   "text": "Squeeze, squeeze, squeeze! One, two, three friends!",
+   "set": "kids_snow_hill",
+   "life": [
+    0,
+    0
+   ],
+   "place": {
+    "pipo": [
+     17.98,
+     -27.97,
+     21.8
+    ],
+    "miso": [
+     21.85,
+     -30.62,
+     -38.2
+    ],
+    "tavi": [
+     23.0,
+     -34.04,
+     -28.2
+    ]
+   },
+   "do": [
+    {
+     "who": "miso",
+     "do": "climb",
+     "to": 5.1,
+     "dur": 0,
+     "at": 0
+    },
+    {
+     "who": "tavi",
+     "do": "climb",
+     "to": 5.95,
+     "dur": 0,
+     "at": 0
+    },
+    {
+     "who": "pipo",
+     "do": "sit",
+     "on": "sled1",
+     "seated": true,
+     "at": 0
+    },
+    {
+     "who": "miso",
+     "do": "sit",
+     "on": "sled2",
+     "at": 0.05
+    },
+    {
+     "who": "tavi",
+     "do": "sit",
+     "on": "sled3",
+     "at": "w1-0.1"
+    },
+    {
+     "who": "tavi",
+     "do": "face",
+     "face": "happy",
+     "at": 0
+    },
+    {
+     "who": "pipo",
+     "do": "face",
+     "face": "happy",
+     "at": 0
+    },
+    {
+     "who": "miso",
+     "do": "face",
+     "face": "happy",
+     "at": 0
+    },
+    {
+     "who": "pipo",
+     "do": "pose",
+     "pose": {
+      "rarm.raise": 80
+     },
+     "at": "w3",
+     "keep": true
+    },
+    {
+     "who": "pipo",
+     "do": "pose",
+     "pose": {
+      "rarm.raise": 0
+     },
+     "at": "w3+0.5",
+     "keep": true
+    },
+    {
+     "who": "miso",
+     "do": "pose",
+     "pose": {
+      "rarm.raise": 80
+     },
+     "at": "w4",
+     "keep": true
+    },
+    {
+     "who": "miso",
+     "do": "pose",
+     "pose": {
+      "rarm.raise": 0
+     },
+     "at": "w4+0.5",
+     "keep": true
+    },
+    {
+     "who": "tavi",
+     "do": "pose",
+     "pose": {
+      "rarm.raise": 80
+     },
+     "at": "w5",
+     "keep": true
+    },
+    {
+     "who": "tavi",
+     "do": "pose",
+     "pose": {
+      "rarm.raise": 0
+     },
+     "at": "w5+0.5",
+     "keep": true
+    },
+    {
+     "who": "tavi",
+     "do": "look_at",
+     "target": "ahead",
+     "at": "w3"
+    },
+    {
+     "who": "pipo",
+     "do": "look_at",
+     "target": "ahead",
+     "at": "w3"
+    },
+    {
+     "who": "miso",
+     "do": "look_at",
+     "target": "ahead",
+     "at": "w3"
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": {
+      "x": 18.99,
+      "y": -30.47
+     },
+     "world_az": true,
+     "cam": "hold",
+     "name": "S20",
+     "ko": "셋이 차례로 꼭꼭 앉음 · 앞 옆에서 · 세 얼굴이 줄줄이",
+     "why": "",
+     "size": 0.3,
+     "az": 55.8,
+     "el": 6,
+     "pass_by": true,
+     "ok": [
+      "EDGE",
+      "BLOCK",
+      "TINY"
+     ]
+    }
+   ],
+   "props": [
+    {
+     "prop": "sled",
+     "name": "sled",
+     "pos": [
+      18.95,
+      -30.38,
+      5.26
+     ],
+     "yaw": 21.8,
+     "path": [
+      [
+       0.0,
+       18.95,
+       -30.38,
+       21.8,
+       5.26,
+       -16.1
+      ],
+      [
+       9.0,
+       18.95,
+       -30.38,
+       21.8,
+       5.26,
+       -16.1
+      ]
+     ]
+    }
+   ],
+   "mouths": [],
+   "contacts": [
+    [
+     "pipo",
+     "miso",
+     -1.0,
+     "end"
+    ],
+    [
+     "miso",
+     "tavi",
+     -1.0,
+     "end"
+    ]
+   ],
+   "still_ok": true,
+   "feel": "꼭, 꼭, 꼭! 다 탔다!",
+   "act_ko": "미소가 피포 뒤에, 타비가 맨 뒤에 꼭 붙어 앉는다. \"하나, 둘, 셋\"에 맞춰 앞에서부터 한 손씩 든다"
+  },
+  {
+   "text": "Whoosh! They all slide down together!",
+   "set": "kids_snow_hill",
+   "life": [
+    0,
+    0
+   ],
+   "place": {
+    "pipo": [
+     17.98,
+     -27.97,
+     21.8
+    ],
+    "miso": [
+     18.99,
+     -30.47,
+     21.8
+    ],
+    "tavi": [
+     20.27,
+     -33.68,
+     21.8
+    ]
+   },
+   "do": [
+    {
+     "who": "pipo",
+     "do": "sit",
+     "on": "sled1",
+     "seated": true,
+     "at": 0
+    },
+    {
+     "who": "miso",
+     "do": "sit",
+     "on": "sled2",
+     "seated": true,
+     "at": 0
+    },
+    {
+     "who": "tavi",
+     "do": "sit",
+     "on": "sled3",
+     "seated": true,
+     "at": 0
+    },
+    {
+     "who": "tavi",
+     "do": "face",
+     "face": "joy_open",
+     "at": 0
+    },
+    {
+     "who": "pipo",
+     "do": "face",
+     "face": "joy_open",
+     "at": 0
+    },
+    {
+     "who": "miso",
+     "do": "face",
+     "face": "joy_open",
+     "at": 0
+    },
+    {
+     "who": "miso",
+     "do": "pose",
+     "pose": {
+      "arms.raise": [
+       70,
+       70
+      ]
+     },
+     "at": 0.45999999999999996,
+     "keep": true
+    },
+    {
+     "who": "tavi",
+     "do": "pose",
+     "pose": {
+      "arms.raise": [
+       70,
+       70
+      ]
+     },
+     "at": 0.54,
+     "keep": true
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": "miso",
+     "world_az": true,
+     "cam": "zoom_out",
+     "name": "S21",
+     "ko": "셋이 탄 썰매 · 앞 옆에서 따라가며 줌아웃 · 살짝 기울인 화면",
+     "why": "",
+     "size": 0.3,
+     "to_size": 0.23,
+     "az": 55.8,
+     "el": 9,
+     "follow": true,
+     "roll": -6,
+     "pass_by": true,
+     "ok": [
+      "EDGE",
+      "BLOCK",
+      "TINY"
+     ]
+    }
+   ],
+   "props": [
+    {
+     "prop": "sled",
+     "name": "sled",
+     "pos": [
+      18.95,
+      -30.38,
+      5.26
+     ],
+     "yaw": 21.8,
+     "path": [
+      [
+       0.0,
+       18.95,
+       -30.38,
+       21.8,
+       5.26,
+       -16.1
+      ],
+      [
+       0.4167,
+       17.9,
+       -27.75,
+       21.8,
+       4.38,
+       -19.0
+      ],
+      [
+       0.5833,
+       16.85,
+       -25.12,
+       21.8,
+       3.39,
+       -20.2
+      ],
+      [
+       0.75,
+       15.8,
+       -22.5,
+       21.8,
+       2.37,
+       -20.0
+      ],
+      [
+       0.9167,
+       14.75,
+       -19.88,
+       21.8,
+       1.41,
+       -18.2
+      ],
+      [
+       1.0833,
+       13.7,
+       -17.25,
+       21.8,
+       0.64,
+       -13.5
+      ],
+      [
+       1.25,
+       12.65,
+       -14.62,
+       21.8,
+       0.23,
+       -4.1
+      ],
+      [
+       1.4167,
+       11.6,
+       -12.0,
+       21.8,
+       0.05,
+       0.0
+      ],
+      [
+       2.0,
+       9.21,
+       -6.02,
+       27.8,
+       0.05,
+       0
+      ]
+     ],
+     "smooth": true,
+     "through": true
+    }
+   ],
+   "mouths": [
+    [
+     "tavi",
+     "joy_open",
+     0,
+     "end",
+     "whoosh: all three laugh on the ride"
+    ],
+    [
+     "pipo",
+     "joy_open",
+     0,
+     "end",
+     "whoosh: all three laugh on the ride"
+    ],
+    [
+     "miso",
+     "joy_open",
+     0,
+     "end",
+     "whoosh: all three laugh on the ride"
+    ]
+   ],
+   "contacts": [
+    [
+     "pipo",
+     "miso",
+     -1.0,
+     "end"
+    ],
+    [
+     "miso",
+     "tavi",
+     -1.0,
+     "end"
+    ]
+   ],
+   "feel": "쌩! 신난다!",
+   "act_ko": "셋이 탄 썰매가 언덕을 쌩 내려온다. 미소와 타비는 두 팔을 든다"
+  },
+  {
+   "text": "They stop in soft snow and laugh.",
+   "set": "kids_snow_hill",
+   "life": [
+    0,
+    0
+   ],
+   "place": {
+    "pipo": [
+     8.0,
+     -3.72,
+     27.8
+    ],
+    "miso": [
+     9.26,
+     -6.11,
+     27.8
+    ],
+    "tavi": [
+     10.87,
+     -9.16,
+     27.8
+    ]
+   },
+   "do": [
+    {
+     "who": "pipo",
+     "do": "sit",
+     "on": "sled1",
+     "seated": true,
+     "at": 0
+    },
+    {
+     "who": "miso",
+     "do": "sit",
+     "on": "sled2",
+     "seated": true,
+     "at": 0
+    },
+    {
+     "who": "tavi",
+     "do": "sit",
+     "on": "sled3",
+     "seated": true,
+     "at": 0
+    },
+    {
+     "who": "tavi",
+     "do": "face",
+     "face": "joy_open",
+     "at": 0
+    },
+    {
+     "who": "pipo",
+     "do": "face",
+     "face": "joy_open",
+     "at": 0
+    },
+    {
+     "who": "miso",
+     "do": "face",
+     "face": "joy_open",
+     "at": 0
+    },
+    {
+     "who": "tavi",
+     "do": "face",
+     "face": "happy",
+     "at": "w2"
+    },
+    {
+     "who": "pipo",
+     "do": "face",
+     "face": "happy",
+     "at": "w2"
+    },
+    {
+     "who": "miso",
+     "do": "face",
+     "face": "happy",
+     "at": "w2"
+    },
+    {
+     "who": "pipo",
+     "do": "face",
+     "face": "joy",
+     "at": "w6+0.05"
+    },
+    {
+     "who": "miso",
+     "do": "face",
+     "face": "joy",
+     "at": "w6+0.10"
+    },
+    {
+     "who": "tavi",
+     "do": "face",
+     "face": "joy",
+     "at": "w6+0.15"
+    },
+    {
+     "who": "pipo",
+     "do": "face",
+     "face": "joy_open",
+     "at": "w6+0.65"
+    },
+    {
+     "who": "miso",
+     "do": "face",
+     "face": "joy_open",
+     "at": "w6+0.70"
+    },
+    {
+     "who": "tavi",
+     "do": "face",
+     "face": "joy_open",
+     "at": "w6+0.75"
+    },
+    {
+     "who": "miso",
+     "do": "pose",
+     "pose": {
+      "arms.raise": [
+       0,
+       0
+      ]
+     },
+     "at": 0.3,
+     "keep": true
+    },
+    {
+     "who": "tavi",
+     "do": "pose",
+     "pose": {
+      "arms.raise": [
+       0,
+       0
+      ]
+     },
+     "at": 0.3,
+     "keep": true
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": {
+      "x": 8.0,
+      "y": -2.7
+     },
+     "world_az": true,
+     "cam": "hold",
+     "name": "S22",
+     "ko": "썰매가 폭신한 눈에 멈춤 · 정면 옆에서",
+     "why": "",
+     "size": 0.27,
+     "az": -6.0,
+     "el": 6,
+     "pass_by": true,
+     "ok": [
+      "EDGE",
+      "BLOCK",
+      "TINY"
+     ]
+    },
+    {
+     "at": "w5+0.1",
+     "on": "miso",
+     "world_az": true,
+     "cam": "hold",
+     "name": "S23",
+     "ko": "세 얼굴 가까이 · 깔깔 웃음",
+     "why": "",
+     "size": 0.31,
+     "az": 3.0,
+     "el": 4,
+     "pass_by": true,
+     "ok": [
+      "EDGE",
+      "BLOCK"
+     ]
+    }
+   ],
+   "props": [
+    {
+     "prop": "sled",
+     "name": "sled",
+     "pos": [
+      9.21,
+      -6.02,
+      0.05
+     ],
+     "yaw": 27.8,
+     "path": [
+      [
+       0.0,
+       9.21,
+       -6.02,
+       27.8,
+       0.05,
+       0
+      ],
+      [
+       0.5833,
+       8.0,
+       -3.0,
+       40.0,
+       0.05,
+       0
+      ]
+     ],
+     "smooth": true,
+     "from": "moving"
+    }
+   ],
+   "mouths": [
+    [
+     "tavi",
+     "joy_open",
+     0,
+     "w2",
+     "still laughing as the sled stops"
+    ],
+    [
+     "pipo",
+     "joy_open",
+     0,
+     "w2",
+     "still laughing as the sled stops"
+    ],
+    [
+     "miso",
+     "joy_open",
+     0,
+     "w2",
+     "still laughing as the sled stops"
+    ],
+    [
+     "tavi",
+     "joy",
+     "w6",
+     "end",
+     "they laugh"
+    ],
+    [
+     "pipo",
+     "joy",
+     "w6",
+     "end",
+     "they laugh"
+    ],
+    [
+     "miso",
+     "joy",
+     "w6",
+     "end",
+     "they laugh"
+    ]
+   ],
+   "contacts": [
+    [
+     "pipo",
+     "miso",
+     -1.0,
+     "end"
+    ],
+    [
+     "miso",
+     "tavi",
+     -1.0,
+     "end"
+    ]
+   ],
+   "still_ok": true,
+   "feel": "하하하!",
+   "act_ko": "썰매가 마당의 폭신한 눈에서 스르르 멈춘다. 셋이 마주 보고 깔깔 웃는다"
+  },
+  {
+   "text": "\"Again, again!\" they all cheer.",
+   "set": "kids_snow_hill",
+   "life": [
+    0,
+    0
+   ],
+   "place": {
+    "pipo": [
+     6.33,
+     -1.01,
+     40.0
+    ],
+    "miso": [
+     8.06,
+     -3.08,
+     40.0
+    ],
+    "tavi": [
+     10.28,
+     -5.72,
+     40.0
+    ]
+   },
+   "do": [
+    {
+     "who": "pipo",
+     "do": "sit",
+     "on": "sled1",
+     "seated": true,
+     "at": 0
+    },
+    {
+     "who": "miso",
+     "do": "sit",
+     "on": "sled2",
+     "seated": true,
+     "at": 0
+    },
+    {
+     "who": "tavi",
+     "do": "sit",
+     "on": "sled3",
+     "seated": true,
+     "at": 0
+    },
+    {
+     "who": "pipo",
+     "do": "face",
+     "face": "talk",
+     "at": 0.0
+    },
+    {
+     "who": "pipo",
+     "do": "face",
+     "face": "joy_open",
+     "at": "w1+0.3"
+    },
+    {
+     "who": "pipo",
+     "do": "face",
+     "face": "happy",
+     "at": "w3"
+    },
+    {
+     "who": "pipo",
+     "do": "pose",
+     "pose": {
+      "arms.raise": [
+       80,
+       80
+      ]
+     },
+     "at": 0.04,
+     "keep": true
+    },
+    {
+     "who": "pipo",
+     "do": "pose",
+     "pose": {
+      "arms.raise": [
+       45,
+       45
+      ]
+     },
+     "at": "w1-0.08",
+     "keep": true
+    },
+    {
+     "who": "pipo",
+     "do": "pose",
+     "pose": {
+      "arms.raise": [
+       80,
+       80
+      ]
+     },
+     "at": "w1+0.1",
+     "keep": true
+    },
+    {
+     "who": "pipo",
+     "do": "pose",
+     "pose": {
+      "arms.raise": [
+       0,
+       0
+      ]
+     },
+     "at": "w3+0.2",
+     "keep": true
+    },
+    {
+     "who": "miso",
+     "do": "face",
+     "face": "talk",
+     "at": 0.06
+    },
+    {
+     "who": "miso",
+     "do": "face",
+     "face": "joy_open",
+     "at": "w1+0.3"
+    },
+    {
+     "who": "miso",
+     "do": "face",
+     "face": "happy",
+     "at": "w3"
+    },
+    {
+     "who": "miso",
+     "do": "pose",
+     "pose": {
+      "arms.raise": [
+       80,
+       80
+      ]
+     },
+     "at": 0.1,
+     "keep": true
+    },
+    {
+     "who": "miso",
+     "do": "pose",
+     "pose": {
+      "arms.raise": [
+       45,
+       45
+      ]
+     },
+     "at": "w1-0.08",
+     "keep": true
+    },
+    {
+     "who": "miso",
+     "do": "pose",
+     "pose": {
+      "arms.raise": [
+       80,
+       80
+      ]
+     },
+     "at": "w1+0.1",
+     "keep": true
+    },
+    {
+     "who": "miso",
+     "do": "pose",
+     "pose": {
+      "arms.raise": [
+       0,
+       0
+      ]
+     },
+     "at": "w3+0.2",
+     "keep": true
+    },
+    {
+     "who": "tavi",
+     "do": "face",
+     "face": "talk",
+     "at": 0.12
+    },
+    {
+     "who": "tavi",
+     "do": "face",
+     "face": "joy_open",
+     "at": "w1+0.3"
+    },
+    {
+     "who": "tavi",
+     "do": "face",
+     "face": "happy",
+     "at": "w3"
+    },
+    {
+     "who": "tavi",
+     "do": "pose",
+     "pose": {
+      "arms.raise": [
+       80,
+       80
+      ]
+     },
+     "at": 0.16,
+     "keep": true
+    },
+    {
+     "who": "tavi",
+     "do": "pose",
+     "pose": {
+      "arms.raise": [
+       45,
+       45
+      ]
+     },
+     "at": "w1-0.08",
+     "keep": true
+    },
+    {
+     "who": "tavi",
+     "do": "pose",
+     "pose": {
+      "arms.raise": [
+       80,
+       80
+      ]
+     },
+     "at": "w1+0.1",
+     "keep": true
+    },
+    {
+     "who": "tavi",
+     "do": "pose",
+     "pose": {
+      "arms.raise": [
+       0,
+       0
+      ]
+     },
+     "at": "w3+0.2",
+     "keep": true
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": {
+      "x": 8.06,
+      "y": -3.08
+     },
+     "world_az": true,
+     "cam": "hold",
+     "name": "S24",
+     "ko": "셋이 썰매에 앉아 만세 · 낮게 올려다봄",
+     "why": "",
+     "size": 0.3,
+     "az": -8.0,
+     "el": 1,
+     "pass_by": true,
+     "ok": [
+      "EDGE",
+      "BLOCK",
+      "TINY"
+     ]
+    }
+   ],
+   "props": [
+    {
+     "prop": "sled",
+     "name": "sled",
+     "pos": [
+      8.0,
+      -3.0,
+      0.05
+     ],
+     "yaw": 40.0
+    }
+   ],
+   "mouths": [
+    [
+     "tavi",
+     "talk",
+     0,
+     "w3",
+     "all cheer: Again, again!"
+    ],
+    [
+     "pipo",
+     "talk",
+     0,
+     "w3",
+     "all cheer: Again, again!"
+    ],
+    [
+     "miso",
+     "talk",
+     0,
+     "w3",
+     "all cheer: Again, again!"
+    ]
+   ],
+   "contacts": [
+    [
+     "pipo",
+     "miso",
+     -1.0,
+     "end"
+    ],
+    [
+     "miso",
+     "tavi",
+     -1.0,
+     "end"
+    ]
+   ],
+   "still_ok": true,
+   "feel": "또, 또!",
+   "act_ko": "셋이 썰매에 앉은 채 두 팔을 들고 \"또, 또!\" 외친다"
+  },
+  {
+   "text": "Sharing makes every ride more fun!",
+   "set": "kids_snow_hill",
+   "life": [
+    0,
+    0
+   ],
+   "place": {
+    "pipo": [
+     6.33,
+     -1.01,
+     40.0
+    ],
+    "miso": [
+     8.06,
+     -3.08,
+     40.0
+    ],
+    "tavi": [
+     10.28,
+     -5.72,
+     40.0
+    ]
+   },
+   "do": [
+    {
+     "who": "pipo",
+     "do": "sit",
+     "on": "sled1",
+     "seated": true,
+     "at": 0
+    },
+    {
+     "who": "miso",
+     "do": "sit",
+     "on": "sled2",
+     "seated": true,
+     "at": 0
+    },
+    {
+     "who": "tavi",
+     "do": "sit",
+     "on": "sled3",
+     "seated": true,
+     "at": 0
+    },
+    {
+     "who": "tavi",
+     "do": "face",
+     "face": "happy",
+     "at": 0
+    },
+    {
+     "who": "pipo",
+     "do": "face",
+     "face": "happy",
+     "at": 0
+    },
+    {
+     "who": "miso",
+     "do": "face",
+     "face": "happy",
+     "at": 0
+    },
+    {
+     "who": "miso",
+     "do": "pose",
+     "pose": {
+      "arms.swing": [
+       40,
+       40
+      ],
+      "head.tilt": 8
+     },
+     "at": 0.15,
+     "keep": true
+    },
+    {
+     "who": "tavi",
+     "do": "pose",
+     "pose": {
+      "arms.swing": [
+       40,
+       40
+      ],
+      "head.tilt": -8
+     },
+     "at": 0.25,
+     "keep": true
+    },
+    {
+     "who": "pipo",
+     "do": "pose",
+     "pose": {
+      "head.tilt": -6
+     },
+     "at": 0.2,
+     "keep": true
+    },
+    {
+     "who": "tavi",
+     "do": "face",
+     "face": "blushing",
+     "at": 0.45
+    },
+    {
+     "who": "pipo",
+     "do": "face",
+     "face": "blushing",
+     "at": 0.45
+    },
+    {
+     "who": "miso",
+     "do": "face",
+     "face": "blushing",
+     "at": 0.45
+    },
+    {
+     "who": "tavi",
+     "do": "face",
+     "face": "happy",
+     "at": 1.4
+    },
+    {
+     "who": "pipo",
+     "do": "face",
+     "face": "happy",
+     "at": 1.4
+    },
+    {
+     "who": "miso",
+     "do": "face",
+     "face": "happy",
+     "at": 1.4
+    },
+    {
+     "who": "tavi",
+     "do": "look_at",
+     "target": "camera",
+     "at": 1.45
+    },
+    {
+     "who": "pipo",
+     "do": "look_at",
+     "target": "camera",
+     "at": 1.45
+    },
+    {
+     "who": "miso",
+     "do": "look_at",
+     "target": "camera",
+     "at": 1.45
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": {
+      "x": 8.06,
+      "y": -3.08
+     },
+     "world_az": true,
+     "cam": "zoom_in",
+     "name": "S25",
+     "ko": "셋이 꼭 붙어 앉아 안음 · 천천히 줌인",
+     "why": "",
+     "size": 0.31,
+     "to_size": 0.36,
+     "az": -2.0,
+     "el": 5,
+     "pass_by": true,
+     "ok": [
+      "EDGE",
+      "BLOCK",
+      "TINY"
+     ]
+    }
+   ],
+   "props": [
+    {
+     "prop": "sled",
+     "name": "sled",
+     "pos": [
+      8.0,
+      -3.0,
+      0.05
+     ],
+     "yaw": 40.0
+    }
+   ],
+   "mouths": [],
+   "contacts": [
+    [
+     "pipo",
+     "miso",
+     -1.0,
+     "end"
+    ],
+    [
+     "miso",
+     "tavi",
+     -1.0,
+     "end"
+    ]
+   ],
+   "still_ok": true,
+   "feel": "같이 타니까 더 좋아",
+   "act_ko": "미소가 피포를, 타비가 미소를 뒤에서 살며시 안는다. 셋이 눈을 감고 웃다가 우리를 본다"
+  }
+ ]
 }
