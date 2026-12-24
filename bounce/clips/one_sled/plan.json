@@ -8151,6 +8151,12 @@
      "at": 0
     },
     {
+     "who": "pipo",
+     "do": "eyes_open",
+     "at": 0,
+     "until": 1.66
+    },
+    {
      "who": "miso",
      "do": "climb",
      "to": 1.218,
@@ -8384,6 +8390,12 @@
      "at": 0
     },
     {
+     "who": "miso",
+     "do": "eyes_open",
+     "at": 0,
+     "until": 1.66
+    },
+    {
      "who": "tavi",
      "do": "climb",
      "to": 0.46,
@@ -8615,6 +8627,12 @@
      "do": "face",
      "face": "happy",
      "at": 0
+    },
+    {
+     "who": "tavi",
+     "do": "eyes_open",
+     "at": 0,
+     "until": 1.66
     },
     {
      "who": "tavi",
@@ -10121,6 +10139,12 @@
      "at": 0
     },
     {
+     "who": "pipo",
+     "do": "eyes_open",
+     "at": 0,
+     "until": 2.74
+    },
+    {
      "who": "miso",
      "do": "climb",
      "to": 2.319,
@@ -10446,6 +10470,12 @@
      "at": 0
     },
     {
+     "who": "miso",
+     "do": "eyes_open",
+     "at": 0,
+     "until": 2.74
+    },
+    {
      "who": "tavi",
      "do": "climb",
      "to": 1.413,
@@ -10769,6 +10799,12 @@
      "do": "face",
      "face": "happy",
      "at": 0
+    },
+    {
+     "who": "tavi",
+     "do": "eyes_open",
+     "at": 0,
+     "until": 2.74
     },
     {
      "who": "tavi",

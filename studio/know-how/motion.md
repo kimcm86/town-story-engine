@@ -185,3 +185,12 @@ One fact per line. Values are the ones that work today.
 - **Sled on snow**: rest height and pitch come from both runner ends on the slope function (mkplan.py `lie`), not by eye; the old table was 0.3 under the snow at the foot.
 - **Fast stills**: `studio/reviews/one_sled/look.py out.jpg 5:1-49/3 6:2,8` merges beats into one Blender start (about 75 s for 25 pictures). Snow puffs show only in ranges with step 1.
 - **A big head dives when a small friend sits down** (body 36 + nod 41 deg for one frame): `{"do": "soft"}` over the 0.75 s of the sit.
+- **Round 3, hands on a rope**: put every puller on the FAR side of the rope and hold with the near hand; rope and hands are then between us and the bodies. Friends on the near side hide the rope behind back and backpack.
+- **Lean more on a walk: `bow` (bends from the hips), never a `torso_pitch` curve.** The curve turns the whole body and lifted the feet 0.4 off the hill, which the old check did not see.
+- **Feet on a hill: `feet_tilt` with `"line"`** (heights of the snow). Each foot is solved to the snow under it, and the check then measures against that snow. Order in the plan: walk, `bow`, `feet_tilt`, `hold_on` last. A tiny change of the speed or of a spot shifts the step pattern: run the check again after it.
+- **Tug with open faces**: stand on the two sides of the front roll, near hand on it, `tug` `"aside"` leans away sideways, other arm out for balance. Pulling backwards from the front showed two backs.
+- **Three heads on one sled**: a camera at the side alone still stacks them. Move the seats 0.7-0.8 out of line alternately, lean the bodies apart, lens 20 deg up, and give each of the last shots its own angle.
+- **Help up reads in three steps**: hand offered and still, hands join, then both `rise` together over 0.5 s. The helper stands 2.7 aside.
+- **Look back from a seat**: the look target straight behind gives no head turn. Share it: root 20, `torso_twist` 56, `head_turn` 70, and hold it 0.5 s before the word.
+- **The middle one of a pulling row bends less** (14 deg, the others 22), or the face dips behind the backpack in front.
+- **`feet_off` for seated friends**, or the foot shadows stay on the snow under the sled.

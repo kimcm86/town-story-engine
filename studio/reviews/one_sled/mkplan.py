@@ -534,7 +534,8 @@ def hill_walk(i, s_a, bows):
                {"who": who, "do": "bow", "keys": [[round(a_, 3), b_ + 6] for a_, b_ in bows[who]]},
                {"who": who, "do": "feet_tilt", "keys": [[q_ / 4.0, round(tilt(*loc(on_run(s_a - V * q_ / 4.0), YU, sx, sy - 0.3)), 2)] for q_ in range(int(n * 4) + 2)],
                 "line": snow_line(loc(p0, YU, 0, -4.0), YU, V * n + 8.0)},
-               HOLD(who, 0, front=False, **HANDS_ON[who]), F(who, "happy")]
+               HOLD(who, 0, front=False, **HANDS_ON[who]), F(who, "happy"),
+               {"who": who, "do": "eyes_open", "at": 0, "until": round(n, 2)}]
     path = lambda t: (lambda c: (c[0], c[1], YU, c[2], -c[3]))(pos(t))
 
     def knot(t):
