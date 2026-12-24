@@ -6,11 +6,12 @@
 
 Three ways to make the voice (pick one in settings.json -> "voice" -> "provider"):
 
-    edge        FREE. Microsoft's online voices (no account, no key). Needs internet.     (default)
-    kokoro      FREE. Runs on your own computer, works offline. Downloads ~340 MB the first time.
+    edge        FREE. Microsoft's online voices (no account, no key). Needs internet.
+    kokoro      FREE. Runs on your own computer, works offline. Downloads ~340 MB the first time.  (default)
     elevenlabs  The best voices. Needs an ElevenLabs key in keys.env (free plan: about 10 minutes a month).
 
-If the picked one fails, the free ones are tried next, so you always get a voice.
+If the picked one fails, kokoro is tried next. Edge is never used unless you ask for it: nothing says that its
+voices may be used in videos that earn money (CEO decision 2026-12-24: kokoro, Apache 2.0).
 """
 import argparse
 import asyncio
@@ -101,7 +102,7 @@ PROVIDERS = dict(edge=edge, kokoro=kokoro, elevenlabs=elevenlabs)
 
 def make(clip, provider=None, voice=None, speed=None):
     cfg = settings.load()["voice"]
-    provider = provider or cfg.get("provider", "edge")
+    provider = provider or cfg.get("provider", "kokoro")
     speed = float(speed or cfg.get("speed", 1.1))
     text = open(os.path.join(clip, "script.txt"), encoding="utf8").read().strip()
     out_dir = os.path.join(clip, "audio")
@@ -109,7 +110,7 @@ def make(clip, provider=None, voice=None, speed=None):
     for old in ("vo_raw.mp3", "vo_raw.wav"):
         if os.path.exists(os.path.join(out_dir, old)):
             os.remove(os.path.join(out_dir, old))
-    order = [provider] + [p for p in ("edge", "kokoro") if p != provider]
+    order = [provider] + [p for p in ("kokoro",) if p != provider]     # never edge by itself: its commercial use is unclear (CEO, 2026-12-24)
     for i, p in enumerate(order):
         v = (voice or cfg.get(p + "_voice")) if i == 0 else cfg.get(p + "_voice")
         v = (v or DEFAULT_VOICE[p]).split(" ")[0]
