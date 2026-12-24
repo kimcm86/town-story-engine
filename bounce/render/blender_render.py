@@ -57,6 +57,8 @@ JOINT_ORDER = data.get("joint_order", {})
 SET_NAME = data.get("set", "baseplate")
 GREY = opt("--grey", None)             # fast grey video: the set's plain look (no air, no foreground plants)
 LOOK = bsets.look_for(SET_NAME, opt("--look", None) or (None if GREY else data.get("look")))
+if data.get("sun_az") is not None:     # plan beat "sun_az": this shot looks against the sun, so the sun moves round
+    LOOK = dict(LOOK, sun=dict(LOOK["sun"], az=float(data["sun_az"])))
 if GREY:
     BLUR, DOF = 0.0, -1.0
     LOOK = dict(LOOK)

@@ -2496,7 +2496,7 @@
   },
   {
    "text": "\"Come on, friends, let's finish together!\"",
-   "set": "kids_track",
+   "sun_az": 134, "set": "kids_track",
    "life": [
     0,
     0

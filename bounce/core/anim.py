@@ -1075,6 +1075,8 @@ class Scene:
             extra["set_motion"] = False
         if getattr(self, "skirt_legs", None) is not None:             # plan "skirt_legs": how much a dress hem follows
             extra["skirt_legs"] = float(self.skirt_legs)              # the thighs in this film (blender/kids_joints.py)
+        if getattr(self, "sun_az", None) is not None:                 # plan beat "sun_az" (blender_render LOOK)
+            extra["sun_az"] = float(self.sun_az)
         if getattr(self, "dof", None) is not None:                    # plan beat "dof" (blender_render --dof)
             extra["dof"] = float(self.dof)
         pb = [k + 1 for k, (_t, c) in enumerate(sorted(self.cuts, key=lambda x: x[0])) if getattr(c, "pass_by", False)]

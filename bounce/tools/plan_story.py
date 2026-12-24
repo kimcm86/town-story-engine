@@ -734,6 +734,8 @@ def build_beat(plan, i):
     anim.ARM_AUTO = bool(plan.p.get("arm_table"))    # {"arm_table": true}: every friend's arm limit from its numbers
     if b.get("skirt_legs", plan.p.get("skirt_legs")) is not None:   # {"skirt_legs": 0.3}: a film without sitting skirts
         S.skirt_legs = b.get("skirt_legs", plan.p.get("skirt_legs"))
+    if b.get("sun_az") is not None:                  # {"sun_az": 134} on a beat: the sun stands there (degrees, -38 = as
+        S.sun_az = b["sun_az"]                       # always). For a shot that looks the other way: faces stay in the light
     if b.get("dof", plan.p.get("dof")) is not None:  # {"dof": -1} on a beat: no background blur there (the focus is on
         S.dof = b.get("dof", plan.p.get("dof"))      # the shot's target: a friend far behind it would be soft); > 0 = f-stop
     look = b.get("look", plan.p.get("look"))         # per beat, or once for the whole plan
