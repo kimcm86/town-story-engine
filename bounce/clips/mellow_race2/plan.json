@@ -1325,7 +1325,14 @@
      "up": 1.5,
      "push": "forward",
      "tail": 75,
-     "lean": 4
+     "lean": 4,
+     "tuck": [
+      60.0,
+      4.0,
+      50.0,
+      -0.02,
+      0.14
+     ]
     },
     {
      "who": "mellow",
@@ -3422,7 +3429,7 @@
       ],
       "arms.raise": [
        80,
-       80
+       80.0
       ],
       "arms.elbow": [
        10,
@@ -3644,7 +3651,7 @@
      "tilt": 3,
      "at": 1.02,
      "lean": 3,
-     "far": "down",
+     "far": 12.0,
      "settled": true
     },
     {
@@ -3662,15 +3669,11 @@
      "who": "moko",
      "do": "side_hug",
      "to": "nubi",
-     "arms": "front",
-     "turn": 8,
-     "wrap": 0.5,
-     "hold": {
-      "gap": 0.7
-     },
-     "tilt": 10,
-     "at": 1.14,
-     "lean": 7,
+     "arms": "back",
+     "turn": 8.0,
+     "tilt": 10.0,
+     "at": 1.0,
+     "lean": 7.0,
      "settled": true
     },
     {
@@ -3678,7 +3681,7 @@
      "do": "side_hug",
      "to": "nubi",
      "arms": "near",
-     "at": 1.03,
+     "at": 0.75,
      "settled": true
     },
     {
@@ -3715,7 +3718,7 @@
     {
      "at": 0,
      "on": {
-      "x": 0.7,
+      "x": 0.25,
       "y": 66.4
      },
      "world_az": true,
@@ -3723,7 +3726,7 @@
      "name": "S25",
      "ko": "넷이 꼭 붙음 · 가슴 위 · 조금 위에서 · 천천히 돌기",
      "why": "",
-     "size": 0.234,
+     "size": 0.226,
      "to_size": 0.278,
      "height": "shoulder",
      "az": 8,
@@ -3736,7 +3739,11 @@
       "EDGE"
      ],
      "face_y": 0.47,
-     "over": 1.5
+     "over": 1.5,
+     "to_on": {
+      "x": 0.95,
+      "y": 66.4
+     }
     }
    ],
    "props": [
@@ -3836,7 +3843,7 @@
      0
     ],
     "tali": [
-     11.5,
+     12.1,
      64.7,
      75
     ]
@@ -3879,19 +3886,20 @@
      "at": 0.0,
      "on": true,
      "lean": 3,
-     "far": "down",
+     "far": 12.0,
      "legs": {
-      "larm.swing": 3.3,
-      "larm.elbow": 4.8,
-      "rarm.swing": -31.6,
-      "rarm.raise": 24.6,
-      "rarm.twist": 26.7,
-      "rarm.elbow": 31.3,
-      "lleg.swing": -6.1,
-      "lleg.foot": -5.8,
-      "rleg.swing": 28.6,
-      "rleg.knee": 44.6,
-      "rleg.foot": -15.8
+      "larm.swing": 5.24,
+      "larm.elbow": 7.91,
+      "rarm.swing": -31.56,
+      "rarm.raise": 24.58,
+      "rarm.twist": 26.67,
+      "rarm.elbow": 31.25,
+      "lleg.swing": -6.06,
+      "lleg.foot": -5.85,
+      "rleg.swing": 28.59,
+      "rleg.raise": -0.46,
+      "rleg.knee": 44.61,
+      "rleg.foot": -15.81
      }
     },
     {
@@ -3906,14 +3914,15 @@
      "on": true,
      "legs": {
       "root.z": -0.03,
-      "larm.elbow": -1.2,
-      "rarm.elbow": 6.8,
+      "larm.elbow": -1.24,
+      "rarm.swing": -0.39,
+      "rarm.elbow": 6.83,
       "lleg.swing": 23.6,
-      "lleg.raise": -6.7,
-      "lleg.foot": 23.8,
+      "lleg.raise": -6.73,
+      "lleg.foot": 23.83,
       "rleg.swing": -11.8,
-      "rleg.raise": -4.8,
-      "rleg.knee": 27.5,
+      "rleg.raise": -4.79,
+      "rleg.knee": 27.53,
       "rleg.foot": -39.1
      }
     },
@@ -3921,29 +3930,26 @@
      "who": "moko",
      "do": "side_hug",
      "to": "nubi",
-     "arms": "front",
-     "turn": 8,
-     "wrap": 0.5,
-     "hold": {
-      "gap": 0.7
-     },
-     "tilt": 10,
+     "arms": "back",
+     "turn": 8.0,
+     "tilt": 10.0,
      "at": 0.0,
      "on": true,
-     "lean": 7,
+     "lean": 7.0,
      "legs": {
       "root.z": -0.06,
-      "larm.swing": 3.5,
-      "larm.elbow": 5.5,
-      "rarm.raise": -18.8,
-      "rarm.twist": -21.7,
-      "rarm.elbow": -1.3,
+      "larm.swing": 4.61,
+      "larm.elbow": 7.22,
+      "rarm.swing": 2.74,
+      "rarm.raise": 1.24,
+      "rarm.twist": 1.25,
+      "rarm.elbow": -10.0,
       "lleg.swing": -1.4,
-      "lleg.foot": -1.2,
-      "rleg.swing": 54.7,
-      "rleg.knee": 101.6,
-      "rleg.foot": -46.8,
-      "rarm.swing": -2.3
+      "lleg.raise": 0.35,
+      "lleg.foot": -1.25,
+      "rleg.swing": 54.67,
+      "rleg.knee": 101.63,
+      "rleg.foot": -46.78
      }
     },
     {
@@ -3954,9 +3960,9 @@
      "at": 0.0,
      "on": true,
      "legs": {
-      "larm.swing": 7.8,
-      "larm.raise": 1.3,
-      "larm.twist": -1.3,
+      "larm.swing": 7.82,
+      "larm.raise": 1.25,
+      "larm.twist": -1.25,
       "larm.elbow": -7.5
      }
     },
@@ -3968,9 +3974,9 @@
      "at": 0.0,
      "on": true,
      "legs": {
-      "larm.swing": 7.8,
-      "larm.raise": 1.3,
-      "larm.twist": -1.3,
+      "larm.swing": 7.82,
+      "larm.raise": 1.25,
+      "larm.twist": -1.25,
       "larm.elbow": -7.5
      }
     },
@@ -4031,7 +4037,7 @@
      "who": "tali",
      "do": "walk",
      "to": [
-      7.98,
+      8.65,
       65.0
      ],
      "at": 0.95,
@@ -4119,7 +4125,7 @@
      "do": "turn",
      "yaw": 8,
      "dur": 0.3,
-     "at": 1.79
+     "at": 1.73
     },
     {
      "who": "tali",
@@ -4138,7 +4144,7 @@
     {
      "at": 0,
      "on": {
-      "x": 0.7,
+      "x": 0.95,
       "y": 66.4
      },
      "world_az": true,
@@ -4161,7 +4167,7 @@
     {
      "at": "w3-0.1",
      "on": {
-      "x": 2.55,
+      "x": 2.85,
       "y": 66.4
      },
      "world_az": true,
@@ -4169,8 +4175,8 @@
      "name": "S27",
      "ko": "다섯이 함께 · 정면 · 탈리는 리본 뒤에서 어깨 너머로 · 아주 천천히 줌인",
      "why": "",
-     "size": 0.208,
-     "to_size": 0.214,
+     "size": 0.201,
+     "to_size": 0.206,
      "height": "chest",
      "az": -4,
      "el": 10,
