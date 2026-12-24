@@ -90,3 +90,32 @@
 - https://kirkusreviews.com/book-reviews/carrie-finison/hurry-little-tortoise-time-for-school
 - https://www.tofugu.com/japan/capybaras-in-japan/ , https://en.wikipedia.org/wiki/List_of_Pororo_the_Little_Penguin_Characters , https://www.stuffedsafari.com/Lola-the-Stuffed-Axolotl-by-Aurora-p/ar-77197.htm
 - https://bigsoundbank.com/droit.html , https://learn.microsoft.com/answers/a/12839267 , https://support.google.com/youtube/answer/14328491
+
+---
+
+# 추가 확인: 1편 최종본 (2026-12-24, `out_v5_colour.mp4`)
+
+**결론 한 줄:** 새로 바뀐 것 모두 **통과**. 올리기 전에 꼭 고칠 것은 없습니다. 위 첫 보고 뒤에 바뀐 것만 보았고, 법률 자문이 아닙니다.
+
+| 새 항목 | 판정 | 가장 가까운 것 | 고칠 것 |
+|---|---|---|---|
+| 단체 포옹과 마지막 화면 (41~45.6초) | 통과 | 특정 작품의 같은 장면을 알지 못함. 나란히 안기·손 흔들기·풍선 아치는 흔한 요소 | 없음 |
+| lolo 최종 모습 (연분홍 몸, 잎 모양 분홍 아가미, 볼 점 세 개, 연노랑 원피스에 청록 리본과 흰 주름단) | 통과 | Aurora 분홍 아홀로틀 인형들(Lola, Ax). 찾은 상품 설명에 노란 원피스는 없음 | 없음. 상품을 내기 전 이름 상표 확인은 그대로 |
+| 제목 1 "Slow or Fast, We Finish Together!" | 통과 | Tweenies "Fast and Slow"(시즌 2, 3화), 그림책 "The Wheels: The Friendship Race" | 없음 |
+| 제목 2 "Mellow Is Slow... But Mellow Waits" | 통과 | 따로 검색하지 않음. 우리 캐릭터 이름과 줄거리로 된 문장 | 없음 |
+| 제목 3 "The Little Animal Race \| Kind Friends Story" | 통과 | 그림책 "The Great Big Animal Race"(꼴찌 달팽이와 친구들). 셋 중 기존 제목과 가장 가까움 | 없음. 제목 1이 더 나음 |
+| 설명 글, 해시태그 | 통과 | 대본 문장과 일반 낱말. 남의 작품 이름 없음 | 없음 |
+| 설명 속 채널 이름 Hugmily | 영상 올리기는 통과 | 같은 이름 못 찾음. 비슷한 이름: HUG FAMILY(인형 등록 상표로 검색됨), Hugimals(무게 인형), CoComelon HugMees(인형) | 지금은 없음. **인형·장난감 전에 정식 상표 확인** |
+
+**첫 보고에서 고치는 점**
+- **이야기:** "The Wheels: The Friendship Race"(Inna Nusinsky, KidKiddos)도 친구들이 결승선을 함께 넘습니다. 그래서 함께 들어가는 결말은 우리만의 것이 아닙니다. 그 책은 경주 중 어려움에 빠진 친구를 돕는 이야기이고, 우리는 앞선 느린 친구가 리본 앞에서 기다립니다. 주제만 같아 판정은 그대로 통과입니다.
+- **목소리:** 기록(`studio/ceo-taste.md`)에 따르면 Edge 음성을 버리고 Kokoro `af_heart`로 바꿨습니다. Kokoro 모델은 Apache 2.0으로 공개되어 있어 첫 보고의 "확인 필요"는 풀립니다. `af_heart`만의 별도 조건은 검색에서 찾지 못했습니다.
+- **음악:** `audio_tools/kids_tune.py`는 음표와 소리를 코드로 만들고 바깥 음원을 읽지 않습니다. 적힌 음표에서 아는 동요는 알아보지 못했지만, 멜로디 검색은 하지 않았습니다.
+
+**확인 못 함**
+- 소리를 들을 수 없어 최종본에 실제로 이 목소리와 음악이 들어갔는지는 기록으로만 확인했습니다.
+- HUG FAMILY 상표가 지금도 유효한지(페이지가 열리지 않음), 상표 등록 검색 전체, YouTube 안에서 같은 제목·채널 이름 검색.
+- 장면 비교는 글 검색과 일반 지식으로만 했습니다. 우리 그림이나 영상은 어디에도 보내지 않았습니다.
+- 썸네일 파일은 `studio/channel/upload/`에 아직 없어 보지 못했습니다.
+
+참고: https://www.adlibris.com/nb/bok/the-wheels-the-friendship-race-9781525918469 , https://yabookscentral.com/the-great-big-animal-race/ , https://tweenies.fandom.com/wiki/Fast_and_Slow , https://trademark.justia.com/owners/hug-family-inc-the-939853 , https://mojo-nation.com/tag/hugimals , https://huggingface.co/hexgrad/Kokoro-82M
