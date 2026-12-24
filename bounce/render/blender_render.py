@@ -776,6 +776,9 @@ def _apply_frame(scn, *_):
         fn = st.get("face")
         if rigs[name].get("face_ctl"):            # kids3d
             rigs[name]["face_ctl"].apply(i)
+            if not vis:                         # the face sets hide_render of eyes/lids itself: a hidden friend
+                for ob in rigs[name]["collection"].objects:     # showed two floating eyes (tali, S26)
+                    ob.hide_render = True
         if name in face_nodes:
             node, orig = face_nodes[name]
             node.image = (face_image(fn, name) if fn else None) or orig   # None = the avatar's own face

@@ -1078,7 +1078,7 @@ def build_beat(plan, i):
         elif verb == "splash":                       # puddle jump: crouch, high jump, squash, drops + rings
             W.release(a, t)                          # {"height": 2.2, "to": [x, y] (optional), "drops": false}
             tl = KJ.splash_jump(a, t, height=d.get("height", 2.2), scene=S, to=d.get("to"),
-                                splash=d.get("drops", True))
+                                splash=d.get("drops", True), gain=d.get("gain", 1.0))
             if d.get("face"):
                 a.face(t, d["face"])
             reactions.append((t, a))

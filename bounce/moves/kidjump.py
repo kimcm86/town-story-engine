@@ -29,7 +29,7 @@ def air_time(height):
     return 2 * math.sqrt(2 * height / G_AIR)
 
 
-def splash_jump(a, t, height=2.2, scene=None, to=None, splash=True, spread=1.0, open=14.0, fwd=0.0):
+def splash_jump(a, t, height=2.2, scene=None, to=None, splash=True, spread=1.0, open=14.0, fwd=0.0, gain=1.0):
     height *= getattr(a, "size", 1.0)                    # plan "heights": a bigger friend jumps a little higher
     air = air_time(height)
     t_up = t + CROUCH
@@ -114,5 +114,5 @@ def splash_jump(a, t, height=2.2, scene=None, to=None, splash=True, spread=1.0, 
             x = to[0] if to is not None else a.value("root.x", t)
             y = to[1] if to is not None else a.value("root.y", t)
             scene.effect(t_land, "splash", pos=(x, y, 0.05), n=14, spread=2.6, height=2.4)
-            scene.effect(t_land, "sfx", name="splash", gain=1.0)
+            scene.effect(t_land, "sfx", name="splash", gain=gain)     # plan "gain": a far, small splash is quieter
     return t_land

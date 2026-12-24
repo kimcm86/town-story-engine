@@ -356,7 +356,7 @@ def hug_distance(av_a, av_b):
     return cheek_half(av_a) + cheek_half(av_b) + HUG_GAP
 
 
-def _side_hug_own(a, t, xy, other, until, arms="both", turn=0.0):
+def _side_hug_own(a, t, xy, other, until, arms="both", turn=0.0, tilt=None):
     """The side hug from the two bodies' own numbers: lean until the cheeks touch, the near arm round the friend's
     back as far as it reaches at shoulder-blade height (over the shoulder of a smaller friend, so the hand shows),
     the far arm across the own chest to the friend's near side."""
@@ -427,8 +427,14 @@ def _side_hug_own(a, t, xy, other, until, arms="both", turn=0.0):
                           (58.0, 4.0, 56.0, 58.0), ((20, 80), (0, 20), (0, 72), (20, 90)))
     if arms != "lean":                         # "lean": cheek to cheek and the near arm; the far arm stays down
         pose.update(ch)                        # (a short far arm ends on the own belly and reads as folded arms)
+    a._hug_left = _left                        # studs the far hand stays short of the friend
     pose.update({"torso.roll": lean * s, "lleg.raise": -lean * s, "rleg.raise": lean * s, "head.tilt": 0.8 * lean * s,
                  "head.turn": 8 * s})
+    if tilt:                                   # plan "tilt": 10: the head goes at least this far to the friend (on a
+        pose["head.tilt"] = max(float(tilt), 0.8 * lean) * s     # phone a 3 deg lean does not read as a hug)
+    import os
+    if os.environ.get("HUG_DBG"):
+        print("HUG", a.name, "lean %.1f far hand short %.2f" % (lean, _left))
     a.move(t, 0.34, {k: v for k, v in pose.items() if k.startswith(near)})
     a.move(t + 0.12, 0.36, {k: v for k, v in pose.items() if not k.startswith(near)})
     if until is not None:
@@ -436,7 +442,7 @@ def _side_hug_own(a, t, xy, other, until, arms="both", turn=0.0):
     return t + 0.5
 
 
-def side_hug(a, t, xy, until=None, other=None, arms="both", turn=0.0):
+def side_hug(a, t, xy, until=None, other=None, arms="both", turn=0.0, tilt=None):
     """A hug from the side (stand side by side, 2.8-3.0 studs apart: the big heads just touch): the near arm goes behind the friend's back
     and the forearm wraps forward round it, the far arm comes across the chest to them, the body and head lean
     in. Both friends can do it at once.
@@ -446,7 +452,7 @@ def side_hug(a, t, xy, until=None, other=None, arms="both", turn=0.0):
         import anim
         Ba, Bb = anim.body_nums(a.avatar), anim.body_nums(other.avatar)
         if Ba and Bb and (Ba["own"] or Bb["own"]):
-            return _side_hug_own(a, t, xy, other, until, arms, turn)
+            return _side_hug_own(a, t, xy, other, until, arms, turn, tilt)
     s, _ang = _side_of(a, t, xy)
     near, far = ("rarm", "larm") if s > 0 else ("larm", "rarm")
     pose = {near + ".raise": 74, near + ".swing": -24, near + ".elbow": 64,
@@ -539,7 +545,7 @@ def verb(S, a, d, t, at, actors, dur):
             return actors[d["to"]]
     elif v == "side_hug":
         side_hug(a, -1.0 if d.get("on") else t, _xy(d, "to", actors, t) or (0.0, 8.0), until=until, other=actors.get(d.get("to")),   # "on": true = already hugging when the beat starts
-                 arms=d.get("arms", "both"), turn=d.get("turn", 0.0))   # "arms": "near" = only the arm on that side (a hug to each side); "turn": 40 = the body turned to the friend
+                 arms=d.get("arms", "both"), turn=d.get("turn", 0.0), tilt=d.get("tilt"))   # "arms": "near" = only the arm on that side (a hug to each side); "turn": 40 = the body turned to the friend
         if d.get("to") in actors:
             return actors[d["to"]]
     elif v == "present":
