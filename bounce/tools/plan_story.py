@@ -721,7 +721,8 @@ def _sled_play(S, b, a, d, t, at, actors, dur):
             du = d.get("dur", 0.35)
         on = next((e["on"] for e in b["do"] if e.get("who") == a.name and e["do"] == "sit"), None)
         ps = _prop_seat(b, on)
-        SLP.scoot(a, t, du, dx, dy, lambda tt: _prop_at(ps[0], tt, at)[3], hop=d.get("hop", 0.14))
+        SLP.scoot(a, t, du, dx, dy, lambda tt: _prop_at(ps[0], tt, at)[3], hop=d.get("hop", 0.14),
+                  pitch_fn=lambda tt: _prop_at(ps[0], tt, at)[4])
     elif v == "curve":
         SLP.curve(a, t, d["ch"])
     elif v == "soft":
@@ -734,7 +735,7 @@ def _sled_play(S, b, a, d, t, at, actors, dur):
     elif v == "feet_tilt":
         a.feet_tilt = SLP._track([(at(k[0]), k[1]) for k in d["keys"]])
         if d.get("line"):
-            SLP.slope_feet(a, d["line"], d.get("side", 0.0))
+            SLP.slope_feet(a, d["line"], d.get("side", 0.0), until=at(d["until"]) if "until" in d else None)
     elif v == "bow":
         SLP.bow(a, [(at(k[0]), k[1]) for k in d["keys"]])
     elif v == "flow_in":

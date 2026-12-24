@@ -377,7 +377,7 @@ def plop(a, t, dist=1.2, scene=None, off=None, h=0.0, air=0.26, drag=0.0, dirn=N
 
 # ------------------------------------------------------------------ small layers
 
-def scoot(a, t, dur, dx, dy, yaw_fn, hop=0.14, start=(0.0, 0.0)):
+def scoot(a, t, dur, dx, dy, yaw_fn, hop=0.14, start=(0.0, 0.0), pitch_fn=None):
     """Seated: moves (dx, dy) in the seat's frame with a little lift and a wiggle; the offset stays."""
     @a.layer
     def _scoot(actor, tt):
@@ -386,10 +386,12 @@ def scoot(a, t, dur, dx, dy, yaw_fn, hop=0.14, start=(0.0, 0.0)):
             return {}
         yw = math.radians(yaw_fn(tt))
         ox, oy = dx * u, dy * u
-        out = {"root.x": ox * math.cos(yw) - oy * math.sin(yw), "root.y": ox * math.sin(yw) + oy * math.cos(yw)}
+        pi = math.radians(pitch_fn(tt)) if pitch_fn else 0.0             # along a sled that lies on the hill: down or up with it
+        up, oy = oy * math.sin(pi), oy * math.cos(pi)
+        out = {"root.x": ox * math.cos(yw) - oy * math.sin(yw), "root.y": ox * math.sin(yw) + oy * math.cos(yw), "root.z": up}
         if 0 < u < 1:
             k = math.sin(math.pi * (tt - t) / dur)
-            out["root.z"] = hop * k
+            out["root.z"] = up + hop * k
             out["torso.roll"] = 8.0 * math.sin(2 * math.pi * (tt - t) / dur)
             out["torso.pitch"] = 9.0 * k
         return out
@@ -488,7 +490,7 @@ def bow(a, keys):
     a.post.append(_bow)
 
 
-def slope_feet(a, line, side=0.0, drop=-0.10):
+def slope_feet(a, line, side=0.0, drop=-0.10, until=None):
     """A walk made for flat ground, on a hill: every foot keeps its height over the ground, but over the ground that
     is really under it (a leaning walker's feet are more than a stud behind the middle of the body, where the hill is
     lower), and the sole lies along the snow. Four joints solved per leg. line = [x, y, yaw, step, [z, z, ...]]: the
@@ -507,6 +509,16 @@ def slope_feet(a, line, side=0.0, drop=-0.10):
         return anim.foot_points(anim.joint_eulers(p), a.avatar, anim.bends(p))
 
     def _fit(actor, t, p):
+        w = 1.0 if until is None else 1.0 - _s((t - until) / 0.2)      # hops onto a seat: from there the seat carries the friend
+        if w <= 0.0:
+            return
+        old = dict(p) if w < 1.0 else None
+        _solve(actor, t, p)
+        if old:
+            for c in p:
+                p[c] = old.get(c, 0.0) + (p[c] - old.get(c, 0.0)) * w
+
+    def _solve(actor, t, p):
         g = max(0.0, min(1.0, p["root.ground"]))
         if g:
             p["root.z"] -= g * anim.lowest_point(anim.joint_eulers(p), a.avatar, anim.bends(p))
