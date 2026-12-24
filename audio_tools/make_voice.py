@@ -24,14 +24,14 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 import settings  # noqa: E402
 
-DEFAULT_VOICE = {"edge": "en-US-AndrewNeural", "kokoro": "am_puck", "elevenlabs": "TX3LPaxmHKxFdv7VOQHJ"}
+DEFAULT_VOICE = {"edge": "en-US-AndrewNeural", "kokoro": "af_heart", "elevenlabs": "TX3LPaxmHKxFdv7VOQHJ"}
 SOME_VOICES = {
     "edge": ["en-US-AndrewNeural (young man, default)", "en-US-BrianNeural (relaxed man)",
              "en-US-ChristopherNeural (deep man)", "en-US-EricNeural (bright man)", "en-US-AvaNeural (young woman)",
              "en-US-JennyNeural (friendly woman)", "en-US-AnaNeural (kid girl)", "en-GB-RyanNeural (British man)",
              "...all of them: python -m edge_tts --list-voices"],
-    "kokoro": ["am_puck (young man, default)", "am_michael (man)", "am_adam (deep man)", "am_echo (man)",
-               "af_heart (woman)", "af_bella (woman)", "af_nicole (soft woman)", "bm_george (British man)"],
+    "kokoro": ["am_puck (young man)", "am_michael (man)", "am_adam (deep man)", "am_echo (man)",
+               "af_heart (warm woman, default)", "af_bella (woman)", "af_nicole (soft woman)", "bm_george (British man)"],
     "elevenlabs": ["TX3LPaxmHKxFdv7VOQHJ (Liam, default)", "pNInz6obpgDQGcFmaJgB (Adam)",
                    "ErXwobaYiN019PkySvjV (Antoni)", "...or paste any voice id from elevenlabs.io/app/voice-library"],
 }
