@@ -129,7 +129,10 @@ class FaceCtl:
     def apply_values(self, v):
         up, lo, tilt, bz, brot = v[:5]
         if up > 30:
-            up -= self.lid_drop
+            d_ = self.lid_drop
+            if d_ < 0:                             # wide-awake eyes (mellow, -14): the extra opening fades out as the lids
+                d_ *= max(0.0, min(1.0, (up - lo - 1.0) / 30.0))   # come together, or a shut-eye laugh never shuts (a white
+            up -= d_                               # slit stayed open and the socket ring showed under it)
         up, lo = up * self.lid_scale, lo * self.lid_scale
         wink = v[10] if len(v) > 10 else 0.0       # acting kit: + shuts the R eye, - the L eye (0..1)
         for sd, sx in (("L", -1), ("R", 1)):
@@ -139,7 +142,8 @@ class FaceCtl:
             if w_ > 0:
                 u_, l_ = u_ + w_ * (-8 * self.lid_scale - u_), l_ + w_ * (-5 * self.lid_scale - l_)
             l_ = min(l_, u_ + 3)                   # the lower lid never passes the upper one
-            shut = l_ >= u_ - 1 and "cap_L" in o   # lids met: show the smooth shut-eye patch instead
+            # lids met, or all but met (under 7 degrees a hairline of white stayed for one frame of a blink): show the
+            shut = l_ >= u_ - 7 and "cap_L" in o   # smooth shut-eye patch instead
             for nm in ("eye_", "lidU_", "lidD_", "rim_"):
                 if nm + sd in o:
                     o[nm + sd].hide_render = shut
