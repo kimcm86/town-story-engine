@@ -292,7 +292,7 @@ if __name__ == "__main__":
             zc = S.e["z"] - 0.1 * S.hs
             win = (1.9, zc - 1.6, zc + 1.9)
         else:
-            win = (2.3, -0.05, 5.75)
+            win = (float(os.environ.get("PREV_HW", 2.3)), -0.05, 5.75)
         ims = [render(S, AZ[v], ppu * (2 if face else 1), *win) for v in views]
         col = np.concatenate(ims, 0)
         im = Image.fromarray(col)
