@@ -555,9 +555,9 @@
      "why": "",
      "size": 0.24,
      "to_size": 0.24,
-     "height": "chest",
+     "height": "high",
      "az": -64,
-     "el": -5,
+     "el": 9,
      "side": 0.06,
      "roll": 3,
      "to_roll": 7,
@@ -3566,7 +3566,7 @@
      "who": "moko",
      "do": "jump",
      "at": 0.45,
-     "dx": 3.23,
+     "dx": 3.53,
      "dy": 0.0,
      "height": 1.0
     },
@@ -3593,7 +3593,7 @@
      "do": "side_hug",
      "to": "mellow",
      "at": 1.2,
-     "turn": 40
+     "turn": 60
     },
     {
      "who": "lolo",
@@ -3715,9 +3715,9 @@
    ],
    "place": {
     "moko": [
-     -1.25,
+     -0.95,
      66.1,
-     -40
+     -60
     ],
     "lolo": [
      4.17,
@@ -3801,7 +3801,7 @@
      "to": "mellow",
      "at": 0.0,
      "on": true,
-     "turn": 40
+     "turn": 60
     },
     {
      "who": "lolo",
@@ -3833,7 +3833,8 @@
       "head.tilt": 0,
       "head.nod": 0
      },
-     "at": 1.0
+     "at": 1.0,
+     "keep": true
     },
     {
      "who": "tali",
@@ -3888,7 +3889,7 @@
     {
      "at": "w3-0.1",
      "on": {
-      "x": 4.25,
+      "x": 4.4,
       "y": 66.1
      },
      "world_az": true,
@@ -3897,7 +3898,7 @@
      "ko": "다섯이 함께 · 정면 · 탈리는 리본 뒤에서 어깨 너머로 · 아주 천천히 줌인",
      "why": "",
      "size": 0.25,
-     "to_size": 0.229,
+     "to_size": 0.234,
      "height": "chest",
      "az": -4,
      "el": 8,

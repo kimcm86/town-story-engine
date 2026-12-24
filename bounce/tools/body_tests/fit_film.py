@@ -23,7 +23,8 @@ Y0 = b17["place"]["mellow"][1]                 # mellow waits here (beat 16-17);
 DEEP = 1.1                                     # nubi and lolo stand this far behind moko and mellow
 xm, y = b19["place"]["mellow"][0], round(Y0 + JUMP, 2)
 D = {w: round(G.cheek_half(w) + G.cheek_half("mellow") + G.HUG_GAP - 0.1, 2) for w in ("moko", "lolo")}
-xk, xl = round(xm - D["moko"], 2), round(xm + D["lolo"], 2)
+CLOSER = 0.3      # moko's arm is short: turned to mellow he stands this much closer, so the far hand lies on mellow
+xk, xl = round(xm - D["moko"] + CLOSER, 2), round(xm + D["lolo"], 2)
 import joints  # noqa: E402
 def hw(w):
     lo, hi = joints.avatar_data(w)["boxes"]["Head"]
@@ -79,7 +80,7 @@ def keep(d, who=("moko", "lolo", "nubi", "mellow")):
 # VP 2026-12-23: half a second of cheering to the front with raised arms (each friend's arm limit clamps it), then the
 # hug: moko runs in and turns 40 deg to mellow with the far hand on mellow's belly side, nubi rides HIGH (chin over
 # mellow's head, both hands on top of it).
-TURN = 40
+TURN = 60
 CHEER = {"moko": 80, "lolo": 125, "nubi": 125, "mellow": 108}     # arms up in a V; moko's straps and mellow's sleeves set theirs
 do = [d for d in b19["do"] if keep(d)]
 do += [{"who": w, "do": "pose", "pose": {"arms.swing": [0, 0], "arms.raise": [CHEER[w], CHEER[w]], "arms.elbow": [10, 10]}, "at": 0.02} for w in ("moko", "lolo", "nubi", "mellow")]
@@ -98,8 +99,9 @@ do += [
 ]
 b19["do"] = do
 b20["place"].update({"moko": [xk, y, -TURN], "lolo": [xl, y, 0], "nubi": [xm, y - BACK, 0], "mellow": [xm, y, 0]})
-RESET = {"who": "mellow", "do": "pose", "pose": {"head.tilt": 0, "head.nod": 0}, "at": 1.0}
-do = [d for d in b20["do"] if d != RESET and keep(d, ("moko", "lolo", "nubi")) and not (d["who"] == "mellow" and d["do"] == "pose" and d["pose"] == "neutral")
+# "keep": without it plan_story relaxes a pose to NEUTRAL (whole body) 1.6 s later: mellow dropped both hug arms at 45.3 s
+RESET = {"who": "mellow", "do": "pose", "pose": {"head.tilt": 0, "head.nod": 0}, "at": 1.0, "keep": True}
+do = [d for d in b20["do"] if {k: v for k, v in d.items() if k != "keep"} != {k: v for k, v in RESET.items() if k != "keep"} and keep(d, ("moko", "lolo", "nubi")) and not (d["who"] == "mellow" and d["do"] == "pose" and d["pose"] == "neutral")
       and not (d["who"] == "mellow" and d["do"] in ("side_hug", "piggyback"))]
 do += [
     {"who": "mellow", "do": "piggyback", "carry": "nubi", "at": 0.0, "on": True, "hold": False, "high": True},
@@ -107,7 +109,7 @@ do += [
     {"who": "lolo", "do": "side_hug", "to": "mellow", "at": 0.0, "on": True},
     {"who": "mellow", "do": "side_hug", "to": "moko", "arms": "near", "at": 0.0, "on": True},
     {"who": "mellow", "do": "side_hug", "to": "lolo", "arms": "near", "at": 0.0, "on": True},
-    {"who": "mellow", "do": "pose", "pose": {"head.tilt": 0, "head.nod": 0}, "at": 1.0},
+    dict(RESET),
 ]
 b20["do"] = do
 cx = round((ROW["moko"] + ROW["lolo"]) / 2, 2)
@@ -146,7 +148,7 @@ for d in plan["beats"][0]["do"]:               # her second look went to lolo: t
         d["target"] = [11.0, 12.0, 4.0]          # 105 (face turned away). Now down the track ahead of the runners.
 SHOTS = {"S01": {"on": {"x": 9, "y": -2.4}, "az": -66, "size": 0.27, "to_size": 0.29, "side": 0.0, "el": 8},
          "S02": {"on": {"x": -2.75, "y": 1.0}, "size": 0.23, "az": -32, "side": 0.05},
-         "S03": {"size": 0.24, "to_size": 0.24, "az": -64, "to_az": None},
+         "S03": {"size": 0.24, "to_size": 0.24, "az": -64, "to_az": None, "height": "high", "el": 9},   # above the 2.6 marker flag: it passes under the faces
          "S10": {"az": -60},
          "S12": {"az": -40},
          "S05": {"size": 0.18, "face_y": 0.5, "az": -42, "el": 2},

@@ -406,14 +406,18 @@ def _side_hug_own(a, t, xy, other, until, arms="both", turn=0.0):
 
         def tw(q):
             return (q[0] * cs - q[1] * sn, q[0] * sn + q[1] * cs, q[2])
-        _l, ch = _reach_to(a.avatar, s, tw((s * (d - Bb["sh_x"]), back, zb)), 0.0, (-20.0, 70.0, 0.0, 40.0),
+        ps = math.radians(other.value("root.yaw", max(0.0, t)))          # the friend's place in their own axes: the
+        ex, ey = xy[0] - x0, xy[1] - y0
+        rx, ry = ex * math.cos(ps) + ey * math.sin(ps), -ex * math.sin(ps) + ey * math.cos(ps)
+        _l, ch = _reach_to(a.avatar, s, tw((rx - s * Bb["sh_x"], ry + back, zb)), 0.0, (-20.0, 70.0, 0.0, 40.0),
                            ((-50, 30), (20, 92), (-40, 40), (0, 70)))
         pose = dict(ch)
         fr_ = min(Bb["torso_half"], 0.9 * tb[1][1] * kb)
-        _left, ch = _reach_to(a.avatar, -s, tw((s * (d - 0.9 * Bb["torso_half"]), fr_, zf)), 0.0,
-                              (58.0, 4.0, 40.0, 40.0), ((10, 95), (0, 30), (-20, 72), (5, 90)))
+        _left, ch = _reach_to(a.avatar, -s, tw((rx - s * 1.1 * Bb["torso_half"], ry + 0.2 * fr_, zf)), 0.0,
+                              (58.0, 4.0, 40.0, 40.0), ((10, 95), (0, 30), (-20, 72), (0, 90)))
+        a._hug_left = _left                    # studs the far hand stays short of the friend (tools print it)
         pose.update(ch)
-        pose.update({"head.turn": 0.5 * s * turn, "head.tilt": 5 * s})     # the face comes back toward the camera
+        pose.update({"head.turn": 0.5 * s * turn, "head.tilt": -6 * s})    # the face comes back toward the camera, the head gives room
         yaw = other.value("root.yaw", max(0.0, t)) - s * turn
         a.move(t, 0.34, dict(pose, **{"root.yaw": yaw}))
         if until is not None:
