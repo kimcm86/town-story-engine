@@ -1,5 +1,5 @@
 {
- "_note": "Cartoon-look numbers for this friend (render/toonlib.py). The approved character.blend is not changed.",
+ "_note": "Cartoon-look numbers for this friend (render/toonlib.py). The approved character.blend is not changed. 2026-12-24: brows thin and soft in toon3d (the cuter lolo, CEO's B).",
  "all": {
   "iris": "#2A1740",
   "line": "#B03468",
@@ -7,7 +7,13 @@
   "pupil": 0.0
  },
  "toon3d": {
-  "eye": 1.0
+  "eye": 1.0,
+  "brow": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "brow_dark": 0.95
  },
  "toon2d": {
   "eye": 1.0

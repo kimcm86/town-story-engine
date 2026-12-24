@@ -39,6 +39,9 @@ IDEAS = {
 
 IDEAS["f"] = dict(IDEAS["b"], feather=True, brow=dict(col="#F7B2CA", w=0.1, t=0.015, up=1.55))
 
+for _n in (1, 2, 3):
+    IDEAS["f%d" % _n] = dict(IDEAS["f"], outfit=_n)
+
 
 def gills(gx, gz=0.0, feather=False):
     """Three gills each side, fanning a little front to back. Candidates: a soft flat paddle with round lobes.
@@ -67,6 +70,57 @@ def gills(gx, gz=0.0, feather=False):
                     P.append(K.ell(c, (0.15, 0.065, 0.15), part="Head", col=LOBE, k=0.1, tag="gill"))
             P.append(K.ell(tip + d * 0.1, (0.15, 0.07, 0.15), part="Head", col=LOBE, k=0.1, tag="gill"))
     return P
+
+
+def ring(R, z, r, n, cy=0.02, ph=0.0, **kw):
+    """n round lobes on a circle (a ruffle, a scallop edge)."""
+    return [K.ell((R * math.sin(2 * math.pi * (i + ph) / n), cy + R * math.cos(2 * math.pi * (i + ph) / n), z), r, **kw)
+            for i in range(n)]
+
+
+def outfit(s, kind):
+    """Three outfits for the CEO (2026-12-24: "the plain yellow one-piece does not quite suit her").
+    1 butter dress, ruffled white hem, round collar, a bow; 2 lavender dress in two ruffle tiers, scallop collar;
+    3 aqua romper with a white wave edge and a bubble pocket. Shapes are drawn on the shared body (fit_clothes)."""
+    g = s["garments"][0]
+    white = "#FFFDF7"
+    flare = K.FR.get("cloth", {}).get("flare", 0.98)
+    s["rigid"] = []                                          # the two small blue buttons read as a mistake
+    if kind == 1:
+        g["col"] = "#FFF0BC"
+        g["extra"] += ring(flare + 0.05, 1.02, (0.2, 0.2, 0.14), 12, k=0.06)
+        g["paints"] = [K.box((0, 0, 1.0), (1.8, 1.8, 0.16), 0.01, op="paint", col=white, edge=0.012),
+                       K.ell((0, 0.06, 2.52), (0.76, 0.76, 0.5), op="paint", col=white, edge=0.012)]
+        bow = "#8FD6D0"
+        s["rigid"] = [dict(name="bow_%d" % i, pos=(x, 0.6, 2.14), on_surface=True, lift=0.05, r=r, col=bow, part="Torso",
+                           rough=0.5) for i, (x, r) in enumerate(((-0.12, (0.13, 0.045, 0.095)), (0.12, (0.13, 0.045, 0.095)),
+                                                                  (0.0, (0.06, 0.06, 0.06))))]
+    elif kind == 2:
+        g["col"] = "#DCCBF7"
+        rm = 0.6 + (flare - 0.6) * (1.75 - 1.42) / (1.75 - 0.98)
+        g["extra"] += ring(flare + 0.05, 1.02, (0.2, 0.2, 0.14), 12, k=0.06) + ring(rm + 0.1, 1.44, (0.19, 0.19, 0.13), 10, ph=0.5, k=0.06)
+        g["paints"] = [K.box((0, 0, 1.0), (1.8, 1.8, 0.16), 0.01, op="paint", col=white, edge=0.012),
+                       K.box((0, 0, 1.42), (1.8, 1.8, 0.14), 0.01, op="paint", col="#F1E9FF", edge=0.012),
+                       K.ell((0, 0.06, 2.6), (0.56, 0.56, 0.38), op="paint", col=white, edge=0.012)]
+        g["paints"] += ring(0.56, 2.34, (0.19, 0.19, 0.24), 8, cy=0.06, op="paint", col=white, edge=0.012)
+    elif kind == 3:
+        aqua = "#BDEBEA"
+        g.update(name="romper", col=aqua, over=["torso", "shoulder", "leg"], thick=0.055)
+        for k_ in ("skirt_legs", "skirt_sym", "hide_skin"):
+            g.pop(k_, None)
+        g["extra"] = []
+        g["region"] = [K.union(K.box((0, 0, 1.1), (1.2, 1.2, 0.5), 0.06), K.box((0, 0, 1.9), (0.93, 1.6, 0.75), 0.05), k=0.04, op="add"),
+                       K.ell((0, 0.06, 2.62), (0.43, 0.44, 0.3), op="sub", k=0.04),
+                       K.box((0, 0, 0.16), (1.5, 1.5, 0.36), 0.02, op="sub", k=0.03)]
+        g["extra_after"] = [K.ell((0.0, 0.62, 1.72), (0.21, 0.09, 0.19), k=0.03)]
+        g["paints"] = ([K.box((0, 0, 0.58), (1.8, 1.8, 0.06), 0.01, op="paint", col=white, edge=0.012),      # leg cuffs
+                        K.box((0, 0, 1.12), (1.8, 1.8, 0.08), 0.01, op="paint", col=white, edge=0.012)]      # the wave: a band
+                       + ring(0.56, 1.22, (0.16, 0.45, 0.15), 9, op="paint", col=white, edge=0.012)          # with round crests
+                       + [K.ell((0, 0.06, 2.6), (0.53, 0.54, 0.36), op="paint", col=white, edge=0.012),      # collar
+                          K.ell((0.0, 0.75, 1.72), (0.2, 0.25, 0.18), op="paint", col=white, edge=0.012),     # bubble pocket
+                          K.ell((0.27, 0.6, 1.98), (0.075, 0.3, 0.075), op="paint", col=white, edge=0.012),
+                          K.ell((0.36, 0.55, 2.14), (0.045, 0.3, 0.045), op="paint", col=white, edge=0.012)])
+        g["box"] = ((-1.3, -1.3, 0.4), (1.3, 1.3, 2.8))
 
 
 def cute(key):
@@ -105,6 +159,8 @@ def cute(key):
     s["brow"] = I["brow"]
     if I.get("mouth"):
         s["mouth"] = dict(s["mouth"], **I["mouth"])
+    if I.get("outfit"):
+        outfit(s, I["outfit"])
     s["line_col"] = s.get("line_col", "#C9517F")
     return s
 
