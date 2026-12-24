@@ -52,7 +52,8 @@ const slope=`<path d="M0 250L270 400V480H0z" fill="#8fd47b"/>`;
 const rock=(x,y,w,t=0)=>`<g transform="translate(${x} ${y}) rotate(${t}) scale(${w/200})"><path d="M-100 0C-104-120 104-120 100 0Q0 22-100 0z" fill="#c78a4a"/><path d="M-60-62l28-18 30 16-4 32-34 8zM10-66l32-14 28 24-8 28-36 0zM-78-8l12-30 28 8-4 28zM-22 4l2-34 36-2 8 34z" fill="#dba765"/><path d="M-84-52q8-18 14 0M70-60q8-18 14 0M-14-92q8-18 14 0" stroke="#6fbf5b" stroke-width="7" stroke-linecap="round" fill="none"/></g>`;
 const feet=(x,y)=>el(x-34,y,20,12,'#8fc65a')+el(x+34,y,20,12,'#8fc65a');
 const apple=(x,y,r=13)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#e8413e"/><path d="M${x} ${y-r}q2-8 8-9" stroke="#6a3d22" stroke-width="3" fill="none"/>`;
-const basket=(x,y)=>`<path d="M${x-26} ${y-26}q26-44 52 0" stroke="#a5673a" stroke-width="5" fill="none"/><path d="M${x-32} ${y-28}h64l-8 30h-48z" fill="#d99a57"/><rect x="${x-34}" y="${y-32}" width="68" height="9" rx="4" fill="#fff"/>`+apple(x-12,y-36,9)+apple(x+10,y-37,9);
+const drum=(x,y)=>`<path d="M${x-34} ${y-30}v26q34 16 68 0v-26z" fill="#e8534e"/><path d="M${x-34} ${y-28}l11 26 12-22 11 26 11-26 12 22 11-26" stroke="#fff" stroke-width="3" fill="none"/><ellipse cx="${x}" cy="${y-30}" rx="34" ry="11" fill="#fff6e3" stroke="#f4b63f" stroke-width="5"/>`;
+const note=(x,y)=>`<text x="${x}" y="${y}" font-size="34" fill="#7a5cc9">♪</text>`;
 const puff=(x,y,k=1,c='#fff')=>`<g transform="translate(${x} ${y}) scale(${k})"><ellipse cy="12" rx="56" ry="22" fill="#dcebf6"/><g fill="${c}"><circle cx="-32" cy="2" r="22"/><circle cx="-6" cy="-14" r="29"/><circle cx="26" cy="-2" r="25"/><rect x="-52" y="-4" width="102" height="26" rx="13"/></g></g>`;
 const sun=`<circle cx="214" cy="76" r="34" fill="#ffdf5e"/><circle cx="214" cy="76" r="50" fill="#ffdf5e" opacity=".3"/>`;
 const P=a=>`<svg viewBox="0 0 270 480" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${a}</svg>`;
@@ -110,37 +111,37 @@ Everyone stares. Mellow chews. "Yummy!"|모두 쳐다봐요. 멜로우가 오물
 "Yes! It's for all of us!" says Tori.|"그럼! 다 같이 먹으려고 만든 거야!" 토리가 말해요.
 Munch, munch, munch! Four very big smiles!|냠냠, 냠냠! 활짝 웃는 얼굴 넷!
 "Next time, a square cookie!" laughs Tori.|"다음엔 네모난 쿠키로 만들래!" 토리가 웃어요.`},
-{id:'rock',t:'걸어가는 바위',e:'The Rock That Walked',c:'#bfe8a6',k:'토끼 소리, 개구리 파도, 거북이 두루',o:'소리와 파도가 둥근 바위 위에서 놀고 도시락도 펼칩니다. 그런데 바위가 꼼지락거리더니 도시락을 얹은 채 걸어가요! 알고 보니 등껍질 속에서 자던 두루였습니다.',st:'웃긴 이야기입니다. 아이가 친구들보다 먼저 "저거 거북이야!" 하고 알아챕니다.',
-n:['세 친구의 새 몸과 새 입','두루가 등껍질 속에 쏙 들어간 모습과 나오는 동작','도시락 바구니와 사과','풀밭은 이미 있습니다'],
+{id:'rock',t:'걸어가는 바위',e:'The Rock That Walked',c:'#bfe8a6',k:'토끼 소리, 개구리 파도, 거북이 두루',o:'소리와 파도가 둥근 바위 위에서 놀고 북도 올려 둥둥 칩니다. 그런데 바위가 꼼지락거리더니 북을 얹은 채 걸어가요! 알고 보니 등껍질 속에서 자던 두루였습니다.',st:'웃긴 이야기입니다. 아이가 친구들보다 먼저 "저거 거북이야!" 하고 알아챕니다.',
+n:['세 친구의 새 몸과 새 입','두루가 등껍질 속에 쏙 들어간 모습과 나오는 동작','장난감 북','풀밭은 이미 있습니다'],
 p:[[sky()+tree(236,310,.7)+rock(135,420,230)+im('sori_jump',135,316,215),1,'소리가 둥근 바위에 폴짝!'],
 [sky()+rock(135,420,240)+im('sori_look',84,330,170)+im('pado_quiet',192,330,165),5,'"네가 움직였어?" "아니!"'],
-[sky()+tree(36,300,.7,'#f2a98e')+rock(135,420,230,-3)+basket(135,320)+apple(248,380),7,'도시락을 놓았더니 사과가 데굴데굴'],
+[sky()+tree(36,300,.7,'#f2a98e')+rock(135,420,230,-3)+drum(135,320)+note(206,262)+note(60,250),7,'북을 올렸더니 저절로 둥!'],
 [sky()+im('sori_look',50,440,230)+im('pado_quiet',224,440,215)+rock(136,446,170)+`<text x="104" y="250" font-family="Jua,sans-serif" font-size="30" fill="#fff">zzz</text>`,10,'드르렁... 바위가 코를 곱니다'],
-[sky()+feet(135,430)+rock(135,410,230,-4)+basket(130,306),12,'바위에 발이! 도시락을 얹고 걸어갑니다'],
-[sky()+tree(40,300,.7)+feet(206,392)+rock(206,376,130,4)+basket(208,318)+im('sori_joy',62,430,190)+im('pado_call',140,444,160,1),13,'"바위야, 돌아와! 우리 도시락!"'],
-[sky()+basket(200,440)+im('duru_joy',130,428,300),15,'졸린 두루가 머리를 쏙!'],
-[sky()+cloud(200,80)+im('sori_joy',60,398,170)+im('pado_joy',214,398,160)+im('duru_look',136,420,175)+basket(136,452),19,'두루가 도시락을 나르고 셋이 함께 놉니다']],
+[sky()+feet(135,430)+rock(135,410,230,-4)+drum(130,306),12,'바위에 발이! 북을 얹고 걸어갑니다'],
+[sky()+tree(40,300,.7)+feet(206,392)+rock(206,376,130,4)+drum(208,318)+im('sori_joy',62,430,190)+im('pado_call',140,444,160,1),13,'"바위야, 돌아와! 우리 북이야!"'],
+[sky()+drum(200,440)+im('duru_joy',130,428,300),15,'졸린 두루가 머리를 쏙!'],
+[sky()+cloud(200,80)+im('sori_joy',60,398,170)+im('pado_joy',214,398,160)+im('duru_look',136,420,175)+drum(136,452),19,'두루가 음악대를 태우고 셋이 함께 둥둥!']],
 s:`Boing! Sori jumps on a big round rock!|퐁! 소리가 크고 둥근 바위에 뛰어올라요!
-"Picnic time! Best rock ever!" says Sori.|"소풍 시간! 최고의 바위다!" 소리가 말해요.
+"Music time! Best stage ever!" says Sori.|"음악 시간! 최고의 무대다!" 소리가 말해요.
 Pado jumps up too. Boing, boing!|파도도 뛰어올라요. 퐁, 퐁!
 Wiggle! The rock moves a little.|꼼지락! 바위가 조금 움직여요.
 "Did you move?" asks Sori. "No!" says Pado.|"네가 움직였어?" 소리가 물어요. "아니!" 파도가 말해요.
-They put their picnic on the rock.|둘은 바위 위에 도시락을 놓아요.
-Wiggle, wiggle! An apple rolls off.|꼼지락, 꼼지락! 사과가 굴러떨어져요.
+They put their drum on the rock.|둘은 바위 위에 북을 올려놓아요.
+Wiggle, wiggle! The drum goes boom.|꼼지락, 꼼지락! 북이 둥 울려요.
 "Was that you?" asks Pado. "No!" says Sori.|"네가 그랬어?" 파도가 물어요. "아니!" 소리가 말해요.
 They both lean in very close.|둘이 바위에 바짝 다가가요.
 Snore... snore... Rocks don't snore!|드르렁... 드르렁... 바위는 코를 안 고는데!
 Wiggle, wiggle, wiggle! The rock stands up!|꼼지락, 꼼지락! 바위가 일어나요!
 It has feet! The rock walks away!|발이 있어요! 바위가 걸어가요!
-"Come back, rock! That's our picnic!"|"돌아와, 바위야! 우리 도시락이야!"
+"Come back, rock! That's our drum!"|"돌아와, 바위야! 우리 북이야!"
 Stomp, stomp, stomp! Then the rock yawns.|쿵, 쿵, 쿵! 그러다 바위가 하품을 해요.
 Pop! Out comes a sleepy green head!|뽕! 졸린 초록 머리가 나와요!
 "Good morning!" says Duru. "Is it breakfast?"|"좋은 아침!" 두루가 말해요. "아침밥이야?"
 "Duru! You are our rock!" They all laugh.|"두루야! 네가 우리 바위였구나!" 모두 웃어요.
 "Sorry we jumped on you," says Sori.|"위에서 뛰어서 미안해." 소리가 말해요.
-Now Duru carries the picnic for everyone!|이제 두루가 모두의 도시락을 날라 줘요!
+Now Duru carries the band for everyone!|이제 두루가 모두의 음악대를 태워 줘요!
 Always look before you jump!|뛰기 전에는 꼭 살펴봐요!`},
-{id:'cloud',t:'후~ 아기 구름아',e:'Blow, Blow, Little Cloud!',c:'#bfe3f8',k:'병아리 피포, 코끼리 보미, 기린 탈리, 고양이 미소',o:'아기 구름이 피포 머리 위에 톡 떨어졌습니다. 친구들이 "후~" 불어 올려도 자꾸 내려와 모자가 되고 수염이 돼요. 마지막에 피포의 아주 작은 "후~"가 더해지자 하늘로 올라가고 무지개가 뜹니다.',st:'신기한 이야기입니다. 아이가 화면을 보면서 "후~" 하고 같이 불 수 있습니다.',
+{id:'cloud',t:'후~ 아기 구름아',e:'Pipo’s Tiny Puff',c:'#bfe3f8',k:'병아리 피포, 코끼리 보미, 기린 탈리, 고양이 미소',o:'아기 구름이 피포 머리 위에 톡 떨어졌습니다. 친구들이 "후~" 불어 올려도 자꾸 내려와 모자가 되고 수염이 돼요. 마지막에 피포의 아주 작은 "후~"가 더해지자 하늘로 올라가고 무지개가 뜹니다.',st:'신기한 이야기입니다. 아이가 화면을 보면서 "후~" 하고 같이 불 수 있습니다.',
 n:['보미의 새 몸과 새 입 (탈리는 다 만들었고, 피포와 미소는 썰매 편에서 만듭니다)','얼굴 없는 폭신한 아기 구름: 떠오르고, 머리에 앉고, 수염처럼 붙음','"후~" 부는 입과 동작','무지개'],
 p:[[sky()+puff(130,66,1.25)+puff(228,110,.8)+`<path d="M135 170v44M105 180v26M165 180v26" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".8"/>`+im('pipo_ask',135,440,215)+puff(131,232,.95),2,'톡! 피포 머리 위에 아기 구름이'],
 [sky()+tree(236,300,.7)+im('pipo_ask',70,424,175)+puff(74,250,.75)+im('bomi_kind',190,424,235),5,'보미가 도와주겠다고 합니다'],
