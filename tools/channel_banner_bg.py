@@ -14,15 +14,14 @@ def clouds(d):
 layer(clouds,1)
 layer(lambda d:(el(d,350,1000,800,430,(178,216,240,255)),el(d,1650,1010,850,450,(184,222,236,255))),1)
 layer(lambda d:(el(d,980,1150,900,520,(166,226,186,255)),el(d,60,1160,620,470,(150,218,172,255)),el(d,2020,1160,640,480,(150,218,172,255))),1)
-layer(lambda d:el(d,1024,2050,2700,1310,(136,214,128,255)),1)
-L=json.load(open('A_ban.json'));k=W/L['cam']['width']
+L=json.load(open('studio/channel/banner.json'));k=W/L['cam']['width'];cz=L['cam']['z']
+top=H/2-(2.2-cz)*k                                   # the meadow starts just behind the back row's feet
+layer(lambda d:el(d,1024,top+1500,3400,1500,(136,214,128,255)),1)
 fr=Image.open(src).convert('RGBA').resize((W,H),3)
-a=np.array(fr)[...,3]
 def shadow(d):
-    for w in L['who'].values():
-        x=W/2+w['x']*k; c=a[:,max(0,int(x)-40):int(x)+40]; r=np.where(c.max(1)>128)[0]
-        el(d,x,r.max()-6,78,17,(52,128,72,120))
-layer(shadow,7)
+    for n,w in L['who'].items(): n=='miso' or el(d,W/2+w['x']*k,H/2-(min(w['z'],0)-w.get('y',0)*.05-cz)*k-(18 if n=='mellow' else 2),62-w['z']*9,13,(52,128,72,125))
+layer(shadow,6)
+layer(lambda d:el(d,W/2-1.95*k,H/2-(.42-cz)*k,30,8,(52,128,72,130)),4)
 rs=np.random.RandomState(4)
 def fl(d):
     for i in range(46):
