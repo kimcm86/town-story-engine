@@ -948,7 +948,21 @@ def build_beat(plan, i):
         elif verb == "face":
             a.face(t, d["face"])
         elif verb == "turn":
-            if d.get("dur"):                         # {"dur": 0.45}: a slow turn of the body (the snappy turn takes
+            if d.get("steps"):                       # {"steps": 4, "dur": 0.6}: turns round on small steps, head first
+                cur = a.value("root.yaw", t)
+                dl = ((d.get("yaw", 0.0) - cur + 180) % 360) - 180
+                dl = -180.0 if abs(abs(dl) - 180) < 1 and d.get("side") == "r" else dl
+                n_, D_ = int(d["steps"]), d.get("dur", 0.6)
+                q_, sg = D_ / n_, 1 if dl > 0 else -1
+                a.move(t, 0.14, {"head.turn": -sg * 30}, ease="smooth")
+                a.move(t + 0.6 * D_, 0.4 * D_, {"head.turn": 0}, ease="smooth")
+                for k_ in range(n_):
+                    lg_ = "lleg" if (k_ % 2 == 0) == (dl > 0) else "rleg"
+                    ts_ = t + k_ * q_
+                    a.move(ts_, q_, {"root.yaw": cur + dl * (k_ + 1) / n_}, ease="linear")
+                    a.move(ts_, 0.45 * q_, {lg_ + ".swing": 14, lg_ + ".knee": 30}, ease="out")
+                    a.move(ts_ + 0.45 * q_, 0.5 * q_, {lg_ + ".swing": 0, lg_ + ".knee": 0}, ease="smooth")
+            elif d.get("dur"):                       # {"dur": 0.45}: a slow turn of the body (the snappy turn takes
                 cur = a.value("root.yaw", t)         # 3 frames), for a calm friend who looks round
                 a.move(t, d["dur"], {"root.yaw": cur + ((d.get("yaw", 0.0) - cur + 180) % 360) - 180})
             else:
