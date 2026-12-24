@@ -31,7 +31,7 @@ if os.environ.get("ONLY"):                      # ONLY=marker,sandbox -> just th
     FLOOR, HAND = [n for n in FLOOR if n in _only], [n for n in HAND if n in _only]
 
 
-CLEAR = {"kids_meadow": (-14.0, 6.0), "kids_track": (18.0, 30.0), "kids_snow_hill": (9.0, 3.0)}   # open ground per set
+CLEAR = {"kids_meadow": (-14.0, 6.0), "kids_track": (18.0, 30.0), "kids_snow_hill": (9.0, 3.0), "kids_hill": (2.0, 3.0), "kids_hill_sea": (2.0, 3.0)}   # open ground per set
 ON_LINE = ("finish_gate_track", "finish_ribbon_long")   # checked across the kids_track finish line (0, 64)
 
 

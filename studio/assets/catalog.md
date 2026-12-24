@@ -9,6 +9,8 @@
 | kids_meadow | 초원, 버섯집, 가지 있는 나무, 놀이터, 움직이는 풀·구름·나비 (2026-12-22 새로 만듦) | 승인 (새 모습 2026-12-22 승인) | one_cookie, nubi_ball, mellow_race |
 | kids_snow_hill | 눈 언덕, 둥근 눈 집, 썰매 비탈, 눈 모자 나무 (기획서: briefs/kids_snow_hill.md) | 승인 (2026-12-21) | - |
 | kids_track | 운동장 4줄 타원 트랙 (출발선 y 0, 결승선 y 64), 풍선 아치, 벤치, 깃발 줄, 움직이는 풀·나무·구름 (briefs/kids_track.md) | 제작 (검수 전, 2026-12-22) | - |
+| kids_hill | 초록 언덕 하나: 긴 풀 비탈(84, 15도), 등성이 꽃길, 꼭대기 전망, 비탈 아래 큰 나무, 겹겹의 언덕, 버섯집. kids_meadow와 같은 세상. 땅 높이는 `bounce/core/hillmap.py` `ground_z(x, y)` (briefs/kids_hill.md, 2026-12-24) | 제작 (검수 전, 2026-12-24) | giant_cookie, walking_rock (예정) |
+| kids_hill_sea | kids_hill과 같은 언덕 + −y 쪽 멀리 바다 한 줄기(반짝임, 먼 섬). 바다가 나오는 편은 처음부터 끝까지 이 이름 | 제작 (검수 전, 2026-12-24) | little_cloud (예정) |
 | kids_beach | 얕은 바닷가, 모래, 파라솔, 둥근 오두막 (briefs/kids_beach.md) | 기획 | - |
 | kids_bedroom | 실내 잠자리 방, 침대, 달 창, 등, 깔개 (briefs/kids_bedroom.md) | 기획 | - |
 
