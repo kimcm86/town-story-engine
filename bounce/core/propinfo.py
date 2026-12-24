@@ -147,10 +147,10 @@ PROPS = {
     # size y is the sled body + the rope ahead (y -5.0 .. 10.75): the origin is the sled's own middle, as "sled".
     "sled_pull":    dict(size=(2.8, 15.8, 1.4), seats=((0.0, 2.6), (0.0, -0.1), (0.0, -3.55)), seat_h=0.45,
                          pull_spots=((-1.6, 6.55, "r"), (1.6, 6.55, "l"), (-1.6, 9.85, "r")), pull_pose=22.0),
-    # sled_yoke + sled_rope_a (knot at y 3.2) + sled_rope_b (knot at y 3.0): the same pulled sled for a HILL, the rope
+    # sled_yoke + sled_rope_a (knot at y 3.8) + sled_rope_b (knot at y 3.0): the same pulled sled for a HILL, the rope
     # in pieces; each piece needs a "path" (one_sled/mkplan.py hill_walk puts them end to end on every frame).
     "sled_yoke":    dict(size=(2.8, 11.0, 1.4), seats=((0.0, 2.6), (0.0, -0.1), (0.0, -3.55)), seat_h=0.45),
-    "sled_rope_a":  dict(size=(0.3, 3.3, 0.3)),
+    "sled_rope_a":  dict(size=(0.3, 3.9, 0.3)),
     "sled_rope_b":  dict(size=(0.3, 3.6, 0.3)),
     # snowman (2026-12-22): two balls, face toward +y, 4.53 tall. A second, smaller one: "scale": 0.8 on the plan
     # prop entry. Stand white friends (sori, somi, nubi) 2+ studs away; next to it a warm-coloured friend reads best.

@@ -35,6 +35,9 @@ and breathing stay as they are. Hold points are given in the thing's own frame a
         they are ("curve" on torso.pitch swings the feet back and up off the ground)
   {"who", "do": "rise", "at", "dur": 0.45}               a friend on the floor is helped up: feet stay, the body comes
         over them and up in one flow (the "stand" verb pops up in two frames)
+  {"who", "do": "flow_in", "dur": 0.35}                    the beat opens in the last pose of the beat before (body, head, arms, place) and
+        flows out of it into its own: no jump at a cut. Put it after "tug" / "bow" and before "hold_on" in the list.
+        Only for the same place and the same way of sitting or standing
   {"who", "do": "laugh", "at", "until", "amp": 1.0}      shaking shoulders and belly, head back
 """
 import math
@@ -45,7 +48,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), "core"))
 import anim  # noqa: E402
 
-VERBS = ("hold_on", "tug", "plop", "scoot", "seat_at", "curve", "laugh", "puff", "soft", "feet_off", "feet_tilt", "rise", "bow")
+VERBS = ("hold_on", "tug", "plop", "scoot", "seat_at", "curve", "laugh", "puff", "soft", "feet_off", "feet_tilt", "rise", "bow", "flow_in")
 
 
 def _s(u):
@@ -448,6 +451,20 @@ def rise(a, t, dur=0.45):
     a.move(t, dur, {"legs.swing": 0.0, "legs.twist": 0.0, "legs.raise": 0.0, "head.nod": 0.0, "arms.swing": 0.0, "arms.raise": 8.0,
                     "root.x": x0 - leg * math.sin(yw), "root.y": y0 + leg * math.cos(yw)}, ease="smooth")
     return t + dur
+
+
+def flow_in(a, pose, dur=0.35):
+    """The first frames flow out of `pose` (the finished pose at the end of the beat before)."""
+    def _flow(actor, t, p):
+        w = 1.0 - _s(t / dur)
+        if w <= 0.0:
+            return
+        for c, v in pose.items():
+            u = p.get(c, 0.0)
+            if c == "root.yaw":
+                v = u + (v - u + 180.0) % 360.0 - 180.0
+            p[c] = u + (v - u) * w
+    a.post.append(_flow)
 
 
 def bow(a, keys):

@@ -196,3 +196,9 @@ One fact per line. Values are the ones that work today.
 - **`feet_off` for seated friends**, or the foot shadows stay on the snow under the sled.
 - **A thing hidden in the middle of a grey render stays in the picture**: Workbench does not see `hide_render` set by the frame handler. Move it away (z -60) as well. Found only by enlarging frames after "0 problems".
 - **Seated hug, three heads**: the hugger 0.3 to the side of the friend in front and body almost upright; closer or leaning puts one head into the next one's eye.
+- **Cuts in numbers: `studio/reviews/one_sled/cuts.py`** prints how far body, head and hands jump at every cut. Repair: `{"do": "flow_in"}` opens the beat in the last real pose of the beat before (after `tug` / `bow`, before `hold_on`). Six cuts went from up to 47 deg to 0.
+- **Through the sled: `studio/reviews/one_sled/through.py`** lists frames with a foot inside the deck. Stand 1.9 off the rail, then hop; a short `root_z` lift (0.5) for a hop from close by.
+- **Turning round between two shots**: open the second one with the last 0.45 s of it (24 deg, a friend pushes from the side in walking direction), so left and right do not flip without a reason.
+- **A long snout needs more than one arm of room**: 0.6 more rope cured what a lifted head did not. Look at tails too.
+- **Shot `side`**: bigger = the friends move to the RIGHT in the picture.
+- **Dark crescent beside a foot in grey** = the grey foot disc under the flat yard mesh, not in colour (disc is now higher). A single colour still: `ENGINE=toon SAMPLES=8 look.py out.jpg 2:34`.

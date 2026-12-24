@@ -996,7 +996,7 @@ def _foot_spots():
             for pl in ob.data.polygons:
                 pl.material_index = k_
             r_ = 0.8 * sz / (1.0 + 0.9 * h)
-            ob.location = (x, y, max(0.0, gz) + 0.035)
+            ob.location = (x, y, max(0.0, gz) + 0.075)      # over a flat yard mesh (snow hill: 0.06), or only a dark rim shows
             ob.scale = (r_, r_ * 1.25, 1.0)
             ob.rotation_euler = (0.0, 0.0, st["yaw"])
             ft_ = st.get("feet")

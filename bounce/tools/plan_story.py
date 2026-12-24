@@ -737,6 +737,11 @@ def _sled_play(S, b, a, d, t, at, actors, dur):
             SLP.slope_feet(a, d["line"], d.get("side", 0.0))
     elif v == "bow":
         SLP.bow(a, [(at(k[0]), k[1]) for k in d["keys"]])
+    elif v == "flow_in":
+        if S.beat_before:
+            q = next((o for o in S.beat_before().actors if o.name == a.name), None)
+            if q is not None:
+                SLP.flow_in(a, q.sample(S.beat_before().duration), d.get("dur", 0.35))
     elif v == "rise":
         SLP.rise(a, t, d.get("dur", 0.45))
     elif v == "laugh":
@@ -830,13 +835,24 @@ def _smooth_trips(plan, b, at):
 NEW_PLAN_KIDS_LOOK = "toon3d"
 
 
-def build_beat(plan, i):
+def build_beat(plan, i, flow=True):
     global BELLY
     BELLY = plan.p.get("belly", True)
     b = plan.p["beats"][i]
     f0, f1 = frames_of(b["_t0"], b["_t1"])
     T0 = f0 / FPS
     S = anim.Scene("beat_%02d" % i, duration=(f1 - f0) / FPS, set_name=b.get("set", "baseplate"))
+    S.beat_before = None                              # "flow_in" (sledplay): the beat before, built once when it is asked for
+    if flow and i:
+        got = []
+
+        def beat_before():
+            if not got:
+                got.append(build_beat(plan, i - 1, flow=False))
+                for o in got[0].actors:
+                    o.prepare(got[0].duration + 0.5)
+            return got[0]
+        S.beat_before = beat_before
     anim.ARM_AUTO = bool(plan.p.get("arm_table"))    # {"arm_table": true}: every friend's arm limit from its numbers
     if b.get("skirt_legs", plan.p.get("skirt_legs")) is not None:   # {"skirt_legs": 0.3}: a film without sitting skirts
         S.skirt_legs = b.get("skirt_legs", plan.p.get("skirt_legs"))

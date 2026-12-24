@@ -666,7 +666,7 @@ exactly as before.
   of each stone are the same `spots` (prop frame).
 - **Limits.** A sitter on a towed sled does not follow it (seats follow `path` only). `climb` does not know the
   ground: the plan gives the heights (or a prop spot, above).
-- **Sled play (2026-12-24)**: verbs `hold_on`, `tug`, `plop`, `scoot`, `seat_at`, `curve`, `laugh`, `puff`, `bow`, `rise`, `feet_tilt`, `feet_off` (manual: the docstring of
+- **Sled play (2026-12-24)**: verbs `hold_on`, `tug`, `plop`, `scoot`, `seat_at`, `curve`, `laugh`, `puff`, `bow`, `rise`, `feet_tilt`, `feet_off`, `flow_in` (manual: the docstring of
   `moves/sledplay.py`; example: `studio/reviews/one_sled/mkplan.py`). Shots: a point target takes `"z"` (a place up on a
   hill), `"follow": "up"` also follows a walker's `climb`. Props `sled_yoke`, `sled_rope_a`, `sled_rope_b`: the pulled sled with
   a rope that bends with the hill.
