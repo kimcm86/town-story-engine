@@ -146,3 +146,11 @@ One fact per line. Values are the ones that work today.
 - **A plan `pose` without `"keep": true` relaxes the WHOLE body to neutral 1.6 s later** (plan_story, "held reaction poses relax"). A small head pose on mellow at 1.0 s dropped both hug arms at 2.6 s. Any pose inside a held hug or carry needs `"keep": true`.
 - **Short arms in a hug (moko): turn more and stand closer.** At turn 40 and cheek distance the far hand stayed 0.95 short of mellow and lay on moko's own belly ("folded arms"). Turn 60, 0.3 closer, target on the friend's near belly side (1.1 x torso half, a little to the front), head tilted 6 deg away: 0.2 short = the hand lies on the friend. 0.55 closer put moko's head into mellow's.
 - **A marker flag (2.6 high) that sweeps past a tracking camera crosses faces when the camera is at chest height and outside x 13.3.** Shot `"height": "high", "el": 9` looks over it: the pole passes under the faces.
+- **Colour review of the hug (VP 2026-12-24): a rider behind a big head reads as stacked heads, and a far arm that ends on the own belly reads as folded arms, in colour even more than in grey.** The hug that passed the look: all in ONE row, cheek to cheek, `side_hug` `"arms": "lean"` (lean + near arm, far arm down), the middle friends `"arms": "near"` to each side. Everyone steps FORWARD into it (a pure side step needs a turn out and back; a slow root turn on the spot slides planted feet) and stays turned 8-35 deg to the middle.
+- **Walk speed into a short step is per friend**: lolo at 3.4 slid a planted foot 4.5 %, at 2.6 none; moko at 4.2 took 4.8 steps a second.
+- **Beat places after a walk must carry the arrival yaw**, or the friends snap to yaw 0 at the cut (fit_film `head_()`).
+- **Looking at a low prop in a jump shows the tops of the heads** (no necks): look target `"ahead"`.
+- **Sand: `sink` `"to"` = 0.9 x knee_z** (nubi 0.49). 3.0 buried him to the nose for 0.4 s.
+- **Swing seen from the front: plan `"legs": "low"`** keeps the feet hanging forward-down; legs straight at the lens are two bare lumps on the overalls.
+- **Background blur per beat: plan beat `"dof": -1`** (bake "dof", blender_render). The focus is the shot target; a friend far behind a prop target is soft.
+- **Shot `size` on a point target with a zoom: check both ends**; S27 zoomed OUT from 0.25 to the fitted size and cut moko in its first half.

@@ -425,7 +425,8 @@ def _side_hug_own(a, t, xy, other, until, arms="both", turn=0.0):
         return t + 0.5
     _left, ch = _reach_to(a.avatar, -s, (s * (d - shift - 0.8 * Bb["torso_half"]), front, zf), lean * s,
                           (58.0, 4.0, 56.0, 58.0), ((20, 80), (0, 20), (0, 72), (20, 90)))
-    pose.update(ch)
+    if arms != "lean":                         # "lean": cheek to cheek and the near arm; the far arm stays down
+        pose.update(ch)                        # (a short far arm ends on the own belly and reads as folded arms)
     pose.update({"torso.roll": lean * s, "lleg.raise": -lean * s, "rleg.raise": lean * s, "head.tilt": 0.8 * lean * s,
                  "head.turn": 8 * s})
     a.move(t, 0.34, {k: v for k, v in pose.items() if k.startswith(near)})

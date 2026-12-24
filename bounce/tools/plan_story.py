@@ -734,6 +734,8 @@ def build_beat(plan, i):
     anim.ARM_AUTO = bool(plan.p.get("arm_table"))    # {"arm_table": true}: every friend's arm limit from its numbers
     if b.get("skirt_legs", plan.p.get("skirt_legs")) is not None:   # {"skirt_legs": 0.3}: a film without sitting skirts
         S.skirt_legs = b.get("skirt_legs", plan.p.get("skirt_legs"))
+    if b.get("dof", plan.p.get("dof")) is not None:  # {"dof": -1} on a beat: no background blur there (the focus is on
+        S.dof = b.get("dof", plan.p.get("dof"))      # the shot's target: a friend far behind it would be soft); > 0 = f-stop
     look = b.get("look", plan.p.get("look"))         # per beat, or once for the whole plan
     if not look and str(b.get("set", "")).startswith("kids_"):
         look = plan.p.get("kids_look")               # new plans: the studio's standard look (NEW_PLAN_KIDS_LOOK)
@@ -1095,7 +1097,7 @@ def build_beat(plan, i):
             else:                                    # the kids swing: its own arc, period and rope distance
                 info = SW.swing(a, t, st_, scene=S, T0=T0, until=at(d["until"]) if "until" in d else None,
                                 going=bool(d.get("going")), amp=d.get("amp"), period=d.get("period"),
-                                scale=sc_, kind=sp_["prop"])
+                                scale=sc_, kind=sp_["prop"], legs=d.get("legs"))
             swingers[int(on[5:] or 1) - 1] = info
             if not d.get("going"):
                 S.effect(info["t_sit"], "sfx", name="hit_soft_light", gain=0.4)
