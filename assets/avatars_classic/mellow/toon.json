@@ -1,14 +1,20 @@
 {
- "_note": "Cartoon-look numbers for this friend (render/toonlib.py). The approved character.blend is not changed.",
+ "_note": "Cartoon-look numbers for this friend (render/toonlib.py). 2026-12-24: set for the CEO's mellow C, so that the film shows the chosen caramel fur, small brows and warm dark eyes (the old numbers turned the new coat orange).",
  "all": {
-  "iris": "#5A3A20",
   "line": "#5E3418",
   "lid_open": 0.0
  },
  "toon3d": {
-  "eye": 1.0
+  "eye": 1.0,
+  "sat": 0.93,
+  "val": 1.0,
+  "brow": [1.0, 1.0, 1.0],
+  "brow_dark": 1.0,
+  "brow_lift": 0.0,
+  "iris": "#74402A"
  },
  "toon2d": {
-  "eye": 1.0
+  "eye": 1.0,
+  "iris": "#5A3A20"
  }
 }
