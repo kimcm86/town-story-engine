@@ -1484,7 +1484,7 @@ def sled_yoke(k):
     k.sphere(0.13, (0, 5.9, SLED_GRIP_Z), "#FFF3DF", scale=(1.0, 1.2, 1.0), rough=0.8)
 
 
-def sled_rope_a(k, ln=1.35, end=0.0):
+def sled_rope_a(k, ln=3.2, end=0.0):
     """A straight piece of the pull rope from the origin along +y with a knot at y = ln."""
     _rope(k, [(0.0, 0.0, 0.0), (0.0, ln + end, 0.0)], 0.085, "#FFF3DF", step=0.1)
     k.sphere(0.125, (0, ln, 0), "#FFF3DF", scale=(1.0, 1.25, 1.0), rough=0.8)
@@ -1493,7 +1493,7 @@ def sled_rope_a(k, ln=1.35, end=0.0):
 
 
 def sled_rope_b(k):
-    sled_rope_a(k, 3.4, 0.45)
+    sled_rope_a(k, 3.0, 0.45)
 
 
 def _ball(k, r, loc, color, scale=(1, 1, 1), rough=0.9, seg=40, rings=24):

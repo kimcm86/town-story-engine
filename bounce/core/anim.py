@@ -1036,6 +1036,21 @@ class Scene:
                 if abs(fl_) > 1e-4:                                   # 5th value: the height of the surface they are on
                     for q_ in fr["actors"][a.name].get("feet", ()):
                         q_.append(round(fl_, 4))
+                for t0_, t1_ in getattr(a, "feet_off", ()):           # sits on a sled: no shadow of the feet on the snow
+                    if t0_ <= t <= t1_:
+                        fr["actors"][a.name].pop("feet", None)
+                        fr["actors"][a.name]["feet_off"] = True
+                if getattr(a, "foot_ground", None):                   # on a hill: over the snow that is under each foot
+                    ft_ = [(q_, a.foot_ground(q_[0], q_[1])) for q_ in stand_feet(w, a, -100.0) or ()]
+                    fr["actors"][a.name]["feet"] = [[q_[0], q_[1], round(max(0.0, q_[2] - 100.0 - g_), 4),
+                                                     1.0 if q_[2] - 100.0 - g_ < 0.05 else 0.0, round(g_, 4)] for q_, g_ in ft_]
+                if getattr(a, "feet_tilt", None):                     # 6th value: the slope under them (deg, up ahead)
+                    for q_ in fr["actors"][a.name].get("feet", ()):
+                        sl_ = a.feet_tilt(t)
+                        if getattr(a, "foot_ground", None):
+                            ux_, uy_ = -0.25 * math.sin(w["yaw"]), 0.25 * math.cos(w["yaw"])
+                            sl_ = math.degrees(math.atan2(a.foot_ground(q_[0] + ux_, q_[1] + uy_) - a.foot_ground(q_[0] - ux_, q_[1] - uy_), 0.5))
+                        q_ += [0.0] * (5 - len(q_)) + [round(sl_, 2)]
                 if getattr(a, "act_fn", None):                        # acting kit (core/acting.py): face values + gaze
                     fr["actors"][a.name]["act"] = a.act_fn(t)
                 sq = w["pose"].get("root.squash", 0.0)                # opt-in squash and stretch (moves/flow.py)

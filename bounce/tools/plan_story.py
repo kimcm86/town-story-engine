@@ -708,7 +708,8 @@ def _sled_play(S, b, a, d, t, at, actors, dur):
         SLP.tug(a, t, t1, lean=d.get("lean", 12.0), low=d.get("low", 14.0), pulls=[at(p) for p in d.get("pulls", [])],
                 more=d.get("more", 9.0), dur=d.get("dur", 0.34), on=bool(d.get("on")), floor=_climb_z(a, t),
                 keys=[[at(k[0]), k[1], k[2]] for k in d["keys"]] if d.get("keys") else None,
-                grip=(point(d.get("left")), point(d.get("right"))) if d.get("left") or d.get("right") else None)
+                grip=(point(d.get("left")), point(d.get("right"))) if d.get("left") or d.get("right") else None,
+                aside=d.get("aside", 0.0))
     elif v == "plop":
         SLP.plop(a, t, dist=d.get("dist", 1.2), scene=S, off=d.get("off"), h=d.get("h", 0.5), drag=d.get("drag", 0.0),
                  air=d.get("air", 0.26), dirn=d.get("dir"))
@@ -728,6 +729,16 @@ def _sled_play(S, b, a, d, t, at, actors, dur):
     elif v == "puff":
         S.effect(t, "dust", pos=tuple(d["pos"]), n=d.get("n", 6), spread=d.get("spread", 1.4), size=d.get("size", 0.6),
                  dur=d.get("dur", 0.5))
+    elif v == "feet_off":
+        a.feet_off = getattr(a, "feet_off", []) + [(t if t > 0.03 else -1.0, t1)]
+    elif v == "feet_tilt":
+        a.feet_tilt = SLP._track([(at(k[0]), k[1]) for k in d["keys"]])
+        if d.get("line"):
+            SLP.slope_feet(a, d["line"], d.get("side", 0.0))
+    elif v == "bow":
+        SLP.bow(a, [(at(k[0]), k[1]) for k in d["keys"]])
+    elif v == "rise":
+        SLP.rise(a, t, d.get("dur", 0.45))
     elif v == "laugh":
         SLP.laugh(a, t, min(t1, dur + 1.0), d.get("amp", 1.0))
 

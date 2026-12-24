@@ -13,6 +13,8 @@ and breathing stay as they are. Hold points are given in the thing's own frame a
         from the feet, knees give `low`; at each pull `more` degrees further back (quick), then half way up again.
         "keys": [[time, lean, low], ...] instead: lean < 0 = dragged forward by the others. End it with "until"
         and follow it with "plop" when the grip is lost.
+        "aside": 50 = the lean goes that many degrees from straight back to the friend's own left (- = right): a
+        friend who looks at us and pulls sideways with the near hand.
         "left", "right": the same points as in hold_on: then the friend never leans further than the arms reach (the
         sled that swings away drags the friend along).
   {"who", "do": "plop", "at", "dist": 1.2, "on": height the friend falls from}
@@ -26,6 +28,13 @@ and breathing stay as they are. Hold points are given in the thing's own frame a
   {"who", "do": "puff", "at", "pos": [x, y, z], "n": 6, "spread": 1.4, "size": 0.6, "dur": 0.5}   snow flies up there
   {"who", "do": "soft", "at", "until", "pitch": 18, "nod": 10}   body and head never bow further than this (a sit from
         a small height threw a big head 77 deg forward for one frame)
+  {"who", "do": "feet_off", "at", "until"}               no foot shadows on the ground (sits on a sled)
+  {"who", "do": "feet_tilt", "keys": [[time, deg]], "line": [x, y, yaw, step, [z, ...]]}      walks on a slope that goes up so much ahead: the front foot
+        steps higher, the back foot lower, soles along the snow, the foot shadows too
+  {"who", "do": "bow", "keys": [[time, deg]]}            bends forward from the HIPS over a walk: legs and feet stay as
+        they are ("curve" on torso.pitch swings the feet back and up off the ground)
+  {"who", "do": "rise", "at", "dur": 0.45}               a friend on the floor is helped up: feet stay, the body comes
+        over them and up in one flow (the "stand" verb pops up in two frames)
   {"who", "do": "laugh", "at", "until", "amp": 1.0}      shaking shoulders and belly, head back
 """
 import math
@@ -36,7 +45,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), "core"))
 import anim  # noqa: E402
 
-VERBS = ("hold_on", "tug", "plop", "scoot", "seat_at", "curve", "laugh", "puff", "soft")
+VERBS = ("hold_on", "tug", "plop", "scoot", "seat_at", "curve", "laugh", "puff", "soft", "feet_off", "feet_tilt", "rise", "bow")
 
 
 def _s(u):
@@ -190,7 +199,7 @@ def hold_on(a, t0, t1, left=None, right=None, ease=0.15, ease_out=0.12, tw=0.0, 
 
 # ------------------------------------------------------------------ the standing pull
 
-def tug(a, t0, t1, lean=12.0, low=14.0, pulls=(), more=9.0, dur=0.34, on=False, floor=0.0, keys=None, grip=None):
+def tug(a, t0, t1, lean=12.0, low=14.0, pulls=(), more=9.0, dur=0.34, on=False, floor=0.0, keys=None, grip=None, aside=0.0):
     """The body hangs back from planted feet. Everything is solved from the ankles, so nothing slides."""
     x0, y0, yaw0 = a.value("root.x", t0), a.value("root.y", t0), a.value("root.yaw", t0)
     ks = [(t0, lean if on else 0.0)] + ([] if on else [(t0 + 0.22, lean)])
@@ -217,7 +226,12 @@ def tug(a, t0, t1, lean=12.0, low=14.0, pulls=(), more=9.0, dur=0.34, on=False, 
         for c in ("raise", "twist"):
             q["lleg." + c] = 7.0 if c == "raise" else 0.0
             q["rleg." + c] = 7.0 if c == "raise" else 0.0
+        L, R = L * math.cos(math.radians(aside)), L * math.sin(math.radians(aside))
         q["torso.pitch"] = -L + 0.35 * k + 0.25 * p["torso.pitch"]
+        if aside:                                 # the whole body tips sideways from the feet, hips a little less
+            q["torso.roll"] = -R + 0.25 * p["torso.roll"]
+            q["lleg.raise"], q["rleg.raise"] = 9.0 + 0.25 * R, 9.0 - 0.25 * R
+            q["head.tilt"] = p["head.tilt"] + 0.55 * R
         # legs go on in the line of the body, knees give: the hips sit down behind the heels
         for i, g_ in enumerate(("lleg", "rleg")):
             st = 7.0 if i == 0 else -5.0              # one foot a little ahead
@@ -421,3 +435,113 @@ def soft(a, t0, t1, pitch=18.0, nod=10.0):
         if t0 <= t <= t1:
             p["torso.pitch"], p["head.nod"] = lim(p["torso.pitch"], pitch), lim(p["head.nod"], nod)
     a.post.insert(0, _soft)
+
+
+def rise(a, t, dur=0.45):
+    """From the floor sit to standing, slowly enough to see who helps: bow, hips forward over the feet, up."""
+    leg = 0.92 * anim.body_nums(a.avatar)["hip_z"] * a.size
+    yw = math.radians(a.value("root.yaw", t))
+    x0, y0 = a.value("root.x", t), a.value("root.y", t)
+    a.nospring("torso.pitch", t, t + dur)
+    a.move(t, 0.42 * dur, {"torso.pitch": 24.0}, ease="smooth")
+    a.move(t + 0.42 * dur, 0.62 * dur, {"torso.pitch": 0.0}, ease="smooth")
+    a.move(t, dur, {"legs.swing": 0.0, "legs.twist": 0.0, "legs.raise": 0.0, "head.nod": 0.0, "arms.swing": 0.0, "arms.raise": 8.0,
+                    "root.x": x0 - leg * math.sin(yw), "root.y": y0 + leg * math.cos(yw)}, ease="smooth")
+    return t + dur
+
+
+def bow(a, keys):
+    fn = _track(keys)
+
+    def _bow(actor, t, p):
+        d = fn(t)
+        hip = [0.5 * sum(v) for v in zip(*(anim.body_shape(a.avatar)[1][n][0] for n in ("Left Leg", "Right Leg")))]
+        h0 = anim._mv(anim._euler(anim.joint_eulers(p)["Torso"]), hip)
+        f0 = anim.foot_points(anim.joint_eulers(p), a.avatar, anim.bends(p))
+        for c in ("torso.pitch", "lleg.swing", "rleg.swing"):
+            p[c] += d
+        h1 = anim._mv(anim._euler(anim.joint_eulers(p)["Torso"]), hip)
+        c, s = math.cos(math.radians(p["root.yaw"])), math.sin(math.radians(p["root.yaw"]))
+        u, v = (h0[0] - h1[0]) * a.size, (h0[1] - h1[1]) * a.size
+        p["root.x"] += u * c - v * s
+        p["root.y"] += u * s + v * c
+        p["root.z"] += (h0[2] - h1[2]) * a.size * (1.0 - max(0.0, min(1.0, p["root.ground"])))      # (with ground contact the lowest foot sets the height)
+        # a rolling body carries the feet a little to the side: where they were, for slope_feet
+        a._toes = (t, {n: (f0[n]["toe"][0] - u / a.size, f0[n]["toe"][1] - v / a.size) for n in ("Left Leg", "Right Leg")})
+    a.post.append(_bow)
+
+
+def slope_feet(a, line, side=0.0, drop=-0.10):
+    """A walk made for flat ground, on a hill: every foot keeps its height over the ground, but over the ground that
+    is really under it (a leaning walker's feet are more than a stud behind the middle of the body, where the hill is
+    lower), and the sole lies along the snow. Four joints solved per leg. line = [x, y, yaw, step, [z, z, ...]]: the
+    height of the snow along that line; side: slope to the right of it (deg)."""
+    x0, y0, yw0, step, zs = line
+    c0, s0 = math.cos(math.radians(yw0)), math.sin(math.radians(yw0))
+    sr = math.tan(math.radians(side))
+
+    def ground(x, y):
+        dx, dy = x - x0, y - y0
+        q = max(0.0, min(len(zs) - 1.001, (-dx * s0 + dy * c0) / step))
+        i_ = int(q)
+        return zs[i_] + (zs[i_ + 1] - zs[i_]) * (q - i_) + sr * (dx * c0 + dy * s0)
+
+    def pts(p):
+        return anim.foot_points(anim.joint_eulers(p), a.avatar, anim.bends(p))
+
+    def _fit(actor, t, p):
+        g = max(0.0, min(1.0, p["root.ground"]))
+        if g:
+            p["root.z"] -= g * anim.lowest_point(anim.joint_eulers(p), a.avatar, anim.bends(p))
+            p["root.ground"] = 0.0
+        fl = a.floor_fn(t) if getattr(a, "floor_fn", None) else 0.0
+        k, eul = a.size, anim.joint_eulers(p)
+        T = anim._euler(eul["Torso"])
+        dx, dy = a._pivot_point(T, p.get("root.pivot", 0.0)) if p.get("root.pivot", 0.0) else (0.0, 0.0)
+        c, s_ = math.cos(math.radians(p["root.yaw"])), math.sin(math.radians(p["root.yaw"]))
+
+        def under(f, pt):
+            """How much higher the snow under this point of the foot is than the floor the walk was made for."""
+            u, v = (dx + f[pt][0]) * k, (dy + f[pt][1]) * k
+            return ground(p["root.x"] + u * c - v * s_, p["root.y"] + u * s_ + v * c) - fl
+        feet0 = pts(p)
+        ups = {n: (under(feet0[n], "heel"), under(feet0[n], "toe")) for n in ("Left Leg", "Right Leg")}
+        hp = anim._mv(T, [0.5 * sum(v) for v in zip(*(anim.body_shape(a.avatar)[1][n][0] for n in ("Left Leg", "Right Leg")))])
+        d_ = drop - under(dict(hip=hp), "hip")            # the hips ride at the height of the snow below them
+        p["root.z"] -= d_
+        for name, leg in (("Left Leg", "lleg"), ("Right Leg", "rleg")):
+
+            def meas(q):
+                f = pts(q)[name]
+                return (f["toe"][1], 0.03 * f["heel"][2], f["toe"][2], f["toe"][0])      # the ball of the foot keeps its place, the heel gives
+            m_ = meas(p)
+            tx, ty = a._toes[1][name] if getattr(a, "_toes", (None,))[0] == t else (m_[3], m_[0])
+            goal = (ty, m_[1] + 0.03 * (ups[name][0] + d_) / k, m_[2] + (ups[name][1] + d_) / k, tx)
+            q, ch = dict(p), (leg + ".swing", leg + ".knee", leg + ".foot", leg + ".raise")
+            for _ in range(20):
+                m0 = meas(q)
+                r = [goal[i] - m0[i] for i in range(4)]
+                if max(map(abs, r)) < 0.001:
+                    break
+                J = []
+                for c in ch:
+                    q2 = dict(q)
+                    q2[c] = q2.get(c, 0.0) + 2.0
+                    m2 = meas(q2)
+                    J.append([(m2[i] - m0[i]) / 2.0 for i in range(4)])
+                # damped least squares (4 x 4): (J Jt + l) x = J r
+                A = [[sum(J[i][n] * J[j][n] for n in range(4)) + (4e-7 if i == j else 0.0) for j in range(4)] + [sum(J[i][n] * r[n] for n in range(4))] for i in range(4)]
+                for i in range(4):
+                    pv = max(range(i, 4), key=lambda n: abs(A[n][i]))
+                    A[i], A[pv] = A[pv], A[i]
+                    for n in range(4):
+                        if n != i:
+                            f_ = A[n][i] / A[i][i]
+                            A[n] = [u - f_ * v for u, v in zip(A[n], A[i])]
+                for i, c in enumerate(ch):
+                    q[c] = q.get(c, 0.0) + max(-20.0, min(20.0, A[i][4] / A[i][i]))
+                q[ch[1]] = max(0.0, q[ch[1]])
+            for c in ch:
+                p[c] = q[c]
+    a.post.append(_fit)
+    a.foot_ground = ground
