@@ -653,7 +653,7 @@ def auto_fstop(D, fov_deg, px540, behind=12.0):
     return max(0.02, min(64.0, N))
 
 
-if data.get("dof") is not None and "--dof" not in argv:      # the plan's own choice for this beat ({"dof": -1})
+if data.get("dof") is not None and DOF == 0:      # the plan's own choice for this beat ({"dof": -1})
     DOF = float(data["dof"])
 dof_table = LOOK.get("dof")
 use_dof = DOF > 0 or (DOF == 0 and bool(dof_table))
