@@ -295,16 +295,16 @@ staff.forEach(p => p.doing = jobOf(p));
 /* ---------------- paths ---------------- */
 function doorOut(r, low) {           // [inside the door, outside it in the corridor]
   if (r.row === 0) return [{x:r.dx, y:r.y + r.h - 6}, {x:r.dx, y:C1}];
-  if (r.row === 2) return [{x:r.dx, y:r.y + 8}, {x:r.dx, y:C2}];
+  if (r.row === 2) return low ? [{x:r.dx, y:r.y + r.h - 6}, {x:r.dx, y:C3}] : [{x:r.dx, y:r.y + 8}, {x:r.dx, y:C2}];
   if (r.row === 3) return [{x:r.dx, y:r.y + 8}, {x:r.dx, y:C3}];
   return low ? [{x:r.dx, y:r.y + r.h - 6}, {x:r.dx, y:C2}] : [{x:r.dx, y:r.y + 8}, {x:r.dx, y:C1}];
 }
-const corridorOf = (r, other) => r.row === 0 ? 1 : r.row === 2 ? 2 : r.row === 3 ? 3 : (other.row >= 2 ? 2 : 1);
+const corridorOf = (r, other) => r.row === 0 ? 1 : r.row === 2 ? (other.row === 3 ? 3 : 2) : r.row === 3 ? 3 : (other.row >= 2 ? 2 : 1);
 function route(from, fromRoom, toRoom, to) {
   const A = RM[fromRoom], B = RM[toRoom];
   if (A === B) return [{x:A.dx, y:from.y}, {x:A.dx, y:to.y}, to];
   const ca = corridorOf(A, B), cb = corridorOf(B, A);
-  const [ai, ao] = doorOut(A, ca === 2), [bi, bo] = doorOut(B, cb === 2);
+  const [ai, ao] = doorOut(A, ca === A.row + 1), [bi, bo] = doorOut(B, cb === B.row + 1);
   const pts = [{x:A.dx, y:from.y}, ai, ao];
   if (ca !== cb) pts.push({x:HALL_X, y:CY[ca]}, {x:HALL_X, y:CY[cb]});
   pts.push(bo, bi, {x:B.dx, y:to.y}, to);
@@ -495,14 +495,21 @@ function floor(r) {
   for (let yy = 0; yy < r.h; yy += 8) for (let xx = 0; xx < r.w; xx += 8)
     P(r.x + xx, r.y + yy, Math.min(8, r.w - xx), Math.min(8, r.h - yy), r.floor === 'wood' ? F[(yy / 8) % 2] : F[((xx + yy) / 8) % 2]);
 }
+function door(cx, y, h) {              // an open doorway: posts, floor through the wall, a mat
+  P(cx - 7, y, 14, h, '#d6c9b0'); P(cx - 5, y + 1, 10, h - 2, '#b8874f');
+  P(cx - 9, y - 1, 2, h + 2, '#8b5a2b'); P(cx + 7, y - 1, 2, h + 2, '#8b5a2b');
+}
 function walls(r) {
   const dark = '#3a2f28';
   P(r.x, r.y, r.w, 4, r.wall); P(r.x, r.y + 4, r.w, 2, 'rgba(0,0,0,.16)');
   P(r.x, r.y, 2, r.h, dark); P(r.x + r.w - 2, r.y, 2, r.h, dark);
   const gap = yy => { P(r.x, yy, r.dx - 7 - r.x, 2, dark); P(r.dx + 7, yy, r.x + r.w - r.dx - 7, 2, dark); };
   if (r.row === 0) { P(r.x, r.y, r.w, 2, dark); gap(r.y + r.h - 2); }
-  if (r.row === 1) { gap(r.y); gap(r.y + r.h - 2); }
-  if (r.row >= 2) { gap(r.y); P(r.x, r.y + r.h - 2, r.w, 2, dark); }
+  // the rooms between two corridors (rows 1 and 2) have a door at the top and one at the bottom (CEO, 2026-12-24)
+  if (r.row === 1 || r.row === 2) { gap(r.y); gap(r.y + r.h - 2); }
+  if (r.row === 3) { gap(r.y); P(r.x, r.y + r.h - 2, r.w, 2, dark); }
+  if (r.row > 0) door(r.dx, r.y, 6);
+  if (r.row < 3) door(r.dx, r.y + r.h - 4, 4);
 }
 function desk(d, on) {
   P(d.x, d.y + 6, d.w, 7, '#8b5a2b'); P(d.x, d.y + 12, d.w, 2, '#6b4320');
@@ -646,12 +653,12 @@ const tick = () => clock.textContent = new Intl.DateTimeFormat('ko-KR', {timeZon
 tick(); setInterval(tick, 15000);
 
 const INBOX = [
- ['run','멜로우 새 얼굴','대표님 말씀: 안 귀여워요. 보내 주신 귀여운 카피바라 그림을 참고해 처음부터 새로 디자인하는 중. 후보가 나오면 대표님이 고르세요.'],
- ['run','누비, 모코, 로로, 탈리 마지막 제작','새 몸, 새 옷, 새 입을 한 번에 넣어 만드는 중. 부대표 87점에서 지적한 흠도 함께 고쳐요.'],
+ ['done','멜로우 새 얼굴','대표님이 C를 고르셨어요. 표정은 그대로 두고 귀, 손, 옷, 입을 다듬어 완성했어요.'],
+ ['done','누비, 모코, 로로, 탈리 새 몸','부대표 94점. 로로와 탈리의 치마도 고쳐서 달릴 때 살이 비치지 않아요.'],
  ['done','누비 새 입','대표님이 직접 고르셨어요 (2026-12-23). 다른 친구들도 같은 방식의 입으로 만들어요.'],
- ['hold','Step, Step, Mellow! 다시 만들기','색 없는 거친 영상 6번째 판까지 완성. 새 몸을 넣은 뒤 부대표가 한 번에 검토해요.'],
- ['hold','점프, 그네, 안아 주기 다듬기','점프와 그네는 고침. 안아 주기는 새 몸에 맞춰 다시 만들어요.'],
- ['hold','소품 고치기','89점. 결승 리본 기둥을 더 바깥으로 옮기는 일 등이 남았어요.'],
+ ['run','Step, Step, Mellow! 다시 만들기','색 없는 확인용 영상이 부대표 89점. 마지막 포옹 장면만 고치면 색이 들어간 미리보기를 만들어요.'],
+ ['run','마지막 포옹 장면','모코의 손이 멜로우에게 닿게, 멜로우가 끝까지 안고 있게 고치는 중이에요.'],
+ ['done','소품 고치기','결승 리본 기둥을 트랙 밖으로 옮겼고 부대표 검토를 통과했어요.'],
  ['done','그림체 B (만화 같은 3D)','대표님이 고르셨어요. 앞으로 모든 새 영상에 써요.'],
  ['done','새 달리기','대표님 합격 (2026-12-23), 부대표 90점 통과. 앞으로 모든 영상의 달리기 기준이에요.'],
  ['done','누비 새 귀와 꼬리','부대표 검토 92점 합격. 새 영상부터 나와요.'],
