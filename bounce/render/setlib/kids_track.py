@@ -793,7 +793,8 @@ def _arch(G, balloons, pot, rng):
         r = 0.9 + 0.08 * math.sin(k * 2.3)                               # neighbours touch and press a little, no more
         sw = (0.0, 12.0, 0.14, 0.2 * x)
         by_ = ARCH_Y + 0.25 * math.sin(k * 1.9)
-        G.blob((x, by_, z), (r, r, r * 1.08), balloons[k % len(balloons)], 14, 9, sway=sw)
+        # the balloons cast no shadow: it lay on the friends' faces at the finish line
+        G.blob((x, by_, z), (r, r, r * 1.08), balloons[k % len(balloons)], 14, 9, shadow=False, sway=sw)
         ix, iz = math.cos(a), -max(0.25, math.sin(a))                    # the tied end points into the arch
         il = math.hypot(ix, iz)
         G.blob((x + ix / il * r * 1.0, by_, z + iz / il * r * 1.05), (0.17, 0.17, 0.17), balloons[k % len(balloons)], 8, 5,
@@ -801,7 +802,7 @@ def _arch(G, balloons, pot, rng):
         if k % 2 == 0:                                                   # a smaller one tucked in front
             a2 = a + 0.05
             G.blob((-hx * math.cos(a2) * 0.985, ARCH_Y - 0.85, 0.9 + hz * max(0.0, math.sin(a2)) ** 0.85 - 0.1), (0.6, 0.6, 0.64),
-                   balloons[(k + 2) % len(balloons)], 10, 7, sway=sw)
+                   balloons[(k + 2) % len(balloons)], 10, 7, shadow=False, sway=sw)
     for s in (-1, 1):
         G.tube([(s * hx, ARCH_Y, -0.1), (s * hx, ARCH_Y, 0.75)], [1.25, 1.05], pot, segs=14, cap=0.3)
 

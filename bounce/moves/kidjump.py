@@ -114,5 +114,5 @@ def splash_jump(a, t, height=2.2, scene=None, to=None, splash=True, spread=1.0, 
             x = to[0] if to is not None else a.value("root.x", t)
             y = to[1] if to is not None else a.value("root.y", t)
             scene.effect(t_land, "splash", pos=(x, y, 0.05), n=14, spread=2.6, height=2.4)
-            scene.effect(t_land, "sfx", name="hit_soft_light", gain=0.7)
+            scene.effect(t_land, "sfx", name="splash", gain=1.0)
     return t_land

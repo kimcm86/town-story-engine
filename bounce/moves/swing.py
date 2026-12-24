@@ -164,7 +164,7 @@ def _solve_arm(side, target, f0, sw0=40):
     return sw, ra
 
 
-def swing(a, t, seat, scene=None, T0=0.0, until=None, going=False, amp=None, period=None, scale=1.0, kind=None):
+def swing(a, t, seat, scene=None, T0=0.0, until=None, going=False, amp=None, period=None, scale=1.0, kind=None, legs=None):
     """seat: dict(x, y, yaw) of the seat middle (propinfo.seat). Returns dict(theta=fn(t) deg (+ = forward),
     half=rope half-distance, t_sit=time the friend is on the seat). kind: the swing prop (KINDS)."""
     K = KINDS[kind or "swing_set"]
@@ -329,8 +329,9 @@ def swing(a, t, seat, scene=None, T0=0.0, until=None, going=False, amp=None, per
         wig = math.sin(psi(tt) * 2 + 1.0)
         p = {c: 0.0 for c in anim.ALL}
         if own:                                       # thighs stay on the board; long legs pump with the knees
-            ls = 84.0 + pitch + (26.0 - 16.0 * k_long) * k - 6.0 * (1 - k_long)
-            kn = (1 - k) / 2                          # 0 legs out .. 1 tucked under
+            kl = k if legs != "low" else -0.3 + 0.15 * k      # plan "legs": "low": the feet hang forward-down all
+            ls = 84.0 + pitch + (26.0 - 16.0 * k_long) * kl - 6.0 * (1 - k_long)   # the way (legs straight at the
+            kn = (1 - kl) / 2                         # camera are two round lumps). 0 legs out .. 1 tucked under
             knee = (8.0 + 88.0 * kn) * (0.35 + 0.65 * k_long)
             p.update({"lleg.knee": knee + 5.0 * wig, "rleg.knee": knee - 5.0 * wig,
                       "lleg.foot": -14.0 + 34.0 * kn, "rleg.foot": -14.0 + 34.0 * kn})
