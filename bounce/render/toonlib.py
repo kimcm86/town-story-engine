@@ -22,8 +22,8 @@ Outlines (toon2d). Three ways were tried on the CPU (studio/reviews/looks/notes.
              the round bodies and breaks where two friends overlap.
 TOON_OUTLINE=hull|freestyle|edge|none overrides the look (tests).
 
-Per friend: assets/avatars_classic/<name>/toon.json (beside the approved character.blend, which is never
-changed) holds the few numbers that are a matter of design: eye size, iris, brows, line colour. A friend
+Per friend: $KIDS_AVATARS/<name>/toon.json if that file is there, else assets/avatars_classic/<name>/toon.json
+(beside the approved character.blend, which is never changed) holds the few numbers that are a matter of design: eye size, iris, brows, line colour. A friend
 without the file gets DEFAULT, so every sculpted friend works at once.
 
 Entry point: apply(lk, rigs, data, cam) once, after the set, props and actors are built.
@@ -63,6 +63,9 @@ def _opts(lk):
 def _friend_spec(avatar, mode):
     d = dict(DEFAULT[mode])
     p = os.path.join(ROOT, "assets", "avatars_classic", str(avatar), "toon.json")
+    alt = os.environ.get("KIDS_AVATARS")           # models not in assets/ yet: their own toon.json wins, if they have one
+    if alt and os.path.exists(os.path.join(alt, str(avatar), "toon.json")):
+        p = os.path.join(alt, str(avatar), "toon.json")
     if os.path.exists(p):
         j = json.load(open(p, encoding="utf8"))
         d.update(j.get("all") or {})

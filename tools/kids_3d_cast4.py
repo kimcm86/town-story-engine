@@ -21,6 +21,7 @@ CEO changes 2026-12-21: the koala (hodu) left the cast (its design stays below, 
 assets/avatars_classic/hodu); the turtle duru joined; tali, pipo, tori, bomi, wobi and somi got real outfits.
 All designs are original (see studio/reviews/character-cast4.md).
 """
+import os
 import math
 
 import numpy as np
@@ -113,6 +114,26 @@ def sleeve_cuts(top=1.56, x0=1.08, x1=1.3, r0=0.3, r1=0.34):
 
 # ------------------------------------------------------------------ the ten friends
 
+def tp(p):
+    """A tail point drawn for the shared body -> this friend's own body (K.bp; unchanged on the shared body)."""
+    return tuple(K.bp(p)) if K.FR else p
+
+
+def whiskers(rows, col, thick=0.042):
+    """Whiskers (2026-12-24, CEO wish for miso and tavi; CEO: the first ones were "too thick"): three fine strokes on
+    each cheek, outside the mouth corners and below the eyes, fanned a little. Each lies along the cheek and stands
+    off the face toward the tip (a straight stick from the cheek dived into the head and vanished): evenly thin, a fine tapered tip, a gentle upward curve. Fixed to the head.
+    rows: (root x, root z, length, tip up in degrees). K3D_WHISK = thickness as a share of the first build (0.042)."""
+    th = thick * float(os.environ.get("K3D_WHISK", 0.45))
+    out = []
+    for sx in (-1, 1):
+        for i, (x, z, ln, up) in enumerate(rows):
+            out.append(dict(name="whisker_%s%d" % ("L" if sx > 0 else "R", i), pos=(sx * x, 0, z), on_surface=True,
+                            lift=0.0, r=(ln / 2, th, th), up=up, hair=(sx, 0.08),
+                            col=col, gloss=False, kind="skin"))
+    return out
+
+
 def tali():
     """Giraffe: the neck is part of the head joint, so it bends from the shoulders like a real neck."""
     sand, patch, cream, hoof, pink = "#F6CC78", "#C4803F", "#FCE9C2", "#8A5A36", "#F7B7A3"
@@ -203,16 +224,16 @@ def tali():
 def miso():
     """Tuxedo cat: slate fur, white muzzle / blaze / chest / socks / tail tip, pointed ears, long curled tail."""
     slate, white, pink = "#4A5268", "#FDFBF6", "#F4A9B8"
-    P = torso(0.68, 0.58) + skull(1.08, 0.96, 0.94)
+    P = K.torso_of(torso(0.68, 0.58)) + skull(1.08, 0.96, 0.94)
     P.append(K.ell((0, 0.78, 3.08), (0.42, 0.36, 0.3), part="Head", k=0.22, tag="muzzle"))
     for sx in (-1, 1):
         P.append(K.cone((sx * 0.62, -0.05, 4.02), (sx * 0.88, -0.1, 4.7), 0.36, 0.08, flat=(1, 0.5, 1), part="Head",
                         k=0.1, tag="ear"))
     P += limbs(hand_col=white, foot_col=white) + K.neck(0.38)
-    P += [K.cone((0, -0.5, 1.0), (0, -1.0, 0.9), 0.15, 0.14, part="Torso", k=0.1, tag="tail"),
-          K.cone((0, -1.0, 0.9), (0, -1.32, 1.35), 0.14, 0.13, part="Torso", k=0.06, tag="tail"),
-          K.cone((0, -1.32, 1.35), (0, -1.24, 1.9), 0.13, 0.12, part="Torso", k=0.06, tag="tail"),
-          K.ell((0, -1.22, 2.0), (0.145, 0.145, 0.16), part="Torso", col=white, k=0.04, tag="tail")]
+    P += [K.cone(tp((0, -0.5, 1.0)), tp((0, -1.0, 0.9)), 0.15, 0.14, part="Torso", k=0.1, tag="tail"),
+          K.cone(tp((0, -1.0, 0.9)), tp((0, -1.32, 1.35)), 0.14, 0.13, part="Torso", k=0.06, tag="tail"),
+          K.cone(tp((0, -1.32, 1.35)), tp((0, -1.24, 1.9)), 0.13, 0.12, part="Torso", k=0.06, tag="tail"),
+          K.ell(tp((0, -1.22, 2.0)), (0.145, 0.145, 0.16), part="Torso", col=white, k=0.04, tag="tail")]
     paints = [paint((0, 0.5, 1.6), (0.42, 0.4, 0.62), white, 0.06),
               paint((0, 1.0, 3.02), (0.56, 0.5, 0.4), white, 0.08, head=True),
               paint((0, 0.95, 3.5), (0.15, 0.5, 0.5), white, 0.06, head=True)]
@@ -234,6 +255,8 @@ def miso():
                   rough=0.3)]
     rigid += [dict(name="vest_button_%d" % i, pos=(0.13, 0.6, z), on_surface=True, lift=0.075, r=(0.065, 0.03, 0.065),
                    col="#FFFDF2", part="Torso", rough=0.3) for i, z in enumerate((2.05, 1.7))]
+    if K.FR:
+        rigid += whiskers(((0.5, 3.13, 0.56, 12), (0.52, 3.03, 0.62, 0), (0.5, 2.94, 0.52, -14)), white)
     return dict(role="kids cast 4: tuxedo cat (clever, a little shy)", main=slate, surface="fur", prims=P,
                 paints=paints,
                 eyes=dict(x=0.52, z=3.56, r=0.31, iris="#6DBB3C", lash="#1E2230"),
@@ -246,11 +269,14 @@ def pipo():
     """Chick: round and lemon yellow, an orange beak that opens (it is the mouth), feather tuft, wings, thin legs."""
     # review loop 1: paler lemon (away from tali's sand yellow), a small pointed beak, one soft curl + a short one
     yellow, orange, tuft, light = "#FFF38C", "#FF9838", "#FFE352", "#FFFCE2"
-    P = [K.ell((0, 0.02, 1.48), (0.76, 0.68, 0.8), part="Torso", tag="torso"),
-         K.ell((0, 0.16, 1.34), (0.66, 0.6, 0.56), part="Torso", k=0.2, tag="torso"),
-         K.ell((0, 0.0, 2.2), (0.5, 0.42, 0.42), part="Torso", k=0.25, tag="torso")]
+    P = K.torso_of([K.ell((0, 0.02, 1.48), (0.76, 0.68, 0.8), part="Torso", tag="torso"),
+                    K.ell((0, 0.16, 1.34), (0.66, 0.6, 0.56), part="Torso", k=0.2, tag="torso"),
+                    K.ell((0, 0.0, 2.2), (0.5, 0.42, 0.42), part="Torso", k=0.25, tag="torso")])
     P += skull(1.06, 0.98, 0.96, z=3.44, jaw=(0.95, 0.74, 0.56))
-    P.append(K.cone((0, 0.86, 3.13), (0, 1.36, 3.04), 0.2, 0.03, flat=(1, 1, 0.82), part="Head", col=orange, k=0.04,
+    # own body + hinged beak: the tip sits 0.04 higher and the lip line 0.02 lower, so the tip belongs to the upper
+    # beak (with the old numbers the tear ran above the tip and the lower beak stood out 0.15 past the upper one)
+    tipz, lipz = (3.08, 3.05) if K.FR else (3.04, 3.07)
+    P.append(K.cone((0, 0.86, 3.13), (0, 1.36, tipz), 0.2, 0.03, flat=(1, 1, 0.82), part="Head", col=orange, k=0.04,
                     tag="muzzle"))
     curl = [((0.02, -0.05, 4.28), 0.18), ((0.05, -0.1, 4.56), 0.16), ((0.22, -0.12, 4.74), 0.13), ((0.42, -0.1, 4.66), 0.08)]
     for (a, ra), (b, rb) in zip(curl, curl[1:]):
@@ -258,7 +284,7 @@ def pipo():
     P.append(K.cone((-0.12, -0.05, 4.28), (-0.3, -0.1, 4.5), 0.14, 0.07, part="Head", col=tuft, k=0.05, tag="tuft"))
     P += limbs(wing=True, leg_col=orange, arm_r=0.22, leg_r=0.2, hand=(0.19, 0.3, 0.3), foot=(0.3, 0.42, 0.16),
                toes=3, foot_col=orange, toe_col=orange) + K.neck(0.38)
-    P.append(K.cone((0, -0.55, 1.0), (0, -0.95, 1.26), 0.2, 0.07, part="Torso", k=0.1, tag="tail"))
+    P.append(K.cone(tp((0, -0.55, 1.0)), tp((0, -0.95, 1.26)), 0.2, 0.07, part="Torso", k=0.1, tag="tail"))
     paints = [paint((0, 0.55, 1.4), (0.5, 0.42, 0.58), light, 0.08, 0.85)]
     paints += K.blush(0.84, 0.82, 3.1, "#FF8A70", 0.5)
     blue = "#3D8FE0"
@@ -285,7 +311,9 @@ def pipo():
                 paints=paints,
                 eyes=dict(x=0.52, z=3.58, r=0.3, iris="#4A2E1C", lash="#5A3A12"),
                 brow=dict(col="#D9B02A"),
-                mouth=dict(z=3.07, W=0.13, H=0.06, D=0.2, curve=0.03),
+                mouth=dict(z=lipz, W=0.13, H=0.06, D=0.2, curve=0.03,
+                           # the beak is thin: a shallow pocket and a thin tongue, or the floor comes out under it
+                           hinge=dict(hinge=(0.0, 3.44), down=0.03, up=0.05, tongue=(0.52, 0.12, 0.02))),
                 mouth_col="#B33A2A", line_col="#B4561A",
                 garments=[romper, backpack])
 
@@ -406,7 +434,7 @@ def tavi():
     orange, white, dark = "#F28A3C", "#FFF6EA", "#5B3A2E"
     # review loop 1 (it read as a red panda): a long muzzle, a face that narrows down to it (narrow jaw, small
     # cheeks, orange cheek tufts high up), white only on the muzzle, chin and chest, a big white tail tip to one side
-    P = torso(0.66, 0.58) + skull(1.04, 0.95, 0.92, jaw=(0.74, 0.7, 0.58), cheek=0)
+    P = K.torso_of(torso(0.66, 0.58)) + skull(1.04, 0.95, 0.92, jaw=(0.74, 0.7, 0.58), cheek=0)
     P += [K.ell((0, 0.92, 3.04), (0.37, 0.72, 0.28), part="Head", k=0.22, tag="muzzle"),
           K.ell((0, 1.46, 3.12), (0.19, 0.18, 0.15), part="Head", k=0.1, tag="muzzle")]
     for sx in (-1, 1):
@@ -416,10 +444,11 @@ def tavi():
               K.cone((sx * 0.6, -0.05, 4.0), (sx * 0.94, -0.12, 4.86), 0.4, 0.08, flat=(1, 0.5, 1), part="Head",
                      k=0.1, tag="ear")]
     P += limbs(arm_r=0.22, leg_r=0.31, hand_col=dark, foot_col=dark) + K.neck(0.37)
-    P += [K.cone((0, -0.45, 1.05), (0.5, -0.95, 1.28), 0.2, 0.36, part="Torso", k=0.12, tag="tail"),
-          K.cone((0.5, -0.95, 1.28), (1.08, -1.05, 1.88), 0.36, 0.46, part="Torso", k=0.12, tag="tail"),
-          K.cone((1.12, -1.05, 1.95), (1.42, -1.0, 2.5), 0.46, 0.2, part="Torso", col=white, k=0.08, tag="tail")]
-    paints = [paint((0, 0.5, 1.5), (0.42, 0.4, 0.6), white, 0.06),
+    P += [K.cone(tp((0, -0.45, 1.05)), tp((0.5, -0.95, 1.28)), 0.2, 0.36, part="Torso", k=0.12, tag="tail"),
+          K.cone(tp((0.5, -0.95, 1.28)), tp((1.08, -1.05, 1.88)), 0.36, 0.46, part="Torso", k=0.12, tag="tail"),
+          K.cone(tp((1.12, -1.05, 1.95)), tp((1.42, -1.0, 2.5)), 0.46, 0.2, part="Torso", col=white, k=0.08, tag="tail")]
+    paints = [paint((0, 0.5, 1.62), (0.42, 0.4, 0.46), white, 0.06) if K.FR else       # own body: no white between the legs when he sits
+              paint((0, 0.5, 1.5), (0.42, 0.4, 0.6), white, 0.06),
               paint((0, 1.2, 2.86), (0.42, 0.75, 0.3), white, 0.05, head=True),           # muzzle sides and under
               paint((0, 0.62, 2.68), (0.46, 0.45, 0.26), white, 0.06, head=True)]         # chin
     paints += K.blush(0.76, 0.74, 3.14, "#FF8FA0", 0.5)
@@ -437,6 +466,9 @@ def tavi():
                   + [paint((sx * 0.13, 0.62, 2.2), (0.03, 0.3, 0.17), "#FFFDF5", 0.008) for sx in (-1, 1)],
                   box=((-1.6, -1.1, 1.0), (1.6, 1.2, 2.8)))
     rigid = [dict(name="nose", pos=(0, 0, 3.14), on_surface=True, lift=-0.03, r=(0.16, 0.12, 0.125), col="#2B1B1E")]
+    if K.FR:
+        hoodie["weights"], hoodie["hide_skin"] = "skin", 0.03       # sleeves as mellow's jumper: move with the skin
+        rigid += whiskers(((0.4, 3.1, 0.48, 12), (0.43, 3.0, 0.54, -2), (0.4, 2.9, 0.44, -16)), dark)
     return dict(role="kids cast 4: orange fox (quick, full of ideas)", main=orange, surface="fur", prims=P,
                 paints=paints,
                 eyes=dict(x=0.5, z=3.58, r=0.29, iris="#C9891B", lash="#3A2014"),
