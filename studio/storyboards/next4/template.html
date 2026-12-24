@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>다음 이야기 네 편</title>
+<meta name="claude:search" content="꼬마숲 스튜디오의 다음 쇼츠 네 편을 모은 콘티와 대본 페이지. 편마다 장면 그림, 영어 대본, 우리말 뜻, 새로 만들 것을 보여 준다. Storyboard and script book for four short kids animation episodes.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17212b);--ink:light-dark(#1d2b3a,#eef4f8);--line:light-dark(#d5dee6,#34434f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:12px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Gowun Dodum","Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow-x:clip;word-break:keep-all}
+.w{max-width:1160px;margin:auto;padding:0 16px}
+h1,h2,h3{font-family:Jua,"Gowun Dodum",sans-serif;font-weight:400;line-height:1.12;margin:0}
+h1{font-size:clamp(34px,7vw,52px)}h2{font-size:clamp(30px,6vw,44px)}h3{font-size:22px;margin:32px 0 8px}
+header{background:#ffd24d;color:#1d2b3a;padding:32px 0 28px}header p{max-width:38em;margin:12px 0 0}
+nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:22px}
+nav a{color:inherit;text-decoration:none;font:400 17px/1.25 Jua,sans-serif}nav svg,nav img{margin-bottom:8px}
+a:focus-visible{outline:3px solid #1d2b3a;outline-offset:3px}
+@media(max-width:560px){nav{grid-template-columns:repeat(2,minmax(0,1fr))}nav svg,nav img{aspect-ratio:1!important;object-fit:cover}}
+.top{padding:30px 0 26px;color:#14222e}.top p{margin:10px 0 0;max-width:40em}
+.b{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px 14px;margin:26px 0 0;padding:0;list-style:none}
+@media(max-width:760px){.b{grid-template-columns:repeat(2,minmax(0,1fr))}}
+svg,.b img,nav img{display:block;width:100%;aspect-ratio:9/16;border-radius:14px;object-fit:cover}
+.b p{margin:8px 0 0;line-height:1.4;font-size:16px}.b small{font-size:14px;opacity:.8}
+ol.s{margin:0;padding:0;list-style:none;columns:2;column-gap:40px}@media(max-width:760px){ol.s{columns:1}}
+ol.s li{break-inside:avoid;padding:8px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:2em 1fr;line-height:1.4}
+ol.s b{font-weight:400;opacity:.65}ol.s span{display:block;font-size:15px;opacity:.8}
+.n{margin:0;padding-inline-start:1.2em}section{padding-bottom:48px}
+</style></head><body>
+<header><div class="w"><h1>다음 이야기 네 편</h1>
+<p>한 편에서 이야기 하나가 끝납니다. 그림은 순서와 화면을 보는 콘티이고, 완성된 영상 그림이 아닙니다. 2, 3, 4편은 새로 다시 짠 이야기이고, 부대표가 대본을 한 번 보고 고칠 줄을 고쳤습니다. 콘티 그림은 검토 전입니다.</p>
+<nav id="nav"></nav></div></header><main id="m"></main>
+<script>{
+const im=(id,x,y,h,f)=>{const s=h/.83;return `<image href="img/${id}.webp" width="${s}" height="${s}" transform="translate(${x} ${y-.9*s}) scale(${f?-1:1} 1) translate(${-s/2} 0)"/>`};
+const el=(x,y,a,b,c,o=1)=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${c}" opacity="${o}"/>`;
+const sky=(a='#8fd3fb',g='#a4e08e')=>`<rect width="270" height="480" fill="${a}"/>${el(60,300,150,90,'#b5e6c8')}${el(230,305,130,70,'#bfd9f2')}<rect y="290" width="270" height="190" fill="${g}"/>`;
+const cloud=(x,y)=>el(x,y,28,13,'#fff',.9)+el(x+20,y-8,18,13,'#fff',.9);
+const tree=(x,y,s=1,c='#b99ae6')=>`<g transform="translate(${x} ${y}) scale(${s})"><rect x="-9" y="-90" width="18" height="92" rx="7" fill="#b27a55"/><circle cy="-120" r="52" fill="${c}"/><circle cx="-34" cy="-98" r="28" fill="${c}"/><circle cx="34" cy="-100" r="30" fill="${c}"/><circle cx="-14" cy="-140" r="16" fill="#fff" opacity=".22"/></g>`;
+const house=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><rect x="-58" y="-90" width="116" height="92" rx="24" fill="#ffe9cf"/><path d="M-20 2v-44a20 20 0 0 1 40 0v44z" fill="#b27a55"/><path d="M-110 -78C-104 -190 104 -190 110 -78Q0 -52 -110 -78z" fill="#ee4b4b"/><circle cx="-46" cy="-112" r="14" fill="#fff"/><circle cx="16" cy="-134" r="17" fill="#fff"/><circle cx="64" cy="-98" r="11" fill="#fff"/></g>`;
+const pud=(x,y,a,b)=>el(x,y,a,b,'#62c1e6')+el(x-a*.25,y-b*.25,a*.5,b*.3,'#c5edfb',.8);
+const stone=(x,y,r=34)=>el(x,y+7,r,r*.36,'#8d8a9c')+el(x,y,r,r*.36,'#d3cfdc');
+const cookie=(x,y,r=22)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#dc9a52"/>`+[[-.4,-.3],[.35,-.35],[0,.1],[-.35,.4],[.42,.35]].map(p=>`<circle cx="${x+p[0]*r}" cy="${y+p[1]*r}" r="${r*.14}" fill="#6a3d22"/>`).join('');
+const L=['#f08c3a','#f4b63f','#e2603c','#f7cf62'];
+const leaf=(x,y,i,s=1)=>`<path transform="translate(${x} ${y}) rotate(${i*67}) scale(${s})" d="M0-14C12-8 12 8 0 14C-12 8-12-8 0-14z" fill="${L[i%4]}"/>`;
+const pile=(x,y,w)=>{let o=el(x,y-w*.12,w*.62,w*.36,'#e88a3a');for(let i=0;i<46;i++){const a=i*2.4,r=Math.sqrt(i/46);o+=leaf(x+Math.cos(a)*r*w*.6,y-w*.14+Math.sin(a)*r*w*.34,i,1.1)}return o};
+const fly=(x,y)=>{let o='';for(let i=0;i<26;i++)o+=leaf(x+Math.cos(i*2.4)*(30+i*5),y+Math.sin(i*2.4)*(24+i*6),i,1+i%3*.2);return o};
+const rain=()=>{let o='';for(let i=0;i<42;i++){const x=(i*73)%280,y=(i*131)%470;o+=`<path d="M${x} ${y}l-5 20" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".75"/>`}return o};
+const umb=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M0-60V96q0 14 13 14" stroke="#ff8a7a" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M-110 0C-104-100 104-100 110 0Q92-15 73 0Q55-15 37 0Q18-15 0 0Q-18-15-37 0Q-55-15-73 0Q-92-15-110 0z" fill="#ffd24d"/><path d="M0-74Q-42-50-37 0M0-74Q42-50 37 0M0-74Q-88-54-73 0M0-74Q88-54 73 0" stroke="#e8b22e" stroke-width="3" fill="none"/><circle cy="-78" r="6" fill="#ff8a7a"/></g>`;
+const drops=(x,y)=>[-60,-38,-14,14,38,60].map((d,i)=>`<circle cx="${x+d}" cy="${y-22-(i%3)*16}" r="${7-i%2*2}" fill="#a9e4fa"/>`).join('');
+const big=(x,y,r,a=0,bite=0)=>`<g transform="translate(${x} ${y}) rotate(${a})"><circle r="${r}" fill="#dc9a52" stroke="#c17f3c" stroke-width="${r*.07}"/>${[[-.5,-.35],[.3,-.6],[.05,-.05],[-.4,.4],[.5,.3],[.1,.68],[.68,-.15],[-.75,.05]].map(p=>`<circle cx="${p[0]*r}" cy="${p[1]*r}" r="${r*.1}" fill="#6a3d22"/>`).join('')}${bite?`<g fill="#8fd3fb"><circle cx="${-r*.98}" cy="${-r*.2}" r="${r*.26}"/><circle cx="${-r*.95}" cy="${r*.2}" r="${r*.26}"/></g>`:''}</g>`;
+const wind=(x,y)=>[0,1,2].map(i=>`<path d="M${x} ${y+i*24}h${-46+i*9}" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".8"/>`).join('');
+const slope=`<path d="M0 250L270 400V480H0z" fill="#8fd47b"/>`;
+const rock=(x,y,w,t=0)=>`<g transform="translate(${x} ${y}) rotate(${t}) scale(${w/200})"><path d="M-100 0C-104-120 104-120 100 0Q0 22-100 0z" fill="#c78a4a"/><path d="M-60-62l28-18 30 16-4 32-34 8zM10-66l32-14 28 24-8 28-36 0zM-78-8l12-30 28 8-4 28zM-22 4l2-34 36-2 8 34z" fill="#dba765"/><path d="M-84-52q8-18 14 0M70-60q8-18 14 0M-14-92q8-18 14 0" stroke="#6fbf5b" stroke-width="7" stroke-linecap="round" fill="none"/></g>`;
+const feet=(x,y)=>el(x-34,y,20,12,'#8fc65a')+el(x+34,y,20,12,'#8fc65a');
+const apple=(x,y,r=13)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#e8413e"/><path d="M${x} ${y-r}q2-8 8-9" stroke="#6a3d22" stroke-width="3" fill="none"/>`;
+const basket=(x,y)=>`<path d="M${x-26} ${y-26}q26-44 52 0" stroke="#a5673a" stroke-width="5" fill="none"/><path d="M${x-32} ${y-28}h64l-8 30h-48z" fill="#d99a57"/><rect x="${x-34}" y="${y-32}" width="68" height="9" rx="4" fill="#fff"/>`+apple(x-12,y-36,9)+apple(x+10,y-37,9);
+const puff=(x,y,k=1,c='#fff')=>`<g transform="translate(${x} ${y}) scale(${k})"><ellipse cy="12" rx="56" ry="22" fill="#dcebf6"/><g fill="${c}"><circle cx="-32" cy="2" r="22"/><circle cx="-6" cy="-14" r="29"/><circle cx="26" cy="-2" r="25"/><rect x="-52" y="-4" width="102" height="26" rx="13"/></g></g>`;
+const sun=`<circle cx="214" cy="76" r="34" fill="#ffdf5e"/><circle cx="214" cy="76" r="50" fill="#ffdf5e" opacity=".3"/>`;
+const P=a=>`<svg viewBox="0 0 270 480" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${a}</svg>`;
+const W='#9fb9cf',G='#8ccb8b';
+const E=[
+{id:'sled',t:'썰매 하나, 친구 셋',e:'One Sled, Three Friends',c:'#cfe3f7',k:'여우 타비, 병아리 피포, 고양이 미소',o:'썰매는 하나뿐인데 셋 다 타고 싶어요. 서로 당기다가 썰매를 놓치고, 마지막에 피포가 셋이 앉을 자리를 찾아냅니다.',st:'대본은 이미 승인하셨습니다. 지금 하는 달리기 편 바로 다음입니다.',
+n:['세 친구의 새 몸과 새 입','미소와 타비의 수염','아래 그림은 예전에 찍어 둔 시험 장면이라 옛 모습입니다. 영상에서는 새 모습으로 나옵니다.'],
+p:[['s1',1,'타비가 쌩 내려옵니다'],['s2',6,'셋이 서로 잡아당깁니다'],['s3',7,'빈 썰매가 혼자 내려갑니다'],['s4',10,'눈사람 앞에서 멈추고, 피포는 속상합니다'],['s5',12,'이번에는 셋이 힘을 모아 끕니다'],['s6',15,'피포가 뒤를 보고 빈자리를 찾습니다'],['s7',17,'셋이 함께 쌩!'],['s8',19,'또 타자고 외칩니다']],
+s:`Whoosh! Tavi slides down the snowy hill!|쌩! 타비가 눈 언덕을 내려와요!
+"Again, again!" laughs Tavi.|"또, 또!" 타비가 웃어요.
+But there is only one sled.|그런데 썰매는 하나뿐이에요.
+"My turn!" says Pipo.|"내 차례야!" 피포가 말해요.
+"No, my turn!" says Miso.|"아니, 내 차례야!" 미소가 말해요.
+Pull, pull, pull! Everyone pulls.|당겨, 당겨! 모두 잡아당겨요.
+Oops! The sled slides away all by itself!|어머! 썰매가 혼자 미끄러져 가요!
+It slides, slides, slides, right to the snowman.|쭉, 쭉, 눈사람한테까지 가요.
+Now nobody can slide.|이제 아무도 못 타요.
+Pipo sits down and feels sad.|피포는 주저앉아 슬퍼해요.
+"Sorry, Pipo," says Tavi. "You go first."|"미안해, 피포. 네가 먼저 타."
+They all pull the sled up the hill.|다 같이 썰매를 언덕 위로 끌어요.
+Pull, pull, pull! Together, it is easy!|당겨, 당겨! 같이 하니 쉬워요!
+Pipo sits on the sled and looks back.|피포가 썰매에 앉아 뒤를 봐요.
+"Look!" says Pipo. "Room for three!"|"봐! 셋이 탈 수 있어!"
+Squeeze, squeeze, squeeze! One, two, three friends!|꼭, 꼭, 꼭! 하나, 둘, 셋!
+Whoosh! They all slide down together!|쌩! 다 같이 내려와요!
+They stop in soft snow and laugh.|폭신한 눈에 멈춰서 웃어요.
+"Again, again!" they all cheer.|"또, 또!" 모두 외쳐요.
+Sharing makes every ride more fun!|나누면 더 재미있어요!`},
+{id:'cookie',t:'멈춰, 왕쿠키!',e:'Stop, Cookie, Stop!',c:'#ffc27a',k:'고슴도치 토리, 양 소미, 강아지 누비, 카피바라 멜로우',o:'친구보다 큰 쿠키가 언덕을 데굴데굴 굴러 내려갑니다. 셋이 쫓아가도 못 잡는데, 쉬고 있던 멜로우가 맛있는 냄새를 맡고 "앙!" 하고 한입 물어 멈춥니다.',st:'쫓아가는 이야기입니다. 처음부터 끝까지 빠르고, 가장 느긋한 멜로우가 해결하는 반전입니다.',
+n:['토리와 소미의 새 몸과 새 입 (누비와 멜로우는 지금 편에서 다 만들었습니다)','커다란 쿠키: 구르고, 한입 베어 물림','멜로우가 크게 한입 무는 동작','언덕이 있는 풀밭'],
+p:[[sky()+slope+wind(70,150)+big(160,235,92,20),1,'왕쿠키가 굴러 내려옵니다'],
+[sky()+slope+big(228,330,62,60)+im('tori_run',92,372,215),2,'토리가 쫓아갑니다. "내 쿠키!"'],
+[sky()+slope+big(250,356,58,100)+im('somi_runr',156,392,175)+im('tori_run',58,340,160),6,'소미도 함께 달립니다'],
+[sky()+slope+`<circle cx="70" cy="150" r="24" fill="#fff"/><path d="M58 146l12-9 12 9-5 14h-14z" fill="#33405a"/>`+big(150,270,84,150)+im('nubi_happy',56,420,150),7,'누비의 공도 통!'],
+[sky()+tree(232,372,1)+big(52,170,50,40)+im('mellow_rest',160,432,240),10,'언덕 아래에 멜로우가 쉬고 있습니다'],
+[sky()+big(284,330,96,200)+im('mellow_bite',112,420,300),13,'쿠키가 풀밭에서 느려지고, 멜로우가 입을 크게!'],
+[sky()+big(196,316,92,0,1)+im('mellow_chew',72,424,230),14,'앙! 쿠키가 멈췄습니다'],
+[sky()+cloud(200,60)+big(135,250,104,0,1)+im('somi_joy',50,420,160)+im('nubi_happy',222,420,160)+im('tori_joy',106,440,160)+im('mellow_chew',166,446,160),19,'다 함께 냠냠! "다음엔 네모난 쿠키!"']],
+s:`@giant_cookie@`},
+{id:'rock',t:'걸어가는 바위',e:'The Rock That Walked',c:'#bfe8a6',k:'토끼 소리, 개구리 파도, 거북이 두루',o:'소리와 파도가 둥근 바위 위에서 놀고 도시락도 펼칩니다. 그런데 바위가 꼼지락거리더니 도시락을 얹은 채 걸어가요! 알고 보니 등껍질 속에서 자던 두루였습니다.',st:'웃긴 이야기입니다. 아이가 친구들보다 먼저 "저거 거북이야!" 하고 알아챕니다.',
+n:['세 친구의 새 몸과 새 입','두루가 등껍질 속에 쏙 들어간 모습과 나오는 동작','도시락 바구니와 사과','풀밭은 이미 있습니다'],
+p:[[sky()+tree(236,310,.7)+rock(135,420,230)+im('sori_jump',135,316,215),1,'소리가 둥근 바위에 폴짝!'],
+[sky()+rock(135,420,240)+im('sori_look',84,330,170)+im('pado_quiet',192,330,165),5,'"네가 움직였어?" "아니!"'],
+[sky()+tree(36,300,.7,'#f2a98e')+rock(135,420,230,-3)+basket(135,320)+apple(248,380),7,'도시락을 놓았더니 사과가 데굴데굴'],
+[sky()+im('sori_look',50,440,230)+im('pado_quiet',224,440,215)+rock(136,446,170)+`<text x="104" y="250" font-family="Jua,sans-serif" font-size="30" fill="#fff">zzz</text>`,10,'드르렁... 바위가 코를 곱니다'],
+[sky()+feet(135,430)+rock(135,410,230,-4)+basket(130,306),12,'바위에 발이! 도시락을 얹고 걸어갑니다'],
+[sky()+tree(40,300,.7)+feet(206,392)+rock(206,376,130,4)+basket(208,318)+im('sori_joy',62,430,190)+im('pado_call',140,444,160,1),13,'"바위야, 돌아와! 우리 도시락!"'],
+[sky()+basket(200,440)+im('duru_joy',130,428,300),15,'졸린 두루가 머리를 쏙!'],
+[sky()+cloud(200,80)+im('sori_joy',60,398,170)+im('pado_joy',214,398,160)+im('duru_look',136,420,175)+basket(136,452),19,'두루가 도시락을 나르고 셋이 함께 놉니다']],
+s:`@walking_rock@`},
+{id:'cloud',t:'후~ 아기 구름아',e:'Blow, Blow, Little Cloud!',c:'#bfe3f8',k:'병아리 피포, 코끼리 보미, 기린 탈리, 고양이 미소',o:'아기 구름이 피포 머리 위에 톡 떨어졌습니다. 친구들이 "후~" 불어 올려도 자꾸 내려와 모자가 되고 수염이 돼요. 마지막에 피포의 아주 작은 "후~"가 더해지자 하늘로 올라가고 무지개가 뜹니다.',st:'신기한 이야기입니다. 아이가 화면을 보면서 "후~" 하고 같이 불 수 있습니다.',
+n:['보미의 새 몸과 새 입 (탈리는 다 만들었고, 피포와 미소는 썰매 편에서 만듭니다)','얼굴 없는 폭신한 아기 구름: 떠오르고, 머리에 앉고, 수염처럼 붙음','"후~" 부는 입과 동작','무지개'],
+p:[[sky()+puff(130,66,1.25)+puff(228,110,.8)+`<path d="M135 170v44M105 180v26M165 180v26" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".8"/>`+im('pipo_ask',135,440,215)+puff(131,232,.95),2,'톡! 피포 머리 위에 아기 구름이'],
+[sky()+tree(236,300,.7)+im('pipo_ask',70,424,175)+puff(74,250,.75)+im('bomi_kind',190,424,235),5,'보미가 도와주겠다고 합니다'],
+[sky()+im('bomi_blow',84,430,260)+wind(200,220)+puff(210,140,.85),6,'후~ 위로, 위로...'],
+[sky()+cloud(214,70)+im('bomi_hat',135,430,300)+puff(135,158,1.35),7,'퐁! 보미의 구름 모자'],
+[sky()+cloud(50,60)+im('tali_beard',135,440,350)+puff(122,246,.95),9,'퐁! 탈리의 구름 수염'],
+[sky()+im('pipo_sad',92,430,240)+puff(204,300,.8,'#c9d9e8')+drops(204,390),12,'구름이 울고, 피포는 자신이 없습니다'],
+[sky()+im('bomi_blow',58,410,210)+im('tali_blow',116,420,225)+im('miso_blow',76,446,165)+im('pipo_blow',150,450,130)+wind(236,190)+puff(212,96,.85),15,'다 함께 후~ 후~ 후!'],
+[sky()+[['#f26b5e',0],['#ffb347',11],['#ffe25e',22],['#7ed07a',33],['#6bb7f0',44],['#b28ae0',55]].map(q=>`<circle cx="135" cy="250" r="${150-q[1]}" fill="none" stroke="${q[0]}" stroke-width="11"/>`).join('')+`<rect y="290" width="270" height="190" fill="#a4e08e"/>`+puff(94,72,1.3)+puff(180,72,1.3)+puff(137,92,.7)+im('bomi_joy',52,424,160)+im('tali_joy',116,410,180)+im('miso_joy',172,424,150)+im('pipo_up',226,436,128),18,'구름은 집에 가고 무지개가 떴습니다']],
+s:`@little_cloud@`}];
+const pic=(a,t)=>/^s\d$/.test(a)?`<img src="img/${a}.jpg" alt="${t}">`:P(a);
+const pick=[6,6,4,3];
+nav.innerHTML=E.map((e,i)=>`<a href="#${e.id}">${pic(e.p[pick[i]][0],'').replace('<svg','<svg style="aspect-ratio:4/5"').replace('<img','<img style="aspect-ratio:4/5"')}${e.t}</a>`).join('');
+m.innerHTML=E.map((e,i)=>{const s=e.s.split('\n').map(x=>x.split('|'));return `<section id="${e.id}"><div class="top" style="background:${e.c}"><div class="w"><h2>${i+1}편. ${e.t}</h2><p>${e.e} · ${e.k}</p><p>${e.o}</p><p><strong>${e.st}</strong></p></div></div><div class="w"><ul class="b">${e.p.map(q=>`<li>${pic(q[0],q[2])}<p>${q[2]}<br><small lang="en">${s[q[1]-1][0]}</small></p></li>`).join('')}</ul><h3>대본 전체</h3><ol class="s">${s.map((x,j)=>`<li><b>${j+1}</b><div><div lang="en">${x[0]}</div><span>${x[1]}</span></div></li>`).join('')}</ol><h3>만들기 전에 필요한 것</h3><ul class="n">${e.n.map(x=>`<li>${x}</li>`).join('')}</ul></div></section>`}).join('');
+}</script></body></html>

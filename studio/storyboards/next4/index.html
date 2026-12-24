@@ -27,7 +27,7 @@ ol.s b{font-weight:400;opacity:.65}ol.s span{display:block;font-size:15px;opacit
 .n{margin:0;padding-inline-start:1.2em}section{padding-bottom:48px}
 </style></head><body>
 <header><div class="w"><h1>다음 이야기 네 편</h1>
-<p>한 편에서 이야기 하나가 끝납니다. 그림은 순서와 화면을 보는 콘티이고, 완성된 영상 그림이 아닙니다. 새 세 편은 부대표가 대본을 한 번 보고 고칠 줄을 고쳤습니다. 콘티 그림은 검토 전입니다.</p>
+<p>한 편에서 이야기 하나가 끝납니다. 그림은 순서와 화면을 보는 콘티이고, 완성된 영상 그림이 아닙니다. 2, 3, 4편은 새로 다시 짠 이야기이고, 부대표가 대본을 한 번 보고 고칠 줄을 고쳤습니다. 콘티 그림은 검토 전입니다.</p>
 <nav id="nav"></nav></div></header><main id="m"></main>
 <script>{
 const im=(id,x,y,h,f)=>{const s=h/.83;return `<image href="img/${id}.webp" width="${s}" height="${s}" transform="translate(${x} ${y-.9*s}) scale(${f?-1:1} 1) translate(${-s/2} 0)"/>`};
@@ -46,6 +46,14 @@ const fly=(x,y)=>{let o='';for(let i=0;i<26;i++)o+=leaf(x+Math.cos(i*2.4)*(30+i*
 const rain=()=>{let o='';for(let i=0;i<42;i++){const x=(i*73)%280,y=(i*131)%470;o+=`<path d="M${x} ${y}l-5 20" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".75"/>`}return o};
 const umb=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M0-60V96q0 14 13 14" stroke="#ff8a7a" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M-110 0C-104-100 104-100 110 0Q92-15 73 0Q55-15 37 0Q18-15 0 0Q-18-15-37 0Q-55-15-73 0Q-92-15-110 0z" fill="#ffd24d"/><path d="M0-74Q-42-50-37 0M0-74Q42-50 37 0M0-74Q-88-54-73 0M0-74Q88-54 73 0" stroke="#e8b22e" stroke-width="3" fill="none"/><circle cy="-78" r="6" fill="#ff8a7a"/></g>`;
 const drops=(x,y)=>[-60,-38,-14,14,38,60].map((d,i)=>`<circle cx="${x+d}" cy="${y-22-(i%3)*16}" r="${7-i%2*2}" fill="#a9e4fa"/>`).join('');
+const big=(x,y,r,a=0,bite=0)=>`<g transform="translate(${x} ${y}) rotate(${a})"><circle r="${r}" fill="#dc9a52" stroke="#c17f3c" stroke-width="${r*.07}"/>${[[-.5,-.35],[.3,-.6],[.05,-.05],[-.4,.4],[.5,.3],[.1,.68],[.68,-.15],[-.75,.05]].map(p=>`<circle cx="${p[0]*r}" cy="${p[1]*r}" r="${r*.1}" fill="#6a3d22"/>`).join('')}${bite?`<g fill="#8fd3fb"><circle cx="${-r*.98}" cy="${-r*.2}" r="${r*.26}"/><circle cx="${-r*.95}" cy="${r*.2}" r="${r*.26}"/></g>`:''}</g>`;
+const wind=(x,y)=>[0,1,2].map(i=>`<path d="M${x} ${y+i*24}h${-46+i*9}" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".8"/>`).join('');
+const slope=`<path d="M0 250L270 400V480H0z" fill="#8fd47b"/>`;
+const rock=(x,y,w,t=0)=>`<g transform="translate(${x} ${y}) rotate(${t}) scale(${w/200})"><path d="M-100 0C-104-120 104-120 100 0Q0 22-100 0z" fill="#c78a4a"/><path d="M-60-62l28-18 30 16-4 32-34 8zM10-66l32-14 28 24-8 28-36 0zM-78-8l12-30 28 8-4 28zM-22 4l2-34 36-2 8 34z" fill="#dba765"/><path d="M-84-52q8-18 14 0M70-60q8-18 14 0M-14-92q8-18 14 0" stroke="#6fbf5b" stroke-width="7" stroke-linecap="round" fill="none"/></g>`;
+const feet=(x,y)=>el(x-34,y,20,12,'#8fc65a')+el(x+34,y,20,12,'#8fc65a');
+const apple=(x,y,r=13)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#e8413e"/><path d="M${x} ${y-r}q2-8 8-9" stroke="#6a3d22" stroke-width="3" fill="none"/>`;
+const basket=(x,y)=>`<path d="M${x-26} ${y-26}q26-44 52 0" stroke="#a5673a" stroke-width="5" fill="none"/><path d="M${x-32} ${y-28}h64l-8 30h-48z" fill="#d99a57"/><rect x="${x-34}" y="${y-32}" width="68" height="9" rx="4" fill="#fff"/>`+apple(x-12,y-36,9)+apple(x+10,y-37,9);
+const puff=(x,y,k=1,c='#fff')=>`<g transform="translate(${x} ${y}) scale(${k})"><ellipse cy="12" rx="56" ry="22" fill="#dcebf6"/><g fill="${c}"><circle cx="-32" cy="2" r="22"/><circle cx="-6" cy="-14" r="29"/><circle cx="26" cy="-2" r="25"/><rect x="-52" y="-4" width="102" height="26" rx="13"/></g></g>`;
 const sun=`<circle cx="214" cy="76" r="34" fill="#ffdf5e"/><circle cx="214" cy="76" r="50" fill="#ffdf5e" opacity=".3"/>`;
 const P=a=>`<svg viewBox="0 0 270 480" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${a}</svg>`;
 const W='#9fb9cf',G='#8ccb8b';
@@ -73,99 +81,97 @@ Whoosh! They all slide down together!|쌩! 다 같이 내려와요!
 They stop in soft snow and laugh.|폭신한 눈에 멈춰서 웃어요.
 "Again, again!" they all cheer.|"또, 또!" 모두 외쳐요.
 Sharing makes every ride more fun!|나누면 더 재미있어요!`},
-{id:'puddle',t:'폴짝, 웅덩이를 건너요',e:'Hop, Hop, Over the Puddle!',c:'#bfe8a6',k:'토끼 소리, 개구리 파도, 거북이 두루',o:'소리는 쿠키를 먹으러 웅덩이를 건너고 싶지만 무서워요. 두루 손을 잡고 돌을 하나씩 건너다가 마지막에 풍덩! 그런데 물은 발가락까지밖에 안 옵니다.',st:'새 대본입니다. 무서웠던 것이 알고 보니 아주 작았다는 반전입니다.',
-n:['세 친구의 새 몸과 새 입','손잡고 함께 뛰는 동작','징검다리, 웅덩이, 쿠키, 풀밭은 이미 있습니다'],
-p:[[sky()+cloud(60,80)+tree(228,330,.8)+pud(135,400,125,42)+stone(70,408)+stone(150,398)+stone(222,390,28)+im('pado_jump',140,345,175),1,'파도가 신나게 건너뜁니다'],
-[sky()+tree(40,320,.7,'#f2a98e')+pud(110,425,150,46)+im('sori_want',62,372,150)+im('pado_call',208,356,120)+cookie(166,262,20),3,'건너편에 쿠키가 보입니다'],
-[sky()+pud(135,410,150,54)+stone(135,408,54)+im('sori_wob',135,412,275),6,'휘청, 휘청! 소리가 도로 돌아옵니다'],
-[sky()+tree(236,310,.7)+pud(200,420,120,44)+im('sori_look',94,400,205)+im('duru_hand',196,404,200),7,'두루가 손을 내밉니다'],
-[sky()+cloud(190,70)+pud(135,415,150,50)+stone(48,414)+stone(130,406)+stone(214,398)+im('duru_joy',72,404,180)+im('sori_joy',176,392,185),10,'손잡고 돌 세 개!'],
-[sky('#79c8f7')+cloud(50,130)+pud(135,440,140,36)+im('sori_jump',135,330,250),12,'마지막 한 번, 높이 폴짝!'],
-[sky()+pud(135,420,160,56)+im('sori_look',135,412,300)+el(135,414,62,10,'#62c1e6',.75)+drops(135,410),16,'물이 발가락까지만 옵니다'],
-[sky()+tree(38,300,.7)+cloud(200,70)+pud(135,420,170,56)+im('duru_joy',58,402,165)+im('pado_joy',212,402,165)+im('sori_joy',135,424,190)+drops(135,425)+cookie(135,350,24),19,'젖은 발로 쿠키를 나눠 먹습니다']],
-s:`Hop, hop, hop! Pado hops over the puddle!|폴짝, 폴짝! 파도가 웅덩이를 건너요!
-"Cookie time!" calls Pado from the other side.|"쿠키 먹자!" 파도가 건너편에서 불러요.
-Sori wants a cookie too.|소리도 쿠키가 먹고 싶어요.
-But the puddle looks so, so big.|그런데 웅덩이가 너무너무 커 보여요.
-Sori hops on the first stone. Hop!|소리가 첫 번째 돌에 폴짝!
-Wobble, wobble, wobble! Sori hops right back.|휘청, 휘청! 소리는 도로 돌아와요.
-"Come with me," says Duru. "Hold my hand."|"나랑 같이 가자. 내 손 잡아." 두루가 말해요.
-Hop, hop! They hop on two stones.|폴짝, 폴짝! 돌 두 개를 건너요.
-Wobble, wobble, wobble! But Sori holds on.|휘청, 휘청! 그래도 소리는 손을 꼭 잡아요.
-Hop, hop, hop! Now three stones!|폴짝, 폴짝, 폴짝! 이제 세 개!
-"You can do it!" cheers Pado.|"할 수 있어!" 파도가 응원해요.
-One last hop! Sori jumps up high.|마지막 한 번! 소리가 높이 뛰어요.
-Splash! Right in the puddle!|풍덩! 웅덩이 한가운데로!
-Oh! Everyone is very quiet.|어! 모두 조용해졌어요.
-Sori looks down at the water.|소리가 물을 내려다봐요.
-It only tickles Sori's toes!|물이 발가락만 간질간질!
-"It's just a little puddle!" laughs Sori.|"그냥 작은 웅덩이잖아!" 소리가 웃어요.
-Tickle, tickle, splash! Everyone wiggles their toes!|간질간질, 찰싹! 모두 발가락을 꼼지락!
-Then three wet friends share one big cookie.|젖은 세 친구가 큰 쿠키를 나눠 먹어요.
-New things feel easier with a friend!|처음 하는 일도 친구와 함께면 쉬워요!`},
-{id:'achoo',t:'에취! 보미의 큰 재채기',e:'Achoo, Bomi!',c:'#ffc27a',k:'코끼리 보미, 고슴도치 토리, 부엉이 워비',o:'숨바꼭질을 하는데 보미는 재채기 때문에 자꾸 들켜요. 그런데 워비를 아무도 못 찾자, 그 큰 재채기가 나뭇잎을 날려 워비를 찾아냅니다.',st:'새 대본입니다. "에취!"를 아이가 따라 하기 좋고, 말썽이던 것이 마지막에 도움이 됩니다.',
-n:['세 친구의 새 몸과 새 입','나뭇잎 더미와 날아가는 나뭇잎','보미의 재채기 동작과 소리','풀밭, 버섯집, 미끄럼틀은 이미 있습니다'],
-p:[[sky()+tree(50,300,.8,'#f2a98e')+fly(180,230)+im('bomi_sneeze',96,410,250),1,'에취! 나뭇잎이 날아갑니다'],
-[sky()+tree(40,300,.75)+pile(180,420,135)+im('wobi_joy',182,372,130)+pile(182,440,120)+im('tori_found',66,412,170,1),3,'워비가 나뭇잎 속에 숨습니다. 아이만 봅니다'],
-[sky()+im('bomi_hide',164,400,215)+tree(112,415,1.75),4,'보미가 나무 뒤에 숨습니다'],
-[sky()+tree(222,300,.8,'#f2a98e')+im('tori_found',70,410,200)+im('bomi_sneeze',192,406,215,1)+fly(120,130),6,'에취! 들켰습니다'],
-[sky()+house(140,330,1)+im('bomi_sad',135,430,220),10,'보미가 살짝 속상해합니다'],
-[sky()+tree(230,290,.7)+pile(150,330,120)+im('tori_call',68,436,190)+im('bomi_hide',200,440,200),14,'뒤에서 나뭇잎 더미가 꼼지락거립니다'],
-[sky()+pile(200,440,110)+im('bomi_tickle',122,420,300)+leaf(196,216,1,1.8),15,'나뭇잎 하나가 코를 간질간질'],
-[sky()+fly(135,190)+im('bomi_joy',62,418,190)+im('tori_joy',214,418,165)+im('wobi_pop',138,350,170),18,'에취! 워비를 찾았습니다']],
-s:`ACHOO! Bomi sneezes, and the leaves fly!|에취! 보미가 재채기하자 나뭇잎이 날아가요!
-"Oops! Sorry!" says Bomi.|"어머! 미안!" 보미가 말해요.
-"Hide and seek!" calls Tori. Wobi hides first.|"숨바꼭질하자!" 토리가 말해요. 워비가 먼저 숨어요.
-Bomi wants to hide. Behind the big tree!|보미도 숨고 싶어요. 큰 나무 뒤로!
-Ah... ah... ACHOO!|아... 아... 에취!
-"Found you, Bomi!" laughs Tori.|"보미 찾았다!" 토리가 웃어요.
-Now Bomi hides behind the mushroom house.|이번에는 버섯집 뒤에 숨어요.
-Ah... ah... ACHOO!|아... 아... 에취!
-"Found you again!" laughs Tori.|"또 찾았다!" 토리가 웃어요.
-"Oh, my sneeze is so loud," says Bomi.|"아, 내 재채기는 너무 커." 보미가 말해요.
-But wait. Where is Wobi?|그런데 잠깐. 워비는 어디 있죠?
-Not behind the tree. Not under the slide.|나무 뒤에도 없고, 미끄럼틀 밑에도 없어요.
-"Wobi! Where are you?" they call.|"워비! 어디 있니?" 둘이 불러요.
-Shh! The leaf pile wiggles behind them.|쉿! 뒤에서 나뭇잎 더미가 꼼지락거려요.
-One little leaf tickles Bomi's nose.|작은 잎 하나가 보미 코를 간질여요.
-Ah... ah... ah...|아... 아... 아...
-ACHOO! All the leaves fly away!|에취! 나뭇잎이 모두 날아가요!
-"You found me!" laughs Wobi.|"나 찾았네!" 워비가 웃어요.
-"Hooray for Bomi's big sneeze!" they cheer.|"보미의 큰 재채기 만세!" 모두 외쳐요.
-Your big sneeze can be a big help!|큰 재채기도 큰 도움이 될 수 있어요!`},
-{id:'umbrella',t:'우산 하나',e:'One Umbrella',c:'#a9d6ea',k:'거북이 두루, 고양이 미소, 양 소미, 개구리 파도',o:'두루가 비 맞는 친구를 하나씩 우산 속으로 부릅니다. 비가 그쳤는데도 셋은 모르고 우산 속에 꼭 붙어 있어요.',st:'새 대본입니다. 우산은 이미 승인하신 노란 우산을 씁니다.',
-n:['네 친구의 새 몸과 새 입 (미소와 두루, 파도는 앞 편에서 만든 것을 씁니다)','우산 속에 넷이 들어가는지 시험. 지금까지는 셋까지만 해 봤습니다','비, 우산, 풀밭은 이미 있습니다'],
-p:[[sky(W,G)+tree(46,310,.8)+umb(150,170,1.05)+im('duru_hold',118,420,225)+rain(),2,'노란 우산이 활짝!'],
-[sky(W,G)+im('miso_wet',135,412,270)+rain(),4,'미소가 비를 맞고 있습니다'],
-[sky(W,G)+umb(118,176,1.02)+im('duru_hold',86,412,200)+im('miso_joy',176,414,200)+rain(),6,'미소가 쏙 들어옵니다'],
-[sky(W,G)+tree(40,310,.7)+umb(70,196,.95)+im('miso_call',70,410,190)+im('somi_run',206,414,185)+rain(),8,'이번에는 미소가 소미를 부릅니다'],
-[sky(W,G)+pud(135,425,130,40)+im('pado_joy',135,414,280)+drops(135,425)+rain(),12,'"나는 비가 좋아!" 파도는 춤을 춥니다'],
-[sky()+sun+cloud(56,60)+umb(128,196,1.1)+im('duru_hold',72,410,170)+im('miso_joy',190,410,172)+im('somi_joy',132,434,178),16,'해가 떴는데 셋은 아직 우산 속'],
-[sky()+sun+im('pado_call',204,414,200)+umb(58,214,.8)+im('duru_look',62,414,180),17,'"비 다 그쳤어!" 파도가 웃습니다'],
-[sky()+sun+house(66,320,.72)+umb(150,226,1.08)+im('duru_hold',92,416,140)+im('miso_joy',150,406,140)+im('pado_joy',222,420,145)+im('somi_joy',146,442,145),20,'넷이 함께 집으로 갑니다']],
-s:`Plip, plop, plip! Rain falls on Duru's nose!|톡, 톡, 톡! 두루 코에 비가 떨어져요!
-Up goes a big yellow umbrella!|커다란 노란 우산이 활짝!
-Duru wants to walk home nice and dry.|두루는 비 안 맞고 집에 가고 싶어요.
-Plip, plop! Miso is getting wet.|톡, 톡! 미소가 비를 맞아요.
-"Come under!" calls Duru.|"이리 들어와!" 두루가 불러요.
-Miso runs in. "So dry!"|미소가 쏙. "비를 안 맞네!"
-Plip, plop! Somi is getting wet.|톡, 톡! 소미가 비를 맞아요.
-"Come under!" calls Miso.|"이리 들어와!" 이번엔 미소가 불러요.
-Somi runs in. "So cozy!"|소미가 쏙. "아늑해!"
-Plip, plop! Pado is getting wet.|톡, 톡! 파도가 비를 맞아요.
-"Come under!" they all call.|"이리 들어와!" 모두 불러요.
-"No, thank you!" says Pado. "I love rain!"|"아니, 괜찮아! 난 비가 좋아!" 파도가 말해요.
-Splish, splash! Pado dances in the rain!|찰박, 찰박! 파도가 빗속에서 춤춰요!
-Three dry friends walk on, close together.|안 젖은 세 친구는 꼭 붙어서 걸어가요.
-Look! The rain stops! The sun comes out!|봐요! 비가 그치고 해가 나왔어요!
-But three friends still hide under the umbrella.|그런데 셋은 아직도 우산 속에 있어요.
-"Hey!" laughs Pado. "The rain is all gone!"|"얘들아! 비 다 그쳤어!" 파도가 웃어요.
-They look up. "Oh!" They giggle and giggle.|셋이 올려다봐요. "어!" 까르르 웃어요.
-"Come under anyway, Pado!" says Duru.|"그래도 들어와, 파도!" 두루가 말해요.
-Pado hops in, and they all walk home!|파도가 폴짝 들어오고, 다 같이 집에 가요!
-Rain or sun, it's cozy with friends!|비가 와도 해가 나도, 친구와 함께면 아늑해요!`}];
+{id:'cookie',t:'멈춰, 왕쿠키!',e:'Stop, Cookie, Stop!',c:'#ffc27a',k:'고슴도치 토리, 양 소미, 강아지 누비, 카피바라 멜로우',o:'친구보다 큰 쿠키가 언덕을 데굴데굴 굴러 내려갑니다. 셋이 쫓아가도 못 잡는데, 쉬고 있던 멜로우가 맛있는 냄새를 맡고 "앙!" 하고 한입 물어 멈춥니다.',st:'쫓아가는 이야기입니다. 처음부터 끝까지 빠르고, 가장 느긋한 멜로우가 해결하는 반전입니다.',
+n:['토리와 소미의 새 몸과 새 입 (누비와 멜로우는 지금 편에서 다 만들었습니다)','커다란 쿠키: 구르고, 한입 베어 물림','멜로우가 크게 한입 무는 동작','언덕이 있는 풀밭'],
+p:[[sky()+slope+wind(70,150)+big(160,235,92,20),1,'왕쿠키가 굴러 내려옵니다'],
+[sky()+slope+big(228,330,62,60)+im('tori_run',92,372,215),2,'토리가 쫓아갑니다. "내 쿠키!"'],
+[sky()+slope+big(250,356,58,100)+im('somi_runr',156,392,175)+im('tori_run',58,340,160),6,'소미도 함께 달립니다'],
+[sky()+slope+`<circle cx="70" cy="150" r="24" fill="#fff"/><path d="M58 146l12-9 12 9-5 14h-14z" fill="#33405a"/>`+big(150,270,84,150)+im('nubi_happy',56,420,150),7,'누비의 공도 통!'],
+[sky()+tree(232,372,1)+big(52,170,50,40)+im('mellow_rest',160,432,240),10,'언덕 아래에 멜로우가 쉬고 있습니다'],
+[sky()+big(284,330,96,200)+im('mellow_bite',112,420,300),13,'쿠키가 풀밭에서 느려지고, 멜로우가 입을 크게!'],
+[sky()+big(196,316,92,0,1)+im('mellow_chew',72,424,230),14,'앙! 쿠키가 멈췄습니다'],
+[sky()+cloud(200,60)+big(135,250,104,0,1)+im('somi_joy',50,420,160)+im('nubi_happy',222,420,160)+im('tori_joy',106,440,160)+im('mellow_chew',166,446,160),19,'다 함께 냠냠! "다음엔 네모난 쿠키!"']],
+s:`Rumble! A giant cookie rolls down the hill!|우르르! 왕쿠키가 언덕을 굴러 내려와요!
+"My cookie!" cries Tori. "Stop, cookie, stop!"|"내 쿠키!" 토리가 외쳐요. "멈춰, 쿠키야, 멈춰!"
+Tori runs. Run, run, run!|토리가 달려요. 달려, 달려, 달려!
+Whoosh! The cookie zooms past Somi.|쌩! 쿠키가 소미 옆을 지나가요.
+"I'll help!" says Somi. "Stop, cookie, stop!"|"내가 도와줄게!" 소미가 말해요. "멈춰, 쿠키야!"
+Two friends run. Run, run, run!|둘이 달려요. 달려, 달려, 달려!
+Bonk! The cookie bumps Nubi's ball.|통! 쿠키가 누비의 공에 부딪혀요.
+"I'll help!" says Nubi. "Stop, cookie, stop!"|"나도 도울게!" 누비가 말해요. "멈춰, 쿠키야!"
+Three friends run. Run, run, run!|셋이 달려요. 달려, 달려, 달려!
+Uh-oh! Mellow is resting down the hill!|어어! 언덕 아래에 멜로우가 쉬고 있어요!
+"Look out, Mellow!" they all shout.|"조심해, 멜로우!" 모두 소리쳐요.
+Mellow looks up. "Mmm! What smells so good?"|멜로우가 올려다봐요. "음~ 무슨 맛있는 냄새지?"
+Mellow opens up very, very wide...|멜로우가 입을 아주아주 크게 벌려요...
+CHOMP! The giant cookie stops!|앙! 왕쿠키가 멈췄어요!
+Everyone stares. Mellow chews. "Yummy!"|모두 쳐다봐요. 멜로우가 오물오물. "맛있다!"
+"Can we have some too?" asks Nubi.|"우리도 먹어도 돼?" 누비가 물어요.
+"Yes! It's for all of us!" says Tori.|"그럼! 다 같이 먹으려고 만든 거야!" 토리가 말해요.
+Munch, munch, munch! Four very big smiles!|냠냠, 냠냠! 활짝 웃는 얼굴 넷!
+"Next time, a square cookie!" laughs Tori.|"다음엔 네모난 쿠키로 만들래!" 토리가 웃어요.`},
+{id:'rock',t:'걸어가는 바위',e:'The Rock That Walked',c:'#bfe8a6',k:'토끼 소리, 개구리 파도, 거북이 두루',o:'소리와 파도가 둥근 바위 위에서 놀고 도시락도 펼칩니다. 그런데 바위가 꼼지락거리더니 도시락을 얹은 채 걸어가요! 알고 보니 등껍질 속에서 자던 두루였습니다.',st:'웃긴 이야기입니다. 아이가 친구들보다 먼저 "저거 거북이야!" 하고 알아챕니다.',
+n:['세 친구의 새 몸과 새 입','두루가 등껍질 속에 쏙 들어간 모습과 나오는 동작','도시락 바구니와 사과','풀밭은 이미 있습니다'],
+p:[[sky()+tree(236,310,.7)+rock(135,420,230)+im('sori_jump',135,316,215),1,'소리가 둥근 바위에 폴짝!'],
+[sky()+rock(135,420,240)+im('sori_look',84,330,170)+im('pado_quiet',192,330,165),5,'"네가 움직였어?" "아니!"'],
+[sky()+tree(36,300,.7,'#f2a98e')+rock(135,420,230,-3)+basket(135,320)+apple(248,380),7,'도시락을 놓았더니 사과가 데굴데굴'],
+[sky()+im('sori_look',50,440,230)+im('pado_quiet',224,440,215)+rock(136,446,170)+`<text x="104" y="250" font-family="Jua,sans-serif" font-size="30" fill="#fff">zzz</text>`,10,'드르렁... 바위가 코를 곱니다'],
+[sky()+feet(135,430)+rock(135,410,230,-4)+basket(130,306),12,'바위에 발이! 도시락을 얹고 걸어갑니다'],
+[sky()+tree(40,300,.7)+feet(206,392)+rock(206,376,130,4)+basket(208,318)+im('sori_joy',62,430,190)+im('pado_call',140,444,160,1),13,'"바위야, 돌아와! 우리 도시락!"'],
+[sky()+basket(200,440)+im('duru_joy',130,428,300),15,'졸린 두루가 머리를 쏙!'],
+[sky()+cloud(200,80)+im('sori_joy',60,398,170)+im('pado_joy',214,398,160)+im('duru_look',136,420,175)+basket(136,452),19,'두루가 도시락을 나르고 셋이 함께 놉니다']],
+s:`Boing! Sori jumps on a big round rock!|퐁! 소리가 크고 둥근 바위에 뛰어올라요!
+"Picnic time! Best rock ever!" says Sori.|"소풍 시간! 최고의 바위다!" 소리가 말해요.
+Pado jumps up too. Boing, boing!|파도도 뛰어올라요. 퐁, 퐁!
+Wiggle! The rock moves a little.|꼼지락! 바위가 조금 움직여요.
+"Did you move?" asks Sori. "No!" says Pado.|"네가 움직였어?" 소리가 물어요. "아니!" 파도가 말해요.
+They put their picnic on the rock.|둘은 바위 위에 도시락을 놓아요.
+Wiggle, wiggle! An apple rolls off.|꼼지락, 꼼지락! 사과가 굴러떨어져요.
+"Was that you?" asks Pado. "No!" says Sori.|"네가 그랬어?" 파도가 물어요. "아니!" 소리가 말해요.
+They both lean in very close.|둘이 바위에 바짝 다가가요.
+Snore... snore... Rocks don't snore!|드르렁... 드르렁... 바위는 코를 안 고는데!
+Wiggle, wiggle, wiggle! The rock stands up!|꼼지락, 꼼지락! 바위가 일어나요!
+It has feet! The rock walks away!|발이 있어요! 바위가 걸어가요!
+"Come back, rock! That's our picnic!"|"돌아와, 바위야! 우리 도시락이야!"
+Stomp, stomp, stomp! Then the rock yawns.|쿵, 쿵, 쿵! 그러다 바위가 하품을 해요.
+Pop! Out comes a sleepy green head!|뽕! 졸린 초록 머리가 나와요!
+"Good morning!" says Duru. "Is it breakfast?"|"좋은 아침!" 두루가 말해요. "아침밥이야?"
+"Duru! You are our rock!" They all laugh.|"두루야! 네가 우리 바위였구나!" 모두 웃어요.
+"Sorry we jumped on you," says Sori.|"위에서 뛰어서 미안해." 소리가 말해요.
+Now Duru carries the picnic for everyone!|이제 두루가 모두의 도시락을 날라 줘요!
+Always look before you jump!|뛰기 전에는 꼭 살펴봐요!`},
+{id:'cloud',t:'후~ 아기 구름아',e:'Blow, Blow, Little Cloud!',c:'#bfe3f8',k:'병아리 피포, 코끼리 보미, 기린 탈리, 고양이 미소',o:'아기 구름이 피포 머리 위에 톡 떨어졌습니다. 친구들이 "후~" 불어 올려도 자꾸 내려와 모자가 되고 수염이 돼요. 마지막에 피포의 아주 작은 "후~"가 더해지자 하늘로 올라가고 무지개가 뜹니다.',st:'신기한 이야기입니다. 아이가 화면을 보면서 "후~" 하고 같이 불 수 있습니다.',
+n:['보미의 새 몸과 새 입 (탈리는 다 만들었고, 피포와 미소는 썰매 편에서 만듭니다)','얼굴 없는 폭신한 아기 구름: 떠오르고, 머리에 앉고, 수염처럼 붙음','"후~" 부는 입과 동작','무지개'],
+p:[[sky()+puff(130,66,1.25)+puff(228,110,.8)+`<path d="M135 170v44M105 180v26M165 180v26" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".8"/>`+im('pipo_ask',135,440,215)+puff(131,232,.95),2,'톡! 피포 머리 위에 아기 구름이'],
+[sky()+tree(236,300,.7)+im('pipo_ask',70,424,175)+puff(74,250,.75)+im('bomi_kind',190,424,235),5,'보미가 도와주겠다고 합니다'],
+[sky()+im('bomi_blow',84,430,260)+wind(200,220)+puff(210,140,.85),6,'후~ 위로, 위로...'],
+[sky()+cloud(214,70)+im('bomi_hat',135,430,300)+puff(135,158,1.35),7,'퐁! 보미의 구름 모자'],
+[sky()+cloud(50,60)+im('tali_beard',135,440,350)+puff(122,246,.95),9,'퐁! 탈리의 구름 수염'],
+[sky()+im('pipo_sad',92,430,240)+puff(204,300,.8,'#c9d9e8')+drops(204,390),12,'구름이 울고, 피포는 자신이 없습니다'],
+[sky()+im('bomi_blow',58,410,210)+im('tali_blow',116,420,225)+im('miso_blow',76,446,165)+im('pipo_blow',150,450,130)+wind(236,190)+puff(212,96,.85),15,'다 함께 후~ 후~ 후!'],
+[sky()+[['#f26b5e',0],['#ffb347',11],['#ffe25e',22],['#7ed07a',33],['#6bb7f0',44],['#b28ae0',55]].map(q=>`<circle cx="135" cy="250" r="${150-q[1]}" fill="none" stroke="${q[0]}" stroke-width="11"/>`).join('')+`<rect y="290" width="270" height="190" fill="#a4e08e"/>`+puff(94,72,1.3)+puff(180,72,1.3)+puff(137,92,.7)+im('bomi_joy',52,424,160)+im('tali_joy',116,410,180)+im('miso_joy',172,424,150)+im('pipo_up',226,436,128),18,'구름은 집에 가고 무지개가 떴습니다']],
+s:`Plop! A little cloud falls from the sky!|톡! 하늘에서 아기 구름이 떨어져요!
+It lands right on Pipo's head!|피포 머리 위에 내려앉았어요!
+"Are you lost, little cloud?" asks Pipo.|"길을 잃었니, 아기 구름아?" 피포가 물어요.
+The little cloud wants to go home.|아기 구름은 집에 가고 싶어요.
+"We'll help!" says Bomi. "Let's all blow!"|"우리가 도와줄게!" 보미가 말해요. "다 같이 불자!"
+Bomi blows. Whoosh! Up, up, up... plop!|보미가 불어요. 후~! 위로, 위로... 퐁!
+Now Bomi has a cloud hat!|이제 보미는 구름 모자를 썼어요!
+Tali blows. Whoosh! Up, up, up... plop!|탈리가 불어요. 후~! 위로, 위로... 퐁!
+Now Tali has a cloud beard!|이제 탈리는 구름 수염이 생겼어요!
+Miso blows. Whoosh! Up, up, up... plop!|미소가 불어요. 후~! 위로, 위로... 퐁!
+Oh no! The little cloud starts to cry.|어떡해! 아기 구름이 울기 시작해요.
+"My puff is too little," says Pipo.|"내 입김은 너무 작아." 피포가 말해요.
+"Every puff helps, Pipo!" says Bomi.|"모두의 입김이 도움이 돼, 피포!" 보미가 말해요.
+Pipo blows one tiny, tiny puff. Pfff!|피포가 아주아주 작게 불어요. 후!
+Now all together! Whoosh, whoosh, whoosh, pfff!|이제 다 함께! 후~ 후~ 후~ 후!
+Up, up, up! The little cloud is home!|위로, 위로, 위로! 아기 구름이 집에 왔어요!
+The big clouds hug the little cloud.|큰 구름들이 아기 구름을 안아 줘요.
+Look! They send down a big rainbow!|봐요! 커다란 무지개를 내려보내요!
+"Bye-bye, little cloud!" calls Pipo.|"잘 가, 아기 구름아!" 피포가 불러요.
+Even a tiny puff can help!|아주 작은 입김도 도움이 돼요!`}];
 const pic=(a,t)=>/^s\d$/.test(a)?`<img src="img/${a}.jpg" alt="${t}">`:P(a);
-const pick=[6,4,7,5];
+const pick=[6,6,4,3];
 nav.innerHTML=E.map((e,i)=>`<a href="#${e.id}">${pic(e.p[pick[i]][0],'').replace('<svg','<svg style="aspect-ratio:4/5"').replace('<img','<img style="aspect-ratio:4/5"')}${e.t}</a>`).join('');
 m.innerHTML=E.map((e,i)=>{const s=e.s.split('\n').map(x=>x.split('|'));return `<section id="${e.id}"><div class="top" style="background:${e.c}"><div class="w"><h2>${i+1}편. ${e.t}</h2><p>${e.e} · ${e.k}</p><p>${e.o}</p><p><strong>${e.st}</strong></p></div></div><div class="w"><ul class="b">${e.p.map(q=>`<li>${pic(q[0],q[2])}<p>${q[2]}<br><small lang="en">${s[q[1]-1][0]}</small></p></li>`).join('')}</ul><h3>대본 전체</h3><ol class="s">${s.map((x,j)=>`<li><b>${j+1}</b><div><div lang="en">${x[0]}</div><span>${x[1]}</span></div></li>`).join('')}</ol><h3>만들기 전에 필요한 것</h3><ul class="n">${e.n.map(x=>`<li>${x}</li>`).join('')}</ul></div></section>`}).join('');
 }</script></body></html>
