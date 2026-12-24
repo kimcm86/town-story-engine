@@ -1018,6 +1018,8 @@ class Scene:
                     loc=(x, y, z), yaw=w["yaw"],
                     joints={k: [round(x, 5) for x in v] for k, v in eul.items()},
                     face=a.face_at(t), vis=a.visible_at(t))
+                if getattr(a, "tail_up", None):                       # a tail held up while seated (moves/swing.py)
+                    fr["actors"][a.name]["tail"] = round(a.tail_up(t), 2)
                 if w.get("bend"):                                     # elbows / knees / ankles (core/joints.py), deg
                     fr["actors"][a.name]["bend"] = {k: round(v, 3) for k, v in w["bend"].items()}
                 for fn_ in getattr(a, "feet_fns", ()):                # planted feet (moves/flow.py): contact shadows

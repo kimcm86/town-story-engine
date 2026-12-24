@@ -919,7 +919,7 @@ def build_beat(plan, i):
             reactions.append((tw[2], a))
         elif verb == "hop":
             n_fx = len(S.effects)
-            J.hop(a, t, scene=S, **({} if a.size == 1.0 else {"height": J.P["hop_height"] * a.size}))
+            J.hop(a, t, scene=S, face=d.get("hop_face"), **({} if a.size == 1.0 else {"height": J.P["hop_height"] * a.size}))
             _fx_on_floor(S, n_fx, a)
         elif verb == "pose":
             A.pose(a, t, d["pose"], face=d.get("face"))
@@ -954,7 +954,8 @@ def build_beat(plan, i):
                 dl = -180.0 if abs(abs(dl) - 180) < 1 and d.get("side") == "r" else dl
                 n_, D_ = int(d["steps"]), d.get("dur", 0.6)
                 q_, sg = D_ / n_, 1 if dl > 0 else -1
-                a.move(t, 0.14, {"head.turn": -sg * 30}, ease="smooth")
+                ld_ = d.get("lead", 0.0)                 # {"lead": 0.08}: eyes and head go into the turn this long
+                a.move(t - ld_, 0.14, {"head.turn": sg * 38 if ld_ else -sg * 30}, ease="smooth")    # before the body
                 a.move(t + 0.6 * D_, 0.4 * D_, {"head.turn": 0}, ease="smooth")
                 for k_ in range(n_):
                     lg_ = "lleg" if (k_ % 2 == 0) == (dl > 0) else "rleg"
@@ -1099,6 +1100,8 @@ def build_beat(plan, i):
             reactions.append((t, a))
             falls_soft.append((tl, a))
         elif verb == "swing":                        # {"on": "swing1", "until", "going": true, "amp": 26, "period": 1.5}
+            # getting on: "lead" crouch s, "up" hop height, "push": "forward" (comes from behind with speed); "tail" deg
+            # held up and "lean" most lean deg: a tail at seat height stays off the board
             on = d.get("on", "swing1")                # really swings: the seat and ropes move with the friend
             plist = list(S.props) + [p for p in b.get("props", []) if p.get("pos")]
             st_ = propinfo.seat(b.get("set", "baseplate"), on, plist)
@@ -1114,7 +1117,8 @@ def build_beat(plan, i):
             else:                                    # the kids swing: its own arc, period and rope distance
                 info = SW.swing(a, t, st_, scene=S, T0=T0, until=at(d["until"]) if "until" in d else None,
                                 going=bool(d.get("going")), amp=d.get("amp"), period=d.get("period"),
-                                scale=sc_, kind=sp_["prop"], legs=d.get("legs"))
+                                scale=sc_, kind=sp_["prop"], legs=d.get("legs"), lead=d.get("lead", 0.2),
+                                up=d.get("up", 0.9), push=d.get("push"), tail=d.get("tail", 0.0), max_lean=d.get("lean"))
             swingers[int(on[5:] or 1) - 1] = info
             if not d.get("going"):
                 S.effect(info["t_sit"], "sfx", name="hit_soft_light", gain=0.4)
