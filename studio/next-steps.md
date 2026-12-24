@@ -6,11 +6,12 @@
 2. 누비, 모코, 로로, 탈리 마지막 제작 (진행 중) → 부대표가 고친 곳만 확인 → 설치
 3. 그네, 안아 주기, 업기, 착지 인사를 새 몸에 맞춤 (3번은 1번을 기다리지 않는다: 멜로는 나중에 바꿔 끼움)
 4. Step, Step, Mellow! (`mellow_race2`): 회색 영상 → 부대표 → 540x960 미리보기 → 검토 두 번 → 결재함
-5. One Sled, Three Friends: 타비, 피포, 미소에게 새 몸과 새 입, **미소와 타비에게 귀여운 수염**(대표님) → 영상
-6. 다음 세 편 (2026-12-24, 다시 짬): `scripts/giant_cookie.txt` → `walking_rock.txt` → `little_cloud.txt`. 콘티: `studio/storyboards/next4/` (`build.py`로 만듦). 처음 세 편(웅덩이, 재채기, 우산)은 대표님이 "다시"라고 하셔서 `scripts/not_chosen/`에 둠. 부대표 대본 검토 (고친 뒤 94, 93, 구름 92점: 대본 통과). 제작 전: 저작권 확인 세 편, 두루가 등껍질에 들어가는지 시험. **대표님 답을 기다림**
+5. One Sled, Three Friends: 타비, 피포, 미소에게 새 몸과 새 입, **미소와 타비에게 귀여운 수염**(대표님) → 영상  
+   2026-12-24: 새 목소리 44.5초 완성, 세 친구 새 몸 제작 시작(`avatars_film2`). 다음: 장면 배치(회색).
+6. 다음 세 편 (2026-12-24, 다시 짬): `scripts/giant_cookie.txt` → `walking_rock.txt` → `little_cloud.txt`. 콘티: `studio/storyboards/next4/` (`build.py`로 만듦). 처음 세 편(웅덩이, 재채기, 우산)은 대표님이 "다시"라고 하셔서 `scripts/not_chosen/`에 둠. 부대표 대본 검토 (고친 뒤 94, 93, 구름 92점: 대본 통과). 제작 전: 저작권 확인 세 편, 두루가 등껍질에 들어가는지 시험. **대표님 승인 (2026-12-24 "세편은 그대로").**
 
 **새 몸, 새 입, 새 달리기는 15명 모두에게 넣는다** (대표님 확인). 단, 한꺼번에 하지 않고 다음 영상에 나오는 친구부터. 얼굴과 색은 그대로(멜로만 새로).
 
 **영상에 앉는 장면이 나오기 전에 꼭:** 로로와 탈리 치마 앞단(앉으면 말려 올라감), 탈리 목 뒤 틈. 모코는 팔을 60도까지만 들게 하거나 멜빵을 고친다(90도부터 어깨에서 끊김).
 
-- 2026-12-24 저작권·법률 확인 (`reviews/copyright-legal-film1-next3.md`): 달리기 편 그림·제목·이야기 문제없음. walking_rock 은 그림책 "The Surprise Picnic"과 겹쳐 도시락 → 북으로 바꿈(바위 위에 돗자리·도시락·과일 금지). little_cloud 영어 제목은 "Pipo's Tiny Puff", 만들기 전에 Oggy Oggy "Little Cloud" 편과 장면 비교. **내레이션 목소리(무료 Edge 목소리)의 상업 이용 허가가 불분명 → 수익 나는 업로드 전에 대표님 결정 필요.**
+- 2026-12-24 저작권·법률 확인 (`reviews/copyright-legal-film1-next3.md`): 달리기 편 그림·제목·이야기 문제없음. walking_rock 은 그림책 "The Surprise Picnic"과 겹쳐 도시락 → 북으로 바꿈(바위 위에 돗자리·도시락·과일 금지). little_cloud 영어 제목은 "Pipo's Tiny Puff", 만들기 전에 Oggy Oggy "Little Cloud" 편과 장면 비교. 내레이션은 Kokoro `af_heart`(대표님 "1번")로 바꿔 해결.
