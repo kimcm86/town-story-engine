@@ -165,13 +165,15 @@ def _solve_arm(side, target, f0, sw0=40):
 
 
 def swing(a, t, seat, scene=None, T0=0.0, until=None, going=False, amp=None, period=None, scale=1.0, kind=None, legs=None,
-          lead=0.2, up=0.9, push=None, tail=0.0, max_lean=None):
+          lead=0.2, up=0.9, push=None, tail=0.0, max_lean=None, tuck=None):
     """seat: dict(x, y, yaw) of the seat middle (propinfo.seat). Returns dict(theta=fn(t) deg (+ = forward),
     half=rope half-distance, t_sit=time the friend is on the seat). kind: the swing prop (KINDS).
     Getting on (going=False): lead = crouch before the hop (s), up = how high the hop is, push="forward" = the friend
     comes from behind the seat with speed, so the swing goes forward first and at once wide. tail = degrees the tail is
     held up while seated (a tail at seat height hangs through / under the board when the body leans back);
-    max_lean = the most the body leans back / forward (deg), for the same reason."""
+    max_lean = the most the body leans back / forward (deg), for the same reason. tuck = (swing, raise, elbow, from, to):
+    the hands stay in front of the chest during the hop, so the arms pass between the ropes, and take hold of them
+    from `from` to `to` (s after sitting down)."""
     K = KINDS[kind or "swing_set"]
     BAR_Z, SEAT_Z = K["bar"], K["seat"]
     amp = K["amp"] if amp is None else amp
@@ -398,6 +400,15 @@ def swing(a, t, seat, scene=None, T0=0.0, until=None, going=False, amp=None, per
         elif not going and tt < t2 + 0.4:
             u = (tt - t2) / 0.4
             sq = 0.12 * math.exp(-5 * u) * math.cos(8 * u) * (1 - u)
+        if tuck and not going and tt < t2 + tuck[4]:
+            p0 = start_state(actor)[0]
+            grip_ = seated(max(tt, t2))[0]
+            ui, uo = _smooth((tt - t1) / (0.45 * (t2 - t1))), _smooth((tt - t2 - tuck[3]) / (tuck[4] - tuck[3]))
+            for g_ in ("larm", "rarm"):
+                for ch_, v_ in (("swing", tuck[0]), ("raise", tuck[1]), ("elbow", tuck[2])):
+                    k_ = g_ + "." + ch_
+                    b_ = p0.get(k_, 0.0) + (v_ - p0.get(k_, 0.0)) * ui
+                    p[k_] = b_ + (grip_[k_] - b_) * uo
         p["root.x"], p["root.y"], p["root.z"] = c[0], c[1], c[2] - th
         p["root.ground"], p["root.pivot"] = 0.0, 0.0
         out = {k_: v - actor._raw(k_, tt) for k_, v in p.items()}

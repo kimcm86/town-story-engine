@@ -1118,7 +1118,8 @@ def build_beat(plan, i):
                 info = SW.swing(a, t, st_, scene=S, T0=T0, until=at(d["until"]) if "until" in d else None,
                                 going=bool(d.get("going")), amp=d.get("amp"), period=d.get("period"),
                                 scale=sc_, kind=sp_["prop"], legs=d.get("legs"), lead=d.get("lead", 0.2),
-                                up=d.get("up", 0.9), push=d.get("push"), tail=d.get("tail", 0.0), max_lean=d.get("lean"))
+                                up=d.get("up", 0.9), push=d.get("push"), tail=d.get("tail", 0.0), max_lean=d.get("lean"),
+                                tuck=d.get("tuck"))
             swingers[int(on[5:] or 1) - 1] = info
             if not d.get("going"):
                 S.effect(info["t_sit"], "sfx", name="hit_soft_light", gain=0.4)
@@ -1463,7 +1464,7 @@ def build_beat(plan, i):
 
 # ------------------------------------------------------------------ smooth kids camera (2026-12-22)
 
-CAM_KEYS = ("cam", "to_size", "to_az", "to_height", "part", "ots")
+CAM_KEYS = ("cam", "to_on", "to_size", "to_az", "to_height", "part", "ots")
 CAM_PRESETS = {
     # name: defaults (only where the shot does not say)
     "zoom_out": dict(size="close", to_size="wide"),
@@ -1520,13 +1521,17 @@ def _kids_cam(S, sh, t, t_end, subj, actors, at):
             if "to_az" in sh:
                 sh["to_az"] += math.degrees(yw)
 
-    def fr(size, height, az):
-        return C.frame(S, fsub, pose_t, size=size, height=height, az=az, world_az=sh.get("world_az", False),
-                       side=sh.get("side", 0.0), fov=sh.get("fov"), el=sh.get("el"), face_y=sh.get("face_y"))
+    def fr(size, height, az, on2=None):                   # "to_on": {"x", "y"}: the framed point slides there
+        v = C.frame(S, fsub, pose_t, size=size, height=height, az=az, world_az=sh.get("world_az", False),
+                    side=sh.get("side", 0.0), fov=sh.get("fov"), el=sh.get("el"), face_y=sh.get("face_y"))
+        if on2 and isinstance(sh.get("on"), dict):
+            v["tx"] += on2["x"] - sh["on"]["x"]
+            v["ty"] += on2["y"] - sh["on"]["y"]
+        return v
     s0, h0, a0 = sh.get("size", "medium"), sh.get("height", "chest"), sh.get("az", 0)
     s1, h1 = sh.get("to_size", s0), sh.get("to_height", h0)
     a1 = sh.get("to_az", a0 + sh.get("orbit", 0))
-    v0, v1 = fr(s0, h0, a0), fr(s1, h1, a1)
+    v0, v1 = fr(s0, h0, a0), fr(s1, h1, a1, sh.get("to_on"))
     v0["roll"] = float(sh.get("roll", 0.0))              # tilted horizon for exciting shots (10-25), eased
     v1["roll"] = float(sh.get("to_roll", v0["roll"]))
     cam = S.cut(t, **v0)

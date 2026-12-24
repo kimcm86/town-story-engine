@@ -173,3 +173,5 @@ One fact per line. Values are the ones that work today.
 - 뛰어올라 그네 타기: `swing`에 `"lead"`, `"up"`, `"push": "forward"`. 꼬리가 판 밑으로 나오면 `"tail"`과 `"lean"`.
 - `hop`은 얼굴을 눈 감은 "joy"로 바꾼다. 눈을 뜨고 뛰려면 `"hop_face": "joy_open"`.
 - 검사 전에 KIDS_AVATARS를 꼭 준다: 빠지면 다른 몸으로 재서 걸음 수·발 미끄러짐이 틀리게 나온다.
+- 팔끼리 뚫는지는 장과 장 사이까지 잰다: `bounce/tools/arm_check.py <클립> <구간>` (장마다 16번, 모든 짝). 짧은 팔끼리는 때를 늦춰도 안 되고, 한 팔을 친구 등 뒤로 보낸다(`side_hug` `"arms": "back"`). (2026-12-24, 멜로 11차)
+- 그네 줄 사이로 뛰어들 때는 두 손을 가슴 앞에 모았다가 앉은 뒤 줄을 잡는다(`swing` `"tuck"`).
