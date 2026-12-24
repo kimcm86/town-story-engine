@@ -163,3 +163,14 @@ One fact per line. Values are the ones that work today.
 - **`splash` `"gain"`**: a splash far in the background plays at 0.3 (default 1.0).
 - **Sun check (toon3d, sun -38)**: only a camera near az 170-180 on a face gave a dark face (beat 16, `sun_az` 134). az 200 on nubi (beat 3), az 26 and 52 (beats 12, 14) show lit faces; az -168 (beat 13) shows a back.
 - **A wider head with gills needs room at every edge**: after a model change look at the first and last frame of each shot with that friend at a frame edge (S02, S03, S24 were cut by lolo's new gills).
+
+## One Sled (film 2): sled and hill
+
+- **Plan before Blender**: `studio/reviews/one_sled/stick.py out.jpg one_sled --beats 0,1` draws blobs and prop boxes through the baked camera (no Blender, seconds). Enough to judge who is in the picture, how big, cut at an edge, which way a face points. It caught a friend filling half the frame beside the camera and three shots with a friend cut in half, all before the first grey render.
+- **Riding friend and `follow`**: a friend seated on a prop moves by a layer, not by root keys; the follow camera now reads `ride_fn` (set by `sit_on_prop`). Before, the camera stayed at the start and the check said BACK or nothing at all. The same for `on: "prop:sled"` with `follow`: the camera follows the prop's path.
+- **A fall that carries over a cut**: the next beat must open with the friends already down: `{"do": "sit", "on": "floor", "seated": true, "at": 0}`. Better still, let them stand up inside the beat of the fall (`stand` at the last words) so the next beat opens standing; a get-up plus a walk in one 3 s beat gave foot slide.
+- **Stepping onto a sled seat from beside it**: stand 1.5-2.6 studs from the sled's middle line (rail at 1.4 plus the body). The sit now takes longer when the seat is more than 1.3 studs away (0.4 studs a frame); before it crossed 2 studs in two frames and read as a jump.
+- **Walking up the hill** (`climb` plus `walk`): the gait check subtracts the raised floor, else it reports 100 % in the air.
+- **Three in a row for the camera**: put them on a line across the camera's view (direction = camera az + 90), 3.8-4.2 studs apart; a line along the view stacks three heads on each other.
+- **Three on one sled**: a camera straight ahead of the sled hides the two back faces behind the front head. 35-50 degrees to the side shows all three.
+- **Pulling a sled together** (`sled_pull`, `tow`): the leader 0.9 further ahead and 0.3 to the side, pull speed 2.6, or the bodies overlap and feet slide.
