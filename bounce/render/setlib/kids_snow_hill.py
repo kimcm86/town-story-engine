@@ -325,7 +325,8 @@ def build(rng, lk):
 
     # ---------------- front layer (y -6 .. -12): cameras circle the friends out to about 18 studs, so inside
     # that ring the snow only ripples (0.4 or lower, under a ground camera); real piles start outside it ----------
-    for x, y, rx in ((-13.0, -9.5, 2.4), (-6.0, -10.5, 1.9), (4.5, -11.0, 2.2), (9.5, -9.0, 1.6), (-15.5, -3.0, 1.8)):
+    # (the ripple at 14.6, -8.4 stood at 9.5, -9.0: in the lane of the sled, which ran through it)
+    for x, y, rx in ((-13.0, -9.5, 2.4), (-6.0, -10.5, 1.9), (4.5, -11.0, 2.2), (14.6, -8.4, 1.6), (-15.5, -3.0, 1.8)):
         B.add((x, y, 0.0), (rx, rx * 0.8, 0.38), drift, segs=18, rings=6)
     for x, y, rx, rz in ((-21.0, -5.0, 2.0, 1.5), (21.0, -4.0, 2.2, 1.4), (22.5, -10.0, 1.6, 1.1),
                          (-17.5, -13.5, 1.8, 1.2), (4.0, -20.5, 2.2, 1.3), (-3.5, -21.0, 1.7, 1.0)):

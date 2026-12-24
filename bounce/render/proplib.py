@@ -1493,7 +1493,7 @@ def sled_rope_a(k, ln=3.8, end=0.0):
 
 
 def sled_rope_b(k):
-    sled_rope_a(k, 3.0, 0.45)
+    sled_rope_a(k, 3.5)                       # the end knot is inside the first puller's hand
 
 
 def _ball(k, r, loc, color, scale=(1, 1, 1), rough=0.9, seg=40, rings=24):

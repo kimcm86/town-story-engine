@@ -1465,6 +1465,9 @@ def build_beat(plan, i, flow=True):
                 continue
             nm = pr.get("name", pr["prop"])
             said = any(w and re.search(r"\b%s" % re.escape(w), b["text"].lower()) for w in nm.lower().split())
+            if said and "prop:" + nm in (b.get("not_shown") or {}):      # opt-in: the prop is in the picture, only not whole
+                said = False
+                print("  waiver: prop:%s - %s" % (nm, b["not_shown"]["prop:" + nm]))
             lp = dict(kind="lib", prop=pr["prop"], name=nm, said=said, pos=(px, py, pz),
                       yaw=pr.get("yaw", 0), scale=pr.get("scale", 1.0),
                       size=tuple(v * pr.get("scale", 1.0) for v in propinfo.size(pr["prop"])))

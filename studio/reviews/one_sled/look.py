@@ -108,6 +108,10 @@ for (_, _), (p, ks) in props.items():
 for name in big["actors"]:
     for fr_ in big["frames"]:
         assert name in fr_["actors"], "a friend is missing in one beat"
+if os.environ.get("BAKE_ONLY"):                    # the merged bake for another tool (pierce.py)
+    json.dump(dict(big, label=label), open(sys.argv[1], "w"))
+    subprocess.run(["rm", "-rf", tmp])
+    sys.exit(0)
 json.dump(big, open(os.path.join(tmp, "big.json"), "w"))
 t0 = time.time()
 eng = os.environ.get("ENGINE", "workbench")
