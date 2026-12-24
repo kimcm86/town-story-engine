@@ -780,7 +780,7 @@ def sandbox(k):
             k.cyl(0.52, 1.0, (x, y, 0.5), wood, sides=16, rough=0.8, bevel=0.1)          # corner posts
             k.sphere(0.52, (x, y, 1.0), post, scale=(1, 1, 0.35), rough=0.7)
     k.box((7.8, 7.2, 0.5), (0, 0, 0.3), sand, rough=1.0, bevel=0.0)                       # sand
-    for (x, y, r, h) in ((2.6, 2.1, 1.35, 0.4), (-2.5, -2.2, 1.0, 0.34), (3.0, -0.9, 0.7, 0.26), (-0.6, 2.6, 0.8, 0.2)):
+    for (x, y, r, h) in ((2.6, 2.1, 1.35, 0.4), (3.0, -2.75, 0.8, 0.3), (3.0, -0.9, 0.7, 0.26), (-0.6, 2.6, 0.8, 0.2)):
         k.sphere(r, (x, y, 0.5), "#e2bd78", scale=(1, 0.9, h / r), rough=1.0)            # low heaps of dug-up, damper
                                                                                           # sand: one step darker, all different
     # pail: wider at the top, hollow, rolled rim, hoop handle
@@ -792,8 +792,8 @@ def sandbox(k):
     _tube(k, [(bx + 0.62 * math.cos(a), by, bz + 0.9 + 0.9 * math.sin(a)) for a in
               [math.pi * i / 10 for i in range(11)]], 0.06, "#ffd27a", sides=8)           # hoop handle, standing up
     _lathe(k, [(0.6, 0.0), (0.42, 0.8), (0, 0.84)], damp, (bx + 1.5, by - 0.5, 0.5), rough=1.0, sides=20)   # sand pie
-    # spade stuck in the back heap, leaning
-    sx_, sy_, tilt, yaw = -2.4, -2.2, 22.0, 30.0
+    # spade stuck in the corner heap, leaning; out of the way of a friend who jumps in
+    sx_, sy_, tilt, yaw = 3.05, -2.75, 22.0, 30.0
     spade, grip = "#5aa8f0", "#ffd27a"
     st, ct = math.sin(math.radians(tilt)), math.cos(math.radians(tilt))
     d = (st * math.cos(math.radians(yaw)), st * math.sin(math.radians(yaw)), ct)          # the way the shaft points

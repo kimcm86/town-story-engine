@@ -163,3 +163,5 @@ One fact per line. Values are the ones that work today.
 - **`splash` `"gain"`**: a splash far in the background plays at 0.3 (default 1.0).
 - **Sun check (toon3d, sun -38)**: only a camera near az 170-180 on a face gave a dark face (beat 16, `sun_az` 134). az 200 on nubi (beat 3), az 26 and 52 (beats 12, 14) show lit faces; az -168 (beat 13) shows a back.
 - **A wider head with gills needs room at every edge**: after a model change look at the first and last frame of each shot with that friend at a frame edge (S02, S03, S24 were cut by lolo's new gills).
+- **A hug with big heads: `side_hug` `"arms": "front"`, `"turn": 25`, `"wrap": 0.35`** (2026-12-24). The heads keep the bodies 2.6 apart, so the far hand always ends on the own belly. The NEAR arm reaches the friend's tummy from the front and shows on the jumper. Huggers stand 0.5 nearer the camera than the hugged one.
+- **A friend on the sandbox sand at the start of a beat needs `{"do": "climb", "to": 0.55, "dur": 0, "at": 0}`**, else the legs are buried. Start a jump into the box outside its boards.

@@ -983,7 +983,8 @@ def build_beat(plan, i):
             px, py = a.value("root.x", t), a.value("root.y", t)
             S.effect(t, "dust", pos=(px, py, 0.0), n=8, spread=1.8)
             S.effect(t, "sfx", name="boing", gain=0.6)
-            S.effect(t + 0.1, "sparkle", pos=(px, py, 4.5), n=2, area=1.0)
+            if d.get("sparkle", True):               # "sparkle": false = only the dust (a big head hides half a star)
+                S.effect(t + 0.1, "sparkle", pos=(px, py, 4.5), n=2, area=1.0)
             reactions.append((t, a))
         elif verb == "hold":                         # {"item": any propinfo.HAND item, "until", "arm": "down"}
             t_end = at(d["until"]) if "until" in d else dur
