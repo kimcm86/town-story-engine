@@ -15,7 +15,8 @@ import numpy as np
 K = None
 # the film look (toon3d) strengthens every colour (saturation x1.22, toon shade): these look pale here on purpose
 PINK, GILL, LOBE, LIGHT, FIN = "#FFDCE6", "#FFC2D5", "#FFB4CB", "#FFF3F7", "#FFC9DA"
-STEM, BARB = "#FF98B8", "#FFC8D9"
+# (film look: #FF98B8 / #FFC8D9 came out hot rose; grooves between the barbs shade dark, so both are paler)
+STEM, BARB = "#FFB0C8", "#FFD2DF"
 # barbs: (place along the stem, length as a share of the gill, radius); lean = degrees away from the stem
 FEATHER = dict(barbs=((0.3, 0.2, 0.085), (0.47, 0.25, 0.09), (0.63, 0.23, 0.085), (0.78, 0.17, 0.075), (0.9, 0.1, 0.065)),
                lean=52, k=0.03, stem=(0.12, 0.075))
@@ -90,11 +91,11 @@ def outfit(s, kind):
         g["col"] = "#FFF0BC"
         g["extra"] += ring(flare + 0.05, 1.02, (0.2, 0.2, 0.14), 12, k=0.06)
         g["paints"] = [K.box((0, 0, 1.0), (1.8, 1.8, 0.16), 0.01, op="paint", col=white, edge=0.012),
-                       K.ell((0, 0.06, 2.52), (0.76, 0.76, 0.5), op="paint", col=white, edge=0.012)]
+                       K.ell((0, 0.06, 2.5), (0.84, 0.84, 0.56), op="paint", col=white, edge=0.012)]
         bow = "#8FD6D0"
-        s["rigid"] = [dict(name="bow_%d" % i, pos=(x, 0.6, 2.14), on_surface=True, lift=0.05, r=r, col=bow, part="Torso",
-                           rough=0.5) for i, (x, r) in enumerate(((-0.12, (0.13, 0.045, 0.095)), (0.12, (0.13, 0.045, 0.095)),
-                                                                  (0.0, (0.06, 0.06, 0.06))))]
+        s["rigid"] = [dict(name="bow_%d" % i, pos=(x, 0.6, 2.08), on_surface=True, lift=0.05, r=r, col=bow, part="Torso",
+                           rough=0.5) for i, (x, r) in enumerate(((-0.15, (0.16, 0.05, 0.12)), (0.15, (0.16, 0.05, 0.12)),
+                                                                  (0.0, (0.07, 0.07, 0.07))))]
     elif kind == 2:
         g["col"] = "#DCCBF7"
         rm = 0.6 + (flare - 0.6) * (1.75 - 1.42) / (1.75 - 0.98)
