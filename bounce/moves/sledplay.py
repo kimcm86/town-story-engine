@@ -13,6 +13,8 @@ and breathing stay as they are. Hold points are given in the thing's own frame a
         from the feet, knees give `low`; at each pull `more` degrees further back (quick), then half way up again.
         "keys": [[time, lean, low], ...] instead: lean < 0 = dragged forward by the others. End it with "until"
         and follow it with "plop" when the grip is lost.
+        "left", "right": the same points as in hold_on: then the friend never leans further than the arms reach (the
+        sled that swings away drags the friend along).
   {"who", "do": "plop", "at", "dist": 1.2, "on": height the friend falls from}
         lands on the bottom: thrown back by the lost grip, arms up, snow puff, squash, a small second bounce.
         Stays seated. For a friend on a sled seat ("off": seconds until the sled is gone from under): stays in the
@@ -161,7 +163,7 @@ def _to_torso(T, x, y, z, yw, w):
 def hold_on(a, t0, t1, left=None, right=None, ease=0.15, ease_out=0.12, tw=0.0, on=False, front=True):
     """left / right: fn(t) -> world point or None."""
     a._holds = getattr(a, "_holds", [])
-    rec = dict(t0=t0, t1=t1, open=[])
+    rec = dict(t0=t0, t1=t1, open=[], left=left, right=right)
     a._holds.append(rec)
 
     def _hands(actor, t, p):
@@ -185,7 +187,7 @@ def hold_on(a, t0, t1, left=None, right=None, ease=0.15, ease_out=0.12, tw=0.0, 
 
 # ------------------------------------------------------------------ the standing pull
 
-def tug(a, t0, t1, lean=12.0, low=14.0, pulls=(), more=9.0, dur=0.34, on=False, floor=0.0, keys=None):
+def tug(a, t0, t1, lean=12.0, low=14.0, pulls=(), more=9.0, dur=0.34, on=False, floor=0.0, keys=None, grip=None):
     """The body hangs back from planted feet. Everything is solved from the ankles, so nothing slides."""
     x0, y0, yaw0 = a.value("root.x", t0), a.value("root.y", t0), a.value("root.yaw", t0)
     ks = [(t0, lean if on else 0.0)] + ([] if on else [(t0 + 0.22, lean)])
@@ -206,11 +208,8 @@ def tug(a, t0, t1, lean=12.0, low=14.0, pulls=(), more=9.0, dur=0.34, on=False, 
         m = [0.5 * (f["Left Leg"]["ankle"][i] + f["Right Leg"]["ankle"][i]) for i in range(3)]
         return m
 
-    def _pull(actor, t, p):
-        if t < t0 - 1e-9 or t > t1 + 0.1:
-            return
-        w = 1.0 - _s((t - t1) / 0.1)
-        L, k = fl(t), fk(t)
+    def solve(actor, t, p, L):
+        k = fk(t)
         q = dict(p)
         for c in ("raise", "twist"):
             q["lleg." + c] = 7.0 if c == "raise" else 0.0
@@ -231,6 +230,44 @@ def tug(a, t0, t1, lean=12.0, low=14.0, pulls=(), more=9.0, dur=0.34, on=False, 
         q["root.x"] = x0 - (an[0] * math.cos(yw) - an[1] * math.sin(yw))
         q["root.y"] = y0 - (an[0] * math.sin(yw) + an[1] * math.cos(yw))
         q["root.z"] = floor
+        return q
+
+    def far(actor, t, q):
+        """How much longer than the arms the way to the grip is (> 0 = the hands could not hold)."""
+        T, x, y, z, yw = _frame(actor, q)
+        parts, arm = anim.body_shape(actor.avatar)[1], 0.95 * anim.body_nums(actor.avatar)["arm"]
+        out = -9.0
+        for g_, side in ((0, "Left Arm"), (1, "Right Arm")):
+            if grip[g_] is not None:
+                g = _to_torso(T, x, y, z, yw, grip[g_](t))
+                out = max(out, math.dist(g, parts[side][0]) - arm)
+        return out
+
+    def _pull(actor, t, p):
+        if (t < t0 - 1e-9 and not on) or t > t1 + 0.1:
+            return
+        w = 1.0 - _s((t - t1) / 0.1)
+        L = fl(t)
+        q = solve(actor, t, p, L)
+        if grip and far(actor, t, q) > 0:              # the thing pulls the friend along: lean as far as the arms say
+            best, hi_, lo_ = (far(actor, t, q), L), L, None
+            for k_ in range(1, 16):
+                m_ = L - 3.0 * k_
+                d_ = far(actor, t, solve(actor, t, p, m_))
+                if d_ < 0:
+                    lo_ = m_
+                    break
+                best, hi_ = min(best, (d_, m_)), m_
+            if lo_ is None:                            # out of reach whatever the lean: the nearest pose
+                lo_ = best[1]
+            else:
+                for _ in range(7):
+                    mid = (lo_ + hi_) / 2
+                    if far(actor, t, solve(actor, t, p, mid)) > 0:
+                        hi_ = mid
+                    else:
+                        lo_ = mid
+            q = solve(actor, t, p, lo_)
         for c, v in q.items():
             p[c] = p.get(c, 0.0) * (1 - w) + v * w if w < 1.0 else v
     a.post.append(_pull)

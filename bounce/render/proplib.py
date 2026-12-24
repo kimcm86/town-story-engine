@@ -1473,6 +1473,29 @@ def sled_pull(k):
     k.sphere(0.13, (0, SLED_GRIPS[-1] + 0.55, gz), cream, rough=0.8)
 
 
+def sled_yoke(k):
+    """The sled with only the two short ropes that meet in one knot ahead of the curl (0, 5.9, 1.19). The rest of
+    the pull rope is two straight pieces with a path of their own (sled_rope_a, sled_rope_b), knot to knot: on a hill
+    the rope then follows the fists of the walkers and not the tilt of the sled."""
+    _sled_body(k)
+    ax, ay, az = SLED_ANCHOR
+    for sx in (-1, 1):
+        _rope(k, [(sx * ax, ay, az), (0.0, 5.9, SLED_GRIP_Z)], 0.085, "#FFF3DF")
+    k.sphere(0.13, (0, 5.9, SLED_GRIP_Z), "#FFF3DF", scale=(1.0, 1.2, 1.0), rough=0.8)
+
+
+def sled_rope_a(k, ln=1.35, end=0.0):
+    """A straight piece of the pull rope from the origin along +y with a knot at y = ln."""
+    _rope(k, [(0.0, 0.0, 0.0), (0.0, ln + end, 0.0)], 0.085, "#FFF3DF", step=0.1)
+    k.sphere(0.125, (0, ln, 0), "#FFF3DF", scale=(1.0, 1.25, 1.0), rough=0.8)
+    if end:
+        k.sphere(0.13, (0, ln + end, 0), "#FFF3DF", rough=0.8)
+
+
+def sled_rope_b(k):
+    sled_rope_a(k, 3.4, 0.45)
+
+
 def _ball(k, r, loc, color, scale=(1, 1, 1), rough=0.9, seg=40, rings=24):
     """A big smooth ball (more faces than Kit.sphere: round outline even close up)."""
     bm = bmesh.new()
@@ -1543,7 +1566,7 @@ BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and name 
     "swing_set bleachers stairs marker pool_noodle oven_mitt mailbag microphone soccer_ball soccer_ball_old ball ball_old big_tree cereal_bowl wedding_arch "
     "rocking_chair shelf_photo sandbox slide jungle_gym exam_bed medical_cabinet maze_door maze_slab door_leaf "
     "statue_broken puddle fallen_slab map_paper map_stack map_pile pizza_box_open finish_ribbon finish_ribbon_low "
-    "stepping_stones umbrella umbrella_down sled sled_pull snowman swing_frame swing_frame_kids swing_set_kids "
+    "stepping_stones umbrella umbrella_down sled sled_pull sled_yoke sled_rope_a sled_rope_b snowman swing_frame swing_frame_kids swing_set_kids "
     "puddle_kids party_popper finish_ribbon_long finish_gate_track swing_set_kids_v").split()}
 for _cn, _cc in (("red", "#ef4444"), ("blue", "#3b82f6")):
     for _h in (55, 100, 150, 190):
