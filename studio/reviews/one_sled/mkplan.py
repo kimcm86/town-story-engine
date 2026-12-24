@@ -569,7 +569,7 @@ B(11, pl, do + [F(w, "determined", 0) for w in ALL] + [F(w, "happy", 0.75) for w
 
 P12 = [wt(12, k) for k in range(3)]
 V = 2.1
-pl, do, rope = hill_walk(12, 19.6, {w: [[0, 3]] + [q for t_ in P12 for q in ([t_ + 0.03 + o, 4], [t_ + 0.2 + o, 22])] + [[wt(12, 3), 2], [LEN[12], 0]] for w, o in LAG.items()})
+pl, do, rope = hill_walk(12, 19.6, {w: [[0, 3]] + [q for t_ in P12 for q in ([t_ + 0.03 + o, 4], [t_ + 0.2 + o, 14 if w == "miso" else 22])] + [[wt(12, 3), 2], [LEN[12], 0]] for w, o in LAG.items()})
 do += [CURVE(w, 0, head_nod=[[0, -6], [0.2, -12], [wt(12, 3), 0]]) for w in ALL]
 do += [F(w, "determined", 0) for w in ALL] + [F(w, "joy_open", wt(12, 3) + 0.05 * k) for k, w in enumerate(ALL)] + [F(w, "happy", wt(12, 6) + 0.42) for w in ALL]
 do += [LOOK("miso", "pipo", wt(12, 3) + 0.1)] + [LOOK(w, loc(on_run(-3.0), YU, -11.0, 0.0) + [6.5], 0) for w in ("tavi", "pipo")]
