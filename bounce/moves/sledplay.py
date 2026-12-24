@@ -23,6 +23,7 @@ and breathing stay as they are. Hold points are given in the thing's own frame a
   {"who", "do": "seat_at", "to": [dx, dy]}               the same offset from the first frame (the next beats)
   {"who", "do": "curve", "at", "ch": {"torso.pitch": [[0, 0], [0.2, -8], [0.5, 0]]}}    extra motion, added; times
         from "at"; smooth between the keys; held after the last key
+  {"who", "do": "puff", "at", "pos": [x, y, z], "n": 6, "spread": 1.4, "size": 0.6, "dur": 0.5}   snow flies up there
   {"who", "do": "laugh", "at", "until", "amp": 1.0}      shaking shoulders and belly, head back
 """
 import math
@@ -33,7 +34,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), "core"))
 import anim  # noqa: E402
 
-VERBS = ("hold_on", "tug", "plop", "scoot", "seat_at", "curve", "laugh")
+VERBS = ("hold_on", "tug", "plop", "scoot", "seat_at", "curve", "laugh", "puff")
 
 
 def _s(u):
@@ -286,12 +287,12 @@ def plop(a, t, dist=1.2, scene=None, off=None, h=0.0, air=0.26, drag=0.0, dirn=N
     h until t + off (dragged `drag` studs ahead), then drops. Seated until the end of the beat."""
     memo = {}
     t_land = t + (air if off is None else off + 0.13)
-    lean = _track([(t, 0.0), (t + 0.10, -16.0), (t_land - 0.02, -20.0 if off is None else -13.0), (t_land + 0.07, 17.0),
+    lean = _track([(t, 0.0), (t + 0.10, -16.0), (t_land - 0.02, -20.0 if off is None else -13.0), (t_land + 0.07, 10.0),
                    (t_land + 0.24, 2.0), (t_land + 0.42, 7.0)])
     arms = _track([(t, 0.0), (t + 0.11, 1.0), (t_land, 0.85), (t_land + 0.09, 0.25), (t_land + 0.3, 0.12)])
     legs = _track([(t, 0.0), (t + 0.12, 0.35), (t_land - 0.03, 1.12), (t_land + 0.06, 1.0), (t_land + 0.14, 1.12), (t_land + 0.28, 1.0)])
     sq = _track([(t_land - 0.03, 0.0), (t_land + 0.05, 0.16), (t_land + 0.17, -0.03), (t_land + 0.32, 0.0)])
-    head = _track([(t, 0.0), (t + 0.1, -10.0), (t_land, 6.0), (t_land + 0.09, 16.0), (t_land + 0.3, 0.0)])
+    head = _track([(t, 0.0), (t + 0.1, -10.0), (t_land, 6.0), (t_land + 0.09, 7.0), (t_land + 0.3, 0.0)])
 
     def _fall(actor, tt, p):
         if tt < t:

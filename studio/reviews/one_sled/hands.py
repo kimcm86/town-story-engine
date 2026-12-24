@@ -34,7 +34,13 @@ for b in [int(v) for v in sys.argv[1:]] or range(20):
                 q = anim._mv(anim._euler(eul[k]), anim.limb_point(geo[k], geo[k]["tip"], p[g + ".elbow"]))
                 pts.setdefault(g, []).append(SP._to_world(T, x, y, z, yw, tuple(parts[k][0][i] + q[i] for i in range(3))))
             pts.setdefault("ride", []).append(ride)
-        for h in getattr(a, "_holds", []):
+        for h in getattr(a, "_holds", []):             # the hand as it is drawn (after the face-clear rule of the arms)
+            for g, fn in (("larm", h["left"]), ("rarm", h["right"])):
+                w = [(math.dist(pts[g][f], fn(f / 24.0)), f / 24.0) for f in range(n + 1)
+                     if fn is not None and h["t0"] + 0.42 <= f / 24.0 <= h["t1"] and fn(f / 24.0)[0] != "self"]
+                if w and max(w)[0] > 0.45:
+                    print("beat %2d %-5s %s drawn up to %.2f from its place at %.2f (mean %.2f)" % (
+                        b, a.name, g, *max(w), sum(v for v, _ in w) / len(w)))
             o = [(g, t) for t, g in h["open"] if h["t0"] + 0.2 <= t <= h["t1"]]
             if o and max(o)[0] > 0.08:
                 t = max(o)[1]
