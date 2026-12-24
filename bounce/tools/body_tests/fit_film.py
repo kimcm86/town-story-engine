@@ -76,27 +76,34 @@ BACK = 2.6                                     # nubi gets ready this far behind
 HUG = ("jump", "walk", "run", "turn", "climb", "pose", "side_hug", "piggyback")
 def keep(d, who=("moko", "lolo", "nubi", "mellow")):
     return not (d["who"] in who and d["do"] in HUG)
+# VP 2026-12-23: half a second of cheering to the front with raised arms (each friend's arm limit clamps it), then the
+# hug: moko runs in and turns 40 deg to mellow with the far hand on mellow's belly side, nubi rides HIGH (chin over
+# mellow's head, both hands on top of it).
+TURN = 40
+CHEER = {"moko": 80, "lolo": 125, "nubi": 125, "mellow": 108}     # arms up in a V; moko's straps and mellow's sleeves set theirs
 do = [d for d in b19["do"] if keep(d)]
+do += [{"who": w, "do": "pose", "pose": {"arms.swing": [0, 0], "arms.raise": [CHEER[w], CHEER[w]], "arms.elbow": [10, 10]}, "at": 0.02} for w in ("moko", "lolo", "nubi", "mellow")]
+do += [{"who": w, "do": "pose", "pose": {"arms.raise": [0, 0]}, "at": 0.42} for w in ("moko", "lolo", "nubi")]
 do += [
-    {"who": "nubi", "do": "run", "to": [round(xm - 1.6, 2), round(y - 1.9, 2)], "at": 0.0, "speed": 6.0},
-    {"who": "nubi", "do": "turn", "yaw": 0, "at": 0.8},
-    {"who": "moko", "do": "jump", "at": 0.12, "dx": round(xk - b19["place"]["moko"][0], 2), "dy": 0.0, "height": 1.0},
-    {"who": "lolo", "do": "walk", "to": [xl, y], "at": 0.1, "speed": 3.4},
-    {"who": "mellow", "do": "pose", "pose": {"arms.raise": [24, 24]}, "at": 0.02},
-    {"who": "mellow", "do": "piggyback", "carry": "nubi", "at": 0.95, "hold": False},
-    {"who": "moko", "do": "side_hug", "to": "mellow", "at": "w2+0.00"},
-    {"who": "lolo", "do": "side_hug", "to": "mellow", "at": "w2+0.06"},
-    {"who": "mellow", "do": "side_hug", "to": "moko", "arms": "near", "at": "w2+0.10"},
-    {"who": "mellow", "do": "side_hug", "to": "lolo", "arms": "near", "at": "w2+0.14"},
+    {"who": "mellow", "do": "pose", "pose": {"arms.raise": [24, 24]}, "at": 0.5},
+    {"who": "nubi", "do": "run", "to": [round(xm - 1.0, 2), round(y - 1.9, 2)], "at": 0.5, "speed": 6.0},
+    {"who": "nubi", "do": "turn", "yaw": 0, "at": 0.85},
+    {"who": "moko", "do": "jump", "at": 0.45, "dx": round(xk - b19["place"]["moko"][0], 2), "dy": 0.0, "height": 1.0},
+    {"who": "lolo", "do": "walk", "to": [xl, y], "at": 0.45, "speed": 3.4},
+    {"who": "mellow", "do": "piggyback", "carry": "nubi", "at": 0.9, "hold": False, "high": True},
+    {"who": "moko", "do": "side_hug", "to": "mellow", "at": 1.2, "turn": TURN},
+    {"who": "lolo", "do": "side_hug", "to": "mellow", "at": 1.05},
+    {"who": "mellow", "do": "side_hug", "to": "moko", "arms": "near", "at": 1.2},
+    {"who": "mellow", "do": "side_hug", "to": "lolo", "arms": "near", "at": 1.1},
 ]
 b19["do"] = do
-b20["place"].update({"moko": [xk, y, 0], "lolo": [xl, y, 0], "nubi": [xm, y - BACK, 0], "mellow": [xm, y, 0]})
+b20["place"].update({"moko": [xk, y, -TURN], "lolo": [xl, y, 0], "nubi": [xm, y - BACK, 0], "mellow": [xm, y, 0]})
 RESET = {"who": "mellow", "do": "pose", "pose": {"head.tilt": 0, "head.nod": 0}, "at": 1.0}
 do = [d for d in b20["do"] if d != RESET and keep(d, ("moko", "lolo", "nubi")) and not (d["who"] == "mellow" and d["do"] == "pose" and d["pose"] == "neutral")
       and not (d["who"] == "mellow" and d["do"] in ("side_hug", "piggyback"))]
 do += [
-    {"who": "mellow", "do": "piggyback", "carry": "nubi", "at": 0.0, "on": True, "hold": False},
-    {"who": "moko", "do": "side_hug", "to": "mellow", "at": 0.0, "on": True},
+    {"who": "mellow", "do": "piggyback", "carry": "nubi", "at": 0.0, "on": True, "hold": False, "high": True},
+    {"who": "moko", "do": "side_hug", "to": "mellow", "at": 0.0, "on": True, "turn": TURN},
     {"who": "lolo", "do": "side_hug", "to": "mellow", "at": 0.0, "on": True},
     {"who": "mellow", "do": "side_hug", "to": "moko", "arms": "near", "at": 0.0, "on": True},
     {"who": "mellow", "do": "side_hug", "to": "lolo", "arms": "near", "at": 0.0, "on": True},
@@ -104,30 +111,50 @@ do += [
 ]
 b20["do"] = do
 cx = round((ROW["moko"] + ROW["lolo"]) / 2, 2)
-# tali joins the group in S27 beside lolo. Tried and dropped: tali behind lolo (narrower group, but lolo's gills
-# cover her face) and walking straight in (she walked through the ribbon).
-xt, yt = round(xl + 0.9 * hw("lolo") + 0.5 * hw("tali"), 2), round(y - 1.2, 2)
+# tali (VP 2026-12-23): no jump. She walks up in S25 / the start of S26 and stands behind the ribbon, all outside
+# the S26 frame (close on mellow), whole body in S27 from its first picture, and waves. Tried and dropped: behind
+# lolo (gills cover her face), walking through the ribbon, hopping over it (cut by S26, legs vanish in the landing).
+RIBBON = 64.0
+S26 = 0.38
+half26 = 1.18 * anim.body_nums("mellow")["height"] / S26 * 0.5625 / 2     # half the S26 frame at tali's depth
+xt, yt = round(xm + half26 + hw("tali") + 2.0, 2), round(RIBBON - 0.7, 2)
 gx = round((xk - hw("moko") + xt + hw("tali")) / 2, 2)          # middle of the five
 gw = xt + hw("tali") - xk + hw("moko")                          # and their width
-RIBBON = 64.0                                  # she may not walk through the ribbon: a small jump over it, like the others
 b20["do"] = [d for d in b20["do"] if d["who"] != "tali" or d["do"] not in ("walk", "turn", "wave", "jump")]
-b20["do"] += [{"who": "tali", "do": "walk", "to": [xt, round(RIBBON - 1.1, 2)], "at": 0.0, "speed": 4.2, "from": "moving"},
-              {"who": "tali", "do": "jump", "at": 0.72, "dy": round(yt - RIBBON + 1.1, 2), "height": 1.5, "spread": 0.1},
-              {"who": "tali", "do": "turn", "yaw": 14, "at": 1.85},
-              {"who": "tali", "do": "wave", "at": 2.0, "face": "happy"}]
+b20["do"] += [{"who": "tali", "do": "walk", "to": [xt, yt], "at": 0.0, "speed": 4.2, "from": "moving"},
+              {"who": "tali", "do": "turn", "yaw": 12, "at": 0.92},
+              {"who": "tali", "do": "wave", "at": 1.15, "face": "happy"},
+              {"who": "tali", "do": "wave", "at": 2.1, "face": "happy"}]
+# S20 (VP): mellow looks round to nubi once, slowly: eyes and head first, the body over 0.45 s; no second turn.
+b15 = plan["beats"][15]
+b15["do"] = [d for d in b15["do"] if not (d["who"] == "mellow" and d["do"] == "turn")]
+for d in b15["do"]:
+    if d["who"] == "mellow" and d["do"] == "look_at":
+        if d.get("until"):
+            d["until"] = "w7+0.3"
+        elif isinstance(d.get("target"), list):    # toward nubi, but only as far as the face still shows (nubi is
+            d["at"], d["target"] = "w7+0.35", [9.1, 68.7, 3.0]     # behind him: the real line shows the back of the head)
+b15["do"].append({"who": "mellow", "do": "turn", "yaw": -30, "at": "w7+0.55", "dur": 0.45})
+for d in plan["beats"][14]["do"]:              # S17, S18 (VP): no narrowed eyes before the gasp
+    if d.get("face") == "determined":
+        d["face"] = "happy"
+    if d["do"] == "surprise":                  # ... and no lid dip in the gasp's ready phase (it was the glare)
+        d["dip"] = 0
 plan["beats"][0]["place"]["tali"][2] = plan["beats"][1]["place"]["tali"][2] = 0
 for d in plan["beats"][0]["do"]:               # her second look went to lolo: the talking mouth crossed the profile
     if d["who"] == "tali" and d["do"] == "look_at" and d.get("at") == "w2+0.1":      # (84-86 deg) and ended at
         d["target"] = [11.0, 12.0, 4.0]          # 105 (face turned away). Now down the track ahead of the runners.
 SHOTS = {"S01": {"on": {"x": 9, "y": -2.4}, "az": -66, "size": 0.27, "to_size": 0.29, "side": 0.0, "el": 8},
-         "S02": {"size": 0.3, "az": -40, "side": 0.08},
-         "S03": {"size": 0.36, "to_size": 0.34},
-         "S05": {"size": 0.13, "face_y": 0.45, "az": -42, "el": 5},
+         "S02": {"on": {"x": -2.75, "y": 1.0}, "size": 0.23, "az": -32, "side": 0.05},
+         "S03": {"size": 0.24, "to_size": 0.24, "az": -64, "to_az": None},
+         "S10": {"az": -60},
+         "S12": {"az": -40},
+         "S05": {"size": 0.18, "face_y": 0.5, "az": -42, "el": 2},
          "S14": {"size": 0.42, "to_size": 0.5},
          "S23": {"on": {"x": cx, "y": round(Y0 - 1.8, 2)}, "size": 0.26, "face_y": 0.38},
-         "S24": {"on": {"x": cx, "y": round(Y0 + 2.9, 2)}, "size": 0.29, "face_y": 0.46, "el": 5},
+         "S24": {"on": {"x": cx, "y": round(Y0 + 2.9, 2)}, "size": 0.27, "face_y": 0.46, "el": 5},
          "S25": {"side": -0.1, "size": 0.25, "to_size": 0.35, "face_y": 0.46},
-         "S26": {"side": 0.03, "size": 0.36},
+         "S26": {"side": 0.03, "size": S26},
          "S27": {"on": {"x": gx, "y": y}, "size": 0.25, "to_size": round(5.65 * 0.5625 / (gw + 0.3), 3), "az": -4, "el": 8,
                  "face_y": 0.52}}
 for bb in plan["beats"]:
@@ -137,8 +164,8 @@ for bb in plan["beats"]:
             for k in [k for k, v in sh.items() if v is None]:
                 del sh[k]
 plan["arm_table"] = True    # nubi too (shared frame): a raised hand went under the hanging ear at 99-104 deg
-plan["skirt_legs"] = 0.3      # nobody in a skirt sits in this film: the hem follows the thighs 0.3 (built: 0.95, which
-                              # splits the front hem into a step at every stride of a run)
+plan.pop("skirt_legs", None)  # the repaired dresses (body/f6) carry their own hem: 0.3 would weaken it. (The old dress needed
+                              # 0.3: at the built 0.95 the front hem split into a step at every stride of a run.)
 for bb in plan["beats"]:
     for d in bb["do"]:
         if d.get("face") == "proud":

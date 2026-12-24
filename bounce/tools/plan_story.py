@@ -944,7 +944,11 @@ def build_beat(plan, i):
         elif verb == "face":
             a.face(t, d["face"])
         elif verb == "turn":
-            W.turn(a, t, d.get("yaw", 0.0), scene=S)
+            if d.get("dur"):                         # {"dur": 0.45}: a slow turn of the body (the snappy turn takes
+                cur = a.value("root.yaw", t)         # 3 frames), for a calm friend who looks round
+                a.move(t, d["dur"], {"root.yaw": cur + ((d.get("yaw", 0.0) - cur + 180) % 360) - 180})
+            else:
+                W.turn(a, t, d.get("yaw", 0.0), scene=S)
         elif verb == "alive":
             SI.hold(a, t, at(d["until"]) if "until" in d else dur, kind="alive")
         elif verb == "turkey":                       # the person poofs into turkey `id` (its show time = t)
@@ -1219,7 +1223,7 @@ def build_beat(plan, i):
             busy.add(d["carry"])                     # carrier may walk, run or turn (moves/carry.py)
             W.release(tg, t)
             _contact(S, a, tg, max(0.0, t - 0.2), dur + 1.0)
-            CY.piggyback(a, tg, t, scene=S, on=bool(d.get("on")), hold=d.get("hold", True))
+            CY.piggyback(a, tg, t, scene=S, on=bool(d.get("on")), hold=d.get("hold", True), high=bool(d.get("high")))
             reactions.append((t, a))
         elif verb == "scoop":                        # {"who": "dad", "target": "lily"}: lifts them into his arms
             tg = actors[d["target"]]

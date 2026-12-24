@@ -26,6 +26,8 @@ LEAN = 12.0           # deg the carrier leans forward under the load
 RIDER_LEAN = 8.0      # deg the rider leans onto the carrier's back, on top of the carrier's own lean
 SEAT = 0.34           # the rider's hips: at least this far from the carrier's hip to the shoulder
 SEAT_TOP = 0.3        # ... and at most this far above the carrier's shoulders (x the carrier's size)
+HIGH_IN = 0.02        # plan "high": true (a hug picture): the rider's chin just over the carrier's head, mouth in view
+HIGH_TOP = 1.6        # ... with the hips up to this far above the carrier's shoulders
 HEAD_IN = 0.25        # the rider's chin: this share of the carrier's head height under its top
 KNEE = 38.0           # the rider's knees
 ARMS = ("swing", "raise", "twist", "elbow")
@@ -90,7 +92,7 @@ def _torso(pitch):
     return anim._euler(anim.joint_eulers(p)["Torso"])
 
 
-def fit(carrier_av, rider_av):
+def fit(carrier_av, rider_av, high=False):
     """The numbers of the pair: dict(vc= seat point on the carrier's back (torso frame, from the torso pivot),
     vr = the rider's belly point (same, rider), rider= the rider's pose on the back, carrier= the carrier's arms,
     left=(rider hand to shoulder, carrier hand to knee) distances that stay open, in studs)."""
@@ -107,8 +109,8 @@ def fit(carrier_av, rider_av):
     # how high: the heads are as wide as the bodies are long, so a rider at waist height hides behind the
     # carrier's head. The rider's chin comes to a quarter under the top of the carrier's head, the hips at most
     # SEAT_TOP above the carrier's shoulders.
-    top = hc[1][2] * kc - HEAD_IN * (hc[1][2] - hc[0][2]) * kc
-    hip = min(top - hr[0][2] * kr + Br["hip_z"], Bc["sh_z"] + SEAT_TOP * kc)
+    top = hc[1][2] * kc - (HIGH_IN if high else HEAD_IN) * (hc[1][2] - hc[0][2]) * kc
+    hip = min(top - hr[0][2] * kr + Br["hip_z"], Bc["sh_z"] + (HIGH_TOP if high else SEAT_TOP) * kc)
     hip = max(hip, Bc["hip_z"] + SEAT * (Bc["sh_z"] - Bc["hip_z"]))
     vc = (0.0, back, hip - thc)
     vr = (0.0, belly, Br["hip_z"] + 0.15 * (Br["sh_z"] - Br["hip_z"]) - thr)
@@ -130,6 +132,8 @@ def fit(carrier_av, rider_av):
     left = [0.0, 0.0]
     for side, arm, leg in ((1, "Right Arm", "Right Leg"), (-1, "Left Arm", "Left Leg")):
         sh = anim._mv(Tc, (side * 0.5 * Bc["torso_half"], 0.5 * hc[0][1] * kc, 0.6 * hc[1][2] * kc + 0.4 * Bc["head_z"] - thc))
+        if high:                                                       # both hands on top of the carrier's head,
+            sh = anim._mv(Tc, (side * 0.45 * Bc["head_half"], 0.15 * hc[1][1] * kc, hc[1][2] * kc - thc))   # in view
         tgt = to_rider((sh[0], sh[1], sh[2] + thc))                    # on the back of the carrier's head, each side
         d, ch = _reach(rider_av, side, tgt, rider, (80.0, 10.0, 10.0, 30.0), ((40, 110), (0, 40), (-30, 50), (5, 80)))
         rider.update(ch)
@@ -143,8 +147,8 @@ def fit(carrier_av, rider_av):
     return dict(vc=vc, vr=vr, rider=rider, carrier=carrier, left=tuple(left), thc=thc, thr=thr)
 
 
-def piggyback(carrier, rider, t, scene=None, on=False, hold=True):
-    F_ = fit(carrier.avatar, rider.avatar)
+def piggyback(carrier, rider, t, scene=None, on=False, hold=True, high=False):
+    F_ = fit(carrier.avatar, rider.avatar, high)
     t0 = -1.0 if on else t + READY
     t1 = -1.0 if on else t0 + HOP
     vc, vr, thc, thr = F_["vc"], F_["vr"], F_["thc"], F_["thr"]
