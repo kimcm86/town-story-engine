@@ -183,6 +183,7 @@ def B(i, place, do, shots, props=(), **kw):
     b = {"text": L[i], "set": "kids_snow_hill", "life": [0, 0], "place": place, "do": do, "shots": shots,
          "props": list(props), "still_ok": True, "contacts": CONT}
     b.update(kw)
+    do += [F(d["who"], "happy", round(d["at"] + 0.4, 3)) for d in do if d["do"] == "hop"]     # a hop shuts the eyes: open again
     for d in do:                               # without an end the acting kit takes the look over at the next speaker
         if d["do"] == "look_at" and "until" not in d:
             d["until"] = round(LEN[i] + 1.0, 2)
@@ -268,7 +269,7 @@ B(0, dict(tavi=[*on_run(3.4), RY], **WAIT),
          head_nod=[[0, 8], [0.6, 11], [t_b, 0], [1.62, -5], [2.0, 4], [2.3, 0]],
          root_squash=[[0, 0], [t_b - 0.2, 0], [t_b - 0.06, -0.05], [t_b + 0.09, 0.10], [t_b + 0.26, -0.02], [t_b + 0.42, 0]],
          arms_raise=[[0, 0], [0.3, 9], [0.6, -5], [0.9, 8], [1.2, 0]]),
-   F("pipo", "happy"), F("miso", "happy"), LOOK("pipo", "tavi", 0), LOOK("miso", "tavi", 0),
+   F("pipo", "happy"), F("miso", "happy"), LOOK("pipo", "tavi", 0), LOOK("miso", "tavi", 0), LOOK("tavi", head(R, CAM, 20, 3.4), 0),
    {"who": "pipo", "do": "hop", "at": 1.5}] + trail("tavi", lambda t: slide(s0(t), YR), 0.25, 1.6) + plough("tavi", R, YR, 1.72),
   [sh("tavi", "타비 정면 비스듬히 · 내려오는 썰매 앞에서 물러나며 줌아웃", cam="zoom_out", size=0.40, to_size=0.235, az=RY + 14, to_az=CAM - 6, el=9,
       follow=True, over=1.75)],

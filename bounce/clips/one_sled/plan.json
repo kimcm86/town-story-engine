@@ -230,6 +230,17 @@
      "until": 3.36
     },
     {
+     "who": "tavi",
+     "do": "look_at",
+     "target": [
+      -3.18,
+      13.58,
+      3.4
+     ],
+     "at": 0,
+     "until": 3.36
+    },
+    {
      "who": "pipo",
      "do": "hop",
      "at": 1.5
@@ -443,6 +454,12 @@
      "spread": 2.0,
      "size": 0.75,
      "dur": 0.75
+    },
+    {
+     "who": "pipo",
+     "do": "face",
+     "face": "happy",
+     "at": 1.9
     }
    ],
    "shots": [
@@ -7531,6 +7548,12 @@
      "who": "miso",
      "do": "nod",
      "at": 2.400000000000001
+    },
+    {
+     "who": "pipo",
+     "do": "face",
+     "face": "happy",
+     "at": 3.17
     }
    ],
    "shots": [
@@ -12271,6 +12294,12 @@
      "who": "tavi",
      "do": "nod",
      "at": 2.0300000000000002
+    },
+    {
+     "who": "miso",
+     "do": "face",
+     "face": "happy",
+     "at": 2.36
     }
    ],
    "shots": [
