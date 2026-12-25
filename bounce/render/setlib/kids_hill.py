@@ -146,9 +146,27 @@ def _terrain(G, material):
     G.raw(v[used], remap[q], None, material, shadow=True)
 
 
+def _ground_hi_lo(x, y):
+    """(highest, lowest) the DRAWN grass can be at (x, y): the ground is a 1-stud grid of quads and the renderer may
+    split a quad along either diagonal, which differs from hillmap.ground_z (the smooth in-between) by up to 0.06
+    near the top, where the ground twists. A thin strip lying on the grass must clear the highest of them."""
+    xs, ys, Z = H.grid()
+    i = min(max(int(math.floor(x - xs[0])), 0), len(xs) - 2)
+    j = min(max(int(math.floor(y - ys[0])), 0), len(ys) - 2)
+    u, v = min(max(x - xs[i], 0.0), 1.0), min(max(y - ys[j], 0.0), 1.0)
+    z00, z10, z01, z11 = float(Z[i, j]), float(Z[i + 1, j]), float(Z[i, j + 1]), float(Z[i + 1, j + 1])
+    a = z00 + (z10 - z00) * u + (z11 - z10) * v if u >= v else z00 + (z01 - z00) * v + (z11 - z01) * u
+    b = z00 + (z10 - z00) * u + (z01 - z00) * v if u + v <= 1.0 else z11 + (z01 - z11) * (1 - u) + (z10 - z11) * (1 - v)
+    c = H.ground_z(x, y)
+    return max(a, b, c), min(a, b, c)
+
+
 def _ridge_path(G, sand, rim):
-    """The sandy path on the crest: it lies on the grass (every point takes the ground's own height)."""
-    pts = _PATH
+    """The sandy path on the crest: it lies on the grass (every point clears the drawn ground, _ground_hi_lo).
+    A fine strip (a point every third of a stud, 13 across): with the walking line's own 1-stud points and 7 across,
+    the grass came up through the rim on both sides just below the top (torn notches, VP 2026-12-25)."""
+    k3 = np.linspace(0.0, len(_PATH) - 1.0, (len(_PATH) - 1) * 3 + 1)
+    pts = np.stack([np.interp(k3, np.arange(len(_PATH)), _PATH[:, 0]), np.interp(k3, np.arange(len(_PATH)), _PATH[:, 1])], 1)
     n = len(pts)
     tan = np.gradient(pts, axis=0)
     tan /= np.linalg.norm(tan, axis=1, keepdims=True)
@@ -156,28 +174,31 @@ def _ridge_path(G, sand, rim):
     for half, lift, material in ((lambda u: 1.35 + 0.16 * math.sin(u * 31.0) + 0.09 * math.sin(u * 77.0), 0.085, sand),
                                  (lambda u: 1.8 + 0.16 * math.sin(u * 31.0) + 0.09 * math.sin(u * 77.0), 0.045, rim)):
         v, q = [], []
-        cols = (-1.0, -0.8, -0.4, 0.0, 0.4, 0.8, 1.0)
+        cols = [float(c) for c in np.linspace(-1.0, 1.0, 13)]
+        nc = len(cols)
         for i in range(n):
             u = i / (n - 1)
             w = half(u)                              # full width to the very end; the ends are round caps (below)
             for c in cols:
                 x, y = pts[i, 0] + side[i, 0] * w * c, pts[i, 1] + side[i, 1] * w * c
-                v.append((x, y, H.ground_z(x, y) + (lift if abs(c) < 1.0 else -0.03)))
+                hi, lo = _ground_hi_lo(x, y)
+                v.append((x, y, hi + lift if abs(c) < 0.999 else lo - 0.03))
         for i in range(n - 1):
-            for j in range(len(cols) - 1):
-                q.append((i * 7 + j, (i + 1) * 7 + j, (i + 1) * 7 + j + 1, i * 7 + j + 1))
+            for j in range(nc - 1):
+                q.append((i * nc + j, (i + 1) * nc + j, (i + 1) * nc + j + 1, i * nc + j + 1))
         G.raw(v, q, None, material, shadow=False)
         for i, sg in ((0, -1.0), (n - 1, 1.0)):            # a half-round cap on each end (a taper to a point looked
             w = half(i / (n - 1))                          # torn where its thin edge crossed the grass: VP, 2026-12-25)
             cx, cy = pts[i]
-            v, t = [(float(cx), float(cy), H.ground_z(cx, cy) + lift)], []
+            v, t = [(float(cx), float(cy), _ground_hi_lo(cx, cy)[0] + lift)], []
             NA = 14
             for ring, (rr, dz) in enumerate(((0.45, lift), (0.8, lift), (1.0, -0.03))):
                 for j in range(NA + 1):
                     a = math.pi * j / NA - math.pi / 2
                     dx = (tan[i, 0] * math.cos(a) * sg + side[i, 0] * math.sin(a)) * w * rr
                     dy = (tan[i, 1] * math.cos(a) * sg + side[i, 1] * math.sin(a)) * w * rr
-                    v.append((cx + dx, cy + dy, H.ground_z(cx + dx, cy + dy) + dz))
+                    hi, lo = _ground_hi_lo(cx + dx, cy + dy)
+                    v.append((cx + dx, cy + dy, (hi + dz) if dz > 0 else (lo + dz)))
             qd = []
             for j in range(NA):
                 t.append((0, 1 + j, 2 + j) if sg > 0 else (0, 2 + j, 1 + j))

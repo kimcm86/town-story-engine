@@ -73,7 +73,11 @@ PROPS = {
     "giant_cookie":        dict(size=(6.6, 0.9, 6.6), pivot=(0.0, 0.0, 3.3), roll_r=3.3),
     "giant_cookie_bitten": dict(size=(6.6, 0.9, 6.6), pivot=(0.0, 0.0, 3.3), roll_r=3.3),
     "giant_cookie_shared": dict(size=(6.8, 6.8, 0.95)),
-    "giant_cookie_piece":  dict(size=(1.2, 1.2, 0.45), hand=True, grip=(0.0, 0.0, -0.2)),
+    # the piece LIES ON the hand: arm forward and a little down, the piece level on top of the fist and reaching
+    # past it (the hand is seen under it from the front and the side; held at the hip it pressed into the shorts,
+    # VP 2026-12-25). Same fist point as big_cookie / ball. NOT yet seen in a render (2026-12-25: no Blender free).
+    "giant_cookie_piece":  dict(size=(1.2, 1.2, 0.45), hand=True, grip=(0.0, 0.2, -1.15), hold_rot=(-90.0, 0.0, 0.0),
+                                hold_pose={"rarm.swing": 72, "rarm.raise": 6}),
     "big_tree":     dict(size=(4.8, 4.8, 8.0)),
     "cereal_bowl":  dict(size=(1.6, 1.6, 0.7)),
     "wedding_arch": dict(size=(8.0, 1.0, 7.8)),
