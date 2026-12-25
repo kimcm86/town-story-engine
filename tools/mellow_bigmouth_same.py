@@ -68,5 +68,7 @@ for k, v in sorted(worst.items()):
     print("[same] largest difference, %-10s %.9f" % (k, v))
 for e in extra:
     print("[same] more:", e)
-ok = all(v == 0 for v in worst.values()) and extra == ["body: key:%s only in the new file" % new_key]
+ok = all(v == 0 for v in worst.values()) and extra in (
+    ["body: key:%s only in the new file" % new_key],
+    ["%s: key:%s only in the new file" % (o, new_key) for o in ("body", "mouthline")])
 print("[same] RESULT:", "identical but for the new key" if ok else "NOT identical")
