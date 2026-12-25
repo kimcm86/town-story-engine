@@ -1051,6 +1051,10 @@ class Scene:
                             ux_, uy_ = -0.25 * math.sin(w["yaw"]), 0.25 * math.cos(w["yaw"])
                             sl_ = math.degrees(math.atan2(a.foot_ground(q_[0] + ux_, q_[1] + uy_) - a.foot_ground(q_[0] - ux_, q_[1] - uy_), 0.5))
                         q_ += [0.0] * (5 - len(q_)) + [round(sl_, 2)]
+                if getattr(a, "seat_shadow", None):                   # sits on the ground: a soft spot under the hips
+                    s_ = a.seat_shadow(dict(w, t=t))
+                    if s_:
+                        fr["actors"][a.name]["seat"] = s_
                 if getattr(a, "act_fn", None):                        # acting kit (core/acting.py): face values + gaze
                     fr["actors"][a.name]["act"] = a.act_fn(t)
                 sq = w["pose"].get("root.squash", 0.0)                # opt-in squash and stretch (moves/flow.py)

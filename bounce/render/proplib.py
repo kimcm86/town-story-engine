@@ -1496,6 +1496,31 @@ def sled_rope_b(k):
     sled_rope_a(k, 3.5)                       # the end knot is inside the first puller's hand
 
 
+def sled_bare(k):
+    """The sled with its two rope knots but no rope: for a shot where the front rope is held up in fists (sled_rope_s
+    from each knot to a fist, sled_rope_m from fist to fist, each with its own path)."""
+    _sled_body(k)
+
+
+def sled_rope_s(k):
+    _rope(k, [(0.0, 0.0, 0.0), (0.0, 0.6, 0.0)], 0.085, "#FFF3DF")
+
+
+def sled_rope_m(k):
+    _rope(k, [(0.0, 0.0, 0.0), (0.0, 2.2, 0.0)], 0.085, "#FFF3DF")
+
+
+def snow_bank(k):
+    """A low pile of soft snow pushed up in front of a sled that has stopped: round lumps grown together, 0.55 high,
+    3.6 wide, the origin at its middle on the snow."""
+    lumps = [(-1.45, -0.25, 0.62, 0.34), (-0.75, 0.05, 0.85, 0.50), (0.1, 0.12, 0.95, 0.56), (0.9, 0.0, 0.8, 0.46), (1.5, -0.3, 0.6, 0.32)]
+
+    def z(x, y):
+        v = sum((h * max(0.0, 1.0 - ((x - cx) ** 2 + (y - cy) ** 2 * 1.3) / (r * 1.75) ** 2) ** 2.5) ** 1.6 for cx, cy, r, h in lumps)
+        return v ** (1 / 1.6) - 0.012
+    _snow_field(k, -2.7, -1.6, 2.7, 1.6, 90, 54, z, "#D3E1F1", keep=lambda x, y, h: h > -0.0119, rough=0.95, setmat="snow_drift")
+
+
 def _ball(k, r, loc, color, scale=(1, 1, 1), rough=0.9, seg=40, rings=24):
     """A big smooth ball (more faces than Kit.sphere: round outline even close up)."""
     bm = bmesh.new()
@@ -1737,7 +1762,7 @@ BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and name 
     "swing_set bleachers stairs marker pool_noodle oven_mitt mailbag microphone soccer_ball soccer_ball_old ball ball_old big_tree cereal_bowl wedding_arch "
     "rocking_chair shelf_photo sandbox slide jungle_gym exam_bed medical_cabinet maze_door maze_slab door_leaf "
     "statue_broken puddle fallen_slab map_paper map_stack map_pile pizza_box_open finish_ribbon finish_ribbon_low "
-    "stepping_stones umbrella umbrella_down sled sled_pull sled_yoke sled_rope_a sled_rope_b snowman s14_snow s14_peaks s15_track_cap swing_frame swing_frame_kids swing_set_kids "
+    "stepping_stones umbrella umbrella_down sled sled_pull sled_yoke sled_rope_a sled_rope_b sled_bare sled_rope_s sled_rope_m snow_bank snowman s14_snow s14_peaks s15_track_cap swing_frame swing_frame_kids swing_set_kids "
     "puddle_kids party_popper finish_ribbon_long finish_gate_track swing_set_kids_v").split()}
 for _cn, _cc in (("red", "#ef4444"), ("blue", "#3b82f6")):
     for _h in (55, 100, 150, 190):

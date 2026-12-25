@@ -152,6 +152,11 @@ PROPS = {
     "sled_yoke":    dict(size=(2.8, 11.0, 1.4), seats=((0.0, 2.6), (0.0, -0.1), (0.0, -3.55)), seat_h=0.45),
     "sled_rope_a":  dict(size=(0.3, 3.9, 0.3)),
     "sled_rope_b":  dict(size=(0.3, 3.7, 0.3)),
+    # sled_bare + sled_rope_s (0.6 long) + sled_rope_m (2.2 long): the front rope held up in two fists (one_sled beat 5).
+    "sled_bare":    dict(size=(2.8, 10.2, 1.4), seats=((0.0, 2.6), (0.0, -0.1), (0.0, -3.55)), seat_h=0.45),
+    "sled_rope_s":  dict(size=(0.3, 0.6, 0.3)),
+    "sled_rope_m":  dict(size=(0.3, 2.2, 0.3)),
+    "snow_bank":    dict(size=(3.8, 1.8, 0.55)),       # low pile of snow in front of a sled that has stopped
     # snowman (2026-12-22): two balls, face toward +y, 4.53 tall. A second, smaller one: "scale": 0.8 on the plan
     # prop entry. Stand white friends (sori, somi, nubi) 2+ studs away; next to it a warm-coloured friend reads best.
     "snowman":      dict(size=(2.9, 2.9, 4.53)),

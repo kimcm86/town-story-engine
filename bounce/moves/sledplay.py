@@ -48,7 +48,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), "core"))
 import anim  # noqa: E402
 
-VERBS = ("hold_on", "tug", "plop", "scoot", "seat_at", "curve", "laugh", "puff", "soft", "feet_off", "feet_tilt", "rise", "bow", "flow_in")
+VERBS = ("hold_on", "tug", "plop", "scoot", "seat_at", "curve", "laugh", "puff", "soft", "feet_off", "feet_tilt", "rise", "bow", "flow_in", "seat_shade")
 
 
 def _s(u):
@@ -301,8 +301,10 @@ SEATED = {"torso.pitch": 6.0, "lleg.swing": 88.0, "rleg.swing": 88.0, "lleg.rais
           "lleg.knee": 0.0, "rleg.knee": 0.0, "lleg.foot": -8.0, "rleg.foot": -8.0, "lleg.twist": 0.0, "rleg.twist": 0.0}
 
 
-def plop(a, t, dist=1.2, scene=None, off=None, h=0.0, air=0.26, drag=0.0, dirn=None):
+def plop(a, t, dist=1.2, scene=None, off=None, h=0.0, air=0.26, drag=0.0, dirn=None, sink=0.0, legs_down=0.0):
     """Falls back `dist` studs onto the bottom. off: seated on a sled that slides away: stays at the seat height
+    sink / legs_down: after the landing that far into soft snow, the legs lowered by that many degrees (heels on the
+    snow instead of in the air).
     h until t + off (dragged `drag` studs ahead), then drops. Seated until the end of the beat."""
     memo = {}
     t_land = t + (air if off is None else off + 0.13)
@@ -361,7 +363,10 @@ def plop(a, t, dist=1.2, scene=None, off=None, h=0.0, air=0.26, drag=0.0, dirn=N
         if tt > t_land:
             b = (tt - t_land - 0.10) / 0.16
             z = 0.10 * 4 * b * (1 - b) if 0 < b < 1 else 0.0
-        out["root.ground"], out["root.z"] = 1.0, z
+        dn = _s((tt - t_land + 0.04) / 0.14)
+        for c in ("lleg.swing", "rleg.swing"):
+            out[c] -= legs_down * dn
+        out["root.ground"], out["root.z"] = 1.0, z - sink * dn
         p.update(out)
     a.post.append(_fall)
     a.event(t_land, "land", heavy=0.5)

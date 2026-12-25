@@ -712,7 +712,7 @@ def _sled_play(S, b, a, d, t, at, actors, dur):
                 aside=d.get("aside", 0.0))
     elif v == "plop":
         SLP.plop(a, t, dist=d.get("dist", 1.2), scene=S, off=d.get("off"), h=d.get("h", 0.5), drag=d.get("drag", 0.0),
-                 air=d.get("air", 0.26), dirn=d.get("dir"))
+                 air=d.get("air", 0.26), dirn=d.get("dir"), sink=d.get("sink", 0.0), legs_down=d.get("legs_down", 0.0))
     elif v in ("scoot", "seat_at"):
         dx, dy = d["to"]
         if v == "seat_at":
@@ -738,6 +738,10 @@ def _sled_play(S, b, a, d, t, at, actors, dur):
             SLP.slope_feet(a, d["line"], d.get("side", 0.0), until=at(d["until"]) if "until" in d else None)
     elif v == "bow":
         SLP.bow(a, [(at(k[0]), k[1]) for k in d["keys"]])
+    elif v == "seat_shade":                          # sits on the ground from `at`: a soft dark spot under the hips ("r" studs)
+        t0_, t1_, r_, z_, fw_ = t, t1, d.get("r", 1.0), d.get("z", 0.0), d.get("ahead", 0.0)      # ahead: under the legs too
+        a.seat_shadow = lambda w: [round(w["loc"][0] - fw_ * math.sin(w["yaw"]), 4), round(w["loc"][1] + fw_ * math.cos(w["yaw"]), 4),
+                                   z_, r_] if t0_ <= w["t"] <= t1_ else None
     elif v == "flow_in":
         if S.beat_before:
             q = next((o for o in S.beat_before().actors if o.name == a.name), None)

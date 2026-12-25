@@ -670,6 +670,8 @@ exactly as before.
   `moves/sledplay.py`; example: `studio/reviews/one_sled/mkplan.py`). Shots: a point target takes `"z"` (a place up on a
   hill), `"follow": "up"` also follows a walker's `climb`. Props `sled_yoke`, `sled_rope_a`, `sled_rope_b`: the pulled sled with
   a rope that bends with the hill.
+- **Sitting on the snow (2026-12-25)**: `plop` takes `"sink"` (studs deeper after the landing) and `"legs_down"` (degrees); `{"do": "seat_shade", "at", "r": 1.0, "ahead": 0.0, "z": 0.0}` = a soft
+  dark spot under a sitting friend. Props `sled_bare`, `sled_rope_s`, `sled_rope_m` (front rope held in fists, one_sled beat 5), `snow_bank` (low pile before a stopped sled).
 - **Sled motion fixes (2026-12-22, after the review).**
   - Smooth start and stop on a `path`: `"smooth": true` on the prop. Every channel becomes a smooth curve through
     the keys (no overshoot), one key per frame; the sled starts from rest at the first key and eases to a stop on
