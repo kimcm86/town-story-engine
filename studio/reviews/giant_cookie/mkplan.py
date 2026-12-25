@@ -506,8 +506,9 @@ v_ = u(CA + 150)
 LYING = {"prop": "giant_cookie_shared", "name": "cookie", "pos": [*C18, 0.0], "yaw": round(math.degrees(math.atan2(v_[1], v_[0])), 2)}
 SIT = [{"who": w, "do": "sit", "on": "floor", "seated": True, "at": 0} for w in ALL]
 HELD = [{"who": w, "do": "hold", "item": "giant_cookie_piece", "at": 0, "carried": True} for w in ALL]
-PIECE = dict(rarm_swing=70, rarm_raise=4, rarm_elbow=62, larm_swing=40, larm_raise=22, larm_elbow=40)
-do17 = list(SIT) + list(HELD) + [SET(w, 0, **PIECE) for w in ALL] + [LOOK("mellow", "camera", 0)]
+EATS = dict(tori=(88, 15, 24, 32), somi=(82, 15, 16, 40), nubi=(88, 8, 34, 44), mellow=(84, 10, 34, 34))      # swing, raise, elbow, twist (inward) of the eating arm
+PIECE = lambda w, down=0.0: dict(rarm_swing=EATS[w][0] - down, rarm_raise=EATS[w][1], rarm_elbow=EATS[w][2], rarm_twist=EATS[w][3], larm_swing=40, larm_raise=22, larm_elbow=40)
+do17 = list(SIT) + list(HELD) + [SET(w, 0, **PIECE(w)) for w in ALL] + [LOOK("mellow", "camera", 0)]
 sm = wt(17, 3)
 for k, w in enumerate(("mellow", "nubi", "tori", "somi")):
     SAY.setdefault(17, []).append([w, "talk", 0.0, sm, "냠냠: 한입씩 (먹는 동작)"])
@@ -527,7 +528,7 @@ beats[-1]["effects_ko"] = FX[17]
 
 # ---- 18 "Next time, a square cookie!" laughs Tori.
 la = we(18, 4) + 0.05                               # they laugh as soon as the joke is out
-do18 = list(SIT) + [h for h in HELD if h["who"] != "tori"] + [SET(w, 0, **dict(PIECE, rarm_swing=38)) for w in ALL if w != "tori"] + [SET("tori", 0, larm_swing=60, rarm_swing=60, larm_raise=4, rarm_raise=4, larm_elbow=70, rarm_elbow=70)] + talk(18, "tori", 0.0, we(18, 4), "말한다: Next time, a square cookie!", rest="happy")
+do18 = list(SIT) + [h for h in HELD if h["who"] != "tori"] + [SET(w, 0, **PIECE(w, 32)) for w in ALL if w != "tori"] + [SET("tori", 0, larm_swing=60, rarm_swing=60, larm_raise=4, rarm_raise=4, larm_elbow=70, rarm_elbow=70)] + talk(18, "tori", 0.0, we(18, 4), "말한다: Next time, a square cookie!", rest="happy")
 for k, w in enumerate(("tori", "nubi", "somi", "mellow")):
     s_ = la + 0.05 * k
     SAY[18].append([w, "joy_open", round(s_, 3), "end", "토리의 농담에 웃는다"])

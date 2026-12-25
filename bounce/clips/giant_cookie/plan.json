@@ -11799,9 +11799,10 @@
      "do": "set",
      "at": 0,
      "ch": {
-      "rarm.swing": 70,
-      "rarm.raise": 4,
-      "rarm.elbow": 62,
+      "rarm.swing": 88.0,
+      "rarm.raise": 15,
+      "rarm.elbow": 24,
+      "rarm.twist": 32,
       "larm.swing": 40,
       "larm.raise": 22,
       "larm.elbow": 40
@@ -11812,9 +11813,10 @@
      "do": "set",
      "at": 0,
      "ch": {
-      "rarm.swing": 70,
-      "rarm.raise": 4,
-      "rarm.elbow": 62,
+      "rarm.swing": 82.0,
+      "rarm.raise": 15,
+      "rarm.elbow": 16,
+      "rarm.twist": 40,
       "larm.swing": 40,
       "larm.raise": 22,
       "larm.elbow": 40
@@ -11825,9 +11827,10 @@
      "do": "set",
      "at": 0,
      "ch": {
-      "rarm.swing": 70,
-      "rarm.raise": 4,
-      "rarm.elbow": 62,
+      "rarm.swing": 88.0,
+      "rarm.raise": 8,
+      "rarm.elbow": 34,
+      "rarm.twist": 44,
       "larm.swing": 40,
       "larm.raise": 22,
       "larm.elbow": 40
@@ -11838,9 +11841,10 @@
      "do": "set",
      "at": 0,
      "ch": {
-      "rarm.swing": 70,
-      "rarm.raise": 4,
-      "rarm.elbow": 62,
+      "rarm.swing": 84.0,
+      "rarm.raise": 10,
+      "rarm.elbow": 34,
+      "rarm.twist": 34,
       "larm.swing": 40,
       "larm.raise": 22,
       "larm.elbow": 40
@@ -12658,9 +12662,10 @@
      "do": "set",
      "at": 0,
      "ch": {
-      "rarm.swing": 38,
-      "rarm.raise": 4,
-      "rarm.elbow": 62,
+      "rarm.swing": 50,
+      "rarm.raise": 15,
+      "rarm.elbow": 16,
+      "rarm.twist": 40,
       "larm.swing": 40,
       "larm.raise": 22,
       "larm.elbow": 40
@@ -12671,9 +12676,10 @@
      "do": "set",
      "at": 0,
      "ch": {
-      "rarm.swing": 38,
-      "rarm.raise": 4,
-      "rarm.elbow": 62,
+      "rarm.swing": 56,
+      "rarm.raise": 8,
+      "rarm.elbow": 34,
+      "rarm.twist": 44,
       "larm.swing": 40,
       "larm.raise": 22,
       "larm.elbow": 40
@@ -12684,9 +12690,10 @@
      "do": "set",
      "at": 0,
      "ch": {
-      "rarm.swing": 38,
-      "rarm.raise": 4,
-      "rarm.elbow": 62,
+      "rarm.swing": 52,
+      "rarm.raise": 10,
+      "rarm.elbow": 34,
+      "rarm.twist": 34,
       "larm.swing": 40,
       "larm.raise": 22,
       "larm.elbow": 40
