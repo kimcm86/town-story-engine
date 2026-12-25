@@ -1,6 +1,8 @@
 """Give a finished film a new Kokoro voice without touching its pictures.
 
-    python audio_tools/fit_voice.py <clip_dir> <voice> <out_dir>
+    python audio_tools/fit_voice.py <clip_dir> <voice> <out_dir> [Name ...]
+
+With names, only the sentences with those words are spoken again; the rest of <clip_dir>/audio/vo.wav stays as it is.
 
 Reads <clip_dir>/timings.json (the words and times the pictures were staged to). Every sentence is spoken alone, made
 to last as long as the old one and put at the old start, so mouths and cuts still fit. Writes <out_dir>/vo.wav
@@ -17,7 +19,7 @@ import soundfile as sf
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import narrate as N  # noqa: E402
-from make_voice import KOKORO_DIR, kokoro_download  # noqa: E402
+from make_voice import KOKORO_DIR, kokoro_download, say  # noqa: E402
 
 SR = 48000
 
@@ -32,6 +34,7 @@ def trim(a, sr):
 
 def main():
     clip, voice, out = sys.argv[1:4]
+    only = set(sys.argv[4:])
     os.makedirs(out, exist_ok=True)
     tm = json.load(open(os.path.join(clip, "timings.json")))
     W, T = tm["words"], tm["times"]
@@ -53,13 +56,18 @@ def main():
         a = e + 1
     mix = np.zeros(int((tm["duration"] + 0.5) * SR), np.float32)
     rates = []
+    if only:
+        old = sf.read(os.path.join(clip, "audio", "vo.wav"), dtype="float32")[0]
+        mix[:len(old)] = old
+        sents = [(a, b) for a, b in sents if only & {re.sub(r"\W", "", w) for w in W[a:b]}]
+        print("spoken again:", [" ".join(W[a:b]) for a, b in sents])
     for a, b in sents:
         text, want = " ".join(W[a:b]), T[b - 1][1] - T[a][0]
         room = (T[b][0] if b < len(W) else tm["duration"]) - T[a][0] - 0.06
-        s, sr = tts.create(text, voice=voice, speed=1.0, lang="en-us")
+        s, sr = tts.create(say(text), voice=voice, speed=1.0, lang="en-us")
         s = trim(s, sr)
         speed = min(1.35, max(0.8, len(s) / sr / want))                   # let the voice itself speak faster or slower
-        s, sr = tts.create(text, voice=voice, speed=speed, lang="en-us")
+        s, sr = tts.create(say(text), voice=voice, speed=speed, lang="en-us")
         s = trim(s, sr)
         k = min(1.12, max(0.92, len(s) / sr / want))                       # the small rest is stretched
         if len(s) / sr / k > room:
@@ -71,6 +79,9 @@ def main():
         s *= 0.12 / (np.sqrt(np.mean(s ** 2)) + 1e-9)                      # every sentence equally loud
         i = int(T[a][0] * SR)
         s = s[: len(mix) - i]
+        if only:                                                           # take the old sentence out first
+            j = int((T[b][0] - 0.03 if b < len(W) else tm["duration"]) * SR)
+            mix[max(0, i - int(.02 * SR)):j] = 0
         mix[i:i + len(s)] += s
         rates.append((round(speed * k, 2), text))
     for f in ("_s.wav", "_t.wav"):

@@ -17,6 +17,7 @@ import argparse
 import asyncio
 import json
 import os
+import re
 import sys
 import urllib.request
 
@@ -66,13 +67,32 @@ def kokoro_download():
             os.replace(dst + ".part", dst)
 
 
+# How our friends' names are said. The voice reads spelling, and got these wrong: "Nubi" came out as "noo-BYE" (heard by
+# the CEO in film 1, 2026-12-25), "Miso" as "mih-SOH", "Wobi" as "WOH-bye". Only the voice sees these spellings; script,
+# captions and word times keep the real names. A new name: check it with `say_check` before the voice is made.
+SAY = {"Nubi": "Nooby", "Miso": "Meeso", "Wobi": "Wohbee", "Tavi": "Tahvi"}
+
+
+def say(text):
+    """The text as the voice should read it (names respelled)."""
+    return re.sub(r"\b(%s)\b" % "|".join(SAY), lambda m: SAY[m.group(1)], text)
+
+
+def say_check(names):
+    """Print the sounds the voice will use for each name (iː = ee, aɪ = eye, uː = oo, oʊ = oh, ɑː = ah)."""
+    from kokoro_onnx.tokenizer import Tokenizer
+    tk = Tokenizer()
+    for n in names:
+        print("%-8s %s" % (n, tk.phonemize(say(n), "en-us")))
+
+
 def kokoro(text, voice, speed, out_dir):
     import numpy as np
     import soundfile as sf
     from kokoro_onnx import Kokoro
     kokoro_download()
     tts = Kokoro(os.path.join(KOKORO_DIR, "kokoro-v1.0.onnx"), os.path.join(KOKORO_DIR, "voices-v1.0.bin"))
-    samples, sr = tts.create(text, voice=voice, speed=float(speed), lang="en-us")
+    samples, sr = tts.create(say(text), voice=voice, speed=float(speed), lang="en-us")
     path = os.path.join(out_dir, "vo_raw.wav")
     sf.write(path, np.asarray(samples, dtype=np.float32), sr)
     return path
@@ -131,7 +151,10 @@ def main():
     ap.add_argument("--voice")
     ap.add_argument("--speed", type=float)
     ap.add_argument("--list", nargs="?", const="all")
+    ap.add_argument("--say", nargs="+", help="show how the voice says these names")
     a = ap.parse_args()
+    if a.say:
+        return say_check(a.say)
     if a.list:
         for p, vs in SOME_VOICES.items():
             if a.list in ("all", p):
