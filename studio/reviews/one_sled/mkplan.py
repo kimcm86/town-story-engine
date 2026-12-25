@@ -767,22 +767,24 @@ B(18, {w: [*R, YR] for w in RIDE}, do18,
 # ---- 19 Sharing makes every ride more fun!    The hug: miso's near arm round pipo, tavi's round miso, pipo's hand on miso's.
 C19 = YR - 44.0
 do19 = list(BUNCH) + [TIP(w) for w in ("pipo", "tavi")] + [F(w, "happy") for w in ALL]
-do19 += [{"who": "miso", "do": "scoot", "at": 0.06, "dur": 0.34, "to": [0.05, 0.95], "hop": 0.1}, {"who": "tavi", "do": "scoot", "at": 0.04, "dur": 0.24, "to": [0.32, 0.75], "hop": 0.06}, {"who": "tavi", "do": "scoot", "at": 0.24, "dur": 0.38, "to": [0.88, 1.03], "hop": 0.08},
-         {"who": "pipo", "do": "scoot", "at": 0.0, "dur": 0.24, "to": [-0.12, 0.25], "hop": 0.04}]
+do19 += [{"who": "miso", "do": "scoot", "at": 0.06, "dur": 0.34, "to": [0.05, 0.95], "hop": 0.1}, {"who": "tavi", "do": "scoot", "at": 0.04, "dur": 0.24, "to": [0.32, 0.75], "hop": 0.06}, {"who": "tavi", "do": "scoot", "at": 0.24, "dur": 0.38, "to": [0.82, 1.62], "hop": 0.08},
+         {"who": "pipo", "do": "scoot", "at": 0.0, "dur": 0.24, "to": [-0.25, 0.25], "hop": 0.04}]
 do19 += [CURVE("miso", 0.1, torso_pitch=[[0, 0], [0.4, 4]], torso_twist=[[0, 0], [0.4, 20]], torso_roll=[[0, 0], [0.4, 3]], head_turn=[[0, 0], [0.4, -14]], head_nod=[[0, 0], [0.45, -10]], head_tilt=[[0, 0], [0.5, 6]]),
          CURVE("tavi", 0.0, torso_roll=[[0, 0], [0.25, 8], [0.5, 8], [0.85, 0]], head_tilt=[[0, 0], [0.25, 6], [0.5, 6], [0.85, 0]]),
-         CURVE("tavi", 0.2, torso_pitch=[[0, 0], [0.45, 5]], torso_twist=[[0, 0], [0.45, 20]], torso_roll=[[0, 0], [0.45, 7]], head_turn=[[0, 0], [0.45, -14]], head_nod=[[0, 0], [0.5, -8]]),
+         CURVE("tavi", 0.2, head_tilt=[[0, 0], [0.45, 5]], torso_pitch=[[0, 0], [0.45, 5]], torso_twist=[[0, 0], [0.45, -6]], torso_roll=[[0, 0], [0.45, 3]], head_turn=[[0, 0], [0.45, -14]], head_nod=[[0, 0], [0.5, -8]]),
          CURVE("pipo", 0.0, torso_pitch=[[0, 0], [0.45, -2]], torso_roll=[[0, 0], [0.24, -12], [0.6, -11]], head_tilt=[[0, 0], [0.24, -6], [0.6, -4]]),      # out of the way before miso comes forward
          HOLD("miso", 0.36, ease=0.34, front=False, right=["pipo", 0.80, -0.25, -0.55]),
-         HOLD("tavi", 0.22, ease=0.45, front=True, right=["miso", 0.90, -0.40, -0.80]),
+         # the hand the camera sees on miso is tavi's LEFT one: the right arm is too short across the own chest and looked
+         # like folded hands under the muzzle. No twist towards miso: it takes the left shoulder away
+         HOLD("tavi", 0.06, ease=0.32, front=False, left=["tavi", -0.50, 1.15, -0.75]), HOLD("tavi", 0.36, ease=0.36, front=False, left=["miso", 0.62, 0.32, -0.42]), HOLD("tavi", 0.22, ease=0.45, front=True, right=["tavi", 0.60, 0.95, -0.80]),
          # the near wing is before the chest before miso's hand comes to pipo's side behind it, and stays there; both
          # wings lie ON the belly (y 0.8: with less the elbows sink in)
          HOLD("pipo", 0.04, ease=0.26, right=["pipo", 0.80, 0.80, -0.40]), HOLD("pipo", 0.4, ease=0.34, left=["pipo", -0.42, 0.86, -0.45])]
 do19 += [F(w, "blushing", 0.50 + 0.05 * k) for k, w in enumerate(ALL)] + [F(w, "happy", 1.36 + 0.04 * k) for k, w in enumerate(ALL)]
-do19 += [CURVE("tavi", 1.25, torso_roll=[[0, 0], [0.35, 6]]), CURVE("pipo", 1.25, torso_roll=[[0, 0], [0.35, -5]])]
+do19 += [CURVE("tavi", 1.25, torso_roll=[[0, 0], [0.35, 2]]), CURVE("pipo", 1.25, torso_roll=[[0, 0], [0.35, -5]])]
 do19 += [LOOK(w, head(R, C19, 14, 4.6), 0) for w in ALL] + [LOOK(w, "camera", 1.36) for w in ALL] + [{"who": w, "do": "eyes_open", "at": 1.36, "until": LEN[19] + 1} for w in ALL]
 B(19, {w: [*R, YR] for w in RIDE}, do19,
-  [sh(pt(loc(R, YR, 0, 1.2)), "셋이 꼭 붙어 안음 · 앞 옆에서 · 천천히 줌인", cam="zoom_in", size=0.39, to_size=0.40, az=C19, el=12, side=0.028, face_y=0.41)],
+  [sh(pt(loc(R, YR, 0, 1.2)), "셋이 꼭 붙어 안음 · 앞 옆에서 · 천천히 줌인", cam="zoom_in", size=0.38, to_size=0.39, az=C19, el=12, side=0.030, face_y=0.41)],
   [sled(19, lambda t: slide(S_REST, YR))], mouths=[],
   feel="같이 타니까 더 좋아", act_ko="미소가 피포를, 타비가 미소를 뒤에서 꼭 안는다. 피포가 미소의 손 위에 손을 얹는다. 셋이 눈을 감고 웃다가 우리를 본다")
 
