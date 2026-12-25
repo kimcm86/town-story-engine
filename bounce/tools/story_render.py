@@ -100,6 +100,9 @@ if args.grade != "none":
 else:
     for s, d in pairs:
         shutil.copyfile(s, d)
+xp = os.path.join(clip, "sfx_extra.json")      # hand-placed sounds [[t, name, gain, dur?], ...]: slides, bumps, wind-ups
+if os.path.exists(xp):
+    sfx += json.load(open(xp))
 sfx.sort(key=lambda e: e[0])
 json.dump(sfx, open(os.path.join(clip, "sfx.json"), "w"))
 json.dump(amb, open(os.path.join(clip, "amb.json"), "w"))
