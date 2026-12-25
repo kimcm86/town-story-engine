@@ -50,7 +50,7 @@ def main():
     # a quote and its "says Tali." are one sentence for the voice
     sents, a = [], 0
     for e in ends:
-        if e + 1 < len(W) and W[e].endswith('"') and W[e + 1] in ("says", "calls", "asks"):
+        if e + 1 < len(W) and W[e].endswith('"') and W[e + 1] in ("says", "calls", "asks", "laughs", "shouts", "cries", "whispers"):
             continue
         sents.append((a, e + 1))
         a = e + 1
