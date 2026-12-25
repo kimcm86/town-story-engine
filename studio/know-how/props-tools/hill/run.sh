@@ -1,7 +1,7 @@
 #!/bin/bash
 # run.sh job...: small stills, one Blender at a time (shared lock), low priority, only with 4 GB free
 P=/tmp/claude-0/s/391583893702/scratchpad/hl
-export KIDS_AVATARS=/tmp/claude-0/s/391583893702/scratchpad/avatars_new
+export KIDS_AVATARS=${AV:-/tmp/claude-0/s/391583893702/scratchpad/avatars_film1b}
 (
 flock 9
 cd $P
@@ -13,7 +13,7 @@ for j in "$@"; do
 done
 if [ -n "$CHECK" ]; then
   export ASSET_TMP=$P/ac/x; mkdir -p $ASSET_TMP; cd ../hills_wt
-  for a in "set kids_hill" "set kids_hill_sea"; do nice -n 15 python3 tools/asset_check.py $a --render --cast nubi,mellow 2>&1 | tail -1; done
+  echo "$CHECK" | tr ';' '\n' | while read a; do nice -n 15 python3 tools/asset_check.py $a --render < /dev/null 2>&1 | tail -1; done
 fi
 echo ALLDONE
 ) 9>>/tmp/claude-0/s/391583893702/scratchpad/asset_blender.lock

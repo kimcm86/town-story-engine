@@ -102,6 +102,24 @@ def _play(x, y):
     return _foot(x, y) or H.spine_d(x, y) < 7.0
 
 
+# sight lanes (2026-12-25, VP review): from a wide camera of the camera plan to the friends it watches. Inside a
+# lane no bush, fern or rock stands, and flowers near the walking line stay out (they hid feet in W1 / W1b).
+LANES = [((82.4, 25.9), (54.0, 0.8), (30.5, 0.0)), ((73.5, 53.0), (67.5, 1.0), (45.6, 0.5))]
+CLUMPS = [(139.5, 0.6), (181.5, -4.3)]      # one big flower clump each for the plain lower corner of W4 and W6
+
+
+def _lane(x, y, pad=2.5):
+    for (c, a, b) in LANES:
+        d1 = (a[0] - c[0]) * (y - c[1]) - (a[1] - c[1]) * (x - c[0])
+        d2 = (b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0])
+        d3 = (c[0] - b[0]) * (y - b[1]) - (c[1] - b[1]) * (x - b[0])
+        l1, l2, l3 = math.dist(c, a), math.dist(a, b), math.dist(b, c)
+        e = (d1 / l1, d2 / l2, d3 / l3)
+        if all(v > -pad for v in e) or all(v < pad for v in e):
+            return True
+    return False
+
+
 def _low(x, y):
     """Beside the walking line, where cameras sit: only low things."""
     return _foot(x, y, 9.0) or H.spine_d(x, y) < 16.0
@@ -159,15 +177,32 @@ def _sea(G, M, rng):
     v = []
     for x in xs:
         ys_ = shore(x)
-        v += [(x, ys_ + 8.0, 0.16), (x, ys_ + 1.5, 0.2), (x, ys_, 0.3), (x, ys_ - 55.0, 0.3), (x, min(ys_ - 56.0, -520.0), 0.3), (x, -3200.0, 0.3)]
+        v += [(x, ys_ + 8.0, 0.16), (x, ys_ + 1.5, 0.2), (x, ys_, 0.3), (x, ys_ - 55.0, 0.3), (x, min(ys_ - 56.0, -520.0), 0.3), (x, -1150.0, 0.3), (x, -3200.0, 0.3)]
     v = np.array(v, np.float32)
     n = len(xs)
-    band = lambda j: [(i * 6 + j, i * 6 + j + 1, (i + 1) * 6 + j + 1, (i + 1) * 6 + j) for i in range(n - 1)]     # noqa: E731
+    band = lambda j: [(i * 7 + j, i * 7 + j + 1, (i + 1) * 7 + j + 1, (i + 1) * 7 + j) for i in range(n - 1)]     # noqa: E731
     G.raw(v, band(0), None, M["sand"], shadow=False)
     G.raw(v, band(1), None, M["sea_lt"], shadow=False)
     G.raw(v, band(2), None, M["sea_lt"], shadow=False)
     G.raw(v, band(3), None, M["sea"], shadow=False)
     G.raw(v, band(4), None, M["sea_far"], shadow=False)
+    G.raw(v, band(5), None, M["sea_hz"], shadow=False)           # the last band: pale, nearly the sky at the horizon
+    wv, wf = [], []                                                # wave lines: long thin pale strokes, fewer far out
+    for k in range(26):
+        y = -335.0 - 620.0 * (k / 25.0) ** 1.5
+        x0 = 180.0 + rng.uniform(-420.0, 420.0) * (1.0 + (-y - 300.0) / 500.0)
+        ln, w = rng.uniform(60.0, 170.0) * (1.0 + (-y - 300.0) / 400.0), 0.0045 * (-y - 14.0)
+        if y > shore(x0) - 16.0 or y > shore(x0 + ln) - 16.0:
+            continue
+        b = len(wv)
+        for i in range(9):
+            xx = x0 + ln * i / 8.0
+            hw = 0.5 * w * math.sin(math.pi * i / 8.0) + 0.02
+            yy = y + 0.35 * w * math.sin(i * 1.3 + k)
+            wv += [(xx, yy - hw, 0.33), (xx, yy + hw, 0.33)]
+        wf += [(b + 2 * i, b + 2 * i + 2, b + 2 * i + 3, b + 2 * i + 1) for i in range(8)]
+    if wf:
+        G.raw(np.array(wv, np.float32), wf, None, M["sea_lt"], shadow=False)
     for x, y, rx, ry, rz, k in ((-170.0, -820.0, 120.0, 60.0, 38.0, 0), (250.0, -980.0, 150.0, 70.0, 46.0, 1), (560.0, -860.0, 100.0, 60.0, 30.0, 2)):
         G.blob((x, y, -4.0), (rx, ry, rz), M["isle"][k % 2], 28, 10, shadow=False)
     # glints: small flat ovals lying on the water, more of them in the sun's path straight out from the hilltop
@@ -244,7 +279,8 @@ def build(rng, lk, sea=None):
         groups_lens.append((g, x, y, rad))
         return g
 
-    _terrain(G, ground)
+    VOID = Geo("kid_void")       # never built. What a sight lane takes out is still made, into here, so the random
+    _terrain(G, ground)          # order (and with it every other plant of the reviewed set) stays as it was
     _ridge_path(G, sand, rim)
 
     # ---- the resting tree at the foot: the biggest tree of the set, one wide round crown with apples, its lowest
@@ -311,6 +347,10 @@ def build(rng, lk, sea=None):
         d = H.spine_d(x, y)
         if d < 11.5 or _foot(x, y, 4.0) or _near(x, y, stand, 3.0 + s) or math.hypot(x - hx, y - hy) < 10.5 or (-18 < x < 18 and 8 < y < 60):
             continue
+        if _lane(x, y, 4.0) or _near(x, y, CLUMPS, 5.0):
+            KM._bush(VOID, rng, x, y, min(s, 0.95) if _low(x, y) else (min(s, 1.0) if d < 26.0 and k < 70 and off > 0 else s),
+                     leaf[(k + 1) % 4], berry if k % 4 == 0 else (bloss[0] if k % 4 == 2 else None))
+            continue
         if _low(x, y):
             s = min(s, 0.95)
         elif d < 26.0 and k < 70 and off > 0:              # camera side of the line: low, a camera there looks over them
@@ -319,6 +359,13 @@ def build(rng, lk, sea=None):
         Gb.dz = H.ground_z(x, y) - 0.12 * s
         KM._bush(Gb, rng, x, y, s, leaf[(k + 1) % 4], berry if k % 4 == 0 else (bloss[0] if k % 4 == 2 else None))
         stand.append((x, y))
+    st = rng.getstate()
+    for ci, (x, y) in enumerate(CLUMPS):                   # a big flowering clump: a leafy mound full of blossom
+        Gb = lens_group(x, y, 3.0)
+        for j, (dx, dy, s) in enumerate(((0.0, 0.0, 1.15), (1.5, 0.5, 0.8), (-1.3, 0.8, 0.7))):
+            Gb.dz = H.ground_z(x + dx, y + dy) - 0.12 * s
+            KM._bush(Gb, rng, x + dx, y + dy, s, leaf[(ci + j) % 4], bloss[(ci + j) % len(bloss)])
+    rng.setstate(st)
     G.dz = 0.0
 
     # ---- hills in layers round the whole hill: near mounds, the middle range with tiny trees, far blue hills
@@ -398,11 +445,12 @@ def build(rng, lk, sea=None):
         fams.append((px + rng.uniform(-4, 4), py + off))
     fams += [(-17.0, -8.0), (16.0, -13.0), (-13.0, 15.5), (19.0, 17.0), (173.0, -27.0), (190.0, -5.0), (187.0, -27.0)]
     for fi, (fx, fy) in enumerate(fams):
-        Gf = lens_group(fx, fy, 3.6)
+        Gf0 = lens_group(fx, fy, 3.6)
         for j in range(rng.randint(4, 6)):
             x, y = fx + rng.gauss(0, 1.5), fy + rng.gauss(0, 1.2)
             if _play(x, y) or H.spine_d(x, y) < 9.0 or _near(x, y, stand, 1.4) or math.hypot(x - hx, y - hy) < 8.5:
                 continue
+            Gf = VOID if _lane(x, y) else Gf0
             Gf.dz = H.ground_z(x, y) - 0.04
             near = _low(x, y)
             kind = (j + fi) % 3
@@ -437,31 +485,47 @@ def build(rng, lk, sea=None):
         groups.append((180.0 + math.cos(a) * rng.uniform(9.5, 14.0), -14.0 + math.sin(a) * rng.uniform(9.5, 14.0), "side"))
     for k in range(70):
         groups.append((rng.uniform(H.X0 + 20, H.X1 - 20), rng.uniform(H.Y0 + 20, H.Y1 - 20), "far"))
+    for (x, y) in CLUMPS:
+        for k in range(5):
+            a = 2 * math.pi * k / 5
+            groups.append((x + 2.6 * math.cos(a), y + 2.6 * math.sin(a), "clump"))
+    st2 = None
     for gi, (gx, gy, where) in enumerate(groups):
+        if where == "clump" and st2 is None:
+            st2 = rng.getstate()
         kind = kinds[gi % len(kinds)]
         c1, c2 = petals[gi % len(petals)], petals[(gi * 5 + 2) % len(petals)]
         if kind == "clover":
             c1 = c2 = petals[2]
         for j in range(rng.randint(4, 7) if where == "path" else rng.randint(5, 9)):
             x, y = gx + rng.gauss(0, 0.6 if where == "path" else 1.25), gy + rng.gauss(0, 0.6 if where == "path" else 1.0)
-            if (where != "path" and _play(x, y)) or _path_d(x, y) < 2.4 or _foot(x, y) or _near(x, y, stand, 1.0) or math.hypot(x - hx, y - hy) < 5.0:
+            if where == "clump":
+                if H.spine_d(x, y) < 7.2:
+                    continue
+            elif (where != "path" and _play(x, y)) or _path_d(x, y) < 2.4 or _foot(x, y) or _near(x, y, stand, 1.0) or math.hypot(x - hx, y - hy) < 5.0:
                 continue
             low = _low(x, y)
+            Gk, G = G, (VOID if (where != "path" and H.spine_d(x, y) < 14.0 and _lane(x, y)) else G)
             G.dz = H.ground_z(x, y) - 0.02
             KM._flower(G, rng, x, y, kind, c1 if j % 3 else c2, centre if c1 is not petals[1] else petals[2], stem_g,
-                       rng.uniform(0.26, 0.34) if low else rng.uniform(0.34, 0.46),
-                       (0.5 if where == "path" else 0.38) if low else rng.uniform(0.5, 0.8))
+                       rng.uniform(0.42, 0.52) if where == "clump" else (rng.uniform(0.26, 0.34) if low else rng.uniform(0.34, 0.46)),
+                       rng.uniform(0.6, 0.85) if where == "clump" else ((0.5 if where == "path" else 0.38) if low else rng.uniform(0.5, 0.8)))
             if where == "path" and j % 2 == 0:
                 tx_, ty_ = x + rng.uniform(-0.5, 0.5), y + rng.uniform(-0.5, 0.5)
                 if _path_d(tx_, ty_) > 2.3:
                     G.dz = H.ground_z(tx_, ty_) - 0.03
                     KM._tuft(G, rng, tx_, ty_, rng.uniform(0.36, 0.5), blades)
+            G = Gk
+    if st2 is not None:
+        rng.setstate(st2)
     G.dz = 0.0
+    VOID.dz = 0.0
 
     glint = None
     if sea:
         Ms = dict(sand=sand, sea=mat("kid_sea", "#86cdf0", 0.3, spec=0.5), sea_lt=mat("kid_sea_lt", "#aee2f6", 0.3, spec=0.5),
-                  sea_far=mat("kid_sea_far", "#9fd6f2", 0.35, spec=0.4), isle=[hill_far[1], hill_far[2]],
+                  sea_far=mat("kid_sea_far", "#9fd6f2", 0.35, spec=0.4),
+                  sea_hz=mat("kid_sea_hz", "#c3e7f7", 0.4, spec=0.3), isle=[hill_far[1], hill_far[2]],
                   glint=mat("kid_sea_glint", "#ffffff", 0.3, emit=1.6))
         Ms["glint"]["no_haze"] = True
         glint = _sea(G, Ms, random.Random(4242))

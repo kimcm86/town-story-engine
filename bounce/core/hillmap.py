@@ -179,3 +179,26 @@ if __name__ == "__main__":
         x, y, z = line_xy("ridge", t)
         print("ridge t %.1f  (%.1f, %.1f, %.2f)  across: %s" % (t, x, y, z, [round(ground_z(x, y + d), 1) for d in (-40, -20, -8, 0, 8, 20, 40)]))
     print("top", [round(ground_z(180 + d, -14), 2) for d in (-8, -4, 0, 4, 8)], "origin ring", max(ground_z(14 * math.cos(a), 14 * math.sin(a)) for a in np.linspace(0, 6.28, 40)))
+
+
+def wheel_pos(x, y, r, e=0.6):
+    """Where to put a wheel (the giant cookie) of radius r whose rim touches the ground at (x, y): -> (px, py, pz),
+    the prop root (the lowest point of an upright wheel: its centre is r straight above). On a tilted ground the
+    centre sits r along the ground normal, not r above the touching point (else the rim digs in on the high side)."""
+    gx = (ground_z(x + e, y) - ground_z(x - e, y)) / (2 * e)
+    gy = (ground_z(x, y + e) - ground_z(x, y - e)) / (2 * e)
+    n = (gx * gx + gy * gy + 1.0) ** 0.5
+    z = ground_z(x, y)
+    return x - r * gx / n, y - r * gy / n, z + r / n - r
+
+
+def roll_keys(line, t0, t1, u0, u1, r, n=24, yaw=0.0):
+    """Path keys [(t, x, y, yaw, z)] for a wheel of radius r rolling along a named line from u0 to u1 (0 .. 1)
+    between the times t0 and t1: one key per 1/n of the way, the rim on the ground at each."""
+    out = []
+    for i in range(n + 1):
+        f = i / n
+        p = line_xy(line, u0 + (u1 - u0) * f)
+        px, py, pz = wheel_pos(p[0], p[1], r)
+        out.append((t0 + (t1 - t0) * f, px, py, yaw, pz))
+    return out

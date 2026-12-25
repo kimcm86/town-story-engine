@@ -265,6 +265,195 @@ def cookie_pieces(k):
         _cookie_wedge(k, q * 90 + 3, q * 90 + 87, off=0.16, r=0.62, h=0.18)
 
 
+# ---- the giant cookie (2026-12-25, giant_cookie film). No face, no limbs: it is only a cookie. -------------------
+COOKIE_R, COOKIE_T = 3.3, 0.86          # rolling radius and thickness (a friend is about 5 tall: the cookie is bigger)
+COOKIE_DOUGH, COOKIE_EDGE, COOKIE_CRUMB, COOKIE_CHIP = "#e3b06c", "#cf9350", "#f3d9a4", "#5a3320"
+_MELLOW_BITE = [(-6.0 + 9.5 * i, 0.5) for i in range(-2, 3)]        # five tooth scoops side by side = one big mouth
+
+
+def _cookie_bite(ang, width=1.0, depth=1.0, R=COOKIE_R):
+    """One mouthful at rim angle ang (deg): a row of round tooth scoops (centre x, y, radius) that follow the rim."""
+    n = 5 if width >= 0.9 else 3
+    out = []
+    for i in range(n):
+        u = i - (n - 1) / 2
+        a = math.radians(ang) + u * 0.155 * width * (3.3 / R)
+        rr = (0.34 if n == 5 else 0.27) * width
+        c = R - (0.30 + 0.10 * (1 - abs(u) / ((n - 1) / 2 + 1e-6))) * depth * width      # the middle teeth go deeper
+        out.append((c * math.cos(a), c * math.sin(a), rr * (1.0 + 0.25 * depth)))
+    return out
+
+
+def _cookie_disc(k, R, T, bites=(), seed=3, chips=13, wobble=0.012, outline=None, up=True, both=True, cracks=3, chip_k=1.0):
+    """A baked cookie. Built lying (axis z, middle at z 0) then stood on its rim (plane x-z, axis y, lowest point at
+    z 0) when up. The rim is truly round: its radius never passes R and touches R all the way round except inside a
+    bite, so it rolls on roll_r = R. Thick rounded edge, darker baked rim, humps, cracks, chips half sunk on both
+    faces, paler crumb where bitten."""
+    rng = random.Random(seed)
+    SEG, RINGS = 216, 9
+    ph = [rng.uniform(0, 6.283) for _ in range(6)]
+
+    def rho(a):                                                   # outline radius in direction a (star shaped)
+        if outline:
+            r = R * outline(a)
+        else:
+            r = R * (1.0 - wobble * (0.5 + 0.5 * math.sin(5 * a + ph[0])) * (0.5 + 0.5 * math.sin(9 * a + ph[1])))
+        bit = False
+        for (cx, cy, b) in bites:
+            c = math.hypot(cx, cy)
+            phi = a - math.atan2(cy, cx)
+            sn = c * math.sin(phi)
+            if abs(sn) < b and math.cos(phi) > 0:
+                d = c * math.cos(phi) - math.sqrt(b * b - sn * sn)
+                if d < r:
+                    r, bit = d, True
+        return r, bit
+
+    def hump(x, y):
+        w = min(1.0, max(0.0, (math.hypot(x, y) / R - 0.02) / 0.3))       # none in the very middle: the middle face
+        w = w * w * (3 - 2 * w)                                           # is one tiny flat piece (no pole to shade badly)
+        return w * (0.05 * math.sin(1.7 * x / R * 3 + ph[2]) * math.sin(1.3 * y / R * 3 + ph[3])
+                + 0.035 * math.sin(3.1 * x / R * 3 + ph[4]) * math.cos(2.7 * y / R * 3 + ph[5])) * T
+
+    def half(u, bit):                                             # half thickness at u = r / rho
+        if bit:
+            return T * 0.5 * (1.0 - 0.10 * u ** 3)                # a bitten wall stands straight
+        return T * 0.5 * max(0.0, 1.0 - u ** 5) ** 0.42           # a baked edge is round
+
+    us = [0.0, 0.02] + [(i / RINGS) ** 0.8 for i in range(1, RINGS)] + [0.965, 1.0]
+    out = [rho(2 * math.pi * j / SEG) for j in range(SEG)]
+    rot = (90, 0, 0) if up else (0, 0, 0)
+    loc = (0, 0, R) if up else (0, 0, T * 0.5)
+    for part in ("mid", "edge", "wall"):
+        bm = bmesh.new()
+        for sgn in (1, -1):
+            grid = []
+            for j in range(SEG):
+                a = 2 * math.pi * j / SEG
+                r, bit = out[j]
+                row = []
+                for u in us:
+                    x, y = r * u * math.cos(a), r * u * math.sin(a)
+                    z = half(u, bit) + (hump(x, y) * (1 - u ** 4) if sgn > 0 or both else 0.0)
+                    if sgn < 0 and not both:
+                        z = min(z, T * 0.5)
+                    row.append(bm.verts.new((x, y, sgn * z)))
+                grid.append(row)
+            for j in range(SEG):
+                j2 = (j + 1) % SEG
+                bit = out[j][1] or out[j2][1]
+                for i in range(len(us) - 1):
+                    if i == 0:
+                        continue
+                    which = "wall" if (bit and i >= len(us) - 2) else ("edge" if i >= RINGS - 1 else "mid")
+                    if which != part:
+                        continue
+                    q = (grid[j][i], grid[j2][i], grid[j2][i + 1], grid[j][i + 1])
+                    try:
+                        bm.faces.new(q if sgn > 0 else q[::-1])
+                    except ValueError:
+                        pass
+            if part == "mid":                         # the middle: one tiny flat face, 2% of the radius (a fan of 216
+                for j in range(SEG):                  # slivers meeting in a point drew a dark whirl; a big flat face a disc)
+                    grid[j][1].co.z = sgn * T * 0.5
+                q = [grid[j][1] for j in range(SEG)]
+                bm.faces.new(q if sgn > 0 else q[::-1])
+        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
+        bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS")
+        if not bm.faces:
+            bm.free()
+            continue
+        k._ob(bm, {"mid": COOKIE_DOUGH, "edge": COOKIE_EDGE, "wall": COOKIE_CRUMB}[part], loc, rot, 0.85, 0.0, 0.0, True)
+
+    def put(x, y, z):                                             # lying coordinates -> prop space
+        return (x, -z, y + R) if up else (x, y, z + T * 0.5)
+
+    def clear(x, y, m):
+        r = math.hypot(x, y)
+        if r > rho(math.atan2(y, x))[0] - m:
+            return False
+        return all(math.hypot(x - cx, y - cy) > b + m for (cx, cy, b) in bites)
+
+    for sgn in ((1, -1) if both else (1,)):                       # chips: chunky, different sizes, half sunk
+        done, tries = [], 0
+        while len(done) < chips and tries < 4000:
+            tries += 1
+            a, r = rng.uniform(0, 6.283), R * math.sqrt(rng.uniform(0.0, 0.74))
+            x, y, cr = r * math.cos(a), r * math.sin(a), R * chip_k * rng.choice((0.058, 0.07, 0.07, 0.085, 0.1))
+            if not done:                                          # the first chip sits a little off the very middle,
+                x, y, cr = 0.03 * R, -0.02 * R, R * chip_k * 0.085    # over the mesh pole (its shading pinches there)
+                a, r = math.atan2(y, x), math.hypot(x, y)
+            if not clear(x, y, cr * 0.9) or any(math.hypot(x - px, y - py) < (cr + pr) * 1.35 for px, py, pr in done):
+                continue
+            done.append((x, y, cr))
+            u = r / rho(a)[0]
+            z = sgn * (half(u, False) + hump(x, y) * (1 - u ** 4) - cr * 0.12)
+            ob = k.sphere(cr, put(x, y, z), COOKIE_CHIP, scale=(1.0, rng.uniform(0.72, 0.95), 0.6), rough=0.55)
+            ob.rotation_euler = ((math.radians(90) if up else 0.0), 0.0, rng.uniform(0, 3.14)) if not up else \
+                (math.radians(90), rng.uniform(0, 3.14), 0.0)
+        if cracks:                                                # short baked cracks, darker than the dough
+            for _ in range(cracks):
+                a, r = rng.uniform(0, 6.283), R * rng.uniform(0.3, 0.72)
+                x, y, d = r * math.cos(a), r * math.sin(a), rng.uniform(0, 6.283)
+                pts, ok = [], True
+                for i in range(5):
+                    px = x + (i - 2) * 0.16 * R * 0.3 * math.cos(d) + rng.uniform(-0.03, 0.03) * R * 0.3
+                    py = y + (i - 2) * 0.16 * R * 0.3 * math.sin(d) + rng.uniform(-0.03, 0.03) * R * 0.3
+                    ok = ok and clear(px, py, 0.1 * R * 0.3) and all(math.hypot(px - cx, py - cy) > cr * 1.2 for cx, cy, cr in done)
+                    u = math.hypot(px, py) / rho(math.atan2(py, px))[0]
+                    pts.append(put(px, py, sgn * (half(u, False) + hump(px, py) * (1 - u ** 4) - 0.006 * R)))
+                if ok:
+                    _tube(k, pts, 0.011 * R, "#b87a3d", sides=5, rough=0.9)
+    return rho
+
+
+def _cookie_crumbs(k, spots, seed=1):
+    """A few crumbs lying still on the ground by a bite (never flying)."""
+    rng = random.Random(seed)
+    for (x, y) in spots:
+        for _ in range(3):
+            r = rng.uniform(0.06, 0.13)
+            k.sphere(r, (x + rng.uniform(-0.3, 0.3), y + rng.uniform(-0.3, 0.3), r * 0.55), rng.choice((COOKIE_CRUMB, COOKIE_DOUGH)),
+                     scale=(1, rng.uniform(0.7, 1.0), 0.7), rough=0.9)
+
+
+def giant_cookie(k):
+    """The giant cookie, whole, standing on its rim (bigger than a friend). Origin = the lowest point of the rim;
+    it rolls along its local x (propinfo pivot = its centre, roll_r = its radius; plan: "roll": true)."""
+    _cookie_disc(k, COOKIE_R, COOKIE_T, seed=3)
+
+
+def giant_cookie_bitten(k):
+    """The same cookie after Mellow's CHOMP: one mouthful out of the leading (+x) rim at mouth height. Same chips
+    as giant_cookie, so it can replace it on a cut."""
+    _cookie_disc(k, COOKIE_R, COOKIE_T, bites=_cookie_bite(-4.0, 1.25, 1.0), seed=3)
+
+
+def giant_cookie_shared(k):
+    """The cookie lying on the grass for the munching at the end: Mellow's big bite (+x) and three friend-size
+    bites round the rim, one for each friend who sits there, and a few still crumbs."""
+    bites = _cookie_bite(0.0, 1.25, 1.0) + _cookie_bite(100.0, 0.8, 0.9) + _cookie_bite(182.0, 0.8, 1.1) + _cookie_bite(265.0, 0.8, 0.9)
+    _cookie_disc(k, COOKIE_R, COOKIE_T, bites=bites, seed=3, up=False, both=False)
+    R = COOKIE_R
+    _cookie_crumbs(k, [(R * 1.0 * math.cos(math.radians(a)), R * 1.0 * math.sin(math.radians(a))) for a in (0, 100, 182, 265)], seed=4)
+
+
+def giant_cookie_piece(k):
+    """A broken-off piece of the giant cookie for one hand (two hands for a small friend): a chunky lump with a
+    baked top, a pale broken side and two chips."""
+    rng = random.Random(8)
+    kn = [rng.uniform(0.74, 1.0) for _ in range(7)]
+
+    def outline(a):
+        f = (a % (2 * math.pi)) / (2 * math.pi) * 7
+        i = int(f)
+        u = f - i
+        u = u * u * (3 - 2 * u)
+        return kn[i % 7] * (1 - u) + kn[(i + 1) % 7] * u
+    R, T = 0.66, 0.36
+    _cookie_disc(k, R, T, bites=[(R * 1.15, 0.0, R * 0.5), (-R * 1.2, R * 0.3, R * 0.55)], seed=8, chips=4, outline=outline,
+                 up=False, both=False, cracks=0, chip_k=2.3)
+
 def pizza_slice(k):
     me = bmesh.new()
     v = [me.verts.new(p) for p in ((-0.5, 0.7, 0), (0.5, 0.7, 0), (0, -0.7, 0))]
@@ -1538,7 +1727,7 @@ def snowman(k):
 
 
 BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and name in (
-    "controller mug knife soda toothbrush ticket remote remote_floor cookie big_cookie cookie_piece cookie_pieces pizza_slice homework homework_desk lamp "
+    "controller mug knife soda toothbrush ticket remote remote_floor cookie big_cookie cookie_piece cookie_pieces giant_cookie giant_cookie_bitten giant_cookie_shared giant_cookie_piece pizza_slice homework homework_desk lamp "
     "lamp_broken mud cookie_jar plates_broken plate_stack tray pizza_box nest night_light console skateboard bike "
     "swing_set bleachers stairs marker pool_noodle oven_mitt mailbag microphone soccer_ball soccer_ball_old ball ball_old big_tree cereal_bowl wedding_arch "
     "rocking_chair shelf_photo sandbox slide jungle_gym exam_bed medical_cabinet maze_door maze_slab door_leaf "

@@ -43,6 +43,10 @@ plan.json의 beat에 `"fx": [{"type": "snow", "amount": "light"}]` 한 줄. 쓰�
 | remote_floor | (0.4, 1.3, 0.18) |  |  | 승인(기존) |
 | cookie | (0.6, 0.6, 0.15) | O | O | 승인(기존) |
 | big_cookie | (1.25, 1.25, 0.2) | O | O | 승인(기존) |
+| giant_cookie | (6.6, 0.9, 6.6) |  | O | 제작 (검수 전, 2026-12-25). 테두리로 서서 구름: `roll_r` 3.3. 기획서 `briefs/giant_cookie.md` |
+| giant_cookie_bitten | (6.6, 0.9, 6.6) |  | O | 제작 (검수 전). 멜로우 한입 |
+| giant_cookie_shared | (6.8, 6.8, 0.95) |  | O | 제작 (검수 전). 눕힌 것, 한입 넷 |
+| giant_cookie_piece | (1.2, 1.2, 0.45) | O | O | 제작 (검수 전). 손에 드는 조각 |
 | cookie_piece | (0.6, 0.85, 0.2) | O | O | 승인(기존) |
 | cookie_pieces | (1.6, 1.6, 0.2) | O | O | 승인(기존) |
 | pizza_slice | (1.0, 1.4, 0.15) | O |  | 승인(기존) |
