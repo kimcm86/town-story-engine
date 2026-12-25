@@ -1504,10 +1504,14 @@ def _ball(k, r, loc, color, scale=(1, 1, 1), rough=0.9, seg=40, rings=24):
     return k._ob(bm, color, loc, (0, 0, 0), rough, 0.0, 0.0, True)
 
 
-# ---- One Sled, shot S14 only (2026-12-25): snow dressing for the scenic wide of the three pulling the sled up ----
-S14_MOUNDS = [(22.4, -29.4, 2.4, 0.5), (24.5, -28.9, 2.8, 0.6), (21.2, -26.8, 1.4, 0.35)]     # x, y, width, height
-S14_TRAIL = [(17.0, -19.7), (18.9, -24.0), (20.5, -27.7)]                                    # footprints, camera side
-S14_PEAKS = [(-120.0, -92.0, 30.0, 28.0), (-120.0, -56.0, 37.0, 38.0), (-120.0, -14.0, 26.0, 28.0)]   # x, y, top z, width
+# ---- One Sled, shot S14 (2026-12-25): snow dressing for the scenic wide of the three pulling the sled up ----------
+S14_MOUNDS = [(22.4, -29.4, 3.8, 0.32), (24.5, -28.9, 4.4, 0.36), (21.2, -26.8, 2.4, 0.22)]     # x, y, width, height
+S14_CAM = (36.9, -23.3)
+# far peaks: (x, y, top z, width) as first placed at x -120, then pushed back 1.45 times as far from the S14 camera
+# and made 1.45 times as big: the same size in the picture, but now BEHIND the set's big round hill at (-120, -40),
+# whose smooth top is the line they rise from (standing inside that hill drew a saw-tooth where the two met).
+S14_PEAKS = [(-120.0, -102.0, 30.0, 28.0), (-120.0, -66.0, 37.0, 38.0), (-120.0, -24.0, 26.0, 28.0)]   # 10 to the left of the first try (S15: no flank ending on an ear)
+S14_PEAK_K = 1.45
 
 
 def _set_mat(ob, name):
@@ -1518,87 +1522,78 @@ def _set_mat(ob, name):
     return ob
 
 
+def _snow_field(k, x0, y0, x1, y1, nx, ny, zfn, color, keep=None, rough=0.9, setmat=None):
+    bm = bmesh.new()
+    vs = [[bm.verts.new((x0 + (x1 - x0) * i / nx, y0 + (y1 - y0) * j / ny, 0.0)) for j in range(ny + 1)] for i in range(nx + 1)]
+    for row in vs:
+        for v in row:
+            v.co.z = zfn(v.co.x, v.co.y)
+    for i in range(nx):
+        for j in range(ny):
+            q = (vs[i][j], vs[i + 1][j], vs[i + 1][j + 1], vs[i][j + 1])
+            if keep is None or keep(sum(v.co.x for v in q) / 4, sum(v.co.y for v in q) / 4, sum(v.co.z for v in q) / 4):
+                bm.faces.new(q)
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS")
+    if bm.faces:
+        _set_mat(k._ob(bm, color, (0, 0, 0), (0, 0, 0), rough, 0.0, 0.0, True), setmat)
+    else:
+        bm.free()
+
+
 def s14_snow(k):
-    """World-space dressing for ONE shot: put it at pos [0, 0, 0], yaw 0, on kids_snow_hill, in beat 11 and the
-    first 16 frames of beat 12 of one_sled ("hide"). Low soft mounds on the near flank of the sled hill (under 0.6
-    high: feet stay in view), a line of old footprints on the camera side, and three far snow peaks joined by a
-    low range. The mounds and prints lie on the set's own slope height (flat ground on any other set)."""
+    """World-space dressing for ONE shot: pos [0, 0, 0], yaw 0, on kids_snow_hill, in beat 11 and the first 16
+    frames of beat 12 of one_sled ("hide"). Three low wide drifts on the near flank of the sled hill (well under 0.6:
+    feet stay in view). They lie on the set's own slope height (flat ground on any other set)."""
     gz = getattr(S._SET_MOD, "slope_z", None) or (lambda x, y: 0.0)
-    rng = random.Random(14)
 
-    def field(x0, y0, x1, y1, nx, ny, zfn, color, keep=None, rough=0.9, setmat=None):
-        bm = bmesh.new()
-        vs = [[bm.verts.new((x0 + (x1 - x0) * i / nx, y0 + (y1 - y0) * j / ny, 0.0)) for j in range(ny + 1)] for i in range(nx + 1)]
-        for row in vs:
-            for v in row:
-                v.co.z = zfn(v.co.x, v.co.y)
-        for i in range(nx):
-            for j in range(ny):
-                q = (vs[i][j], vs[i + 1][j], vs[i + 1][j + 1], vs[i][j + 1])
-                if keep is None or keep(sum(v.co.x for v in q) / 4, sum(v.co.y for v in q) / 4, sum(v.co.z for v in q) / 4):
-                    bm.faces.new(q)
-        bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS")
-        if bm.faces:
-            _set_mat(k._ob(bm, color, (0, 0, 0), (0, 0, 0), rough, 0.0, 0.0, True), setmat)
-        else:
-            bm.free()
-
-    # --- mounds: drifts lying ALONG the hillside (wide across the fall, short down it), a firm round edge, the top
-    # a little flat. One skin a hair above the slope all over (crossing the set's coarse slope mesh drew a jagged rim).
+    # --- drifts: lying ALONG the hillside, low and wide, the edge melting into the slope (zero height and zero
+    # steepness at the rim). The skin stays 0.04 above the slope under the whole drift (crossing the set's coarse slope mesh there is ragged).
     for mi, (mx, my, w, h) in enumerate(S14_MOUNDS):
         e = 0.2
         gx, gy = (gz(mx + e, my) - gz(mx - e, my)) / (2 * e), (gz(mx, my + e) - gz(mx, my - e)) / (2 * e)
         gl = math.hypot(gx, gy) or 1.0
         ux, uy = gx / gl, gy / gl                                    # up the fall; (-uy, ux) runs along the hillside
-        lobes = [(0.0, 0.0, 1.0, 1.0), (0.55, 0.06, 0.62, 0.6), (-0.5, -0.05, 0.55, 0.5)][:2 + (1 if w > 2 else 0)]
+        lobes = [(0.0, 0.0, 1.0, 1.0), (0.5, 0.05, 0.7, 0.6), (-0.48, -0.04, 0.62, 0.5)][:2 + (1 if w > 3 else 0)]
         if mi % 2:
             lobes = [(-a, b, r, hh) for (a, b, r, hh) in lobes]
 
         def bump(x, y, mx=mx, my=my, lobes=lobes, w=w, h=h, ux=ux, uy=uy):
             a = ((x - mx) * -uy + (y - my) * ux) / (0.5 * w)         # along the hillside, in half widths
             b = ((x - mx) * ux + (y - my) * uy) / (0.5 * w)          # up the fall
-            z = 0.0
+            z, um = 0.0, 9.0
             for (oa, ob, rs, hs) in lobes:
-                u = math.hypot((a - oa) / rs, (b - ob) / (rs * 0.52))
+                u = math.hypot((a - oa) / rs, (b - ob) / (rs * 0.5))
+                um = min(um, u)
                 if u < 1.0:
-                    z = max(z, hs * (1 - u ** 2.4) ** 1.25)
-            return z * h
+                    z += hs * (1 - u * u) ** 2 * (1.0 - 0.6 * z)     # soft all the way out, lobes run together
+            # past the rim the skin dives gently UNDER the slope (0.04 above -> 0.07 below over one more width: a quicker dive drew a shaded rim):
+            # an edge left floating 0.04 above drew a faint dotted outline.
+            t = min(1.0, max(0.0, (um - 1.0) / 1.0))
+            return min(z, 1.0) * h + 0.04 - 0.11 * t * t * (3 - 2 * t), um
 
-        ext = 0.5 * w * 1.75
-        field(mx - ext, my - ext, mx + ext, my + ext, 56, 56, lambda x, y, bump=bump: gz(x, y) + 0.05 + bump(x, y),
-              "#D3E1F1", keep=lambda x, y, z, bump=bump: bump(x, y) > 0.0, setmat="snow_drift")
+        ext = 0.5 * w * 2.6
+        _snow_field(k, mx - ext, my - ext, mx + ext, my + ext, 84, 84, lambda x, y, bump=bump: gz(x, y) + bump(x, y)[0],
+                    "#D3E1F1", keep=lambda x, y, z, bump=bump: bump(x, y)[1] < 2.0, setmat="snow_drift")
+    # (No footprints: flat ovals read as blue coins, and real dents on the friends' own line lie behind the crest
+    # of the track, out of this camera's sight. Clean snow is better: VP review 2026-12-25.)
 
-    # --- old footprints: flat ovals lying on the slope, left and right in turn, not quite regular
-    pts = []
-    for (a, b) in zip(S14_TRAIL, S14_TRAIL[1:]):
-        n = max(1, int(round(math.hypot(b[0] - a[0], b[1] - a[1]))))
-        pts += [(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n, math.atan2(b[1] - a[1], b[0] - a[0])) for i in range(n)]
-    pts.append(S14_TRAIL[-1] + (pts[-1][2],))
-    bm = bmesh.new()
-    for i, (x, y, d) in enumerate(pts):
-        sd = 0.3 if i % 2 else -0.3
-        cx = x - math.sin(d) * sd + rng.uniform(-0.06, 0.06)
-        cy = y + math.cos(d) * sd + rng.uniform(-0.06, 0.06)
-        dd = d + rng.uniform(-0.12, 0.12) + (0.18 if i % 2 else -0.18)
-        ring = []
-        for j in range(14):
-            t = 2 * math.pi * j / 14
-            lx, ly = 0.4 * math.cos(t) * (1.0 + 0.12 * math.cos(t)), 0.25 * math.sin(t)      # a little wider at the toe
-            px, py = cx + lx * math.cos(dd) - ly * math.sin(dd), cy + lx * math.sin(dd) + ly * math.cos(dd)
-            ring.append(bm.verts.new((px, py, gz(px, py) + 0.03)))
-        c = bm.verts.new((cx, cy, gz(cx, cy) + 0.03))
-        for j in range(14):
-            bm.faces.new((c, ring[j], ring[(j + 1) % 14]))
-    _set_mat(k._ob(bm, "#A3BBD9", (0, 0, 0), (0, 0, 0), 0.9, 0.0, 0.0, False), "snow_shade")
 
-    # --- far peaks: one height field, three rounded snow peaks with shoulders on a low joined range
+def s14_peaks(k):
+    """World-space far scenery for ONE camera direction (one_sled S14 and S15 = beats 11 and 12, whole): three
+    rounded snow peaks with shoulders, joined by a low range, far behind the set's own round hills. pos [0, 0, 0],
+    yaw 0."""
+    rng = random.Random(14)
+    K = S14_PEAK_K
+    far = lambda x, y: (S14_CAM[0] + (x - S14_CAM[0]) * K, S14_CAM[1] + (y - S14_CAM[1]) * K)     # noqa: E731
     ph = [rng.uniform(0, 6.283) for _ in range(12)]
     tops = []
     for pi, (px, py, pz, w) in enumerate(S14_PEAKS):
         tops.append((px, py, pz, w * 0.72, pi))
         tops.append((px + rng.uniform(-5, 5), py + (0.36 * w if pi != 1 else -0.3 * w), pz * (rng.uniform(0.56, 0.66) if pi != 1 else 0.82), w * 0.5, pi + 3))
-    tops.append((-124.0, -36.0, 19.0, 15.0, 7))
-    tops.append((-118.0, -74.0, 17.0, 14.0, 8))
+    tops.append((-124.0, -46.0, 19.0, 15.0, 7))
+    tops.append((-118.0, -84.0, 17.0, 14.0, 8))
+    tops = [far(px, py) + (pz * K, R * K, i) for (px, py, pz, R, i) in tops]
+    x_mid = far(-121.0, 0.0)[0]
 
     def peak(x, y):
         z = 0.0
@@ -1608,17 +1603,17 @@ def s14_snow(k):
             u = math.hypot(math.hypot(x - px, y - py) / Ra, 0.2)                  # 0.2: a round top, not a point
             if u < 1.0:
                 z = max(z, pz * ((1 - u) ** 1.2 * 0.55 + (1 - u * u) * 0.45) / 0.853)
-        d = abs(x + 121.0 + 4.0 * math.sin(y / 17.0))                              # the low range that joins them
-        e = max(0.0, 1.0 - max(0.0, (abs(y + 52.0) - 62.0) / 26.0))
-        rz = (9.0 + 3.0 * math.sin(y / 9.0 + ph[10]) + 2.0 * math.sin(y / 4.3 + ph[11])) * e * max(0.0, 1 - (d / 17.0) ** 2)
-        return max(z, rz) + 0.25 * min(z, rz) - 0.6
+        yy = (y - S14_CAM[1]) / K + S14_CAM[1]
+        d = abs(x - x_mid + 6.0 * math.sin(yy / 17.0)) / K                         # the low range that joins them
+        e = max(0.0, 1.0 - max(0.0, (abs(yy + 62.0) - 62.0) / 26.0))
+        rz = (9.0 + 3.0 * math.sin(yy / 9.0 + ph[10]) + 2.0 * math.sin(yy / 4.3 + ph[11])) * K * e * max(0.0, 1 - (d / 17.0) ** 2)
+        z = max(z, rz) + 0.25 * min(z, rz)
+        return z - 14.0 * max(0.0, 1.0 - z / 8.0)                                  # a steep foot, sunk: no shallow skirt
 
-    def cap(x, y):                                                                 # the snow line, wavy
-        return 13.0 + 2.4 * math.sin(y / 9.0 + ph[9]) + 1.2 * math.sin(y / 4.5 + x / 7.0)
-
-    box = (-156.0, -132.0, -88.0, 28.0, 96, 226)
-    field(*box, peak, "#B2C9E6", keep=lambda x, y, z: -0.3 < z <= cap(x, y), rough=0.95, setmat="snow_hill_sky")
-    field(*box, peak, "#D3E1F1", keep=lambda x, y, z: z > cap(x, y), rough=0.95, setmat="snow_drift")
+    # one snow colour from top to foot: a second tone lower down drew a toothed line just above the hill in front
+    x0, y0 = far(-156.0, -142.0)
+    x1, y1 = far(-88.0, 18.0)
+    _snow_field(k, x0, y0, x1, y1, 100, 236, peak, "#D3E1F1", keep=lambda x, y, z: z > -13.0, rough=0.95, setmat="snow_drift")
 
 
 def s15_track_cap(k):
@@ -1717,7 +1712,7 @@ BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and name 
     "swing_set bleachers stairs marker pool_noodle oven_mitt mailbag microphone soccer_ball soccer_ball_old ball ball_old big_tree cereal_bowl wedding_arch "
     "rocking_chair shelf_photo sandbox slide jungle_gym exam_bed medical_cabinet maze_door maze_slab door_leaf "
     "statue_broken puddle fallen_slab map_paper map_stack map_pile pizza_box_open finish_ribbon finish_ribbon_low "
-    "stepping_stones umbrella umbrella_down sled sled_pull sled_yoke sled_rope_a sled_rope_b snowman s14_snow s15_track_cap swing_frame swing_frame_kids swing_set_kids "
+    "stepping_stones umbrella umbrella_down sled sled_pull sled_yoke sled_rope_a sled_rope_b snowman s14_snow s14_peaks s15_track_cap swing_frame swing_frame_kids swing_set_kids "
     "puddle_kids party_popper finish_ribbon_long finish_gate_track swing_set_kids_v").split()}
 for _cn, _cc in (("red", "#ef4444"), ("blue", "#3b82f6")):
     for _h in (55, 100, 150, 190):

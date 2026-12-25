@@ -159,6 +159,9 @@ PROPS = {
     # of beat 12, "hide": 0.667). pos [0, 0, 0], yaw 0, kids_snow_hill only. Low mounds and old footprints on the
     # near flank of the sled hill, three far peaks at x -120. size = the near pieces (the peaks are scenery).
     "s14_snow":     dict(size=(9.0, 11.0, 0.7)),
+    # s14_peaks (2026-12-25): the far snow peaks, world-space, for the camera direction of S14 and S15 (beats 11 and
+    # 12, whole). size = a token box: it is scenery 200 studs away, nothing stands on it.
+    "s14_peaks":    dict(size=(1.0, 1.0, 1.0)),
     # s15_track_cap (2026-12-25): world-space, one shot (S15 = beat 12 from frame 16, "show": 0.667): the sled track
     # carried over the hilltop so its square end does not fold against the sky. pos [0, 0, 0], yaw 0.
     "s15_track_cap": dict(size=(3.0, 9.5, 0.3)),

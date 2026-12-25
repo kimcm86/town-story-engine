@@ -9876,6 +9876,16 @@
       0.0
      ],
      "yaw": 0.0
+    },
+    {
+     "prop": "s14_peaks",
+     "name": "s14_peaks",
+     "pos": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "yaw": 0.0
     }
    ],
    "still_ok": true,
@@ -12762,24 +12772,34 @@
     {
      "prop": "s14_snow",
      "name": "s14_snow",
+     "hide": 0.6667,
      "pos": [
       0.0,
       0.0,
       0.0
      ],
-     "yaw": 0.0,
-     "hide": 0.6667
+     "yaw": 0.0
+    },
+    {
+     "prop": "s14_peaks",
+     "name": "s14_peaks",
+     "pos": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "yaw": 0.0
     },
     {
      "prop": "s15_track_cap",
      "name": "s15_cap",
+     "show": 0.6667,
      "pos": [
       0.0,
       0.0,
       0.0
      ],
-     "yaw": 0.0,
-     "show": 0.6667
+     "yaw": 0.0
     }
    ],
    "still_ok": true,
@@ -13678,6 +13698,16 @@
        -17.04
       ]
      ]
+    },
+    {
+     "prop": "s15_track_cap",
+     "name": "s15_cap",
+     "pos": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "yaw": 0.0
     }
    ],
    "still_ok": true,
