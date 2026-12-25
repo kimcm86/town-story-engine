@@ -240,7 +240,9 @@ def miso():
     paints += K.blush(0.84, 0.82, 3.1, "#FF8FA8", 0.6)
     for sx in (-1, 1):
         paints.append(paint((sx * 0.74, 0.12, 4.28), (0.17, 0.12, 0.27), pink, 0.03, head=True))
-        for (x, z) in ((0.24, 3.1), (0.34, 3.02), (0.22, 2.98)):
+        # whisker dots: only on the classic model. Own body: none, the muzzle is plain cream (CEO, 2026-12-25; before
+        # that the third dot lay on the mouth corner of the hinged mouth and smeared as the mouth opened)
+        for (x, z) in (() if K.FR else ((0.24, 3.1), (0.34, 3.02), (0.22, 2.98))):
             paints.append(paint((sx * x, 1.12, z), (0.028, 0.2, 0.028), "#8A8FA3", 0.008, head=True))
     yellow = "#FFCB3D"
     vest = dict(name="vest", kind="cloth", col=yellow, over=["torso", "shoulder"], thick=0.06,
