@@ -164,9 +164,16 @@ def _solve_arm(side, target, f0, sw0=40):
     return sw, ra
 
 
-def swing(a, t, seat, scene=None, T0=0.0, until=None, going=False, amp=None, period=None, scale=1.0, kind=None, legs=None):
+def swing(a, t, seat, scene=None, T0=0.0, until=None, going=False, amp=None, period=None, scale=1.0, kind=None, legs=None,
+          lead=0.2, up=0.9, push=None, tail=0.0, max_lean=None, tuck=None):
     """seat: dict(x, y, yaw) of the seat middle (propinfo.seat). Returns dict(theta=fn(t) deg (+ = forward),
-    half=rope half-distance, t_sit=time the friend is on the seat). kind: the swing prop (KINDS)."""
+    half=rope half-distance, t_sit=time the friend is on the seat). kind: the swing prop (KINDS).
+    Getting on (going=False): lead = crouch before the hop (s), up = how high the hop is, push="forward" = the friend
+    comes from behind the seat with speed, so the swing goes forward first and at once wide. tail = degrees the tail is
+    held up while seated (a tail at seat height hangs through / under the board when the body leans back);
+    max_lean = the most the body leans back / forward (deg), for the same reason. tuck = (swing, raise, elbow, from, to):
+    the hands stay in front of the chest during the hop, so the arms pass between the ropes, and take hold of them
+    from `from` to `to` (s after sitting down)."""
     K = KINDS[kind or "swing_set"]
     BAR_Z, SEAT_Z = K["bar"], K["seat"]
     amp = K["amp"] if amp is None else amp
@@ -192,25 +199,27 @@ def swing(a, t, seat, scene=None, T0=0.0, until=None, going=False, amp=None, per
     sx, sy, syaw = seat["x"], seat["y"], seat.get("yaw", 0.0)
     yw = math.radians(syaw)
     cy, sn = math.cos(yw), math.sin(yw)
-    t1 = -1.0 if going else t + 0.2                   # hop starts
+    t1 = -1.0 if going else t + lead                  # hop starts
     t2 = -1.0 if going else t1 + 0.36                 # on the seat
     om = 2 * math.pi / period
     if going:
         psi0, om_ = om * T0, om
     else:                                             # stretch the period a little so the beat ends on the
         end = om * (T0 + dur)                         # story-time swing (the next beat can carry on)
-        n = round((end - om * (dur - t2)) / (2 * math.pi))
-        om_ = (end - 2 * math.pi * n) / max(0.3, dur - t2)
+        p0_ = math.pi if push == "forward" else 0.0    # (theta = -sin psi: from pi on it goes forward first)
+        n = round((end - p0_ - om * (dur - t2)) / (2 * math.pi))
+        om_ = (end - p0_ - 2 * math.pi * n) / max(0.3, dur - t2)
         if not 0.75 * om <= om_ <= 1.3 * om:
             om_ = om
-        psi0 = -om_ * t2
+        psi0 = p0_ - om_ * t2
     fade = 1.2
+    k0 = 0.8 if push == "forward" else 0.34
 
     def amp_at(tt):
         if going:
             k = 1.0
         else:
-            k = 0.0 if tt < t2 else 0.34 + 0.66 * _smooth((tt - t2) / (1.6 * period))
+            k = 0.0 if tt < t2 else k0 + (1 - k0) * _smooth((tt - t2) / (1.6 * period))
         if until < dur - 0.3:
             k *= 1.0 - _smooth((tt - (until - fade)) / fade)
         return amp * k
@@ -266,6 +275,8 @@ def swing(a, t, seat, scene=None, T0=0.0, until=None, going=False, amp=None, per
             return math.sqrt((half - s_[0]) ** 2 + s_[1] ** 2 + (lam_g - s_[2]) ** 2)
         while lean > 3.0 and max(far(pitch0 - lean), far(pitch0 + lean)) > 0.995 * La:
             lean -= 0.5
+        if max_lean is not None:
+            lean = min(lean, max_lean)
         own_grip = (lam_g, fc, La)
 
     def arms_for(pitch):
@@ -382,12 +393,22 @@ def swing(a, t, seat, scene=None, T0=0.0, until=None, going=False, amp=None, per
             y0 = p0["root.yaw"]
             p = {k_: p0.get(k_, 0.0) + (p[k_] - p0.get(k_, 0.0)) * e for k_ in p}
             p["root.yaw"] = y0 + (((syaw - y0 + 180) % 360) - 180) * e
-            c = tuple(c0[i] + (c[i] - c0[i]) * e for i in range(3))
-            c = (c[0], c[1], c[2] + 0.9 * 4 * u * (1 - u))
+            eh = 0.7 * u + 0.3 * u * u if push == "forward" else e        # flies on into the swing, no stop on the way
+            c = tuple(c0[i] + (c[i] - c0[i]) * (eh if i < 2 else e) for i in range(3))
+            c = (c[0], c[1], c[2] + up * 4 * u * (1 - u))
             sq = 0.1 * (1 - u) - 0.06 * math.sin(math.pi * u)
         elif not going and tt < t2 + 0.4:
             u = (tt - t2) / 0.4
             sq = 0.12 * math.exp(-5 * u) * math.cos(8 * u) * (1 - u)
+        if tuck and not going and tt < t2 + tuck[4]:
+            p0 = start_state(actor)[0]
+            grip_ = seated(max(tt, t2))[0]
+            ui, uo = _smooth((tt - t1) / (0.45 * (t2 - t1))), _smooth((tt - t2 - tuck[3]) / (tuck[4] - tuck[3]))
+            for g_ in ("larm", "rarm"):
+                for ch_, v_ in (("swing", tuck[0]), ("raise", tuck[1]), ("elbow", tuck[2])):
+                    k_ = g_ + "." + ch_
+                    b_ = p0.get(k_, 0.0) + (v_ - p0.get(k_, 0.0)) * ui
+                    p[k_] = b_ + (grip_[k_] - b_) * uo
         p["root.x"], p["root.y"], p["root.z"] = c[0], c[1], c[2] - th
         p["root.ground"], p["root.pivot"] = 0.0, 0.0
         out = {k_: v - actor._raw(k_, tt) for k_, v in p.items()}
@@ -395,6 +416,8 @@ def swing(a, t, seat, scene=None, T0=0.0, until=None, going=False, amp=None, per
             out["root.squash"] = sq
         return out
 
+    if tail:                                          # (the tail rises with the hop)
+        a.tail_up = lambda tt: tail * (1.0 if going else _smooth((tt - t1) / max(0.05, t2 - t1)))
     if not going:
         a.event(t1, "takeoff")
         a.event(t2, "sit")

@@ -310,6 +310,9 @@ def flop_keys(rig, frames, name, fps, order, scale=1.0, sub=4):
                 continue
             M = frame_mat(st, fl["parent"])
             tgt = M @ tip
+            up_ = st.get("tail", 0.0) if fl["name"] == "Tail" else 0.0     # a tail held up (seated on a swing board)
+            if up_:
+                tgt = M @ (fl["root"] + Matrix.Rotation(-math.radians(up_), 3, "X") @ fl["arm"])
             # running bob: when the body drops the flap stays up (swings outward), when it rises the flap hangs in
             nb = frames[min(len(frames) - 1, i + 1)]["actors"].get(name) or st
             pv = frames[max(0, i - 1)]["actors"].get(name) or st
@@ -344,7 +347,7 @@ def flop_keys(rig, frames, name, fps, order, scale=1.0, sub=4):
                 j.rotation_quaternion = (1, 0, 0, 0)
             else:
                 ang = q.angle
-                mx = math.radians(fl["max"])
+                mx = math.radians(fl["max"] + up_)
                 if ang > mx:                                         # soft limit
                     q = Matrix.Rotation(mx, 3, q.axis).to_quaternion()
                     x = M @ (fl["root"] + q @ fl["arm"])

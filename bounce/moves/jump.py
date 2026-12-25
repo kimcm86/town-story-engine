@@ -334,14 +334,14 @@ def land(a, t, scene=None, sink=None, recover=True, lead="l", side=0.0, heavy=1.
     return te
 
 
-def hop(a, t, height=None, scene=None, arms=None):
+def hop(a, t, height=None, scene=None, arms=None, face=None):
     """Small excited hop, no crouch (kid 6B f84-f89): face swap at -1, up 1.5 fr (~0.5 stud), apex 0.75 fr,
     down 1.5 fr, arms out to ~90 deg peaking 0.5-1 fr after the body apex, 1-fr landing dip, arms settle
     without swinging into the body. Returns the end time."""
     h = P["hop_height"] if height is None else height
     ar = P["hop_arms"] if arms is None else arms
     up, ap, dn = P["hop_up_fr"] * F, P["hop_apex_fr"] * F, P["hop_down_fr"] * F
-    _face(a, t - F, P["hop_face"])
+    _face(a, t - F, face or P["hop_face"])       # (the usual "joy" shuts the eyes)
     _pivot(a, t - 1.5 * F, 1.0)
     _zkey(a, t, 0.0, "smooth")
     _zkey(a, t + up, h, "out")

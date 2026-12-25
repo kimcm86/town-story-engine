@@ -22,8 +22,8 @@ import act as A  # noqa: E402
 
 LC = A.P["leg_comp"]
 VERBS = ("look_at", "blink", "eyes_open", "wink", "lids", "focus", "surprise", "resolve", "worry", "shy", "relief", "cheek",
-         "hands_together", "hug_turn", "reach", "arm_around", "side_hug", "lean_in", "present")
-QUIET = ("face", "look_at", "blink", "eyes_open", "wink", "lids", "focus", "alive", "hide", "show", "sfx", "climb", "look")
+         "hands_together", "hug_turn", "reach", "arm_around", "side_hug", "lean_in", "present", "sway", "squeeze")
+QUIET = ("sway", "squeeze", "face", "look_at", "blink", "eyes_open", "wink", "lids", "focus", "alive", "hide", "show", "sfx", "climb", "look")
 
 
 def _pitch(p):
@@ -356,16 +356,40 @@ def hug_distance(av_a, av_b):
     return cheek_half(av_a) + cheek_half(av_b) + HUG_GAP
 
 
-def _side_hug_own(a, t, xy, other, until, arms="both", turn=0.0, tilt=None):
+def _arm_points(o, t, side):
+    """World points along a friend's arm (side +1 = their right), from the middle of it to the hand, at time t."""
+    import anim
+    nm, arm = ("Right Arm", "rarm") if side > 0 else ("Left Arm", "larm")
+    _c, parts, th = anim.body_shape(o.avatar)
+    seg = anim.limb_geo(o.avatar)[nm]
+    p = {c: o.value(c, t) for c in anim.ALL}
+    eul = anim.joint_eulers(p)
+    T = anim._euler(eul["Torso"])
+    M = anim._mm(T, anim.joint_matrix(nm, eul[nm]))
+    pw = anim._mv(T, parts[nm][0])
+    yw = math.radians(p["root.yaw"])
+    out = []
+    for f in (0.45, 0.6, 0.75, 0.9):
+        v = anim._mv(M, anim.limb_point(seg, tuple(f * c for c in seg["tip"]), p[arm + ".elbow"]))
+        x, y, z = v[0] + pw[0], v[1] + pw[1], v[2] + pw[2] + th
+        out.append((p["root.x"] + x * math.cos(yw) - y * math.sin(yw),
+                    p["root.y"] + x * math.sin(yw) + y * math.cos(yw), z))
+    return out
+
+
+def _side_hug_own(a, t, xy, other, until, arms="both", turn=0.0, tilt=None, wrap=0.35, hold=None, lean_to=0.0, far_down=False, settled=False, legs=None):
     """The side hug from the two bodies' own numbers: lean until the cheeks touch, the near arm round the friend's
     back as far as it reaches at shoulder-blade height (over the shoulder of a smaller friend, so the hand shows),
     the far arm across the own chest to the friend's near side."""
+    import os
+
     import anim
     import joints
     s, _ang = _side_of(a, t, xy)
     near, far = ("rarm", "larm") if s > 0 else ("larm", "rarm")
     Ba, Bb = anim.body_nums(a.avatar), anim.body_nums(other.avatar)
-    x0, y0 = a.value("root.x", t), a.value("root.y", t)
+    tv = max(0.0, t + 1.0 if settled else t)           # settled: aim at where both friends will have come to rest
+    x0, y0 = a.value("root.x", tv if settled else t), a.value("root.y", tv if settled else t)
     d = math.hypot(xy[0] - x0, xy[1] - y0)
     gap = d - cheek_half(a.avatar) - cheek_half(other.avatar)
     ka, kb_ = getattr(a.avatar, "size", 1.0), getattr(other.avatar, "size", 1.0)
@@ -394,6 +418,7 @@ def _side_hug_own(a, t, xy, other, until, arms="both", turn=0.0, tilt=None):
             break
     pose = dict(best[1])
     if arms == "near":
+        pose = {k_: v_ + (legs or {}).get(k_, 0.0) for k_, v_ in pose.items()}
         a.move(t, 0.34, pose)
         if until is not None:
             _release(a, until, pose)
@@ -406,19 +431,47 @@ def _side_hug_own(a, t, xy, other, until, arms="both", turn=0.0, tilt=None):
 
         def tw(q):
             return (q[0] * cs - q[1] * sn, q[0] * sn + q[1] * cs, q[2])
-        ps = math.radians(other.value("root.yaw", max(0.0, t)))          # the friend's place in their own axes: the
+        ps = math.radians(other.value("root.yaw", tv))          # the friend's place in their own axes: the
         ex, ey = xy[0] - x0, xy[1] - y0
         rx, ry = ex * math.cos(ps) + ey * math.sin(ps), -ex * math.sin(ps) + ey * math.cos(ps)
-        _l, ch = _reach_to(a.avatar, s, tw((rx - s * Bb["sh_x"], ry + back, zb)), 0.0, (-20.0, 70.0, 0.0, 40.0),
+        _l, ch = _reach_to(a.avatar, s, tw((rx - s * Bb["sh_x"], ry + back, zb)), lean_to * s if arms == "back" else 0.0, (-20.0, 70.0, 0.0, 40.0),
                            ((-50, 30), (20, 92), (-40, 40), (0, 70)))
         pose = dict(ch)
         fr_ = min(Bb["torso_half"], 0.9 * tb[1][1] * kb)
         _left, ch = _reach_to(a.avatar, -s, tw((rx - s * 1.1 * Bb["torso_half"], ry + 0.2 * fr_, zf)), 0.0,
                               (58.0, 4.0, 40.0, 40.0), ((10, 95), (0, 30), (-20, 72), (0, 90)))
+        if arms == "front":                    # "arms": "front": big heads keep the bodies apart, so the far hand never
+            pose = {far + ".swing": -28 if far_down is True else float(far_down), far + ".raise": 2, far + ".elbow": 0} if far_down else \
+                {far + ".swing": 14, far + ".raise": 12, far + ".elbow": 18}    # arrives. The NEAR arm does: across
+            for w in (wrap, wrap + 0.2, wrap + 0.4, wrap + 0.6):   # the friend's tummy, in front, plain to see ("wrap":
+                q = (rx - s * w * Bb["torso_half"],                # share of the half width from the middle; the
+                     ry + fr_ * math.sqrt(max(0.0, 1 - min(1.0, w) ** 2)) + 0.8 * Ba["hand_r"], zf + 0.1)    # first
+                _left, ch = _reach_to(a.avatar, s, tw(q), lean_to * s, (35.0, 70.0, 0.0, 15.0),    # point it reaches)
+                                      ((0, 95), (25, 95), (-40, 40), (0, 45)))
+                if _left < 0.12:
+                    break
+            off = 0.0 if hold == "arm" else float((hold or {}).get("gap", 0.0)) if isinstance(hold, dict) else 0.0
+            if hold == "arm" or isinstance(hold, dict):                  # "hold": "arm": the hand lies on the arm the friend has round them
+                ya = math.radians(other.value("root.yaw", tv) - s * turn)      # (a short arm cannot reach
+                for w in _arm_points(other, tv + 0.6, -s):                    # the friend's body)
+                    yo = math.radians(other.value("root.yaw", tv + 0.6))       # on the front of that arm
+                    wx, wy = w[0] - x0 - off * math.sin(yo), w[1] - y0 + off * math.cos(yo)
+                    q = (wx * math.cos(ya) + wy * math.sin(ya), -wx * math.sin(ya) + wy * math.cos(ya) + (0.0 if off else 0.8 * Ba["hand_r"]), w[2])
+                    _left, ch = _reach_to(a.avatar, s, q, lean_to * s, (35.0, 70.0, 0.0, 15.0), ((0, 95), (25, 100), (-40, 40), (0, 45)))
+                    if _left < 0.08:
+                        break
+        if arms == "back":                     # "arms": "back": only the near hand on the friend's back, the far arm hangs
+            _left, ch = _l, {far + ".swing": 6, far + ".raise": 8, far + ".elbow": 14}
         a._hug_left = _left                    # studs the far hand stays short of the friend (tools print it)
         pose.update(ch)
-        pose.update({"head.turn": 0.5 * s * turn, "head.tilt": -6 * s})    # the face comes back toward the camera, the head gives room
-        yaw = other.value("root.yaw", max(0.0, t)) - s * turn
+        pose.update({"head.turn": 0.5 * s * turn, "head.tilt": (-6 if tilt is None else tilt) * s})    # the face comes back toward the camera, the head gives room
+        if lean_to:                            # plan "lean": 7: the whole body leans to the friend, feet stay
+            pose.update({"torso.roll": lean_to * s, "lleg.raise": -lean_to * s, "rleg.raise": lean_to * s})
+        for k_, v_ in (legs or {}).items():    # plan "legs": added at the end (the exact stance the beat before ended on)
+            pose[k_] = pose.get(k_, 0.0) + v_
+        if os.environ.get("HUG_DBG"):
+            print("HUG", a.name, "turned %g far hand short %.2f" % (turn, _left))
+        yaw = other.value("root.yaw", tv) - s * turn
         a.move(t, 0.34, dict(pose, **{"root.yaw": yaw}))
         if until is not None:
             _release(a, until, pose)
@@ -432,7 +485,6 @@ def _side_hug_own(a, t, xy, other, until, arms="both", turn=0.0, tilt=None):
                  "head.turn": 8 * s})
     if tilt:                                   # plan "tilt": 10: the head goes at least this far to the friend (on a
         pose["head.tilt"] = max(float(tilt), 0.8 * lean) * s     # phone a 3 deg lean does not read as a hug)
-    import os
     if os.environ.get("HUG_DBG"):
         print("HUG", a.name, "lean %.1f far hand short %.2f" % (lean, _left))
     a.move(t, 0.34, {k: v for k, v in pose.items() if k.startswith(near)})
@@ -442,7 +494,7 @@ def _side_hug_own(a, t, xy, other, until, arms="both", turn=0.0, tilt=None):
     return t + 0.5
 
 
-def side_hug(a, t, xy, until=None, other=None, arms="both", turn=0.0, tilt=None):
+def side_hug(a, t, xy, until=None, other=None, arms="both", turn=0.0, tilt=None, wrap=0.35, hold=None, lean_to=0.0, far_down=False, settled=False, legs=None):
     """A hug from the side (stand side by side, 2.8-3.0 studs apart: the big heads just touch): the near arm goes behind the friend's back
     and the forearm wraps forward round it, the far arm comes across the chest to them, the body and head lean
     in. Both friends can do it at once.
@@ -452,7 +504,7 @@ def side_hug(a, t, xy, until=None, other=None, arms="both", turn=0.0, tilt=None)
         import anim
         Ba, Bb = anim.body_nums(a.avatar), anim.body_nums(other.avatar)
         if Ba and Bb and (Ba["own"] or Bb["own"]):
-            return _side_hug_own(a, t, xy, other, until, arms, turn, tilt)
+            return _side_hug_own(a, t, xy, other, until, arms, turn, tilt, wrap, hold, lean_to, far_down, settled, legs)
     s, _ang = _side_of(a, t, xy)
     near, far = ("rarm", "larm") if s > 0 else ("larm", "rarm")
     pose = {near + ".raise": 74, near + ".swing": -24, near + ".elbow": 64,
@@ -463,6 +515,35 @@ def side_hug(a, t, xy, until=None, other=None, arms="both", turn=0.0, tilt=None)
     if until is not None:
         _release(a, until, pose)
     return t + 0.5
+
+
+def sway(a, t, amp=2.5, period=1.6, until=None, phase=0.0):
+    """A soft rock from side to side on both feet (a group hug that lives): the body rolls, the legs stay, the head
+    follows a little later. It is added on top of a held pose. Friends in one hug get the same period and phase."""
+    def rock(_a, tt):
+        k = min(1.0, max(0.0, (tt - t) / 0.35))
+        if until is not None:
+            k *= min(1.0, max(0.0, (until - tt) / 0.35))
+        if k <= 0.0:
+            return {}
+        w = 2 * math.pi * ((tt - t) / period + phase)
+        r, h = amp * k * math.sin(w), amp * k * math.sin(w - 0.6)
+        return {"torso.roll": r, "lleg.raise": -r, "rleg.raise": r, "head.tilt": 0.5 * h}
+    a.layer(rock)
+
+
+def squeeze(a, t, to=0.0, amount=5.0, dur=0.6):
+    """A short, soft squeeze on top of a held hug: the body presses toward the friend (to = +1 own right, -1 own left,
+    0 = squeezed from both sides: only gets a little shorter), then lets go."""
+    def press(_a, tt):
+        u = (tt - t) / dur
+        if u <= 0.0 or u >= 1.0:
+            return {}
+        k = math.sin(math.pi * u) ** 2
+        r = amount * to * k
+        return {"torso.roll": r, "lleg.raise": -r, "rleg.raise": r, "head.tilt": 0.5 * r,
+                "root.squash": 0.012 * amount * k * (0.5 if to else 1.0)}
+    a.layer(press)
 
 
 def present(a, t, until=None):
@@ -544,12 +625,17 @@ def verb(S, a, d, t, at, actors, dur):
         if d.get("to") in actors:
             return actors[d["to"]]
     elif v == "side_hug":
-        side_hug(a, -1.0 if d.get("on") else t, _xy(d, "to", actors, t) or (0.0, 8.0), until=until, other=actors.get(d.get("to")),   # "on": true = already hugging when the beat starts
-                 arms=d.get("arms", "both"), turn=d.get("turn", 0.0), tilt=d.get("tilt"))   # "arms": "near" = only the arm on that side (a hug to each side); "turn": 40 = the body turned to the friend
+        side_hug(a, -1.0 if d.get("on") else t, _xy(d, "to", actors, t + (1.0 if d.get("settled") else 0.0)) or (0.0, 8.0), until=until, other=actors.get(d.get("to")),   # "on": true = already hugging when the beat starts
+                 arms=d.get("arms", "both"), turn=d.get("turn", 0.0), tilt=d.get("tilt"), wrap=d.get("wrap", 0.35), hold=d.get("hold"), lean_to=d.get("lean", 0.0), far_down=True if d.get("far") == "down" else d.get("far", False), settled=bool(d.get("settled")), legs=d.get("legs"))   # "arms": "near" = only the arm on that side (a hug to each side); "turn": 40 = the body turned to the friend
         if d.get("to") in actors:
             return actors[d["to"]]
     elif v == "present":
         present(a, t, until=until)
+    elif v == "sway":                            # {"do": "sway", "amp": 2.5, "period": 1.6}: a held hug keeps moving
+        sway(a, t, d.get("amp", 2.5), d.get("period", 1.6), until, d.get("phase", 0.0))
+    elif v == "squeeze":                         # {"do": "squeeze", "to": "mellow", "amount": 5}: a soft press in a held hug
+        q_ = _xy(d, "to", actors, t)
+        squeeze(a, t, _side_of(a, t, q_)[0] if q_ else 0.0, d.get("amount", 5.0), d.get("dur", 0.6))
     if d.get("face") and v in ("cheek", "hands_together", "hug_turn", "reach", "lean_in", "arm_around", "side_hug", "present"):
         act.stage(t, d["face"], lid=0.0, brow=0.05, mouth=0.14)
     return None

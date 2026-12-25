@@ -919,7 +919,7 @@ def build_beat(plan, i):
             reactions.append((tw[2], a))
         elif verb == "hop":
             n_fx = len(S.effects)
-            J.hop(a, t, scene=S, **({} if a.size == 1.0 else {"height": J.P["hop_height"] * a.size}))
+            J.hop(a, t, scene=S, face=d.get("hop_face"), **({} if a.size == 1.0 else {"height": J.P["hop_height"] * a.size}))
             _fx_on_floor(S, n_fx, a)
         elif verb == "pose":
             A.pose(a, t, d["pose"], face=d.get("face"))
@@ -948,7 +948,22 @@ def build_beat(plan, i):
         elif verb == "face":
             a.face(t, d["face"])
         elif verb == "turn":
-            if d.get("dur"):                         # {"dur": 0.45}: a slow turn of the body (the snappy turn takes
+            if d.get("steps"):                       # {"steps": 4, "dur": 0.6}: turns round on small steps, head first
+                cur = a.value("root.yaw", t)
+                dl = ((d.get("yaw", 0.0) - cur + 180) % 360) - 180
+                dl = -180.0 if abs(abs(dl) - 180) < 1 and d.get("side") == "r" else dl
+                n_, D_ = int(d["steps"]), d.get("dur", 0.6)
+                q_, sg = D_ / n_, 1 if dl > 0 else -1
+                ld_ = d.get("lead", 0.0)                 # {"lead": 0.08}: eyes and head go into the turn this long
+                a.move(t - ld_, 0.14, {"head.turn": sg * 38 if ld_ else -sg * 30}, ease="smooth")    # before the body
+                a.move(t + 0.6 * D_, 0.4 * D_, {"head.turn": 0}, ease="smooth")
+                for k_ in range(n_):
+                    lg_ = "lleg" if (k_ % 2 == 0) == (dl > 0) else "rleg"
+                    ts_ = t + k_ * q_
+                    a.move(ts_, q_, {"root.yaw": cur + dl * (k_ + 1) / n_}, ease="linear")
+                    a.move(ts_, 0.45 * q_, {lg_ + ".swing": 14, lg_ + ".knee": 30}, ease="out")
+                    a.move(ts_ + 0.45 * q_, 0.5 * q_, {lg_ + ".swing": 0, lg_ + ".knee": 0}, ease="smooth")
+            elif d.get("dur"):                       # {"dur": 0.45}: a slow turn of the body (the snappy turn takes
                 cur = a.value("root.yaw", t)         # 3 frames), for a calm friend who looks round
                 a.move(t, d["dur"], {"root.yaw": cur + ((d.get("yaw", 0.0) - cur + 180) % 360) - 180})
             else:
@@ -983,7 +998,8 @@ def build_beat(plan, i):
             px, py = a.value("root.x", t), a.value("root.y", t)
             S.effect(t, "dust", pos=(px, py, 0.0), n=8, spread=1.8)
             S.effect(t, "sfx", name="boing", gain=0.6)
-            S.effect(t + 0.1, "sparkle", pos=(px, py, 4.5), n=2, area=1.0)
+            if d.get("sparkle", True):               # "sparkle": false = only the dust (a big head hides half a star)
+                S.effect(t + 0.1, "sparkle", pos=(px, py, 4.5), n=2, area=1.0)
             reactions.append((t, a))
         elif verb == "hold":                         # {"item": any propinfo.HAND item, "until", "arm": "down"}
             t_end = at(d["until"]) if "until" in d else dur
@@ -1084,6 +1100,8 @@ def build_beat(plan, i):
             reactions.append((t, a))
             falls_soft.append((tl, a))
         elif verb == "swing":                        # {"on": "swing1", "until", "going": true, "amp": 26, "period": 1.5}
+            # getting on: "lead" crouch s, "up" hop height, "push": "forward" (comes from behind with speed); "tail" deg
+            # held up and "lean" most lean deg: a tail at seat height stays off the board
             on = d.get("on", "swing1")                # really swings: the seat and ropes move with the friend
             plist = list(S.props) + [p for p in b.get("props", []) if p.get("pos")]
             st_ = propinfo.seat(b.get("set", "baseplate"), on, plist)
@@ -1099,7 +1117,9 @@ def build_beat(plan, i):
             else:                                    # the kids swing: its own arc, period and rope distance
                 info = SW.swing(a, t, st_, scene=S, T0=T0, until=at(d["until"]) if "until" in d else None,
                                 going=bool(d.get("going")), amp=d.get("amp"), period=d.get("period"),
-                                scale=sc_, kind=sp_["prop"], legs=d.get("legs"))
+                                scale=sc_, kind=sp_["prop"], legs=d.get("legs"), lead=d.get("lead", 0.2),
+                                up=d.get("up", 0.9), push=d.get("push"), tail=d.get("tail", 0.0), max_lean=d.get("lean"),
+                                tuck=d.get("tuck"))
             swingers[int(on[5:] or 1) - 1] = info
             if not d.get("going"):
                 S.effect(info["t_sit"], "sfx", name="hit_soft_light", gain=0.4)
@@ -1444,7 +1464,7 @@ def build_beat(plan, i):
 
 # ------------------------------------------------------------------ smooth kids camera (2026-12-22)
 
-CAM_KEYS = ("cam", "to_size", "to_az", "to_height", "part", "ots")
+CAM_KEYS = ("cam", "to_on", "to_size", "to_az", "to_height", "part", "ots")
 CAM_PRESETS = {
     # name: defaults (only where the shot does not say)
     "zoom_out": dict(size="close", to_size="wide"),
@@ -1501,13 +1521,17 @@ def _kids_cam(S, sh, t, t_end, subj, actors, at):
             if "to_az" in sh:
                 sh["to_az"] += math.degrees(yw)
 
-    def fr(size, height, az):
-        return C.frame(S, fsub, pose_t, size=size, height=height, az=az, world_az=sh.get("world_az", False),
-                       side=sh.get("side", 0.0), fov=sh.get("fov"), el=sh.get("el"), face_y=sh.get("face_y"))
+    def fr(size, height, az, on2=None):                   # "to_on": {"x", "y"}: the framed point slides there
+        v = C.frame(S, fsub, pose_t, size=size, height=height, az=az, world_az=sh.get("world_az", False),
+                    side=sh.get("side", 0.0), fov=sh.get("fov"), el=sh.get("el"), face_y=sh.get("face_y"))
+        if on2 and isinstance(sh.get("on"), dict):
+            v["tx"] += on2["x"] - sh["on"]["x"]
+            v["ty"] += on2["y"] - sh["on"]["y"]
+        return v
     s0, h0, a0 = sh.get("size", "medium"), sh.get("height", "chest"), sh.get("az", 0)
     s1, h1 = sh.get("to_size", s0), sh.get("to_height", h0)
     a1 = sh.get("to_az", a0 + sh.get("orbit", 0))
-    v0, v1 = fr(s0, h0, a0), fr(s1, h1, a1)
+    v0, v1 = fr(s0, h0, a0), fr(s1, h1, a1, sh.get("to_on"))
     v0["roll"] = float(sh.get("roll", 0.0))              # tilted horizon for exciting shots (10-25), eased
     v1["roll"] = float(sh.get("to_roll", v0["roll"]))
     cam = S.cut(t, **v0)

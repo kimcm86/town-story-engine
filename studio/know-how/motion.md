@@ -163,3 +163,15 @@ One fact per line. Values are the ones that work today.
 - **`splash` `"gain"`**: a splash far in the background plays at 0.3 (default 1.0).
 - **Sun check (toon3d, sun -38)**: only a camera near az 170-180 on a face gave a dark face (beat 16, `sun_az` 134). az 200 on nubi (beat 3), az 26 and 52 (beats 12, 14) show lit faces; az -168 (beat 13) shows a back.
 - **A wider head with gills needs room at every edge**: after a model change look at the first and last frame of each shot with that friend at a frame edge (S02, S03, S24 were cut by lolo's new gills).
+- **A hug with big heads: `side_hug` `"arms": "front"`, `"turn": 25`, `"wrap": 0.35`** (2026-12-24). The heads keep the bodies 2.6 apart, so the far hand always ends on the own belly. The NEAR arm reaches the friend's tummy from the front and shows on the jumper. Huggers stand 0.5 nearer the camera than the hugged one.
+- **A friend on the sandbox sand at the start of a beat needs `{"do": "climb", "to": 0.55, "dur": 0, "at": 0}`**, else the legs are buried. Start a jump into the box outside its boards.
+- **A leap over a board: a short `run` leg first, then `leap` with `"at"`.** A leap alone uses its first 40 % as a run-up on the ground, straight into the board. Read `feet` per frame in bake.json: every foot must be above the board top before it crosses (beat 10: 1.4 against 0.9).
+- **Hug that shows on both sides: huggers 0.9-1.0 in front of the hugged one, `"turn": 36`; a short arm that cannot reach the body lies on the friend's arm (`"hold": "arm"`). Start `side_hug` only when the walk has arrived**, or it is aimed from the wrong place (`HUG_DBG=1` prints the gap).
+- **`sway` keeps a held hug alive; `turn` with `"steps": 4` turns a friend round on small steps.**
+- 한 포즈가 컷을 넘어 이어질 때(포옹): 앞 비트 마지막 프레임과 뒤 비트 첫 프레임의 관절 각도를 숫자로 비교한다. `side_hug`의 `"settled": true`(둘이 멈춘 자리로 조준)와 `"legs"`(앞 비트의 자세 차이를 더함)로 1도 안에 맞춘다. (2026-12-24, 멜로 10차)
+- 짧은 팔 셋이 겹치면 팔 하나는 내린다(`"far": "down"`). 앞뒤 순서는 깊이 숫자로 확인한다.
+- 뛰어올라 그네 타기: `swing`에 `"lead"`, `"up"`, `"push": "forward"`. 꼬리가 판 밑으로 나오면 `"tail"`과 `"lean"`.
+- `hop`은 얼굴을 눈 감은 "joy"로 바꾼다. 눈을 뜨고 뛰려면 `"hop_face": "joy_open"`.
+- 검사 전에 KIDS_AVATARS를 꼭 준다: 빠지면 다른 몸으로 재서 걸음 수·발 미끄러짐이 틀리게 나온다.
+- 팔끼리 뚫는지는 장과 장 사이까지 잰다: `bounce/tools/arm_check.py <클립> <구간>` (장마다 16번, 모든 짝). 짧은 팔끼리는 때를 늦춰도 안 되고, 한 팔을 친구 등 뒤로 보낸다(`side_hug` `"arms": "back"`). (2026-12-24, 멜로 11차)
+- 그네 줄 사이로 뛰어들 때는 두 손을 가슴 앞에 모았다가 앉은 뒤 줄을 잡는다(`swing` `"tuck"`).
