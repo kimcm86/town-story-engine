@@ -37,7 +37,7 @@ tr.append(T('K7_line9_wide',(30,-2,4.5),-62,11,44,[A('nubi',*r[0]),A('tali',*r[1
 keys=[]
 for i,u in enumerate(us):
     p=H.line_xy('slope',u); px,py,pz=H.wheel_pos(p[0],p[1],R); keys.append((i/FPS,px,py,180,pz))
-rollp=[P('giant_cookie','c_roll',keys[0][1],keys[0][2],180,keys[0][4],roll=True,path=keys)]
+rollp=[P('giant_cookie','c_roll',keys[0][1],keys[0][2],180,keys[0][4],roll='slope',path=keys)]
 for nm,x,y,th in (('c_lean',-7,5.5,28),('c_low',-7,-3,72)):
     a=math.radians(th); z=H.ground_z(x,y)+R*math.cos(a)+TH/2*math.sin(a)-R
     props.append(P('giant_cookie',nm,x,y,0,z,path=[(0.0,x,y,0,z,th)]))
@@ -55,3 +55,20 @@ props=[P('giant_cookie_shared','c_sh',cx,cy,ps),P('giant_cookie_piece','c_p1',9.
 fr=[A(w,cx+4.9*math.cos(math.radians(ps+b)),cy+4.9*math.sin(math.radians(ps+b)),face(ps+b)) for w,b in (('mellow',0),('nubi',100),('tali',182),('moko',265))]
 tl=[T('K12_line18_wide',(6,0,5.5),78,7,30,fr),T('K13_shared_high',(cx,cy,1.5),20,38,15,fr),T('K14_shared_low',(cx,cy,2.2),-60,8,13,fr),T('K15_piece_close',(9.2,3.4,0.5),10,25,3.2,fr)]
 bake('cookieC',tl,props)
+# ---- R: the 3 s rolling clip (grey, 12 fps): the cookie rolls down the slope, turn counted along the ground ----
+N=36; FPS=12
+keys=H.roll_keys('slope',0.0,3.0,0.30,0.62,R,36,180)
+pr=[P('giant_cookie','c_roll',keys[0][1],keys[0][2],180,keys[0][4],roll='slope',path=keys)]
+c=H.line_xy('slope',0.47)
+tile=T('r',(c[0],c[1],5.0),-18,-3,36,[A('nubi',*on('slope',0.40,3.0))])
+bake('cookieR',[dict(tile,id='r%02d'%i) for i in range(N)],pr)
+d=json.load(open('bk/cookieR.json')); d['fps']=12
+for i,f in enumerate(d['frames']): f['t']=i/12; f['cut']=0
+json.dump(d,open('bk/cookieR.json','w'))
+# ---- M: measuring pictures (telephoto, level): Mellow's face from the front; Mellow and the bitten cookie from the side ----
+FPS=24
+props=[P('giant_cookie_bitten','c_bit',-1.6,-4.5,180)]
+fb=[A('mellow',-6.5,-4.5,-90)]
+tl=[T('M_front',(-6.5,-4.5,3.0),-90,0,8.0,fb,fov=8.0),T('M_side',(-4.0,-4.5,3.2),0,0,9.0,fb,fov=8.0)]
+bake('biteM',tl,props)
+print('ground z at mellow',H.ground_z(-6.5,-4.5),'at cookie',H.ground_z(-1.6,-4.5))

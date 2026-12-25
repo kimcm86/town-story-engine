@@ -13,7 +13,8 @@ from PIL import Image, ImageDraw
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "..", "bounce", "core"))
 import cookie_chips as C  # noqa: E402
 
-T, SS = 168, 3                 # tile size, oversampling
+STEP = int(os.environ.get('STEP', '10'))      # degrees between turns (30 missed a faint pair of eyes once: VP)
+T, SS = (112 if STEP < 30 else 168), 3        # tile size, oversampling
 DOUGH, EDGE, CRUMB, CHIP, GRASS = "#e3b06c", "#d9a25e", "#f3d9a4", "#5a3320", "#8fd27f"
 KIND = ((1.0, 0.86), (1.25, 0.72), (0.75, 0.675))      # half sizes in chip radii (as built)
 
@@ -60,16 +61,17 @@ def tile(chips, R, bites, outline, ang, mirror, grains):
 
 def main(out):
     Rb = 3.3
-    shared = C.bite(0.0, 1.25, 1.0) + C.bite(100.0, 0.8, 0.9) + C.bite(182.0, 0.8, 1.1) + C.bite(265.0, 0.8, 0.9)
+    shared = C.bite(0.0, **C.MELLOW_BITE) + C.bite(100.0, 0.8, 0.9) + C.bite(182.0, 0.8, 1.1) + C.bite(265.0, 0.8, 0.9)
     pr = 0.66
     rows = [("giant_cookie front", C.BIG_FRONT, Rb, (), None, False, C.grains(31, 16)),
             ("giant_cookie back", C.BIG_BACK, Rb, (), None, True, C.grains(32, 16)),
-            ("giant_cookie_bitten front", C.BIG_FRONT, Rb, C.bite(-4.0, 1.25, 1.0), None, False, C.grains(31, 16)),
-            ("giant_cookie_bitten back", C.BIG_BACK, Rb, C.bite(-4.0, 1.25, 1.0), None, True, C.grains(32, 16)),
+            ("giant_cookie_bitten front", C.BIG_FRONT, Rb, C.bite(C.BITTEN_ANG, **C.MELLOW_BITE), None, False, C.grains(31, 16)),
+            ("giant_cookie_bitten back", C.BIG_BACK, Rb, C.bite(C.BITTEN_ANG, **C.MELLOW_BITE), None, True, C.grains(32, 16)),
             ("giant_cookie_shared (top only)", C.BIG_FRONT, Rb, shared, None, False, C.grains(31, 16)),
             ("giant_cookie_piece (top only)", C.PIECE_FRONT, pr, [(pr * 1.15, 0.0, pr * 0.5), (-pr * 1.2, pr * 0.3, pr * 0.55)],
              C.piece_outline(), False, C.grains(33, 5, 0.5))]
-    S = Image.new("RGB", (12 * T, len(rows) * (T + 16)), "white")
+    NT = 360 // STEP
+    S = Image.new("RGB", (NT * T, len(rows) * (T + 16)), "white")
     d = ImageDraw.Draw(S)
     for ri, (name, chips, R, bites, outline, mirror, gr) in enumerate(rows):
         left = C.kept(chips, R, bites, outline)
@@ -77,9 +79,9 @@ def main(out):
         risks = C.face_risks(left)
         print("%-32s chips %2d  face rule: %s  judged and passed on the sheet: %s" % (
             name, len(left), [r for r in risks if r not in ok], [r for r in risks if r in ok]))
-        d.text((4, ri * (T + 16) + 2), "%s, turned 0..330 in steps of 30" % name, fill="black")
-        for ci in range(12):
-            S.paste(tile(left, R, bites, outline, ci * 30, mirror, gr), (ci * T, ri * (T + 16) + 16))
+        d.text((4, ri * (T + 16) + 2), "%s, turned in steps of %d degrees" % (name, STEP), fill="black")
+        for ci in range(NT):
+            S.paste(tile(left, R, bites, outline, ci * STEP, mirror, gr), (ci * T, ri * (T + 16) + 16))
     S.save(out, quality=92)
     print(out, S.size)
 
