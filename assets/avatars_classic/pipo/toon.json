@@ -1,0 +1,5 @@
+{
+ "_note": "Cartoon-look numbers for this friend (render/toonlib.py), read from the KIDS_AVATARS folder first. 2026-12-24: eye 1.0 (no ring under the eye), iris kept dark brown (the default came out light salmon).",
+ "all": {"iris": "#4A2E1C"},
+ "toon3d": {"eye": 1.0}
+}
