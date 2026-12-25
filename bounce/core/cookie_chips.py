@@ -25,9 +25,9 @@ BIG_FRONT = [
     # the crowded side (upper left): a clump of four sizes
     (-0.44, 0.36, _4, 0, 20), (-0.24, 0.50, _2, 2, 40), (-0.58, 0.16, _0, 1, 100), (-0.20, 0.27, _3, 1, 150),
     # off-centre in the middle: the biggest chip and a small one
-    (0.14, -0.10, _5 * 0.8, 0, 0), (0.30, 0.06, _1, 2, 15),
+    (0.14, -0.10, _5, 0, 0), (0.30, 0.06, _1, 2, 15),
     # the loose side: each the far twin of one above
-    (0.45, -0.50, _3, 2, 70), (0.55, 0.30, _4, 1, 120), (-0.10, -0.62, _2, 0, 0), (0.30, 0.60, _0, 0, 0),
+    (0.45, -0.50, _3, 2, 70), (-0.10, -0.62, _2, 0, 0), (0.30, 0.60, _0, 0, 0),
     (-0.66, -0.02, _1, 1, 10),
 ]
 BIG_BACK = [
@@ -42,7 +42,8 @@ BIG_BACK = [
 # asked for the big middle chip of the front to be 20% smaller. That makes it nearly the size of the two size-4
 # chips, so the rule names these three (pair, third) sets; they were looked at on the sheet and passed. Any OTHER
 # set the rule finds still stops the build.
-JUDGED_OK = {"BIG_FRONT": {(0, 4, 3), (0, 4, 9), (4, 7, 5)}}
+JUDGED_OK = {}       # EMPTY since 2026-12-25: the three sets waived for a smaller middle chip DID read as a face in
+# the K6 render (the rule had been right). Do not waive the rule on a flat sheet alone.
 
 # the hand piece (one face, R = 0.66): three chips of three sizes in one bent row, big to small (three in a
 # triangle read as two eyes and a mouth at some angle, whatever their sizes)

@@ -346,7 +346,7 @@ def _cookie_disc(k, R, T, bites=(), seed=3, chips=13, wobble=0.012, outline=None
 
     def crumb_u(j):                                               # where the crumb begins on the top face in a bite:
         a = 2 * math.pi * j / SEG                                 # softly uneven, not a knife-straight line
-        return 0.945 + 0.022 * math.sin(23 * a + ph[2]) + 0.014 * math.sin(41 * a + ph[3])
+        return 0.945 + 0.020 * math.sin(9 * a + ph[2]) + 0.010 * math.sin(15 * a + ph[3])     # slow, round waves (fast ones drew points)
 
     def rings(j):                                                 # rings run ALONG the colour borders, so the borders
         k0 = full[j] / max(out[j][0], 1e-6)                       # are smooth wavy lines, not steps of faces
