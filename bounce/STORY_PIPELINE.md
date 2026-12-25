@@ -616,6 +616,26 @@ which stays for the videos that already use it. Report and pictures: `studio/rev
 - Reports: `studio/reviews/character-cast4.md`, `character-cast5.md`, `character-review-cast4-cast5.md`,
   `copyright-cast4-cast5.md`.
 
+### The green hill: `kids_hill` and `kids_hill_sea` (2026-12-24)
+
+One hill in the meadow's world, for stories that need a real slope. The ground is not flat: read every height from
+`bounce/core/hillmap.py` (pure python, no Blender): `hillmap.ground_z(x, y)` is exactly the drawn grass.
+
+- **Where things are** (studs; +x is screen left for the default camera): the flat foot round the origin with the
+  big tree at (-9, -10); the long slope from (12, 0) up to (96, 0, z 22.1), 84 long, 15 degrees; the sandy ridge
+  path from (96, 0) to (162, -12, z 27.2) with flowers on both sides; the round hilltop at (180, -14, z 31.3); the
+  mushroom house at (56, -64). Named spots: `hillmap.places()` (also json `"places"`).
+- **Walking lines:** `hillmap.line_xy("slope", t)` (top to foot), `"ridge"` (slope top to below the summit),
+  `"spine"` (foot to summit), t from 0 to 1, each returns (x, y, z). `hillmap.slope_deg(x, y)` gives the steepness
+  and the downhill direction (for tipping a rolling prop).
+- **Standing and walking on it:** put a friend's floor at `ground_z` of where it stands (the `climb` verb, `"to": z`). A
+  walk with `climb` goes to the end height in a straight line: fine on the slope's straight middle and on the
+  ridge, wrong on the curved foot and near the top (the feet sink or float by up to about a stud). There, cut
+  the walk into shorter `climb` steps. Reading `ground_z` every frame is the motion team's to add.
+- **Kept free:** nothing stands within 7 studs of the spine or on the foot; only low grass and flowers out to 16.
+- **Sea:** `"set": "kids_hill_sea"` is the same hill with a strip of sea on the -y side (seen from the ridge and
+  the top). A film that shows the sea uses that set name in every beat: the far blue hills differ there.
+
 ### Sled: sitting on a moving prop, pulling it, walking up a hill (2026-12-22)
 
 Three opt-in plan features, made for the `sled` prop on `kids_snow_hill`. A plan that does not use them builds

@@ -9,6 +9,8 @@
 | kids_meadow | 초원, 버섯집, 가지 있는 나무, 놀이터, 움직이는 풀·구름·나비 (2026-12-22 새로 만듦) | 승인 (새 모습 2026-12-22 승인) | one_cookie, nubi_ball, mellow_race |
 | kids_snow_hill | 눈 언덕, 둥근 눈 집, 썰매 비탈, 눈 모자 나무 (기획서: briefs/kids_snow_hill.md) | 승인 (2026-12-21) | - |
 | kids_track | 운동장 4줄 타원 트랙 (출발선 y 0, 결승선 y 64), 풍선 아치, 벤치, 깃발 줄, 움직이는 풀·나무·구름 (briefs/kids_track.md) | 제작 (검수 전, 2026-12-22) | - |
+| kids_hill | 초록 언덕 하나: 긴 풀 비탈(84, 15도), 등성이 꽃길, 꼭대기 전망, 비탈 아래 큰 나무, 겹겹의 언덕, 버섯집. kids_meadow와 같은 세상. 땅 높이는 `bounce/core/hillmap.py` `ground_z(x, y)` (briefs/kids_hill.md, 2026-12-24) | 제작 (검수 전, 2026-12-24) | giant_cookie, walking_rock (예정) |
+| kids_hill_sea | kids_hill과 같은 언덕 + −y 쪽 멀리 바다 한 줄기(반짝임, 먼 섬). 바다가 나오는 편은 처음부터 끝까지 이 이름 | 제작 (검수 전, 2026-12-24) | little_cloud (예정) |
 | kids_beach | 얕은 바닷가, 모래, 파라솔, 둥근 오두막 (briefs/kids_beach.md) | 기획 | - |
 | kids_bedroom | 실내 잠자리 방, 침대, 달 창, 등, 깔개 (briefs/kids_bedroom.md) | 기획 | - |
 
@@ -41,6 +43,10 @@ plan.json의 beat에 `"fx": [{"type": "snow", "amount": "light"}]` 한 줄. 쓰�
 | remote_floor | (0.4, 1.3, 0.18) |  |  | 승인(기존) |
 | cookie | (0.6, 0.6, 0.15) | O | O | 승인(기존) |
 | big_cookie | (1.25, 1.25, 0.2) | O | O | 승인(기존) |
+| giant_cookie | (6.6, 0.9, 6.6) |  | O | 제작 (검수 전, 2026-12-25). 테두리로 서서 구름: `roll_r` 3.3. 기획서 `briefs/giant_cookie.md` |
+| giant_cookie_bitten | (6.6, 0.9, 6.6) |  | O | 제작 (검수 전). 멜로우 한입 |
+| giant_cookie_shared | (6.8, 6.8, 0.95) |  | O | 제작 (검수 전). 눕힌 것, 한입 넷 |
+| giant_cookie_piece | (1.2, 1.2, 0.45) | O | O | 제작 (검수 전). 손에 드는 조각 |
 | cookie_piece | (0.6, 0.85, 0.2) | O | O | 승인(기존) |
 | cookie_pieces | (1.6, 1.6, 0.2) | O | O | 승인(기존) |
 | pizza_slice | (1.0, 1.4, 0.15) | O |  | 승인(기존) |

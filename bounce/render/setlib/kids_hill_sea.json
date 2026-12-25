@@ -1,0 +1,77 @@
+{
+ "use": "kids style: the green hill (kids_hill) with a far strip of sea on the -y side, seen from the ridge and the hilltop: rainbow over the sea, big view",
+ "look": "kids",
+ "surface": "grass",
+ "ambience": null,
+ "stage": [
+  -10,
+  -6,
+  10,
+  6
+ ],
+ "lanes": [],
+ "spots": [],
+ "motion": "sway, clouds, butterflies, chimney smoke; off: plan \"set_motion\": false or SET_MOTION=0",
+ "places": {
+  "foot": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "rest": [
+   -6.0,
+   -4.5,
+   0.0
+  ],
+  "tree": [
+   -9.0,
+   -10.0,
+   0.0
+  ],
+  "slope_foot": [
+   14.0,
+   0.0,
+   0.23
+  ],
+  "slope_mid": [
+   55.0,
+   0.75,
+   10.67
+  ],
+  "slope_top": [
+   96.0,
+   0.0,
+   22.2
+  ],
+  "ridge_a": [
+   112.0,
+   -3.0,
+   23.55
+  ],
+  "ridge_mid": [
+   128.0,
+   -6.0,
+   23.04
+  ],
+  "ridge_b": [
+   162.0,
+   -12.0,
+   27.17
+  ],
+  "top": [
+   180.0,
+   -14.0,
+   31.33
+  ],
+  "house_door": [
+   120.2,
+   -56.0,
+   13.7
+  ]
+ },
+ "lines": {
+  "slope": "hillmap.line_xy('slope', t): top (96, 0, 22.2) -> foot (12, 0, 0), 84 studs",
+  "ridge": "hillmap.line_xy('ridge', t): (96, 0) -> (162, -12), 67 studs, the sandy flower path"
+ },
+ "notes": "the ground is a real hill: a friend's height comes from bounce/core/hillmap.py ground_z(x, y) (pure python). The engine's 'climb' verb takes the height at the end of a walk and goes there in a straight line: on the curved foot of the slope ask for more than one 'climb' step, or have the motion team read ground_z every frame."
+}

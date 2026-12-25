@@ -63,9 +63,21 @@ PROPS = {
     # lowest point (0 = on the ground, also in the air: z = the gap under the ball). "pivot" = the point a path
     # turns the prop about (its centre), so it never swings around its bottom. "roll_r" = the rolling radius: a
     # plan prop with "roll": true turns by the distance it travels (one turn per 2 * pi * roll_r, about the axis
-    # across its way; path yaw / pitch are then not used).
+    # across its way; path yaw / pitch are then not used). "roll": "slope" (the giant cookie on kids_hill) counts
+    # the way ALONG the tilted ground, so the wheel does not slip on a hill.
     "soccer_ball":  dict(size=(1.3, 1.3, 1.3), pivot=(0.0, 0.0, 0.65), roll_r=0.65),
     "soccer_ball_old": dict(size=(1.3, 1.3, 1.3), pivot=(0.0, 0.0, 0.65), roll_r=0.65),
+    # the giant cookie (2026-12-25). giant_cookie / _bitten stand on the rim: root = the lowest point of the rim, the
+    # disc is in the x-z plane (axis y) and rolls along its own x: set "yaw" so x points down the way, "roll": true.
+    # On a slope the path z must come from hillmap.wheel_pos (the rim touches the tilted ground, not the point below).
+    "giant_cookie":        dict(size=(6.6, 0.9, 6.6), pivot=(0.0, 0.0, 3.3), roll_r=3.3),
+    "giant_cookie_bitten": dict(size=(6.6, 0.9, 6.6), pivot=(0.0, 0.0, 3.3), roll_r=3.3),
+    "giant_cookie_shared": dict(size=(6.8, 6.8, 0.95)),
+    # the piece LIES ON the hand: arm forward and a little down, the piece level on top of the fist and reaching
+    # past it (the hand is seen under it from the front and the side; held at the hip it pressed into the shorts,
+    # VP 2026-12-25). Same fist point as big_cookie / ball. z -0.8: back on the palm (at -1.15 only its near end lay on the fingertips).
+    "giant_cookie_piece":  dict(size=(1.2, 1.2, 0.45), hand=True, grip=(0.0, 0.2, -0.8), hold_rot=(-90.0, 0.0, 0.0),
+                                hold_pose={"rarm.swing": 72, "rarm.raise": 6}),
     "big_tree":     dict(size=(4.8, 4.8, 8.0)),
     "cereal_bowl":  dict(size=(1.6, 1.6, 0.7)),
     "wedding_arch": dict(size=(8.0, 1.0, 7.8)),
@@ -219,7 +231,7 @@ def pivot(name):
     return tuple(PROPS.get(name, {}).get("pivot", (0.0, 0.0, 0.0)))
 
 
-def roll_path(keys, r, fps=24):
+def roll_path(keys, r, fps=24, slope=False):
     """Rolling without slipping. keys [(t, x, y, yaw, z[, ...]), ...] -> one key per frame
     [(t, x, y, z, (qw, qx, qy, qz))]: the turn (a quaternion) grows by distance / r about the level axis across the
     way travelled, on the ground and in the air (a bouncing ball keeps its spin)."""
@@ -244,7 +256,9 @@ def roll_path(keys, r, fps=24):
             dx, dy = x - prev[0], y - prev[1]
             d = math.hypot(dx, dy)
             if d > 1e-9:
-                h = d / r / 2
+                # slope: the wheel stays on a tilted ground, so it turns by the way along the ground (up and down
+                # counted). Not for a ball that also bounces: there the height is flight, not ground.
+                h = (math.sqrt(d * d + (z - prev[2]) ** 2) if slope else d) / r / 2
                 s = math.sin(h) / d
                 w2, x2, y2, z2 = math.cos(h), -dy * s, dx * s, 0.0          # axis = up x direction
                 w1, x1, y1, z1 = q
@@ -252,7 +266,7 @@ def roll_path(keys, r, fps=24):
                      w2 * y1 - x2 * z1 + y2 * w1 + z2 * x1, w2 * z1 + x2 * y1 - y2 * x1 + z2 * w1)
                 n = math.sqrt(sum(v * v for v in q))
                 q = tuple(v / n for v in q)
-        prev = (x, y)
+        prev = (x, y, z)
         out.append((f / fps, x, y, z, q))
     return out
 

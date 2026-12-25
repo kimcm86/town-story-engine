@@ -1351,7 +1351,7 @@ def build_beat(plan, i):
                       yaw=pr.get("yaw", 0), scale=pr.get("scale", 1.0),
                       size=tuple(v * pr.get("scale", 1.0) for v in propinfo.size(pr["prop"])))
             if pr.get("roll"):          # a ball: turns by the distance its path travels (propinfo "roll_r")
-                lp["roll"] = True
+                lp["roll"] = pr["roll"]         # true, or "slope" (a wheel on a hill: sets.py)
             if pr.get("path"):          # moving prop: [[t, x, y, yaw(, z, pitch, scale)], ...], t = seconds or "wN"
                 lp["path"] = [tuple([at(k[0]) if isinstance(k[0], str) else at(k[0])] + [float(v) for v in k[1:]])
                               for k in pr["path"]]
