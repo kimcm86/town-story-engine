@@ -1,6 +1,6 @@
 # 1편 올리기 묶음: 멜로우 달리기 (mellow_race2)
 
-## 제목 (하나만 고르기)
+## 제목 (대표님이 1번으로 정함, 2026-12-25)
 1. Slow or Fast, We Finish Together! 🏁 (추천)
 2. Mellow Is Slow... But Mellow Waits 💚
 3. The Little Animal Race | Kind Friends Story
