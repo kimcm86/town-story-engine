@@ -464,7 +464,7 @@ B(8, dict(GRP),
   feel="이제 아무도 못 타...", act_ko="셋이 나란히 서서 멀리 간 썰매를 본다. 한숨과 함께 어깨가 툭 처진다")
 
 # ---- 9 Pipo sits down and feels sad.
-HANDS = dict(left=["pipo", -0.2, 0.62, -0.62], right=["pipo", 0.2, 0.62, -0.62])      # in the lap
+HANDS = dict(left=["pipo", -0.34, 0.86, -0.50], right=["pipo", 0.34, 0.86, -0.50])      # in the lap, ON the belly
 SAD = {"torso_pitch": [[0, 0], [0.5, 9]], "head_nod": [[0, 0], [0.5, 15]]}
 B(9, dict(GRP),
   [F("pipo", "sad"), {"who": "pipo", "do": "sit", "on": "floor", "at": wt(9, 1) - 0.12, "face": "sad"},
@@ -479,7 +479,7 @@ B(9, dict(GRP),
 P10 = GRP["pipo"][:2]
 T10 = loc(P10, CAM, 2.68, 0.05) + [CAM + 12]          # half a step beside pipo, turned to them, face three-quarters to us
 M10 = loc(P10, CAM, 6.0, -1.3) + [CAM + 22]
-d1, m1 = talk("tavi", 0, wt(10, 2) + 0.05, "says: Sorry, Pipo", rest="concern")
+d1, m1 = talk("tavi", 0, 0.86, "says: Sorry, Pipo", rest="concern")      # "Pipo" ends at 21.93 s in the corrected voice (captions.json)
 d2, m2 = talk("tavi", wt(10, 4), wt(10, 6) + 0.42, "says: You go first")
 up, RISE = wt(10, 6) - 0.02, 0.5                    # the hand is offered, taken (0.35 s before), then both come up together
 JOIN = 1.42
