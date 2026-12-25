@@ -334,7 +334,9 @@ def tori():
     hc, hr = (0, -0.3, 3.56), (1.2, 0.95, 1.02)
     S, tips = [K.ell(hc, hr, part="Head", k=0.08),
                K.ell((0, -0.12, 3.12), (1.2, 0.72, 0.66), part="Head", k=0.1)], []          # the ruff behind the cheeks
-    for n in fib(86):
+    for i, n in enumerate(fib(86)):
+        if K.FR and i == 51:                         # own body: it sat on a spine of the face ring (a double bump from the
+            n = np.array([-0.9771, -0.16, -0.14])    # side); moved back into the empty patch beside it
         if n[1] < 0.2 and n[2] > -0.42:
             tip = on_ell(hc, hr, n, 1.0) + n * 0.3
             S.append(K.cone(on_ell(hc, hr, n, 0.82), tip, 0.2, 0.05, part="Head", k=0.05))
