@@ -25,22 +25,28 @@ BIG_FRONT = [
     # the crowded side (upper left): a clump of four sizes
     (-0.44, 0.36, _4, 0, 20), (-0.24, 0.50, _2, 2, 40), (-0.58, 0.16, _0, 1, 100), (-0.20, 0.27, _3, 1, 150),
     # off-centre in the middle: the biggest chip and a small one
-    (0.14, -0.10, _5, 0, 0), (0.30, 0.06, _1, 2, 15),
+    (0.14, -0.10, _5 * 0.8, 0, 0), (0.30, 0.06, _1, 2, 15),
     # the loose side: each the far twin of one above
     (0.45, -0.50, _3, 2, 70), (0.55, 0.30, _4, 1, 120), (-0.10, -0.62, _2, 0, 0), (0.30, 0.60, _0, 0, 0),
-    (-0.55, -0.40, _1, 1, 10),
+    (-0.66, -0.02, _1, 1, 10),
 ]
 BIG_BACK = [
     # the crowded side (lower right)
-    (0.36, -0.44, _5, 1, 60), (0.56, -0.26, _1, 0, 0), (0.14, -0.34, _3, 2, 30), (0.50, -0.60, _0, 1, 160),
+    (0.36, -0.44, _5, 1, 60), (0.56, -0.26, _1, 0, 0), (0.14, -0.34, _3, 2, 30),
     # off-centre in the middle
     (-0.14, 0.10, _4, 2, 80),
     # the loose side
-    (-0.30, 0.58, _1, 1, 40), (-0.56, 0.26, _3, 0, 0), (0.10, 0.62, _0, 2, 0), (-0.52, -0.46, _2, 0, 130), (0.32, 0.50, _2, 1, 20),
+    (-0.30, 0.58, _1, 1, 40), (-0.56, 0.26, _3, 0, 0), (0.10, 0.62, _0, 2, 0), (-0.70, 0.10, _2, 0, 130), (0.32, 0.50, _2, 1, 20),
 ]
+# The rule is loosened HERE, not the placement (coordinator, 2026-12-25): a second person judged the flat sheet and
+# asked for the big middle chip of the front to be 20% smaller. That makes it nearly the size of the two size-4
+# chips, so the rule names these three (pair, third) sets; they were looked at on the sheet and passed. Any OTHER
+# set the rule finds still stops the build.
+JUDGED_OK = {"BIG_FRONT": {(0, 4, 3), (0, 4, 9), (4, 7, 5)}}
+
 # the hand piece (one face, R = 0.66): three chips of three sizes in one bent row, big to small (three in a
 # triangle read as two eyes and a mouth at some angle, whatever their sizes)
-PIECE_FRONT = [(-0.24, 0.06, 0.24, 0, 30), (0.10, 0.22, 0.12, 2, 60), (0.30, 0.36, 0.06, 0, 0)]
+PIECE_FRONT = [(-0.24, 0.06, 0.19, 0, 30), (0.10, 0.22, 0.12, 2, 60), (0.36, -0.21, 0.06, 0, 0)]
 
 # very shallow dents (x, y, radius, depth as a part of the thickness): shading only, all of different sizes
 DENTS_FRONT = [(0.34, 0.28, 0.16, 0.030), (-0.10, -0.34, 0.22, 0.024), (-0.42, -0.14, 0.12, 0.034), (0.44, -0.08, 0.10, 0.026)]
@@ -125,6 +131,6 @@ def check():
     """Raise if a hand-placed chip set breaks the face rule (called by the builders: a later edit of the tables
     cannot slip a face in unseen)."""
     for name, chips in (("BIG_FRONT", BIG_FRONT), ("BIG_BACK", BIG_BACK), ("PIECE_FRONT", PIECE_FRONT)):
-        bad = face_risks(chips)
+        bad = [b for b in face_risks(chips) if b not in JUDGED_OK.get(name, ())]
         if bad:
             raise ValueError("cookie_chips.%s: face risk at chips %s (see face_risks)" % (name, bad[:3]))

@@ -73,7 +73,10 @@ def main(out):
     d = ImageDraw.Draw(S)
     for ri, (name, chips, R, bites, outline, mirror, gr) in enumerate(rows):
         left = C.kept(chips, R, bites, outline)
-        print("%-32s chips %2d  face rule: %s" % (name, len(left), C.face_risks(left)))
+        ok = C.JUDGED_OK.get("BIG_FRONT", ()) if chips is C.BIG_FRONT and len(left) == len(chips) else ()
+        risks = C.face_risks(left)
+        print("%-32s chips %2d  face rule: %s  judged and passed on the sheet: %s" % (
+            name, len(left), [r for r in risks if r not in ok], [r for r in risks if r in ok]))
         d.text((4, ri * (T + 16) + 2), "%s, turned 0..330 in steps of 30" % name, fill="black")
         for ci in range(12):
             S.paste(tile(left, R, bites, outline, ci * 30, mirror, gr), (ci * T, ri * (T + 16) + 16))
