@@ -107,14 +107,13 @@ else:
             front.z = 0
             front.normalize()
             if os.environ.get("SOLVE"):
-                a = (mouth - fist - Vector((0, 0, float(os.environ.get("ON", 0.2)))))      # it lies ON the fist
-                D = a.length
-                a.normalize()
                 tilt = math.radians(float(os.environ.get("TILT", 38)))
                 n = Vector((0, 0, math.cos(tilt))) + front * math.sin(tilt)
+                a = (mouth - fist - n * float(os.environ.get("ON", 0.22)))      # it lies ON the fist (the fist is under and behind it)
+                a.normalize()
                 n = (n - a * n.dot(a)).normalized()
                 y = n.cross(a)
-                c = mouth - a * (0.66 - float(os.environ.get("IN", 0.16))) - n * 0.2
+                c = mouth - a * (0.66 - float(os.environ.get("IN", 0.16))) - n * float(os.environ.get("LIP", 0.12))
                 M = Matrix((a, y, n)).transposed().to_4x4()
                 M.translation = c
                 L = Mp.inverted() @ M

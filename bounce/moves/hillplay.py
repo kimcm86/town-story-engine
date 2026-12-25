@@ -19,8 +19,8 @@ import anim  # noqa: E402
 import hillmap as H  # noqa: E402
 
 LEGS = (("Left Leg", "lleg"), ("Right Leg", "rleg"))
-SIT = dict(mellow=0.33, tori=0.28, nubi=0.25, somi=0.21)      # seat over the ground in the engine's sit (measured on the
-SIT_LEG = dict(mellow=12.0, tori=12.0, nubi=10.0, somi=14.0)  # meshes, tools: reviews/giant_cookie/meas.py); legs up again
+SIT = dict(mellow=0.26, tori=0.14, nubi=0.29, somi=0.09)      # seat over the ground in the engine's sit (measured on the
+SIT_LEG = dict(mellow=10.0, tori=6.0, nubi=9.0, somi=-4.0)  # meshes, tools: reviews/giant_cookie/meas.py); legs up again
 BACK = 0.55            # share of the hill's tilt the RUNNING body takes over (0 = hips straight over the feet)
 DROP = 0.06            # the hips ride this much lower than on flat ground, at 17 degrees (0.11 when the friend stands across the hill)
 

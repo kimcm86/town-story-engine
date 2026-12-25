@@ -183,15 +183,17 @@ def _hand_item(kind, arm, who=None):
         import proplib
         sys.path.insert(0, os.path.join(os.path.dirname(HERE), "core"))
         import propinfo
-        loc, rot = propinfo.grip(kind)
+        loc, rot = propinfo.grip(kind, who)
+        own = who in propinfo.PROPS.get(kind, {}).get("grip_by", {})      # measured on this very friend
         zmin = min(c[2] for c in arm.bound_box)          # fist end along the arm (-z); Roblox arms: -1.0
-        if zmin > -0.9:                                  # short (kids) arms: keep the item at the fist
+        if zmin > -0.9 and not own:                                  # short (kids) arms: keep the item at the fist
             loc = (loc[0], loc[1], zmin + (loc[2] + 1.0) * 0.55)
         print("[hand]", arm.name, kind, "zmin %.2f" % zmin, "loc", tuple(round(v, 2) for v in loc))
         root = proplib.build(kind, parent=arm)
         k_ = SIZES.get(who, 1.0)
         if k_ != 1.0:                                    # a bigger / smaller friend ("heights"): the item keeps
-            loc = (loc[0] / k_, loc[1] / k_, zmin + (loc[2] - zmin) / k_)    # its own size, on the fist
+            if not own:
+                loc = (loc[0] / k_, loc[1] / k_, zmin + (loc[2] - zmin) / k_)    # its own size, on the fist
             root.scale = (1.0 / k_,) * 3
         root.location = loc
         root.rotation_euler = tuple(math.radians(a) for a in rot)
