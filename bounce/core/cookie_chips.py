@@ -65,9 +65,17 @@ def grains(seed, n, rmax=0.80):
     return out
 
 
-def bite(ang, width=1.0, depth=1.0, R=3.3):
+# Mellow's one big bite (2026-12-25, VP decision 2 on the film's grey 1): about 60% of the first one's height (2.14
+# studs instead of 3.55: the first looked like a crash, not a mouthful), still five tooth scoops. On the standing
+# cookie its middle is at Mellow's mouth (2.8 up when Mellow stands on the same ground), top 3.87 = under the brows
+# (4.0), bottom 1.73. The same bite is the first one of the shared cookie, so the two match on a cut.
+MELLOW_BITE = dict(width=0.74, depth=1.0, n=5)
+BITTEN_ANG = -8.7              # rim angle of the bite on the standing cookie: its middle 2.8 above the ground
+
+
+def bite(ang, width=1.0, depth=1.0, R=3.3, n=None):
     """One mouthful at rim angle ang (deg): a row of round tooth scoops (centre x, y, radius) that follow the rim."""
-    n = 5 if width >= 0.9 else 3
+    n = n or (5 if width >= 0.9 else 3)
     out = []
     for i in range(n):
         u = i - (n - 1) / 2

@@ -513,13 +513,13 @@ def giant_cookie(k):
 def giant_cookie_bitten(k):
     """The same cookie after Mellow's CHOMP: one mouthful out of the leading (+x) rim at mouth height. Same chips
     as giant_cookie, so it can replace it on a cut."""
-    _big_cookie(k, bites=CC.bite(-4.0, 1.25, 1.0))
+    _big_cookie(k, bites=CC.bite(CC.BITTEN_ANG, **CC.MELLOW_BITE))
 
 
 def giant_cookie_shared(k):
     """The cookie lying on the grass for the munching at the end: Mellow's big bite (+x) and three friend-size
     bites round the rim, one for each friend who sits there, and a few still crumbs."""
-    bites = CC.bite(0.0, 1.25, 1.0) + CC.bite(100.0, 0.8, 0.9) + CC.bite(182.0, 0.8, 1.1) + CC.bite(265.0, 0.8, 0.9)
+    bites = CC.bite(0.0, **CC.MELLOW_BITE) + CC.bite(100.0, 0.8, 0.9) + CC.bite(182.0, 0.8, 1.1) + CC.bite(265.0, 0.8, 0.9)
     _big_cookie(k, bites=bites, up=False, both=False)
     R = COOKIE_R
     _cookie_crumbs(k, [(R * 1.0 * math.cos(math.radians(a)), R * 1.0 * math.sin(math.radians(a))) for a in (0, 100, 182, 265)], seed=4)
