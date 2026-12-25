@@ -155,6 +155,13 @@ PROPS = {
     # snowman (2026-12-22): two balls, face toward +y, 4.53 tall. A second, smaller one: "scale": 0.8 on the plan
     # prop entry. Stand white friends (sori, somi, nubi) 2+ studs away; next to it a warm-coloured friend reads best.
     "snowman":      dict(size=(2.9, 2.9, 4.53)),
+    # s14_snow (2026-12-25): WORLD-SPACE snow dressing for one shot of one_sled (S14: beat 11 and the first 16 frames
+    # of beat 12, "hide": 0.667). pos [0, 0, 0], yaw 0, kids_snow_hill only. Low mounds and old footprints on the
+    # near flank of the sled hill, three far peaks at x -120. size = the near pieces (the peaks are scenery).
+    "s14_snow":     dict(size=(9.0, 11.0, 0.7)),
+    # s15_track_cap (2026-12-25): world-space, one shot (S15 = beat 12 from frame 16, "show": 0.667): the sled track
+    # carried over the hilltop so its square end does not fold against the sky. pos [0, 0, 0], yaw 0.
+    "s15_track_cap": dict(size=(3.0, 9.5, 0.3)),
     "umbrella_down": dict(size=(2.9, 2.9, 2.9)),          # not reviewed: do not use in a video (catalog)
 }
 for _c in ("red", "blue"):                                # moving seat + two ropes, origin at the top bar;

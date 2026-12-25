@@ -787,5 +787,15 @@ B(19, {w: [*R, YR] for w in RIDE}, do19,
 
 plan = {"cast": {w: w for w in ALL}, "heights": True, "acting": True, "motion": "smooth", "look": "toon3d",
         "title": "One Sled, Three Friends", "arm_table": True, "beats": beats}
+# S14 snow dressing (2026-12-25, props maker): the scenic wide only = beat 11 and the first 16 frames of beat 12.
+# World-space prop (proplib s14_snow): low mounds, old footprints, far peaks. Other beats and the set stay as they are.
+for _bi, _hide in ((11, None), (12, round(16 / 24, 4))):
+    _pr = dict(prop="s14_snow", name="s14_snow", pos=[0.0, 0.0, 0.0], yaw=0.0)
+    if _hide is not None:
+        _pr["hide"] = _hide
+    plan["beats"][_bi]["props"] = [q for q in plan["beats"][_bi].get("props", []) if q.get("name") != "s14_snow"] + [_pr]
+# S15 (beat 12 from frame 16): the sled track carried over the hilltop, so its square end does not fold on the skyline.
+plan["beats"][12]["props"] = [q for q in plan["beats"][12]["props"] if q.get("name") != "s15_cap"] + [
+    dict(prop="s15_track_cap", name="s15_cap", pos=[0.0, 0.0, 0.0], yaw=0.0, show=round(16 / 24, 4))]
 json.dump(plan, open(os.path.join(CLIP, "plan.json"), "w", encoding="utf8"), ensure_ascii=False, indent=1)
 print("beats", len(beats), "shots", N[0])
