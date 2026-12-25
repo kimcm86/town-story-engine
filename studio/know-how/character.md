@@ -170,3 +170,14 @@
 - Channel picture (five faces in a circle): the film scene only supplies the friends; bounce/render/profile_still.py places each head by a layout json (x, z, depth y, roll) with a straight-on far camera, hides the set and renders transparent, tools/profile5_sheet.py paints the pastel background. Friends that must show both eyes go in FRONT (larger y), the tall ones behind; at 48 px three-in-front/two-behind reads better than five in a row.
 - 경첩 입(K3D_HINGE) 친구의 얼굴 점·무늬는 입꼬리 옆 입술선 아래에 두지 않는다: 턱 가중치가 급하게 변해서 입을 벌리면 점이 길게 번진다(미소 아래 수염점 (0.22, 2.98) → 볼 쪽 (0.36, 3.14)로 옮김, 입술선 위는 움직이지 않음).
 - 수염점(입가 회색 점)은 어떤 친구에게도 그리지 않는다 (대표, 2026-12-25): 미소 자기 몸 모델에서 세 점 모두 삭제, 주둥이는 깨끗한 크림색. 수염·볼터치·코·입은 그대로.
+- (누비 귀, 2026-12-25) 귀가 뒤로 30도쯤 젖혀질 때 귀뿌리에 보이던 크림색 "이빨"의 정체: 귀에 가려져 있던 머리 살이, 뒤로 당겨져 살짝 꺼진 귀 살(최대 0.045) 위로 뚫고 나온 것. 고침: `tools/ear_tuck.py` (다 만든 모델에 마지막으로 한 번 돌림). 평소 귀에 가려진 머리 살만 0.05 까지 부드럽게 눌러 준다. 가중치와 색, 앞과 옆(80도까지)에서 보이는 평소 모습은 그대로다.
+- (누비 귀) 버린 방법: 이음 줄 옆 귀 가중치를 붙잡기(`pin`)는 이빨은 없어지지만 귀가 넓은 물갈퀴처럼 늘어나고 가장자리가 톱니가 된다. 그 자리를 귀 색으로 칠하면 귀가 앞으로 갈 때 볼 뒤에 갈색 얼룩이 보인다. 누비를 다시 굽으면 ear_tuck 을 꼭 다시 돌린다.
+
+## Film 3 friends (Tori, Somi; 2026-12-25)
+- `rim="wide"`: the eye ring reaches over the crumpled band of the socket cut (the "stitches" under the eyes), wide only below the eye.
+- `lid_tilt`: a straight upper lid slants inward (angry) when the head is lowered. 16 degrees the soft way keeps "determined" at nod 15 firm but friendly. Lower lids keep their own untilted frame.
+- `seat_in`: the engine grounds a seated friend on the corners of the part boxes, so round bodies float. Trim the boxes and measure seat and heels again.
+- Brows slide along the forehead (own frame). Check "scream" too: under a fringe a raised brow sinks in and breaks up; `brow_lean` leans the way up outward.
+- Eating: little elbow and an inward twist (swing 82-88, elbow 16-24, raise 15, twist 32-40). Elbow 62 puts the forearm into the cheek of all three.
+- Run body_overlap.py against the whole own-body cast BEFORE the pictures; it cost Tori and Somi a second body shape.
+- After a rebuild check the time stamps of the measurement files: a run that was cut off leaves the old numbers in place.

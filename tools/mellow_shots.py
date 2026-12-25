@@ -4,7 +4,8 @@
 
 pose: stand, arms<deg> (out to the sides), raise<deg> (forward and up), sit, run, and head moves joined with "+":
       turn<deg> (to the friend's left; negative = right), nod<deg> (down; negative = up), tilt<deg>
-      e.g. "stand+turn40", "arms90+nod20", "run+turn-40"
+      e.g. "stand+turn40", "arms90+nod20", "run+turn-40"; soft ears: earout<deg> (out from the head; negative = in),
+      earfb<deg> (to the front; negative = back)
 az:   camera turn (0 front, 38 three-quarter, 90 side, 180 back);  face: a name from blender/kids3d.py EXPR, or "blink"
 zoom: empty = the whole friend (4.8 x 7.4 studs) or "cx,cz,h" = a window h studs high centred there (close-ups)
 The poses turn the six plain joints only (as tools/body_types_render.py): for looking at seams, not for acting.
@@ -25,6 +26,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(
 import kids3d  # noqa: E402
 
 data = json.load(open(os.path.join(src, "avatar.json")))
+if "ear" in os.environ.get("SHOTS", ""):           # soft ears: the bones kids_joints adds (earout / earfb below)
+    kids3d.JOINTS = True
 rig = kids3d.load(src, name, data)
 z0 = rig["joints"]["Torso"].location.z
 for ob in bpy.data.objects:                        # HIDE=jumper: look at the skin under the clothes
@@ -103,6 +106,13 @@ def pose(kind):
         elif k.startswith("tilt"):
             hy += float(k[4:])
     j["Head"].rotation_euler = (R(hx), R(hy), R(hz))
+    eo = sum(float(k[6:]) for k in kind.split("+") if k.startswith("earout"))      # earout26: both ears out from the
+    ef = sum(float(k[5:]) for k in kind.split("+") if k.startswith("earfb"))       # head; earfb30: to the front (- back)
+    for fl in rig.get("flop") or []:
+        if "Ear" in fl["name"]:
+            from mathutils import Quaternion
+            sx = 1 if fl["root"].x > 0 else -1
+            fl["joint"].rotation_quaternion = Quaternion((1, 0, 0), R(ef)) @ Quaternion((0, 1, 0), R(-sx * eo))
 
 
 for s in os.environ["SHOTS"].split(";"):

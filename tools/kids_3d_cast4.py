@@ -325,15 +325,20 @@ def tori():
     # review loop 1 (it read as a human baby): a longer pointed snout with a big nose, spines that go on round the
     # face edge (a ruff, not a fringe), light-brown arms and legs
     cream, spine, paw, limb = "#F5DFC3", "#7E5840", "#A97F60", "#C69A78"
-    P = torso(0.7, 0.6) + skull(1.04, 0.95, 0.93)
-    P += [K.ell((0, 0.9, 3.08), (0.4, 0.7, 0.32), part="Head", k=0.22, tag="muzzle"),
-          K.ell((0, 1.5, 3.19), (0.18, 0.17, 0.16), part="Head", k=0.1, tag="muzzle")]
+    P = K.torso_of(torso(0.7, 0.6)) + skull(1.04, 0.95, 0.93)
+    sn = 0.1 if K.FR else 0.0                        # own body: the snout a touch shorter, so food in the hand reaches the mouth
+    P += [K.ell((0, 0.9 - sn / 2, 3.08), (0.4, 0.7 - sn / 2, 0.32), part="Head", k=0.22, tag="muzzle"),
+          K.ell((0, 1.5 - sn, 3.19), (0.18, 0.17, 0.16), part="Head", k=0.1, tag="muzzle")]
     # the spines are their own mesh (a "garment") with a matte material: on fur, the fuzz rim light turned every
     # spine that points at the camera into a pale ring
     hc, hr = (0, -0.3, 3.56), (1.2, 0.95, 1.02)
     S, tips = [K.ell(hc, hr, part="Head", k=0.08),
                K.ell((0, -0.12, 3.12), (1.2, 0.72, 0.66), part="Head", k=0.1)], []          # the ruff behind the cheeks
-    for n in fib(86):
+    for i, n in enumerate(fib(86)):
+        if K.FR and i == 51:                         # own body: it sat on a spine of the face ring (a double bump from the
+            n = np.array([-0.9771, -0.16, -0.14])    # side); moved back into the empty patch beside it
+        if K.FR and i == 55:                         # the same on the other side of the head
+            n = np.array([0.9114, -0.18, -0.37])
         if n[1] < 0.2 and n[2] > -0.42:
             tip = on_ell(hc, hr, n, 1.0) + n * 0.3
             S.append(K.cone(on_ell(hc, hr, n, 0.82), tip, 0.2, 0.05, part="Head", k=0.05))
@@ -342,12 +347,14 @@ def tori():
         a = math.radians(-133 + i * 19)
         if 62 < abs(math.degrees(a)) < 88:
             continue
-        t = math.radians(24)
+        if K.FR and abs(i - 7) == 7:                 # own body: the lowest two came through the jaw as two loose dots,
+            continue                                 # and the low ones point outward, not into the cheek
+        t = math.radians(6 if K.FR and abs(math.degrees(a)) > 88 else 24)
         n = np.array([math.sin(a) * math.cos(t), math.sin(t), math.cos(a) * math.cos(t)])
         tip = on_ell(hc, hr, n, 1.0) + n * 0.3
         S.append(K.cone(on_ell(hc, hr, n, 0.8), tip, 0.2, 0.05, part="Head", k=0.05))
         tips.append(paint(tip, (0.13, 0.13, 0.13), "#D9B48C", 0.05, head=True))
-    bc, br = (0, -0.28, 1.55), (0.8, 0.6, 0.86)
+    bc, br = ((0, -0.28, 1.5), (0.8, 0.6, 0.92)) if K.FR else ((0, -0.28, 1.55), (0.8, 0.6, 0.86))
     S.append(K.ell(bc, br, part="Torso", k=0.1))
     for n in fib(64):
         if n[1] < -0.22 and -0.8 < n[2] < 0.6:
@@ -357,7 +364,9 @@ def tori():
     spines = dict(name="spines", kind="spine", col=spine, over=[], vox=0.024, extra=S, paints=tips)
     for sx in (-1, 1):
         P.append(K.ell((sx * 0.99, 0.3, 3.78), (0.2, 0.12, 0.2), part="Head", col=paw, k=0.06, tag="ear"))
-    P += limbs(hand_col=paw, foot_col=paw, arm_col=limb, leg_col=limb, shoulder_col=limb) + K.neck(0.38)
+    P += limbs(hand_col=paw, foot_col=paw, arm_col=limb, leg_col=limb,
+               shoulder_col=cream if K.FR else limb)      # (own body: brown shoulder skin showed as two slits at the collar)
+    P += K.neck(0.38)
     paints = [paint((0, 0.55, 1.4), (0.5, 0.42, 0.6), "#FFF3E0", 0.08, 0.9)]
     paints += K.blush(0.84, 0.8, 3.12, "#FF8FA0", 0.5)
     for sx in (-1, 1):
@@ -370,14 +379,19 @@ def tori():
                          K.ell((0, 0.05, 2.64), (0.47, 0.47, 0.2), op="sub", k=0.04)] + sleeve_cuts(x0=1.12, x1=1.34),
                  paints=[pbox((0, 0, 0.8), (1.8, 1.6, 0.06), "#74C7AB")],
                  box=((-1.6, -1.1, 0.55), (1.6, 1.2, 2.8)))
+    sy, sh_ = (0.42, 0.48) if K.FR else (0.3, 0.6)   # own body: the straps end on the shoulders (a red speck showed at the back collar)
     apron = dict(name="apron", kind="cloth", col=berry, over=["torso"], thick=0.1,
                  region=[K.union(K.box((0, 0.6, 1.45), (0.5, 0.6, 0.55), 0.12), K.box((0, 0, 1.56), (1.2, 1.2, 0.07), 0.03),
-                                 K.box((0.27, 0.3, 2.2), (0.055, 0.6, 0.4), 0.02), K.box((-0.27, 0.3, 2.2), (0.055, 0.6, 0.4), 0.02),
+                                 K.box((0.27, sy, 2.2), (0.055, sh_, 0.4), 0.02), K.box((-0.27, sy, 2.2), (0.055, sh_, 0.4), 0.02),
                                  k=0.03, op="add")],
                  extra_after=[K.box((0, 0.74, 1.32), (0.25, 0.08, 0.15), 0.05, k=0.03)],
                  paints=[pbox((0, 0.86, 1.32), (0.27, 0.2, 0.17), "#FFF6EA"),
                          pbox((0, 0.6, 0.93), (0.6, 0.6, 0.04), "#FFF6EA")],
                  box=((-1.2, -1.0, 0.8), (1.2, 1.2, 2.7)))
+    if K.FR:
+        shirt["weights"], shirt["hide_skin"] = "skin", 0.03         # sleeves as mellow's jumper: move with the skin
+        apron["weights"], apron["vox"] = "skin", 0.02
+        shirt["not_with"] = apron["not_with"] = ["Left Leg", "Right Leg"]      # the hem stays on the tummy when a leg swings
     rigid = [dict(name="nose", pos=(0, 0, 3.21), on_surface=True, lift=-0.04, r=(0.19, 0.15, 0.16), col="#3A2620")]
     return dict(role="kids cast 4: hedgehog (careful, kind, loves snacks)", main=cream, surface="fur", prims=P,
                 paints=paints,
@@ -568,11 +582,17 @@ def pado():
 def somi():
     """Lamb: a cloud of white wool around a peach face and over the body, droopy ears, a lavender ribbon."""
     wool, face, hoof, pink = "#FFFAF0", "#F6D2BC", "#9A7466", "#F2A9B4"
-    P = torso(0.66, 0.56, col=wool)
-    tc, tr = (0, 0.02, 1.5), (0.7, 0.6, 0.78)
+    P = K.torso_of(torso(0.66, 0.56, col=wool))
+    for q in P:
+        q.col = K.lin(wool)
+    w_ = K.FR.get("wool", {}) if K.FR else {}                       # her own body: the wool is a cloud round the hips
+    tc, tr, (z0, z1), bob = (w_.get("c", (0, 0.02, 1.5)), w_.get("r", (0.7, 0.6, 0.78)), w_.get("z", (-0.86, 0.2)),
+                             w_.get("bob", 0.25))
+    if w_:
+        P.append(K.ell(tc, tr, part="Torso", col=wool, k=0.1, tag="wool"))
     for n in fib(46):                               # wool bobbles (CEO loop: only below the capelet)
-        if -0.86 < n[2] < 0.2:
-            P.append(K.ell(on_ell(tc, tr, n, 0.93), (0.25, 0.25, 0.25), part="Torso", col=wool, k=0.05, tag="wool"))
+        if z0 < n[2] < z1:
+            P.append(K.ell(on_ell(tc, tr, n, 0.93), (bob, bob, bob), part="Torso", col=wool, k=0.05, tag="wool"))
     P += skull(1.02, 0.94, 0.92)
     P.append(K.ell((0, 0.8, 3.08), (0.42, 0.36, 0.3), part="Head", k=0.22, tag="muzzle"))
     hc, hr = (0, -0.25, 3.6), (1.08, 0.9, 0.93)
@@ -584,12 +604,17 @@ def somi():
         P.append(K.ell((x, y, z), (0.27, 0.25, 0.25), part="Head", col=wool, k=0.05, tag="wool"))
     for sx in (-1, 1):
         P.append(K.ell((sx * 1.3, 0.2, 3.52), (0.38, 0.14, 0.2), rot=(0, sx * 22, 0), part="Head", k=0.1, tag="ear"))
-    P.append(K.ell((0, -0.74, 1.15), (0.25, 0.25, 0.25), part="Torso", col=wool, k=0.06, tag="tail"))
+    P.append(K.ell(w_.get("tail", (0, -0.74, 1.15)), (0.25, 0.25, 0.25), part="Torso", col=wool, k=0.06, tag="tail"))
     P += limbs(arm_r=0.215, leg_r=0.3, col=face, hand_col=hoof, foot_col=hoof, shoulder_col=wool)
     P += K.neck(0.38, col=wool)
     for sx in (-1, 1):                              # CEO loop: woolly cuffs at the wrists and ankles
-        P += [K.ell((sx * 1.15, 0.09, 1.38), (0.29, 0.29, 0.17), part=K.side(sx) + " Arm", col=wool, k=0.05, tag="cuff"),
-              K.ell((sx * 0.45, 0.03, 0.47), (0.38, 0.38, 0.19), part=K.side(sx) + " Leg", col=wool, k=0.05, tag="cuff")]
+        cw, cwr, ca, car = (1.15, 0.09, 1.38), (0.29, 0.29, 0.17), (0.45, 0.03, 0.47), (0.38, 0.38, 0.19)
+        if K.FR:                                    # they sit on her own wrists and ankles (same points as K.limbs)
+            l_ = K.FR["limbs"]
+            cw = (K.fv("sh_x") + l_["arm_out"] * l_["arm_len"], 0.09 * l_["arm_len"], K.fv("sh_z") - 0.86 * l_["arm_len"] + 0.05)
+            cwr, ca, car = (0.25, 0.25, 0.15), (l_["leg_x"], 0.02, 0.45), (0.3, 0.3, 0.165)
+        P += [K.ell((sx * cw[0], cw[1], cw[2]), cwr, part=K.side(sx) + " Arm", col=wool, k=0.05, tag="cuff"),
+              K.ell((sx * ca[0], ca[1], ca[2]), car, part=K.side(sx) + " Leg", col=wool, k=0.05, tag="cuff")]
     paints = K.blush(0.82, 0.82, 3.12, "#FF8FA0", 0.5)
     for sx in (-1, 1):
         paints.append(paint((sx * 1.32, 0.3, 3.5), (0.26, 0.1, 0.12), pink, 0.02, head=True, rot=(0, sx * 22, 0)))
@@ -608,8 +633,20 @@ def somi():
                 paints=[K.torus((0, 0.05, 2.5), 0.5, 0.07, scale=(1, 1, 1.4), op="paint", col="#9A7DD6", edge=0.012, part="Torso")]
                 + [paint((sx * 0.13, 0.58, 2.2 - 0.06 * (sx > 0)), (0.13, 0.13, 0.13), "#FFFAF0", 0.01) for sx in (-1, 1)],
                 box=((-1.7, -1.2, 1.1), (1.7, 1.3, 2.85)))
+    if K.FR:
+        cape["weights"], cape["hide_skin"] = "skin", 0.03
+        cape["region"] = cape["region"][1:]                         # the round cape cut left a sharp point under each arm:
+        l_ = K.FR["limbs"]                                          # soft short sleeves, cut square to the arm (part = arm:
+        for sx in (-1, 1):                                          # the cut turns with the arm that is meshed spread out)
+            sh = np.array([sx * K.fv("sh_x"), 0, K.fv("sh_z")])
+            d_ = np.array([sx * l_["arm_out"] * 0.55, 0.03, -0.46]) * l_["arm_len"]
+            cape["region"].append(K.cone(sh + d_ * 1.3, sh + d_ * 2.6, 0.36, 0.5, part=K.side(sx) + " Arm", op="sub", k=0.04))
     rigid = [dict(name="nose", pos=(0, 0, 3.2), on_surface=True, lift=-0.02, r=(0.095, 0.06, 0.065), col="#E88FA0",
                   rough=0.3)]
+    if K.FR:                                                        # clean edges: finer cloth, the pom-poms as their own balls
+        cape["vox"], cape["paints"], cape["extra_after"] = 0.02, [], []        # (painted, their edge was ragged)
+        rigid += [dict(name="pompom_%d" % (sx > 0), pos=(sx * 0.15, 0.6, 2.2 - 0.06 * (sx > 0)), on_surface=True, lift=0.11,
+                       r=(0.1, 0.09, 0.1), col="#FFFAF0", part="Torso", gloss=False, kind="fur") for sx in (-1, 1)]
     return dict(role="kids cast 4: woolly lamb (cuddly, shares everything)", main=face, surface="fur", prims=P,
                 paints=paints,
                 eyes=dict(x=0.5, z=3.56, r=0.29, iris="#7A68B8", lash="#5A4038"),
