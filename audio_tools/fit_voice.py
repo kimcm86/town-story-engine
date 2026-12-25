@@ -77,6 +77,9 @@ def main():
                         "-ar", str(SR), "-ac", "1", os.path.join(out, "_t.wav")], check=True)
         s = sf.read(os.path.join(out, "_t.wav"), dtype="float32")[0]
         s *= 0.12 / (np.sqrt(np.mean(s ** 2)) + 1e-9)                      # every sentence equally loud
+        from scipy.ndimage import gaussian_filter1d, minimum_filter1d       # one loud syllable must not stick out
+        g = np.minimum(1, 0.70 / np.maximum(abs(s), 1e-6))
+        s = (s * gaussian_filter1d(minimum_filter1d(g, int(.012 * SR)), .003 * SR)).astype(np.float32)
         i = int(T[a][0] * SR)
         s = s[: len(mix) - i]
         if only:                                                           # take the old sentence out first
