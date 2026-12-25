@@ -222,4 +222,6 @@ def sheet(fdir, out, fps, per=None, cols=6, w=180):
 
 def encode(fdir, mp4, fps):
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", str(fps), "-i", os.path.join(fdir, "%04d.png"),
-                    "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "17", "-preset", "medium", mp4], check=True)
+                    "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p",     # labelled HD colours: the
+                    "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv",   # same on every device
+                    "-c:v", "libx264", "-crf", "15", "-preset", "medium", mp4], check=True)
