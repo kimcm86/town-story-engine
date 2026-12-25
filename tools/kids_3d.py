@@ -1490,14 +1490,18 @@ def build(name):
         uvl.data.foreach_set("uv", uv[[l.vertex_index for l in ob.data.loops]].ravel())
         Lm = eframes[sx]
         Lf = np.array(Lm)
+        Lt = Lm                                    # "lid_tilt" (degrees): both lids rest turned a little the soft way (inner
+        if FR.get("lid_tilt"):                     # end up). Seen from above (head 15 down) the lid edge slants inward by
+            Lt = Lm @ Matrix.Rotation(math.radians(sx * FR["lid_tilt"]), 3, "Y")    # itself: happy looked stern, determined angry
         lframe = bpy.data.objects.new("lidframe_" + sd, None)
         col.objects.link(lframe)
-        lframe.parent, lframe.location, lframe.rotation_euler = att["Head"], c, Lm.to_euler()
+        lframe.parent, lframe.location, lframe.rotation_euler = att["Head"], c, Lt.to_euler()
         lframe.scale = (r, r * EFLAT, r)
         ob.parent = lframe
         # gaze: the iris sits near the middle of the lens, turned a little toward straight ahead (0 = along the
         # lens, 1 = exactly forward, which on a turned lens slides the iris far to one side)
-        ob.rotation_euler = Matrix.Identity(3).to_quaternion().slerp(Lm.inverted().to_quaternion(), e.get("gaze", 0.3)).to_euler()
+        ob.rotation_euler = (Lt.inverted().to_quaternion() @ Lm.to_quaternion()
+                             @ Matrix.Identity(3).to_quaternion().slerp(Lm.inverted().to_quaternion(), e.get("gaze", 0.3))).to_euler()
         for up in (1, -1):
             LV, LQ, LC = [], [], []
             for ro in (1.045, 1.015):
@@ -1525,7 +1529,7 @@ def build(name):
             LC = np.array([lash if is_l else LCc[i] * f_ for i, (is_l, f_) in enumerate(LC)])
             lid = new_obj("lid%s_%s" % ("U" if up > 0 else "D", sd), LV, np.array(LQ), col, m_lid)
             fix_normals(lid)
-            if up < 0 and FR.get("rim") == "low":
+            if up < 0 and FR.get("rim") in ("low", "wide"):
                 # film 2 friends: under their big eyes a wide strip of lower lid shows. Lit as a ball it read as a
                 # pouch ("eye bags"): light it almost like the flat face around it, and no darker edge.
                 ln0_ = LV / np.linalg.norm(LV, axis=1, keepdims=True)
@@ -1534,6 +1538,12 @@ def build(name):
                 LC = np.array([lash if is_l else LCc[i] for i, (is_l, f_) in enumerate(LC0)])
             set_attr(lid, LV * r + c, LC)
             lid.parent = lframe
+            if up < 0 and FR.get("lid_tilt"):       # only the upper lid is turned: the lower one keeps the plain frame
+                lframe2 = bpy.data.objects.new("lidlow_" + sd, None)
+                col.objects.link(lframe2)
+                lframe2.parent, lframe2.location, lframe2.rotation_euler = att["Head"], c, Lm.to_euler()
+                lframe2.scale = lframe.scale
+                lid.parent = lframe2
             lid.rotation_mode = "XYZ"
         # the shut eye: a patch of the face as it was before the socket was cut (so it blends in with no ring or
         # dome) with one soft curved lash line on it. blender/kids3d.py swaps it in when the lids meet.
@@ -1592,7 +1602,7 @@ def build(name):
         # close-ups). It lies on the face around the opening and rolls down into the socket onto the eye.
         NR = 96
         rdir = np.array([Lf[:, 0] * math.cos(2 * math.pi * i / NR) + Lf[:, 2] * math.sin(2 * math.pi * i / NR) for i in range(NR)])
-        rs_ = np.linspace(0.4, 1.35, 77)
+        rs_ = np.linspace(0.4, 1.6, 97) if FR.get("rim") == "wide" else np.linspace(0.4, 1.35, 77)
         allP = onto_face((c + rdir[:, None, :] * (rs_[None, :, None] * r)).reshape(-1, 3))
         qq = ((allP - c) @ Lf) / (1.10 * r * np.array([1, EFLAT, 1]))
         ins = (np.linalg.norm(qq, axis=1) < 1).reshape(NR, len(rs_))
@@ -1605,7 +1615,14 @@ def build(name):
         if FR.get("rim") == "low":                 # film 2 friends: a narrow, low ring. The wide proud one stood off their
             prof_ = [(-0.13, -0.09), (-0.10, -0.04), (-0.075, -0.005), (-0.05, 0.006), (-0.025, 0.01), (0.0, 0.011),   # faces and
                      (0.03, 0.009), (0.06, 0.005), (0.09, 0.0), (0.12, -0.01), (0.16, -0.03)]        # read as bags under the eyes
-        RP = np.array([c + rdir[i] * (rstar[i] + dr_) * r for dr_, _l in prof_ for i in range(NR)])
+        if FR.get("rim") == "wide":                # film 3 friends: as low, but reaching over the band where the body mesh is
+            prof_ = [(-0.13, -0.09), (-0.10, -0.04), (-0.075, -0.005), (-0.05, 0.006), (-0.025, 0.01), (0.01, 0.011),  # crumpled
+                     (0.08, 0.011), (0.16, 0.011), (0.25, 0.01), (0.3, -0.012), (0.34, -0.045)]     # by the socket cut (a row
+            #                                        of "stitches" showed under the eyes in close-ups), then diving in steeply
+        wd_ = np.ones(NR)                          # (wide only below the eye: beside and above, the two rings met on the forehead
+        if FR.get("rim") == "wide":                # as thin scratches)
+            wd_ = 1.0 - 0.55 * smoothstep(-0.55, 0.0, np.sin(2 * math.pi * np.arange(NR) / NR))
+        RP = np.array([c + rdir[i] * (rstar[i] + dr_ * (wd_[i] if dr_ > 0 else 1.0)) * r for dr_, _l in prof_ for i in range(NR)])
         RS0 = onto_face(RP)
         rn_ = grad(face_f, RS0)
         rn_ /= np.linalg.norm(rn_, axis=1, keepdims=True)
@@ -1664,6 +1681,18 @@ def build(name):
         brow.parent, brow.location = att["Head"], bp
         brow.rotation_mode = "XYZ"
         brow["base"] = [float(v) for v in bp]
+        if FR.get("rim") == "wide":                # film 3 friends: the brow slides up ALONG the forehead (its frame lies on it).
+            lean_ = math.radians(FR.get("brow_lean", 0.0))
+            fr_ = bpy.data.objects.new("browframe_" + sd, None)      # Lifted straight up it stood off the head like a small
+            col.objects.link(fr_)                                    # horn, seen from the side
+            fr_.parent, fr_.location, fr_.rotation_euler = att["Head"], bp, (
+                Matrix(Rm.tolist()) @ Matrix.Rotation(math.radians(sx * 8), 3, "Y")
+                @ Matrix.Rotation(-lean_, 3, "X")).to_euler()     # and rests a little softer
+            # brow_lean: the way up leans off the forehead, the brow itself does not (Somi's fringe of wool swallowed a raised brow)
+            brow.data.vertices.foreach_set("co", (BV @ np.array(Matrix.Rotation(lean_, 3, "X")).T).ravel())
+            brow.data.update()
+            fix_normals(brow)
+            brow.parent, brow.location, brow["base"] = fr_, (0, 0.025, 0), [0.0, 0.025, 0.0]
 
     # ---- nose and other rigid head/torso pieces
     for k, it in enumerate(spec.get("rigid", [])):
@@ -1818,6 +1847,12 @@ def build(name):
               boxes={pn: bbox(Wt[:, PARTS.index(pn)] > 0.5) for pn in PARTS},
               fist=[float(fist[0]), float(fist[1]), hz],
               face=dict(spec.get("face", {}), lid_scale=round(min(1.0, math.degrees(math.atan(1.0 / EMBED)) / 60.0), 3)))
+    if FR.get("seat_in"):                         # the engine rests a sitting friend on the corners of the part boxes. Round
+        sx_, sy_, sz_ = FR["seat_in"]             # legs and a round seat do not fill them: the friend hung in the air. So the
+        bs_ = av["boxes"]                         # boxes are this much smaller: legs in x and y (behind), the torso below
+        for pn in ("Left Leg", "Right Leg"):
+            bs_[pn] = [[bs_[pn][0][0] + sx_, bs_[pn][0][1] + sy_, bs_[pn][0][2]], [bs_[pn][1][0] - sx_] + list(bs_[pn][1][1:])]
+        bs_["Torso"][0][2] += sz_
     if hm:                                        # the engine keeps "close" on under the shut-mouth patch
         av["face"]["mouth"] = "hinge"
     if flaps:                                     # secondary-motion hooks: vertex group = bone name, child of "parent"
@@ -2038,6 +2073,28 @@ BODY = {
                    leg_x=0.38, ball=(0.23, 0.21, 0.22), ball_in=0.08, groove=False, spread=40),
         neck=dict(y0=0.0, z0=2.1, y1=0.04, z1=2.76, r0=0.33, r1=0.36),
         head=dict(shift=(0, 0, -0.15)), map=dict(wx=0.88, wy=0.9), rim="low"),
+    # ---- film 3 "Stop, Cookie, Stop!" (2026-12-25): two more, each unlike the eight above
+    # little sturdy block: small, broad shoulders as wide as the tummy, no waist, a low round seat, short legs, big feet;
+    # the arched spiny back behind; arms long enough to bring food to the long snout
+    "tori": dict(
+        sh_x=0.7, sh_z=1.94, hip_x=0.38, hip_z=0.7, head_z=2.3,
+        torso=[((0, -0.02, 1.36), (0.76, 0.58, 0.7), 0.1), ((0, 0.16, 1.24), (0.66, 0.5, 0.5), 0.25),
+               ((0, -0.04, 0.86), (0.52, 0.5, 0.36), 0.2),         # a low round seat: it rests on the ground when he sits
+               ((0, 0.0, 1.88), (0.66, 0.46, 0.44), 0.28)],
+        limbs=dict(arm_r=0.21, leg_r=0.29, hand=(0.22, 0.25, 0.24), foot=(0.34, 0.46, 0.19), arm_len=1.18, arm_out=0.46,
+                   leg_x=0.43, ball=(0.25, 0.23, 0.24), ball_in=0.08, groove=False, spread=45),
+        neck=dict(y0=0.0, z0=2.0, y1=0.04, z1=2.62, r0=0.38, r1=0.41),
+        head=dict(scale=0.95, shift=(0, 0, -0.27)), map=dict(wx=1.03, wy=0.97), rim="wide", lid_tilt=16, seat_in=(0.075, 0.09, 0.115)),
+    # a cloud on slender legs: small narrow shoulders, everything wide is the wool round the hips, thin arms and legs
+    "somi": dict(
+        sh_x=0.5, sh_z=2.2, hip_x=0.32, hip_z=0.93, head_z=2.53,
+        torso=[((0, 0.02, 1.55), (0.52, 0.47, 0.66), 0.1), ((0, 0.05, 1.32), (0.58, 0.53, 0.42), 0.25),
+               ((0, 0.02, 2.14), (0.39, 0.35, 0.38), 0.28)],
+        limbs=dict(arm_r=0.175, leg_r=0.225, hand=(0.205, 0.235, 0.225), foot=(0.27, 0.38, 0.18), arm_len=1.08, arm_out=0.8,
+                   leg_x=0.34, ball=(0.22, 0.2, 0.21), ball_in=0.08, groove=False, spread=45),
+        neck=dict(y0=0.0, z0=2.24, y1=0.04, z1=2.88, r0=0.33, r1=0.36),
+        wool=dict(c=(0, -0.03, 1.38), r=(0.9, 0.86, 0.5), z=(-0.9, 0.46), bob=0.24, tail=(0, -1.12, 1.4)),
+        head=dict(shift=(0, 0, -0.02)), map=dict(wx=0.84, wy=0.86), rim="wide", lid_tilt=16, brow_lean=30, seat_in=(0.02, 0.05, 0.085)),
 }
 
 
@@ -2046,7 +2103,8 @@ BODY = {
 # line as 0.27 x the distance from the axis to the lips, like nubi's. Everything else is nubi's (build 2).
 HINGE = dict(tali=dict(hinge=(0.0, 4.0)), moko=dict(hinge=(0.0, 3.32)), mellow=dict(hinge=(0.0, 3.24)),
              lolo=dict(hinge=(0.0, 3.33)),
-             tavi=dict(hinge=(0.0, 3.37)), miso=dict(hinge=(0.0, 3.28)))   # film 2 (pipo: in its spec)
+             tavi=dict(hinge=(0.0, 3.37)), miso=dict(hinge=(0.0, 3.28)),    # film 2 (pipo: in its spec)
+             tori=dict(hinge=(0.0, 3.41)), somi=dict(hinge=(0.0, 3.28)))   # film 3
 
 
 # ------------------------------------------------------------------ the four friends
