@@ -1505,7 +1505,8 @@ def _ball(k, r, loc, color, scale=(1, 1, 1), rough=0.9, seg=40, rings=24):
 
 
 # ---- One Sled, shot S14 (2026-12-25): snow dressing for the scenic wide of the three pulling the sled up ----------
-S14_MOUNDS = [(22.4, -29.4, 3.8, 0.32), (24.5, -28.9, 4.4, 0.36), (21.2, -26.8, 2.4, 0.22)]     # x, y, width, height
+S14_MOUNDS = [(22.4, -29.4, 3.8, 0.32), (24.5, -29.7, 4.4, 0.36)]     # (the small third one read as a fried egg: gone)
+#     # x, y, width, height
 S14_CAM = (36.9, -23.3)
 # far peaks: (x, y, top z, width) as first placed at x -120, then pushed back 1.45 times as far from the S14 camera
 # and made 1.45 times as big: the same size in the picture, but now BEHIND the set's big round hill at (-120, -40),
@@ -1542,12 +1543,13 @@ def _snow_field(k, x0, y0, x1, y1, nx, ny, zfn, color, keep=None, rough=0.9, set
 
 def s14_snow(k):
     """World-space dressing for ONE shot: pos [0, 0, 0], yaw 0, on kids_snow_hill, in beat 11 and the first 16
-    frames of beat 12 of one_sled ("hide"). Three low wide drifts on the near flank of the sled hill (well under 0.6:
+    frames of beat 12 of one_sled ("hide"). Two low wide drifts on the near flank of the sled hill (well under 0.6:
     feet stay in view). They lie on the set's own slope height (flat ground on any other set)."""
     gz = getattr(S._SET_MOD, "slope_z", None) or (lambda x, y: 0.0)
 
     # --- drifts: lying ALONG the hillside, low and wide, the edge melting into the slope (zero height and zero
-    # steepness at the rim). The skin stays 0.04 above the slope under the whole drift (crossing the set's coarse slope mesh there is ragged).
+    # steepness at the rim).
+    bumps = []
     for mi, (mx, my, w, h) in enumerate(S14_MOUNDS):
         e = 0.2
         gx, gy = (gz(mx + e, my) - gz(mx - e, my)) / (2 * e), (gz(mx, my + e) - gz(mx, my - e)) / (2 * e)
@@ -1560,20 +1562,43 @@ def s14_snow(k):
         def bump(x, y, mx=mx, my=my, lobes=lobes, w=w, h=h, ux=ux, uy=uy):
             a = ((x - mx) * -uy + (y - my) * ux) / (0.5 * w)         # along the hillside, in half widths
             b = ((x - mx) * ux + (y - my) * uy) / (0.5 * w)          # up the fall
-            z, um = 0.0, 9.0
+            z = 0.0
             for (oa, ob, rs, hs) in lobes:
                 u = math.hypot((a - oa) / rs, (b - ob) / (rs * 0.5))
-                um = min(um, u)
                 if u < 1.0:
                     z += hs * (1 - u * u) ** 2 * (1.0 - 0.6 * z)     # soft all the way out, lobes run together
-            # past the rim the skin dives gently UNDER the slope (0.04 above -> 0.07 below over one more width: a quicker dive drew a shaded rim):
-            # an edge left floating 0.04 above drew a faint dotted outline.
-            t = min(1.0, max(0.0, (um - 1.0) / 1.0))
-            return min(z, 1.0) * h + 0.04 - 0.11 * t * t * (3 - 2 * t), um
+            return min(z, 1.0) * h
 
-        ext = 0.5 * w * 2.6
-        _snow_field(k, mx - ext, my - ext, mx + ext, my + ext, 84, 84, lambda x, y, bump=bump: gz(x, y) + bump(x, y)[0],
-                    "#D3E1F1", keep=lambda x, y, z, bump=bump: bump(x, y)[1] < 2.0, setmat="snow_drift")
+        bumps.append(bump)
+
+    # ONE skin over the whole near flank, 0.04 above the slope, built along the track (t) and across it (d): its
+    # edges are under the edge of the sled track and outside the S14 picture (left, right, and the foot of the flank),
+    # so no edge of it is ever seen. A skin per drift always showed its edge: floating it drew a dotted outline,
+    # diving under the set's coarse slope mesh a stepped line and a paler patch (VP 2026-12-25).
+    M = S._SET_MOD
+    if not hasattr(M, "TOP"):
+        return
+    (tx, ty), (ex, ey) = M.TOP, M.END
+    dx, dy = ex - tx, ey - ty
+    L = math.hypot(dx, dy)
+    ux, uy = dx / L, dy / L
+    side = -1.0 if (S14_CAM[0] - tx) * -uy + (S14_CAM[1] - ty) * ux < 0 else 1.0     # the camera's side of the track
+    NT, ND = 124, 44
+    bm = bmesh.new()
+    vs = []
+    for i in range(NT + 1):
+        t = -0.30 + 1.22 * i / NT
+        row = []
+        for jj in range(ND + 1):
+            d = side * (1.5 + 8.3 * jj / ND)
+            x, y = tx + dx * t - uy * d, ty + dy * t + ux * d
+            row.append(bm.verts.new((x, y, gz(x, y) + 0.04 + sum(b(x, y) for b in bumps))))
+        vs.append(row)
+    for i in range(NT):
+        for jj in range(ND):
+            bm.faces.new((vs[i][jj], vs[i + 1][jj], vs[i + 1][jj + 1], vs[i][jj + 1]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    _set_mat(k._ob(bm, "#D3E1F1", (0, 0, 0), (0, 0, 0), 0.9, 0.0, 0.0, True), "snow_drift")
     # (No footprints: flat ovals read as blue coins, and real dents on the friends' own line lie behind the crest
     # of the track, out of this camera's sight. Clean snow is better: VP review 2026-12-25.)
 
