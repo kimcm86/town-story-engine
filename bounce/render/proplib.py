@@ -1700,7 +1700,16 @@ def s15_track_cap(k):
     _set_mat(k._ob(bm, "#A3BBD9", (0, 0, 0), (0, 0, 0), 0.9, 0.0, 0.0, True), "snow_shade")
 
 
-def snowman(k):
+def snowman_heap(k):
+    """The little heap of snow under the snowman, alone: it stays flat while "snowman_top" wobbles on it."""
+    _ball(k, 1.5, (0, 0, 0.0), "#DCEAF7", scale=(1.0, 1.0, 0.1))
+
+
+def snowman_top(k):
+    snowman(k, heap=False)
+
+
+def snowman(k, heap=True):
     """A chubby TWO-ball snowman, a prop and not a character (it never moves or talks): pebble eyes and a wide
     pebble smile (both clear of the hat and the scarf), a short round-ended carrot nose, a coral knit hat that
     covers the whole crown, with a rolled cream brim and a cream pom, a lilac scarf whose end lies on the body,
@@ -1709,7 +1718,8 @@ def snowman(k):
     snow, shade, coral, cream = "#F7FBFF", "#DCEAF7", "#FF8A7A", "#FFF3DF"
     lilac, nose, peb = "#B9A5EC", "#FFA552", "#6B5B53"
     bz, br, bs, hr = 1.2, 1.32, 0.94, 0.93                                        # body centre, radius, squash; head
-    _ball(k, 1.5, (0, 0, 0.0), shade, scale=(1.0, 1.0, 0.1))                      # a little heap of snow under it
+    if heap:
+        snowman_heap(k)
     _ball(k, br, (0, 0, bz), snow, scale=(1.0, 1.0, bs))                          # body
     hz = 2.98
     _ball(k, hr, (0, 0, hz), snow)                                               # head
@@ -1762,7 +1772,7 @@ BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and name 
     "swing_set bleachers stairs marker pool_noodle oven_mitt mailbag microphone soccer_ball soccer_ball_old ball ball_old big_tree cereal_bowl wedding_arch "
     "rocking_chair shelf_photo sandbox slide jungle_gym exam_bed medical_cabinet maze_door maze_slab door_leaf "
     "statue_broken puddle fallen_slab map_paper map_stack map_pile pizza_box_open finish_ribbon finish_ribbon_low "
-    "stepping_stones umbrella umbrella_down sled sled_pull sled_yoke sled_rope_a sled_rope_b sled_bare sled_rope_s sled_rope_m snow_bank snowman s14_snow s14_peaks s15_track_cap swing_frame swing_frame_kids swing_set_kids "
+    "stepping_stones umbrella umbrella_down sled sled_pull sled_yoke sled_rope_a sled_rope_b sled_bare sled_rope_s sled_rope_m snow_bank snowman snowman_top snowman_heap s14_snow s14_peaks s15_track_cap swing_frame swing_frame_kids swing_set_kids "
     "puddle_kids party_popper finish_ribbon_long finish_gate_track swing_set_kids_v").split()}
 for _cn, _cc in (("red", "#ef4444"), ("blue", "#3b82f6")):
     for _h in (55, 100, 150, 190):

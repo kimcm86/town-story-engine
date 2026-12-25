@@ -160,6 +160,8 @@ PROPS = {
     # snowman (2026-12-22): two balls, face toward +y, 4.53 tall. A second, smaller one: "scale": 0.8 on the plan
     # prop entry. Stand white friends (sori, somi, nubi) 2+ studs away; next to it a warm-coloured friend reads best.
     "snowman":      dict(size=(2.9, 2.9, 4.53)),
+    "snowman_top":  dict(size=(2.9, 2.9, 4.53)),           # the same without its heap of snow, and the heap alone
+    "snowman_heap": dict(size=(3.0, 3.0, 0.15)),
     # s14_snow (2026-12-25): WORLD-SPACE snow dressing for one shot of one_sled (S14: beat 11 and the first 16 frames
     # of beat 12, "hide": 0.667). pos [0, 0, 0], yaw 0, kids_snow_hill only. Low mounds and old footprints on the
     # near flank of the sled hill, three far peaks at x -120. size = the near pieces (the peaks are scenery).

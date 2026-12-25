@@ -301,10 +301,12 @@ SEATED = {"torso.pitch": 6.0, "lleg.swing": 88.0, "rleg.swing": 88.0, "lleg.rais
           "lleg.knee": 0.0, "rleg.knee": 0.0, "lleg.foot": -8.0, "rleg.foot": -8.0, "lleg.twist": 0.0, "rleg.twist": 0.0}
 
 
-def plop(a, t, dist=1.2, scene=None, off=None, h=0.0, air=0.26, drag=0.0, dirn=None, sink=0.0, legs_down=0.0):
+def plop(a, t, dist=1.2, scene=None, off=None, h=0.0, air=0.26, drag=0.0, dirn=None, sink=0.0, legs_down=0.0, gentle=False, foot=None):
     """Falls back `dist` studs onto the bottom. off: seated on a sled that slides away: stays at the seat height
     sink / legs_down: after the landing that far into soft snow, the legs lowered by that many degrees (heels on the
     snow instead of in the air).
+    foot: ankle bend at the end (-74: a short-legged friend with a round belly: toes ahead of it, not up behind it).
+    gentle: sits down by itself, tired or sad: one clean drop, one soft squash, no thrown arms, no second bounce.
     h until t + off (dragged `drag` studs ahead), then drops. Seated until the end of the beat."""
     memo = {}
     t_land = t + (air if off is None else off + 0.13)
@@ -314,6 +316,13 @@ def plop(a, t, dist=1.2, scene=None, off=None, h=0.0, air=0.26, drag=0.0, dirn=N
     legs = _track([(t, 0.0), (t + 0.12, 0.35), (t_land - 0.03, 1.12), (t_land + 0.06, 1.0), (t_land + 0.14, 1.12), (t_land + 0.28, 1.0)])
     sq = _track([(t_land - 0.03, 0.0), (t_land + 0.05, 0.16), (t_land + 0.17, -0.03), (t_land + 0.32, 0.0)])
     head = _track([(t, 0.0), (t + 0.1, -10.0), (t_land, 6.0), (t_land + 0.09, 7.0), (t_land + 0.3, 0.0)])
+
+    if gentle:
+        lean = _track([(t, 0.0), (t + 0.5 * air, 9.0), (t_land + 0.04, 13.0), (t_land + 0.34, 6.0)])
+        arms = lambda q: 0.0
+        legs = _track([(t, 0.0), (t + 0.25 * air, 0.12), (t_land, 1.0)])
+        sq = _track([(t_land - 0.04, 0.0), (t_land + 0.08, 0.13), (t_land + 0.36, 0.0)])
+        head = _track([(t, 0.0), (t_land + 0.05, 5.0), (t_land + 0.36, 0.0)])
 
     def _fall(actor, tt, p):
         if tt < t:
@@ -337,6 +346,12 @@ def plop(a, t, dist=1.2, scene=None, off=None, h=0.0, air=0.26, drag=0.0, dirn=N
             out[c] = p0.get(c, 0.0) * (1 - min(1.0, s)) + v * s if off is None else v * (1 if not c.endswith("swing") else 0.9 + 0.1 * s)
         out["torso.pitch"] = p0["torso.pitch"] * (1 - w) + (lean(tt)) * (w if off is None else 1.0)
         out["torso.roll"] = p["torso.roll"] * 0.4
+        if foot is not None:                           # the feet bend forward on the way down: soles on the ground ahead
+            for c in ("lleg.foot", "rleg.foot"):
+                out[c] += (foot - SEATED[c]) * _s(u)
+            for c, v in (("twist", -32.0), ("raise", 0.0), ("swing", 98.0)):       # and open in a V, as in the "sit" on the floor
+                for g_ in ("lleg.", "rleg."):
+                    out[g_ + c] += (v - out[g_ + c]) * _s(u)
         ar = arms(tt)
         for g_ in ("larm", "rarm"):
             out[g_ + ".swing"] = p0[g_ + ".swing"] * (1 - w) + w * (52 * ar + 6)
@@ -360,7 +375,9 @@ def plop(a, t, dist=1.2, scene=None, off=None, h=0.0, air=0.26, drag=0.0, dirn=N
         else:
             q = min(1.0, max(0.0, (tt - t - off) / 0.13))
             z = h * (1 - q * q)
-        if tt > t_land:
+        if tt > t_land and gentle:
+            z = 0.0
+        elif tt > t_land:
             b = (tt - t_land - 0.10) / 0.16
             z = 0.10 * 4 * b * (1 - b) if 0 < b < 1 else 0.0
         dn = _s((tt - t_land + 0.04) / 0.14)
@@ -369,13 +386,13 @@ def plop(a, t, dist=1.2, scene=None, off=None, h=0.0, air=0.26, drag=0.0, dirn=N
         out["root.ground"], out["root.z"] = 1.0, z - sink * dn
         p.update(out)
     a.post.append(_fall)
-    a.event(t_land, "land", heavy=0.5)
+    a.event(t_land, "land", heavy=0.15 if gentle else 0.5)
     if scene is not None:
         a._plop = (t_land, dist)
         yw = math.radians(a.value("root.yaw", t))
         fx = a.value("root.x", t) + (math.sin(yw) * dist if off is None else 0.0)
         fy = a.value("root.y", t) - (math.cos(yw) * dist if off is None else 0.0)
-        scene.effect(t_land, "dust", pos=(fx, fy, 0.0), n=10, spread=2.4, size=0.85, dur=0.6)
+        scene.effect(t_land, "dust", pos=(fx, fy, 0.0), **(dict(n=5, spread=1.7, size=0.4, dur=0.5) if gentle else dict(n=10, spread=2.4, size=0.85, dur=0.6)))
         scene.effect(t_land, "sfx", name="hit_soft_light", gain=0.5)
     return t_land + 0.45
 

@@ -62,6 +62,10 @@ EXPR = {
     "surprise": (68, -68, 0, 0.12, -3, 0.0, 0.15, 0.1, 0.0, 0.9),       # wide eyes + round open mouth (gentle shock)
     "concern": (44, -52, -12, 0.07, -24, 1.0, 0.0, 0.0, 0.45, 0.0),     # worry: inner brow ends up, small frown
     "determined": (42, -42, 12, -0.03, 20, 1.0, 0.0, 0.55, 0.0, 0.0),   # brows down in the middle, firm small smile
+    # a friendly quarrel ("My turn!"): brows half as low as "determined", no smile; "cross_talk" = the same, talking
+    "cross": (41, -44, 9, -0.03, 16, 1.0, 0.0, 0.0, 0.45, 0.0),
+    "cross_talk": (41, -44, 9, -0.03, 16, 0.1, 0.1, 0.0, 0.45, 0.3),
+    "sad_low": (50, -56, -20, 0.09, -36, 1.0, 0.0, 0.0, 1.0, 0.0),      # sad, eyes open and cast down (with a look down), inner brow ends high
     "shy": (28, -34, -4, 0.03, -10, 1.0, 0.0, 0.95, 0.0, 0.0),          # half lids, cheeks up, closed smile
     "proud": (36, -34, 0, 0.06, -4, 1.0, 0.0, 1.25, 0.0, 0.0),          # pleased closed smile, brows up
     "relief": (34, -40, -4, 0.05, -12, 0.45, 0.0, 0.8, 0.0, 0.1),       # soft eyes, loose open smile
