@@ -767,11 +767,11 @@ B(18, {w: [*R, YR] for w in RIDE}, do18,
 C19 = YR - 44.0
 do19 = list(BUNCH) + [TIP(w) for w in ("pipo", "tavi")] + [F(w, "happy") for w in ALL]
 do19 += [{"who": "miso", "do": "scoot", "at": 0.06, "dur": 0.34, "to": [0.05, 0.95], "hop": 0.1}, {"who": "tavi", "do": "scoot", "at": 0.04, "dur": 0.24, "to": [0.32, 0.75], "hop": 0.06}, {"who": "tavi", "do": "scoot", "at": 0.24, "dur": 0.38, "to": [0.72, 1.80], "hop": 0.08},
-         {"who": "pipo", "do": "scoot", "at": 0.1, "dur": 0.3, "to": [-0.12, 0.25], "hop": 0.06}]
+         {"who": "pipo", "do": "scoot", "at": 0.0, "dur": 0.24, "to": [-0.12, 0.25], "hop": 0.04}]
 do19 += [CURVE("miso", 0.1, torso_pitch=[[0, 0], [0.4, 4]], torso_twist=[[0, 0], [0.4, 20]], torso_roll=[[0, 0], [0.4, 3]], head_turn=[[0, 0], [0.4, -14]], head_nod=[[0, 0], [0.45, -10]], head_tilt=[[0, 0], [0.5, 6]]),
          CURVE("tavi", 0.0, torso_roll=[[0, 0], [0.25, 8], [0.5, 8], [0.85, 0]], head_tilt=[[0, 0], [0.25, 6], [0.5, 6], [0.85, 0]]),
          CURVE("tavi", 0.2, torso_pitch=[[0, 0], [0.45, 5]], torso_twist=[[0, 0], [0.45, 20]], torso_roll=[[0, 0], [0.45, 7]], head_turn=[[0, 0], [0.45, -14]], head_nod=[[0, 0], [0.5, -8]]),
-         CURVE("pipo", 0.2, torso_pitch=[[0, 0], [0.45, -2]], torso_roll=[[0, 0], [0.45, -11]], head_tilt=[[0, 0], [0.4, -4]]),
+         CURVE("pipo", 0.0, torso_pitch=[[0, 0], [0.45, -2]], torso_roll=[[0, 0], [0.24, -12], [0.6, -11]], head_tilt=[[0, 0], [0.24, -6], [0.6, -4]]),      # out of the way before miso comes forward
          HOLD("miso", 0.36, ease=0.34, front=False, right=["pipo", 0.80, -0.25, -0.55]),
          HOLD("tavi", 0.22, ease=0.45, front=True, right=["miso", 0.66, -0.12, -0.45]),
          # the near wing is before the chest before miso's hand comes to pipo's side behind it, and stays there; both
