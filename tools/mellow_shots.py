@@ -21,7 +21,8 @@ out, src, name = a[0], a[1], a[2]
 PPU, WD, HT = int(os.environ.get("PPU", 260)), 4.8, 7.4
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "blender"))
+sys.path.insert(0, os.environ.get("KIDS3D_DIR") or       # (KIDS3D_DIR: another worktree's engine, e.g. the film's)
+                os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "blender"))
 import kids3d  # noqa: E402
 
 data = json.load(open(os.path.join(src, "avatar.json")))
@@ -109,7 +110,19 @@ for s in os.environ["SHOTS"].split(";"):
     f = (s.split("|") + ["", "", "", ""])[:5]
     label, kind, az, face, zoom = f[0], f[1] or "stand", float(f[2] or 0), f[3] or "neutral", f[4]
     pose(kind)
-    rig["face_ctl"].show(face)
+    big_ = 0.0
+    if "~" in face:                                # "joy_open~close,wide,smile,sad,o[,big]": that face's eyes and
+        face, mv_ = face.split("~")                # brows with these mouth keys ("big" = tools/mellow_bigmouth.py)
+        mv_ = [float(x) for x in mv_.split(",")]
+        big_ = mv_[5] if len(mv_) > 5 else 0.0
+        v_ = list(kids3d.EXPR[face])
+        v_[5:10] = mv_[:5]
+        rig["face_ctl"].apply_values(tuple(v_))
+    else:
+        rig["face_ctl"].show(face)
+    kb_ = rig["face_ctl"].obs["body"].data.shape_keys.key_blocks
+    if "big" in kb_:
+        kb_["big"].value = big_
     if face == "blink":                            # the middle of a blink on the resting face
         rig["face_ctl"].apply_values((-8, -5) + tuple(kids3d.EXPR["neutral"][2:]))
     rig["root"].rotation_euler = (0, 0, R(az))
