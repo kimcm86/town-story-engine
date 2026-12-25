@@ -245,9 +245,8 @@ TP = dict(pipo=(-1.9, 4.25), miso=(1.75, 4.25))     # where they stand to pull i
 TA = 40.0                                      # that much turned from the sled's nose direction
 TUG = dict(pipo=loc(R, YR, *TP["pipo"]) + [YR - TA], miso=loc(R, YR, *TP["miso"]) + [YR + TA])
 GRIP = dict(pipo=dict(right=["prop:sled", -1.0, CURL[0] + 0.14, CURL[1] + 0.17]), miso=dict(left=["prop:sled", 1.0, CURL[0] + 0.14, CURL[1] + 0.17]),      # the near hand, on top of the roll: in plain sight
-            # beat 5: the far hand comes to the roll as well
-            both=dict(pipo=dict(right=["prop:sled", -0.92, CURL[0] + 0.10, CURL[1] + 0.17], left=["prop:sled", -1.32, CURL[0] + 0.32, CURL[1] - 0.02]),
-                      miso=dict(left=["prop:sled", 0.92, CURL[0] + 0.10, CURL[1] + 0.17], right=["prop:sled", 1.32, CURL[0] + 0.32, CURL[1] - 0.02])),
+            # beat 5: the far hand is a fist before the chest, outside the body (to the roll it would go through the belly)
+            fist=dict(pipo=dict(left=["pipo", -0.80, 0.80, -0.15]), miso=dict(right=["miso", 0.80, 0.80, -0.15])),
             tavi=dict(left=["prop:sled", -0.86, 1.35, 1.08], right=["prop:sled", 0.86, 1.35, 1.08], front=False))      # on the knees
 FWD = -1.9                                    # tavi alone sits this much behind seat 1 (three heads need room)
 
@@ -380,7 +379,7 @@ for who, mine, far, near in (("pipo", (0, 2, 4), 50, 18), ("miso", (1, 3, 4), 50
     for k, t_ in enumerate(P5):
         ks += [[max(t_, ks[-1][0] + 0.03), ks[-1][1], ks[-1][2]], [t_ + 0.27, far if k in mine else near, 58 if k in mine else 12]]
     ks += [[P5[4] + 0.38, far - 4, 40], [LEN[5] + 0.1, far - 3, 42]]
-    do5 += [{"who": who, "do": "tug", **GRIP[who], "aside": (90 - TA) * (1 if who == "pipo" else -1), "at": 0, "on": True, "keys": [[round(a, 3), b, c] for a, b, c in ks]}, CARRY(who, 0.3), HOLD(who, 0, **GRIP[who]), HOLD(who, 0.06, ease=0.2, **GRIP["both"][who]),
+    do5 += [{"who": who, "do": "tug", **GRIP[who], "aside": (90 - TA) * (1 if who == "pipo" else -1), "at": 0, "on": True, "keys": [[round(a, 3), b, c] for a, b, c in ks]}, CARRY(who, 0.3), HOLD(who, 0, **GRIP[who]), HOLD(who, 0.06, ease=0.2, **GRIP["fist"][who]),
             {"who": who, "do": "eyes_open", "at": 0, "until": LEN[5]},
             CURVE(who, 0, torso_twist=[[0, 0], [0.25, 16 if who == "miso" else -16]], head_turn=[[0, 0], [0.25, -26 if who == "miso" else 26]])]
 do5 += [LOOK("pipo", loc(R, YR, 1.6, 6.4) + [2.8], 0), LOOK("miso", loc(R, YR, -1.6, 6.6) + [2.8], 0), LOOK("tavi", loc(R, YR, 0, 7.5) + [2.4], 0)]
@@ -421,7 +420,7 @@ do6 = [SITS("tavi", 1, shade=round(SLIP + t_off, 2)), {"who": "tavi", "do": "sea
        {"who": "tavi", "do": "plop", "at": SLIP + 0.02, "off": round(t_off, 3), "h": 0.5, "drag": 0.35}]
 for who, t_, dst in (("pipo", SLIP, 1.35), ("miso", SLIP + 0.03, 1.45)):
     do6 += [{"who": who, "do": "tug", **GRIP[who], "aside": (90 - TA) * (1 if who == "pipo" else -1), "at": 0, "on": True, "lean": 20 if who == "miso" else 22, "low": 22, "until": t_}, CARRY(who, 0.3),
-            HOLD(who, 0, until=t_, ease_out=0.05, **GRIP[who]), {"who": who, "do": "plop", "at": t_, "dist": dst, "air": 0.27, "dir": OUT[who]}]
+            HOLD(who, 0, until=t_, ease_out=0.05, **GRIP[who]), HOLD(who, 0, until=t_, ease_out=0.12, **GRIP["fist"][who]), {"who": who, "do": "plop", "at": t_, "dist": dst, "air": 0.27, "dir": OUT[who]}]
 for w, t_ in (("pipo", 0.05), ("miso", 0.09), ("tavi", 0.07)):
     do6 += [F(w, "determined", 0), F(w, "surprise", t_ + 0.04), F(w, "wide", 0.95), LOOK(w, "prop:sled", 0.35), {"who": w, "do": "eyes_open", "at": 0, "until": 2.6}]
 do6 += trail("tavi", away, 0.5, LEN[6], every=0.2, size=0.4, n=3)
@@ -529,7 +528,7 @@ def wide(again=False):
     view, the house, the trees and the far hills behind; between the two trees of the set on the near side."""
     if again:
         N[0] -= 1
-    return sh({"x": 16.65, "y": -27.2, "z": 0.2}, "넓은 풍경 · 비탈이 화면을 가로지르고 언덕 꼭대기가 보임 · 셋이 썰매를 끌고 오름", size=0.212, side=-0.055, az=YU + 79, el=10, fov=66, face_y=0.66)
+    return sh({"x": 16.65, "y": -27.2, "z": 0.2}, "넓은 풍경 · 비탈이 화면을 가로지르고 언덕 꼭대기가 보임 · 셋이 썰매를 끌고 오름", size=0.22, side=-0.055, az=YU + 79, el=10, fov=66, face_y=0.68)
 
 
 def hill_walk(i, s_a, bows, carry=False):
@@ -690,7 +689,9 @@ do15 += [{"who": "miso", "do": "scoot", "at": wt(15, 1) + 0.12, "dur": 0.3, "to"
          CURVE("tavi", 0.35, torso_roll=[[0, 0], [0.35, 9], [1.5, 10], [2.0, 13]], head_tilt=[[0, 0], [0.35, 5], [1.5, 5], [2.0, 2]], head_nod=[[0, 0], [0.3, -10], [1.5, -8], [2.0, 0]]),
          LOOK("tavi", head(TOP, RY - 44, 12, 7.0), 0.3),
          {"who": "pipo", "do": "scoot", "at": 0.12, "dur": 0.34, "to": [SNUG["pipo"][0], 0.0], "hop": 0.06}, {"who": "pipo", "do": "scoot", "at": wt(15, 2) + 0.2, "dur": 0.26, "to": [0.0, SNUG["pipo"][1]], "hop": 0.1},
-         CURVE("miso", 0.5, torso_roll=[[0, 0], [0.4, 5]]), CURVE("pipo", 0.4, torso_roll=[[0, 0], [0.35, -5]], head_tilt=[[0, 0], [0.35, -3]])]
+         # out of the way of miso's second eye while miso dips, and back to the end pose beat 16 opens with
+         {"who": "pipo", "do": "scoot", "at": 0.5, "dur": 0.26, "to": [-0.28, 0.0], "hop": 0.0}, {"who": "pipo", "do": "scoot", "at": 1.5, "dur": 0.45, "to": [0.28, 0.0], "hop": 0.0},
+         CURVE("miso", 0.5, torso_roll=[[0, 0], [0.4, 5]]), CURVE("pipo", 0.4, torso_roll=[[0, 0], [0.3, -10], [1.2, -10], [1.9, -5]], head_tilt=[[0, 0], [0.3, -8], [1.2, -8], [1.9, -3]])]
 for k, (who, to) in enumerate((("miso", ("pipo",)), ("tavi", ("miso", "pipo")), ("tavi", ("miso", "pipo")))):      # one bump a word: who
     t_ = (wt(15, 0) + 0.30, wt(15, 1) + 0.16, wt(15, 2) + 0.14)[k]                    # comes from behind pushes, it runs forward through the row
     do15 += [CURVE(who, t_ - 0.14, torso_pitch=[[0, 0], [0.12, -7], [0.2, 9], [0.42, 0]], root_squash=[[0, 0], [0.12, -0.04], [0.2, 0.09], [0.36, 0]])]
@@ -766,20 +767,21 @@ B(18, {w: [*R, YR] for w in RIDE}, do18,
 C19 = YR - 44.0
 do19 = list(BUNCH) + [TIP(w) for w in ("pipo", "tavi")] + [F(w, "happy") for w in ALL]
 do19 += [{"who": "miso", "do": "scoot", "at": 0.06, "dur": 0.34, "to": [0.05, 0.95], "hop": 0.1}, {"who": "tavi", "do": "scoot", "at": 0.04, "dur": 0.24, "to": [0.32, 0.75], "hop": 0.06}, {"who": "tavi", "do": "scoot", "at": 0.24, "dur": 0.38, "to": [0.72, 1.80], "hop": 0.08},
-         {"who": "pipo", "do": "scoot", "at": 0.1, "dur": 0.3, "to": [0.1, 0.25], "hop": 0.06}]
+         {"who": "pipo", "do": "scoot", "at": 0.1, "dur": 0.3, "to": [-0.12, 0.25], "hop": 0.06}]
 do19 += [CURVE("miso", 0.1, torso_pitch=[[0, 0], [0.4, 4]], torso_twist=[[0, 0], [0.4, 20]], torso_roll=[[0, 0], [0.4, 3]], head_turn=[[0, 0], [0.4, -14]], head_nod=[[0, 0], [0.45, -10]], head_tilt=[[0, 0], [0.5, 6]]),
          CURVE("tavi", 0.0, torso_roll=[[0, 0], [0.25, 8], [0.5, 8], [0.85, 0]], head_tilt=[[0, 0], [0.25, 6], [0.5, 6], [0.85, 0]]),
          CURVE("tavi", 0.2, torso_pitch=[[0, 0], [0.45, 5]], torso_twist=[[0, 0], [0.45, 20]], torso_roll=[[0, 0], [0.45, 7]], head_turn=[[0, 0], [0.45, -14]], head_nod=[[0, 0], [0.5, -8]]),
-         CURVE("pipo", 0.2, torso_pitch=[[0, 0], [0.45, -2]], torso_roll=[[0, 0], [0.45, -11]], head_tilt=[[0, 0], [0.5, 2]]),
-         HOLD("miso", 0.36, ease=0.34, front=False, right=["pipo", 0.66, 0.16, -0.52]),
+         CURVE("pipo", 0.2, torso_pitch=[[0, 0], [0.45, -2]], torso_roll=[[0, 0], [0.45, -11]], head_tilt=[[0, 0], [0.4, -4]]),
+         HOLD("miso", 0.36, ease=0.34, front=False, right=["pipo", 0.80, -0.25, -0.55]),
          HOLD("tavi", 0.22, ease=0.45, front=True, right=["miso", 0.66, -0.12, -0.45]),
-         HOLD("pipo", 0.04, ease=0.22, right=["pipo", 0.78, -0.20, -0.80]),        # the wing goes down first, then miso's hand comes, then the wing lies on it
-         HOLD("pipo", 0.6, ease=0.3, left=["pipo", -0.1, 0.70, -0.55]), HOLD("pipo", 0.74, ease=0.26, right=["pipo", 0.70, 0.30, -0.43])]
+         # the near wing is before the chest before miso's hand comes to pipo's side behind it, and stays there; both
+         # wings lie ON the belly (y 0.8: with less the elbows sink in)
+         HOLD("pipo", 0.04, ease=0.26, right=["pipo", 0.80, 0.80, -0.40]), HOLD("pipo", 0.4, ease=0.34, left=["pipo", -0.42, 0.86, -0.45])]
 do19 += [F(w, "blushing", 0.50 + 0.05 * k) for k, w in enumerate(ALL)] + [F(w, "happy", 1.36 + 0.04 * k) for k, w in enumerate(ALL)]
 do19 += [CURVE("tavi", 1.25, torso_roll=[[0, 0], [0.35, 6]]), CURVE("pipo", 1.25, torso_roll=[[0, 0], [0.35, -5]])]
 do19 += [LOOK(w, head(R, C19, 14, 4.6), 0) for w in ALL] + [LOOK(w, "camera", 1.36) for w in ALL] + [{"who": w, "do": "eyes_open", "at": 1.36, "until": LEN[19] + 1} for w in ALL]
 B(19, {w: [*R, YR] for w in RIDE}, do19,
-  [sh(pt(loc(R, YR, 0, 1.2)), "셋이 꼭 붙어 안음 · 앞 옆에서 · 천천히 줌인", cam="zoom_in", size=0.42, to_size=0.43, az=C19, el=12, side=0.025, face_y=0.41)],
+  [sh(pt(loc(R, YR, 0, 1.2)), "셋이 꼭 붙어 안음 · 앞 옆에서 · 천천히 줌인", cam="zoom_in", size=0.42, to_size=0.43, az=C19, el=12, side=0.005, face_y=0.41)],
   [sled(19, lambda t: slide(S_REST, YR))], mouths=[],
   feel="같이 타니까 더 좋아", act_ko="미소가 피포를, 타비가 미소를 뒤에서 꼭 안는다. 피포가 미소의 손 위에 손을 얹는다. 셋이 눈을 감고 웃다가 우리를 본다")
 
