@@ -728,6 +728,8 @@ def _sled_play(S, b, a, d, t, at, actors, dur):
                   pitch_fn=lambda tt: _prop_at(ps[0], tt, at)[4])
     elif v == "curve":
         SLP.curve(a, t, d["ch"])
+    elif v == "set":                                 # {"ch": {...}}: this pose is already there at `at` (no travel)
+        a.key(t, d["ch"])
     elif v == "soft":
         SLP.soft(a, t, min(t1, dur + 1.0), d.get("pitch", 18.0), d.get("nod", 10.0))
     elif v == "puff":
@@ -1049,6 +1051,10 @@ def build_beat(plan, i, flow=True):
             reactions.append((tw[2], a))
         elif verb == "hop":
             n_fx = len(S.effects)
+            if d.get("soft"):                        # {"soft": true, "arms": 50}: slower, arms <= 25 deg a frame
+                HP.soft_hop(a, t, S, face=d.get("hop_face"), arms=d.get("arms", 46.0), height=d.get("height", 0.5))
+                _fx_on_floor(S, n_fx, a)
+                continue
             J.hop(a, t, scene=S, face=d.get("hop_face"), **({} if a.size == 1.0 else {"height": J.P["hop_height"] * a.size}))
             _fx_on_floor(S, n_fx, a)
         elif verb == "pose":
@@ -1414,7 +1420,7 @@ def build_beat(plan, i, flow=True):
             S.effect(t, "sfx", name="ui_pop", gain=0.5)
         elif verb == "show":
             a.visible = [(0.0, False), (t, True)]
-        elif verb in SLP.VERBS:                      # sled play (moves/sledplay.py): hold_on, tug, plop, scoot ...
+        elif verb == "set" or verb in SLP.VERBS:                      # sled play (moves/sledplay.py): hold_on, tug, plop, scoot ...
             _sled_play(S, b, a, d, t, at, actors, dur)
             if verb in ("tug", "plop"):
                 reactions.append((t, a))
@@ -1503,6 +1509,8 @@ def build_beat(plan, i, flow=True):
                       yaw=pr.get("yaw", 0), scale=pr.get("scale", 1.0),
                       size=tuple(v * pr.get("scale", 1.0) for v in propinfo.size(pr["prop"])))
             if pr.get("roll"):          # a ball: turns by the distance its path travels (propinfo "roll_r")
+                if pr.get("roll0"):
+                    lp["roll0"] = pr["roll0"]   # degrees already rolled at the first key
                 lp["roll"] = pr["roll"]         # true, or "slope" (a wheel on a hill: sets.py)
             if pr.get("path"):          # moving prop: [[t, x, y, yaw(, z, pitch, scale)], ...], t = seconds or "wN"
                 lp["path"] = [tuple([at(k[0]) if isinstance(k[0], str) else at(k[0])] + [float(v) for v in k[1:]])

@@ -66,7 +66,7 @@ for a in sys.argv[2:]:
     n = len(d["frames"])
     if big is None:
         big = {k: v for k, v in d.items() if k not in ("frames", "props", "effects", "actors", "sun_az", "events")}
-        big.update(frames=[], effects=[], events=[], pass_by=[], props=[], actors={})
+        big.update(frames=[], effects=[], events=[], pass_by=[], props=[], actors={}, held={})
         sun = d.get("sun_az")
     big["actors"].update({k: v for k, v in d["actors"].items() if not k.startswith("_")})
     F = wanted(fr, n)
@@ -80,6 +80,10 @@ for a in sys.argv[2:]:
         k = len(big["frames"])
         fr_["cut"] = 1000 * int(b) + fr_.get("cut", 0)
         big["pass_by"].append(fr_["cut"])
+        for w_, its in (d.get("held") or {}).items():       # what a friend holds in that frame
+            for it_, t0_, t1_ in its:
+                if t0_ <= (f_ - 1) / d["fps"] <= t1_:
+                    big["held"].setdefault(w_, []).append([it_, round((k - 0.3) / d["fps"], 4), round((k + 0.3) / d["fps"], 4)])
         big["frames"].append(fr_)
         label.append("B%s f%d/%d" % (b, f_, n))
         for p in d.get("props", []):

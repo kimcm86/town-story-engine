@@ -637,6 +637,10 @@ One hill in the meadow's world, for stories that need a real slope. The ground i
   of a point target counts from the grass. The run itself is unchanged. Not used = nothing changes. Run down or up the
   slope; long walks straight across it still slide a little. Rolling props: key every frame from `hillmap.wheel_pos`,
   `"roll": "slope"`. Verbs `curve`, `puff`, `soft`, `flow_in`: moves/sledplay.py. `pose` takes `"dur"` (travel time).
+  `{"do": "hop", "soft": true, "arms": 34, "height": 0.5}` = the small hop for this style, no arm turns more than 25
+  degrees in a frame (`"arms": null` leaves the arms to a `pose`). `{"do": "set", "at": 0, "ch": {"rarm.swing": 70}}` = the
+  pose is there on the first frame of the cut, without travel (list it after `sit`). A rolling prop takes `"roll0"`:
+  degrees already rolled at its first key. Friends sitting on the hill get their seat on the grass and a shadow under it.
 - **Kept free:** nothing stands within 7 studs of the spine or on the foot; only low grass and flowers out to 16.
 - **Sea:** `"set": "kids_hill_sea"` is the same hill with a strip of sea on the -y side (seen from the ridge and
   the top). A film that shows the sea uses that set name in every beat: the far blue hills differ there.

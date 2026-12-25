@@ -530,6 +530,18 @@ if os.environ.get("KIDS_FOOT_SHADOW") != "0":
     for aname in rigs:
         if any("feet" in fr["actors"].get(aname, {}) for fr in frames):
             _foot_shadows(aname)
+SEAT_SH = {}                               # a sitting friend's own soft spot under the hips (bake "seat")
+if os.environ.get("KIDS_FOOT_SHADOW") != "0":
+    for aname in rigs:
+        if any("seat" in fr["actors"].get(aname, {}) for fr in frames):
+            keep_ = FOOT_SH.get(aname)
+            _foot_shadows(aname)
+            SEAT_SH[aname] = FOOT_SH[aname][0]
+            bpy.data.objects.remove(FOOT_SH[aname][1])
+            if keep_ is None:
+                FOOT_SH.pop(aname)
+            else:
+                FOOT_SH[aname] = keep_
 
 # face swaps: one image node per head material, swapped by a frame handler
 face_nodes = {}
@@ -712,6 +724,15 @@ for i, fr in enumerate(frames):
             j.keyframe_insert("rotation_euler", frame=f)
         if rig.get("bend"):
             _kids_joints.key_bends(rig, st.get("bend"), f)
+        if name in SEAT_SH:
+            ob_, s_ = SEAT_SH[name], st.get("seat")
+            on_ = bool(s_) and st.get("vis", True)
+            ob_.location = (s_[0], s_[1], s_[2] + 0.014) if on_ else (0, 0, -50)
+            ob_.scale = (s_[3] * 1.12, s_[3], 1.0) if on_ else (0.001, 0.001, 1.0)
+            ob_.rotation_euler = (0, 0, st["yaw"])
+            ob_.color = (1, 1, 1, 0.95 if on_ else 0.0)
+            for dp_ in ("location", "scale", "rotation_euler", "color"):
+                ob_.keyframe_insert(dp_, frame=f)
         if name in FOOT_SH:
             k_ = rig["data"].get("render_scale", 1.0)
             for ob_, ft_ in zip(FOOT_SH[name], st.get("feet") or [None, None]):

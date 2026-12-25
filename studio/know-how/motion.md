@@ -180,3 +180,9 @@ One fact per line. Values are the ones that work today.
 - **Whole prop -> bitten prop at the cut**: roll a multiple of one turn (2 pi r) in the beat before, so chips and bite stand right at the swap.
 - **A ball hit by a wide wheel**: pop it up AND 1.5 studs toward the camera in 0.2 s, so it passes in front of the wheel, not through it.
 - **Wide on the hill from the foot side (az 70, fov 40, target x 10)**: resting friend near and right, runners far and left, whole slope behind. From az 45-60 with a long lens a camera-side tree covers the path.
+- **"over" in a plan shot is the END time of the camera move (from the shot's start), not its length**; smaller than `lead_in` = the move runs backwards (line 19 zoomed in instead of out).
+- **A bite that reads: whole prop's rim 0.4 stud inside the open mouth for the last 2-3 frames, bitten prop on the frame the mouth shuts**, camera 14.6 studs high from the side, then pull out to 18 so the whole thing is seen standing. Judge roll and bite height only in the grey video: look.py stills do not turn the wheel right.
+- **Runners from behind and the side: az -44 to -50, head turn -20 more and chest twist -12 toward the lens** = profile and calling mouth show, and what they chase stays in the picture.
+- **Group far away in a tall picture: high camera (el 25-28)** spreads friends who run behind each other, and drops a tree near the lens out of the bottom.
+- **The run's stop throws the left arm 30 degrees in one frame**: a `curve` of -34 on that one frame, gone after three, keeps it under 20.
+- **No blink within 0.27 s of a cut**: `eyes_open` round every cut (mkplan does it for all friends).

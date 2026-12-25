@@ -19,6 +19,8 @@ import anim  # noqa: E402
 import hillmap as H  # noqa: E402
 
 LEGS = (("Left Leg", "lleg"), ("Right Leg", "rleg"))
+SIT = dict(mellow=0.33, tori=0.28, nubi=0.25, somi=0.21)      # seat over the ground in the engine's sit (measured on the
+SIT_LEG = dict(mellow=12.0, tori=12.0, nubi=10.0, somi=14.0)  # meshes, tools: reviews/giant_cookie/meas.py); legs up again
 BACK = 0.55            # share of the hill's tilt the RUNNING body takes over (0 = hips straight over the feet)
 DROP = 0.06            # the hips ride this much lower than on flat ground, at 17 degrees (0.11 when the friend stands across the hill)
 
@@ -73,7 +75,12 @@ def feet_on(a):
         return anim.foot_points(anim.joint_eulers(p), a.avatar, anim.bends(p))
 
     def _fit(actor, t, p):
-        if p["torso.pitch"] < -12 and p["lleg.swing"] > 60:          # sits on the ground
+        sit = _s((min(p["lleg.swing"], p["rleg.swing"]) - 45.0) / 40.0) if min(p["lleg.knee"], p["rleg.knee"]) < 40 else 0.0
+        if sit > 0:                                                  # sits: the seat itself touches the grass, the heels too
+            p["root.z"] -= sit * SIT.get(a.avatar, 0.24) * k
+            for _n, leg in LEGS:
+                p[leg + ".swing"] += sit * SIT_LEG.get(a.avatar, 10.0)
+        if p["torso.pitch"] < -12 and p["lleg.swing"] > 60 or sit > 0.5:
             return
         fl = floor(a, t)
         g = max(0.0, min(1.0, p["root.ground"]))
@@ -163,6 +170,13 @@ def feet_on(a):
             break
     a.post.insert(i, _fit)
     a.foot_ground = ground
+
+    def seat(w):                                                     # (x, y, z, radius) of the shadow under a sitting body
+        if min(w["eul"][n][0] for n, _l in LEGS) < 0.9:              # (both legs forward: never in a run)
+            return None
+        x, y, _z = w["loc"]
+        return [round(x, 4), round(y, 4), round(ground(x, y), 4), round(1.02 * k, 3)]
+    a.seat_shadow = seat
     a.feet_tilt = lambda t: 0.0                                      # (the bake reads the slope under each foot)
 
 
@@ -172,3 +186,29 @@ def lift_effects(S, n0=0):
         if e.get("pos") is not None and not e.get("_hill"):
             x, y = e["pos"][0], e["pos"][1]
             e["pos"] = (x, y, (e["pos"][2] if len(e["pos"]) > 2 else 0.0) + ground(x, y))
+
+
+def soft_hop(a, t, scene, face=None, arms=46.0, height=0.5):
+    """A happy hop for small children's films: up 4 frames, down 4, the arms rise in 6 and sink in 8 frames (no arm
+    turns more than 25 degrees in a frame). The arms start from and return to where they were."""
+    F = 1.0 / 24
+    h = height * a.size
+    if face:
+        a.face(max(0.0, t - F), face)
+    r0 = {c: a.ch[c].sample(t) for c in ("larm.raise", "rarm.raise")}
+    a.key(t, {"root.z": 0.0})
+    a.ch["root.z"].key(t + 4 * F, h, "out")
+    a.ch["root.z"].key(t + 5 * F, h * 0.97, "smooth")
+    tl = t + 9 * F
+    a.ch["root.z"].key(tl, 0.0, "in")
+    a.event(t + 4 * F, "takeoff", small=True)
+    a.event(tl, "land", heavy=0.5)
+    if arms is not None:                              # None: the arms do something else (a pose is keyed on them)
+        a.nospring("larm.raise", t, tl + 9 * F)
+        a.nospring("rarm.raise", t, tl + 9 * F)
+        a.move(t - 1 * F, 6 * F, {c: max(v, arms) for c, v in r0.items()}, ease="smooth")
+        a.move(t + 6 * F, 9 * F, r0, ease="smooth")
+    a.move(t, 4 * F, {"torso.pitch": -4.0}, ease="smooth")
+    a.move(tl - F, 3 * F, {"torso.pitch": 3.0}, ease="smooth")
+    a.move(tl + 2 * F, 5 * F, {"torso.pitch": 0.0}, ease="smooth")
+    scene.effect(tl, "dust", pos=(a.value("root.x", tl), a.value("root.y", tl), 0.0), spread=1.0, n=7, size=0.36, dur=0.4)

@@ -231,7 +231,7 @@ def pivot(name):
     return tuple(PROPS.get(name, {}).get("pivot", (0.0, 0.0, 0.0)))
 
 
-def roll_path(keys, r, fps=24, slope=False):
+def roll_path(keys, r, fps=24, slope=False, start=0.0):
     """Rolling without slipping. keys [(t, x, y, yaw, z[, ...]), ...] -> one key per frame
     [(t, x, y, z, (qw, qx, qy, qz))]: the turn (a quaternion) grows by distance / r about the level axis across the
     way travelled, on the ground and in the air (a bouncing ball keeps its spin)."""
@@ -249,6 +249,13 @@ def roll_path(keys, r, fps=24, slope=False):
         return k[1], k[2], (k[4] if len(k) > 4 else 0.0)
     import math
     out, q, prev = [], (1.0, 0.0, 0.0, 0.0), None
+    if start:                              # "roll0": degrees it has already rolled along its way at the first key
+        k0 = keys[0]
+        k1 = next((k for k in keys if math.hypot(k[1] - k0[1], k[2] - k0[2]) > 1e-6), None)
+        if k1:
+            d = math.hypot(k1[1] - k0[1], k1[2] - k0[2])
+            h = math.radians(start) / 2
+            q = (math.cos(h), -(k1[2] - k0[2]) / d * math.sin(h), (k1[1] - k0[1]) / d * math.sin(h), 0.0)
     f0, f1 = int(math.floor(keys[0][0] * fps + 1e-6)), int(math.ceil(keys[-1][0] * fps - 1e-6))
     for f in range(f0, f1 + 1):
         x, y, z = pos(f / fps)
