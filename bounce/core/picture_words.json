@@ -122,7 +122,10 @@
     "held:cookie",
     "held:cookie_piece",
     "held:cookie_pieces",
-    "held:big_cookie"
+    "held:big_cookie",
+    "prop:giant_cookie",
+    "prop:giant_cookie_bitten",
+    "prop:giant_cookie_shared"
    ]
   },
   {

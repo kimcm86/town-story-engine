@@ -631,7 +631,12 @@ One hill in the meadow's world, for stories that need a real slope. The ground i
 - **Standing and walking on it:** put a friend's floor at `ground_z` of where it stands (the `climb` verb, `"to": z`). A
   walk with `climb` goes to the end height in a straight line: fine on the slope's straight middle and on the
   ridge, wrong on the curved foot and near the top (the feet sink or float by up to about a stud). There, cut
-  the walk into shorter `climb` steps. Reading `ground_z` every frame is the motion team's to add.
+  the walk into shorter `climb` steps. Or let the engine do it:
+- **`"ground": "hill"`** (beat or whole plan, set `kids_hill`; moves/hillplay.py): every friend stands, walks and runs on
+  the real grass each frame, both feet solved onto the slope, effects (`puff`, hop dust) start on the grass, and the z
+  of a point target counts from the grass. The run itself is unchanged. Not used = nothing changes. Run down or up the
+  slope; long walks straight across it still slide a little. Rolling props: key every frame from `hillmap.wheel_pos`,
+  `"roll": "slope"`. Verbs `curve`, `puff`, `soft`, `flow_in`: moves/sledplay.py. `pose` takes `"dur"` (travel time).
 - **Kept free:** nothing stands within 7 studs of the spine or on the foot; only low grass and flowers out to 16.
 - **Sea:** `"set": "kids_hill_sea"` is the same hill with a strip of sea on the -y side (seen from the ridge and
   the top). A film that shows the sea uses that set name in every beat: the far blue hills differ there.

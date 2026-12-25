@@ -71,6 +71,8 @@ import ritual as RIT  # noqa: E402
 import heights as HT  # noqa: E402
 import gesture as GS  # noqa: E402
 import carry as CY  # noqa: E402
+import sledplay as SLP  # noqa: E402
+import hillplay as HP  # noqa: E402
 
 F = anim.F30
 FPS = 24
@@ -454,6 +456,8 @@ def sink_to(a, t, depth, dur=0.35):
 def _climb_z(a, t):
     """Floor height under an actor at t from its "climb" keys [(t, z, dur)]: 0 before the first. dur None = the
     height changes with the ground the actor covers from that moment to where it ends up (a walk up a hill)."""
+    if getattr(a, "on_hill", False):                 # "ground": "hill" (moves/hillplay.py): the grass under the friend
+        return HP.floor(a, t)
     z = 0.0
     for (t0, z1, dur) in getattr(a, "climb_keys", []):
         if t < t0:
@@ -640,7 +644,11 @@ def sit_on_prop(S, a, t, pr, k, at, face=None, seated=False):
                   "head.nod": SI.P["head_rest"]})
         done = t
     else:
-        done = SI.sit(a, t, seat=dict(x=x0, y=y0, yaw=yaw0, h=h, box=False), scene=S, face=face)
+        far = math.hypot(x0 - a.value("root.x", t), y0 - a.value("root.y", t))
+        seat = dict(x=x0, y=y0, yaw=yaw0, h=h, box=False)
+        if far > 1.3:                                       # stepping in from beside the prop: the way onto the seat
+            seat["drop_fr"] = round(far / 0.4)              # takes longer (at most 0.4 studs a frame on average)
+        done = SI.sit(a, t, seat=seat, scene=S, face=face)
 
     @a.layer
     def _ride(actor, tt):
@@ -648,7 +656,114 @@ def sit_on_prop(S, a, t, pr, k, at, face=None, seated=False):
             return {}
         x, y, z, yaw = _seat_world(pr, k, tt, at)
         return {"root.x": x - x0, "root.y": y - y0, "root.z": z - z0, "root.yaw": yaw - yaw0}
+    # a "follow" camera rides along with the sitter: the ride is a layer, which the keyed root does not show
+    a.ride_fn = lambda tt: tuple(p - q for p, q in zip(_seat_world(pr, k, max(tt, t), at)[:3], (x0, y0, z0)))
     return done
+
+
+def _prop_now(b, name, t, at, actors):
+    """(x, y, z, yaw, pitch) of the beat's prop `name` at t: its "path", or the walker it is towed by, or its place."""
+    pr = next(p for p in b.get("props", []) if name in (p.get("name"), p.get("prop")))
+    if pr.get("tow") in actors:
+        o = actors[pr["tow"]]
+        px, py, pz = (list(pr["pos"]) + [0.0])[:3]
+        return (px + o.value("root.x", t) - o.value("root.x", 0.0), py + o.value("root.y", t) - o.value("root.y", 0.0),
+                pz + _climb_z(o, t) - _climb_z(o, 0.0), float(pr.get("yaw", 0)), float(pr.get("pitch", 0)))
+    return _prop_at(pr, t, at)
+
+
+def _sled_play(S, b, a, d, t, at, actors, dur):
+    """The verbs of moves/sledplay.py (its docstring says what each one does)."""
+    v = d["do"]
+    t1 = at(d["until"]) if "until" in d else dur + 1.0
+
+    def point(P):
+        """["prop:sled", x, y, z] or ["pipo", x, y, z] -> fn(t) = world point."""
+        if P is None:
+            return None
+        nm, q = P[0], [float(c) for c in P[1:4]] if P[0] != "world" else None
+        if nm == a.name:                              # an own place (a hand on the lap): from the shoulder line
+            sh_ = anim.body_nums(a.avatar)["sh_z"] - anim.body_shape(a.avatar)[2]
+            return lambda tt: ("self", (q[0], q[1], q[2] + sh_))
+        if nm.startswith("prop:"):
+            def fn(tt):
+                x, y, z, yaw, pitch = _prop_now(b, nm[5:], tt, at, actors)
+                r = anim._mm(anim._rz(math.radians(yaw)), anim._rx(math.radians(pitch)))
+                w = anim._mv(r, q)
+                return (x + w[0], y + w[1], z + w[2])
+            return fn
+        if nm == "world":                             # ["world", [[time, x, y, z], ...]]: a place, or a hand's way
+            tr = [SLP._track([(at(k[0]), k[c]) for k in P[1]]) for c in (1, 2, 3)]
+            return lambda tt: tuple(f_(tt) for f_ in tr)
+        o = actors[nm]
+        sh = anim.body_nums(o.avatar)["sh_z"] - anim.body_shape(o.avatar)[2]
+
+        def fo(tt):
+            w = o.world(tt)
+            T = anim._euler(w["eul"]["Torso"])
+            th = anim.body_shape(o.avatar)[2]
+            return SLP._to_world(T, w["loc"][0], w["loc"][1], w["loc"][2] + th, w["yaw"], (q[0], q[1], q[2] + sh))
+        return fo
+    if v == "hold_on":
+        SLP.hold_on(a, t, t1, left=point(d.get("left")), right=point(d.get("right")), ease=d.get("ease", 0.15),
+                    ease_out=d.get("ease_out", 0.12), tw=d.get("tw", 0.0), front=d.get("front", True), on=bool(d.get("on")) or t < 0.03)
+    elif v == "tug":
+        SLP.tug(a, t, t1, lean=d.get("lean", 12.0), low=d.get("low", 14.0), pulls=[at(p) for p in d.get("pulls", [])],
+                more=d.get("more", 9.0), dur=d.get("dur", 0.34), on=bool(d.get("on")), floor=_climb_z(a, t),
+                keys=[[at(k[0]), k[1], k[2]] for k in d["keys"]] if d.get("keys") else None,
+                grip=(point(d.get("left")), point(d.get("right"))) if d.get("left") or d.get("right") else None,
+                aside=d.get("aside", 0.0))
+    elif v == "plop":
+        SLP.plop(a, t, dist=d.get("dist", 1.2), scene=S, off=d.get("off"), h=d.get("h", 0.5), drag=d.get("drag", 0.0),
+                 air=d.get("air", 0.26), dirn=d.get("dir"))
+    elif v in ("scoot", "seat_at"):
+        dx, dy = d["to"]
+        if v == "seat_at":
+            t, du = -1.0, 0.0
+        else:
+            du = d.get("dur", 0.35)
+        on = next((e["on"] for e in b["do"] if e.get("who") == a.name and e["do"] == "sit"), None)
+        ps = _prop_seat(b, on)
+        SLP.scoot(a, t, du, dx, dy, lambda tt: _prop_at(ps[0], tt, at)[3], hop=d.get("hop", 0.14),
+                  pitch_fn=lambda tt: _prop_at(ps[0], tt, at)[4])
+    elif v == "curve":
+        SLP.curve(a, t, d["ch"])
+    elif v == "soft":
+        SLP.soft(a, t, min(t1, dur + 1.0), d.get("pitch", 18.0), d.get("nod", 10.0))
+    elif v == "puff":
+        S.effect(t, "dust", pos=tuple(d["pos"]), n=d.get("n", 6), spread=d.get("spread", 1.4), size=d.get("size", 0.6),
+                 dur=d.get("dur", 0.5))
+    elif v == "feet_off":
+        a.feet_off = getattr(a, "feet_off", []) + [(t if t > 0.03 else -1.0, t1)]
+    elif v == "feet_tilt":
+        a.feet_tilt = SLP._track([(at(k[0]), k[1]) for k in d["keys"]])
+        if d.get("line"):
+            SLP.slope_feet(a, d["line"], d.get("side", 0.0), until=at(d["until"]) if "until" in d else None)
+    elif v == "bow":
+        SLP.bow(a, [(at(k[0]), k[1]) for k in d["keys"]])
+    elif v == "flow_in":
+        if S.beat_before:
+            q = next((o for o in S.beat_before().actors if o.name == a.name), None)
+            if q is not None:
+                SLP.flow_in(a, q.sample(S.beat_before().duration), d.get("dur", 0.35))
+    elif v == "rise":
+        SLP.rise(a, t, d.get("dur", 0.45))
+    elif v == "laugh":
+        SLP.laugh(a, t, min(t1, dur + 1.0), d.get("amp", 1.0))
+
+
+def _path_pos(keys, t):
+    """(x, y, z) of a baked prop path [(t, x, y, yaw, z, ...), ...] at time t (linear between keys)."""
+    if t <= keys[0][0]:
+        k = keys[0]
+        return (k[1], k[2], k[4] if len(k) > 4 else 0.0)
+    for a_, b_ in zip(keys, keys[1:]):
+        if t <= b_[0]:
+            q = (t - a_[0]) / max(1e-9, b_[0] - a_[0])
+            za, zb = (a_[4] if len(a_) > 4 else 0.0), (b_[4] if len(b_) > 4 else 0.0)
+            return (a_[1] + (b_[1] - a_[1]) * q, a_[2] + (b_[2] - a_[2]) * q, za + (zb - za) * q)
+    k = keys[-1]
+    return (k[1], k[2], k[4] if len(k) > 4 else 0.0)
 
 
 def hold_item(a, item, t0, t1):
@@ -724,13 +839,24 @@ def _smooth_trips(plan, b, at):
 NEW_PLAN_KIDS_LOOK = "toon3d"
 
 
-def build_beat(plan, i):
+def build_beat(plan, i, flow=True):
     global BELLY
     BELLY = plan.p.get("belly", True)
     b = plan.p["beats"][i]
     f0, f1 = frames_of(b["_t0"], b["_t1"])
     T0 = f0 / FPS
     S = anim.Scene("beat_%02d" % i, duration=(f1 - f0) / FPS, set_name=b.get("set", "baseplate"))
+    S.beat_before = None                              # "flow_in" (sledplay): the beat before, built once when it is asked for
+    if flow and i:
+        got = []
+
+        def beat_before():
+            if not got:
+                got.append(build_beat(plan, i - 1, flow=False))
+                for o in got[0].actors:
+                    o.prepare(got[0].duration + 0.5)
+            return got[0]
+        S.beat_before = beat_before
     anim.ARM_AUTO = bool(plan.p.get("arm_table"))    # {"arm_table": true}: every friend's arm limit from its numbers
     if b.get("skirt_legs", plan.p.get("skirt_legs")) is not None:   # {"skirt_legs": 0.3}: a film without sitting skirts
         S.skirt_legs = b.get("skirt_legs", plan.p.get("skirt_legs"))
@@ -764,6 +890,10 @@ def build_beat(plan, i):
             _sink_layer(actors[name])
             if BELLY:
                 girth_to(actors[name], 0.0, pl[3] / GIRTH_AT, 0.0)
+    on_hill = b.get("ground", plan.p.get("ground")) == "hill"
+    if on_hill:
+        for a in actors.values():
+            HP.stand_on(a)
     for name, st in (b.get("bugs") or {}).items():      # "bugs": {"lily": 2} = starts the beat at that bug stage
         if name in actors:
             actors[name].bug_start = float(st)
@@ -922,7 +1052,7 @@ def build_beat(plan, i):
             J.hop(a, t, scene=S, face=d.get("hop_face"), **({} if a.size == 1.0 else {"height": J.P["hop_height"] * a.size}))
             _fx_on_floor(S, n_fx, a)
         elif verb == "pose":
-            A.pose(a, t, d["pose"], face=d.get("face"))
+            A.pose(a, t, d["pose"], dur=d.get("dur"), face=d.get("face"))     # "dur": travel time (default 2 frames)
             reactions.append((t, a))
         elif verb == "look":
             if d.get("to") in actors:                # {"to": "pipo"}: look at that friend's head (eye levels
@@ -1079,6 +1209,17 @@ def build_beat(plan, i):
             if ps:                                   # a seat on a library prop ("sled1"): rides along its path
                 done = sit_on_prop(S, a, t, ps[0], ps[1], at, face=d.get("face"), seated=bool(d.get("seated")))
                 SI.sit_idle(a, done, at(d["until"]) if "until" in d else dur)
+                reactions.append((t, a))
+                continue
+            if on == "floor" and d.get("seated"):    # {"on": "floor", "seated": true}: the beat opens with the friend
+                SI.use_hip_pivot(a)                  # already sitting on the ground (sat down in the beat before)
+                sp_ = SI.P["sit_pitch"]
+                if d.get("face"):
+                    a.face(max(0.0, t - F), d["face"])
+                a.key(t, {"root.z": 0.0, "torso.pitch": sp_, "legs.swing": 90 + sp_, "legs.twist": -SI.P["leg_splay"],
+                          "legs.raise": 0, "arms.raise": SI.P["sit_arms_raise"], "arms.swing": SI.P["sit_arms_swing"],
+                          "head.nod": SI.P["head_rest"]})
+                SI.sit_idle(a, t, at(d["until"]) if "until" in d else dur)
                 reactions.append((t, a))
                 continue
             if on == "floor":
@@ -1273,8 +1414,16 @@ def build_beat(plan, i):
             S.effect(t, "sfx", name="ui_pop", gain=0.5)
         elif verb == "show":
             a.visible = [(0.0, False), (t, True)]
+        elif verb in SLP.VERBS:                      # sled play (moves/sledplay.py): hold_on, tug, plop, scoot ...
+            _sled_play(S, b, a, d, t, at, actors, dur)
+            if verb in ("tug", "plop"):
+                reactions.append((t, a))
         else:
             raise ValueError("unknown verb %r in beat %d" % (verb, i))
+    if on_hill:
+        for a in actors.values():
+            HP.feet_on(a)
+        HP.lift_effects(S)
     for d in b.get("do", []):
         if d.get("do") == "turkey":                  # turkeys born from a person appear when the person vanishes
             for tk in b.get("turkeys", []):
@@ -1347,6 +1496,9 @@ def build_beat(plan, i):
                 continue
             nm = pr.get("name", pr["prop"])
             said = any(w and re.search(r"\b%s" % re.escape(w), b["text"].lower()) for w in nm.lower().split())
+            if said and "prop:" + nm in (b.get("not_shown") or {}):      # opt-in: the prop is in the picture, only not whole
+                said = False
+                print("  waiver: prop:%s - %s" % (nm, b["not_shown"]["prop:" + nm]))
             lp = dict(kind="lib", prop=pr["prop"], name=nm, said=said, pos=(px, py, pz),
                       yaw=pr.get("yaw", 0), scale=pr.get("scale", 1.0),
                       size=tuple(v * pr.get("scale", 1.0) for v in propinfo.size(pr["prop"])))
@@ -1414,6 +1566,9 @@ def build_beat(plan, i):
                 px.visible = [(0.0, False)]
                 px.extra = False
                 SI.hold(px, 0.0, dur, kind="dead")
+                z_spot = float(on.get("z") or 0.0) + (HP.ground(on["x"], on["y"]) if on_hill else 0.0)
+                if z_spot:                           # a spot up on a hill
+                    px.layer(lambda _a, _t, z_=z_spot: {"root.z": z_})
                 subj = px
                 # a spot is usually a small creature: frame it wide from chest height (never inside it)
                 sh = dict(sh, size="medium" if sh.get("size") in ("close", None) else sh["size"],
@@ -1424,6 +1579,12 @@ def build_beat(plan, i):
                         pn = n[5:].lower()
                         for pr in S.props:
                             if pn in ((pr.get("name") or "").lower(), (pr.get("prop") or "").lower()):
+                                if pr.get("path") and (sh.get("follow") or at(sh.get("at", 0.0)) > 0.06):
+                                    # a moving prop (the empty sled): frame it where it is when the shot starts,
+                                    # and a "follow" shot rides along with it
+                                    fn = lambda tt, _k=pr["path"]: _path_pos(_k, tt)
+                                    return dict(pos=fn(at(sh.get("at", 0.0))), size=pr["size"], yaw=pr.get("yaw", 0),
+                                                pos_fn=fn)
                                 return dict(pos=pr["pos"], size=pr["size"], yaw=pr.get("yaw", 0))
                         raise ValueError("beat %d: shot on unknown prop %r" % (i, n))
                     return actors[n]
@@ -1550,7 +1711,15 @@ def _kids_cam(S, sh, t, t_end, subj, actors, at):
             ys = [lead.value("root.y", tt + k) for k in (-0.06, 0.0, 0.06)]
             return sum(xs) / 3, sum(ys) / 3
         p0 = path(t)
-        R.off(lambda tt: dict(dx=path(tt)[0] - p0[0], dy=path(tt)[1] - p0[1]))
+        if getattr(lead, "ride_fn", None):               # sitting on a moving prop seat (sled): follow the ride, with
+            r0 = lead.ride_fn(t)                         # its height (the keyed root stands still on the seat)
+            R.off(lambda tt: dict(zip(("dx", "dy", "dz"), (p - q for p, q in zip(lead.ride_fn(tt), r0)))))
+        else:
+            up = (lambda tt: _climb_z(lead, tt) - _climb_z(lead, t)) if sh["follow"] == "up" else (lambda tt: 0.0)
+            R.off(lambda tt: dict(dx=path(tt)[0] - p0[0], dy=path(tt)[1] - p0[1], dz=up(tt)))
+    elif sh.get("follow") and subs and isinstance(subs[0], dict) and subs[0].get("pos_fn"):      # a moving prop
+        fn_, q0 = subs[0]["pos_fn"], subs[0]["pos_fn"](t)
+        R.off(lambda tt: dict(zip(("dx", "dy", "dz"), (p - q for p, q in zip(fn_(tt), q0)))))
     cam.info = dict(t=t, kind="shot", subjects=[x for x in subs if C._is_actor(x)], frame=v0, fg=None,
                     waive=waive + (["BLOCK"] if sh.get("pass_by") else []))
     return cam

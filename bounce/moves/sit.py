@@ -361,7 +361,7 @@ def sit(a, t, seat=None, scene=None, face=None):
     own_body = bool((anim.body_nums(a.avatar) or {}).get("own"))
     ap, sp, lp, ip = P["antic_pitch"], P["sit_pitch"], P["land_pitch"], P["impact_pitch"]
     st = P["leg_stagger_fr"] * F
-    dd = (P["hop_fr"] if hopping else P["drop_fr"]) * F
+    dd = (seat.get("drop_fr") or (P["hop_fr"] if hopping else P["drop_fr"])) * F      # "drop_fr": a longer way onto the seat
 
     # 1. anticipation (legs keyed = pitch so they stay plumb under the fixed hips)
     a.move(t, P["antic_fr"] * F, {"torso.pitch": ap, "legs.swing": ap, "arms.swing": P["antic_arms"],

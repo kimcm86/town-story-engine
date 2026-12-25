@@ -726,7 +726,7 @@ for i, fr in enumerate(frames):
                     if zf_ is None:
                         zf_ = max(_ground_z(ft_[0], ft_[1]), z0_)
                     ob_.location = (ft_[0], ft_[1], zf_ + 0.012)
-                    ob_.rotation_euler = (0, 0, st["yaw"])
+                    ob_.rotation_euler = (math.radians(ft_[5]) if len(ft_) > 5 else 0, 0, st["yaw"])      # 6th value: lies on the slope
                     ob_.scale = (0.56 * k_ * (0.75 + 0.25 * near), 0.80 * k_ * (0.75 + 0.25 * near), 1.0)
                     ob_.color = (1, 1, 1, 0.95 * near ** 3)             # darkest at contact, a little wider than the
                                                                         # foot, gone a hand's breadth above the ground
@@ -830,7 +830,8 @@ def _grey_setup():
     friends keep their own colour so they can be told apart, the set goes pale so the friends and the ground lines
     read; Workbench adds a soft shadow and cavity lines, so feet on the ground are easy to judge."""
     FRIEND = dict(nubi=(0.93, 0.85, 0.62), moko=(0.35, 0.80, 0.66), lolo=(0.96, 0.56, 0.72), mellow=(0.70, 0.46, 0.24),
-                  tali=(0.97, 0.78, 0.25))                  # used when a friend's material gives no plain colour
+                  tali=(0.97, 0.78, 0.25), tavi=(0.95, 0.52, 0.22), pipo=(0.98, 0.84, 0.30), miso=(0.55, 0.58, 0.68),
+                  tori=(0.62, 0.47, 0.36), somi=(0.80, 0.70, 0.93))                  # used when a friend's material gives no plain colour
     mat_owner = {}
     for n_, rig in rigs.items():
         for ob in rig["collection"].objects:
@@ -974,8 +975,9 @@ def _foot_spots():
         fr = frames[max(0, min(len(frames) - 1, scn.frame_current - 1))]
         for (n_, leg), ob in spots.items():
             st = fr["actors"].get(n_)
-            if not st or not st.get("vis", True) or leg not in st["joints"]:
+            if not st or not st.get("vis", True) or leg not in st["joints"] or st.get("feet_off"):
                 ob.hide_render = True
+                ob.location = (0.0, 0.0, -60.0)                   # hide_render alone is not seen in the middle of a render
                 continue
             parts, th, sz = shapes[n_]
             q_ = 1.0 - st.get("squash", 0.0)
@@ -998,6 +1000,11 @@ def _foot_spots():
             ob.location = (x, y, max(0.0, gz) + 0.035)
             ob.scale = (r_, r_ * 1.25, 1.0)
             ob.rotation_euler = (0.0, 0.0, st["yaw"])
+            ft_ = st.get("feet")
+            if ft_ and len(ft_[0]) > 5:                       # on a hill (sledplay "feet_tilt"): under the baked sole
+                q = ft_[0 if leg[0] == "L" else 1]
+                ob.location = (q[0], q[1], q[4] + 0.04)
+                ob.rotation_euler = (math.radians(q[5]), 0.0, st["yaw"])
     bpy.app.handlers.frame_change_pre.append(_spots)
 
 

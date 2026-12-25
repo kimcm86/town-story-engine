@@ -175,3 +175,8 @@ One fact per line. Values are the ones that work today.
 - 검사 전에 KIDS_AVATARS를 꼭 준다: 빠지면 다른 몸으로 재서 걸음 수·발 미끄러짐이 틀리게 나온다.
 - 팔끼리 뚫는지는 장과 장 사이까지 잰다: `bounce/tools/arm_check.py <클립> <구간>` (장마다 16번, 모든 짝). 짧은 팔끼리는 때를 늦춰도 안 되고, 한 팔을 친구 등 뒤로 보낸다(`side_hug` `"arms": "back"`). (2026-12-24, 멜로 11차)
 - 그네 줄 사이로 뛰어들 때는 두 손을 가슴 앞에 모았다가 앉은 뒤 줄을 잡는다(`swing` `"tuck"`).
+- **Hill: plan `"ground": "hill"`** (moves/hillplay.py) reads the grass under each foot every frame. A foot high in the swing may leave the run pose only a little (else the leg solver flips over in one frame); a planted foot must be exact. Hips ride lower only when standing or walking (lower in the run = the swinging foot scrapes the hill and counts as extra steps). (2026-12-25, giant cookie)
+- **A contact on the first word of a line (Bonk!, CHOMP!)**: the last 0.3-0.5 s of the line before already shows the next picture with the thing arriving, same camera, no cut on the hit.
+- **Whole prop -> bitten prop at the cut**: roll a multiple of one turn (2 pi r) in the beat before, so chips and bite stand right at the swap.
+- **A ball hit by a wide wheel**: pop it up AND 1.5 studs toward the camera in 0.2 s, so it passes in front of the wheel, not through it.
+- **Wide on the hill from the foot side (az 70, fov 40, target x 10)**: resting friend near and right, runners far and left, whole slope behind. From az 45-60 with a long lens a camera-side tree covers the path.
