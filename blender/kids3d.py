@@ -65,6 +65,10 @@ EXPR = {
     # a friendly quarrel ("My turn!"): brows half as low as "determined", no smile; "cross_talk" = the same, talking
     "cross": (41, -44, 9, -0.03, 16, 1.0, 0.0, 0.0, 0.45, 0.0),
     "cross_talk": (41, -44, 9, -0.03, 16, 0.1, 0.1, 0.0, 0.45, 0.3),
+    "cross_awake": (46, -46, 9, -0.03, 16, 1.0, 0.0, 0.0, 0.45, 0.0),       # the same with the upper lids higher (a friend whose lids hang: pipo)
+    "cross_awake_talk": (46, -46, 9, -0.03, 16, 0.1, 0.1, 0.0, 0.45, 0.3),
+    "delight": (58, -44, -4, 0.10, -14, 1.0, 0.0, 1.1, 0.0, 0.0),        # "Look!": brows high and round, eyes open, a smile in the lower lids
+    "delight_talk": (58, -44, -4, 0.10, -14, 0.1, 0.1, 0.7, 0.0, 0.15),
     "sad_low": (50, -56, -20, 0.09, -36, 1.0, 0.0, 0.0, 1.0, 0.0),      # sad, eyes open and cast down (with a look down), inner brow ends high
     "shy": (28, -34, -4, 0.03, -10, 1.0, 0.0, 0.95, 0.0, 0.0),          # half lids, cheeks up, closed smile
     "proud": (36, -34, 0, 0.06, -4, 1.0, 0.0, 1.25, 0.0, 0.0),          # pleased closed smile, brows up

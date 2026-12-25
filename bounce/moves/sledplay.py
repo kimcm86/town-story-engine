@@ -301,11 +301,12 @@ SEATED = {"torso.pitch": 6.0, "lleg.swing": 88.0, "rleg.swing": 88.0, "lleg.rais
           "lleg.knee": 0.0, "rleg.knee": 0.0, "lleg.foot": -8.0, "rleg.foot": -8.0, "lleg.twist": 0.0, "rleg.twist": 0.0}
 
 
-def plop(a, t, dist=1.2, scene=None, off=None, h=0.0, air=0.26, drag=0.0, dirn=None, sink=0.0, legs_down=0.0, gentle=False, foot=None):
+def plop(a, t, dist=1.2, scene=None, off=None, h=0.0, air=0.26, drag=0.0, dirn=None, sink=0.0, legs_down=0.0, gentle=False, foot=None, legs_up=None):
     """Falls back `dist` studs onto the bottom. off: seated on a sled that slides away: stays at the seat height
     sink / legs_down: after the landing that far into soft snow, the legs lowered by that many degrees (heels on the
     snow instead of in the air).
     foot: ankle bend at the end (-74: a short-legged friend with a round belly: toes ahead of it, not up behind it).
+    legs_up: [degrees, seconds]: (off) the legs stay up on the boards of the leaving sled that much longer, then come down.
     gentle: sits down by itself, tired or sad: one clean drop, one soft squash, no thrown arms, no second bounce.
     h until t + off (dragged `drag` studs ahead), then drops. Seated until the end of the beat."""
     memo = {}
@@ -318,11 +319,11 @@ def plop(a, t, dist=1.2, scene=None, off=None, h=0.0, air=0.26, drag=0.0, dirn=N
     head = _track([(t, 0.0), (t + 0.1, -10.0), (t_land, 6.0), (t_land + 0.09, 7.0), (t_land + 0.3, 0.0)])
 
     if gentle:
-        lean = _track([(t, 0.0), (t + 0.5 * air, 9.0), (t_land + 0.04, 13.0), (t_land + 0.34, 6.0)])
+        lean = _track([(t, 0.0), (t + 0.5 * air, 9.0), (t_land + 0.04, 9.5), (t_land + 0.34, 6.0)])
         arms = lambda q: 0.0
         legs = _track([(t, 0.0), (t + 0.25 * air, 0.12), (t_land, 1.0)])
-        sq = _track([(t_land - 0.04, 0.0), (t_land + 0.08, 0.13), (t_land + 0.36, 0.0)])
-        head = _track([(t, 0.0), (t_land + 0.05, 5.0), (t_land + 0.36, 0.0)])
+        sq = _track([(t_land - 0.04, 0.0), (t_land + 0.08, 0.065), (t_land + 0.36, 0.0)])
+        head = _track([(t, 0.0), (t_land + 0.05, 2.5), (t_land + 0.36, 0.0)])
 
     def _fall(actor, tt, p):
         if tt < t:
@@ -383,6 +384,8 @@ def plop(a, t, dist=1.2, scene=None, off=None, h=0.0, air=0.26, drag=0.0, dirn=N
         dn = _s((tt - t_land + 0.04) / 0.14)
         for c in ("lleg.swing", "rleg.swing"):
             out[c] -= legs_down * dn
+            if legs_up:                                # q: from the start of the drop
+                out[c] += legs_up[0] * _s((tt - t - off + 0.12) / 0.12) * (1.0 - _s((tt - t - off - legs_up[1]) / 0.2))
         out["root.ground"], out["root.z"] = 1.0, z - sink * dn
         p.update(out)
     a.post.append(_fall)
@@ -477,8 +480,10 @@ def rise(a, t, dur=0.45):
     return t + dur
 
 
-def flow_in(a, pose, dur=0.35):
+def flow_in(a, pose, dur=0.35, keep=None):
     """The first frames flow out of `pose` (the finished pose at the end of the beat before)."""
+    pose = dict(pose, **(keep or {}))                 # keep: channels that open in these values instead
+
     def _flow(actor, t, p):
         w = 1.0 - _s(t / dur)
         if w <= 0.0:

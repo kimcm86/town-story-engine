@@ -713,7 +713,7 @@ def _sled_play(S, b, a, d, t, at, actors, dur):
     elif v == "plop":
         SLP.plop(a, t, dist=d.get("dist", 1.2), scene=S, off=d.get("off"), h=d.get("h", 0.5), drag=d.get("drag", 0.0),
                  air=d.get("air", 0.26), dirn=d.get("dir"), sink=d.get("sink", 0.0), legs_down=d.get("legs_down", 0.0),
-                 gentle=bool(d.get("gentle")), foot=d.get("foot"))
+                 gentle=bool(d.get("gentle")), foot=d.get("foot"), legs_up=d.get("legs_up"))
     elif v in ("scoot", "seat_at"):
         dx, dy = d["to"]
         if v == "seat_at":
@@ -747,7 +747,7 @@ def _sled_play(S, b, a, d, t, at, actors, dur):
         if S.beat_before:
             q = next((o for o in S.beat_before().actors if o.name == a.name), None)
             if q is not None:
-                SLP.flow_in(a, q.sample(S.beat_before().duration), d.get("dur", 0.35))
+                SLP.flow_in(a, q.sample(S.beat_before().duration), d.get("dur", 0.35), d.get("keep"))
     elif v == "rise":
         SLP.rise(a, t, d.get("dur", 0.45))
     elif v == "laugh":

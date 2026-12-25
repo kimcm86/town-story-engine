@@ -222,3 +222,5 @@ One fact per line. Values are the ones that work today.
 - **Quarrel faces**: `cross` / `cross_talk` (half of `determined`, no smile). `determined` has a small smile in it, and the cat's `talk` mouth always smiles.
 - **`sad_low` + `LOOK(only="eyes", up=-24)`**: pupils down without the head going down; the lid follows the pupil, so the face has a higher lid to start with. Half-shut `sad` lids looked sleepy.
 - **After changing a beat, compare the bakes of its neighbours**: `flow_in` takes the last pose over, so a stronger pull in beat 4 changed the approved beat 5. End on the old pose.
+- **A sled that leaves from under a friend**: `plop` with `"off"` only after the tail has passed the hips, plus `"legs_up": [30, 0.16]` so the feet slide off over the boards and come down behind them. Run `pierce.py <beat> STEP=1 SUB=1`: stills hide it, the boards cover the legs that go in.
+- **Looking back over the shoulder**: a `look_at` point more than 150 degrees off the hips counts as straight ahead, so the head swings the WRONG way. Keep the point under 147 degrees. `flow_in` has `"keep": {...}`: an approved beat keeps its old opening pose when the beat before it changes.
