@@ -63,7 +63,8 @@ PROPS = {
     # lowest point (0 = on the ground, also in the air: z = the gap under the ball). "pivot" = the point a path
     # turns the prop about (its centre), so it never swings around its bottom. "roll_r" = the rolling radius: a
     # plan prop with "roll": true turns by the distance it travels (one turn per 2 * pi * roll_r, about the axis
-    # across its way; path yaw / pitch are then not used).
+    # across its way; path yaw / pitch are then not used). "roll": "slope" (the giant cookie on kids_hill) counts
+    # the way ALONG the tilted ground, so the wheel does not slip on a hill.
     "soccer_ball":  dict(size=(1.3, 1.3, 1.3), pivot=(0.0, 0.0, 0.65), roll_r=0.65),
     "soccer_ball_old": dict(size=(1.3, 1.3, 1.3), pivot=(0.0, 0.0, 0.65), roll_r=0.65),
     # the giant cookie (2026-12-25). giant_cookie / _bitten stand on the rim: root = the lowest point of the rim, the
@@ -226,7 +227,7 @@ def pivot(name):
     return tuple(PROPS.get(name, {}).get("pivot", (0.0, 0.0, 0.0)))
 
 
-def roll_path(keys, r, fps=24):
+def roll_path(keys, r, fps=24, slope=False):
     """Rolling without slipping. keys [(t, x, y, yaw, z[, ...]), ...] -> one key per frame
     [(t, x, y, z, (qw, qx, qy, qz))]: the turn (a quaternion) grows by distance / r about the level axis across the
     way travelled, on the ground and in the air (a bouncing ball keeps its spin)."""
@@ -251,7 +252,9 @@ def roll_path(keys, r, fps=24):
             dx, dy = x - prev[0], y - prev[1]
             d = math.hypot(dx, dy)
             if d > 1e-9:
-                h = d / r / 2
+                # slope: the wheel stays on a tilted ground, so it turns by the way along the ground (up and down
+                # counted). Not for a ball that also bounces: there the height is flight, not ground.
+                h = (math.sqrt(d * d + (z - prev[2]) ** 2) if slope else d) / r / 2
                 s = math.sin(h) / d
                 w2, x2, y2, z2 = math.cos(h), -dy * s, dx * s, 0.0          # axis = up x direction
                 w1, x1, y1, z1 = q
@@ -259,7 +262,7 @@ def roll_path(keys, r, fps=24):
                      w2 * y1 - x2 * z1 + y2 * w1 + z2 * x1, w2 * z1 + x2 * y1 - y2 * x1 + z2 * w1)
                 n = math.sqrt(sum(v * v for v in q))
                 q = tuple(v / n for v in q)
-        prev = (x, y)
+        prev = (x, y, z)
         out.append((f / fps, x, y, z, q))
     return out
 

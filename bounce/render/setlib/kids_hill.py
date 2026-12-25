@@ -159,7 +159,7 @@ def _ridge_path(G, sand, rim):
         cols = (-1.0, -0.8, -0.4, 0.0, 0.4, 0.8, 1.0)
         for i in range(n):
             u = i / (n - 1)
-            w = half(u) * min(1.0, math.sin(min(1.0, min(u, 1.0 - u) / 0.035) * math.pi / 2) + 0.03)      # round ends
+            w = half(u)                              # full width to the very end; the ends are round caps (below)
             for c in cols:
                 x, y = pts[i, 0] + side[i, 0] * w * c, pts[i, 1] + side[i, 1] * w * c
                 v.append((x, y, H.ground_z(x, y) + (lift if abs(c) < 1.0 else -0.03)))
@@ -167,6 +167,24 @@ def _ridge_path(G, sand, rim):
             for j in range(len(cols) - 1):
                 q.append((i * 7 + j, (i + 1) * 7 + j, (i + 1) * 7 + j + 1, i * 7 + j + 1))
         G.raw(v, q, None, material, shadow=False)
+        for i, sg in ((0, -1.0), (n - 1, 1.0)):            # a half-round cap on each end (a taper to a point looked
+            w = half(i / (n - 1))                          # torn where its thin edge crossed the grass: VP, 2026-12-25)
+            cx, cy = pts[i]
+            v, t = [(float(cx), float(cy), H.ground_z(cx, cy) + lift)], []
+            NA = 14
+            for ring, (rr, dz) in enumerate(((0.45, lift), (0.8, lift), (1.0, -0.03))):
+                for j in range(NA + 1):
+                    a = math.pi * j / NA - math.pi / 2
+                    dx = (tan[i, 0] * math.cos(a) * sg + side[i, 0] * math.sin(a)) * w * rr
+                    dy = (tan[i, 1] * math.cos(a) * sg + side[i, 1] * math.sin(a)) * w * rr
+                    v.append((cx + dx, cy + dy, H.ground_z(cx + dx, cy + dy) + dz))
+            qd = []
+            for j in range(NA):
+                t.append((0, 1 + j, 2 + j) if sg > 0 else (0, 2 + j, 1 + j))
+                for ring in range(2):
+                    b0, b1 = 1 + ring * (NA + 1) + j, 1 + (ring + 1) * (NA + 1) + j
+                    qd.append((b0, b1, b1 + 1, b0 + 1) if sg > 0 else (b0, b0 + 1, b1 + 1, b1))
+            G.raw(v, qd, t, material, shadow=False)
 
 
 def _sea(G, M, rng):

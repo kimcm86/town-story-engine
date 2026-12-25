@@ -268,6 +268,7 @@ def cookie_pieces(k):
 # ---- the giant cookie (2026-12-25, giant_cookie film). No face, no limbs: it is only a cookie. -------------------
 COOKIE_R, COOKIE_T = 3.3, 0.86          # rolling radius and thickness (a friend is about 5 tall: the cookie is bigger)
 COOKIE_DOUGH, COOKIE_EDGE, COOKIE_CRUMB, COOKIE_CHIP = "#e3b06c", "#cf9350", "#f3d9a4", "#5a3320"
+COOKIE_BLEND = "#d9a25e"
 _MELLOW_BITE = [(-6.0 + 9.5 * i, 0.5) for i in range(-2, 3)]        # five tooth scoops side by side = one big mouth
 
 
@@ -284,14 +285,15 @@ def _cookie_bite(ang, width=1.0, depth=1.0, R=COOKIE_R):
     return out
 
 
-def _cookie_disc(k, R, T, bites=(), seed=3, chips=13, wobble=0.012, outline=None, up=True, both=True, cracks=3, chip_k=1.0):
+def _cookie_disc(k, R, T, bites=(), seed=3, chips=13, wobble=0.012, outline=None, up=True, both=True, cracks=0, chip_k=1.0):
     """A baked cookie. Built lying (axis z, middle at z 0) then stood on its rim (plane x-z, axis y, lowest point at
     z 0) when up. The rim is truly round: its radius never passes R and touches R all the way round except inside a
-    bite, so it rolls on roll_r = R. Thick rounded edge, darker baked rim, humps, cracks, chips half sunk on both
-    faces, paler crumb where bitten."""
+    bite, so it rolls on roll_r = R. ONE closed mesh with four colours: dough, a blend tone, the baked rim (its width
+    wanders, and it does not follow a bite), and pale crumb on the bitten wall, which is a real wall from the top
+    face to the bottom face. The middle of each face is one flat piece (a pole of slivers shaded as a navel)."""
     rng = random.Random(seed)
-    SEG, RINGS = 216, 9
-    ph = [rng.uniform(0, 6.283) for _ in range(6)]
+    SEG, RINGS = 216, 10
+    ph = [rng.uniform(0, 6.283) for _ in range(10)]
 
     def rho(a):                                                   # outline radius in direction a (star shaped)
         if outline:
@@ -310,63 +312,95 @@ def _cookie_disc(k, R, T, bites=(), seed=3, chips=13, wobble=0.012, outline=None
         return r, bit
 
     def hump(x, y):
-        w = min(1.0, max(0.0, (math.hypot(x, y) / R - 0.02) / 0.3))       # none in the very middle: the middle face
-        w = w * w * (3 - 2 * w)                                           # is one tiny flat piece (no pole to shade badly)
+        w = min(1.0, max(0.0, (math.hypot(x, y) / R - 0.13) / 0.4))       # none in the middle: it is flat there
+        w = w * w * (3 - 2 * w)
         return w * (0.05 * math.sin(1.7 * x / R * 3 + ph[2]) * math.sin(1.3 * y / R * 3 + ph[3])
-                + 0.035 * math.sin(3.1 * x / R * 3 + ph[4]) * math.cos(2.7 * y / R * 3 + ph[5])) * T
+                    + 0.035 * math.sin(3.1 * x / R * 3 + ph[4]) * math.cos(2.7 * y / R * 3 + ph[5])) * T
 
-    def half(u, bit):                                             # half thickness at u = r / rho
+    def half(u, bit, uu):                                         # half thickness; uu = r / the unbitten outline
+        base = T * 0.5 * max(0.0, 1.0 - max(0.0, (uu - 0.3) / 0.7) ** 4) ** 0.42      # a baked edge is round
         if bit:
-            return T * 0.5 * (1.0 - 0.10 * u ** 3)                # a bitten wall stands straight
-        return T * 0.5 * max(0.0, 1.0 - u ** 5) ** 0.42           # a baked edge is round
+            return max(base, T * 0.12) if uu > 0.93 else base     # a bite through the round edge still has a wall
+        return base
 
-    us = [0.0, 0.02] + [(i / RINGS) ** 0.8 for i in range(1, RINGS)] + [0.965, 1.0]
     out = [rho(2 * math.pi * j / SEG) for j in range(SEG)]
+    full = [R * (outline(2 * math.pi * j / SEG) if outline else 1.0) for j in range(SEG)]
+
+    def edges(a):                                                 # where the blend and the baked rim begin (true radius)
+        e1 = 0.83 + 0.045 * math.sin(3 * a + ph[6]) + 0.03 * math.sin(7 * a + ph[7]) + 0.015 * math.sin(13 * a + ph[8])
+        return e1 - 0.10 - 0.04 * math.sin(4 * a + ph[9]), e1
+
+    def tone(x, y):                                               # 0 dough, 1 blend, 2 baked rim: by the true radius
+        a = math.atan2(y, x)
+        rr = math.hypot(x, y) / (R * (outline(a) if outline else 1.0))
+        e0, e1 = edges(a)
+        return 2 if rr > e1 + 1e-4 else (1 if rr > e0 + 1e-4 else 0)
+
+    def rings(j):                                                 # two rings run ALONG the colour borders, so the
+        e0, e1 = edges(2 * math.pi * j / SEG)                     # borders are smooth wavy lines, not steps of faces
+        k0 = full[j] / max(out[j][0], 1e-6)
+        u0 = min(e0 * k0, 0.90)
+        u1 = min(max(e1 * k0, u0 + 0.01), 0.94)
+        return [0.13] + [0.13 + (u0 - 0.13) * (i / (RINGS - 3)) ** 0.85 for i in range(1, RINGS - 3)] + \
+            [u0, 0.5 * (u0 + u1), u1, 0.5 * (u1 + 0.965), 0.965, 1.0]
+
+    bm = bmesh.new()
+    rims = {}
+    for sgn in (1, -1):
+        grid = []
+        for j in range(SEG):
+            a = 2 * math.pi * j / SEG
+            r, bit = out[j]
+            row = []
+            for u in rings(j):
+                x, y = r * u * math.cos(a), r * u * math.sin(a)
+                uu = r * u / full[j] if bit else u                # unbitten: the edge closes to a line all the way round
+                z = half(u, bit, uu) + (hump(x, y) * (1 - uu ** 4) if sgn > 0 or both else 0.0)
+                row.append(bm.verts.new((x, y, sgn * z)))
+            grid.append(row)
+        rims[sgn] = [row[-1] for row in grid]
+        f = bm.faces.new([grid[j][0] for j in range(SEG)][::sgn])  # the flat middle, one piece
+        f.material_index = 0
+        for j in range(SEG):
+            j2 = (j + 1) % SEG
+            for i in range(len(grid[j]) - 1):
+                q = (grid[j][i], grid[j2][i], grid[j2][i + 1], grid[j][i + 1])
+                try:
+                    f = bm.faces.new(q if sgn > 0 else q[::-1])
+                except ValueError:
+                    continue
+                f.material_index = tone(sum(v.co.x for v in q) / 4, sum(v.co.y for v in q) / 4)
+    for j in range(SEG):                                          # the bitten wall, top rim to bottom rim: crumb
+        j2 = (j + 1) % SEG
+        a, b, c, d = rims[1][j], rims[1][j2], rims[-1][j2], rims[-1][j]
+        if (a.co - d.co).length > 1e-4 or (b.co - c.co).length > 1e-4:
+            try:
+                f = bm.faces.new((a, d, c, b)) if (a.co - d.co).length > 1e-4 and (b.co - c.co).length > 1e-4 else \
+                    bm.faces.new((a, d, c) if (b.co - c.co).length <= 1e-4 else (a, c, b))
+                f.material_index = 3 if (out[j][1] or out[j2][1]) else 2
+            except ValueError:
+                pass
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS")
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
     rot = (90, 0, 0) if up else (0, 0, 0)
     loc = (0, 0, R) if up else (0, 0, T * 0.5)
-    for part in ("mid", "edge", "wall"):
-        bm = bmesh.new()
-        for sgn in (1, -1):
-            grid = []
-            for j in range(SEG):
-                a = 2 * math.pi * j / SEG
-                r, bit = out[j]
-                row = []
-                for u in us:
-                    x, y = r * u * math.cos(a), r * u * math.sin(a)
-                    z = half(u, bit) + (hump(x, y) * (1 - u ** 4) if sgn > 0 or both else 0.0)
-                    if sgn < 0 and not both:
-                        z = min(z, T * 0.5)
-                    row.append(bm.verts.new((x, y, sgn * z)))
-                grid.append(row)
-            for j in range(SEG):
-                j2 = (j + 1) % SEG
-                bit = out[j][1] or out[j2][1]
-                for i in range(len(us) - 1):
-                    if i == 0:
-                        continue
-                    which = "wall" if (bit and i >= len(us) - 2) else ("edge" if i >= RINGS - 1 else "mid")
-                    if which != part:
-                        continue
-                    q = (grid[j][i], grid[j2][i], grid[j2][i + 1], grid[j][i + 1])
-                    try:
-                        bm.faces.new(q if sgn > 0 else q[::-1])
-                    except ValueError:
-                        pass
-            if part == "mid":                         # the middle: one tiny flat face, 2% of the radius (a fan of 216
-                for j in range(SEG):                  # slivers meeting in a point drew a dark whirl; a big flat face a disc)
-                    grid[j][1].co.z = sgn * T * 0.5
-                q = [grid[j][1] for j in range(SEG)]
-                bm.faces.new(q if sgn > 0 else q[::-1])
-        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
-        bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS")
-        if not bm.faces:
-            bm.free()
-            continue
-        k._ob(bm, {"mid": COOKIE_DOUGH, "edge": COOKIE_EDGE, "wall": COOKIE_CRUMB}[part], loc, rot, 0.85, 0.0, 0.0, True)
+    ob = k._ob(bm, COOKIE_DOUGH, loc, rot, 0.85, 0.0, 0.0, True)
+    ob.data.materials.append(_m(COOKIE_BLEND, 0.85))
+    ob.data.materials.append(_m(COOKIE_EDGE, 0.85))
+    ob.data.materials.append(_m(COOKIE_CRUMB, 0.9, 0.22))        # the inside glows a little: paler than the crust in any light
+    for pl in ob.data.polygons:
+        if pl.material_index == 3:
+            pl.use_smooth = False
 
     def put(x, y, z):                                             # lying coordinates -> prop space
         return (x, -z, y + R) if up else (x, y, z + T * 0.5)
+
+    def surf(x, y):
+        a = math.atan2(y, x)
+        j = int(round(a / (2 * math.pi) * SEG)) % SEG
+        uu = math.hypot(x, y) / full[j]
+        return half(0.0, False, uu) + hump(x, y) * (1 - uu ** 4)
 
     def clear(x, y, m):
         r = math.hypot(x, y)
@@ -374,36 +408,48 @@ def _cookie_disc(k, R, T, bites=(), seed=3, chips=13, wobble=0.012, outline=None
             return False
         return all(math.hypot(x - cx, y - cy) > b + m for (cx, cy, b) in bites)
 
-    for sgn in ((1, -1) if both else (1,)):                       # chips: chunky, different sizes, half sunk
-        done, tries = [], 0
-        while len(done) < chips and tries < 4000:
+    def in_row(x, y, done):                                       # would this chip stand in a line with two others?
+        for i1 in range(len(done)):
+            for i2 in range(i1 + 1, len(done)):
+                (x1, y1, _), (x2, y2, _) = done[i1], done[i2]
+                L = math.hypot(x2 - x1, y2 - y1)
+                if L < 1e-6 or max(math.hypot(x - x1, y - y1), math.hypot(x - x2, y - y2), L) > 0.62 * R:
+                    continue
+                if abs((x2 - x1) * (y - y1) - (y2 - y1) * (x - x1)) / L < 0.075 * R:
+                    return True
+        return False
+
+    for sgn in ((1, -1) if both else (1,)):                       # chips: three kinds, different sizes, half sunk,
+        done, tries = [], 0                                       # never three in a line, none in the very middle
+        while len(done) < chips and tries < 6000:
             tries += 1
-            a, r = rng.uniform(0, 6.283), R * math.sqrt(rng.uniform(0.0, 0.74))
+            a, r = rng.uniform(0, 6.283), R * math.sqrt(rng.uniform(0.09 if chips > 6 else 0.0, 0.72))      # big cookie: none within 0.3 R of the middle (two chips and a middle one read as eyes and a nose)
             x, y, cr = r * math.cos(a), r * math.sin(a), R * chip_k * rng.choice((0.058, 0.07, 0.07, 0.085, 0.1))
-            if not done:                                          # the first chip sits a little off the very middle,
-                x, y, cr = 0.03 * R, -0.02 * R, R * chip_k * 0.085    # over the mesh pole (its shading pinches there)
-                a, r = math.atan2(y, x), math.hypot(x, y)
-            if not clear(x, y, cr * 0.9) or any(math.hypot(x - px, y - py) < (cr + pr) * 1.35 for px, py, pr in done):
+            if not clear(x, y, cr * 0.9) or any(math.hypot(x - px, y - py) < (cr + pr) * 1.6 for px, py, pr in done) \
+                    or in_row(x, y, done):
                 continue
             done.append((x, y, cr))
-            u = r / rho(a)[0]
-            z = sgn * (half(u, False) + hump(x, y) * (1 - u ** 4) - cr * 0.12)
-            ob = k.sphere(cr, put(x, y, z), COOKIE_CHIP, scale=(1.0, rng.uniform(0.72, 0.95), 0.6), rough=0.55)
-            ob.rotation_euler = ((math.radians(90) if up else 0.0), 0.0, rng.uniform(0, 3.14)) if not up else \
-                (math.radians(90), rng.uniform(0, 3.14), 0.0)
-        if cracks:                                                # short baked cracks, darker than the dough
-            for _ in range(cracks):
-                a, r = rng.uniform(0, 6.283), R * rng.uniform(0.3, 0.72)
-                x, y, d = r * math.cos(a), r * math.sin(a), rng.uniform(0, 6.283)
-                pts, ok = [], True
-                for i in range(5):
-                    px = x + (i - 2) * 0.16 * R * 0.3 * math.cos(d) + rng.uniform(-0.03, 0.03) * R * 0.3
-                    py = y + (i - 2) * 0.16 * R * 0.3 * math.sin(d) + rng.uniform(-0.03, 0.03) * R * 0.3
-                    ok = ok and clear(px, py, 0.1 * R * 0.3) and all(math.hypot(px - cx, py - cy) > cr * 1.2 for cx, cy, cr in done)
-                    u = math.hypot(px, py) / rho(math.atan2(py, px))[0]
-                    pts.append(put(px, py, sgn * (half(u, False) + hump(px, py) * (1 - u ** 4) - 0.006 * R)))
-                if ok:
-                    _tube(k, pts, 0.011 * R, "#b87a3d", sides=5, rough=0.9)
+            kind, spin = len(done) % 3, rng.uniform(0, 3.14)
+            sc = ((1.0, rng.uniform(0.78, 0.95), 0.62), (1.25, 0.72, 0.55), (0.95, 0.9, 0.7))[kind]
+            z = sgn * (surf(x, y) - cr * sc[2] * 0.5)             # sunk about half: only the top half shows
+            erot = (math.radians(90), spin, 0.0) if up else (0.0, 0.0, spin)
+            if kind == 2:                                         # a chunk: a soft-cornered block, a little tilted
+                ob = k.box((cr * 1.5, cr * 1.35, cr * 1.1), put(x, y, z), COOKIE_CHIP, rough=0.55, bevel=cr * 0.4)
+                ob.rotation_euler = erot
+            else:
+                ob = k.sphere(cr, put(x, y, z), COOKIE_CHIP, scale=sc, rough=0.55)
+                ob.rotation_euler = erot
+        for _ in range(cracks):                                   # short baked cracks (off by default: beside two chips a crack reads as a brow or a mouth)
+            a, r = rng.uniform(0, 6.283), R * rng.uniform(0.3, 0.7)
+            x, y, d = r * math.cos(a), r * math.sin(a), rng.uniform(0, 6.283)
+            pts, ok = [], True
+            for i in range(5):
+                px = x + (i - 2) * 0.048 * R * math.cos(d) + rng.uniform(-0.009, 0.009) * R
+                py = y + (i - 2) * 0.048 * R * math.sin(d) + rng.uniform(-0.009, 0.009) * R
+                ok = ok and clear(px, py, 0.03 * R) and all(math.hypot(px - cx, py - cy) > cr * 1.2 for cx, cy, cr in done)
+                pts.append(put(px, py, sgn * (surf(px, py) - 0.006 * R)))
+            if ok:
+                _tube(k, pts, 0.011 * R, "#b87a3d", sides=5, rough=0.9)
     return rho
 
 
