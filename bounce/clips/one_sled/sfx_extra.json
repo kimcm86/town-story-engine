@@ -1,4 +1,4 @@
-[[0.02,"whoosh",0.5],[11.6,"whoosh",0.3],[12.35,"whoosh",0.4],[14.45,"whoosh",0.25],
-[16.72,"hit_soft_light",0.8],[16.74,"cloth",0.3],[19.62,"hit_soft_light",0.3],
-[33.45,"cloth",0.35],[33.72,"hit_soft_light",0.35],[33.95,"cloth",0.35],[34.12,"hit_soft_light",0.35],
+[[0.02,"whoosh",0.5],[11.6,"whoosh",0.3],[12.35,"whoosh",0.4],[12.8,"hit_soft_light",0.6],[12.82,"cloth",0.3],[14.45,"whoosh",0.25],
+[16.66,"hit_soft_light",0.8],[16.68,"cloth",0.3],[19.65,"hit_soft_light",0.3],
+[33.25,"cloth",0.35],[33.45,"hit_soft_light",0.35],[33.55,"cloth",0.35],[33.72,"hit_soft_light",0.35],
 [36.05,"whoosh",0.5],[37.2,"whoosh",0.3],[38.1,"hit_soft_light",0.5],[38.14,"step_grass",0.4]]
