@@ -33,6 +33,9 @@ EXPR = {
     # lid pushed up a little by the cheeks, brows up. "joy" / "grin" shut the eyes: short laughs only.
     "joy_open": (56, -30, 0, 0.09, -8, 0.0, 0.75, 1.15, 0.0, 0.0),
     "grin_open": (52, -34, 0, 0.07, -5, 0.5, 0.0, 1.3, 0.0, 0.0),
+    # "very, very wide" (film 3, CEO 2026-12-25): joy_open's eyes with the extra mouth key "big" on top (core/acting.py sends how much);
+    # a friend whose model has no such key shows joy_open. Mellow only, one second, one line of the film.
+    "big_joy": (56, -30, 0, 0.09, -8, 0.0, 0.75, 1.15, 0.0, 0.0),
     # the moment of a happy surprise (party popper): the open-eyed laugh, and the eyes never blink while it shows
     "pop_joy": (58, -30, 0, 0.1, -8, 0.0, 0.8, 1.15, 0.0, 0.0),
     "talk": (50, -52, 0, 0.02, 0, 0.1, 0.0, 0.45, 0.0, 0.15),
@@ -69,7 +72,7 @@ EXPR = {
 EXPR = {k: ((v[0] + 10 if v[0] >= 44 else v[0]),) + v[1:] for k, v in EXPR.items()}   # open eyes: lid well up
 KEYS = ("close", "wide", "smile", "sad", "o")
 GAZE_SIGN = (-1.0, 1.0)     # eyeball turn in the head frame: (about z for "right", about x for "up")
-NO_BLINK = ("pop_joy",)          # faces that hold the eyes open: no automatic blink on these frames
+NO_BLINK = ("pop_joy", "big_joy")          # faces that hold the eyes open: no automatic blink on these frames
 
 
 class FaceCtl:
@@ -165,8 +168,11 @@ class FaceCtl:
                 g = Euler((math.radians(v[12] * GAZE_SIGN[1]), 0.0, math.radians(v[11] * GAZE_SIGN[0])), "XYZ").to_quaternion()
                 o["eye_" + sd].rotation_euler = (ql.inverted() @ g @ ql @ q0).to_euler()
         kb = self.obs["body"].data.shape_keys.key_blocks
+        big = v[13] if len(v) > 13 and "big" in kb else 0.0     # acting kit: how much of the very big mouth shows (0..1)
         for kname, val in zip(KEYS, v[5:]):
-            kb[kname].value = val
+            kb[kname].value = val * (1.0 - big) if big else val
+        if "big" in kb:
+            kb["big"].value = big
         if self.teeth:                              # teeth grow in as the mouth opens, gone while it is shut
             t = max(0.0, min(1.0, ((1.0 - v[5]) + v[6] - 0.25) / 0.25))
             t = t * t * (3 - 2 * t)
@@ -191,6 +197,8 @@ class FaceCtl:
             lk = ln.data.shape_keys.key_blocks
             t = max(0.0, min(1.0, (v[5] - 0.7) / 0.28))
             lk["hide"].value = 1.0 - t * t * (3 - 2 * t)
+            if big:                                 # the folded-away line still showed deep in the very big mouth, close by
+                ln.hide_render = True
             lk["smile"].value, lk["sad"].value, lk["o"].value = v[7], v[8], v[9]
 
 

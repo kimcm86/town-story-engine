@@ -501,6 +501,11 @@ def _build_actor(S, actors, bases, name, a, n, dur, seed):
                     w = side * k
         return w
 
+    bigs = [(t, next((t2 for t2, nm2 in fk if t2 > t and nm2 != "big_joy"), 1e9)) for t, nm in fk if nm == "big_joy"]
+
+    def big_at(t):                                          # the very big mouth opens over 0.4 s and shuts in 2 frames
+        return max(_ss((t - t0) / 0.4) * (1.0 - _ss((t - t1) / 0.084)) for t0, t1 in bigs)
+
     def act_fn(t):
         v = face_at(t)
         gy, gp = arr_at(eye_y, t), arr_at(eye_p, t)
@@ -513,6 +518,6 @@ def _build_actor(S, actors, bases, name, a, n, dur, seed):
         w = wink_at(t)
         if w:                                               # a wink: the cheek and brow on that side help
             v[7] += 0.15 * abs(w)
-        return [round(x, 3) for x in v] + [round(w, 3), round(gy, 2), round(gp, 2)]
+        return [round(x, 3) for x in v] + [round(w, 3), round(gy, 2), round(gp, 2)] + ([round(big_at(t), 3)] if bigs else [])
     a.act_fn = act_fn
     a._act_dbg = dict(eye_y=eye_y, eye_p=eye_p, head_y=head_y, tor_y=tor_y, blinks=keep)

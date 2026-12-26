@@ -25,7 +25,7 @@ W = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 def outer():
     sys.path.insert(0, W)
     import settings
-    beats = [a for a in sys.argv[1:] if a.isdigit()] or [str(k) for k in range(20)]
+    beats = [a for a in sys.argv[1:] if a.isdigit()] or [str(k) for k in range(19)]
     opt = dict(a.split("=") for a in sys.argv[1:] if "=" in a)
     tmp = tempfile.mkdtemp(prefix="pierce_", dir=os.environ.get("TMPDIR"))
     f = os.path.join(tmp, "big.json")

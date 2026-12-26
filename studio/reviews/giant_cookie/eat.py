@@ -93,7 +93,7 @@ else:
                 want = [k for k, v in enumerate(names) if v == "Right Arm.lo"] or [k for k, v in enumerate(names) if v == "Right Arm"]
                 hand = [v.index for v in body.data.vertices if v.groups and max(v.groups, key=lambda q: q.weight).group in want]
             H = P[hand]
-            root = next(x for x in HELD[who] if x[1] <= i / data["fps"] <= x[2])[0][0]
+            root = min(HELD[who], key=lambda x: max(x[1] - i / data["fps"], i / data["fps"] - x[2]))[0][0]
             par = root.parent
             Mp = par.matrix_world
             loc = np.array([(Mp.inverted() @ Vector(p)) for p in H])
@@ -126,6 +126,21 @@ else:
             Q = np.concatenate([verts(o, dg) for o in root.children_recursive if o.type == "MESH"])
             near = lambda A, B: min(np.sqrt(((B - p) ** 2).sum(1).min()) for p in A[:: max(1, len(A) // 400)])
             LN = verts(line, dg)
+            # how deep the piece is inside the skin of the head (a nearest distance alone hides it: VP, 2026-12-25)
+            be = body.evaluated_get(dg)
+            heads = [k for k, v in enumerate(names) if v == "Head"]
+            if who not in g.setdefault("_hd", {}):
+                g["_hd"][who] = {v.index for v in body.data.vertices if v.groups and max(v.groups, key=lambda q: q.weight).group in heads}
+            inv, deep, where = body.matrix_world.inverted(), 0.0, None
+            for q in Q:
+                lp = inv @ Vector(q)
+                ok, co, no, fi = be.closest_point_on_mesh(lp, distance=0.8)
+                if ok and (lp - co).dot(no) < 0 and all(v in g["_hd"][who] for v in be.data.polygons[fi].vertices):
+                    d_ = (body.matrix_world @ co - Vector(q)).length
+                    if d_ > deep:
+                        deep, where = d_, tuple(round(c, 2) for c in Vector(q) - mouth)
+            mo = body.data.shape_keys.key_blocks
+            print("EAT %s %-6s DEPTH %.3f at mouth%s  mouth open %.2f" % (lab, who, deep, where, 1 - mo["close"].value + mo["wide"].value), flush=True)
             print("EAT %s %-6s fist-mouth %.2f  gap hand-piece %.2f  piece-lips %.2f  fist %s mouth %s front %.0f" % (
                 lab, who, (mouth - fist).length, near(H, Q), near(LN, Q), tuple(round(v, 2) for v in fist), tuple(round(v, 2) for v in mouth),
                 math.degrees(math.atan2(-front.x, front.y))), flush=True)

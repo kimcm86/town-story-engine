@@ -257,7 +257,7 @@ B(1, dict(tori=[X1, lane(X1) + LANE["tori"], 42]),
    POSE("tori", {"arms.swing": [0, 0], "arms.raise": [0, 0], "arms.elbow": [0, 0]}, t_go - 0.1),
    CURVE("tori", 0, torso_pitch=[[0, 0], [0.14, 9], [0.5, 4], [0.62, 10], [1.0, 4], [1.6, 0]], root_squash=[[0, 0.07], [0.12, -0.04], [0.26, 0], [0.5, 0.06], [0.64, -0.03], [0.8, 0]]),
    ACC("tori", 1, [0, 1, 4, 5, 6], 5.0), LOOK("tori", off((X1, lane(X1) + LANE["tori"]), 50, 20) + [4.5], 0, until=t_go), LOOK("tori", [73, 10, 4.5], t_go), OPEN("tori", 1),
-   {"who": "tori", "do": "run", "to": [X1 - 11, lane(X1 - 11) + LANE["tori"]], "at": t_go, "speed": 6.0, "through": True},
+   {"who": "tori", "do": "run", "to": [X1 - 14, lane(X1 - 14) + LANE["tori"]], "at": t_go, "speed": 5.2, "through": True},
    puff(1, "tori", t_go + 0.16, X1 + 0.2, lane(X1) + LANE["tori"], n=6, spread=1.2, size=0.3, what="grass bits at the first push of Tori's feet, 0.4 s")],
   [sh("tori", "토리 앞 옆 가까이 · 천천히 다가감", "처음 말하는 친구의 얼굴", az=38, el=4, size=0.50, to_size=0.55, cam="zoom_in", side=-0.02),
    sh("tori", "토리 앞에서 물러나며 따라감 · 달리기 시작", "말하면서 바로 뛰기 시작한다", at=t_go - 0.06, az=70, el=6, size=0.34, follow="up", cam="track_front")],
@@ -265,9 +265,9 @@ B(1, dict(tori=[X1, lane(X1) + LANE["tori"], 42]),
 
 # ---- 2 Tori runs. Run, run, run!      side view (plan: line 3 from the side)
 c2 = track([(0.0, 79.6), (0.9, 73.0), (2.0, 65.6)])
-B(2, dict(tori=[88.0, lane(88) + LANE["tori"], RY]),
-  [RUN("tori", [67, lane(67) + LANE["tori"]]), F("tori", "determined"), LOOK("tori", "prop:cookie", 0), OPEN("tori", 2), ACC("tori", 2, [2, 3, 4], 3.0)] + wake(2, "tori", c2, 0.05, 1.8, every=0.16),
-  [sh("tori", "바로 옆에서 나란히 · 앞에는 멀어지는 쿠키", "토리는 왼쪽, 쿠키는 오른쪽: 못 따라잡는다", az=10, el=5, size=0.205, to_size=0.185, cam="zoom_out", follow="up", side=-0.33, face_y=0.50)],
+B(2, dict(tori=[88.4, lane(88) + LANE["tori"], RY]),
+  [RUN("tori", [67, lane(67) + LANE["tori"]], speed=5.6), F("tori", "determined"), LOOK("tori", "prop:cookie", 0), OPEN("tori", 2), ACC("tori", 2, [2, 3, 4], 3.0)] + wake(2, "tori", c2, 0.05, 1.8, every=0.16),
+  [sh("tori", "바로 옆에서 나란히 · 앞에는 멀어지는 쿠키", "토리는 왼쪽, 쿠키는 오른쪽: 못 따라잡는다", az=10, el=5, size=0.19, to_size=0.165, cam="zoom_out", follow="up", side=-0.30, face_y=0.56)],
   [cookie(2, c2)], feel="기다려!", act_ko="토리가 달리고, 쿠키는 더 빨리 굴러 앞으로 멀어진다")
 
 # ---- 3 Whoosh! The cookie zooms past Somi.
@@ -290,18 +290,18 @@ beats[-1]["mouths"] = SAY[3]
 t4 = wt(4, 4) - 0.10
 c4 = track([(0.0, SX + 1.0), (t4, SX - 12.4), (2.1, SX - 17.2), (2.9, SX - 23.4)])
 xt = SX + 2.0 + 6.0 * t4 + 3.0                          # Tori comes from behind and is 5 behind when Somi starts
-B(4, dict(somi=[SX, sy, 64], tori=[xt - 4.2, lane(xt) - 2.4, RY]),
+B(4, dict(somi=[SX, sy, 64], tori=[xt - 4.2, lane(xt) - 1.1, RY]),
   talk(4, "somi", 0.0, we(4, 1), "말한다: I'll help!") + talk(4, "somi", wt(4, 4), we(4, 6), "외친다: Stop, cookie, stop!", rest="determined") +
   talk(4, "tori", wt(4, 4) + 0.04, we(4, 6), "같이 외친다", rest="determined") +
   [F("tori", "determined", 0), POSE("somi", {"rarm.swing": 62, "rarm.raise": 34, "rarm.elbow": 62, "larm.raise": 12}, 0.0),
    POSE("somi", {"arms.swing": [0, 0], "arms.raise": [0, 0], "arms.elbow": [0, 0]}, t4 - 0.25), LOOK("somi", "camera", 0, until=0.6), LOOK("somi", [30, 6, 3], 0.7, until=t4 - 0.06), LOOK("somi", [SX - 34, sy + 48, 6], t4), LOOK("tori", [SX - 40, sy + 44, 6], t4 - 0.4), OPEN("somi", 4), OPEN("tori", 4),
    CURVE("somi", 0, root_squash=[[0, 0.08], [0.13, -0.05], [0.28, 0.0]], torso_pitch=[[0, 6], [0.16, -4], [0.45, 0]]),
-   {"who": "somi", "do": "run", "to": [36, lane(36) + 4.0], "at": t4 + 0.08, "speed": SPEED["somi"], "through": True}, RUN("tori", [36, lane(36) - 1.6]),
+   {"who": "somi", "do": "run", "to": [36, lane(36) + 4.0], "at": t4 + 0.08, "speed": SPEED["somi"], "through": True}, RUN("tori", [36, lane(36) - 0.8]),
    # their heads and shoulders turn to the camera's side: the calling mouths show
    CURVE("somi", t4 - 0.06, head_turn=[[0, 0], [0.12, -30], [2, -30]], torso_twist=[[0, 0], [0.16, -14], [2, -14]]), CURVE("tori", t4 - 0.3, head_turn=[[0, 0], [0.3, -20], [2, -20]], torso_twist=[[0, 0], [0.3, -12], [2, -12]]),
    puff(4, "somi", t4 + 0.16, SX, sy, n=6, spread=1.2, size=0.3, what="grass bits at Somi's first push, 0.4 s")] + wake(4, "somi", c4, t4, 2.6, every=0.16),
   [sh("somi", "소미 앞 옆 가까이 · 주먹 쥔 손", "돕겠다는 얼굴", az=68, el=4, size=0.50, to_size=0.54, cam="zoom_in"),
-   sh("somi", "뒤쪽 비스듬히 따라가며 · 둘 앞에 쿠키가 굴러간다", "무엇을 쫓는지 보인다. 다음 줄은 앞모습", at=t4 - 0.05, az=-44, el=8, size=0.225, follow="up", cam="track_front", side=-0.10)],
+   sh("somi", "뒤쪽 비스듬히 따라가며 · 둘 앞에 쿠키가 굴러간다", "무엇을 쫓는지 보인다. 다음 줄은 앞모습", at=t4 - 0.05, az=-44, el=8, size=0.225, follow="up", cam="track_front", side=-0.05, face_y=0.56)],
   [cookie(4, c4, show=SHOW(t4 - 0.05))],
   feel="나도 도울게!", act_ko="소미가 주먹을 쥐고 말한 뒤 뛰어나가고, 토리가 바로 뒤에 온다")
 
@@ -363,7 +363,7 @@ B(7, dict(nubi=[NX, NY, 62], somi=[xs, lane(xs) - 1.4, RY], tori=[xt, lane(xt) +
 
 # ---- 8 Three friends run. Run, run, run!    SCENIC WIDE 1 (plan: far, from the side, the hill across the picture)
 c8 = track([(0.0, 15.8), (1.0, 11.4), (2.3, 6.2)])
-WIDE1 = dict(az=50, el=28, fov=58, size=HI(49.0), to_size=HI(43.0), cam="zoom_in", side=0.0, to_on=pt(3.0, -2.2, 7.0))
+WIDE1 = dict(az=50, el=28, fov=58, size=HI(54.0), to_size=HI(47.0), cam="zoom_in", side=0.0, to_on=pt(3.0, -2.2, 7.0))
 B(8, dict(nubi=[21.6, lane(21) + 0.0, RY], somi=[24.6, lane(24) + 1.8, RY], tori=[27.6, lane(27) + 3.4, RY], mellow=[*REST, MS]),
   [RUN("nubi", [4, lane(4) + 0.0], speed=5.3), RUN("somi", [4, lane(4) + 2.0], speed=5.3), RUN("tori", [4, lane(4) + 3.4], speed=5.7)] +
   [F(w, "determined") for w in ("nubi", "somi", "tori")] + [F("mellow", "sleep"), {"who": "mellow", "do": "sit", "on": "floor", "seated": True, "at": 0}] + wake(8, "nubi", c8, 0.05, 2.0, every=0.16, n=4, size=0.4),
@@ -373,11 +373,11 @@ B(8, dict(nubi=[21.6, lane(21) + 0.0, RY], somi=[24.6, lane(24) + 1.8, RY], tori
 
 # ---- 9 Uh-oh! Mellow is resting down the hill!
 c9 = track([(0.0, 6.9), (1.1, 5.4), (2.4, 3.2)])
-B(9, dict(mellow=[*REST, MS], nubi=[17.0, lane(17) - 0.3, RY], somi=[20.4, lane(20) - 13.6, RY], tori=[23.0, lane(23) - 10.6, RY]),
+B(9, dict(mellow=[*REST, MS], nubi=[17.0, lane(17) - 0.3, RY], somi=[20.4, lane(20) - 13.6, RY], tori=[23.0, lane(23) - 10.0, RY]),
   [RUN("nubi", [2, lane(2) - 0.3], speed=4.0), RUN("somi", [2, lane(2) - 12.6], speed=4.6), RUN("tori", [2, lane(2) - 9.6], speed=4.6)] + [F(w, "determined") for w in ("nubi", "somi", "tori")] + [{"who": "mellow", "do": "sit", "on": "floor", "seated": True, "at": 0}, F("mellow", "sleep"),
    POSE("mellow", {"arms.swing": [34, 34], "arms.raise": [4, 4], "arms.elbow": [48, 48]}, 0.0),
    CURVE("mellow", 0, torso_pitch=[[0, 0], [0.9, -3], [1.9, 0]], head_tilt=[[0, 5], [1.1, 9], [2.2, 5]], head_nod=[[0, 2], [1.0, 6], [2.0, 2]])] + wake(9, "mellow", c9, 0.05, 2.1, every=0.16, n=4, size=0.36),
-  [sh(pt(-0.2, -1.7, 4.6), "멜로우는 오른쪽 앞에 눈 감고 쉬고, 왼쪽 뒤 언덕에서 쿠키가 온다", "아이는 알고 멜로우는 모른다", az=60, el=5, size=HI(29.5), to_size=HI(28.5), cam="zoom_in", side=0.0)],
+  [sh(pt(-0.9, -2.7, 5.4), "멜로우는 오른쪽 앞에 눈 감고 쉬고, 왼쪽 뒤 언덕에서 쿠키가 온다", "아이는 알고 멜로우는 모른다", az=60, el=5, size=HI(29.5), to_size=HI(28.5), cam="zoom_in", side=0.0)],
   [cookie(9, c9)], feel="앗, 어떡해!", act_ko="멜로우가 나무 아래 앉아 눈을 감고 웃으며 쉰다. 뒤 언덕에서 쿠키가 점점 커진다")
 
 # ---- 10 "Look out, Mellow!" they all shout.
@@ -389,7 +389,7 @@ B(10, dict(nubi=[24.0, lane(24) + 4.6, RY], somi=[26.6, lane(27) - 2.6, RY], tor
   do10 + [RUN("nubi", [2, lane(2) + 4.6]), RUN("somi", [2, lane(2) - 2.6], speed=5.9), RUN("tori", [2, lane(2) + 0.9]),
           ACC("nubi", 10, [0, 1, 2], 4.5), ACC("somi", 10, [0, 1, 2], 4.0, 0.03), ACC("tori", 10, [0, 1, 2], 4.0, 0.06),
           POSE("nubi", {"larm.swing": 74, "larm.raise": 26, "larm.elbow": 14}, 0.02, dur=0.5), POSE("tori", {"rarm.swing": 70, "rarm.raise": 28, "rarm.elbow": 14}, 0.06, dur=0.6)],
-  [sh("nubi", "낮은 앞에서 · 셋이 달려오며 외친다", "셋의 얼굴과 벌린 입", az=80, el=4, size=0.31, to_size=0.33, cam="track_front", follow="up", side=-0.25)],
+  [sh("nubi", "낮은 앞에서 · 셋이 달려오며 외친다", "셋의 얼굴과 벌린 입", az=80, el=4, size=0.285, to_size=0.30, cam="track_front", follow="up", side=-0.21)],
   feel="조심해!", act_ko="셋이 달리면서 손을 뻗고 외친다")
 
 # ---- 11 Mellow looks up. "Mmm! What smells so good?"
@@ -402,24 +402,24 @@ B(11, dict(mellow=[*REST, MS]),
    CURVE("mellow", 0.7, head_nod=[[0, 0], [0.14, -7], [0.26, -3], [0.4, -9], [0.55, -4], [0.8, 0]], root_squash=[[0, 0], [0.14, -0.03], [0.26, 0.0], [0.4, -0.04], [0.55, 0]]),
    POSE("mellow", {"arms.swing": [12, 12], "arms.raise": [10, 10], "arms.elbow": [20, 20]}, r11), {"who": "mellow", "do": "rise", "at": r11, "dur": 0.6},
    {"who": "mellow", "do": "turn", "yaw": 60, "at": r11 + 0.62, "dur": 0.4}],
-  [sh(pt(REST[0], REST[1], 2.7), "멜로우 앞 옆 가까이 · 눈 뜨고 코를 킁킁, 일어선다", "냄새를 맡는 얼굴", az=58, el=4, size=HI(9.6), to_size=HI(10.4), cam="zoom_out", side=0.05)],
+  [sh(pt(REST[0], REST[1], 2.7), "멜로우 앞 옆 가까이 · 눈 뜨고 코를 킁킁, 일어선다", "냄새를 맡는 얼굴", az=58, el=4, size=HI(10.4), to_size=HI(11.0), cam="zoom_out", side=0.0)],
   feel="무슨 냄새지?", act_ko="멜로우가 눈을 뜨고 올려다본다. 킁킁, 코를 두 번 들고 천천히 일어선다")
 
 # ---- 12 Mellow opens up very, very wide...      the cookie rolls one whole turn into the bite (its bite sits right)
 TURN = 2 * math.pi * R
-q12 = track([(0.0, TURN), (0.7, TURN - 8.6), (1.4, TURN - 15.8), (LEN[12] - 0.38, 2.3), (LEN[12] - 0.10, 0.02), (LEN[12], 0.0)])
+q12 = track([(0.0, TURN), (0.7, TURN - 8.6), (1.4, TURN - 15.8), (LEN[12] - 0.32, 2.6), (LEN[12] - 0.03, 0.04), (LEN[12], 0.0)])
 way = lambda q: (STOP[0] - DIR[0] * q, STOP[1] - DIR[1] * q)
-t12 = 1.30
+t12 = 1.50
 S12 = dict(az=SIDE - 35, el=3, side=0.0)
 MID = ((STOP[0] * 0.33 + REST[0] * 0.67), (STOP[1] * 0.33 + REST[1] * 0.67))
-SAY[12] = [["mellow", "talk", wt(12, 1), wt(12, 3), "입을 벌리기 시작한다"], ["mellow", "joy_open", wt(12, 3), wt(12, 4), "더 크게"], ["mellow", "scream", wt(12, 4), LEN[12], "아주아주 크게 (이야기의 행동)"]]
+SAY[12] = [["mellow", "talk", wt(12, 1), wt(12, 3), "입을 벌리기 시작한다"], ["mellow", "joy_open", wt(12, 3), wt(12, 4), "더 크게"], ["mellow", "big_joy", wt(12, 4), LEN[12], "아주아주 크게 (이야기의 행동, 대표님이 허락하신 큰 입)"]]
 B(12, dict(mellow=[*REST, MY + 38]),
-  [F("mellow", "happy"), F("mellow", "talk", wt(12, 1)), F("mellow", "joy_open", wt(12, 3)), F("mellow", "scream", wt(12, 4)), OPEN("mellow", 12), LOOK("mellow", off(REST, MY + 10, 12) + [4.2], 0),
+  [F("mellow", "happy"), F("mellow", "talk", wt(12, 1)), F("mellow", "joy_open", wt(12, 3)), F("mellow", "big_joy", wt(12, 4)), F("mellow", "happy", LEN[12] - 2.0 / FPS), OPEN("mellow", 12), LOOK("mellow", off(REST, MY + 10, 12) + [4.2], 0),
    POSE("mellow", {"arms.swing": [20, 20], "arms.raise": [16, 16], "arms.elbow": [30, 30]}, 0.0), POSE("mellow", {"arms.swing": [22, 22], "arms.raise": [44, 44], "arms.elbow": [30, 30]}, wt(12, 4) - 0.1),
    {"who": "mellow", "do": "turn", "yaw": MY + 8, "at": 0.86, "dur": 0.4},
-   CURVE("mellow", 0.3, torso_pitch=[[0, 0], [0.5, -6], [0.95, -13], [1.30, -16], [1.60, 15], [1.71, 15]], head_nod=[[0, 0], [0.5, -6], [0.95, -13], [1.30, -14], [1.60, -12], [1.71, -12]], root_squash=[[0, 0], [0.5, -0.03], [1.0, -0.06], [1.34, 0.04], [1.60, 0.0], [1.71, 0.0]])] +
+   CURVE("mellow", 0.3, torso_pitch=[[0, 0], [0.5, -3], [0.95, -7], [1.36, -8], [1.60, 15], [1.71, 15]], head_nod=[[0, 0], [0.5, -3], [0.95, -5], [1.36, -5], [1.60, -12], [1.71, -12]], root_squash=[[0, 0], [0.5, -0.03], [1.0, -0.06], [1.34, 0.04], [1.60, 0.0], [1.71, 0.0]])] +
   wake(12, "mellow", lambda t: way(q12(t)), 1.0, LEN[12], every=0.14),
-  [sh(pt(REST[0], REST[1], 3.1), "멜로우 얼굴 가까이 · 입이 커지고 커진다", "very, very wide: 입이 주인공", az=-46, el=1, size=HI(8.4), to_size=HI(6.4), cam="zoom_in"),
+  [sh(pt(REST[0], REST[1], 3.1), "멜로우 얼굴 가까이 · 입이 커지고 커진다", "very, very wide: 입이 주인공", az=-46, el=1, size=HI(8.8), to_size=HI(6.0), to_on=pt(REST[0] + 0.16, REST[1] - 0.17, 3.4), cam="zoom_in"),
    sh(pt(MID[0], MID[1], 2.9), "바로 옆에서 · 왼쪽에서 쿠키가 굴러오고 오른쪽에 활짝 벌린 입", "만나기 직전: 앙! 까지 끊지 않는다", at=t12, size=HI(15.6), to_size=HI(14.6), cam="zoom_in", **S12)],
   [cookie(12, lambda t: way(q12(t)), yaw=180.0 + HD)], feel="더, 더 크게!", act_ko="멜로우가 입을 점점 크게 벌리고 두 팔을 벌려 기다린다. 쿠키가 천천히 굴러온다")
 
@@ -456,7 +456,7 @@ BITTEN = {"prop": "giant_cookie_bitten", "name": "cookie", "pos": [*STILL, 0.0],
 
 # ---- 14 Everyone stares. Mellow chews. "Yummy!"
 t14 = wt(14, 2) - 0.08
-ST = dict(somi=(7.2, -2.3), tori=(10.0, -0.5), nubi=(8.6, 2.5))       # where they stop: spread, 3/4 to the camera
+ST = dict(somi=(7.2, -2.7), tori=(10.0, -0.9), nubi=(8.6, 3.0))       # where they stop: spread, 3/4 to the camera
 chew = [[0, 0]] + [[0.16 * k, (4, -2)[k % 2]] for k in range(1, 8)] + [[1.4, 0]]
 do14 = []
 for k, (w, f_) in enumerate((("somi", 0.0), ("tori", 0.0), ("nubi", 0.0))):
@@ -471,8 +471,8 @@ B(14, dict(mellow=[*REST2, MY + 32], **{w: [p[0] + 2.4, p[1], RY] for k, (w, p) 
           {"who": "mellow", "do": "turn", "yaw": MY + 46, "at": t14 + 0.25, "dur": 0.4}, LOOK("mellow", off(REST2, MY + 40, 12) + [3.8], 0), LOOK("mellow", "camera", t14 + 0.3), F("mellow", "blushing", t14 - 0.2), F("mellow", "happy", t14 + 0.62)] +
   talk(14, "mellow", wt(14, 4), we(14, 4) + 0.12, "외친다: Yummy!", face="joy_open", rest="happy") +
   [POSE("mellow", {"arms.swing": [30, 30], "arms.raise": [10, 10], "arms.elbow": [60, 60]}, t14 - 0.2), CURVE("mellow", wt(14, 4) - 0.1, root_squash=[[0, 0], [0.1, 0.07], [0.24, -0.05], [0.4, 0]], arms_raise=[[0, 0], [0.2, 16], [0.6, 8]])],
-  [sh(pt(9.3, -0.2, 3.9), "셋의 앞모습 · 미끄러지듯 멈춰 빤히", "Everyone stares: 셋의 동그란 눈", az=66, el=4, size=HI(20.6), to_size=HI(20.0), cam="zoom_in"),
-   sh(pt(REST2[0], REST2[1], 3.5), "멜로우 볼 가까이 · 오물오물", "chews: 볼이 주인공 (14줄 옆모습에서 바꿈)", at=t14, az=-22, el=2, size=HI(7.6), to_size=HI(6.8), cam="zoom_in", side=0.06)],
+  [sh(pt(9.3, -0.2, 3.9), "셋의 앞모습 · 미끄러지듯 멈춰 빤히", "Everyone stares: 셋의 동그란 눈", az=66, el=4, size=HI(23.6), to_size=HI(23.0), cam="zoom_in"),
+   sh(pt(REST2[0], REST2[1], 3.5), "멜로우 볼 가까이 · 오물오물", "chews: 볼이 주인공 (14줄 옆모습에서 바꿈)", at=t14, az=-22, el=2, size=HI(8.4), to_size=HI(7.6), cam="zoom_in", side=0.06)],
   [BITTEN] + CRUMBS, feel="…어?", act_ko="셋이 멈춰 서서 눈을 동그랗게 뜬다. 멜로우는 눈을 감고 오물거리다 '맛있다!'")
 
 # ---- 15 "Can we have some too?" asks Nubi.       over Mellow's shoulder
@@ -484,53 +484,58 @@ B(15, dict(mellow=[*REST2, MY + 28], nubi=[*NP, YN + 6]),
   [F("mellow", "happy"), LOOK("nubi", "mellow", 0), LOOK("mellow", "nubi", 0), OPEN("nubi", 15),
    {"who": "nubi", "do": "hands_together", "at": 0.05}, CURVE("nubi", 0, head_tilt=[[0, 0], [0.4, 8], [1.4, 8], [1.8, 3]], torso_pitch=[[0, 0], [0.3, 5], [1.2, 3]]),
    CURVE("mellow", 1.05, head_nod=[[0, 0], [0.18, 8], [0.36, 0], [0.54, 6], [0.75, 0]])],
-  [sh(pt(-2.6, -2.1, 3.2), "멜로우 어깨 너머 누비 · 천천히 다가감", "부탁하는 얼굴과 듣는 친구를 함께", az=97, el=6, fov=34, size=HI(16.4), to_size=HI(15.6), cam="zoom_in")],
+  [sh(pt(-2.7, -1.5, 3.2), "멜로우 어깨 너머 누비 · 천천히 다가감", "부탁하는 얼굴과 듣는 친구를 함께", az=97, el=6, fov=34, size=HI(16.4), to_size=HI(15.6), cam="zoom_in")],
   [BITTEN] + CRUMBS, feel="나도 줄래?", act_ko="누비가 두 손을 모으고 고개를 갸웃하며 묻는다. 멜로우가 끄덕인다")
 
 # ---- 16 "Yes! It's for all of us!" says Tori.
 TP = (STILL[0] + 1.5, STILL[1] + 3.9)
 B(16, dict(tori=[*TP, 50], somi=[STILL[0] + 5.6, STILL[1] + 4.6, 40]),
   talk(16, "tori", 0.0, we(16, 6), "말한다: Yes! It's for all of us!", rest="happy") +
-  [F("somi", "happy"), LOOK("tori", "camera", 0, until=0.5), LOOK("tori", [STILL[0], STILL[1], 3.4], 0.6, until=1.25), LOOK("tori", "camera", 1.3), LOOK("somi", "tori", 0, until=1.0), LOOK("somi", "camera", 1.05), OPEN("tori", 16),
+  [F("somi", "happy"), LOOK("tori", "camera", 0, until=0.5), LOOK("tori", [STILL[0], STILL[1], 3.4], 0.56, until=0.84), LOOK("tori", "camera", 0.86), LOOK("somi", "tori", 0, until=1.0), LOOK("somi", "camera", 1.05), OPEN("tori", 16),
    SET("tori", 0, larm_swing=30, rarm_swing=30, larm_raise=14, rarm_raise=14, larm_elbow=44, rarm_elbow=44), POSE("tori", {"larm.swing": 24, "larm.raise": 72, "larm.elbow": 6, "rarm.swing": 30, "rarm.raise": 30, "rarm.elbow": 40}, wt(16, 1) - 0.12, dur=0.45),
    POSE("tori", {"arms.swing": [22, 22], "arms.raise": [18, 18], "arms.elbow": [40, 40]}, 1.55, dur=0.35),
    HOP("tori", 0.04, "talk", height=0.4, arms=None), HOP("somi", 1.12),
    puff(16, "tori", 0.42, TP[0], TP[1], n=4, spread=0.8, size=0.22, what="tiny grass bits when Tori and Somi land from the happy hop, 0.35 s")] + [F("somi", "happy", 1.5)],
-  [sh(pt(STILL[0] + 2.6, STILL[1] + 3.7, 3.3), "토리 앞 비스듬히 · 오른쪽 쿠키를 펼친 손으로 가리킨다", "모두의 것: 쿠키가 보인다", az=40, el=5, size=HI(19.4), to_size=HI(18.6), cam="zoom_in")],
+  [sh(pt(STILL[0] + 3.1, STILL[1] + 4.1, 3.4), "토리 앞 비스듬히 · 오른쪽 쿠키를 펼친 손으로 가리킨다", "모두의 것: 쿠키가 보인다", az=40, el=5, size=HI(20.4), to_size=HI(19.8), cam="zoom_in")],
   [BITTEN] + CRUMBS, feel="다 같이!", act_ko="토리가 폴짝 뛰고 두 팔을 활짝 펴서 모두를 가리킨다. 소미도 뒤에서 폴짝")
 
 # ---- 17 / 18 round the cookie: two behind it, two at its sides, all turned to us; the hill behind them
 CA = 74.0
 C18 = (-1.0, -2.0)
-SPOT = dict(mellow=(160, 5.3, -8), tori=(-160, 5.3, 8), nubi=(-116, 5.3, 26), somi=(116, 5.3, -26))      # angle from the camera's side, distance, turn
+SPOT = dict(mellow=(154, 5.4, -10), tori=(-154, 5.4, 10), nubi=(-103, 5.3, 34), somi=(104, 5.3, -33))      # angle from the camera's side, distance, turn
 SEAT = {w: [*off(C18, CA + a, d), CA + t] for w, (a, d, t) in SPOT.items()}
 v_ = u(CA + 160)
 LYING = {"prop": "giant_cookie_shared", "name": "cookie", "pos": [*C18, 0.0], "yaw": round(math.degrees(math.atan2(v_[1], v_[0])), 2)}
 SIT = [{"who": w, "do": "sit", "on": "floor", "seated": True, "at": 0} for w in ALL]
 HELD = [{"who": w, "do": "hold", "item": "giant_cookie_piece", "at": 0, "carried": True} for w in ALL]
 EATS = dict(tori=(80, 15, 12, 26), somi=(74, 15, 8, 32), nubi=(88, 8, 34, 44), mellow=(84, 10, 34, 34))      # swing, raise, elbow, twist (inward) of the eating arm
-PIECE = lambda w, down=0.0: dict(rarm_swing=EATS[w][0] - down, rarm_raise=EATS[w][1], rarm_elbow=EATS[w][2], rarm_twist=EATS[w][3], larm_swing=44, larm_raise=8, larm_elbow=40)
+PIECE = lambda w, down=0.0: dict(rarm_swing=EATS[w][0] - down, rarm_raise=EATS[w][1], rarm_elbow=EATS[w][2], rarm_twist=EATS[w][3], larm_swing=26, larm_raise=10, larm_elbow=24)
+FWD = dict(nubi=(-34, -12), mellow=(-32, -12), somi=(-6, 0), tori=(-6, 0))
+LOW = lambda w: dict(PIECE(w, 36), rarm_elbow=EATS[w][2] + FWD[w][0], rarm_twist=EATS[w][3] + FWD[w][1])      # the piece held low, clear of the chin
 do17 = list(SIT) + list(HELD) + [SET(w, 0, **PIECE(w)) for w in ALL] + [LOOK(w, "camera", 0) for w in ALL]
 sm = wt(17, 3)
 for k, w in enumerate(("mellow", "nubi", "tori", "somi")):
     SAY.setdefault(17, []).append([w, "talk", 0.0, sm, "냠냠: 한입씩 (먹는 동작)"])
-    do17 += [F(w, "happy")]
+    do17 += [F(w, "talk")]                          # open BEFORE the piece touches the lips, shut while it is down (VP: 3 frames earlier)
     for n in range(3):
         t0 = wt(17, n) + 0.03 * k + 0.02
-        do17 += [F(w, "talk", round(max(0.0, t0 - 0.10), 3)), F(w, "proud", round(t0 + 0.10, 3))]
+        do17 += ([F(w, "talk", round(t0 - 0.21, 3))] if n else []) + [F(w, "happy", round(t0 + 0.0, 3))]
+    fwd = FWD[w]      # the hand goes out in front of the chin first, then down
+    out_ = lambda amt: [[0, amt]] + sum([[[round(wt(17, n) + 0.03 * k + 0.03, 3), 0], [round(wt(17, n) + 0.03 * k + 0.04, 3), 0], [round(wt(17, n) + 0.03 * k + 0.11, 3), amt], [round(wt(17, n) + 0.03 * k + 0.26, 3), amt]] for n in range(3)], [])
+    do17 += [CURVE(w, 0, rarm_elbow=out_(fwd[0]), rarm_twist=out_(fwd[1]))]
     do17 += [CURVE(w, 0, rarm_swing=[[0, -14]] + sum([[[round(wt(17, n) + 0.03 * k + 0.03, 3), 0], [round(wt(17, n) + 0.03 * k + 0.19, 3), -16]] for n in range(3)], []) + [[sm, -16], [sm + 0.4, -34]],
                    head_nod=[[0, 2]] + sum([[[round(wt(17, n) + 0.03 * k + 0.03, 3), 7], [round(wt(17, n) + 0.03 * k + 0.19, 3), 0]] for n in range(3)], []) + [[sm + 0.2, -3]])]
     do17 += [F(w, "joy_open", round(sm + 0.10 * k, 3)), LOOK(w, "camera", sm - 0.1), OPEN(w, 17, sm - 0.1)]
     SAY[17].append([w, "joy_open", round(sm + 0.10 * k, 3), "end", "Four very big smiles"])
 B(17, dict(SEAT), do17,
-  [sh(pt(0.5 * (SEAT["mellow"][0] + SEAT["tori"][0]), 0.5 * (SEAT["mellow"][1] + SEAT["tori"][1]), 2.4), "토리와 멜로우에서 천천히 물러나 · 넷과 쿠키, 굴러온 언덕", "이야기가 처음 쉰다. 얼마나 멀리 왔는지", cam="zoom_out", az=CA, el=13, size=HI(16.0), to_size=HI(29.0), over=2.3, side=0.0, to_on=pt(C18[0] + 1.0, C18[1], 3.8))],
+  [sh(pt(0.5 * (SEAT["mellow"][0] + SEAT["tori"][0]), 0.5 * (SEAT["mellow"][1] + SEAT["tori"][1]), 2.4), "토리와 멜로우에서 천천히 물러나 · 넷과 쿠키, 굴러온 언덕", "이야기가 처음 쉰다. 얼마나 멀리 왔는지", cam="zoom_out", az=CA, el=13, size=HI(19.5), to_size=HI(39.5), over=2.3, side=0.0, to_on=pt(C18[0] + 0.4, C18[1] - 0.2), to_z=4.4)],
   [LYING], feel="냠냠냠", act_ko="넷이 쿠키 둘레에 앉아 조각을 한입씩 먹고, 하나씩 활짝 웃는다")
 FX.setdefault(17, []).append("no crumbs in the air; a few crumbs lie by the cookie (part of the prop)")
 beats[-1]["effects_ko"] = FX[17]
 
 # ---- 18 "Next time, a square cookie!" laughs Tori.
 la = we(18, 4) + 0.05                               # they laugh as soon as the joke is out
-do18 = list(SIT) + [h for h in HELD if h["who"] != "tori"] + [SET(w, 0, **PIECE(w, 32)) for w in ALL if w != "tori"] + [SET("tori", 0, larm_swing=60, rarm_swing=60, larm_raise=4, rarm_raise=4, larm_elbow=70, rarm_elbow=70)] + talk(18, "tori", 0.0, we(18, 4), "말한다: Next time, a square cookie!", rest="happy")
+do18 = list(SIT) + [h for h in HELD if h["who"] != "tori"] + [SET(w, 0, **LOW(w)) for w in ALL if w != "tori"] + [SET("tori", 0, larm_swing=60, rarm_swing=60, larm_raise=4, rarm_raise=4, larm_elbow=70, rarm_elbow=70)] + talk(18, "tori", 0.0, we(18, 4), "말한다: Next time, a square cookie!", rest="happy")
 for k, w in enumerate(("tori", "nubi", "somi", "mellow")):
     s_ = la + 0.05 * k
     SAY[18].append([w, "joy_open", round(s_, 3), "end", "토리의 농담에 웃는다"])
@@ -543,8 +548,8 @@ do18 += [LOOK("tori", "camera", 0),
              'raise': [[0, 0], [0.22, 46], [0.44, 46], [0.66, 0], [0.88, 0]], 'swing': [[0, 20], [0.22, 20], [0.44, -36], [0.66, -36], [0.88, 0]], 'elbow': [[0, 10], [0.22, -20], [0.44, -20], [0.66, 0], [0.88, 0]]}.items()})]
 ts = SEAT["tori"]
 B(18, dict(SEAT), do18,
-  [sh(pt(ts[0] - 0.4, ts[1], 2.9), "토리 앞모습에서 시작해 넷과 쿠키까지 살짝 물러난다", "농담하는 얼굴, 그리고 넷이 웃는 마지막 그림", cam="zoom_out", az=CA + 26, to_az=CA, el=9, size=HI(9.4), to_size=HI(28.5),
-      to_on=pt(C18[0] + 1.0, C18[1], 3.8), lead_in=1.02, over=1.56)],
+  [sh(pt(ts[0] - 0.4, ts[1], 2.9), "토리 앞모습에서 시작해 넷과 쿠키까지 살짝 물러난다", "농담하는 얼굴, 그리고 넷이 웃는 마지막 그림", cam="zoom_out", az=CA + 26, to_az=CA, el=9, size=HI(9.4), to_size=HI(39.5),
+      to_on=pt(C18[0] + 0.4, C18[1] - 0.2), to_z=4.4, lead_in=1.02, over=1.56)],
   [dict(LYING, name="shared")], not_shown={"cookie": "Tori's square cookie is only drawn in the air; the round one lies in front and comes whole into the last picture"}, feel="다음엔 네모!", act_ko="토리가 손으로 네모를 그리며 말하고, 넷이 함께 웃는다")
 
 plan = {"cast": {w: w for w in ALL}, "heights": True, "acting": True, "motion": "smooth", "kids_look": "toon3d", "look": "toon3d",

@@ -1140,7 +1140,7 @@ def build_beat(plan, i, flow=True):
         elif verb == "hold":                         # {"item": any propinfo.HAND item, "until", "arm": "down"}
             t_end = at(d["until"]) if "until" in d else dur
             item = d.get("item", "phone")
-            hold_item(a, item, t, t_end)
+            hold_item(a, item, t - (0.5 if d.get("carried") else 0.0), t_end)      # (0.017 late: the hand was empty on frame 0)
             anim.arm_free(a, t - 0.3, t_end + 0.3, "rarm")           # the hand is where the item needs it
             own = propinfo.PROPS.get(item, {}).get("hold_pose")      # e.g. umbrella: arm raised overhead
             if own and d.get("arm") != "down":
@@ -1696,6 +1696,7 @@ def _kids_cam(S, sh, t, t_end, subj, actors, at):
         if on2 and isinstance(sh.get("on"), dict):
             v["tx"] += on2["x"] - sh["on"]["x"]
             v["ty"] += on2["y"] - sh["on"]["y"]
+            v["tz"] += sh.get("to_z", 0.0)                # studs the framed point also rises ("to_on" alone is x and y only)
         return v
     s0, h0, a0 = sh.get("size", "medium"), sh.get("height", "chest"), sh.get("az", 0)
     s1, h1 = sh.get("to_size", s0), sh.get("to_height", h0)

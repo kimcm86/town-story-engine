@@ -186,3 +186,9 @@ One fact per line. Values are the ones that work today.
 - **Group far away in a tall picture: high camera (el 25-28)** spreads friends who run behind each other, and drops a tree near the lens out of the bottom.
 - **The run's stop throws the left arm 30 degrees in one frame**: a `curve` of -34 on that one frame, gone after three, keeps it under 20.
 - **No blink within 0.27 s of a cut**: `eyes_open` round every cut (mkplan does it for all friends).
+- **A piece of food in the hand (film 3)**: solve its place once per friend from fist to lips (`reviews/giant_cookie/eat.py` SOLVE=1, stored as `grip_by` in propinfo) and lean its top 60 degrees to the viewer: edge-on it reads as a bun. When the hand lowers, straighten the elbow about 30 degrees over 2 frames FIRST, then swing down: straight down goes through the chin. "Nearest distance to the lips" hides that: measure the depth inside the head.
+- **Mouth against hand**: the mouth needs 3 frames to open, so open it 0.2 s before the bite touches and shut it as the hand leaves.
+- **`hold` starts at 0.017 s**: the hand was empty on frame 0. `"carried": true` now holds from before the beat.
+- **A prop with `show` = the cut time appears one frame before the cut**: round up to the first frame of the new shot (mkplan `SHOW`).
+- **Mellow's very big mouth** = face `"big_joy"` (opens 0.4 s, shuts in 2 frames, only film 3 line 13). Lean the body back 8 degrees and the head 5, not 16 and 14: further back the eyes look half shut.
+- **Same friends on both sides of a cut**: 30 degrees of camera turn, or a clearly other size or height; under 20 degrees at the same size it jumps.

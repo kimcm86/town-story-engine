@@ -38,7 +38,7 @@ def state(S, t):
 
 
 if __name__ == "__main__":
-    for b in [int(v) for v in sys.argv[1:]] or range(1, 20):
+    for b in [int(v) for v in sys.argv[1:]] or range(1, 19):
         n = int(round((st.SEGMENTS[b - 1][2] - st.SEGMENTS[b - 1][1]) * 24))
         A, B = state(st.build(b - 1), (n - 1) / 24.0), state(st.build(b), 0.0)
         for w in A:
