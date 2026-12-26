@@ -46,3 +46,9 @@
 - 공개용 최종 파일이 `out.mp4`와 달라지면 다시 보아야 함.
 
 참고: https://www.readinga-z.com/book.php?id=1795 , https://www.penguinrandomhouse.com/books/545749/bears-in-the-snow-by-shirley-parenteau/ , https://prod.slj.com/review/up-and-down-and-other-stories , https://whatsondisneyplus.com/ozzy-fox-coming-soon-to-disney/
+
+## 더함 (총괄팀장, 2026-12-26): Ozzy Fox와 눈으로 비교
+공식 그림 두 장(laughingplace.com 2026-11, cartoonbrew.com 2026-07)과 tavi를 나란히 봤다. 주황 여우라는 점만 같다.
+- Ozzy: 옆으로 벌어진 큰 귀에 민트색 속, 머리 위 뾰족 털, 검은 눈동자, 크림색 둥근 주둥이와 작은 갈색 코, 크림색 손, 초록 여우 무늬 웃옷, 수염 없음.
+- tavi: 곧게 선 귀에 짙은 갈색 끝과 크림 속, 주황 눈동자, 길고 뾰족한 주둥이와 검은 코, 수염, 갈색 손발, 남색 후드티, 흰 꼬리 끝.
+닮아 보이지 않는다. 바꿀 것 없음. 앞으로 tavi에게 초록 웃옷이나 민트색 귀 속은 쓰지 않는다. (내부 점검, 법률 자문 아님. 참고 그림은 저장소에 넣지 않음)
