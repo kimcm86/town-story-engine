@@ -1,7 +1,7 @@
 # 2편 올리기 묶음: 썰매는 하나 (one_sled)
 
-## 제목 (하나만 고르기, 대표님 결정 전)
-1. One Sled, Three Friends! 🛷 (추천)
+## 제목 (결정: 1번. 대표님 승인 2026-12-26, 의견 칸 비어 있음 = 1번)
+1. One Sled, Three Friends! 🛷
 2. Whose Turn Is It? | A Sharing Story ❄️
 3. Room for Three! | Kind Friends Story
 
@@ -17,4 +17,4 @@ Welcome to Hugmily, our little animal family! 🐾
 - 재생목록: Hugmily Stories | Kids Animation
 - 먼저 비공개로 올려 화면과 소리를 확인한 뒤 공개
 - 바뀐 콘텐츠(AI) 질문: 1편과 똑같이 "아니요"
-- 썸네일: 검토자들이 고른 장면으로 만들 예정
+- 썸네일: 필름 890번째 장(37.04초), 720x1280 완성본에서 다시 뽑기
