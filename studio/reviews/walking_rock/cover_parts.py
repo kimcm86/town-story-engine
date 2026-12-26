@@ -5,27 +5,63 @@
 Every clump is a closed solid: the outside of cover.py, an inside that follows the shell, and walls of earth along the cuts.
 Neighbours share their cut line point for point, so nothing shows while they lie on the shell; three clumps lie on each side
 of his back, so they can slide off to the left and to the right (never toward the front or the friends on his back).
+In front three pieces more, the plug: they fill the hole his head and front legs come out of, and pop off first (line 15).
+The crust: a thin skin of earth on the shell's own edge and brow round that hole, so that no honey colour shows before line 16;
+".g" is the same skin just under the shell's surface (when he shakes, it sinks from one to the other and the honey comes through).
 Frame: the shell's own (rim plane z = 0). numpy only.
 """
+import os
 import sys
 
 import numpy as np
 
 import cover as CV
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "tools"))
+import rock_shell as RS  # noqa: E402
+from rock_shell import shell_top  # noqa: E402
+
 AX, AY, FOOT = 2.64, 2.376, -0.10                              # FOOT: the cover reaches this far under the rim (into the grass)
 NAMES = ["left_front", "left_side", "left_back", "right_front", "right_side", "right_back"]          # his own left and right
 SEEDS = np.array([(-1.35, 1.75), (-2.05, -0.10), (-1.05, -1.70), (1.55, 1.45), (1.95, -0.35), (1.25, -1.90)])
 
 
-def shell_top(x, y):
-    """the arched shell of tools/kids_3d_rock.py from above (nothing outside its brim)"""
-    r = np.hypot(x / AX, y / AY)
-    up = 0.30 + 2.2 * (1 - np.minimum(1, r * 0.985) ** 2.8) ** 0.62
-    up = np.where(r > 1, np.interp(r, [1, 1.066], [0.53, 0.18]), up)
-    f = np.clip((y - 0.99) / 1.65, 0, 1)
-    up = up + 1.15 * np.exp(-(x / 1.22) ** 4) * f * f * (3 - 2 * f) * (1 - np.clip(up / 1.9, 0, 1)) ** 1.5
-    return np.where(r < 1.072, up, -9.0)
+PLUG = ["plug_left", "plug_right", "plug_top"]
+PLUG_SEEDS = np.array([(-0.85, 0.45), (0.95, 0.60), (0.15, 1.95)])                                    # across and up
+HOLE = np.array([(-0.7, 2.00), (-0.1, 1.80), (0.5, 1.58), (1.05, 1.36), (1.6, 1.20), (1.95, 1.03), (2.2, 0.80), (2.36, 0.52), (2.45, 0.0)])      # height, half width
+
+
+def in_hole(P, more=0.0):
+    """> 0 inside the hole for the head, from the front; the number is about the way to its edge"""
+    return np.where(P[:, 1] > 0.3, np.interp(P[:, 2], HOLE[:, 0], HOLE[:, 1], right=-0.5) + more - np.abs(P[:, 0]), -9.0)
+
+
+def crust(nu=480):
+    V, F, _ = RS.shell_mesh(lambda c: np.zeros(3), nu=nu)
+    m = (len(V) - 2) // nu
+    G = V[:-2].reshape(m, nu, 3)
+    n = np.cross(np.roll(G, -1, 1) - np.roll(G, 1, 1), np.gradient(G, axis=0))
+    n /= np.maximum(1e-9, np.linalg.norm(n, axis=2))[:, :, None]
+    if (n[60, :, 2] < 0).mean() > 0.5:
+        n = -n
+    e = in_hole(G.reshape(-1, 3), 0.30).reshape(m, nu)                       # 0.30 wider than the hole: its edge lies under the clumps
+    k = np.arange(m)[:, None]
+    n_out, n_brim = 124, 16
+    e = np.where(k < n_out + 6, e, np.minimum(e, 0.02 * (n_out + n_brim + 26 - k)))   # under the edge and a little way up inside
+    flat = G.reshape(-1, 3)
+    d = 0.020 + 0.022 * np.clip(0.5 + 0.8 * CV.noise(flat, 61, 5.0) + 0.4 * CV.noise(flat, 63, 13.0), 0, 1).reshape(m, nu)
+    d = np.where(e > 0, 0.006 + (d - 0.006) * np.clip(e / 0.10, 0, 1), 0.0)
+    q = np.array([f for f in F if len(f) == 4])
+    q = q[(e.ravel()[q] > 0).all(1)]
+    used, inv = np.unique(q, return_inverse=True)
+    on, off = (G + n * d[:, :, None]).reshape(-1, 3)[used], (G - n * 0.030).reshape(-1, 3)[used]
+    g = np.clip(0.5 + 0.7 * CV.noise(on, 65, 4.0) + 0.5 * CV.noise(on, 67, 12.0), 0, 1)[:, None]
+    c = np.array([0.150, 0.100, 0.062]) * (1 - g) + np.array([0.300, 0.235, 0.165]) * g
+    nn = n.reshape(-1, 3)[used]
+    print("[cover] crust %d points" % len(used))
+    return {"crust.v": on.astype(np.float32), "crust.f": inv.reshape(q.shape).astype(np.int32), "crust.c": c.astype(np.float32), "crust.n": nn.astype(np.float32),
+            "crust.g": off.astype(np.float32), "crust.outer": np.array(len(used)), "crust.gv": np.zeros((0, 3), np.float32), "crust.gc": np.zeros((0, 3), np.float32),
+            "crust.gf": np.zeros((0, 4), np.int32)}
 
 
 def build(nu=600, nv=220):
@@ -69,10 +105,16 @@ def build(nu=600, nv=220):
     w = np.stack([CV.noise(m, 41, 2.0) * 0.55 + CV.noise(m, 43, 6.0) * 0.16, CV.noise(m, 47, 2.0) * 0.55 + CV.noise(m, 49, 6.0) * 0.16], 1)
     D = np.linalg.norm((m[:, :2] + w)[:, None] - SEEDS[None], axis=2)
     part = D.argmin(1)
+    hole = in_hole(m) + 0.07 * CV.noise(m, 51, 3.0) + 0.03 * CV.noise(m, 53, 9.0)
+    wz = m[:, [0, 2]] + w * 0.5
+    part = np.where(hole > 0, len(NAMES) + np.linalg.norm(wz[:, None] - PLUG_SEEDS[None], axis=2).argmin(1), part)
+    names = NAMES + PLUG
+    far = in_hole(P) > -0.1                                     # the plug leaves room for the crust on the shell behind it
+    I = np.where(far[:, None], C + d * np.minimum(ti + 0.06 / np.linalg.norm(d, axis=1), 1 - 0.05 / np.linalg.norm(d, axis=1))[:, None], I)
     ok = keep[Q].all(1)
     earth = np.array([0.150, 0.098, 0.060])
-    out = {}
-    for k, nm in enumerate(NAMES):
+    out = crust()
+    for k, nm in enumerate(names):
         q = Q[ok & (part == k)]
         e = np.concatenate([q[:, [0, 1]], q[:, [1, 2]], q[:, [2, 3]], q[:, [3, 0]]])
         key = np.sort(e, 1)
@@ -108,7 +150,7 @@ def build(nu=600, nv=220):
     gv[:, 2] += np.where(low, FOOT + 0.03, 0)[blade]
     qm = m[ok]
     own = part[ok][[int(np.argmin(np.linalg.norm(qm - p, axis=1))) for p in base]]
-    for k, nm in enumerate(NAMES):
+    for k, nm in enumerate(names):
         ids = np.where(own[blade] == k)[0]
         re = -np.ones(len(gv), int)
         re[ids] = np.arange(len(ids))

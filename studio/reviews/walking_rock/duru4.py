@@ -1,7 +1,7 @@
 """Poses, stills and the grey walk of the film-4 Duru (tools/kids_3d_rock.py). Pure python + numpy.
 
     python3 duru4.py stills <out.json>              the contact sheet's pictures
-    python3 duru4.py walk <rock|awake> <side|front> <out.json>
+    python3 duru4.py walk <rock|awake|wiggle> <side|front> <out.json> [the times of the "Stomp"s: 3.2,3.7,4.2]
 
 rock = under the earth cover, head inside: asleep, wiggles, stands up, walks.  awake = head out, no cover: walks.
 Units: Duru's own (x SIZE in the picture). A foot on the ground does not move: its place is fixed in the world, the leg bends.
@@ -40,9 +40,10 @@ def ss(u):
     return u * u * (3 - 2 * u)
 
 
-def pose(base, feet, out=1.0, head=np.eye(3), hoff=(0, 0, 0)):
+def pose(base, feet, out=1.0, head=np.eye(3), hoff=(0, 0, 0), chest=None, headp=None, sag=0.0):
     """base = (R, c): the shell's turn and the middle of its rim plane, in the root frame. feet {limb: (sole point, turn matrix, how far
-    out of the shell 0..1)}. out: 1 = head and chest out, 0 = drawn in. head: its own turn on top of the shell's. -> joints for apply4"""
+    out of the shell 0..1)}. out: 1 = head and chest out, 0 = drawn in. head: its own turn on top of the shell's. chest: how far out the chest is, if not the same.
+    headp: (neck joint, turn, size) in the root frame, when the head goes its own way (line 15). -> joints for apply4"""
     R, c = base
     M = {}
 
@@ -51,8 +52,11 @@ def pose(base, feet, out=1.0, head=np.eye(3), hoff=(0, 0, 0)):
     on = lambda p: c + R @ (np.asarray(p, float) - O)       # noqa: E731   a rest point that hangs on the shell
     put("Shell", c, R)
     deep = (1 - out) * (1 - (feet["Left Arm"][2] + feet["Right Arm"][2]) / 2)            # asleep: the chest lies behind the head, the face looks at the opening
-    put("Torso", on(PIV["Torso"] + CHEST_IN * (1 - out) + [0, -0.6 * deep, 0.05 * deep]), R, 1 - 0.4 * deep)
-    put("Head", on(PIV["Head"] + HEAD_IN * (1 - out) + [0, 0.30 * deep, -0.10 * deep] + np.asarray(hoff, float) * out), R @ head, 1 - 0.07 * (1 - out))
+    put("Torso", on(PIV["Torso"] + CHEST_IN * (1 - (out if chest is None else chest)) + [0, -0.6 * deep, 0.05 * deep - sag]), R, 1 - 0.4 * deep)
+    if headp:
+        put("Head", *headp)
+    else:
+        put("Head", on(PIV["Head"] + HEAD_IN * (1 - out) + [0, 0.30 * deep, -0.10 * deep] + np.asarray(hoff, float) * out), R @ head, 1 - 0.07 * (1 - out))
     put("Tail", on(PIV["Tail"]), R, 0.15 + 0.85 * min(f[2] for f in feet.values()))
     for n in FEET:
         p, Q, w = feet[n]
@@ -71,8 +75,9 @@ def pose(base, feet, out=1.0, head=np.eye(3), hoff=(0, 0, 0)):
 
 
 def place(n, out=1.0):
-    """where a foot stands under him: under the cover the feet stand a little wider (hind) and further back"""
-    return SOLE[n] * [1 + (0.0 if "Arm" in n else 0.03) * (1 - out), 1, 1] + ([0, ARM_IN * (1 - out), 0] if "Arm" in n else 0)
+    """where a foot stands under him: under the cover the hind feet stand a little wider, the front feet closer together (the edge of
+    the shell is highest in the middle) and further back"""
+    return SOLE[n] * [1 + (-0.18 if "Arm" in n else 0.03) * (1 - out), 1, 1] + ([0, ARM_IN * (1 - out), 0] if "Arm" in n else 0)
 
 
 def stand(out=1.0, dz=0.0, **k):
@@ -81,7 +86,7 @@ def stand(out=1.0, dz=0.0, **k):
 
 
 def asleep(roll=0.0, pitch=0.0, up=0.0, toes=0.0):
-    f = {n: (place(n, 0.0) * [1.1, 1.1, 1], np.eye(3), toes) for n in FEET}
+    f = {n: (place(n, 0.0) * ([1.0, 0.95, 1] if "Arm" in n else [1.1, 1.1, 1]), np.eye(3), toes) for n in FEET}
     return pose((RR.rx(pitch) @ RR.ry(roll), np.array([0, 0, up])), f, 0.0)
 
 
@@ -137,9 +142,9 @@ def stills(out):
     print("stills", ",".join("%s=%d" % (q["id"], q["pick"]) for q in tiles))
 
 
-def save(out, frames, who, tiles=()):
-    json.dump(dict(fps=FPS, frames=frames, set="kids_hill", look="toon3d", props=[], actors={n: "duru_rock" for n in who}, joint_order={}, abs0=0.0,
-                   sizes={n: SIZE for n in who}, rock4=who, tiles=list(tiles)), open(out, "w"))
+def save(out, frames, who, tiles=(), puffs=(), friends=(), **k):
+    json.dump(dict(fps=FPS, frames=frames, set="kids_hill", look="toon3d", props=[], actors={**{n: "duru_rock" for n in who}, **{n: n for n in friends}}, joint_order={}, abs0=0.0,
+                   sizes={n: SIZE for n in who}, rock4=who, tiles=list(tiles), puffs=list(puffs), **k), open(out, "w"))
 
 
 # ------------------------------------------------------------------ the walk, on the ridge of the hill
@@ -147,14 +152,40 @@ def save(out, frames, who, tiles=()):
 L = HM.line_len("ridge")
 U0 = 0.30 * L
 ORDER = ["Left Leg", "Left Arm", "Right Leg", "Right Arm"]    # a slow turtle: hind foot, front foot of the same side, then the other side
-STEP_T, SWING, STRIDE, LIFT = 0.60, 0.50, 1.30, 0.30
+CALM = dict(step=0.60, swing=0.50, stride=1.30, lift=0.30)     # line 19: with the band on his back
+STOMP = dict(step=0.48, swing=0.38, stride=1.70, lift=0.36)    # line 14: one landing on every "Stomp"
+DIP = 0.11                                                    # he sinks this much when a foot lands: quickly down, slowly up again
+WIGGLE = {4: dict(dur=0.9, roll=3.2, up=0.13, beat=0.45), 7: dict(dur=1.15, roll=4.6, up=0.17, beat=0.46), 11: dict(dur=1.45, roll=6.2, up=0.21, beat=0.48)}     # line: it grows
+
+
+def wiggle(t, line):
+    """-> roll in degrees, lift; t from its start"""
+    g = WIGGLE[line]
+    k = math.sin(math.pi * min(1, max(0, t / g["dur"]))) ** 0.8
+    return g["roll"] * k * math.sin(2 * math.pi * t / g["beat"]), g["up"] * k
+
+
+def dip(t, d=0.44):
+    """0..1 after a landing at t = 0"""
+    return 0.0 if not 0 < t < d else ss(t / 0.10) if t < 0.10 else 1 - ss((t - 0.10) / (d - 0.10))
+
+
+def ring(t, d=0.7, f=4.2):
+    """the grass on his back swings after a knock at t = 0"""
+    return math.sin(2 * math.pi * f * t) * (1 - t / d) ** 2 if 0 < t < d else 0.0
 
 
 class Walk:
-    def __init__(self, awake, cycles=2):
+    def __init__(self, awake, cycles=2, gait=None, beats=None):
+        """beats: the times of the spoken "Stomp"s; the first landings are moved onto them"""
         self.awake = awake
-        self.w0 = 0.5 if awake else 2.2                      # when the first foot leaves the ground
+        g = gait or (CALM if awake else STOMP)
+        STEP_T, SWING, STRIDE, self.lift = g["step"], g["swing"], g["stride"], g["lift"]
+        self.step = STEP_T
+        self.w0 = 0.5 if awake else 2.85                     # when the first foot leaves the ground
         self.swings = {n: [(self.w0 + (4 * k + i) * STEP_T, self.w0 + (4 * k + i) * STEP_T + SWING) for k in range(cycles)] for i, n in enumerate(ORDER)}
+        self.lands = sorted(b for w in self.swings.values() for _, b in w)
+        self.beats = list(beats or [])
         self.w1 = self.w0 + 4 * cycles * STEP_T
         self.end = self.w1 + 0.6
         self.go = cycles * STRIDE
@@ -166,6 +197,14 @@ class Walk:
                 h.append(U0 + self.go if k == len(sw) - 1 else self.mid((sw[k][1] + sw[k + 1][0]) / 2))
             self.hold[n] = h
 
+    def clock(self, t):
+        """film time -> walk time: a landing on every beat"""
+        if not self.beats:
+            return t
+        k = len(self.beats)
+        a, b = [self.w0 - 0.5] + self.beats, [self.w0 - 0.5] + self.lands[:k]
+        return t + b[0] - a[0] if t < a[0] else t + b[-1] - a[-1] if t > a[-1] else float(np.interp(t, a, b))
+
     def mid(self, t):
         """how far the shell has come along the ridge: starts and stops softly, a little push with every step"""
         a, b, r = self.w0 - 0.05, self.w1 + 0.1, 0.7
@@ -173,7 +212,7 @@ class Walk:
         x = min(T_, max(0.0, t - a))
         v = 1 / (T_ - r)
         s = v * x * x / (2 * r) if x < r else (v * (x - r / 2) if x < T_ - r else 1 - v * (T_ - x) ** 2 / (2 * r))
-        k = 0.014 * math.sin(2 * math.pi * x / STEP_T) * ss(x / r) * ss((T_ - x) / r)
+        k = 0.014 * math.sin(2 * math.pi * x / self.step) * ss(x / r) * ss((T_ - x) / r)
         return U0 + self.go * s - k
 
     def path(self, u):
@@ -200,7 +239,7 @@ class Walk:
                 p, ya = self.spot(n, self.hold[n][k])
                 q, yb = self.spot(n, self.hold[n][k + 1])
                 w = p + (q - p) * ss(u)
-                w[2] = max(w[2], HM.ground_z(w[0], w[1])) + LIFT * math.sin(math.pi * u) ** 1.3
+                w[2] = max(w[2], HM.ground_z(w[0], w[1])) + self.lift * (1.0 if "Arm" in n or self.awake else 0.78) * math.sin(math.pi * u) ** 1.3
                 return w, ya + (yb - ya) * ss(u), -13 * math.sin(math.pi * u) * math.cos(math.pi * u * 0.8), False
         return self.spot(n, self.hold[n][-1]) + (0.0, True)
 
@@ -223,21 +262,19 @@ class Walk:
                 dx -= 0.075 * sd * q
                 dr += 1.9 * sd * q
                 dp += 0.7 * fo * q
-                e = (t - b) / 0.36
-                if 0 < e < 1:
-                    dz -= 0.045 * math.sin(math.pi * e) * (1 - e) * 1.6
+                dz -= DIP * dip(t - b)
         out, feet = 1.0, {}
         if self.awake:
             up = 1.0
             dz += 0.012 * math.sin(2 * math.pi * t / 2.0)
         else:
             out = 0.0
-            up = ss((t - 1.35) / 0.65) + 0.05 * math.sin(math.pi * min(1, max(0, (t - 1.85) / 0.3)))
+            up = ss((t - 1.95) / 0.65) + 0.05 * math.sin(math.pi * min(1, max(0, (t - 2.45) / 0.3)))
             if t < 0.6:
                 dz += 0.025 * math.sin(2 * math.pi * t / 1.2)
-            k = math.sin(math.pi * min(1, max(0, (t - 0.5) / 0.9)))                  # the wiggle: left, right, left
-            dr += 3.2 * k * math.sin(2 * math.pi * (t - 0.5) / 0.45)
-            dz += 0.13 * k
+            q, k = wiggle(t - 0.5, 11)                         # the biggest wiggle, then he stands up
+            dr += q
+            dz += k
         low = (crown - 0.22) / SIZE                             # asleep: he lies on the crown, the foot of the cover is in the grass
         z = low + up * (O[2] + (0 if self.awake else UP_IN) - low) + dz
         R = RR.rx(pitch + dp) @ RR.ry(roll + dr)
@@ -247,13 +284,13 @@ class Walk:
         for i, n in enumerate(FEET):
             w, fyaw, fp, st = self.foot(n, t)
             Q = Rz.T @ RR.aim((0, 0, 1), HM_normal(w[0], w[1])) @ RR.rz(math.degrees(fyaw)) @ RR.rx(fp)
-            o = 1.0 if self.awake else ss((t - 0.70 - 0.13 * i) / 0.30)
+            o = 1.0 if self.awake else ss((t - 1.20 - 0.13 * i) / 0.30)
             feet[n] = (Rz.T @ (w - root) / SIZE, Q, o)
-            flat[n] = bool(st and (self.awake or t > 1.45))
-        hd = RR.rx(-0.75 * (pitch + dp) + 1.6 * math.sin(2 * math.pi * (t - self.w0) / STEP_T - 1.0) * (self.w0 < t < self.w1)) @ RR.ry(-0.7 * dr)
-        pump = 0.05 * math.sin(2 * math.pi * (t - self.w0) / STEP_T) * ss((t - self.w0) / 0.6) * ss((self.w1 - t) / 0.6)
-        J = pose(base, feet, out, hd, (0, pump, 0))
-        return dict(root=root, yaw=yaw, J=J, flat=flat, u=u)
+            flat[n] = bool(st and (self.awake or t > 1.95))
+        hd = RR.rx(-0.75 * (pitch + dp) + 1.6 * math.sin(2 * math.pi * (t - self.w0) / self.step - 1.0) * (self.w0 < t < self.w1)) @ RR.ry(-0.7 * dr)
+        pump = 0.05 * math.sin(2 * math.pi * (t - self.w0) / self.step) * ss((t - self.w0) / 0.6) * ss((self.w1 - t) / 0.6)
+        J = pose(base, feet, out, hd, (0, 0.10 + pump, 0))       # 0.10: the head stays clear of the thick front edge when he sinks
+        return dict(root=root, yaw=yaw, J=J, flat=flat, u=u, base=base)
 
 
 def HM_normal(x, y, e=0.22):
@@ -261,10 +298,56 @@ def HM_normal(x, y, e=0.22):
     return n / np.linalg.norm(n)
 
 
-def walk(kind, cam, out):
-    W = Walk(kind == "awake")
-    n = int(W.end * FPS)
-    F = [W.frame(i / FPS) for i in range(n)]
+def drum_at():
+    """where the drum stands, in the shell's frame: (on the cover, on the bare shell)"""
+    z = np.load(os.path.join(os.environ["KIDS_AVATARS"], "duru_rock", "cover.npz"))
+    top = max(float(v[np.hypot(v[:, 0], v[:, 1]) < 0.70][:, 2].max(initial=0)) for v in (z[k] for k in z.files if k.endswith(".v")))
+    return top - 0.015, 2.5
+
+
+def piece(root, yaw, R, c, p, s=1.0):
+    """a thing that sits at p in the shell's frame -> [place, turn, size] in the world"""
+    Rz = RR.rz(math.degrees(yaw))
+    return [(np.asarray(root) + Rz @ (c + R @ np.asarray(p, float)) * SIZE).tolist(), RR.quat(Rz @ R), [s] * 3]
+
+
+def wiggles(cam, out):
+    """lines 4, 7 and 11 one after the other: the same rock, the wiggle grows, the drum rides on it"""
+    fr, top = [], drum_at()[0]
+    for line, L_ in ((4, 1.7), (7, 1.95), (11, 2.2)):
+        for i in range(int(L_ * FPS)):
+            t = i / FPS
+            q, k = wiggle(t - 0.4, line)
+            J = asleep(roll=q, up=k + 0.02 * math.sin(2 * math.pi * t / 1.5), toes=ss(3.2 * k / 0.21) * 0.9)
+            R, c = RR.ry(q), np.array([0, 0, k + 0.02 * math.sin(2 * math.pi * t / 1.5)])
+            hop = 0.30 * k / 0.21 * abs(math.sin(2 * math.pi * (t - 0.4) / WIGGLE[line]["beat"]))
+            fr.append(dict(t=len(fr) / FPS, cut=0, heads={}, rock={"duru_r": J}, flat={n: False for n in FEET}, sway=0.10 * q / 3.2,
+                           drum=piece((2.0, 3.0, 0.0), 0.0, R, c, (0, 0, top + hop)),
+                           actors={"duru_r": dict(loc=[2.0, 3.0, 0.0], yaw=0.0, joints={k_: [0, 0, 0] for k_ in ("Torso", "Head") + FEET}, face="asleep", vis=True)}))
+    u = shots._u(dict(side=-80, front=-28)[cam], 7)
+    C = dict(pos=[2.0 + u[0] * 16, 3.0 + u[1] * 16, 1.8 + u[2] * 16], target=[2.0, 3.0, 1.8], roll=0, fov=30, sx=0, sy=0)
+    for f in fr:
+        f["cam"] = C
+    save(out, fr, {"duru_r": True})
+    print("wiggles", cam, len(fr), "frames")
+
+
+def walk(kind, cam, out, beats=None):
+    W = Walk(kind == "awake", beats=beats)
+    n = int((W.end + (W.beats[-1] - W.lands[len(W.beats) - 1] if W.beats else 0)) * FPS)
+    F = [W.frame(W.clock(i / FPS)) for i in range(n)]
+    top, puffs = drum_at()[0], []
+    if not W.awake:
+        for i, f in enumerate(F):                              # the drum rides along; every landing: a small puff, the grass swings
+            f["drum"] = piece(f["root"], f["yaw"], *f["base"], (0, 0, top))
+            t = W.clock(i / FPS)
+            f["sway"] = 0.35 * sum(ring(t - b) for b in W.lands) + 0.10 * wiggle(t - 0.5, 11)[0] / 3.2
+    for n_, sw in W.swings.items():
+        for a, b in sw:
+            i = next(i for i in range(n) if W.clock(i / FPS) >= b)
+            q = W.foot(n_, b + 0.01)[0]
+            puffs.append(dict(f=i + 1, pos=q.tolist(), size=0.17, n=6))
+    print("landings at", [round(next(i for i in range(n) if W.clock(i / FPS) >= b) / FPS, 2) for b in W.lands], "s")
     c, d = W.path(U0 + W.go / 2)
     zc = HM.ground_z(*c)
     base = math.degrees(math.atan2(d[1], d[0]))
@@ -275,11 +358,16 @@ def walk(kind, cam, out):
     C = dict(pos=pos.tolist(), target=tgt.tolist(), roll=0, fov=30, sx=0, sy=0)
     who = "duru_w" if W.awake else "duru_r"
     zero = {k: [0, 0, 0] for k in ("Torso", "Head") + FEET}
-    fr = [dict(t=i / FPS, cut=0, cam=C, heads={}, rock={who: f["J"]}, flat=f["flat"],
+    fr = [dict(t=i / FPS, cut=0, cam=C, heads={}, rock={who: f["J"]}, flat=f["flat"], **{k: f[k] for k in ("drum", "sway") if k in f},
                actors={who: dict(loc=f["root"].tolist(), yaw=f["yaw"], joints=zero, face="kind" if W.awake else "asleep", vis=True)}) for i, f in enumerate(F)]
-    save(out, fr, {who: not W.awake})
+    save(out, fr, {who: not W.awake}, puffs=puffs)
     print("walk", kind, cam, n, "frames; the shell moves", round(F[-1]["u"] - F[0]["u"], 2), "studs in", round(W.w1 - W.w0, 2), "s")
 
 
 if __name__ == "__main__":
-    stills(sys.argv[2]) if sys.argv[1] == "stills" else walk(*sys.argv[2:5])
+    if sys.argv[1] == "stills":
+        stills(sys.argv[2])
+    elif sys.argv[2] == "wiggle":
+        wiggles(*sys.argv[3:5])
+    else:                                                    # walk rock side out.json 3.24,3.75,4.2 = the times of the three "Stomp"s
+        walk(*sys.argv[2:5], beats=[float(b) for b in sys.argv[5].split(",")] if len(sys.argv) > 5 else None)

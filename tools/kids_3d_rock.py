@@ -21,6 +21,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kids_3d as K  # noqa: E402
+from rock_shell import AX, AY, shell_mesh  # noqa: E402
 
 NAME = "duru_rock"
 O = np.array([0.0, 0.0, 0.88])                        # the middle of the shell's rim, standing
@@ -32,8 +33,6 @@ RR = np.array([[1, 0, 0], [0, math.cos(_a), -math.sin(_a)], [0, math.sin(_a), ma
 PIV = {"Torso": tuple(O), "Head": tuple(NECK), "Left Arm": (-0.74, 2.86, 1.36), "Right Arm": (0.74, 2.86, 1.36),
        "Left Leg": (-1.15, -0.62, 1.40), "Right Leg": (1.15, -0.62, 1.40)}
 EXTRA = {"Shell": dict(pivot=tuple(O), parent="Torso"), "Tail": dict(pivot=(0.0, -1.9, 0.86), parent="Shell")}
-AX, AY = 2.64, 2.376                                  # half width and half length of the shell's rim line (the approved shell x 2.2)
-DOME, ARCH, NOTCH = 2.5, 1.15, 0.36               # NOTCH: over the neck the front edge also draws back, so the head has room
 
 
 def turn(q):
@@ -156,60 +155,62 @@ K.set_frame, K.set_weights = set_frame, set_weights
 
 # ------------------------------------------------------------------ the shell
 
-def hill(r):
-    return 0.30 + (DOME - 0.30) * (1 - np.minimum(1, r * 0.985) ** 2.8) ** 0.62
+RIM = [0.25, 0.252, 0.252, 0.252, 0.252, 0.252, 0.25, 0.252, 0.252, 0.252, 0.252, 0.252, 0.252, 0.254, 0.254, 0.254, 0.256, 0.256,
+       0.256, 0.258, 0.258, 0.261, 0.264, 0.267, 0.27, 0.27, 0.274, 0.278, 0.28, 0.286, 0.292, 0.296, 0.302, 0.308, 0.316, 0.322,
+       0.332, 0.338, 0.346, 0.356, 0.366, 0.376, 0.39, 0.4, 0.414, 0.426, 0.438, 0.452, 0.466, 0.48, 0.472, 0.444, 0.408, 0.374,
+       0.35, 0.326, 0.306, 0.292, 0.278, 0.266, 0.258, 0.248, 0.242, 0.236, 0.23, 0.228, 0.222, 0.218, 0.216, 0.214, 0.212, 0.212,
+       0.212]
 
 
-def arch(x, y, up):
-    f = np.clip((y - 0.99) / 1.65, 0, 1)
-    return up + ARCH * np.exp(-(x / 1.22) ** 4) * f * f * (3 - 2 * f) * (1 - np.clip(up / 1.9, 0, 1)) ** 1.5
+def egg_mouth(P, skin):
+    """the yawning mouth with round ends: the open mouth (P, seen from the front) pulled into an egg, the skin round it follows.
+    RIM: how far its edge lies from the middle, every 2.5 degrees from straight down to straight up."""
+    z0, a, up, dn, q = 1.80, 0.335, 0.285, 0.262, 2.15
+    x, z = np.abs(P[:, 0]), P[:, 2] - z0
+    r = np.hypot(x, z) + 1e-9
+    th = np.degrees(np.arctan2(z, x))
+    rim = np.interp(th, np.arange(-90, 91, 2.5), RIM)
+    t = np.radians(th)
+    egg = (np.abs(np.cos(t) / a) ** q + np.abs(np.sin(t) / np.where(z > 0, up, dn)) ** q) ** (-1 / q)
+    rn = np.where(r < rim, r * (1 + (egg / rim - 1) * np.minimum(1, r / rim) ** 3), r + (egg - rim) * (1 - ss(0, 0.5, r - rim)))
+    Q = P.copy()
+    Q[:, 0], Q[:, 2] = np.sign(P[:, 0]) * x * rn / r, z0 + z * rn / r
+    s = skin & (r > rim + 0.03) & (r < rim + 0.45)              # the face as a smooth surface: points slide along it
+    T = lambda A: np.stack([np.abs(A[:, 0]) ** i * (A[:, 2] - z0) ** j for i in range(5) for j in range(5) if i + j <= 5 and i != 1], 1)      # noqa: E731
+    w = np.linalg.lstsq(T(P[s]), P[s, 1], rcond=None)[0]
+    m = r < rim + 0.5
+    Q[m, 1] += (T(Q[m]) - T(P[m])) @ w
+    return Q
 
 
-def shell_mesh(nu=480, thick=(0.055, 0.045)):
-    """a hollow bowl: over the hill, round the brim, back up inside. -> points in the shell's frame (rim plane z = 0), quads, colours"""
-    r1 = np.concatenate([np.linspace(0, 0.90, 100)[1:], np.linspace(0.90, 0.999, 26)[1:]])
-    out = np.stack([r1, hill(r1)], 1)
-    brim = np.array([(1.0, 0.53), (1.004, 0.449), (1.012, 0.41), (1.024, 0.372), (1.037, 0.342), (1.05, 0.30), (1.0605, 0.245), (1.066, 0.18), (1.062, 0.112),
-                     (1.052, 0.062), (1.036, 0.022), (1.018, 0.003), (1.0, 0.0), (0.98, 0.0), (0.962, 0.006), (0.951, 0.02)])
-    r2 = r1[::-1]
-    ins = np.stack([r2 * (1 - thick[0]), hill(r2) * (1 - thick[1])], 1)
-    prof = np.concatenate([out, brim, ins])
-    n_out = len(out) + 10
-    a = np.linspace(0, 2 * np.pi, nu, endpoint=False)
-    R, A = np.meshgrid(prof[:, 0], a, indexing="ij")
-    x, y = AX * R * np.cos(A), AY * R * np.sin(A)
-    up = np.repeat(prof[:, 1][:, None], nu, 1)
-    f = np.clip((y - 0.99) / 1.65, 0, 1)
-    V = np.stack([x, y - NOTCH * np.exp(-(x / 1.25) ** 4) * f * f * (3 - 2 * f), arch(x, y, up)], 2).reshape(-1, 3)
-    m = len(prof)
-    top, bot = len(V), len(V) + 1
-    V = np.concatenate([V, [[0, 0, DOME], [0, 0, DOME * (1 - thick[1])]]])
-    J, I = np.meshgrid(np.arange(m - 1), np.arange(nu), indexing="ij")
-    p, q = J * nu + I, J * nu + (I + 1) % nu
-    F = np.stack([p, p + nu, q + nu, q], 2).reshape(-1, 4).tolist()
-    F += [[top, i, (i + 1) % nu] for i in range(nu)] + [[bot, (m - 1) * nu + (i + 1) % nu, (m - 1) * nu + i] for i in range(nu)]
-    # colours: honey, a darker brim, one cream spot on top and six round it (the approved pattern)
-    honey, brimc, petal = K.lin("#F6BC55"), K.lin("#E39A3A"), K.lin("#FFEDB0")
-    X, Y = V[:, 0] / AX, V[:, 1] / AY
-    rr, an = np.hypot(X, Y), np.arctan2(Y, X)
-    f = ss(0.955, 0.990, rr)[:, None]
-    c = honey * (1 - f) + brimc * f
-    e = np.hypot(X, Y) / 0.24
-    for i in range(6):
-        t = np.radians(i * 60 + 30)
-        u, w = rr * np.cos(an - t), rr * np.sin(an - t)
-        e = np.minimum(e, np.hypot((u - 0.63) / 0.255, w / (0.13 + 0.17 * np.clip(u, 0, 1))))
-    f = ss(1.035, 0.965, e)[:, None]
-    c = c * (1 - f) + petal * f
-    c[n_out * nu:top] = brimc * 0.55                                       # inside
-    c[bot] = brimc * 0.55
-    return V, F, c
+def yawn_key():
+    """one more mouth shape, "yawn": blender/kids3d.py turns it on together with wide 0.9 and o 0.35"""
+    me = bpy.data.objects["body"].data
+    kb = me.shape_keys.key_blocks
+
+    def co(k):
+        a = np.empty(len(me.vertices) * 3)
+        k.data.foreach_get("co", a)
+        return a.reshape(-1, 3)
+    B = co(kb["Basis"])
+    Y = B + 0.9 * (co(kb["wide"]) - B) + 0.35 * (co(kb["o"]) - B)
+    c = np.empty(len(me.vertices) * 4)
+    me.color_attributes["Col"].data.foreach_get("color", c)
+    c = c.reshape(-1, 4)
+    m = (np.abs(B[:, 0]) < 0.9) & (B[:, 1] > 4.2) & (B[:, 2] > 1.3) & (B[:, 2] < 3)
+    dark = (c[:, 1] < 0.10) & (c[:, 0] < 0.75) & (c[:, 1] < 0.45 * c[:, 0])
+    D = np.zeros_like(B)
+    D[m] = egg_mouth(Y[m], ~dark[m]) - Y[m]
+    k = bpy.data.objects["body"].shape_key_add(name="yawn", from_mix=False)
+    k.data.foreach_set("co", (B + D).ravel())
+    k.value = 0.0
+    print("[k3d] yawn mouth: points move at most", np.linalg.norm(D, axis=1).max().round(3))
 
 
 def finish(d):
-    """shell, the two more bones, avatar.json"""
+    """shell, the two more bones, the yawn mouth, avatar.json"""
     col = bpy.data.collections["K3D"]
-    V, F, C = shell_mesh()
+    V, F, C = shell_mesh(K.lin)
     V = V + O
     me = bpy.data.meshes.new("shell")
     me.from_pydata(V.tolist(), [], F)
@@ -235,6 +236,7 @@ def finish(d):
     bpy.ops.object.mode_set(mode="OBJECT")
     ob.parent = arm
     ob.modifiers.new("rig", "ARMATURE").object = arm
+    yawn_key()
     p = os.path.join(d, "avatar.json")
     av = json.load(open(p))
     av["extra_bones"] = EXTRA
