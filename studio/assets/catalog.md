@@ -47,6 +47,8 @@ plan.json의 beat에 `"fx": [{"type": "snow", "amount": "light"}]` 한 줄. 쓰�
 | giant_cookie_bitten | (6.6, 0.9, 6.6) |  | O | 제작 (검수 전). 멜로우 한입 |
 | giant_cookie_shared | (6.8, 6.8, 0.95) |  | O | 제작 (검수 전). 눕힌 것, 한입 넷 |
 | giant_cookie_piece | (1.2, 1.2, 0.45) | O | O | 제작 (검수 전). 손에 드는 조각 |
+| toy_drum | (1.45, 1.45, 0.96) |  | O | 제작 (검수 전, 2026-12-26). 줄로 조이는 장난감 북. 아래 테로 섬, 가죽 가운데 z 0.86. 기획서 `briefs/toy_drum.md` |
+| drum_stick | (0.22, 0.22, 1.3) | O |  | 제작 (검수 전, 2026-12-26). 짧은 채. 오른손만 |
 | cookie_piece | (0.6, 0.85, 0.2) | O | O | 승인(기존) |
 | cookie_pieces | (1.6, 1.6, 0.2) | O | O | 승인(기존) |
 | pizza_slice | (1.0, 1.4, 0.15) | O |  | 승인(기존) |

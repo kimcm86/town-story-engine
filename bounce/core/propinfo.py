@@ -82,6 +82,11 @@ PROPS = {
                                 # friend by reviews/giant_cookie/eat.py SOLVE=1; the plan has the arm that belongs to it (EATS)
                                 grip_by=dict(tori=((-0.173, 0.250, -0.461), (-60.2, 141.7, -50.2)), somi=((-0.286, 0.491, -0.259), (115.2, 6.4, 124.4)),
                                              nubi=((0.041, 0.007, -0.173), (17.4, 106.1, 42.9)), mellow=((-0.202, 0.028, -0.724), (-22.0, 116.0, -3.8)))),
+    # the toy drum (2026-12-26, walking_rock) stands on its lower hoop; hit = the middle of the skin in prop space.
+    # drum_stick lies forward and a little down out of the right fist (the engine holds props in the right hand only).
+    "toy_drum":     dict(size=(1.45, 1.45, 0.96), hit=(0.0, 0.0, 0.86)),
+    "drum_stick":   dict(size=(0.22, 0.22, 1.3), hand=True, grip=(0.0, 0.0, -0.98), hold_rot=(-115.0, 0.0, 0.0),
+                         hold_pose={"rarm.swing": 48, "rarm.raise": 6}),
     "big_tree":     dict(size=(4.8, 4.8, 8.0)),
     "cereal_bowl":  dict(size=(1.6, 1.6, 0.7)),
     "wedding_arch": dict(size=(8.0, 1.0, 7.8)),
