@@ -734,7 +734,7 @@ def _sled_play(S, b, a, d, t, at, actors, dur):
         SLP.soft(a, t, min(t1, dur + 1.0), d.get("pitch", 18.0), d.get("nod", 10.0))
     elif v == "puff":
         S.effect(t, "dust", pos=tuple(d["pos"]), n=d.get("n", 6), spread=d.get("spread", 1.4), size=d.get("size", 0.6),
-                 dur=d.get("dur", 0.5))
+                 dur=d.get("dur", 0.5), **({"quick": True} if d.get("quick") else {}))      # quick: the last balls are gone sooner
     elif v == "feet_off":
         a.feet_off = getattr(a, "feet_off", []) + [(t if t > 0.03 else -1.0, t1)]
     elif v == "feet_tilt":
@@ -743,13 +743,18 @@ def _sled_play(S, b, a, d, t, at, actors, dur):
             SLP.slope_feet(a, d["line"], d.get("side", 0.0), until=at(d["until"]) if "until" in d else None)
     elif v == "bow":
         SLP.bow(a, [(at(k[0]), k[1]) for k in d["keys"]])
+    elif v == "seat_shade":                          # sits on the ground from `at`: a soft dark spot under the hips ("r" studs)
+        t0_, t1_, r_, z_, fw_ = t, t1, d.get("r", 1.0), d.get("z", 0.0), d.get("ahead", 0.0)      # ahead: under the legs too
+        dk_ = [float(d["dark"])] if "dark" in d else []              # "dark" 0..0.95: how strong (0.95 = as always)
+        a.seat_shadow = lambda w: [round(w["loc"][0] - fw_ * math.sin(w["yaw"]), 4), round(w["loc"][1] + fw_ * math.cos(w["yaw"]), 4),
+                                   z_, r_] + dk_ if t0_ <= w["t"] <= t1_ else None
     elif v == "flow_in":
         if S.beat_before:
             q = next((o for o in S.beat_before().actors if o.name == a.name), None)
             if q is not None:
                 SLP.flow_in(a, q.sample(S.beat_before().duration), d.get("dur", 0.35))
     elif v == "rise":
-        SLP.rise(a, t, d.get("dur", 0.45))
+        SLP.rise(a, t, d.get("dur", 0.45), d.get("planted", False), d.get("sink", 0.0))
     elif v == "laugh":
         SLP.laugh(a, t, min(t1, dur + 1.0), d.get("amp", 1.0))
 

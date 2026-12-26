@@ -70,7 +70,8 @@ def grains(seed, n, rmax=0.80):
 # cookie its middle is at Mellow's mouth (2.8 up when Mellow stands on the same ground), top 3.87 = under the brows
 # (4.0), bottom 1.73. The same bite is the first one of the shared cookie, so the two match on a cut.
 MELLOW_BITE = dict(width=0.74, depth=1.0, n=5)
-BITTEN_ANG = -8.7              # rim angle of the bite on the standing cookie: its middle 2.8 above the ground
+BITTEN_ANG = -2.5              # rim angle of the bite on the standing cookie: its middle 3.15 above the ground (was -8.7 =
+#                                2.8: beside the standing Mellow it read from the eye to the belly, grey 2)
 
 
 def bite(ang, width=1.0, depth=1.0, R=3.3, n=None):

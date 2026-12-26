@@ -442,20 +442,62 @@ def soft(a, t0, t1, pitch=18.0, nod=10.0):
     a.post.insert(0, _soft)
 
 
-def rise(a, t, dur=0.45):
+def rise(a, t, dur=0.45, planted=False, sink=0.0):
     """From the floor sit to standing, slowly enough to see who helps: bow, hips forward over the feet, up."""
     leg = 0.92 * anim.body_nums(a.avatar)["hip_z"] * a.size
     yw = math.radians(a.value("root.yaw", t))
     x0, y0 = a.value("root.x", t), a.value("root.y", t)
     a.nospring("torso.pitch", t, t + dur)
-    a.move(t, 0.42 * dur, {"torso.pitch": 24.0}, ease="smooth")
+    a.move(t, 0.42 * dur, {"torso.pitch": 13.0 if planted else 24.0}, ease="smooth")
     a.move(t + 0.42 * dur, 0.62 * dur, {"torso.pitch": 0.0}, ease="smooth")
     a.move(t, dur, {"legs.swing": 0.0, "legs.twist": 0.0, "legs.raise": 0.0, "head.nod": 0.0, "arms.swing": 0.0, "arms.raise": 8.0,
                     "root.x": x0 - leg * math.sin(yw), "root.y": y0 + leg * math.cos(yw)}, ease="smooth")
+    if planted:
+        _plant_rise(a, t, dur, sink)
     return t + dur
 
 
-def flow_in(a, pose, dur=0.35):
+def _plant_rise(a, t0, dur, sink=0.0):
+    """The feet lie on the ground from the seat to the stand: the soles stay flat while the legs come upright, and the
+    body is carried by the ankles (root solved from them), not lifted over hanging feet."""
+    end, first = t0 + dur + 0.12, {}
+
+    def feet(actor, p):
+        T, x, y, z, yw = _frame(actor, p)
+        f = anim.foot_points(anim.joint_eulers(p), actor.avatar, anim.bends(p))
+        c, s = math.cos(p["root.yaw"] * math.pi / 180), math.sin(p["root.yaw"] * math.pi / 180)
+        fl = f["floor"]
+        an = [0.5 * (f["Left Leg"]["ankle"][i] + f["Right Leg"]["ankle"][i]) for i in range(3)]
+        low = min(f[k][q][2] for k in ("Left Leg", "Right Leg") for q in ("heel", "toe"))
+        return an[0] * c - an[1] * s, an[0] * s + an[1] * c, low - fl - anim.body_shape(actor.avatar)[2]      # + torso z = the sole over the ground
+
+    def _rise(actor, t, p):
+        if not t0 <= t <= end:
+            return
+        wld = p["lleg.swing"] - p["torso.pitch"]                   # thigh against the vertical
+        own = _frame(actor, p)
+        if "x" not in first:
+            first["foot"] = p["lleg.foot"]
+            first["wld"] = wld
+            dx, dy, low = feet(actor, p)
+            first.update(x=p["root.x"] + dx, y=p["root.y"] + dy, z=own[3] + low)
+        s = _s((t - t0) / (end - t0))
+        dx, dy, low = feet(actor, p)
+        x1, y1, z1 = p["root.x"] + dx, p["root.y"] + dy, own[3] + low
+        for g in ("lleg", "rleg"):                                 # flat on the ground all the way
+            flat = first["foot"] * max(0.0, wld) / max(1.0, first["wld"])
+            p[g + ".foot"] = flat + (p[g + ".foot"] - flat) * s ** 10
+        dx, dy, low = feet(actor, p)
+        p["root.x"] = first["x"] + (x1 - first["x"]) * s - dx
+        p["root.y"] = first["y"] + (y1 - first["y"]) * s - dy
+        want = first["z"] * (1 - s) + max(0.0, min(0.02, z1)) * s
+        want -= sink * math.sin(math.pi * ((t - t0) / (end - t0)) ** 0.6) ** 2      # sink: round soles still hang a little while they tip (studs, opt-in)
+        p["root.ground"] = 0.0
+        p["root.z"] += want - (_frame(actor, p)[3] + feet(actor, p)[2])
+    a.post.insert(0, _rise)                                        # before the hands
+
+
+def flow_in(a, pose, dur=0.35, keep=None):
     """The first frames flow out of `pose` (the finished pose at the end of the beat before)."""
     def _flow(actor, t, p):
         w = 1.0 - _s(t / dur)

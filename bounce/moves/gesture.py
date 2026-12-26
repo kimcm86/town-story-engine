@@ -21,9 +21,9 @@ import acting as AC  # noqa: E402
 import act as A  # noqa: E402
 
 LC = A.P["leg_comp"]
-VERBS = ("look_at", "blink", "eyes_open", "wink", "lids", "focus", "surprise", "resolve", "worry", "shy", "relief", "cheek",
+VERBS = ("look_at", "blink", "eyes_open", "chew", "wink", "lids", "focus", "surprise", "resolve", "worry", "shy", "relief", "cheek",
          "hands_together", "hug_turn", "reach", "arm_around", "side_hug", "lean_in", "present", "sway", "squeeze")
-QUIET = ("sway", "squeeze", "face", "look_at", "blink", "eyes_open", "wink", "lids", "focus", "alive", "hide", "show", "sfx", "climb", "look")
+QUIET = ("sway", "squeeze", "face", "look_at", "blink", "eyes_open", "chew", "wink", "lids", "focus", "alive", "hide", "show", "sfx", "climb", "look")
 
 
 def _pitch(p):
@@ -590,6 +590,8 @@ def verb(S, a, d, t, at, actors, dur):
         act.blink(t, d.get("dur", 0.18))
     elif v == "eyes_open":                                # no automatic blink from `at` to `until` (a look that must
         act.no_blink.append((t, until if until is not None else dur + 1.0))   # read, the last frames of a shot)
+    elif v == "chew":                                     # soft chews with the lips shut: {"times": [0.9, 1.12], "each": 0.2}
+        act.chews += [(at(q), float(d.get("each", 0.2)), float(d.get("amount", 1.0))) for q in d["times"]]
     elif v == "wink":
         act.wink(t, d.get("side", "r"), d.get("dur", 0.34))
     elif v == "lids":                                     # {"lids": 0.5} half shut ... until

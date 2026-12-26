@@ -85,6 +85,7 @@ class Act:
         self.winks = []          # (t, side +1 R / -1 L, dur)
         self.squints = []        # (t0, t1, amount 0..1)
         self.no_blink = []       # (t0, t1)
+        self.chews = []          # (t, dur, amount): one soft chew each (opt-in, plan verb "chew")
         self.auto_blink = True
         self.listen = True
         self.reacts = []         # extra body keys of the listener (set in finalize)
@@ -504,7 +505,7 @@ def _build_actor(S, actors, bases, name, a, n, dur, seed):
     bigs = [(t, next((t2 for t2, nm2 in fk if t2 > t and nm2 != "big_joy"), 1e9)) for t, nm in fk if nm == "big_joy"]
 
     def big_at(t):                                          # the very big mouth opens over 0.4 s and shuts in 2 frames
-        return max(_ss((t - t0) / 0.4) * (1.0 - _ss((t - t1) / 0.084)) for t0, t1 in bigs)
+        return max((1.0 if t0 <= 0.02 else _ss((t - t0) / 0.4)) * (1.0 - _ss((t - t1) / 0.084)) for t0, t1 in bigs)      # wide open from the beat before
 
     def act_fn(t):
         v = face_at(t)
@@ -515,6 +516,12 @@ def _build_actor(S, actors, bases, name, a, n, dur, seed):
             if c > 0:
                 v[0] += c * (-8 - v[0])
                 v[1] += c * (-5 - v[1])
+        for tc, dc, am in act.chews:                        # a chew: the shut lips purse and spread again (values the face
+            if tc <= t <= tc + dc:                          # already has: smile, o, and a small slit; never an open mouth)
+                q = am * math.sin(math.pi * (t - tc) / dc) ** 2
+                v[5] -= 0.38 * q * v[5]
+                v[7] *= 1.0 - 0.9 * q
+                v[9] += 0.6 * q
         w = wink_at(t)
         if w:                                               # a wink: the cheek and brow on that side help
             v[7] += 0.15 * abs(w)

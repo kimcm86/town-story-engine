@@ -732,7 +732,7 @@ for i, fr in enumerate(frames):
             ob_.location = (s_[0], s_[1], s_[2] + 0.014) if on_ else (0, 0, -50)
             ob_.scale = (s_[3] * 1.12, s_[3], 1.0) if on_ else (0.001, 0.001, 1.0)
             ob_.rotation_euler = (0, 0, st["yaw"])
-            ob_.color = (1, 1, 1, 0.95 if on_ else 0.0)
+            ob_.color = (1, 1, 1, (s_[4] if len(s_) > 4 else 0.95) if on_ else 0.0)      # 5th value: softer
             for dp_ in ("location", "scale", "rotation_euler", "color"):
                 ob_.keyframe_insert(dp_, frame=f)
         if name in FOOT_SH:
