@@ -72,6 +72,12 @@ EXPR = {
     "relief": (34, -40, -4, 0.05, -12, 0.45, 0.0, 0.8, 0.0, 0.1),       # soft eyes, loose open smile
 }
 EXPR = {k: ((v[0] + 10 if v[0] >= 44 else v[0]),) + v[1:] for k, v in EXPR.items()}   # open eyes: lid well up
+EXPR.update({       # film 4 (sleepy friends, 2026-12-26): final numbers, nothing added to the lids
+    "asleep": (-22, -19, 0, 0.05, -10, 1.0, 0.0, 0.5, 0.0, 0.0),        # "sleep" with the brows up on the forehead
+    "sleepy": (11, -42, -10, 0.09, -22, 1.0, 0.0, 0.45, 0.0, 0.0),      # heavy lids, soft brows, mouth shut
+    "yawn": (-22, -17, -6, 0.10, -16, 0.0, 0.9, 0.0, 0.0, 0.35),        # eyes shut, brows up, a round open mouth
+    "kind": (66, -44, -8, 0.10, -14, 1.0, 0.0, 1.0, 0.0, 0.0),          # the closed smile with the brows a little up and soft
+})
 KEYS = ("close", "wide", "smile", "sad", "o")
 GAZE_SIGN = (-1.0, 1.0)     # eyeball turn in the head frame: (about z for "right", about x for "up")
 NO_BLINK = ("pop_joy", "big_joy")          # faces that hold the eyes open: no automatic blink on these frames
@@ -253,6 +259,11 @@ def load(avatar_dir, name, data):
             fx, fy, fz = data["fist"]
             lo, hi, origin = (fx - 0.2, fy - 0.2, fz), (fx + 0.2, fy + 0.2, fz + 0.9), (fx, fy, fz + 0.45)
         parts[pn] = proxy("%s_%s" % (name, pn), lo, hi, origin, j, piv[pn])
+    for pn, e in data.get("extra_bones", {}).items():      # more joints than the six ("Shell" of duru_rock): only friends that have them
+        j = empty("%s_%s_joint" % (name, pn))
+        j.parent, j.location = joints[e["parent"]], Vector(e["pivot"]) - Vector(piv.get(e["parent"]) or data["extra_bones"][e["parent"]]["pivot"])
+        joints[pn] = j
+        rig.pose.bones[pn].constraints.new("COPY_TRANSFORMS").target = j
     for pn in ("Head", "Torso"):                   # rigid pieces (eyes, lids, nose...) are children of these
         a = obs["att_" + pn]
         a.parent, a.location = joints[pn], -Vector(piv[pn])
