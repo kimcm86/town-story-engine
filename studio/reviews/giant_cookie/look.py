@@ -22,6 +22,7 @@ for p_ in ("core", "moves", "camera", "tools"):
     sys.path.insert(0, os.path.join(W, "bounce", p_))
 sys.path.insert(0, W)
 import anim  # noqa: E402
+import propinfo  # noqa: E402
 import settings  # noqa: E402
 
 RES = os.environ.get("RES", "270x480")
@@ -55,7 +56,7 @@ def at(path, t):
 
 
 tmp = tempfile.mkdtemp(prefix="look_", dir=os.environ.get("TMPDIR"))
-big, label, rows, props, fx = None, [], [], {}, []
+big, label, rows, props, fx, turned = None, [], [], {}, [], {}
 sun = None
 for a in sys.argv[2:]:
     b, fr = a.split(":")
@@ -94,8 +95,15 @@ for a in sys.argv[2:]:
             if p.get("vis"):
                 vis = [v for tv, v in p["vis"] if t + 1e-6 >= tv][-1:] in ([True], [])
             q = at(p["path"], t) if p.get("path") else [p["pos"][0], p["pos"][1], p["yaw"], p["pos"][2], 0.0]
+            rr = propinfo.PROPS.get(p["prop"], {}).get("roll_r")
+            if p.get("roll") and rr and p.get("path"):       # rolled over the WHOLE beat, as the film does, not only over the picked frames
+                key = (int(b), p["prop"], p.get("name"))
+                if key not in turned:
+                    turned[key] = {int(round(v[0] * d["fps"])): v for v in propinfo.roll_path(p["path"], rr * p.get("scale", 1.0), d["fps"], slope=p["roll"] == "slope", start=p.get("roll0", 0.0))}
+                v = turned[key][min(max(f_ - 1, min(turned[key])), max(turned[key]))]
+                q = list(v[1:3]) + [p.get("yaw", 0.0), v[3], 0.0, list(v[4])]
             if not vis:
-                q = q[:3] + [-60.0, 0.0]
+                q = q[:3] + [-60.0, 0.0] + q[5:]
             props.setdefault((p["prop"], p.get("name")), (p, {}))[1][k] = q
     if F == list(range(F[0], F[-1] + 1)):
         for e in d.get("effects", []):
@@ -104,11 +112,12 @@ for a in sys.argv[2:]:
                 big["effects"].append(dict(e, t=(k0 + k) / d["fps"]))
 fps = big["fps"]
 for (_, _), (p, ks) in props.items():
-    path = []
+    path, rolled = [], []
     for k in range(len(big["frames"])):
         q = ks.get(k, [0, 0, 0, -60.0, 0.0])
-        path.append([k / fps] + list(q))
-    big["props"].append(dict({k: v for k, v in p.items() if k not in ("vis", "path")}, path=path, pos=[0, 0, 0]))
+        path.append([k / fps] + list(q[:5]))
+        rolled.append([k / fps, q[0], q[1], q[3], q[5] if len(q) > 5 else [1.0, 0.0, 0.0, 0.0], q[2]])
+    big["props"].append(dict({k: v for k, v in p.items() if k not in ("vis", "path")}, path=path, pos=[0, 0, 0], **({"rolled": rolled} if any(len(q) > 5 for q in ks.values()) else {})))
 for name in big["actors"]:                          # a friend who is not in that beat stands far away, unseen
     ref = next(f["actors"][name] for f in big["frames"] if name in f["actors"])
     for fr_ in big["frames"]:

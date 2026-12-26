@@ -100,6 +100,9 @@ if args.grade != "none":
 else:
     for s, d in pairs:
         shutil.copyfile(s, d)
+xp = os.path.join(clip, "sfx_extra.json")      # hand-placed sounds [[t, name, gain, dur?], ...]: slides, bumps, wind-ups
+if os.path.exists(xp):
+    sfx += json.load(open(xp))
 sfx.sort(key=lambda e: e[0])
 json.dump(sfx, open(os.path.join(clip, "sfx.json"), "w"))
 json.dump(amb, open(os.path.join(clip, "amb.json"), "w"))
@@ -131,7 +134,8 @@ subprocess.run([sys.executable, os.path.join(ROOT, "audio_tools", "mix.py"), "%.
 post.sheet(fdir, clip, FPS, per=FPS * 3, cols=8, w=120)
 silent = os.path.join(clip, "silent.mp4")
 post.encode(fdir, silent, FPS)
+# "fast" coder: the default one once wrote a loud 0.05 s burst that was not in the wav (One Sled, 38.6 s)
 out = os.path.join(clip, "out.mp4")
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", silent, "-i", os.path.join(clip, "audio", "final_audio.wav"),
-                "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", out], check=True)
+                "-c:v", "copy", "-c:a", "aac", "-aac_coder", "fast", "-b:a", "192k", "-shortest", out], check=True)
 print("done ->", out)

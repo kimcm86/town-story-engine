@@ -199,3 +199,9 @@ One fact per line. Values are the ones that work today.
 - **Danger reads by crossing the picture, not by speed on the ground**: rolling toward the lens it stands still on the screen. Turn the camera until it crosses a quarter of the picture in the line.
 - **Pushing in over a cut**: same framing at both ends of the two moves (out until f922, then in), else it reads as a second cut.
 - **Chewing without a cheek shape** (`chew`): closed, "o" and a small slit, nod, tilt and small squash, 3 times, then lids half, then eyes.
+- **A line about the heart of the story and a big prop action do not share one shot**: words close (the speaker a third of the picture), cut on the last word, two frames still, then the action wide.
+- **Places for friends round something that falls**: let a small search place them (distance to the landing disc, gap on the screen between friend and falling thing, nobody half cut in the close shot); by hand it took three grey rounds.
+- **Stills of rolling props**: `look.py` now rolls them over the whole beat ("rolled" in sets.py). Before 2026-12-26 it did not: chips and bites in older stills are turned wrong.
+- **`zoom_in` without `to_size` ends at "close"** (very near). Always write both sizes.
+- **Close smiles for a group in a tall picture**: glide sideways past two at a time (24 degrees of turn, 1.1 s), then the wide picture last.
+- **Two tools at once**: never write plan.json while a check is loading it.
