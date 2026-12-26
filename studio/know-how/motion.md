@@ -192,3 +192,4 @@ One fact per line. Values are the ones that work today.
 - **A prop with `show` = the cut time appears one frame before the cut**: round up to the first frame of the new shot (mkplan `SHOW`).
 - **Mellow's very big mouth** = face `"big_joy"` (opens 0.4 s, shuts in 2 frames, only film 3 line 13). Lean the body back 8 degrees and the head 5, not 16 and 14: further back the eyes look half shut.
 - **Same friends on both sides of a cut**: 30 degrees of camera turn, or a clearly other size or height; under 20 degrees at the same size it jumps.
+- **A `curve` that starts in the middle of a beat starts at 0**: a first key of [0, 20] throws the arm 20 degrees in one frame (Tori's square, line 19). First key [0, 0]. `studio/reviews/one_sled/jumps.py <clip>` finds it.

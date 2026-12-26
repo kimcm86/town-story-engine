@@ -545,7 +545,7 @@ for k, w in enumerate(("tori", "nubi", "somi", "mellow")):
 do18 += [LOOK("tori", "camera", 0),
          # a square as wide as the face, four strokes, both hands: out along the top, down, in along the bottom, up
          CURVE("tori", 0.32, **{a + "_" + c: v for a in ("larm", "rarm") for c, v in {
-             'raise': [[0, 0], [0.22, 46], [0.44, 46], [0.66, 0], [0.88, 0]], 'swing': [[0, 20], [0.22, 20], [0.44, -36], [0.66, -36], [0.88, 0]], 'elbow': [[0, 10], [0.22, -20], [0.44, -20], [0.66, 0], [0.88, 0]]}.items()})]
+             'raise': [[0, 0], [0.22, 46], [0.44, 46], [0.66, 0], [0.88, 0]], 'swing': [[0, 0], [0.22, 20], [0.44, -36], [0.66, -36], [0.88, 0]], 'elbow': [[0, 0], [0.22, -20], [0.44, -20], [0.66, 0], [0.88, 0]]}.items()})]
 ts = SEAT["tori"]
 B(18, dict(SEAT), do18,
   [sh(pt(ts[0] - 0.4, ts[1], 2.9), "토리 앞모습에서 시작해 넷과 쿠키까지 살짝 물러난다", "농담하는 얼굴, 그리고 넷이 웃는 마지막 그림", cam="zoom_out", az=CA + 26, to_az=CA, el=9, size=HI(9.4), to_size=HI(39.5),
