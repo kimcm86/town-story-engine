@@ -76,7 +76,8 @@ KEYS = ("close", "wide", "smile", "sad", "o")
 GAZE_SIGN = (-1.0, 1.0)     # eyeball turn in the head frame: (about z for "right", about x for "up")
 NO_BLINK = ("pop_joy", "big_joy")          # faces that hold the eyes open: no automatic blink on these frames
 
-CHEEK = {"mellow": ((-0.82, 1.08, 2.36), 0.27, 0.20)}      # the full cheek: middle, size, how far out (studs)
+CHEEK = {"mellow": dict(at=(-0.97, 1.0, 2.97), r=(0.56, 0.56, 0.42), push=0.08)}
+#        the full cheek in studs: middle (the pink patch), reach (nothing moves beyond it: the jaw line stays), how far out
 
 
 class FaceCtl:
@@ -87,6 +88,7 @@ class FaceCtl:
         self.hinge = (opts or {}).get("mouth") == "hinge"      # hinged jaw (tools/k3d_hinge.py): shut = "close" 1
         self.teeth = [ob for k, ob in obs.items() if k.startswith("tooth_")]   # rigid front teeth (sori): open mouth only
         self.track = None
+        self.cheek = []                                        # shape keys of the full cheek (only when a shot asks for it)
         self.eye0 = {}                                         # acting kit: rest turn of each eyeball (gaze)
         for sd in "LR":
             if "eye_" + sd in obs and "lidframe_" + sd in obs:
@@ -130,17 +132,22 @@ class FaceCtl:
     def _cheek_key(self):
         """Opt-in (acting kit value 15, film 3): one full cheek. A soft round push added to the loaded body when a shot asks for
         it; the character file is not touched."""
-        body = self.obs["body"]
-        if self.name not in CHEEK or "cheek" in body.data.shape_keys.key_blocks:
+        if self.name not in CHEEK or self.cheek:
             return
-        (cx, cy, cz), rad, push = CHEEK[self.name]
-        k = body.shape_key_add(name="cheek", from_mix=False)
-        for i, q in enumerate(body.data.shape_keys.key_blocks[0].data):
-            x, y, z = q.co
-            d2 = ((x - cx) ** 2 + (y - cy) ** 2 + (z - cz) ** 2) / rad ** 2
-            if d2 < 9.0 and y > 0.2:
-                w = push * math.exp(-0.5 * d2 * 1.4)
-                k.data[i].co = (x + math.copysign(0.62, cx) * w, y + 0.74 * w, z - 0.1 * w)
+        c = CHEEK[self.name]
+        for n, ob in self.obs.items():             # the skin over a shut eye is its own mesh: it goes along, or the body cuts through it
+            if n != "body" and not n.startswith(("cap_", "rim_", "capline_")):
+                continue
+            if not ob.data.shape_keys:
+                ob.shape_key_add(name="Basis", from_mix=False)
+            k = ob.shape_key_add(name="cheek", from_mix=False)
+            for i, q in enumerate(ob.data.shape_keys.key_blocks[0].data):
+                d2 = sum(((u - v) / r) ** 2 for u, v, r in zip(q.co, c["at"], c["r"]))
+                if d2 < 1.0:                       # round on top, runs out softly to nothing at the edge
+                    x, y, z = q.co
+                    w = c["push"] * (1.0 - d2) ** 2 / math.hypot(x, y)
+                    k.data[i].co = (x + x * w, y + y * w, z)
+            self.cheek.append(k)
 
     def show(self, face):
         """One still expression (thumbnails, tests)."""
@@ -200,8 +207,8 @@ class FaceCtl:
             for ob in self.teeth:
                 ob.hide_render = t < 0.02
                 ob.scale = (max(t, 0.001),) * 3
-        if "cheek" in kb:
-            kb["cheek"].value = v[14] if len(v) > 14 else 0.0
+        for k in self.cheek:
+            k.value = v[14] if len(v) > 14 else 0.0
         cap = self.obs.get("mouthcap")              # fully shut: smooth patch over the lips (the cut mouth hides under it)
         if cap is not None:
             shut_m = v[5] >= 0.97 and v[6] < 0.05
