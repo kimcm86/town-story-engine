@@ -21,11 +21,15 @@ sys.path.insert(0, os.path.join(D.ROOT, "tools"))
 import rock_shell as RS  # noqa: E402
 
 FPS = 24
-T = dict(rise=0.40, pop=0.75, out=0.79, out1=1.20, up=1.12, up1=1.62, left=1.78, right=2.18, step=0.375, yawn=3.05, yawn1=3.95, shake=4.25, shake1=5.15,
-         hop=4.20, land=5.05, slide=4.36, end=6.6)
+T = dict(rise=0.40, pop=0.75, out=0.79, out1=1.20, up=1.12, up1=1.86, left=1.28, right=1.72, step=0.375, yawn=2.60, yawn1=3.62, say=3.85, said=5.45,
+         duck=5.62, shake=5.77, hop=5.83, slide=6.10, land=6.80, end=8.2)
+SWING, SWINGS, TURN, ROLL_, LATE = 0.33, 3, 17.0, 7.5, 0.07     # the shake: one swing there and back, how many, head turn, shell roll, how much later the shell comes
+T["shake1"] = T["shake"] + SWING * SWINGS + LATE
 X0, Y0 = 2.0, 3.0                                             # where he stands
 PITCH, CHIN = 11.0, 0.05
-CHEST_LOW = 0.42                                              # on its way out the chest stays this much lower than the straight way
+AHEAD = 0.10                                                  # while he shakes, the head is this much further forward
+CHEST1 = 0.66                                                 # so much of the chest comes out with the head, the rest with the two steps
+CHEST_LOW = 0.47                                              # on its way out the chest stays this much lower than the straight way
 
 
 def ss(a, b, t):
@@ -43,24 +47,29 @@ HEAD_BOX = (-0.11, -1.20)                                     # under the chin, 
 
 
 def shake(t):
-    a, b = T["shake"], T["shake1"]
-    u = (t - a) / (b - a)
-    return math.sin(math.pi * min(1, max(0, u))) ** 0.7 * math.sin(2 * math.pi * (t - a) / 0.225) if 0 < u < 1 else 0.0
+    """-1..1: like a wet dog: big from the first swing on, the last one smaller"""
+    x, n = (t - T["shake"]) / SWING, SWINGS
+    return math.sin(2 * math.pi * x) * ss(0, 0.16, x) * (1 - 0.45 * ss(n - 1.0, n - 0.3, x)) if 0 < x < n else 0.0
+
+
+def duck(t):
+    """the small crouch before it: 0..1"""
+    return ss(T["duck"], T["shake"], t) * (1 - ss(T["shake"] + 0.02, T["shake"] + 0.20, t))
 
 
 def duru(t):
     """-> joints, (R, c) of the shell in the root frame, which feet stand"""
-    lift = ss(T["rise"], T["pop"] + 0.05, t) - ss(T["up"] + 0.15, T["up1"] + 0.35, t)
-    y = ss(T["yawn"], T["yawn"] + 0.45, t) - ss(T["yawn1"] - 0.25, T["yawn1"] + 0.15, t)          # the stretch: chest low, back high
-    w = shake(t)
+    lift = ss(T["rise"], T["pop"] + 0.05, t) - ss(T["up"] + 0.15, T["up1"] + 0.20, t)
+    y = ss(T["yawn"], T["yawn"] + 0.45, t) - ss(T["yawn1"] - 0.30, T["yawn1"] + 0.15, t)          # the stretch: chest low, back high
+    w, q = shake(t - LATE), duck(t)
     settle = ss(T["right"], T["right"] + 0.5, t)
     pitch = PITCH * lift - 4.5 * y
-    dz = UP_IN * (1 - settle) + 0.06 * lift + 0.05 * y + 0.012 * math.sin(2 * math.pi * t / 1.6)
+    dz = UP_IN * (1 - settle) + 0.06 * lift + 0.05 * y - 0.10 * q + 0.012 * math.sin(2 * math.pi * t / 1.6)
     for k in ("left", "right"):                               # he settles on the foot that lands
         e = (t - T[k] - T["step"]) / 0.40
         if 0 < e < 1:
             dz -= 0.05 * math.sin(math.pi * e ** 0.5) * (1 - e)
-    R = RR.rx(pitch) @ RR.ry(4.2 * w)
+    R = RR.rx(pitch) @ RR.ry(ROLL_ * w)
     c = O + [0.05 * w, 0, dz]
     f, flat = {}, {}
     for n in FEET:
@@ -74,7 +83,7 @@ def duru(t):
             f[n] = (p, RR.rx(-13 * math.sin(math.pi * u) * math.cos(math.pi * u * 0.8)), 1.0)
             st = not 0 < u < 1
         flat[n] = st
-    chest = 0.80 * out_(T["out"] + 0.10, T["out1"] + 0.15, t) + 0.10 * ss(T["left"], T["left"] + T["step"], t) + 0.10 * ss(T["right"], T["right"] + T["step"], t)
+    chest = CHEST1 * out_(T["out"] + 0.10, T["out1"] + 0.15, t) + (1 - CHEST1) / 2 * ss(T["left"], T["left"] + T["step"], t) + (1 - CHEST1) / 2 * ss(T["right"], T["right"] + T["step"], t)
     # the head: low over the grass out of the opening, a little too far, then up and back on the neck
     go, up = out_(T["out"], T["out1"], t), ss(T["up"], T["up1"], t)
     free = ss(T["slide"] + 0.35, T["shake1"] + 0.2, t)          # when the cover is gone, the head sits where it always sits
@@ -83,17 +92,29 @@ def duru(t):
     low = CHIN - HEAD_BOX[0] * size
     a = np.array([0, a[1], low + (a[2] - low) * (1 - ss(T["rise"], T["pop"], t))])
     b = np.array([0, PIV["Head"][1] + 0.55, low])
-    e = c + R @ (PIV["Head"] + [0, 0.22 * (1 - free) + 0.22 * y, 0.02] - O)
+    sh = ss(T["duck"], T["shake"], t) * (1 - ss(T["shake1"] - 0.05, T["shake1"] + 0.25, t))
+    e = c + RR.rx(pitch) @ RR.ry(0.35 * ROLL_ * w) @ (PIV["Head"] + [0, 0.22 * (1 - free) + 0.22 * y + AHEAD * sh, 0.02 - 0.06 * q] - O)
     p = a + (b - a) * go
     p = p + (e - p) * [0, ss(0.25, 1.0, up), ss(0, 0.85, up)]
-    nod = -4 * (1 - up) * go + 9 * math.sin(math.pi * min(1, max(0, (t - T["up"]) / 0.8))) ** 2 + 8 * y
-    Q = RR.rx(nod + 0.25 * pitch) @ RR.ry(-6.5 * shake(t - 0.05) - 3.5 * math.sin(math.pi * ss(T["up1"], T["left"] + 0.3, t)))
+    nod = -4 * (1 - up) * go + 7 * math.sin(math.pi * min(1, max(0, (t - T["up1"] + 0.12) / 0.50))) ** 2 + 8 * y + 7 * q      # a small nod when it is up
+    if T["say"] < t < T["said"]:                              # he speaks: the head goes along a little
+        nod += 2.2 * math.sin(2 * math.pi * (t - T["say"]) / 0.62) * ss(T["say"], T["say"] + 0.2, t) * (1 - ss(T["said"] - 0.2, T["said"], t))
+    Q = RR.rz(TURN * shake(t)) @ RR.rx(nod + 0.25 * pitch) @ RR.ry(-3.5 * math.sin(math.pi * ss(T["up1"], T["up1"] + 0.6, t)))
     J = D.pose((R, c), f, 1.0, chest=min(1, chest), headp=(p, Q, size), sag=CHEST_LOW * math.sin(math.pi * min(1, chest)) ** 0.7)
     return J, (R, c), flat
 
 
 def face(t):
-    return "asleep" if t < T["up"] + 0.15 else "sleepy" if t < T["yawn"] else "yawn" if t < T["yawn1"] - 0.1 else "asleep" if t < T["shake1"] - 0.1 else "kind"
+    """yawn00..yawn10 and sleepy_talk: hook4.py"""
+    if t < T["up"] + 0.25:
+        return "asleep"
+    if t < T["yawn"]:
+        return "sleepy"
+    if t < T["yawn1"]:                                        # opens slowly, stays wide open 0.4 s, closes
+        return "yawn%02d" % round(10 * (ss(T["yawn"], T["yawn"] + 0.32, t) - ss(T["yawn"] + 0.72, T["yawn1"], t)))
+    if T["say"] <= t < T["said"]:                             # "Good morning! Is it breakfast?"
+        return "sleepy_talk" if ((t - T["say"]) / 0.23) % 1 < 0.62 and not 0.66 < t - T["say"] < 0.86 else "sleepy"
+    return "sleepy" if t < T["duck"] + 0.05 else "asleep" if t < T["shake1"] - 0.10 else "kind"
 
 
 # ------------------------------------------------------------------ plug, clumps, crust, drum
@@ -101,8 +122,10 @@ def face(t):
 LAND = {  # clump: when it goes, which way it slides (his right = +x), how far
     "left_side": (0.00, (-1.0, 0.00), 3.05), "right_side": (0.03, (1.0, -0.02), 3.05), "left_front": (0.07, (-1.0, 0.10), 3.15),
     "right_front": (0.10, (1.0, 0.06), 3.15), "left_back": (0.12, (-1.0, -0.32), 3.25), "right_back": (0.15, (1.0, -0.34), 3.25)}
-SLIDE = 0.72
-POP = {"plug_left": (0.00, (-3.35, 5.00), 0.46, 0.55, 28), "plug_right": (0.02, (3.40, 5.15), 0.46, 0.50, -30), "plug_top": (0.00, (2.95, 7.30), 0.66, 1.05, -65)}
+SLIDE, HOP = 0.72, 1.45
+# the plug: the camera of line 15 stands on his right (+x), the friends in front on his left. The big top piece flies off to his left,
+# on the camera's side the piece breaks in the dust and only a small lump drops low into the grass
+POP = {"plug_left": (0.00, (-3.35, 5.00), 0.46, 0.55, 28), "plug_right": (0.00, (2.95, 3.45), 0.30, 0.06, -30), "plug_top": (0.00, (-4.75, 6.20), 0.66, 1.15, 70)}
 TIP = {"plug_left": 84, "plug_right": 84, "plug_top": 34}    # how far a piece tips over on its back while it flies
 
 
@@ -152,7 +175,11 @@ class Pieces:
         lowest = self.V[n][:, 2].min()
         p = cc + np.array([dr[0] * d, dr[1] * d, h + lowest * (1 - s[2])])
         m = self.V[n].mean(0)
-        return p + [m[0] * (1 - s[0]), m[1] * (1 - s[1]), 0], Rk, s
+        p = p + [m[0] * (1 - s[0]), m[1] * (1 - s[1]), 0]
+        q = ((self.V[n][::4] * s) @ Rk.T + p - c) @ R             # he still shakes: the clump rides over the rolling shell, 0.05 clear of it
+        top = RS.shell_top(q[:, 0], q[:, 1])
+        on = (top > -8) & (q[:, 2] > 0.20)
+        return p + [0, 0, max(0.0, float((top[on] + 0.05 - q[on, 2]).max(initial=0.0)))], Rk, s
 
     def plug(self, n, t, shell):
         R, c = shell(t)
@@ -165,7 +192,8 @@ class Pieces:
         m = self.V[n].mean(0)
         u = min(1.0, (t - t0) / dur)
         Q = RR.rz(turn * u) @ RR.rx(TIP[n] * ss(0.05, 1.0, u)) @ R0
-        z1 = -((self.V[n][::3] - m) @ Q.T)[:, 2].min() - 0.05    # lying on the grass
+        s = 1 - (0.52 * ss(0.0, 0.55, u) if n == "plug_right" else 0)
+        z1 = -((self.V[n][::3] - m) @ Q.T)[:, 2].min() * s - 0.05    # lying on the grass
         a = c0 + R0 @ m
         z = a[2] + (z1 - a[2]) * u + 4 * high * u * (1 - u)
         z = max(z, z1)
@@ -173,7 +201,7 @@ class Pieces:
         z += 0.10 * math.sin(math.pi * b) if 0 < b < 1 else 0
         e = 1 - (1 - u) ** 1.7
         p = np.array([a[0] + (goal[0] - a[0]) * e, a[1] + (goal[1] - a[1]) * (0.75 * e + 0.25 * u), z])
-        return p - Q @ m, Q, (1, 1, 1)
+        return p - Q @ m * s, Q, (s, s, s)
 
 
 def drum(t, shell, tops):
@@ -187,7 +215,7 @@ def drum(t, shell, tops):
         u = (t - T["hop"]) / (T["land"] - T["hop"])
         a, b = shell(T["hop"]), shell(T["land"])
         p0, p1 = a[1] + a[0] @ [0, 0, tops[0]], b[1] + b[0] @ [0, 0, tops[1]]
-        z = p0[2] + (p1[2] - p0[2]) * u + 4 * 1.25 * u * (1 - u)
+        z = p0[2] + (p1[2] - p0[2]) * u + 4 * HOP * u * (1 - u)
         return np.array([*(p0 + (p1 - p0) * u)[:2], z]), RR.rx(7 * math.sin(2 * math.pi * u)) @ RR.ry(6 * math.sin(math.pi * u)), (0.98, 0.98, 1.04)
     e = t - T["land"]
     b = 0.16 * math.sin(math.pi * min(1, e / 0.22)) if e < 0.22 else 0.0
@@ -214,10 +242,10 @@ def build(cam, out):
         ac = {"duru_r": dict(loc=root.tolist(), yaw=0.0, joints=zero, face=face(t), vis=True)}
         for w, (x, y, yaw) in who.items():
             ac[w] = dict(loc=[X0 + x, Y0 + y, 0.0], yaw=math.radians(yaw), joints=zero, vis=True,
-                         face="happy" if t < T["pop"] else "surprise" if t < T["left"] else "happy" if t < T["shake1"] else "joy_open")
+                         face="happy" if t < T["pop"] else "surprise" if t < T["left"] else "happy" if t < T["hop"] + 0.05 else "surprise" if t < T["shake1"] else "joy_open")
         pc = {k: world(*(P.plug if k in POP else P.clump)(k, t, shell)) for k in P.names}
         fr.append(dict(t=t, cut=0, cam=C, heads={}, rock={"duru_r": J}, flat=flat, actors=ac, pieces=pc, drum=world(*drum(t, shell, tops)),
-                       sway=0.30 * (D.ring(t - T["pop"]) + shake(t) + D.ring(t - T["shake1"])), crust=ss(T["shake"] + 0.10, T["shake"] + 0.55, t)))
+                       sway=0.30 * (D.ring(t - T["pop"]) + D.ring(t - T["shake1"])) + 0.8 * shake(t - LATE), sway_plug=0.0, crust=ss(T["slide"] - 0.02, T["slide"] + 0.35, t)))
     F = lambda t: int(round(t * FPS)) + 1                    # noqa: E731
     w = lambda x, y, z=0.0: (root + np.array([x, y, z]) * SIZE).tolist()        # noqa: E731
     puffs = [dict(f=F(T["pop"]), pos=w(sx * 0.9, 2.7, z), size=0.30, n=7) for sx in (-1, 1) for z in (0.5, 1.5)]

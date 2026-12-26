@@ -311,6 +311,16 @@ def piece(root, yaw, R, c, p, s=1.0):
     return [(np.asarray(root) + Rz @ (c + R @ np.asarray(p, float)) * SIZE).tolist(), RR.quat(Rz @ R), [s] * 3]
 
 
+def drum_hop(t, lands, high=0.13, dur=0.25):
+    """line 14: every landing knocks the drum up a little -> how high, how far it tips (degrees; so little that its low edge never dips)"""
+    for i, b in enumerate(lands):
+        u = (t - b - 0.02) / dur
+        if 0 < u < 1:
+            h = 4 * high * u * (1 - u)
+            return h, (1 if i % 2 else -1) * 38.0 * h
+    return 0.0, 0.0
+
+
 def wiggles(cam, out):
     """lines 4, 7 and 11 one after the other: the same rock, the wiggle grows, the drum rides on it"""
     fr, top = [], drum_at()[0]
@@ -339,8 +349,10 @@ def walk(kind, cam, out, beats=None):
     top, puffs = drum_at()[0], []
     if not W.awake:
         for i, f in enumerate(F):                              # the drum rides along; every landing: a small puff, the grass swings
-            f["drum"] = piece(f["root"], f["yaw"], *f["base"], (0, 0, top))
             t = W.clock(i / FPS)
+            h, tip = drum_hop(t, W.lands)
+            R, c = f["base"]
+            f["drum"] = piece(f["root"], f["yaw"], R @ RR.ry(tip), c + R @ np.array([0, 0, top + h]), (0, 0, 0))
             f["sway"] = 0.35 * sum(ring(t - b) for b in W.lands) + 0.10 * wiggle(t - 0.5, 11)[0] / 3.2
     for n_, sw in W.swings.items():
         for a, b in sw:

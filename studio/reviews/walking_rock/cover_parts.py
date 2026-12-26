@@ -64,6 +64,43 @@ def crust(nu=480):
             "crust.gf": np.zeros((0, 4), np.int32)}
 
 
+def smooth_cuts(P, I, Q, part, rounds=45, near=6):
+    """The pieces are cut along the squares of the net, so the cut runs in little steps. Its points slide along the skin onto a smooth line
+    (P outside, I inside). Neighbours share the points, so no gap opens; where three pieces meet, a point stays."""
+    e = np.concatenate([Q[:, [0, 1]], Q[:, [1, 2]], Q[:, [2, 3]], Q[:, [3, 0]]])
+    own = np.tile(part, 4)
+    key = np.sort(e, 1)
+    o = np.lexsort((key[:, 1], key[:, 0]))
+    key, own = key[o], own[o]
+    two = (key[1:] == key[:-1]).all(1)
+    cut = key[1:][two & (own[1:] != own[:-1])]                 # lines between two pieces
+    line = np.unique(key, axis=0)
+    deg = np.bincount(cut.ravel(), minlength=len(P))
+    band = deg > 0
+    for _ in range(near):                                      # and the skin next to them goes along
+        g = band.copy()
+        g[line[:, 0]] |= band[line[:, 1]]
+        g[line[:, 1]] |= band[line[:, 0]]
+        band = g
+    rim = np.zeros(len(P), bool)
+    u, c = np.unique(key, axis=0, return_counts=True)
+    rim[u[c == 1].ravel()] = True                              # the foot of the cover stays
+    move, skin = (deg == 2) & ~rim, band & (deg == 0) & ~rim
+    n = np.bincount(line.ravel(), minlength=len(P))
+    P, I = P.copy(), I.copy()
+    P0 = P.copy()
+    for k in range(rounds):
+        for X in (P, I):
+            for ed, who, cnt, w in ((cut, move, deg, 0.5), (line, skin, n, 0.35)):
+                sm = np.zeros_like(X)
+                np.add.at(sm, ed[:, 0], X[ed[:, 1]])
+                np.add.at(sm, ed[:, 1], X[ed[:, 0]])
+                X[who] += w * (sm[who] / cnt[who][:, None] - X[who])
+    d = np.linalg.norm(P - P0, axis=1)
+    print("[cover] cut line: %d points, moved %.3f on average, %.3f at most" % (move.sum(), d[move].mean(), d.max()))
+    return P, I
+
+
 def build(nu=600, nv=220):
     P, Q, col, moss, n, _ = CV.build(nu, nv)
     C = np.array([0.0, 0.0, 0.45])
@@ -114,6 +151,7 @@ def build(nu=600, nv=220):
     ok = keep[Q].all(1)
     earth = np.array([0.150, 0.098, 0.060])
     out = crust()
+    P, I = smooth_cuts(P, I, Q[ok], part[ok])
     for k, nm in enumerate(names):
         q = Q[ok & (part == k)]
         e = np.concatenate([q[:, [0, 1]], q[:, [1, 2]], q[:, [2, 3]], q[:, [3, 0]]])
@@ -134,7 +172,14 @@ def build(nu=600, nv=220):
         F.append(np.stack([o + np.arange(nb) + nb, o + np.arange(nb), o + np.arange(nb) + 3 * nb, o + np.arange(nb) + 2 * nb], 1))
         wn = np.cross(P[b[:, 1]] - P[b[:, 0]], I[b[:, 0]] - P[b[:, 0]])
         wn = -wn / np.maximum(1e-9, np.linalg.norm(wn, axis=1))[:, None]
-        N += [wn] * 4
+        ids, at = np.unique(b, return_inverse=True)              # soft light along the wall
+        sm = np.zeros((len(ids), 3))
+        at = at.reshape(b.shape)
+        np.add.at(sm, at[:, 0], wn)
+        np.add.at(sm, at[:, 1], wn)
+        sm /= np.maximum(1e-9, np.linalg.norm(sm, axis=1))[:, None]
+        wa, wb = [np.where((sm[at[:, i]] * wn).sum(1)[:, None] > 0.6, sm[at[:, i]], wn) for i in (0, 1)]
+        N += [wa, wb, wb, wa]
         K += [np.tile(earth * 1.25, (nb, 1))] * 2 + [np.tile(earth, (nb, 1))] * 2
         out[nm + ".v"], out[nm + ".f"], out[nm + ".c"], out[nm + ".n"] = (np.concatenate(V).astype(np.float32), np.concatenate(F).astype(np.int32),
                                                                          np.concatenate(K).astype(np.float32), np.concatenate(N).astype(np.float32))

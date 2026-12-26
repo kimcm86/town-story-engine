@@ -86,7 +86,10 @@ PROPS = {
     # drum_stick lies forward and a little down out of the right fist (the engine holds props in the right hand only).
     "toy_drum":     dict(size=(1.45, 1.45, 0.96), hit=(0.0, 0.0, 0.86)),
     "drum_stick":   dict(size=(0.22, 0.22, 1.3), hand=True, grip=(0.0, 0.0, -0.98), hold_rot=(-115.0, 0.0, 0.0),
-                         hold_pose={"rarm.swing": 48, "rarm.raise": 6}),
+                         hold_pose={"rarm.swing": 48, "rarm.raise": 6},
+                         # seated at the drum (film 4): her fist closes 0.3 above the stick's end and the stick goes on in line with the
+                         # forearm, so that the tip comes down on the skin over the hoop (reviews/walking_rock/ride4.py)
+                         grip_by=dict(sori=((0.0, -0.0817, -0.1334), (-165.0, 0.0, 0.0)))),
     "big_tree":     dict(size=(4.8, 4.8, 8.0)),
     "cereal_bowl":  dict(size=(1.6, 1.6, 0.7)),
     "wedding_arch": dict(size=(8.0, 1.0, 7.8)),

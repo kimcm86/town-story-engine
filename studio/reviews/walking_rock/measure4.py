@@ -28,6 +28,8 @@ def _setup(who):
     for v in bo.data.vertices:
         for g in v.groups:
             W[gi[g.group]][v.index] = g.weight
+    for n in _FEET:                                          # with riders in the scene the limbs are split at elbows, knees and ankles
+        W[n] = W[n] + sum(W.get(k, 0) for k in (n + ".lo", n.replace("Leg", "Foot") if "Leg" in n else ""))
     co = np.empty(len(bo.data.vertices) * 3)
     bo.data.vertices.foreach_get("co", co)
     co = co.reshape(-1, 3)
@@ -101,6 +103,93 @@ else:
     _dr = [o for o in DRUM.children_recursive if o.type == "MESH"] + ([DRUM] if DRUM.type == "MESH" else []) if DRUM else []
     _df = [_faces(o) for o in _dr]
     _deep = {}
+    _rid = {}
+    if data.get("seats"):                                      # two riders (ride4.py): seat, legs, drum, hands, in every frame
+        for n in ("sori", "pado"):
+            o = _obs[n + "_body"]
+            gi = {g.index: g.name for g in o.vertex_groups}
+            W = {k: np.zeros(len(o.data.vertices)) for k in gi.values()}
+            for v in o.data.vertices:
+                for g in v.groups:
+                    W[gi[g.group]][v.index] = g.weight
+            co = np.empty(len(o.data.vertices) * 3)
+            o.data.vertices.foreach_get("co", co)
+            co = co.reshape(-1, 3)
+            arm = {q: W[q + " Arm"] + W.get(q + " Arm.lo", 0) for q in ("Left", "Right")}
+            leg = sum(W.get(q + x, 0) for q in ("Left ", "Right ") for x in ("Leg", "Leg.lo", "Foot"))
+            _rid[n] = dict(o=o, f=_faces(o), seat=np.where((W["Torso"] > 0.5) & (np.hypot(co[:, 0], co[:, 1]) < 0.55) & (co[:, 2] < 0.85) | (leg > 0.5) & (co[:, 2] > 0.62) & (co[:, 1] < -0.10))[0],
+                           leg=np.where(leg > 0.5)[0], heel=np.where((W.get("Left Foot", 0) + W.get("Right Foot", 0) > 0.98))[0], head=np.where(W["Head"] > 0.5)[0],
+                           hand={q: np.where((a > 0.9) & (co[:, 2] < 1.42))[0] for q, a in arm.items()}, arm={q: np.where((a > 0.5))[0] for q, a in arm.items()},
+                           cloth=[(_obs[n + k], _faces(_obs[n + k])) for k in ("_smock", "_vest") if n + k in _obs], rows=[], ref=None)
+            hs = set(_rid[n]["head"].tolist())
+            hf = [f for f in _rid[n]["f"] if all(a in hs for a in f)]
+            ar = {a for q, a_ in arm.items() for a in np.where((a_ > 0.9) & (co[:, 2] < 1.95))[0].tolist()}
+            af = [f for f in _rid[n]["f"] if all(a in ar for a in f)]
+            _rid[n]["face"] = lambda v, hf=hf, af=af: float(len({a for a, _ in _BVH.FromPolygons(v.tolist(), af).overlap(_BVH.FromPolygons(v.tolist(), hf))}))
+        _stick = [o for o in HELD["sori"][0][0] if o.type == "MESH"]
+
+    def _riders(i, fr, dg, sv, st, bt, clumps):
+        """clumps = the cover's trees (or None: they sit on the bare shell)"""
+        G = _BVH.FromPolygons(np.concatenate([v for v, _ in clumps]).tolist(), [tuple(a + k for a in p) for k, fs in zip(np.cumsum([0] + [len(v) for v, _ in clumps])[:-1].tolist(), [f for _, f in clumps]) for p in fs]) if clumps else st
+        MD, MS = np.array(DRUM.matrix_world.inverted()), np.array(rigs[_who[0]]["joints"]["Shell"].matrix_world.inverted())
+        up = np.array(rigs[_who[0]]["joints"]["Shell"].matrix_world)[:3, 2]
+        up = up / np.linalg.norm(up)
+        V = {n: _pts(r["o"], dg) for n, r in _rid.items()}
+        skin = lambda d: np.interp(d, [0, 0.12, 0.24, 0.38, 0.52, 0.56], [0.856, 0.858, 0.863, 0.873, 0.885, 0.897])      # noqa: E731
+        dl = _pts(_dr[0], dg) @ MS[:3, :3].T + MS[:3, 3]
+        for n, r in _rid.items():
+            v, row = V[n], {}
+
+            def gap(ids):                                       # along the shell's own up: + over it, - in it
+                out = []
+                for p in v[ids]:
+                    h = G.ray_cast(tuple(p + up * 3.0), tuple(-up), 6.0)
+                    if h[0] is not None:
+                        out.append(h[3] - 3.0)
+                return np.array(out)
+            g = gap(r["seat"][::12])                             # what he sits on: the bottom and the thighs under it
+            row["seat"], row["seat area"] = float(g.min()), float((g < 0.02).mean())
+            row["legs"] = float(gap(r["leg"][::25]).min())
+            hl = v[r["heel"][::9]] @ MS[:3, :3].T + MS[:3, 3]
+            r["ref"] = hl if r["ref"] is None else r["ref"]
+            row["slide"] = float(np.linalg.norm(hl - r["ref"], axis=1).max())
+            row["feet"] = float(gap(r["heel"][::9]).min())
+            for q, ids in r["hand"].items():
+                w = v[ids] @ MD[:3, :3].T + MD[:3, 3]
+                d = np.hypot(w[:, 0], w[:, 1])
+                if (d < 0.70).any():                          # skin or hoop, whichever lies under each point
+                    m = d < 0.70
+                    row["hand " + q] = float((w[m][:, 2] - np.where(d[m] < 0.56, skin(d[m]), 0.96)).min())
+                w = v[r["arm"][q]] @ MD[:3, :3].T + MD[:3, 3]
+                d = np.hypot(w[:, 0], w[:, 1])
+                b = (d > 0.57) & (d < 0.68) & (w[:, 2] > 0.5)
+                row["arm over hoop " + q] = float((w[b][:, 2] - 0.96).min()) if b.any() else 9.0
+            row["own arm in the face"] = r["face"](v)
+            t = _BVH.FromPolygons(v.tolist(), r["f"])
+            for m, dt in zip(_dr, _dt_now):
+                _hit("%s / drum" % n, i, len(t.overlap(dt)))
+            _hit("%s / Duru" % n, i, len(t.overlap(bt)))
+            for o, f in r["cloth"]:
+                ct = _BVH.FromPolygons(_pts(o, dg).tolist(), f)
+                _hit("%s clothes / drum" % n, i, sum(len(ct.overlap(dt)) for dt in _dt_now))
+            r["t"] = t
+            r["rows"].append(row)
+        _hit("sori / pado", i, len(_rid["sori"]["t"].overlap(_rid["pado"]["t"])))
+        a, b = V["sori"][_rid["sori"]["head"]][::40], _rid["pado"]["t"]
+        _rid["sori"]["rows"][-1]["to pado"] = min(b.find_nearest(tuple(p))[3] for p in a)
+        s_ = np.concatenate([_pts(o, dg) for o in _stick])
+        w = s_ @ MD[:3, :3].T + MD[:3, 3]
+        d = np.hypot(w[:, 0], w[:, 1])
+        _rid["sori"]["rows"][-1]["stick"] = float((w[d < 0.5][:, 2] - skin(d[d < 0.5])).min()) if (d < 0.5).any() else 9.0
+        b = (d > 0.57) & (d < 0.69) & (w[:, 2] > 0.5)
+        _rid["sori"]["rows"][-1]["stick over hoop"] = float((w[b][:, 2] - 0.96).min()) if b.any() else 9.0
+        for o in _stick:
+            t = _BVH.FromPolygons(_pts(o, dg).tolist(), _faces(o))
+            for n in ("sori", "pado"):
+                k = len({q for _, q in t.overlap(_rid[n]["t"]) if n == "pado" or _rid[n]["f"][q][0] not in _handset})
+                _hit("stick / %s (not her hand)" % n, i, k)
+        lo = dl[dl[:, 2] < dl[:, 2].min() + 0.04]
+        _rid["sori"]["rows"][-1]["drum at"] = [float(x) for x in (dl[:, 0].mean(), dl[:, 1].mean(), dl[:, 2].min())]
 
     def _hit(what, i, k, more=None):
         if k:
@@ -121,7 +210,7 @@ else:
         for k, c in _cross(_s, _dg).items():                    # every frame
             _cr[k] = max(_cr.get(k, 0), c)
             _hit(k + " / shell", _i + 1, c)
-        if _cov:
+        if _cov or _rid or _dr:
             _vb = _pts(_s["body"], _dg)
             _sv = _pts(_s["shell"], _dg)
             _bt = _BVH.FromPolygons(_vb.tolist(), _s["bf"])
@@ -145,9 +234,13 @@ else:
                     for _t in _dt:
                         _hit("drum / cover", _i + 1, len(_t.overlap(_pt)))
                     for n, v in _fv.items():
-                        if _box(v, _pv):
+                        if not _rid and _box(v, _pv):
                             _hit("%s / earth" % n, _i + 1, len(_BVH.FromPolygons(v.tolist(), _fri[n][1]).overlap(_pt)))
                     _hit("piece under the grass", _i + 1, int((_pv[:, 2].min() < -0.35) and 1), round(float(_pv[:, 2].min()), 2))
+            if _rid:
+                _dt_now = _dt
+                _handset = set(_rid["sori"]["arm"]["Right"].tolist())
+                _riders(_i + 1, _fr, _dg, _sv, _st, _bt, [(_pts(o, _dg), _cf[k]) for k, o in _cov.items() if k != "crust"])
             for _t, _q in zip(_dt, _dv):
                 _hit("drum / shell", _i + 1, len(_t.overlap(_st)))
                 _hit("drum / head", _i + 1, len(_t.overlap(_bt)))
@@ -156,6 +249,8 @@ else:
                 _lo = _lo[_lo[:, 2] < _lo[:, 2].min() + 0.05]
                 print("[drum]", _i + 1, "nearest to the shell", round(min(_st.find_nearest(tuple(p))[3] for p in _lo[::9]), 3), flush=True)
             _hc = _vb[_s["part"] == "head"]
+            if _rid:
+                print("[ride]", _i + 1, _fr["hit"], {n: {k: (round(q, 3) if isinstance(q, float) else 0) for k, q in r["rows"][-1].items()} for n, r in _rid.items()}, flush=True)
             print("[f]", _i + 1, "chin %.2f" % _hc[:, 2].min(), "head front %.2f" % _hc[:, 1].max(), {k: v[_i + 1] for k, v in _bad.items() if _i + 1 in v}, flush=True)
     for n, tk in _tr.items():
         _sl, _st0, _air = [], None, []
@@ -172,6 +267,16 @@ else:
         _fl = [q for q in tk if q[4]]
         _out[n] = dict(slide_max=round(max(_sl), 4), deepest=round(min(q[1] for q in tk), 3), standing_gap=[round(min(q[2] for q in _fl), 3), round(max(q[2] for q in _fl), 3)],
                        sole_touching=round(float(np.mean([q[3] for q in _fl])), 2), lifted=round(max(_air, default=0.0), 2), frames_standing=len(_fl))
+    for n, r in _rid.items():
+        ks = sorted({k for q in r["rows"] for k in q} - {"drum at"})
+        _out[n] = {k: [round(min(q.get(k, 9.0) for q in r["rows"]), 3), round(max(q.get(k, -9.0) for q in r["rows"]), 3)] for k in ks}
+        for w in sorted({w for f in frames for w in f["hit"] if w.startswith(n)}):
+            k = "stick" if n == "sori" else "hand " + ("Right" if "right" in w else "Left")
+            g = [q.get(k, 9.0) for q, f in zip(r["rows"], frames) if w in f["hit"]]
+            _out[n]["%s hits: %d, height over the skin" % (w, len(g))] = [round(min(g), 3), round(max(g), 3)]
+    if _rid:
+        d = np.array([q["drum at"] for q in _rid["sori"]["rows"]])
+        _out["drum in the shell's frame, moved by (x, y, up)"] = np.ptp(d, axis=0).round(4).tolist()
     _out["faces through the shell (most in any frame)"] = _cr
     _out["frames measured"] = len(frames)
     _out["cuts: {what: {frame: faces, or (faces, how deep)}}"] = _bad

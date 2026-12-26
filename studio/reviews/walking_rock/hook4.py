@@ -11,6 +11,10 @@ RW = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".
 sys.path[:0] = [os.path.join(RW, "bounce", "render"), os.path.join(RW, "studio", "reviews", "walking_rock"), os.path.join(RW, "blender")]
 import kids3d  # noqa: E402
 
+_a, _b = kids3d.EXPR["asleep"], kids3d.EXPR["yawn"]             # test faces only (the film's acting kit makes its own steps): a yawn that opens
+for _i in range(11):                                           # slowly, and speech with heavy lids
+    kids3d.EXPR["yawn%02d" % _i] = tuple(p + (q - p) * _i / 10 for p, q in zip(_a, _b))
+kids3d.EXPR["sleepy_talk"] = kids3d.EXPR["sleepy"][:5] + (0.10, 0.0, 0.45, 0.0, 0.15)
 if os.environ.get("ROCK_STILLS"):
     kids3d.NO_BLINK = tuple(kids3d.EXPR)
 _p = os.path.join(RW, "bounce", "render", "blender_render.py")

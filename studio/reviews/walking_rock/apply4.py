@@ -77,7 +77,7 @@ for _who, _covered in data["rock4"].items():
                     _h = np.clip(_g[:, 2] - np.repeat(_g[::10, 2], 10)[:len(_g)], 0, None)
                     _g[:, 1] += 0.9 * _h ** 1.3
                     _g[:, 0] += 0.35 * _h ** 1.3
-                    _shape(_o, "sway", _g, [max(-1, min(1, _fr["sway"])) for _fr in frames])
+                    _shape(_o, "sway", _g, [max(-1, min(1, _fr.get("sway_plug", _fr["sway"]) if "plug" in _nm else _fr["sway"])) for _fr in frames])
     for _t in data.get("tiles") or []:
         for _nm, _e in COVER.get(_who, {}).items():
             _e.location = (0, 0, 0)

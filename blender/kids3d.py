@@ -273,5 +273,5 @@ def load(avatar_dir, name, data):
                 type="R6", root_part="Torso", data=data, face_ctl=FaceCtl(name, obs, data.get("face")))
     if JOINTS:                                     # elbows, knees, ankles, soft ears / tails: only when asked for
         import kids_joints
-        kids_joints.add(rig_, obs, col, name, data, flops=JOINTS != "noflop")
+        kids_joints.add(rig_, obs, col, name, data, flops=JOINTS != "noflop" and not data.get("extra_bones"))      # (duru_rock keys his own tail)
     return rig_
