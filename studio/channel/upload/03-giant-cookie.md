@@ -1,6 +1,6 @@
 # 3편 올리기 묶음: 왕쿠키 (giant_cookie)
 
-## 제목 (추천 1번, 대표님 결정 대기)
+## 제목: 1번으로 결정 (대표님 미리보기 승인 2026-12-27, 번호를 비워 두셔서 추천안)
 1. The Giant Cookie Chase! 🍪
 2. Stop, Cookie, Stop! | A Funny Sharing Story 🍪
 3. Mellow's Very Big Bite! 🍪
