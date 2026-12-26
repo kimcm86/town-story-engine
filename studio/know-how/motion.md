@@ -205,3 +205,5 @@ One fact per line. Values are the ones that work today.
 - **`zoom_in` without `to_size` ends at "close"** (very near). Always write both sizes.
 - **Close smiles for a group in a tall picture**: glide sideways past two at a time (24 degrees of turn, 1.1 s), then the wide picture last.
 - **Two tools at once**: never write plan.json while a check is loading it.
+- **Foot shadows on a hill need two tilts**: ahead AND across. With only the first, a friend standing sideways on the slope got a disc cut off by the grass (hillplay `feet_across`, 7th value of the baked feet).
+- **A glide past faces ends on whole faces**: two complete and the third fully out; stopping "a bit earlier" left two half faces.

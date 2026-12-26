@@ -472,6 +472,12 @@ def _ground_z(x, y):
 FOOT_SH = {}
 
 
+def _slope_euler(ft_, yaw):
+    """Rotation that lays a flat disc on ground rising ft_[5] degrees ahead and ft_[6] degrees to the right."""
+    q_ = math.tan(math.radians(ft_[6]))
+    return (math.atan(math.tan(math.radians(ft_[5])) / math.sqrt(1.0 + q_ * q_)), -math.atan(q_), yaw)
+
+
 def _foot_shadow_mat():
     m = bpy.data.materials.get("foot_contact")
     if m:
@@ -750,6 +756,9 @@ for i, fr in enumerate(frames):
                         zf_ = max(_ground_z(ft_[0], ft_[1]), z0_)
                     ob_.location = (ft_[0], ft_[1], zf_ + 0.012)
                     ob_.rotation_euler = (math.radians(ft_[5]) if len(ft_) > 5 else 0, 0, st["yaw"])      # 6th value: lies on the slope
+                    if len(ft_) > 6:                                    # 7th: also across it (else the disc's uphill side sinks in)
+                        ob_.rotation_euler = _slope_euler(ft_, st["yaw"])
+                        ob_.location[2] += 0.010 * min(1.0, math.hypot(ft_[5], ft_[6]) / 3.0)      # (nothing on flat ground)
                     ob_.scale = (0.56 * k_ * (0.75 + 0.25 * near), 0.80 * k_ * (0.75 + 0.25 * near), 1.0)
                     ob_.color = (1, 1, 1, 0.95 * near ** 3)             # darkest at contact, a little wider than the
                                                                         # foot, gone a hand's breadth above the ground
@@ -1027,7 +1036,7 @@ def _foot_spots():
             if ft_ and len(ft_[0]) > 5:                       # on a hill (sledplay "feet_tilt"): under the baked sole
                 q = ft_[0 if leg[0] == "L" else 1]
                 ob.location = (q[0], q[1], q[4] + 0.04)
-                ob.rotation_euler = (math.radians(q[5]), 0.0, st["yaw"])
+                ob.rotation_euler = _slope_euler(q, st["yaw"]) if len(q) > 6 else (math.radians(q[5]), 0.0, st["yaw"])
     bpy.app.handlers.frame_change_pre.append(_spots)
 
 

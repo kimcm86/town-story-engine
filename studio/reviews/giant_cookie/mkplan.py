@@ -561,7 +561,7 @@ B(16, dict(tori=[*TP, 28], somi=[*SP, 58], nubi=[*NP17, 60], mellow=[*REST2, 30]
 
 # ---- 17 / 18 round the cookie: two behind it, two at its sides, all turned to us; the hill behind them
 CA = 74.0
-SPOT = dict(mellow=(154.5, 5.4, -9), tori=(-154.5, 5.4, 9), nubi=(-106, 5.3, 32), somi=(107, 5.3, -31))      # angle from the camera's side, distance, turn
+SPOT = dict(mellow=(154.5, 5.4, -9), tori=(-154.5, 5.4, 9), nubi=(-106, 5.3, 32), somi=(105, 5.7, -31))      # angle from the camera's side, distance, turn
 SEAT = {w: [*off(C18, CA + a, d), CA + t] for w, (a, d, t) in SPOT.items()}
 LYING = {"prop": "giant_cookie_shared", "name": "cookie", "pos": [*C18, 0.0], "yaw": 180.0 + HD}
 SIT = [{"who": w, "do": "sit", "on": "floor", "seated": True, "at": 0} for w in ALL]
@@ -573,7 +573,7 @@ LOW = lambda w: dict(PIECE(w, 36), rarm_elbow=EATS[w][2] + FWD[w][0], rarm_twist
 CUT17 = 33.95 / FPS                                  # f925
 _r = (-math.cos(math.radians(CA)), -math.sin(math.radians(CA)))      # to the right in the picture
 FC = off(C18, CA + 180, 3.4)                        # the middle of the four faces
-FA, FB = (FC[0] - 2.2 * _r[0], FC[1] - 2.2 * _r[1], 3.6), (FC[0] + 2.2 * _r[0], FC[1] + 2.2 * _r[1], 3.6)
+FA, FB = (FC[0] - 2.2 * _r[0], FC[1] - 2.2 * _r[1], 3.6), (FC[0] + 3.7 * _r[0], FC[1] + 3.7 * _r[1], 3.6)
 END19 = HI(31.5)                                      # all four just inside the picture: the end of line 18 and the last picture
 do17 = list(SIT) + list(HELD) + [SET(w, 0, **PIECE(w)) for w in ALL] + [LOOK(w, "camera", 0) for w in ALL]
 sm = wt(17, 3)
@@ -592,7 +592,7 @@ for k, w in enumerate(("mellow", "nubi", "tori", "somi")):
     SAY[17].append([w, "joy_open", round(sm + 0.10 * k, 3), "end", "Four very big smiles"])
 B(17, dict(SEAT), do17,
   [sh(pt(C18[0] + 0.4, C18[1] - 0.2, 6.2), "넷과 쿠키 · 번갈아 한입씩, 아주 조금 다가간다", "이야기가 처음 쉰다", cam="zoom_in", az=CA, el=11, size=HI(25.7), to_size=HI(24.6), side=0.0),
-   sh(pt(*FA), "낮고 가까이 · 누비와 토리에서 멜로우와 소미까지 넷의 얼굴을 따라 미끄러진다", "Four very big smiles: 웃음이 주인공", at=CUT17, cam="zoom_in", az=CA - 12, to_az=CA + 10, el=6, size=HI(17.8), to_size=HI(16.8), to_on=pt(*FB), side=0.0)],
+   sh(pt(*FA), "낮고 가까이 · 누비와 토리에서 멜로우와 소미까지 넷의 얼굴을 따라 미끄러진다", "Four very big smiles: 웃음이 주인공", at=CUT17, cam="zoom_in", az=CA - 12, to_az=CA + 1, el=6, size=HI(17.8), to_size=HI(17.8), to_on=pt(*FB), side=0.0)],
   [LYING], feel="냠냠냠", act_ko="넷이 쿠키 둘레에 앉아 조각을 한입씩 먹고, 하나씩 활짝 웃는다")
 FX.setdefault(17, []).append("no crumbs in the air; a few crumbs lie by the cookie (part of the prop)")
 beats[-1]["effects_ko"] = FX[17]

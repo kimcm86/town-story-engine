@@ -1053,6 +1053,9 @@ class Scene:
                             ux_, uy_ = -0.25 * math.sin(w["yaw"]), 0.25 * math.cos(w["yaw"])
                             sl_ = math.degrees(math.atan2(a.foot_ground(q_[0] + ux_, q_[1] + uy_) - a.foot_ground(q_[0] - ux_, q_[1] - uy_), 0.5))
                         q_ += [0.0] * (5 - len(q_)) + [round(sl_, 2)]
+                        if getattr(a, "feet_across", False):          # opt-in 7th value: the slope to their right (deg), see moves/hillplay.py
+                            ux_, uy_ = 0.4 * math.cos(w["yaw"]), 0.4 * math.sin(w["yaw"])
+                            q_.append(round(math.degrees(math.atan2(a.foot_ground(q_[0] + ux_, q_[1] + uy_) - a.foot_ground(q_[0] - ux_, q_[1] - uy_), 0.8)), 2))
                 if getattr(a, "seat_shadow", None):                   # on a hill: sits on the ground = a soft spot under the hips
                     s_ = a.seat_shadow(w)
                     if s_:

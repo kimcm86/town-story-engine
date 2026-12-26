@@ -178,6 +178,7 @@ def feet_on(a):
         return [round(x, 4), round(y, 4), round(ground(x, y), 4), round(1.02 * k, 3)]
     a.seat_shadow = seat
     a.feet_tilt = lambda t: 0.0                                      # (the bake reads the slope under each foot)
+    a.feet_across = True                                             # and the slope across it: who stands sideways on the hill
 
 
 def lift_effects(S, n0=0):
