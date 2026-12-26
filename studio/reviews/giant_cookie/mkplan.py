@@ -363,13 +363,13 @@ B(7, dict(nubi=[NX, NY, 62], somi=[xs, lane(xs) + 1.6, RY], tori=[xt, lane(xt) +
 
 # ---- 8 Three friends run. Run, run, run!    SCENIC WIDE 1 (plan: far, from the side, the hill across the picture)
 c8 = track([(0.0, 28.0), (1.0, 18.2), (2.12, 7.0)])
-WIDE1 = dict(az=68, el=28, fov=38, size=HI(42.0), to_size=HI(44.4), cam="zoom_out", side=0.0, to_on=pt(9.0, -5.0, -0.4))
-N8 = dict(nubi=(33.0, 1.2), somi=(35.8, -6.9), tori=(39.2, -3.0))
+WIDE1 = dict(az=68, el=28, fov=38, size=HI(42.0), to_size=HI(44.4), cam="zoom_out", side=0.0, to_on=pt(9.0, -5.0, 1.5))
+N8 = dict(nubi=(33.0, 0.5), somi=(35.8, -6.9), tori=(39.4, -3.4))
 B(8, dict(mellow=[*REST, MS], **{w: [x, lane(x) + y, RY] for w, (x, y) in N8.items()}),
   [RUN(w, [x - 20, lane(x - 20) + y], speed=v) for (w, (x, y)), v in zip(N8.items(), (5.9, 5.8, 6.0))] +
   [F(w, "determined") for w in ("nubi", "somi", "tori")] + [F("mellow", "sleep"), {"who": "mellow", "do": "sit", "on": "floor", "seated": True, "at": 0}] + wake(8, "nubi", c8, 0.05, 2.0, every=0.11, n=4, size=0.4),
   [sh(pt(*w.pop("p")), "시험", "시험", at=0.12 * k, **w) for k, w in enumerate(json.loads(os.environ["WIDE"]))] if "WIDE" in os.environ else
-  [sh(pt(5.2, -3.3, -0.4), "멀리 위에서 · 긴 언덕을 쿠키가 빠르게 내려오고 셋이 뒤쫓고, 아래 나무 밑에 멜로우", "셋이 한눈에. 아이가 멜로우를 먼저 발견한다", **WIDE1)],
+  [sh(pt(5.2, -3.3, 1.5), "멀리 위에서 · 긴 언덕을 쿠키가 빠르게 내려오고 셋이 뒤쫓고, 아래 나무 밑에 멜로우", "셋이 한눈에. 아이가 멜로우를 먼저 발견한다", **WIDE1)],
   [cookie(8, c8)], feel="넓은 언덕", act_ko="쿠키가 언덕을 빠르게 굴러 내려오고 셋이 띄엄띄엄 뒤쫓는다. 언덕 아래 나무 밑에서 멜로우가 쉰다")
 
 # ---- 9 Uh-oh! Mellow is resting down the hill!
@@ -543,8 +543,8 @@ B(16, dict(tori=[*TP, 50], somi=[*SP, 44]),
    F("somi", "wide", t16 + 0.10), F("tori", "joy_open", round(LAND + 0.06, 3)), F("somi", "joy_open", round(LAND + 0.10, 3)),
    SET("tori", 0, larm_swing=30, rarm_swing=30, larm_raise=14, rarm_raise=14, larm_elbow=44, rarm_elbow=44), POSE("tori", {"larm.swing": 24, "larm.raise": 72, "larm.elbow": 6, "rarm.swing": 30, "rarm.raise": 30, "rarm.elbow": 40}, wt(16, 1) - 0.12, dur=0.45),
    POSE("tori", {"arms.swing": [22, 22], "arms.raise": [18, 18], "arms.elbow": [40, 40]}, t16 + 0.05, dur=0.35),
-   HOP("tori", 0.04, "talk", height=0.4, arms=None), HOP("somi", LAND + 0.04, "joy_open", height=0.4, arms=None),
-   POSE("somi", {"arms.swing": [58, 58], "arms.raise": [52, 52], "arms.elbow": [26, 26]}, LAND - 0.04, dur=0.32),
+   HOP("tori", 0.04, "talk", height=0.4, arms=None), HOP("somi", LAND - 0.04, "joy_open", height=0.4, arms=None),
+   POSE("somi", {"arms.swing": [58, 58], "arms.raise": [52, 52], "arms.elbow": [26, 26]}, LAND - 0.10, dur=0.32),
    puff(16, "tori", 0.42, TP[0], TP[1], n=4, spread=0.8, size=0.22, what="tiny grass bits when Tori lands from the happy hop, 0.35 s"),
    puff(16, "tori", LAND, C18[0] + 2.2, C18[1] + 3.0, n=5, spread=1.3, size=0.30, dur=0.45, what="the cookie flops down like a table: one small puff of grass bits round its rim, 0.45 s, and four crumbs that hop out and lie still"),
    puff(16, "tori", LAND, C18[0] - 2.4, C18[1] + 2.9, n=5, spread=1.3, size=0.30, dur=0.45)],

@@ -193,3 +193,9 @@ One fact per line. Values are the ones that work today.
 - **Mellow's very big mouth** = face `"big_joy"` (opens 0.4 s, shuts in 2 frames, only film 3 line 13). Lean the body back 8 degrees and the head 5, not 16 and 14: further back the eyes look half shut.
 - **Same friends on both sides of a cut**: 30 degrees of camera turn, or a clearly other size or height; under 20 degrees at the same size it jumps.
 - **A `curve` that starts in the middle of a beat starts at 0**: a first key of [0, 20] throws the arm 20 degrees in one frame (Tori's square, line 19). First key [0, 0]. `studio/reviews/one_sled/jumps.py <clip>` finds it.
+- **A sit springs the body upright in one frame** (forward lean cut off by `soft`, then the rebound): head 8 % of the width. A `curve` on torso_pitch/head_nod with keys on whole frames (n/24) opens the bow over four frames; the bump after it stays (One Sled beat 15).
+- **Puffs of round balls**: `"quick": true` and `dur` 0.62 instead of 0.75, or the last lone balls hang in the air for 5 frames.
+- **A big disc that falls flat**: tip it over its lower rim away from the friends, 5 degrees of wobble first, power 1.8 so it starts slowly, one bounce of 5 degrees; puff only at the rim. The next shot must start from that very place (mkplan `tip(90)`).
+- **Danger reads by crossing the picture, not by speed on the ground**: rolling toward the lens it stands still on the screen. Turn the camera until it crosses a quarter of the picture in the line.
+- **Pushing in over a cut**: same framing at both ends of the two moves (out until f922, then in), else it reads as a second cut.
+- **Chewing without a cheek shape** (`chew`): closed, "o" and a small slit, nod, tilt and small squash, 3 times, then lids half, then eyes.
