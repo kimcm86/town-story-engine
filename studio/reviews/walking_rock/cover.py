@@ -120,6 +120,21 @@ def build(nu=720, nv=260):
             print("[moss] patch of", k, "points at", c.round(2), "removed" if k < 0.006 * nu * nv else "kept")
             if k < 0.006 * nu * nv:                          # with its soft edge
                 moss *= ss(1.0, 1.5, np.linalg.norm(P - c, axis=1) / max(0.05, np.linalg.norm(q - c, axis=1).max()))
+    bare, seen = moss.reshape(nv, nu) < 0.6, np.zeros((nv, nu), bool)       # and small bare holes in the moss close
+    for j0, i0 in zip(*np.where(bare)):
+        if seen[j0, i0]:
+            continue
+        seen[j0, i0], todo, k = True, [(j0, i0)], 0
+        while k < len(todo):
+            j, i = todo[k]
+            k += 1
+            for b, a in ((j + 1, i), (j - 1, i), (j, (i + 1) % nu), (j, (i - 1) % nu)):
+                if 0 <= b < nv and bare[b, a] and not seen[b, a]:
+                    seen[b, a] = True
+                    todo.append((b, a))
+        if k < 0.02 * nu * nv:
+            print("[moss] bare hole of", k, "points at", P[[j * nu + i for j, i in todo]].mean(0).round(2), "closed")
+            moss[[j * nu + i for j, i in todo]] = 1.0
     g = moss.reshape(nv, nu)                                   # soft, rounded edge: no steps along the grid
     for _ in range(14):
         e = np.concatenate([g[:1], g, g[-1:]])
