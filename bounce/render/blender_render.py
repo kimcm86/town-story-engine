@@ -59,6 +59,8 @@ GREY = opt("--grey", None)             # fast grey video: the set's plain look (
 LOOK = bsets.look_for(SET_NAME, opt("--look", None) or (None if GREY else data.get("look")))
 if data.get("sun_az") is not None:     # plan beat "sun_az": this shot looks against the sun, so the sun moves round
     LOOK = dict(LOOK, sun=dict(LOOK["sun"], az=float(data["sun_az"])))
+if data.get("cam_fill"):               # plan beat "cam_fill": soft light on the friends' faces for this beat only
+    LOOK = dict(LOOK, cam_fill=data["cam_fill"])
 if GREY:
     BLUR, DOF = 0.0, -1.0
     LOOK = dict(LOOK)

@@ -76,6 +76,8 @@ KEYS = ("close", "wide", "smile", "sad", "o")
 GAZE_SIGN = (-1.0, 1.0)     # eyeball turn in the head frame: (about z for "right", about x for "up")
 NO_BLINK = ("pop_joy", "big_joy")          # faces that hold the eyes open: no automatic blink on these frames
 
+CHEEK = {"mellow": ((-0.82, 1.08, 2.36), 0.27, 0.20)}      # the full cheek: middle, size, how far out (studs)
+
 
 class FaceCtl:
     def __init__(self, name, obs, opts=None):
@@ -99,6 +101,8 @@ class FaceCtl:
         if act and any(act):
             base = [list(EXPR.get(f or "neutral", EXPR["neutral"])) for f in faces]
             self.track = [list(a) if a else b for a, b in zip(act, base)]
+            if any(len(v) > 14 and v[14] for v in self.track):
+                self._cheek_key()
             return
         n = len(faces)
         tr = [list(EXPR.get(f or "neutral", EXPR["neutral"])) for f in faces]
@@ -122,6 +126,21 @@ class FaceCtl:
             k += 1
             t += 2.4 + ((seed >> (k % 16)) % 23) / 10.0
         self.track = tr
+
+    def _cheek_key(self):
+        """Opt-in (acting kit value 15, film 3): one full cheek. A soft round push added to the loaded body when a shot asks for
+        it; the character file is not touched."""
+        body = self.obs["body"]
+        if self.name not in CHEEK or "cheek" in body.data.shape_keys.key_blocks:
+            return
+        (cx, cy, cz), rad, push = CHEEK[self.name]
+        k = body.shape_key_add(name="cheek", from_mix=False)
+        for i, q in enumerate(body.data.shape_keys.key_blocks[0].data):
+            x, y, z = q.co
+            d2 = ((x - cx) ** 2 + (y - cy) ** 2 + (z - cz) ** 2) / rad ** 2
+            if d2 < 9.0 and y > 0.2:
+                w = push * math.exp(-0.5 * d2 * 1.4)
+                k.data[i].co = (x + math.copysign(0.62, cx) * w, y + 0.74 * w, z - 0.1 * w)
 
     def show(self, face):
         """One still expression (thumbnails, tests)."""
@@ -181,6 +200,8 @@ class FaceCtl:
             for ob in self.teeth:
                 ob.hide_render = t < 0.02
                 ob.scale = (max(t, 0.001),) * 3
+        if "cheek" in kb:
+            kb["cheek"].value = v[14] if len(v) > 14 else 0.0
         cap = self.obs.get("mouthcap")              # fully shut: smooth patch over the lips (the cut mouth hides under it)
         if cap is not None:
             shut_m = v[5] >= 0.97 and v[6] < 0.05

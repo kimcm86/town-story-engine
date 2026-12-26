@@ -754,7 +754,7 @@ def _sled_play(S, b, a, d, t, at, actors, dur):
             if q is not None:
                 SLP.flow_in(a, q.sample(S.beat_before().duration), d.get("dur", 0.35))
     elif v == "rise":
-        SLP.rise(a, t, d.get("dur", 0.45), d.get("planted", False), d.get("sink", 0.0))
+        SLP.rise(a, t, d.get("dur", 0.45), d.get("planted", False), d.get("sink", 0.0), d.get("step"))
     elif v == "laugh":
         SLP.laugh(a, t, min(t1, dur + 1.0), d.get("amp", 1.0))
 
@@ -869,6 +869,8 @@ def build_beat(plan, i, flow=True):
         S.skirt_legs = b.get("skirt_legs", plan.p.get("skirt_legs"))
     if b.get("sun_az") is not None:                  # {"sun_az": 134} on a beat: the sun stands there (degrees, -38 = as
         S.sun_az = b["sun_az"]                       # always). For a shot that looks the other way: faces stay in the light
+    if b.get("cam_fill"):                            # or a little soft light on the faces, the sun and its shadows stay (looklib keys)
+        S.cam_fill = b["cam_fill"]
     if b.get("dof", plan.p.get("dof")) is not None:  # {"dof": -1} on a beat: no background blur there (the focus is on
         S.dof = b.get("dof", plan.p.get("dof"))      # the shot's target: a friend far behind it would be soft); > 0 = f-stop
     look = b.get("look", plan.p.get("look"))         # per beat, or once for the whole plan
@@ -1638,7 +1640,7 @@ def build_beat(plan, i, flow=True):
 
 # ------------------------------------------------------------------ smooth kids camera (2026-12-22)
 
-CAM_KEYS = ("cam", "to_on", "to_size", "to_az", "to_height", "part", "ots")
+CAM_KEYS = ("cam", "to_on", "to_size", "to_az", "to_el", "to_height", "part", "ots")
 CAM_PRESETS = {
     # name: defaults (only where the shot does not say)
     "zoom_out": dict(size="close", to_size="wide"),
@@ -1665,7 +1667,7 @@ def _kids_cam(S, sh, t, t_end, subj, actors, at):
     """One shot whose camera glides from a start framing to an end framing with ease in and ease out (no speed at
     the cut and none at the end), optionally riding along with a moving friend.
       "cam": zoom_out | zoom_in | track_side | track_front | orbit | low | high | top | hold
-      "size" / "to_size", "az" / "to_az" (or "orbit": deg), "height" / "to_height": start / end framing
+      "size" / "to_size", "az" / "to_az" (or "orbit": deg), "el" / "to_el", "height" / "to_height": start / end framing
       "over": seconds the move takes (default: the whole shot), "settle": seconds held at the end (default 0.25)
       "follow": true = ride along with the first friend's path (exactly, no lag); "part": feet | hand | face
       "ots": "<name>" = over that friend's shoulder (camera/shots.py ots), held"""
@@ -1695,9 +1697,9 @@ def _kids_cam(S, sh, t, t_end, subj, actors, at):
             if "to_az" in sh:
                 sh["to_az"] += math.degrees(yw)
 
-    def fr(size, height, az, on2=None):                   # "to_on": {"x", "y"}: the framed point slides there
+    def fr(size, height, az, on2=None, el=sh.get("el")):                   # "to_on": {"x", "y"}: the framed point slides there
         v = C.frame(S, fsub, pose_t, size=size, height=height, az=az, world_az=sh.get("world_az", False),
-                    side=sh.get("side", 0.0), fov=sh.get("fov"), el=sh.get("el"), face_y=sh.get("face_y"))
+                    side=sh.get("side", 0.0), fov=sh.get("fov"), el=el, face_y=sh.get("face_y"))
         if on2 and isinstance(sh.get("on"), dict):
             v["tx"] += on2["x"] - sh["on"]["x"]
             v["ty"] += on2["y"] - sh["on"]["y"]
@@ -1706,7 +1708,7 @@ def _kids_cam(S, sh, t, t_end, subj, actors, at):
     s0, h0, a0 = sh.get("size", "medium"), sh.get("height", "chest"), sh.get("az", 0)
     s1, h1 = sh.get("to_size", s0), sh.get("to_height", h0)
     a1 = sh.get("to_az", a0 + sh.get("orbit", 0))
-    v0, v1 = fr(s0, h0, a0), fr(s1, h1, a1, sh.get("to_on"))
+    v0, v1 = fr(s0, h0, a0), fr(s1, h1, a1, sh.get("to_on"), sh.get("to_el", sh.get("el")))
     v0["roll"] = float(sh.get("roll", 0.0))              # tilted horizon for exciting shots (10-25), eased
     v1["roll"] = float(sh.get("to_roll", v0["roll"]))
     cam = S.cut(t, **v0)

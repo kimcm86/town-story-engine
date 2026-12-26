@@ -207,3 +207,8 @@ One fact per line. Values are the ones that work today.
 - **Two tools at once**: never write plan.json while a check is loading it.
 - **Foot shadows on a hill need two tilts**: ahead AND across. With only the first, a friend standing sideways on the slope got a disc cut off by the grass (hillplay `feet_across`, 7th value of the baked feet).
 - **A glide past faces ends on whole faces**: two complete and the third fully out; stopping "a bit earlier" left two half faces.
+- **Contact shadow of a seat** (film 3): bent knees alone are not sitting. `hillplay.seat` now also needs the body more than 0.30 under standing height (full from 0.47); landing from a hop or a run no longer gets a black patch under the feet, and the shadow fades while a friend stands up.
+- **Standing up from a sit** (film 3): `rise` with `"step"` puts one foot down, then the other, then lifts the hips over them. The sitting sway (`sit_idle`) must end when the feet take the weight; left on, it tilts the standing body and lifts one sole, then the other, by 0.15.
+- **A rolling thing next to runners:** check from the camera that it hides no face in any frame, the first one too (film 3: 3 studs further along the lane showed all three faces, the run itself unchanged).
+- **Chewing:** lips shut (`"shut"`), one full cheek (`"cheek"`) until the swallow. Keep the cheek below the eyelid, or the lid cuts through the skin as a crease.
+- **Drawing a shape in the air:** both hands, the same on both sides, a short stop at every corner, all of it below the chin; put down what the hands hold first.

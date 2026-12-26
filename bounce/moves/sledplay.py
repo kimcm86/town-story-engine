@@ -442,19 +442,161 @@ def soft(a, t0, t1, pitch=18.0, nod=10.0):
     a.post.insert(0, _soft)
 
 
-def rise(a, t, dur=0.45, planted=False, sink=0.0):
+def rise(a, t, dur=0.45, planted=False, sink=0.0, step=None):
     """From the floor sit to standing, slowly enough to see who helps: bow, hips forward over the feet, up."""
-    leg = 0.92 * anim.body_nums(a.avatar)["hip_z"] * a.size
+    leg = 0.92 * anim.body_nums(a.avatar)["hip_z"] * a.size if step is None else step
     yw = math.radians(a.value("root.yaw", t))
     x0, y0 = a.value("root.x", t), a.value("root.y", t)
     a.nospring("torso.pitch", t, t + dur)
-    a.move(t, 0.42 * dur, {"torso.pitch": 13.0 if planted else 24.0}, ease="smooth")
+    a.move(t, 0.42 * dur, {"torso.pitch": 13.0 if planted else 11.0 if step is not None else 24.0}, ease="smooth")
     a.move(t + 0.42 * dur, 0.62 * dur, {"torso.pitch": 0.0}, ease="smooth")
     a.move(t, dur, {"legs.swing": 0.0, "legs.twist": 0.0, "legs.raise": 0.0, "head.nod": 0.0, "arms.swing": 0.0, "arms.raise": 8.0,
                     "root.x": x0 - leg * math.sin(yw), "root.y": y0 + leg * math.cos(yw)}, ease="smooth")
     if planted:
         _plant_rise(a, t, dur, sink)
+    if step is not None:
+        _step_rise(a, t, dur)
     return t + dur
+
+
+def _step_rise(a, t0, dur):
+    """Getting up one foot first ("step": how far ahead of the seat the friend stands, studs): the right sole is set flat on the
+    ground near the body while the friend still sits, the left one follows, the hips come up over the planted feet. The body's
+    way is given, the legs are solved for it (hip, knee, ankle), so a planted sole stays where it is."""
+    ta, tb, memo = t0 - 0.16, t0 + dur, {}
+    CH = ("swing", "knee", "foot")                                 # (sideways the leg just follows its own raise)
+    k = a.size
+
+    def feet(p):
+        return anim.foot_points(anim.joint_eulers(p), a.avatar, anim.bends(p))
+
+    def zroot(p):
+        g = max(0.0, min(1.0, p["root.ground"]))
+        return p["root.z"] - (g * anim.lowest_point(anim.joint_eulers(p), a.avatar, anim.bends(p)) if g else 0.0)
+
+    def world(p, z, q, floor):
+        c, s = math.cos(math.radians(p["root.yaw"])), math.sin(math.radians(p["root.yaw"]))
+        pv = p.get("root.pivot", 0.0)                              # leans about the hips: the root moves with the lean (Actor.world)
+        px, py = a._pivot_point(anim._euler(anim.joint_eulers(p)["Torso"]), pv) if pv else (0.0, 0.0)
+        u, v = q[0] + px, q[1] + py
+        return [p["root.x"] + k * (u * c - v * s), p["root.y"] + k * (u * s + v * c), z + k * (q[2] - floor)]
+
+    geo = anim.limb_geo(a.avatar)["Left Leg"]
+    L = -geo["end"][2] / 2.0                                       # thigh = shin (studs before the friend's size)
+    up = geo["end"][2] - geo["tip"][2]                             # ankle over a flat sole
+
+    def table():
+        n = int(round((tb - ta) * 48))
+        memo["n"] = -1                                             # (while this runs, sample() gives the plain poses)
+        P = [a.sample(ta + (tb - ta) * i / n) for i in range(n + 1)]
+        p0, p1 = P[0], P[-1]
+        z0, z1 = zroot(p0), zroot(p1)
+        hips = {name: anim.body_shape(a.avatar)[1][name][0] for name in ("Left Leg", "Right Leg")}
+        th = anim.body_shape(a.avatar)[2]
+
+        def hip(p, z, name, floor):
+            v = anim._mv(anim._euler(anim.joint_eulers(p)["Torso"]), hips[name])
+            return world(p, z, (v[0], v[1], v[2] + th), floor)
+        F = {}
+        for name in hips:
+            F[name] = []
+            for p, z in ((p0, z0), (p1, z1)):
+                f = feet(p)
+                w = {e: world(p, z, f[name][e], f["floor"]) for e in ("ankle", "heel", "toe")}
+                F[name].append(w["ankle"] + [w["toe"][2] - w["heel"][2]])
+            F[name][1][2:] = [up * k, 0.0]      # the planted sole is flat on the ground
+        yw = math.radians(p0["root.yaw"])
+        fw = (-math.sin(yw), math.cos(yw))
+        out = []
+        for i, p in enumerate(P):
+            t = ta + (tb - ta) * i / n
+            q = dict(p)
+            sz = _s((t - t0 - 0.06) / (dur - 0.06))
+            q["root.z"], q["root.ground"] = z0 + (z1 - z0) * sz, 0.0
+            q["root.x"], q["root.y"] = p0["root.x"], p0["root.y"]
+            fl_ = feet(q)["floor"]
+            H2 = [hip(q, q["root.z"], name, fl_) for name in hips]
+            h = 0.5 * (H2[0][2] + H2[1][2]) - up * k               # hips over the ankles: they swing up over them with bent knees
+            r = 2 * L * k * (0.86 + 0.14 * sz)
+            far = sum((F[name][1][e] - H2[j][e]) * fw[e] for j, name in enumerate(hips) for e in (0, 1)) / 2.0
+            go = (far - math.sqrt(max(0.0, r * r - h * h))) * _s((t - ta) / 0.2)
+            sx = _s((t - tb + 0.12) / 0.12)
+            for c, d in zip(("root.x", "root.y"), fw):
+                q[c] = (p0[c] + d * go) * (1 - sx) + p1[c] * sx
+            for name, leg, a0, a1 in (("Right Leg", "rleg", ta, t0 + 0.08), ("Left Leg", "lleg", t0 + 0.06, t0 + 0.28)):
+                u = _s((t - a0) / (a1 - a0))
+                goal = [m + (w - m) * u for m, w in zip(*F[name])]
+                goal[2] += 0.14 * k * math.sin(math.pi * u) ** 2
+                q[leg + ".twist"] = p0[leg + ".twist"] * (1 - u) + p1[leg + ".twist"] * u
+                q[leg + ".raise"] = p0[leg + ".raise"] * (1 - u) + p1[leg + ".raise"] * u
+                f = feet(q)
+                H = hip(q, q["root.z"], name, f["floor"])
+                d, dz = (goal[0] - H[0]) * fw[0] + (goal[1] - H[1]) * fw[1], H[2] - goal[2]
+                knee = 2 * math.degrees(math.acos(min(1.0, math.hypot(d, dz) / (2 * L * k))))
+                thigh = math.degrees(math.atan2(d, dz)) + knee / 2
+                q[leg + ".swing"], q[leg + ".knee"] = thigh + q["torso.pitch"], knee
+                q[leg + ".foot"] = 0.0
+
+                def miss():
+                    f = feet(q)[name]
+                    w = {e: world(q, q["root.z"], f[e], fl) for e in ("ankle", "heel", "toe")}
+                    return [sum((w["ankle"][e] - goal[e]) * fw[e] for e in (0, 1)), w["ankle"][2] - goal[2], w["toe"][2] - w["heel"][2] - goal[3]]
+                fl = f["floor"]
+                q[leg + ".foot"] = thigh - knee - math.degrees(math.asin(max(-1.0, min(1.0, goal[3] / (0.63 * k)))))
+                seed = [q["%s.%s" % (leg, c)] for c in CH]
+                for _ in range(12):
+                    m0 = miss()
+                    if max(map(abs, m0)) < 0.001:
+                        break
+                    J = []
+                    for c in CH:
+                        cc = "%s.%s" % (leg, c)
+                        o_ = q[cc]
+                        q[cc] = o_ + 1.0
+                        J.append([v - w for v, w in zip(miss(), m0)])
+                        q[cc] = o_
+                    A = [[sum(J[r_][e] * J[c_][e] for e in range(3)) + (4e-6 if r_ == c_ else 0.0) for c_ in range(3)] + [-sum(J[r_][e] * m0[e] for e in range(3))]
+                         for r_ in range(3)]
+                    for r_ in range(3):
+                        pv = max(range(r_, 3), key=lambda e: abs(A[e][r_]))
+                        A[r_], A[pv] = A[pv], A[r_]
+                        for e in range(3):
+                            if e != r_:
+                                g = A[e][r_] / A[r_][r_]
+                                A[e] = [m - g * w for m, w in zip(A[e], A[r_])]
+                    for r_, c in enumerate(CH):
+                        cc = "%s.%s" % (leg, c)
+                        q[cc] = max(seed[r_] - 25.0, min(seed[r_] + 25.0, q[cc] + A[r_][3] / A[r_][r_]))
+                    q[leg + ".knee"] = max(0.0, min(150.0, q[leg + ".knee"]))
+                b0, b1 = _s((t - a0) / 0.06), 1.0 - _s((t - tb + 0.06) / 0.06)      # out of the plain pose and back into it
+                w = b0 * b1
+                for c in CH:
+                    cc = "%s.%s" % (leg, c)
+                    q[cc] = (p0[cc] if b0 < 1 else p1[cc]) * (1 - w) + q[cc] * w
+            if os.environ.get("RISE_DBG"):
+                print("%.3f" % t, "go %.2f h %.2f" % (go, h), ["%.0f" % q["%s.%s" % (g, c)] for g in ("rleg", "lleg") for c in CH])
+            out.append([q[c] for c in OWN])
+        memo["n"], memo["t"] = n, out
+
+    OWN = ["root.x", "root.y", "root.z", "root.ground"] + ["%s.%s" % (g, c) for g in ("lleg", "rleg") for c in CH + ("raise", "twist")]
+
+    def _stand(actor, t, p):
+        if memo.get("n") == -1 or not ta < t < tb:
+            return
+        if "t" not in memo:
+            table()
+        u = (t - ta) / (tb - ta) * memo["n"]
+        i = min(memo["n"] - 1, int(u))
+        for c, m, w in zip(OWN, memo["t"][i], memo["t"][i + 1]):
+            p[c] = m + (w - m) * (u - i)
+    _stand.after_hill = True
+    for i, fn in enumerate(a.layers):                              # the seat's idle sway ends when the friend leaves the seat (it went
+        if "sit_idle" in getattr(fn, "__qualname__", ""):          # on tilting the standing body 5 degrees: one sole, then the other hung)
+            def _less(actor, t, _f=fn):
+                e = 1.0 - _s((t - ta) / 0.3)
+                return {c: tuple(e * q for q in v) if isinstance(v, (tuple, list)) else e * v for c, v in (_f(actor, t) or {}).items()}
+            a.layers[i] = _less
+    a.post.append(_stand)
 
 
 def _plant_rise(a, t0, dur, sink=0.0):

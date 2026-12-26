@@ -85,6 +85,7 @@ class Act:
         self.winks = []          # (t, side +1 R / -1 L, dur)
         self.squints = []        # (t0, t1, amount 0..1)
         self.no_blink = []       # (t0, t1)
+        self.cheek = None        # (how full, time of the swallow): one full cheek while chewing (opt-in, plan verb "chew")
         self.chews = []          # (t, dur, amount): one soft chew each (opt-in, plan verb "chew")
         self.auto_blink = True
         self.listen = True
@@ -507,6 +508,11 @@ def _build_actor(S, actors, bases, name, a, n, dur, seed):
     def big_at(t):                                          # the very big mouth opens over 0.4 s and shuts in 2 frames
         return max((1.0 if t0 <= 0.02 else _ss((t - t0) / 0.4)) * (1.0 - _ss((t - t1) / 0.084)) for t0, t1 in bigs)      # wide open from the beat before
 
+    def cheek_at(t):                                        # full, rolling with every chew, gone with the swallow
+        am, ts = act.cheek
+        roll = sum(math.sin(math.pi * (t - tc) / dc) ** 2 for tc, dc, *_r in act.chews if tc <= t <= tc + dc)
+        return am * (0.62 + 0.38 * roll) * (1.0 - _ss((t - ts + 0.04) / 0.14))
+
     def act_fn(t):
         v = face_at(t)
         gy, gp = arr_at(eye_y, t), arr_at(eye_p, t)
@@ -516,15 +522,19 @@ def _build_actor(S, actors, bases, name, a, n, dur, seed):
             if c > 0:
                 v[0] += c * (-8 - v[0])
                 v[1] += c * (-5 - v[1])
-        for tc, dc, am in act.chews:                        # a chew: the shut lips purse and spread again (values the face
+        for tc, dc, am, *shut in act.chews:                 # a chew: the shut lips purse and spread again (values the face
             if tc <= t <= tc + dc:                          # already has: smile, o, and a small slit; never an open mouth)
                 q = am * math.sin(math.pi * (t - tc) / dc) ** 2
+                if shut:                                    # "shut": the lips never part, they only purse a little
+                    v[7] *= 1.0 - 0.8 * q
+                    v[9] += 0.45 * q
+                    continue
                 v[5] -= 0.38 * q * v[5]
                 v[7] *= 1.0 - 0.9 * q
                 v[9] += 0.6 * q
         w = wink_at(t)
         if w:                                               # a wink: the cheek and brow on that side help
             v[7] += 0.15 * abs(w)
-        return [round(x, 3) for x in v] + [round(w, 3), round(gy, 2), round(gp, 2)] + ([round(big_at(t), 3)] if bigs else [])
+        return [round(x, 3) for x in v] + [round(w, 3), round(gy, 2), round(gp, 2)] + ([round(big_at(t), 3)] if bigs else [0.0] if act.cheek else []) + ([round(cheek_at(t), 3)] if act.cheek else [])
     a.act_fn = act_fn
     a._act_dbg = dict(eye_y=eye_y, eye_p=eye_p, head_y=head_y, tor_y=tor_y, blinks=keep)

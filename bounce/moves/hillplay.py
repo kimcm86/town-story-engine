@@ -169,13 +169,18 @@ def feet_on(a):
             i = n
             break
     a.post.insert(i, _fit)
+    a.post.sort(key=lambda fn: bool(getattr(fn, "after_hill", False)))      # "rise" with "step" plants the feet itself: last
     a.foot_ground = ground
 
     def seat(w):                                                     # (x, y, z, radius) of the shadow under a sitting body
         if min(w["eul"][n][0] for n, _l in LEGS) < 0.9:              # (both legs forward: never in a run)
             return None
-        x, y, _z = w["loc"]
-        return [round(x, 4), round(y, 4), round(ground(x, y), 4), round(1.02 * k, 3)]
+        x, y, z = w["loc"]
+        low = (z - ground(x, y)) / k                                 # really sitting: -0.49 .. -0.73. Knees bent for a run or a hop
+        if low > -0.30:                                              # stay above -0.27: no seat there (VP, film 3 in colour)
+            return None
+        s = [round(x, 4), round(y, 4), round(ground(x, y), 4), round(1.02 * k, 3)]
+        return s if low <= -0.47 else s + [round(0.95 * _s((-0.30 - low) / 0.17), 3)]      # gets up: it fades, no pop
     a.seat_shadow = seat
     a.feet_tilt = lambda t: 0.0                                      # (the bake reads the slope under each foot)
     a.feet_across = True                                             # and the slope across it: who stands sideways on the hill

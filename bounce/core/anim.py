@@ -1101,6 +1101,8 @@ class Scene:
             extra["skirt_legs"] = float(self.skirt_legs)              # the thighs in this film (blender/kids_joints.py)
         if getattr(self, "sun_az", None) is not None:                 # plan beat "sun_az" (blender_render LOOK)
             extra["sun_az"] = float(self.sun_az)
+        if getattr(self, "cam_fill", None):                           # plan beat "cam_fill": a soft light on the friends from the
+            extra["cam_fill"] = dict(self.cam_fill)                   # camera's side in this beat (looklib; the set is not lit)
         if getattr(self, "dof", None) is not None:                    # plan beat "dof" (blender_render --dof)
             extra["dof"] = float(self.dof)
         pb = [k + 1 for k, (_t, c) in enumerate(sorted(self.cuts, key=lambda x: x[0])) if getattr(c, "pass_by", False)]

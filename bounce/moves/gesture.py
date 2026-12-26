@@ -591,7 +591,9 @@ def verb(S, a, d, t, at, actors, dur):
     elif v == "eyes_open":                                # no automatic blink from `at` to `until` (a look that must
         act.no_blink.append((t, until if until is not None else dur + 1.0))   # read, the last frames of a shot)
     elif v == "chew":                                     # soft chews with the lips shut: {"times": [0.9, 1.12], "each": 0.2}
-        act.chews += [(at(q), float(d.get("each", 0.2)), float(d.get("amount", 1.0))) for q in d["times"]]
+        act.chews += [(at(q), float(d.get("each", 0.2)), float(d.get("amount", 1.0))) + ((True,) if d.get("shut") else ()) for q in d["times"]]
+        if d.get("cheek"):                                # opt-in: the lips stay shut and one cheek is full until the "swallow"
+            act.cheek = (float(d["cheek"]), at(d["swallow"]))
     elif v == "wink":
         act.wink(t, d.get("side", "r"), d.get("dur", 0.34))
     elif v == "lids":                                     # {"lids": 0.5} half shut ... until
