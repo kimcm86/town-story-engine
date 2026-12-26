@@ -26,3 +26,7 @@ hugmily, kids story, kids animation, sharing for kids, sharing story, kindness f
 - 720x1280, 44.5초, 부대표 97점 통과(`studio/reviews/vp/2026-12-26-one-sled-upload.md`). 결재함 59번 `one_sled-upload`에 올림, 대표님 승인(2026-12-26). 유튜브에는 대표님이 직접 올리심.
 - 영상 sha 7c4590c8e3759a21, 썸네일 sha b5b731cd85ef4188.
 - 다음 편에서 볼 것: 가까운 뒷모습에서 미소의 흰 수염 끝만 볼 밖으로 나와 작은 이빨처럼 보일 수 있음.
+
+## 올린 기록
+- 2026-12-26 16:33 UTC쯤 대표님이 유튜브에 게시(대시보드에서 확인). 주소는 아직 모름.
+- 그때 1편: 올린 지 1일 6시간, 조회수 21, 좋아요 3. 채널 구독자 2명.
