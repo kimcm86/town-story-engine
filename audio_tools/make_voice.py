@@ -70,7 +70,7 @@ def kokoro_download():
 # How our friends' names are said. The voice reads spelling, and got these wrong: "Nubi" came out as "noo-BYE" (heard by
 # the CEO in film 1, 2026-12-25), "Miso" as "mih-SOH", "Wobi" as "WOH-bye". Only the voice sees these spellings; script,
 # captions and word times keep the real names. A new name: check it with `say_check` before the voice is made.
-SAY = {"Nubi": "Nooby", "Miso": "Meeso", "Wobi": "Wohbee", "Tavi": "Tahvi"}
+SAY = {"Nubi": "Nooby", "Miso": "Meeso", "Wobi": "Wohbee", "Tavi": "Tahvi", "Sori": "Soh-ree"}
 
 
 def say(text):
