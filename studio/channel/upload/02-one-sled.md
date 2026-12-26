@@ -12,6 +12,9 @@ A gentle little story about sharing, saying sorry and having fun together.
 Welcome to Hugmily, our little animal family! 🐾
 #Shorts #KidsStory #Sharing
 
+## 태그 (그대로 복사)
+hugmily, kids story, kids animation, sharing for kids, sharing story, kindness for kids, saying sorry, taking turns, friendship story, sled, snow day, winter story for kids, cute animals, animal friends, bedtime story, preschool, toddler videos, short story for kids, 3d animation for kids, fox cat and chick
+
 ## 설정
 - 시청자층: "예, 아동용입니다"
 - 재생목록: Hugmily Stories | Kids Animation
