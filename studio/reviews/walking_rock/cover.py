@@ -11,7 +11,7 @@ import numpy as np
 
 import rockrig as RR
 
-SHELL = dict(k=2.0, h=2.65, p=3.6)
+SHELL = dict(k=2.2, dome=2.5, flare=0.4)
 # blocks: middle, half sizes, seed of its faces, number of faces. The first one is the seat, the others are the bumps
 BLOCKS = [((0.05, 0.0, 0.55), (3.02, 2.66, 2.75), 11, 22),
           ((1.95, 0.45, 0.05), (1.45, 1.80, 1.85), 5, 15),              # high shoulder, his right
@@ -68,7 +68,7 @@ def ss(a, b, x):
     return u * u * (3 - 2 * u)
 
 
-def build(nu=420, nv=150):
+def build(nu=720, nv=260):
     """-> verts, quads, colours (linear rgb), moss amount. Rays from inside the seat, from under the ground up to the top."""
     C = np.array([0.0, 0.0, 0.45])
     u = np.linspace(0, 2 * np.pi, nu, endpoint=False)
@@ -78,7 +78,7 @@ def build(nu=420, nv=150):
     sh = RR.Shell(**SHELL)
 
     def inside(P):                                             # in the stone, or in the shell with 0.09 of earth on it
-        r = np.hypot(P[:, 0] / 2.8, P[:, 1] / 2.4)
+        r = np.hypot(P[:, 0] / 2.82, P[:, 1] / 2.54)
         q = P * [1 / 1.035, 1 / 1.04, 1]
         return (sdf(P)[0] < 0) | (P[:, 2] < sh.top(q[:, 0], q[:, 1]) + 0.09) & (r < 1.04) & (P[:, 2] < 2.7) & ((r < 0.95) | (P[:, 2] < 0.5))
     lo, hi = np.full(len(d), 0.3), np.full(len(d), 6.0)
@@ -120,6 +120,11 @@ def build(nu=420, nv=150):
             print("[moss] patch of", k, "points at", c.round(2), "removed" if k < 0.006 * nu * nv else "kept")
             if k < 0.006 * nu * nv:                          # with its soft edge
                 moss *= ss(1.0, 1.5, np.linalg.norm(P - c, axis=1) / max(0.05, np.linalg.norm(q - c, axis=1).max()))
+    g = moss.reshape(nv, nu)                                   # soft, rounded edge: no steps along the grid
+    for _ in range(14):
+        e = np.concatenate([g[:1], g, g[-1:]])
+        g = (4 * g + 2 * (np.roll(g, 1, 1) + np.roll(g, -1, 1) + e[2:] + e[:-2])) / 12
+    moss = ss(0.18, 0.82, g).ravel()
     P = P + n * (0.10 * moss + 0.014 * moss * noise(P, 17, 11.0))[:, None]
     n = normals(P)
     # colours, linear

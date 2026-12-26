@@ -44,7 +44,7 @@ def _shell_mesh(who, spec):
     v = np.empty(n * 3)
     me.vertices.foreach_get("co", v)
     v = v.reshape(-1, 3)
-    sh = RR.Shell(spec["k"], spec["h"], spec["p"], spec.get("arch", 0.0))
+    sh = RR.Shell(spec["k"], spec["h"], spec["p"], spec.get("arch", 0.0), spec.get("dome"), spec.get("flare", 1.0))
     m = rest = sh.map(v)
     ca = me.color_attributes["Col"]
     c = np.empty(n * 4)
@@ -58,6 +58,23 @@ def _shell_mesh(who, spec):
     me.vertices.foreach_set("co", rest.ravel())
     ob.modifiers.clear()
     _on_base(who, ob)
+    if spec.get("dome"):                                      # the approved colours, laid out for the round hill: honey, a darker brim, cream spots
+        r0 = np.hypot(v[:, 0] / 1.2, (v[:, 2] - RR.SC_Z) / 1.08)
+        out = v[:, 1] < -0.45
+        med = lambda q: np.median(c[q, :3], axis=0)
+        cream, honey, brim = med((r0 < 0.12) & out), med((r0 > 0.84) & (r0 < 0.88) & out), med(r0 > 1.10)
+        x, y = m[:, 0] / (1.2 * spec["k"]), m[:, 1] / (1.08 * spec["k"])
+        rr, an = np.hypot(x, y), np.arctan2(y, x)
+        f = np.clip((rr - 0.955) / 0.035, 0, 1)[:, None]
+        q = honey * (1 - f) + brim * f
+        e = np.hypot(x / 0.24, y / 0.24)                      # the middle spot, and six long ones down to half the height of the sides
+        for i in range(6):
+            t = np.radians(i * 60 + 30)
+            a_, b_ = rr * np.cos(an - t), rr * np.sin(an - t)
+            e = np.minimum(e, np.hypot((a_ - 0.63) / 0.255, b_ / (0.13 + 0.17 * np.clip(a_, 0, 1))))
+        f = np.clip((1.03 - e) / 0.06, 0, 1)[:, None] * (m[:, 2] > 0.35)[:, None]
+        c[:, :3] = q * (1 - f) + cream * f
+        ca.data.foreach_set("color", c.ravel())
     look = spec.get("look", "own")
     if look in ("stone", "mossy_stone"):                       # the same scute pattern in quiet stone colours (linear values)
         lum = c[:, :3] @ np.array([0.3, 0.59, 0.11])

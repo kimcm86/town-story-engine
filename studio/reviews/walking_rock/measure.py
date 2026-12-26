@@ -29,7 +29,7 @@ def _part(who, words, skip=("mouthcap", "capline", "cap_", "proxy")):
 ROCKM = []
 _T = data.get("tiles") or []
 for _t in _T:
-    if not (_t.get("settle") or os.environ.get("ROCK_MEASURE")):
+    if not (_t.get("settle") or _t.get("feet") or os.environ.get("ROCK_MEASURE")):
         continue
     scene.frame_set(_t["pick"])
     _res = dict(id=_t["id"])
@@ -43,7 +43,20 @@ for _t in _T:
         _v, _b = _tris(_part(_w, ("_body", "_vest", "_smock")))
         _sub = _v[::5]
         _gap, _at = 9.0, None
-        for _p in _sub:
+        if _t.get("seat"):
+            _bo = bpy.data.objects[_w + "_body"]
+            _tg = _bo.vertex_groups["Torso"].index
+            _e = _bo.evaluated_get(bpy.context.evaluated_depsgraph_get())
+            _m = _e.to_mesh()
+            _q = np.empty(len(_m.vertices) * 3)
+            _m.vertices.foreach_get("co", _q)
+            _M = np.array(_e.matrix_world)
+            _v = (_q.reshape(-1, 3) @ _M[:3, :3].T + _M[:3, 3])[[max(v.groups, key=lambda x: x.weight).group == _tg for v in _bo.data.vertices]]
+            _e.to_mesh_clear()
+        _sx, _sy = rigs[_w]["root"].location.x, rigs[_w]["root"].location.y
+        for _p in (_v if _t.get("seat") else _sub):
+            if _t.get("seat") and math.hypot(_p[0] - _sx, _p[1] - _sy) > 0.42 * SIZES.get(_w, 1):
+                continue                                       # seated: the bottom decides, not the feet
             _h = _sb.ray_cast(Vector((_p[0], _p[1], 60.0)), Vector((0, 0, -1)))
             if _h[0] is not None and _p[2] - _h[0].z < _gap:
                 _gap, _at = _p[2] - _h[0].z, _p
@@ -60,6 +73,51 @@ for _t in _T:
         _h = _sb.ray_cast(Vector((_cx, _cy, 60.0)), Vector((0, 0, -1)))
         _head = _v[:, 2].max() + _dz
         _res[_w] = dict(moved=round(_dz, 3), gap_under_middle=round(_low - _h[0].z, 3) if _h[0] is not None else None, top_z=round(float(_head), 2))
+    if _t.get("seat"):                                         # how each part lies on the shell: smallest gap (minus = pressed in), and how much of the bottom touches
+        for _w in _t["settle"]:
+            _bo = bpy.data.objects[_w + "_body"]
+            _e = _bo.evaluated_get(bpy.context.evaluated_depsgraph_get())
+            _m = _e.to_mesh()
+            _q = np.empty(len(_m.vertices) * 3)
+            _m.vertices.foreach_get("co", _q)
+            _M = np.array(_e.matrix_world)
+            _q = _q.reshape(-1, 3) @ _M[:3, :3].T + _M[:3, 3]
+            _e.to_mesh_clear()
+            _gi = {g.index: g.name for g in _bo.vertex_groups}
+            _g = np.array([_gi[max(v.groups, key=lambda x: x.weight).group] for v in _bo.data.vertices])
+            _r = rigs[_w]["root"].location
+            for _nm, _sel in (("bottom", (_g == "Torso") & (np.hypot(_q[:, 0] - _r.x, _q[:, 1] - _r.y) < 0.42)), ("leg_r", _g == "Right Leg"), ("leg_l", _g == "Left Leg")):
+                _gs, _miss = [], 0
+                for _p in _q[_sel][::4]:
+                    _h = _sb.ray_cast(Vector((_p[0], _p[1], 60.0)), Vector((0, 0, -1)))
+                    if _h[0] is None or _h[0].z < _res["shell_top_z"] - 1.75:
+                        _miss += 1
+                    else:
+                        _gs.append(_p[2] - _h[0].z)
+                _res[_w][_nm] = dict(gap=round(float(min(_gs)), 3) if _gs else None, over_edge=round(_miss / max(1, len(_gs) + _miss), 2))
+                if _nm == "bottom":                            # columns of 0.12: how far the lowest skin is over the shell
+                    _col = {}
+                    for _p in _q[_sel]:
+                        _k = (round(_p[0] / 0.12), round(_p[1] / 0.12))
+                        _col[_k] = min(_col.get(_k, 99), _p[2])
+                    _cg = [z_ - _sb.ray_cast(Vector((k_[0] * 0.12, k_[1] * 0.12, 60.0)), Vector((0, 0, -1)))[0].z for k_, z_ in _col.items()]
+                    _res[_w]["bottom"]["touching"] = round(float(np.mean(np.array(_cg) < 0.02)), 2)
+                    _res[_w]["bottom"]["worst"] = round(float(max(_cg)), 2)
+    if _t.get("feet"):                                         # lowest point of every limb over flat ground, and of the hind soles
+        _bo = bpy.data.objects[_t["feet"] + "_body"]
+        _e = _bo.evaluated_get(bpy.context.evaluated_depsgraph_get())
+        _m = _e.to_mesh()
+        _q = np.empty(len(_m.vertices) * 3)
+        _m.vertices.foreach_get("co", _q)
+        _M = np.array(_e.matrix_world)
+        _q = _q.reshape(-1, 3) @ _M[:3, :3].T + _M[:3, 3]
+        _e.to_mesh_clear()
+        _gi = {g.index: g.name for g in _bo.vertex_groups}
+        _g = np.array([_gi[max(v.groups, key=lambda x: x.weight).group] for v in _bo.data.vertices])
+        for _nm in ("Left Arm", "Right Arm", "Left Leg", "Right Leg"):
+            _z = _q[_g == _nm]
+            _lo = _z[_z[:, 2] < _z[:, 2].min() + 0.06]
+            _res["foot " + _nm] = dict(lowest=round(float(_z[:, 2].min()), 3), sole=np.ptp(_lo[:, :2], axis=0).round(2).tolist())
     if os.environ.get("ROCK_MEASURE") and _t.get("pairs"):
         scene.frame_set(_t["pick"])
         _tree = {}

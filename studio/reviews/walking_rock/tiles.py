@@ -21,6 +21,9 @@ SOLES = {"Left Arm": (-1.45, 1.25, 0.0), "Right Arm": (1.45, 1.25, 0.0), "Left L
 FILM = dict(k=2.0, h=2.65, p=3.6)                     # the test shell: 5.43 wide, 4.66 long, 2.44 high
 APPROVED = dict(k=1.0, h=1.0, p=2.0)
 LIFT = 0.74
+LIFT2 = 0.88                                             # third round: the round shell stands a little higher, so that the hind feet show
+HT = float(os.environ.get("HT", -5))                         # heads tipped a little away from each other
+NOD = float(os.environ.get("NOD", -6))
 HEAD_IN = ((0, -0.6, 0.05), np.eye(3), 1.0)
 
 
@@ -55,9 +58,9 @@ def neck(R, o, k, hp):
 def rock(awake, spec):
     k = spec["k"]
     if awake and spec.get("tilt") is not None:                                # the chest and vest lean out, the neck carries the head high
-        o, hp = np.array([0, 0, LIFT]), spec["neck"]
-        so = dict(SOLES, **{"Left Arm": (-1.30, 3.05, 0.0), "Right Arm": (1.30, 3.20, 0.0), "Left Leg": (-2.0, -1.15, 0.0), "Right Leg": (1.95, -1.4, 0.0)})
-        return RR.pose((np.eye(3), o), so, (hp, RR.rz(spec["turn"]) @ RR.rx(3), 1.0), k, spec["tilt"])[0], None
+        o, hp = np.array([0, 0, LIFT2]), spec["neck"]
+        so = dict(SOLES, **{"Left Arm": (-1.30, 3.05, 0.0), "Right Arm": (1.30, 3.20, 0.0), "Left Leg": (-1.82, -1.05, 0.0), "Right Leg": (1.82, -0.95, 0.0)})
+        return RR.pose((np.eye(3), o), so, (hp, RR.rz(spec["turn"]) @ RR.rx(spec["up"]), 1.0), k, spec["tilt"], spec["stand"])[0], None
     if not awake:
         return RR.pose((np.eye(3), np.zeros(3)), {}, HEAD_IN, k)[0], None
     o = np.array([0, 0, LIFT])
@@ -67,7 +70,15 @@ def rock(awake, spec):
 
 def top(s, x, y):
     """height of the shell over the rim plane at (x, y) studs from its middle"""
-    return float(RR.Shell(s["k"], s["h"], s["p"]).top(x / RR.SIZE, y / RR.SIZE)) * RR.SIZE
+    return float(RR.Shell(s["k"], s["h"], s["p"], 0.0, s.get("dome"), s.get("flare", 1.0)).top(x / RR.SIZE, y / RR.SIZE)) * RR.SIZE
+
+
+def on_shell(sp, x, y, r, z):
+    """a round thing standing on the sloping shell: its place and turn (studs), pressed in a hair so the whole hoop touches"""
+    import fit
+    _, _, _, c = fit.patch(RR.Shell(sp["k"], sp["h"], sp["p"], 0.0, sp.get("dome"), sp.get("flare", 1.0)), x, y, r)
+    n = np.array([-c[0], -c[1], 1.0]) / np.sqrt(1 + c[0] ** 2 + c[1] ** 2)
+    return (x, y, z + float(c[2]) - 0.03), RR.quat(RR.aim((0, 0, 1), n))
 
 
 def build(group):
@@ -86,29 +97,35 @@ def build(group):
         for n, tag in (("duru_b", "1 awake"), ("duru_c", "2 awake"), ("duru_d", "3 awake")):
             tile(tag, 40, 9, 17.0, (x0, y0 + 1.7, 1.7), rocks=[(n, x0, y0, 0, True)])
         return T, V
-    AWAKE = dict(FILM, no_vest=False, tilt=19, neck=(0, 3.18, 0.80), arch=1.25, turn=0)
+    NEW = dict(k=2.2, h=1.0, p=2.0, dome=2.5, flare=0.4)                      # the round shell (2026-12-26, third round)
+    AWAKE = dict(NEW, no_vest=False, tilt=19, neck=(0, 3.18, 0.55), arch=1.15, turn=0, up=3, stand=(20, 1.16))
     if group == "cover":                                                      # 2026-12-26, second round: the earth cover, and Duru awake
-        V = dict(duru_r=dict(FILM, cover=True), duru_w=AWAKE)
+        V = dict(duru_r=dict(NEW, cover=True), duru_w=AWAKE)
         for az, nm in ((0, "front"), (32, "3/4"), (90, "side")):
             tile("asleep " + nm, az, 8, 17.0, (x0, y0, 1.6), rocks=[("duru_r", x0, y0, 0, False)])
         for az, nm in ((0, "front"), (32, "3/4"), (90, "side")):
-            tile("awake " + nm, az, 8, 17.0, (x0, y0 + 1.0, 1.6), rocks=[("duru_w", x0, y0, 0, True)])
+            tile("awake " + nm, az, 8, 17.0, (x0, y0 + 1.0, 1.6), rocks=[("duru_w", x0, y0, 0, True)], feet="duru_w")
         tile("asleep + sori", 32, 8, 19.5, (x0 - 0.6, y0, 2.9), rocks=[("duru_r", x0, y0, 0, False)],
              friends=[("sori", x0 - 4.2, y0 - 1.6, 30, stand, "wide", None)])
         return T, V
     if group == "ceo":                                                        # three pictures, one camera: Duru today, the rock, the new Duru
-        V = dict(duru_r=dict(FILM, cover=True), duru_w=dict(AWAKE, turn=13))
-        cam = (32, 9, 21.0, (x0, y0 + 0.75, 4.15))
-        z = LIFT * RR.SIZE
-        ps, c, r = np.radians(15), np.array([0.0, -0.42]), 1.62
+        V = dict(duru_r=dict(NEW, cover=True), duru_w=dict(AWAKE, turn=22, up=10))
+        cam = (46, 13, 21.0, (x0, y0 + 0.75, 3.85))
+        z = LIFT2 * RR.SIZE
+        ps, c, r = np.radians(36), np.array([0.02, -0.12]), 1.57
         a, b = c + r * np.array([-np.cos(ps), -np.sin(ps)]), c + r * np.array([np.cos(ps), np.sin(ps)])
-        tile("1", *cam, friends=[("duru", x0, y0 + 0.6, 26, stand, "happy", None)])
+        a = a + np.array([0.12, 0.04])                                       # Sori a little further in: both feet over the shell
+        dr = c + 1.40 * np.array([-np.sin(np.radians(37)), np.cos(np.radians(37))])
+        drum, dq = on_shell(NEW, dr[0], dr[1], 0.66, z)
+        out_, in_, tw = 68, 88, (4, 4)                                     # the outer leg hangs down the slope, the inner one lies along it
+        sit = {"torso.pitch": 2}
+        tile("1", *cam, friends=[("duru", x0, y0 + 0.6, 40, stand, "happy", None)])
         tile("2", *cam, rocks=[("duru_r", x0, y0, 0, False)])
-        tile("3", *cam, rocks=[("duru_w", x0, y0, 0, True)], on="duru_w", settle=["sori", "pado"], sticks=["sori"],
-             drum=(x0 - 0.22, y0 + 1.02, z + top(FILM, -0.22, 1.02) - 0.03),
-             friends=[("sori", x0 + a[0], y0 + a[1], 20, {"rarm.swing": 66, "rarm.raise": 2, "larm.swing": 30, "larm.raise": 12}, "happy", z + 2.0),
-                      ("pado", x0 + b[0], y0 + b[1], 20, {"arms.swing": 46, "arms.raise": 6}, "happy", z + 2.0)],
-             pairs=[("sori", "pado"), ("sori", "drum"), ("pado", "drum"), ("duru_w:head", "sori"), ("duru_w:head", "pado"), ("duru_w:head", "drum")])
+        tile("3", *cam, rocks=[("duru_w", x0, y0, 0, True)], on="duru_w", settle=["sori", "pado"], seat=True, sink=0.16, feet="duru_w", sticks=["sori"],
+             drum=(x0 + drum[0], y0 + drum[1], drum[2]), drum_q=dq,
+             friends=[("sori", x0 + a[0], y0 + a[1], 38, dict(sit, **{"legs.swing": (out_, in_), "legs.twist": tw, "head.tilt": HT, "rarm.swing": 66, "rarm.raise": 2, "larm.swing": 30, "larm.raise": 12, "head.nod": SI.P["head_rest"] + NOD}), "kind", z + 2.0),
+                      ("pado", x0 + b[0], y0 + b[1], 38, dict(sit, **{"legs.swing": (in_, out_), "legs.twist": tw[::-1], "head.tilt": -HT, "arms.swing": 46, "arms.raise": 6}), "happy", z + 2.0)],
+             pairs=[("sori", "pado"), ("sori", "drum"), ("pado", "drum"), ("duru_w:head", "sori"), ("duru_w:head", "pado"), ("duru_w:head", "drum"), ("drum", "duru_w:shell")])
         return T, V
     if group == "ride":
         V = dict(duru_a=dict(APPROVED), duru_b=dict(FILM))
@@ -155,7 +172,7 @@ def main():
             m = [r for r in t["rocks"] if r[0] == n]
             r = m[0] if m else (n, FAR, FAR, 0, False)
             rk[n], nk = rock(r[4], V[n])
-            acts[n] = dict(loc=[r[1], r[2], 0.0], yaw=math.radians(r[3]), joints=ZERO, face="happy" if r[4] else "sleepy", vis=bool(m))
+            acts[n] = dict(loc=[r[1], r[2], 0.0], yaw=math.radians(r[3]), joints=ZERO, face=("kind" if V[n].get("dome") else "happy") if r[4] else "sleepy", vis=bool(m))
             if m and nk:
                 Rz = RR.rz(r[3])
                 ex["neck_" + n] = [(np.array([r[1], r[2], 0]) + Rz @ nk[0]).tolist(), RR.quat(Rz @ nk[1]), nk[2]]
@@ -168,11 +185,11 @@ def main():
             s, order = state(n, pose, h if isinstance(h, float) else None)
             acts[n] = dict(loc=[x, y, s["loc"][2] + (h[1] if isinstance(h, tuple) else 0.0)], yaw=math.radians(yaw), joints=s["joints"], face=face, vis=True)
         if t["drum"]:
-            ex["drum"] = [list(t["drum"]), [1, 0, 0, 0], [1, 1, 1]]
+            ex["drum"] = [list(t["drum"]), t.get("drum_q") or [1, 0, 0, 0], [1, 1, 1]]
         f0 = len(frames) + 1
         for _ in range(N):
             frames.append(dict(t=len(frames) / FPS, cut=i, cam=cam, actors=acts, heads={}, rock=rk, extra=ex))
-        tiles.append(dict(id=t["id"], f0=f0, f1=f0 + N - 1, pick=f0 + N // 2, **{q: t[q] for q in ("on", "settle", "pairs", "sink") if t.get(q)}))
+        tiles.append(dict(id=t["id"], f0=f0, f1=f0 + N - 1, pick=f0 + N // 2, **{q: t[q] for q in ("on", "settle", "pairs", "sink", "seat", "feet") if t.get(q)}))
     ext = {n: ("neck" if n.startswith("neck") else "toy_drum") for f in frames for n in f["extra"]}
     held = {}
     for t, q in zip(T, tiles):
