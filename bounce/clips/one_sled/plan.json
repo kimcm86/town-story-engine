@@ -2561,14 +2561,9 @@
        30
       ],
       [
-       0.56,
-       22,
-       21
-      ],
-      [
        0.62,
-       5,
-       13
+       14,
+       17
       ],
       [
        0.796,
@@ -3181,13 +3176,13 @@
     {
      "who": "pipo",
      "do": "face",
-     "face": "determined",
+     "face": "pull_awake",
      "at": 0
     },
     {
      "who": "miso",
      "do": "face",
-     "face": "determined",
+     "face": "pull_awake",
      "at": 0
     },
     {
@@ -8971,7 +8966,7 @@
     {
      "who": "pipo",
      "do": "face",
-     "face": "determined",
+     "face": "pull_awake",
      "at": 0
     },
     {
@@ -9002,7 +8997,7 @@
     {
      "who": "miso",
      "do": "face",
-     "face": "determined",
+     "face": "pull_awake",
      "at": 0
     },
     {
@@ -9073,7 +9068,8 @@
      "n": 4,
      "spread": 0.9,
      "size": 0.65,
-     "dur": 0.42
+     "dur": 0.42,
+     "quick": true
     },
     {
      "who": "tavi",
@@ -9087,7 +9083,8 @@
      "n": 4,
      "spread": 0.9,
      "size": 0.65,
-     "dur": 0.42
+     "dur": 0.42,
+     "quick": true
     },
     {
      "who": "tavi",
@@ -9101,7 +9098,8 @@
      "n": 4,
      "spread": 0.9,
      "size": 0.65,
-     "dur": 0.42
+     "dur": 0.42,
+     "quick": true
     },
     {
      "who": "tavi",
@@ -9115,7 +9113,8 @@
      "n": 4,
      "spread": 0.9,
      "size": 0.65,
-     "dur": 0.42
+     "dur": 0.42,
+     "quick": true
     },
     {
      "who": "tavi",
@@ -9129,7 +9128,8 @@
      "n": 4,
      "spread": 0.9,
      "size": 0.65,
-     "dur": 0.42
+     "dur": 0.42,
+     "quick": true
     },
     {
      "who": "tavi",
@@ -9143,7 +9143,8 @@
      "n": 4,
      "spread": 0.9,
      "size": 0.65,
-     "dur": 0.42
+     "dur": 0.42,
+     "quick": true
     },
     {
      "who": "tavi",
@@ -9157,7 +9158,8 @@
      "n": 4,
      "spread": 0.9,
      "size": 0.65,
-     "dur": 0.42
+     "dur": 0.42,
+     "quick": true
     },
     {
      "who": "tavi",
@@ -9171,7 +9173,8 @@
      "n": 4,
      "spread": 0.9,
      "size": 0.65,
-     "dur": 0.42
+     "dur": 0.42,
+     "quick": true
     },
     {
      "who": "tavi",
@@ -9185,7 +9188,8 @@
      "n": 4,
      "spread": 0.9,
      "size": 0.65,
-     "dur": 0.42
+     "dur": 0.42,
+     "quick": true
     },
     {
      "who": "tavi",
@@ -9199,7 +9203,8 @@
      "n": 4,
      "spread": 0.9,
      "size": 0.65,
-     "dur": 0.42
+     "dur": 0.42,
+     "quick": true
     },
     {
      "who": "tavi",
@@ -9213,7 +9218,8 @@
      "n": 4,
      "spread": 0.9,
      "size": 0.65,
-     "dur": 0.42
+     "dur": 0.42,
+     "quick": true
     },
     {
      "who": "tavi",
@@ -9227,7 +9233,8 @@
      "n": 4,
      "spread": 0.9,
      "size": 0.65,
-     "dur": 0.42
+     "dur": 0.42,
+     "quick": true
     },
     {
      "who": "tavi",
@@ -9241,7 +9248,8 @@
      "n": 4,
      "spread": 0.9,
      "size": 0.65,
-     "dur": 0.42
+     "dur": 0.42,
+     "quick": true
     },
     {
      "who": "tavi",
@@ -9255,7 +9263,8 @@
      "n": 4,
      "spread": 0.9,
      "size": 0.65,
-     "dur": 0.42
+     "dur": 0.42,
+     "quick": true
     },
     {
      "who": "tavi",
@@ -9269,7 +9278,8 @@
      "n": 4,
      "spread": 0.9,
      "size": 0.65,
-     "dur": 0.42
+     "dur": 0.42,
+     "quick": true
     },
     {
      "who": "tavi",
@@ -9283,7 +9293,8 @@
      "n": 4,
      "spread": 0.9,
      "size": 0.65,
-     "dur": 0.42
+     "dur": 0.42,
+     "quick": true
     },
     {
      "who": "tavi",
@@ -9297,7 +9308,8 @@
      "n": 4,
      "spread": 0.9,
      "size": 0.65,
-     "dur": 0.42
+     "dur": 0.42,
+     "quick": true
     },
     {
      "who": "tavi",
@@ -9311,7 +9323,8 @@
      "n": 4,
      "spread": 0.9,
      "size": 0.65,
-     "dur": 0.42
+     "dur": 0.42,
+     "quick": true
     },
     {
      "who": "tavi",
@@ -9325,7 +9338,8 @@
      "n": 4,
      "spread": 0.9,
      "size": 0.65,
-     "dur": 0.42
+     "dur": 0.42,
+     "quick": true
     },
     {
      "who": "tavi",
@@ -9339,7 +9353,8 @@
      "n": 4,
      "spread": 0.9,
      "size": 0.65,
-     "dur": 0.42
+     "dur": 0.42,
+     "quick": true
     },
     {
      "who": "tavi",
@@ -9353,7 +9368,8 @@
      "n": 4,
      "spread": 0.9,
      "size": 0.65,
-     "dur": 0.42
+     "dur": 0.42,
+     "quick": true
     },
     {
      "who": "tavi",
@@ -9367,7 +9383,8 @@
      "n": 4,
      "spread": 0.9,
      "size": 0.65,
-     "dur": 0.42
+     "dur": 0.42,
+     "quick": true
     },
     {
      "who": "tavi",
@@ -9381,7 +9398,8 @@
      "n": 4,
      "spread": 0.9,
      "size": 0.65,
-     "dur": 0.42
+     "dur": 0.42,
+     "quick": true
     },
     {
      "who": "tavi",
@@ -9395,7 +9413,8 @@
      "n": 4,
      "spread": 0.9,
      "size": 0.65,
-     "dur": 0.42
+     "dur": 0.42,
+     "quick": true
     },
     {
      "who": "tavi",
@@ -9409,7 +9428,8 @@
      "n": 4,
      "spread": 0.9,
      "size": 0.65,
-     "dur": 0.42
+     "dur": 0.42,
+     "quick": true
     },
     {
      "who": "tavi",
@@ -9423,7 +9443,8 @@
      "n": 4,
      "spread": 0.9,
      "size": 0.65,
-     "dur": 0.42
+     "dur": 0.42,
+     "quick": true
     },
     {
      "who": "tavi",
@@ -9437,7 +9458,8 @@
      "n": 4,
      "spread": 0.9,
      "size": 0.65,
-     "dur": 0.42
+     "dur": 0.42,
+     "quick": true
     },
     {
      "who": "tavi",
@@ -9451,7 +9473,8 @@
      "n": 4,
      "spread": 0.9,
      "size": 0.65,
-     "dur": 0.42
+     "dur": 0.42,
+     "quick": true
     },
     {
      "who": "tavi",
@@ -9465,7 +9488,8 @@
      "n": 4,
      "spread": 0.9,
      "size": 0.65,
-     "dur": 0.42
+     "dur": 0.42,
+     "quick": true
     },
     {
      "who": "tavi",
@@ -9479,7 +9503,8 @@
      "n": 4,
      "spread": 0.9,
      "size": 0.65,
-     "dur": 0.42
+     "dur": 0.42,
+     "quick": true
     },
     {
      "who": "tavi",
@@ -9493,7 +9518,8 @@
      "n": 4,
      "spread": 0.9,
      "size": 0.65,
-     "dur": 0.42
+     "dur": 0.42,
+     "quick": true
     },
     {
      "who": "tavi",
@@ -9501,7 +9527,13 @@
      "at": 1.225,
      "r": 1.25,
      "ahead": 0.35,
-     "z": 0.056
+     "z": 0.056,
+     "dark": 0.55
+    },
+    {
+     "who": "tavi",
+     "do": "feet_off",
+     "at": 1.225
     },
     {
      "who": "pipo",
@@ -9509,7 +9541,13 @@
      "at": 0.3,
      "r": 1.25,
      "ahead": 0.35,
-     "z": 0.056
+     "z": 0.056,
+     "dark": 0.55
+    },
+    {
+     "who": "pipo",
+     "do": "feet_off",
+     "at": 0.3
     },
     {
      "who": "miso",
@@ -9517,7 +9555,13 @@
      "at": 0.3,
      "r": 1.25,
      "ahead": 0.35,
-     "z": 0.056
+     "z": 0.056,
+     "dark": 0.55
+    },
+    {
+     "who": "miso",
+     "do": "feet_off",
+     "at": 0.3
     },
     {
      "who": "tavi",
@@ -10212,7 +10256,6 @@
      "Oops: the sled slips out of their hands"
     ]
    ],
-   "sun_az": 48.0,
    "feel": "앗! 놓쳤다!",
    "act_ko": "손이 미끄러진다. 피포와 미소는 양옆으로, 타비는 썰매가 엉덩이 밑에서 쏙 빠지며 제자리에 엉덩방아를 찧는다. 빈 썰매가 혼자 미끄러져 간다"
   },
@@ -12699,7 +12742,7 @@
     {
      "who": "tavi",
      "do": "curve",
-     "at": 0,
+     "at": -0.1,
      "ch": {
       "torso.pitch": [
        [
@@ -12724,7 +12767,7 @@
     {
      "who": "miso",
      "do": "curve",
-     "at": 0,
+     "at": -0.1,
      "ch": {
       "torso.pitch": [
        [
@@ -13287,7 +13330,8 @@
      "who": "pipo",
      "do": "rise",
      "at": 2.2800000000000007,
-     "dur": 0.5
+     "dur": 0.5,
+     "planted": true
     },
     {
      "who": "pipo",

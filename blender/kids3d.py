@@ -67,6 +67,7 @@ EXPR = {
     "cross_talk": (41, -44, 9, -0.03, 16, 0.1, 0.1, 0.0, 0.45, 0.3),
     "cross_awake": (46, -46, 9, -0.03, 16, 1.0, 0.0, 0.0, 0.45, 0.0),       # the same with the upper lids higher (a friend whose lids hang: pipo)
     "cross_awake_talk": (46, -46, 9, -0.03, 16, 0.1, 0.1, 0.0, 0.45, 0.3),
+    "pull_awake": (46, -46, 13, -0.05, 20, 1.0, 0.0, 0.12, 0.2, 0.0),       # pulling hard, wide awake: brows low, mouth tight
     "delight": (58, -44, -4, 0.10, -14, 1.0, 0.0, 1.1, 0.0, 0.0),        # "Look!": brows high and round, eyes open, a smile in the lower lids
     "delight_talk": (58, -44, -4, 0.10, -14, 0.1, 0.1, 0.7, 0.0, 0.15),
     "sad_low": (50, -56, -20, 0.09, -36, 1.0, 0.0, 0.0, 1.0, 0.0),      # sad, eyes open and cast down (with a look down), inner brow ends high
