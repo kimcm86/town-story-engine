@@ -1,5 +1,5 @@
-"""The skins of the two riders as numbers, for ride4.py (nothing is changed or drawn).
-    blender -b --python skin_dump.py -- <outdir>      -> <outdir>/sori.npz, pado.npz: points and joint weights of the body at rest"""
+"""The skins of the two riders as numbers, for bounce/moves/rock_ride.py (nothing is changed or drawn).
+    blender -b --python skin_dump.py -- <outdir>      -> <outdir>/sori.npz, pado.npz (they live in assets/avatars_film4/_skins): every 4th point and joint weights of the body at rest"""
 import os
 import sys
 
@@ -19,5 +19,5 @@ for who in ("sori", "pado"):
         for g in p.groups:
             if g.group in at:
                 w[p.index, at[g.group]] = g.weight
-    np.savez_compressed(os.path.join(sys.argv[-1], who + ".npz"), **{"body.v": v.reshape(-1, 3).astype(np.float32), "body.w": w.astype(np.float32), "body.g": np.array(G)})
+    np.savez_compressed(os.path.join(sys.argv[-1], who + ".npz"), **{"body.v": v.reshape(-1, 3)[::4].astype(np.float32), "body.w": w[::4].astype(np.float32), "body.g": np.array(G)})
     print("[skin]", who, len(w))

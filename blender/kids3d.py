@@ -77,6 +77,11 @@ EXPR.update({       # film 4 (sleepy friends, 2026-12-26): final numbers, nothin
     "sleepy": (11, -42, -10, 0.09, -22, 1.0, 0.0, 0.45, 0.0, 0.0),      # heavy lids, soft brows, mouth shut
     "yawn": (-22, -17, -6, 0.10, -16, 0.0, 0.9, 0.0, 0.0, 0.35),        # eyes shut, brows up, a round open mouth
     "kind": (66, -44, -8, 0.10, -14, 1.0, 0.0, 1.0, 0.0, 0.0),          # the closed smile with the brows a little up and soft
+    "kind_talk": (66, -44, -8, 0.10, -14, 0.25, 0.0, 0.75, 0.0, 0.1),   # its words
+    "sleepy_talk": (11, -42, -10, 0.09, -22, 0.10, 0.0, 0.45, 0.0, 0.15),       # words with the lids still down ("Good morning ...")
+    # a slow yawn: sleepy, yawn_small, yawn_half, yawn (hold), yawn_half, yawn_small, sleepy; a step every 0.13 s
+    "yawn_small": (-22, -18, -2, 0.065, -12, 0.70, 0.27, 0.35, 0.0, 0.105),
+    "yawn_half": (-22, -18, -4, 0.08, -13.5, 0.35, 0.585, 0.175, 0.0, 0.23),
 })
 KEYS = ("close", "wide", "smile", "sad", "o")
 GAZE_SIGN = (-1.0, 1.0)     # eyeball turn in the head frame: (about z for "right", about x for "up")

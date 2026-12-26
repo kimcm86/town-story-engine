@@ -95,6 +95,8 @@ class Plan:
         tp = os.path.join(clip, "timings.json")
         self.tm = json.load(open(tp)) if os.path.exists(tp) else None
         self._time_beats()
+        if self.p.get("avatars"):                # {"avatars": "assets/avatars_film4"}: this film's own models are looked in first
+            os.environ.setdefault("KIDS_AVATARS", os.path.join(os.path.dirname(B), self.p["avatars"]))
 
     def _time_beats(self):
         beats = self.p["beats"]
@@ -852,6 +854,9 @@ def build_beat(plan, i, flow=True):
     b = plan.p["beats"][i]
     f0, f1 = frames_of(b["_t0"], b["_t1"])
     T0 = f0 / FPS
+    if b.get("rock"):                                # film 4 (moves/rockplay.py): places counted from the rock ("near", "on")
+        import rockplay
+        rockplay.places(plan, b, T0)
     S = anim.Scene("beat_%02d" % i, duration=(f1 - f0) / FPS, set_name=b.get("set", "baseplate"))
     S.beat_before = None                              # "flow_in" (sledplay): the beat before, built once when it is asked for
     if flow and i:
@@ -1569,6 +1574,8 @@ def build_beat(plan, i, flow=True):
         FX.from_plan(S, b["fx"] if "fx" in b else plan.p.get("fx"), at, T0)
         for m in S.fx_problems:                                    # make_video check lists these; a render says so
             print("beat %d fx problem (effect left out): %s" % (i, m), file=sys.stderr)
+    if b.get("rock"):                                # film 4: Duru as the rock, his cover, drum and riders (moves/rockplay.py)
+        rockplay.stage(plan, b, i, S, actors, at, T0)
     # shots
     group = list(actors.values())
     if b.get("shots"):

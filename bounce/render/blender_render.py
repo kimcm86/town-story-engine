@@ -819,6 +819,9 @@ def _apply_frame(scn, *_):
     bsets.apply_shot_hides(fr.get("cut", 0), (scn.frame_current - 1) / data["fps"])   # per shot, never mid-shot
 
 
+if data.get("rock4"):               # film 4: Duru as the rock, his cover, drum and dust (render/rockfx.py)
+    import rockfx
+    rockfx.apply(data, rigs)
 bsets.build_effects(data)
 if LOOK.get("toon"):                # cartoon looks (render/toonlib.py): surfaces, eyes, outlines; opt-in only
     import toonlib

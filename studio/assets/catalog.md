@@ -11,6 +11,7 @@
 | kids_track | 운동장 4줄 타원 트랙 (출발선 y 0, 결승선 y 64), 풍선 아치, 벤치, 깃발 줄, 움직이는 풀·나무·구름 (briefs/kids_track.md) | 제작 (검수 전, 2026-12-22) | - |
 | kids_hill | 초록 언덕 하나: 긴 풀 비탈(84, 15도), 등성이 꽃길, 꼭대기 전망, 비탈 아래 큰 나무, 겹겹의 언덕, 버섯집. kids_meadow와 같은 세상. 땅 높이는 `bounce/core/hillmap.py` `ground_z(x, y)` (briefs/kids_hill.md, 2026-12-24) | 제작 (검수 전, 2026-12-24) | giant_cookie, walking_rock (예정) |
 | kids_hill_sea | kids_hill과 같은 언덕 + −y 쪽 멀리 바다 한 줄기(반짝임, 먼 섬). 바다가 나오는 편은 처음부터 끝까지 이 이름 | 제작 (검수 전, 2026-12-24) | little_cloud (예정) |
+| kids_hill_rock | kids_hill과 같은 언덕·길. 버섯집을 능선 아래 (64.5, −36)로 옮기고 14·19줄용 꽃 무더기 5개 추가. 기존 소품만 사용 | 제작 (검수 전, 2026-12-26) | walking_rock |
 | kids_beach | 얕은 바닷가, 모래, 파라솔, 둥근 오두막 (briefs/kids_beach.md) | 기획 | - |
 | kids_bedroom | 실내 잠자리 방, 침대, 달 창, 등, 깔개 (briefs/kids_bedroom.md) | 기획 | - |
 
