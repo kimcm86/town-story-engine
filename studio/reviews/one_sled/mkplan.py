@@ -747,10 +747,14 @@ do15 += [{"who": "miso", "do": "scoot", "at": wt(15, 1) + 0.12, "dur": 0.3, "to"
          # out of the way of miso's second eye while miso dips, and back to the end pose beat 16 opens with
          {"who": "pipo", "do": "scoot", "at": 0.5, "dur": 0.26, "to": [-0.28, 0.0], "hop": 0.0}, {"who": "pipo", "do": "scoot", "at": 1.5, "dur": 0.45, "to": [0.28, 0.0], "hop": 0.0},
          CURVE("miso", 0.5, torso_roll=[[0, 0], [0.4, 5]]), CURVE("pipo", 0.4, torso_roll=[[0, 0], [0.3, -10], [1.2, -10], [1.9, -5]], head_tilt=[[0, 0], [0.3, -8], [1.2, -8], [1.9, -3]])]
+P15, Q15 = [[0, 0], [0.08, -3], [0.27, 6], [0.46, 0]], [[0, 0], [0.17, 13], [0.40, 0]]      # miso: the push and the bump over 4 frames, not in one
+do15 += [CURVE("miso", 13 / 24, torso_pitch=[[0, 0], [1 / 24, 12], [2 / 24, 6.5], [3 / 24, 1.5], [4 / 24, 2], [5 / 24, -3], [6 / 24, -2], [8 / 24, 0]],
+                       head_nod=[[0, 0], [1 / 24, 8], [2 / 24, 4], [3 / 24, 0]])]      # miso does not spring upright in one frame (f806->807): the bow opens over four
 for k, (who, to) in enumerate((("miso", ("pipo",)), ("tavi", ("miso", "pipo")), ("tavi", ("miso", "pipo")))):      # one bump a word: who
     t_ = (wt(15, 0) + 0.30, wt(15, 1) + 0.16, wt(15, 2) + 0.14)[k]                    # comes from behind pushes, it runs forward through the row
-    do15 += [CURVE(who, t_ - 0.14, torso_pitch=[[0, 0], [0.12, -7], [0.2, 9], [0.42, 0]], root_squash=[[0, 0], [0.12, -0.04], [0.2, 0.09], [0.36, 0]])]
-    do15 += [CURVE(w, t_ + 0.05 * j, torso_pitch=[[0, 0], [0.1, 15], [0.36, 0]], root_z=[[0, 0], [0.09, 0.15], [0.2, 0]], head_nod=[[0, 0], [0.1, -12], [0.3, 0]], arms_raise=[[0, 0], [0.1, 24], [0.4, 0]]) for j, w in enumerate(to)]
+    pk = P15 if who == "miso" else [[0, 0], [0.12, -7], [0.2, 9], [0.42, 0]]
+    do15 += [CURVE(who, t_ - 0.14, torso_pitch=pk, root_squash=[[0, 0], [0.12, -0.04], [0.2, 0.09], [0.36, 0]])]
+    do15 += [CURVE(w, t_ + 0.05 * j, torso_pitch=Q15 if w == "miso" else [[0, 0], [0.1, 15], [0.36, 0]], root_z=[[0, 0], [0.09, 0.15], [0.2, 0]], head_nod=[[0, 0], [0.1, -12], [0.3, 0]], arms_raise=[[0, 0], [0.1, 24], [0.4, 0]]) for j, w in enumerate(to)]
 do15 += [F(w, "happy") for w in ALL] + [{"who": w, "do": "eyes_open", "at": 0.5, "until": LEN[15]} for w in ALL]
 for who, t_ in zip(("pipo", "miso", "tavi"), ONE):
     do15 += [CURVE(who, t_ - 0.1, root_squash=[[0, 0], [0.08, 0.08], [0.22, -0.05], [0.36, 0.0]], arms_raise=[[0, 0], [0.08, -8], [0.24, 42], [0.75, 32]] if who != "tavi" else [[0, 0], [0.08, -6], [0.24, 6], [0.75, 4]],
@@ -791,7 +795,7 @@ for w, n in RIDE.items():
              POSE(w, {"arms.raise": [74, 74], "arms.swing": [0, 0]}, 0.0), POSE(w, {"arms.raise": [26, 26], "arms.swing": [24, 24]}, 0.16 + o)]
 do17 += [LOOK(w, head(R, YR - 50, 14, 3.4), 0) for w in ALL]
 do17 += [CURVE(w, 0.45, head_nod=[[0, 0], [0.3, v], [LEN[17] - 0.45, v]]) for w, v in (("pipo", -13), ("miso", -12), ("tavi", -7))] + [{"who": w, "do": "eyes_open", "at": 0, "until": LEN[17] + 1} for w in ALL]      # its smile hides under the beak from above
-do17 += plough("pipo", R, YR, 0.10)
+do17 += [dict(q, quick=True, dur=0.62) for q in plough("pipo", R, YR, 0.10)]      # no lone round balls left at f925-929
 BANK = dict(prop="snow_bank", name="bank", pos=loc(R, YR, 0.0, 5.25) + [0.0], yaw=YR)      # what the nose pushed up; it stays
 BANK17 = dict(BANK, path=[[0, *BANK["pos"][:2], YR, -0.7], [0.2, *BANK["pos"][:2], YR, -0.7], [0.5, *BANK["pos"][:2], YR, 0.03], [0.62, *BANK["pos"][:2], YR, 0.0]])
 C17 = YR - 58.0                                # from the side: three heads in a row, one beside the other
