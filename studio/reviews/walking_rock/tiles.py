@@ -1,4 +1,4 @@
-"""Stills of the rock test: python3 tiles.py <group> <out.json>   groups: shells, ride, drum
+"""Stills of the rock test: python3 tiles.py <group> <out.json>   groups: shells, ride, drum, cover, ceo
 One tile = N equal frames (faces are smoothed over frames), the picture is its middle frame."""
 import json
 import math
@@ -54,6 +54,10 @@ def neck(R, o, k, hp):
 
 def rock(awake, spec):
     k = spec["k"]
+    if awake and spec.get("tilt") is not None:                                # the chest and vest lean out, the neck carries the head high
+        o, hp = np.array([0, 0, LIFT]), spec["neck"]
+        so = dict(SOLES, **{"Left Arm": (-1.30, 3.05, 0.0), "Right Arm": (1.30, 3.20, 0.0), "Left Leg": (-2.0, -1.15, 0.0), "Right Leg": (1.95, -1.4, 0.0)})
+        return RR.pose((np.eye(3), o), so, (hp, RR.rz(spec["turn"]) @ RR.rx(3), 1.0), k, spec["tilt"])[0], None
     if not awake:
         return RR.pose((np.eye(3), np.zeros(3)), {}, HEAD_IN, k)[0], None
     o = np.array([0, 0, LIFT])
@@ -81,6 +85,30 @@ def build(group):
             tile(tag, 28, 14, 11.5, (x0, y0, 1.1), rocks=[(n, x0, y0, 60, False)])
         for n, tag in (("duru_b", "1 awake"), ("duru_c", "2 awake"), ("duru_d", "3 awake")):
             tile(tag, 40, 9, 17.0, (x0, y0 + 1.7, 1.7), rocks=[(n, x0, y0, 0, True)])
+        return T, V
+    AWAKE = dict(FILM, no_vest=False, tilt=19, neck=(0, 3.18, 0.80), arch=1.25, turn=0)
+    if group == "cover":                                                      # 2026-12-26, second round: the earth cover, and Duru awake
+        V = dict(duru_r=dict(FILM, cover=True), duru_w=AWAKE)
+        for az, nm in ((0, "front"), (32, "3/4"), (90, "side")):
+            tile("asleep " + nm, az, 8, 17.0, (x0, y0, 1.6), rocks=[("duru_r", x0, y0, 0, False)])
+        for az, nm in ((0, "front"), (32, "3/4"), (90, "side")):
+            tile("awake " + nm, az, 8, 17.0, (x0, y0 + 1.0, 1.6), rocks=[("duru_w", x0, y0, 0, True)])
+        tile("asleep + sori", 32, 8, 19.5, (x0 - 0.6, y0, 2.9), rocks=[("duru_r", x0, y0, 0, False)],
+             friends=[("sori", x0 - 4.2, y0 - 1.6, 30, stand, "wide", None)])
+        return T, V
+    if group == "ceo":                                                        # three pictures, one camera: Duru today, the rock, the new Duru
+        V = dict(duru_r=dict(FILM, cover=True), duru_w=dict(AWAKE, turn=13))
+        cam = (32, 9, 21.0, (x0, y0 + 0.75, 4.15))
+        z = LIFT * RR.SIZE
+        ps, c, r = np.radians(15), np.array([0.0, -0.42]), 1.62
+        a, b = c + r * np.array([-np.cos(ps), -np.sin(ps)]), c + r * np.array([np.cos(ps), np.sin(ps)])
+        tile("1", *cam, friends=[("duru", x0, y0 + 0.6, 26, stand, "happy", None)])
+        tile("2", *cam, rocks=[("duru_r", x0, y0, 0, False)])
+        tile("3", *cam, rocks=[("duru_w", x0, y0, 0, True)], on="duru_w", settle=["sori", "pado"], sticks=["sori"],
+             drum=(x0 - 0.22, y0 + 1.02, z + top(FILM, -0.22, 1.02) - 0.03),
+             friends=[("sori", x0 + a[0], y0 + a[1], 20, {"rarm.swing": 66, "rarm.raise": 2, "larm.swing": 30, "larm.raise": 12}, "happy", z + 2.0),
+                      ("pado", x0 + b[0], y0 + b[1], 20, {"arms.swing": 46, "arms.raise": 6}, "happy", z + 2.0)],
+             pairs=[("sori", "pado"), ("sori", "drum"), ("pado", "drum"), ("duru_w:head", "sori"), ("duru_w:head", "pado"), ("duru_w:head", "drum")])
         return T, V
     if group == "ride":
         V = dict(duru_a=dict(APPROVED), duru_b=dict(FILM))
@@ -152,7 +180,7 @@ def main():
             held.setdefault(w, []).append(["drum_stick", (q["f0"] - 1) / FPS, (q["f1"] - 1) / FPS])
     av = {n: ("duru" if n.startswith("duru") else n) for n in list(V) + who}
     d = dict(fps=FPS, frames=frames, set=os.environ.get("SET", "kids_hill"), look="toon3d", props=[], actors=av, joint_order=order, abs0=3.0,
-             sizes={n: heights.size_of(a) for n, a in av.items()}, rock=V, extra=ext, tiles=tiles, held=held)
+             sizes={n: heights.size_of(a) for n, a in av.items()}, rock=V, no_dots=True, extra=ext, tiles=tiles, held=held)
     json.dump(d, open(out, "w"))
     print(group, len(T), "pick", ",".join(str(q["pick"]) for q in tiles))
 

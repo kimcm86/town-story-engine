@@ -36,8 +36,8 @@ class Shell:
     """k = how much wider and longer than the approved shell, h = how much higher, p = roundness of the top
     (2 = the approved curve, 2.8 = a boulder with a broader top)."""
 
-    def __init__(self, k=1.0, h=1.0, p=2.0):
-        self.k, self.h, self.p = k, h, p
+    def __init__(self, k=1.0, h=1.0, p=2.0, arch=0.0):
+        self.k, self.h, self.p, self.arch = k, h, p, arch
 
     def gain(self, r):
         r = np.clip(r, 0, 0.97)
@@ -49,7 +49,11 @@ class Shell:
         X, Y, Z = v[:, 0], RIM_Y - v[:, 1], v[:, 2] - SC_Z
         r = np.sqrt((X / 1.2) ** 2 + (Z / 1.08) ** 2)
         up = np.where(Y > 0, Y * self.h * self.gain(r), Y * 0.03)          # the closed underside becomes a flat plate
-        return np.stack([X * self.k, Z * self.k, up], 1)
+        x, y = X * self.k, Z * self.k
+        if self.arch:                                       # the front edge arches over the neck, as on a real tortoise
+            f = np.clip((y - 0.45 * self.k) / (0.75 * self.k), 0, 1)
+            up = up + self.arch * np.exp(-(x / 1.22) ** 4) * f * f * (3 - 2 * f) * (1 - np.clip(up / 1.9, 0, 1)) ** 1.5
+        return np.stack([x, y, up], 1)
 
     def top(self, x, y):
         """height of the dome over (x, y) above the rim plane (the approved dome: middle 0.6 behind, half depth 0.72)"""
@@ -84,7 +88,7 @@ def aim(a, b):
 ATT = {"Left Arm": (-1.15, 1.05, 0.62), "Right Arm": (1.15, 1.05, 0.62), "Left Leg": (-1.15, -1.05, 0.22), "Right Leg": (1.15, -1.05, 0.22)}
 
 
-def pose(B, feet, head, k=1.8):
+def pose(B, feet, head, k=1.8, tilt=None):
     """B = (R, o): the shell's frame in the rock's root frame (o = the middle of the rim plane).
     feet: {limb: sole point in the root frame, or None = drawn in}. head: (place of the neck joint in the SHELL's frame,
     turn matrix in the root frame, scale). -> {part: (loc, quat, scale)} local to the parents hook.py has, and the stretch."""
@@ -94,9 +98,12 @@ def pose(B, feet, head, k=1.8):
     RT = R @ rx(-90)
     c = o + R @ np.array([0, 0.0, 0.80])                      # rest point (0, 0, 1.5) sits here
     To = c - RT @ np.array([0, 0, 1.5 - 3.0])
+    if tilt is not None:                                      # awake: the chest leans up out of the shell, carrying the neck
+        RT = R @ rx(-90 + tilt)
+        To = o + R @ np.array(head[0], float) - RT @ (np.array(PIV["Head"]) - np.array(PIV["Torso"]))
     out["Torso"] = (To, RT, 1.0)
     for n in ATT:
-        a = o + R @ (np.array(ATT[n]) * np.array([k / 1.8, k / 1.8, 1]))
+        a = To + RT @ (np.array(PIV[n]) - PIV["Torso"]) if tilt is not None and "Arm" in n else o + R @ (np.array(ATT[n]) * np.array([k / 1.8, k / 1.8, 1]))
         tip = np.array(TIP[n])
         if feet.get(n) is None:                              # inside, folded up small
             out[n], stretch[n] = (o + R @ np.array([ATT[n][0] * 0.6, ATT[n][1] * 0.6, 1.25]), R, 0.8), None
@@ -114,4 +121,5 @@ def pose(B, feet, head, k=1.8):
             J[n] = [list(map(float, loc)), quat(Q), 1.0]
         else:
             J[n] = [list(map(float, Ti @ (np.array(loc) - To))), quat(Ti @ Q), float(s)]
+    J["_base"] = [list(map(float, o)), quat(R), 1.0]           # the shell and what lies on it
     return J, stretch
