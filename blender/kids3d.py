@@ -181,6 +181,8 @@ class FaceCtl:
             kb[kname].value = val * (1.0 - big) if big else val
         if "big" in kb:
             kb["big"].value = big
+        if "yawn" in kb:                            # a friend with a yawn mouth of its own (duru_rock): the "yawn" face turns it fully on
+            kb["yawn"].value = max(0.0, min(1.0, v[6] / 0.9)) * max(0.0, min(1.0, v[9] / 0.35)) * max(0.0, 1.0 - v[5])
         if self.teeth:                              # teeth grow in as the mouth opens, gone while it is shut
             t = max(0.0, min(1.0, ((1.0 - v[5]) + v[6] - 0.25) / 0.25))
             t = t * t * (3 - 2 * t)
