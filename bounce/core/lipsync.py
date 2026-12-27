@@ -18,7 +18,7 @@ import os
 import sys
 
 FPS = 24
-LEAD = 0.055                 # seconds the mouth is ahead of the sound (1.3 frames)
+LEAD = 0.0                   # seconds the mouth is ahead of the sound (lips.py gives the true times; before, 0.055 here made up for Kokoro's lag)
 RATE_MAX = 8                 # shapes a second
 #              close wide  smile sad  o        spoken like
 SHAPES = {
@@ -102,6 +102,14 @@ def frames(line, n, T0, voice=None):
                 e[2] += need
         elif len(ev) == 1:
             e[2] = e[1] + 2
+        elif FIRM.get(e[0], 1) >= 2 and any(q and FIRM.get(q[0], 1) < 2 and q[2] - q[1] >= need for q in (prev, nxt)):
+            q = max((q for q in (prev, nxt) if q and FIRM.get(q[0], 1) < 2), key=lambda q: q[2] - q[1])
+            if q is prev:                                       # no room at all: lips that shut are kept, the vowel beside them gives way
+                prev[2] -= need
+                e[1] -= need
+            else:
+                nxt[1] += need
+                e[2] += need
         else:
             if e[0] == "S" and prev and nxt:                    # between two vowels: each takes half
                 m = (e[1] + e[2] + 1) // 2
@@ -150,6 +158,16 @@ def loudness(wav):
     return lambda a, b: float(e[max(0, int(a * 100)):max(int(a * 100) + 1, int(b * 100))].max(initial=0))
 
 
+def ends(lines, loud):
+    for ln in lines:
+        if ln.get("heard"):                                     # a recorded line: its end is measured already (a whisper is quiet, not silent)
+            continue
+        t = ln["t1"]
+        while t > ln["t0"] and loud(t - 0.03, t) < 0.10:
+            t -= 0.02
+        ln["end"] = t
+
+
 def load(plan):
     if not hasattr(plan, "_lips"):
         d = plan.clip
@@ -157,11 +175,7 @@ def load(plan):
         wav = os.path.join(d, "audio", "vo.wav")
         plan._loud = loudness(wav) if os.path.exists(wav) else None
         if plan._loud:                                          # the voice's last sound rings out inside a pause: end where it is silent
-            for ln in plan._lips:
-                t = ln["t1"]
-                while t > ln["t0"] and plan._loud(t - 0.03, t) < 0.10:
-                    t -= 0.02
-                ln["end"] = t
+            ends(plan._lips, plan._loud)
     return plan._lips
 
 
