@@ -259,11 +259,13 @@ class Rock:
     walk: dict(start | beats [t..], first, cycles, step, swing, stride, lift): start = the first foot leaves the grass; beats = the times on which
     landings fall, first = which landing (1..) falls on beats[0]; without a step the walk takes the beats' own pace. cycles = four steps each.
     drum: dict(ground (x, y, yaw), set_down (t cut, t start, t on the rock, height)) or None = it stands on the middle of his back all along.
+    throws [(t, high, air)]: the rock throws the drum up once, so that it comes down exactly at t, `high` studs up, `air` seconds in the air (land it on a word).
     knocks [t]: someone lands on the rock: the grass shakes (the rock itself is not squashed)."""
 
-    def __init__(self, at=None, line=None, u=0.0, awake=False, wiggles=(), snores=(), up=None, standing=None, walk=None, drum=None, knocks=()):
+    def __init__(self, at=None, line=None, u=0.0, awake=False, wiggles=(), snores=(), up=None, standing=None, walk=None, drum=None, knocks=(), throws=()):
         self.way, self.awake, self.covered = Way(at, line, u), awake, not awake
-        self.wiggles, self.snores, self.up, self.drum_, self.knocks = list(wiggles), list(snores), up, drum or {}, list(knocks)
+        self.wiggles, self.snores, self.up, self.drum_, self.knocks = list(wiggles), list(snores), up, drum or {}, list(knocks) + [q[0] for q in throws]
+        self.throws = list(throws)
         self.standing = (awake or walk is not None) if standing is None else standing
         g = dict(CALM if awake else STOMP)
         w = dict(walk or {})
@@ -295,6 +297,12 @@ class Rock:
         for q, s in self.swings.items():
             for _, b in s:
                 self.puffs.append(dict(t=self.film(b), pos=self.foot(q, b + 0.01, 0.0)[0].tolist(), size=0.17, n=6))
+        for t, _, _ in self.throws:                           # the drum comes down: small puffs of earth all round it
+            s = self.state(t + 0.01)
+            Q, up = rz(math.degrees(s["yaw"])) @ s["base"][0], drum_tops()[0]
+            for a in range(5):
+                c, d = math.cos(2 * math.pi * a / 5 + 0.3), math.sin(2 * math.pi * a / 5 + 0.3)
+                self.puffs.append(dict(t=t, pos=(s["root"] + (rz(math.degrees(s["yaw"])) @ s["base"][1] + Q @ np.array([0.85 * c, 0.85 * d, up])) * SIZE).tolist(), size=0.13, n=3))
         self.faces = [(0.0, "kind" if awake else "asleep")]
         self.end = self.w1
 
@@ -384,6 +392,14 @@ class Rock:
             k += w
             hop += 0.30 * w / 0.21 * abs(math.sin(2 * math.pi * (T - a) / WIGGLE[size]["beat"]))
             sway += 0.10 * q / 3.2
+        for b, high, air in self.throws:                     # one high throw instead of the small hops; its landing pushes the rock down a little
+            u = (T - b + air) / air
+            if 0 < u < 1:
+                hop = max(4 * high * u * (1 - u), hop * (1 - ss(4 * u)))
+            u = (T - b) / 0.22
+            if 0 < u < 1:
+                hop += 4 * 0.10 * u * (1 - u)
+            dz -= 0.10 * dip(T - b)
         dz += k
         low = (crown - self.sink) / SIZE
         z = low + up * (O[2] + (0 if self.awake else UP_IN) - low) + dz
@@ -405,6 +421,10 @@ class Rock:
         sw = self.swell(T)
         J = pose(base, feet, 1.0 if self.awake else 0.0, hd, (0, 0.10 + pump + fwd, 0), swell=sw)      # 0.10: the head stays clear of the thick front edge when he sinks
         sway += 0.35 * sum(ring(T - b) for b in self.lands) + 0.45 * sum(ring(T - b) for b in self.knocks)
+        for t, d, q in self.snores:                         # a big breath out (a yawn, 9 % and more) lays the grass on his back forward
+            u = (T - t) / d
+            if q >= 0.09 and u > 0.5:
+                sway += 0.9 * ss((u - 0.5) / 0.22) * (1 - ss((u - 0.95) / 0.35))
         out = dict(root=root, yaw=yaw, J=J, flat=flat, base=base, sway=sway, hop=hop, swell=sw)
         out["drum"] = self.drum(T, out, hop)
         return out

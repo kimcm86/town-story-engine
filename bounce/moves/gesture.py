@@ -208,8 +208,9 @@ def cheek(a, t, side="r", until=None):
     return t + 0.45
 
 
-def hands_together(a, t, until=None):
-    pose = dict(_aim(a, 1, (0.1, 1.05, 2.0)), **_aim(a, -1, (-0.1, 1.05, 2.0)))
+def hands_together(a, t, until=None, z=2.0):
+    """z: how high the hands meet (2.0 under the chin; 1.5 before the belly: a friend who bows keeps chin and mouth free)"""
+    pose = dict(_aim(a, 1, (0.1, 1.05, z)), **_aim(a, -1, (-0.1, 1.05, z)))
     a.move(t, 0.3, pose)
     if until is not None:
         _release(a, until, pose)
@@ -615,7 +616,7 @@ def verb(S, a, d, t, at, actors, dur):
     elif v == "cheek":
         cheek(a, t, side=d.get("side", "r"), until=until)
     elif v == "hands_together":
-        hands_together(a, t, until=until)
+        hands_together(a, t, until=until, z=float(d.get("z", 2.0)))
     elif v == "hug_turn":
         hug_turn(a, t, away_from=_xy(d, "from", actors, t), turn=d.get("turn", 30.0), until=until)
     elif v == "reach":

@@ -42,8 +42,21 @@ def opted_in(plan, beat):
     return beat.get("motion", plan.get("motion")) == "smooth"
 
 
+def two_faces(beat):
+    """Two "face" verbs of one friend at the same moment: only one is ever seen (the later name in the alphabet), and a "talk" that loses means
+    that the friend who speaks keeps the mouth still (film 4, lines 5 and 8)."""
+    seen, out = {}, []
+    for d in beat.get("do", []):
+        if d.get("do") == "face" and "who" in d and d.get("face"):
+            at = d.get("at", 0.0)
+            k = (d["who"], round(at, 2) if isinstance(at, (int, float)) else 0.0 if at == "w0" else str(at).replace(" ", ""))
+            if seen.setdefault(k, d["face"]) != d["face"]:
+                out.append("%s has two faces at %s: %s and %s (only one is seen; leave one out)" % (k[0], at, seen[k], d["face"]))
+    return out
+
+
 def check(S, beat, fps=24):
-    out = []
+    out = two_faces(beat)
     data = S.bake(fps)
     fr = data["frames"]
     if len(fr) < 3:

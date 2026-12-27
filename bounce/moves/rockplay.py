@@ -84,6 +84,7 @@ def act(plan, name):
             q = dr["set_down"]
             dr["set_down"] = (T(q[0]), T(q[1]), T(q[2]), float(q[3]) if len(q) > 3 else 0.42)
         a = D.Rock(at=at, line=c.get("line"), u=c.get("u", 0.0), awake=kind == "awake", wiggles=[(T(p), int(q)) for p, q in c.get("wiggles", [])],
+                   throws=[(snap(T(q[0])), q[1], q[2]) for q in c.get("throws", [])],
                    snores=[(T(q[0]), q[1] if len(q) > 1 else 0.7, q[2] if len(q) > 2 else 0.05) for q in c.get("snores", [])],
                    up=T(c.get("up")), standing=c.get("standing"), walk=w, drum=dr)
         a.talk = [(T(p), T(q)) for p, q in c.get("talk", [])]
@@ -187,10 +188,17 @@ def places(plan, b, T0):
     for d in cfg.get("jumps", []):
         if isinstance(d.get("to"), dict) and "near" in d["to"]:
             d["to"] = list(spot(ac, T0, *d["to"]["near"]))
+    hill = b.get("ground", plan.p.get("ground")) == "hill"
+    for d, k in [(p, "pos") for p in b.get("props", [])] + [(d, "target") for d in b.get("do", [])]:     # a thing beside him, and eyes that look at it
+        if isinstance(d.get(k), dict) and "near" in d[k]:
+            x, y = spot(ac, T0, *d[k]["near"][:2])
+            d[k] = [round(x, 3), round(y, 3), round(HP.ground(x, y) if hill else 0.0, 3)]
     for sh in b.get("shots", []):
         if isinstance(sh.get("on"), dict) and "near" in sh["on"]:
             x, y = spot(ac, T0, *sh["on"]["near"][:2])
             sh["on"] = dict(x=x, y=y, yaw=yaw, z=sh["on"].get("z", 0.0))
+        if isinstance(sh.get("to_on"), dict) and "near" in sh["to_on"]:
+            sh["to_on"] = dict(zip("xy", spot(ac, T0, *sh["to_on"]["near"][:2])))
 
 
 def _contact(S, a, b, t0=-1.0, t1=1e9):
@@ -245,7 +253,7 @@ def stage(plan, b, i, S, actors, at, T0):
         t += tl - (t_up + air)
         to = tuple(map(float, top.world(*j["to"]["rock"], T0 + tl)[:2])) if onto else tuple(j["to"])
         t_up = t + KJ.CROUCH
-        KJ.splash_jump(a, t, height=h, scene=S, to=to, splash=False)
+        KJ.splash_jump(a, t, height=h, scene=S, to=to, splash=False, spread=j.get("spread", 1.0))      # spread: how wide the arms go (a friend sits close by: 0.4)
         fl = floor.setdefault(j["who"], [(-1.0, "off")])
         fl.append((t_up, (fl[-1][1], "on" if onto else "off", tl)))
         fl.append((tl, "on" if onto else "off"))

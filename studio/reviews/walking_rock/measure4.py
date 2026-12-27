@@ -92,7 +92,7 @@ if True:
     _fri = {n: (_obs[n + "_body"], _faces(_obs[n + "_body"])) for n in frames[0]["actors"] if n not in _who and not n.startswith("_")}      # "_spot2" = the point a camera looks at
     _dr = [o for o in DRUM.children_recursive if o.type == "MESH"] + ([DRUM] if DRUM.type == "MESH" else []) if DRUM else []
     _df = [_faces(o) for o in _dr]
-    _deep = {}
+    _deep, _gap, _ear = {}, {}, {}
     _rid = {}
     if data.get("seats"):                                      # the riders (moves/rock_ride.py): seat, legs, drum, hands, in every frame
         for n in data["seats"]:
@@ -263,6 +263,24 @@ if True:
                 _hit("%s / shell" % n, _i + 1, 0 if _cov else len(_ft.overlap(_st)))
                 for _t in _dt:
                     _hit("%s / drum" % n, _i + 1, len(_ft.overlap(_t)))
+            _ft = {n: _BVH.FromPolygons(v.tolist(), _fri[n][1]) for n, v in _fv.items() if n not in _rid and _fr["actors"][n].get("vis", True)}
+            _all = dict(_ft)                                   # real distance between the skins, not between boxes
+            if not _cov:
+                _all["Duru"] = _BVH.FromPolygons(np.concatenate([_vb, _sv]).tolist(), [tuple(q) for q in _s["bf"]] + [tuple(k + len(_vb) for k in q) for q in _s["sf"]])
+            for n in _ft:
+                for m, t in _all.items():
+                    if n != m and (m not in _ft or n < m):
+                        _g2 = min((q for q in (t.find_nearest(tuple(p), 2.0)[3] for p in _fv[n][::20]) if q is not None), default=2.0)      # 2.0 = two studs or more
+                        _key = "%s - %s" % (n, m)
+                        if _g2 < _gap.get(_key, (9e9, 0))[0]:
+                            _gap[_key] = (round(_g2, 3), _i + 1)
+                if _cov:                                       # the head and the rock: how near does the ear come
+                    _h2 = 2.0
+                    if _i % 4 == 0:
+                        _ct = [_BVH.FromPolygons(_pts(o, _dg).tolist(), _cf[k]) for k, o in _cov.items() if k != "crust"]
+                        _up = _fv[n][_fv[n][:, 2] > np.percentile(_fv[n][:, 2], 45)][::25]
+                        _h2 = min((q for t in _ct for q in (t.find_nearest(tuple(p), 1.0)[3] for p in _up) if q is not None), default=1.0)
+                    _ear.setdefault(n, []).append(round(_h2, 2))
             for _t, _q in zip(_dt, _dv):
                 _hit("drum / shell", _i + 1, len(_t.overlap(_st)))
                 _hit("drum / head", _i + 1, len(_t.overlap(_bt)))
@@ -300,6 +318,8 @@ if True:
         d = np.array([q["drum at"] for q in next(iter(_rid.values()))["rows"]])
         _out["drum in the shell's frame, moved by (x, y, up)"] = np.ptp(d, axis=0).round(4).tolist()
     _out["faces through the shell (most in any frame)"] = _cr
+    _out["nearest skins {pair: (studs, frame)}"] = _gap
+    _out["upper body to the rock, every 4th frame"] = {n: v[::4] for n, v in _ear.items()}
     _out["frames measured"] = len(frames)
     _out["cuts: {what: {frame: faces, or (faces, how deep)}}"] = _bad
 print("[duru4]", _json.dumps(_out), flush=True)
