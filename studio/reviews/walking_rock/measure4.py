@@ -263,7 +263,7 @@ if True:
                 _hit("%s / shell" % n, _i + 1, 0 if _cov else len(_ft.overlap(_st)))
                 for _t in _dt:
                     _hit("%s / drum" % n, _i + 1, len(_ft.overlap(_t)))
-            _ft = {n: _BVH.FromPolygons(v.tolist(), _fri[n][1]) for n, v in _fv.items() if n not in _rid and _fr["actors"][n].get("vis", True)}
+            _ft = {n: _BVH.FromPolygons(v.tolist(), _fri[n][1]) for n, v in _fv.items() if _fr["actors"][n].get("vis", True)}
             _all = dict(_ft)                                   # real distance between the skins, not between boxes
             if not _cov:
                 _all["Duru"] = _BVH.FromPolygons(np.concatenate([_vb, _sv]).tolist(), [tuple(q) for q in _s["bf"]] + [tuple(k + len(_vb) for k in q) for q in _s["sf"]])
@@ -274,7 +274,7 @@ if True:
                         _key = "%s - %s" % (n, m)
                         if _g2 < _gap.get(_key, (9e9, 0))[0]:
                             _gap[_key] = (round(_g2, 3), _i + 1)
-                if _cov:                                       # the head and the rock: how near does the ear come
+                if _cov and n not in _rid:                     # the head and the rock: how near does the ear come
                     _h2 = 2.0
                     if _i % 4 == 0:
                         _ct = [_BVH.FromPolygons(_pts(o, _dg).tolist(), _cf[k]) for k, o in _cov.items() if k != "crust"]

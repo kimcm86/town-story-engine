@@ -179,7 +179,7 @@ B(2, {"act": "sleep", "riders": {"sori": {"arms": "free"}}},
 # ================================================================== 3 Pado jumps up too. Boing, boing!
 ROOM = 5                                           # Sori leans aside: room for Pado
 T3 = wt(3, 4) - 0.30 - 0.63                       # the first landing falls on "Boing,"
-B(3, {"act": "sleep", "riders": {"sori": SIT}, "near": {"pado": [4.7, -1.2, 60]}, "jumps": [dict(JUMP("pado", T3, {"rock": [2.0, 0.3]}, 2.3), spread=0.4)] },
+B(3, {"act": "sleep", "riders": {"sori": SIT}, "near": {"pado": [4.7, -1.2, 60]}, "jumps": [dict(JUMP("pado", T3, {"rock": [2.15, 0.3]}, 2.3), spread=0.4)] },
   [F("pado", "happy"), F("pado", "joy_open", T3 + 0.26), {"who": "pado", "do": "hop", "at": wt(3, 5) - 0.2, "soft": True, "hop_face": "joy_open"}, F("pado", "happy", 2.0), LOOK("pado", "ahead", 0, until=T3 + 0.9), LOOK("pado", "camera", T3 + 1.0),
    {"who": "pado", "do": "turn", "yaw": 22, "at": T3 + 0.36, "dur": 0.45},
    F("sori", "happy"), LOOK("sori", "pado", 0, until=1.4), LOOK("sori", "camera", 1.5),
@@ -190,7 +190,7 @@ B(3, {"act": "sleep", "riders": {"sori": SIT}, "near": {"pado": [4.7, -1.2, 60]}
 B(4, {"act": "sleep", "riders": {"sori": SIT, "pado": SIT}},
   [F("sori", "happy"), F("pado", "happy"), F("sori", "wide", 0.22), F("pado", "wide", 0.34), LOOK("sori", "camera", 0, until=0.35), LOOK("pado", "camera", 0, until=0.45), LOOK("sori", "prop:rock", 0.4, until=0.85), LOOK("pado", "prop:rock", 0.5, until=0.9, head=0.25, body=0.0),
    LOOK("sori", "pado", 0.9), LOOK("pado", "camera", 0.95)],
-  [sh(near(0.3, 0.0, 4.4), "바위 옆면 · 땅 가까이", "흔들리는 바위와 풀, 달랑이는 발", az=-38, el=-2, size=HI(13.8), to_size=HI(12.8))])
+  [sh(near(0.15, 0.0, 4.4), "바위 옆면 · 땅 가까이", "흔들리는 바위와 풀, 달랑이는 발", az=-24, el=-1, size=HI(12.8), to_size=HI(12.0))])
 
 # ================================================================== 5 "Did you move?" asks Sori. "No!" says Pado.
 B(5, {"act": "sleep", "riders": {"sori": SIT, "pado": SIT}},
@@ -255,9 +255,9 @@ B(13, {"act": "sleep", "near": {"sori": [-7.3, -13.0, 0], "pado": [-3.5, -14.6, 
 
 # ================================================================== 14 Stomp, stomp, stomp! Then the rock yawns.
 C14 = wt(14, 5)
-B(14, {"act": "ridge", "near": {"sori": [1.0, -6.3, 0], "pado": [-1.2, -8.4, 0]}},
+B(14, {"act": "ridge", "near": {"sori": [1.0, -6.3, 0], "pado": [-1.2, -9.0, 0]}},
   [F("sori", "concern"), F("pado", "concern"), RUN("sori", {"near": [1.0, 6]}, speed=2.2), RUN("pado", {"near": [-1.2, 5]}, speed=2.2), LOOK("sori", "prop:drum"), LOOK("pado", "prop:drum"), {"who": "sori", "do": "hide", "at": C14 - 0.02}, {"who": "pado", "do": "hide", "at": C14 - 0.02}],
-  [sh(near(0, -1.9, 3.2), "옆에서 넓게 · 바위를 따라간다", "쿵 쿵 쿵 걸어가는 바위, 튀는 북, 쫓아가는 둘", az=-11, el=8, size=HI(24.8)),
+  [sh(near(0, -2.3, 3.2), "옆에서 넓게 · 바위를 따라간다", "쿵 쿵 쿵 걸어가는 바위, 튀는 북, 쫓아가는 둘", az=-11, el=8, size=HI(24.8)),
    sh(near(0, 0.3, 2.2), "바위만 · 낮게 가까이, 앞 옆 30도", "크게 부풀었다 꺼진다: 바위가 하품을 한다", at=C14, az=-71, el=7, size=HI(13.0))])
 
 # ================================================================== 15 Pop! Out comes a sleepy green head!
@@ -290,7 +290,7 @@ B(18, {"act": "wake", "near": {"sori": [4.4, 7.4, 98], "pado": [4.4, 10.9, 100]}
 
 # ================================================================== 19 Now Duru carries the band for everyone!
 B(19, {"act": "band", "riders": {"sori": {"arms": "drum"}, "pado": {"arms": "drum"}}},
-  [F("sori", "joy_open"), F("pado", "happy"), F("pado", "joy_open", 0.9), F("sori", "happy", 1.2), LOOK("sori", "prop:drum", 0, until=0.4), LOOK("sori", "pado", 0.45, until=1.15), LOOK("sori", "camera", 1.2)],
+  [F("sori", "joy_open"), F("pado", "happy"), F("pado", "joy_open", 0.9), F("sori", "happy", 1.2), LOOK("sori", "prop:drum", 0, until=0.4, head=0.3, body=0.0), LOOK("sori", "pado", 0.45, until=1.15, head=0.4, body=0.0), LOOK("sori", "camera", 1.2)],
   [sh(["duru", "sori", "pado"], "넓게 따라감 · 앞, 소리 쪽 조금 위에서", "세 얼굴과 북, 꽃길과 버섯집: 행진", az=-78, el=13, size=0.53, follow=True, face_y=0.36)])
 
 # ================================================================== 20 Always look before you jump!
