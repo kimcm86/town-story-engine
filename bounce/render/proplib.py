@@ -1483,6 +1483,12 @@ def stepping_stones(k):
         k.sphere(mr, (x + mx, y + my, STONE_TOP - 0.03), "#A9DDB0", scale=(1.0, 0.8, 0.12), rough=0.95)   # moss at the rim
 
 
+def small_stone(k):
+    """A round grey stone as big as a friend's foot, half in the grass, with a moss patch (walking_rock, last line)."""
+    _pebble(k, 0.46, 0.44, (0, 0, 0), "#B9BDC6", sq=0.86, yaw=25, lob=0.05, pw=3)
+    k.sphere(0.17, (-0.12, 0.05, 0.40), "#A9DDB0", scale=(1.0, 0.8, 0.3), rough=0.95)
+
+
 def _canopy(k, R, H, z0, color, flip=False, ribs=8, seg=48, rings=9, rough=0.55):
     """An open umbrella dome: rim at z0 (radius R), top at z0 + H, the rim lifts a little between the ribs."""
     bm = bmesh.new()
@@ -1851,7 +1857,7 @@ BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and name 
     "rocking_chair shelf_photo sandbox slide jungle_gym exam_bed medical_cabinet maze_door maze_slab door_leaf "
     "statue_broken puddle fallen_slab map_paper map_stack map_pile pizza_box_open finish_ribbon finish_ribbon_low "
     "stepping_stones umbrella umbrella_down sled sled_pull snowman swing_frame swing_frame_kids swing_set_kids "
-    "puddle_kids party_popper finish_ribbon_long finish_gate_track swing_set_kids_v").split()}
+    "puddle_kids party_popper finish_ribbon_long finish_gate_track swing_set_kids_v small_stone").split()}
 for _cn, _cc in (("red", "#ef4444"), ("blue", "#3b82f6")):
     for _h in (55, 100, 150, 190):
         BUILDERS["swing_seat_%s_%d" % (_cn, _h)] = _swing_seat(_cc, _h / 100.0)

@@ -89,7 +89,7 @@ if True:
     _obs = {o.name: o for o in bpy.data.objects}
     _cov = {k: _obs["%s_%s_earth" % (_who[0], k)] for k in COVER.get(_who[0], {})}
     _cf = {k: _faces(o) for k, o in _cov.items()}
-    _fri = {n: (_obs[n + "_body"], _faces(_obs[n + "_body"])) for n in frames[0]["actors"] if n not in _who}
+    _fri = {n: (_obs[n + "_body"], _faces(_obs[n + "_body"])) for n in frames[0]["actors"] if n not in _who and not n.startswith("_")}      # "_spot2" = the point a camera looks at
     _dr = [o for o in DRUM.children_recursive if o.type == "MESH"] + ([DRUM] if DRUM.type == "MESH" else []) if DRUM else []
     _df = [_faces(o) for o in _dr]
     _deep = {}
@@ -243,7 +243,13 @@ if True:
                         _hit("drum / cover", _i + 1, len(_t.overlap(_pt)))
                     for n, v in _fv.items():
                         if n not in _rid and _box(v, _pv):
-                            _hit("%s / earth" % n, _i + 1, len(_BVH.FromPolygons(v.tolist(), _fri[n][1]).overlap(_pt)))
+                            _ov = _BVH.FromPolygons(v.tolist(), _fri[n][1]).overlap(_pt)
+                            _dp = 0.0                          # how deep: points of those faces under the earth's skin
+                            for j in {j for a, _ in _ov for j in _fri[n][1][a]}:
+                                c, nor, _, _ = _pt.find_nearest(tuple(v[j]))
+                                _dp = max(_dp, float(np.dot(np.array(c) - v[j], np.array(nor))))
+                            if _dp > 0.02:
+                                _hit("%s / earth" % n, _i + 1, len(_ov), round(_dp, 3))
                     _hit("piece under the grass", _i + 1, int((_pv[:, 2].min() < -0.35) and 1), round(float(_pv[:, 2].min()), 2))
             if _rid:
                 _dt_now = _dt

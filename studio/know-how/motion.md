@@ -207,3 +207,10 @@ One fact per line. Values are the ones that work today.
 - **Two tools at once**: never write plan.json while a check is loading it.
 - **Foot shadows on a hill need two tilts**: ahead AND across. With only the first, a friend standing sideways on the slope got a disc cut off by the grass (hillplay `feet_across`, 7th value of the baked feet).
 - **A glide past faces ends on whole faces**: two complete and the third fully out; stopping "a bit earlier" left two half faces.
+- **The first frame of a line may lie up to 0.04 s BEFORE its start** (words are not on whole frames): anything `at: 0` (curve, look, pose) is missing on that one frame and the body pops. Begin at -0.05 (walking_rock mkplan `PRE`).
+- **The kids jump lets go of the arms 0.6 s after the landing with 14 degrees left**: a `curve` on arms_raise takes them over on that frame (the arms run 2 frames behind: put the keys 0.083 s earlier).
+- **A small second bounce = `hop` with `"soft": true`**, not a low jump: the jump tucks the legs in one frame, so under 1 stud high the body pops half a stud. Hop + `curve` on root_x/root_y = a startled little hop back (better than `backwards`, whose feet slide).
+- **On the ridge keep runners within 1.6 studs of its middle line**: beside it the ground falls away, the feet slide 10-20 % and the steps flutter.
+- **Two friends listening to a big thing: put them behind it, camera in front, 15-36 degrees up**: both faces look over it at us. At its sides one of them always leaves the tall picture or shows the back.
+- **Across the path from the camera**: friends who watch somebody on the path stand on the far side, bodies turned to the lens, and only the head turns to them.
+- **"Sorry" reads with the body to the one who is asked, the face three quarters to the camera, hands together, and no `look_at`** (it turns the face away). Then a cut to the kind face.
