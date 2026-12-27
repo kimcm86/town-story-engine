@@ -1639,7 +1639,12 @@ def build_beat(plan, i, flow=True):
                 C.punch(c, at(sh["punch"]), sh.get("punch_amount", 0.13))
     else:
         _auto_shots(S, i, group, falls, walkers, reactions, dur)
+    if plan.p.get("lips"):                           # dialogue: mouths that follow the words (core/lipsync.py)
+        import lipsync
+        lipsync.before(plan, b, S, actors, at, T0)
     GS.finish(plan, b, i, S, actors, at)             # acting kit: eyes, blinks, listeners (only when asked for)
+    if plan.p.get("lips"):
+        lipsync.after(plan, b, S, actors, T0)
     return S
 
 
@@ -1661,7 +1666,8 @@ CAM_PRESETS = {
     "away": dict(),        # still camera behind the start: the friend runs away and gets small
 }
 CAM_WAIVE = {"toward": ("TINY", "EDGE"), "away": ("TINY", "EDGE", "BACK")}
-PARTS_BOX = {"feet": (0.0, 0.7, 2.6, 1.5), "hand": (2.2, 3.0, 2.2, 1.6), "face": (3.2, 5.6, 3.0, 2.4)}
+PARTS_BOX = {"feet": (0.0, 0.7, 2.6, 1.5), "hand": (2.2, 3.0, 2.2, 1.6), "face": (3.2, 5.6, 3.0, 2.4),
+             "talk": (2.2, 4.8, 3.0, 2.4)}       # talk: chin to brow of a kids friend, for a talking close-up (mouth in the middle)
 
 
 def _is_kids_cam(sh):
