@@ -28,7 +28,7 @@ HAPPY = [60, -40, 0, 0.03, -4, 1.0, 0.0, 1.0, 0.0, 0.0]         # blender/kids3d
 for n, a in fr["actors"].items():
     if a.get("act") and a.get("face"):
         a["face"] = "happy"
-        a["act"] = HAPPY + list(a["act"][10:])
+        a["act"] = HAPPY + list(a["act"][10:14])                 # (14 on: the talking mouth, core/lipsync.py)
         if len(a["act"]) > 10:
             a["act"][10] = 0.0                                   # no blink
 c = fr["cam"]

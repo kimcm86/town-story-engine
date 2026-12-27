@@ -135,6 +135,7 @@ class SmallMouth:
         at.layer_name = "Col"
         m.node_tree.links.new(at.outputs["Color"], bs.inputs["Base Color"])
         bs.inputs["Roughness"].default_value = 0.6
+        m.diffuse_color = (0.20, 0.01, 0.03, 1.0)                    # the grey video draws this one
         me.materials.append(m)
         self.ob = bpy.data.objects.new(cap.name.replace("mouthcap", "talkmouth"), me)
         cap.users_collection[0].objects.link(self.ob)
