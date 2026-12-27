@@ -221,3 +221,5 @@ One fact per line. Values are the ones that work today.
 - **A friend jumps down beside another who sits: `"spread": 0.4`** in the rock's `jumps` keeps the arms narrow on landing.
 - **Speakers live in one table** (walking_rock mkplan `SPEAK`): mouths, nods and faces come from it; every other time hangs on a word or on the length of the line.
 - **A face name that the models do not have ("shout") is drawn as a shut smile, without a warning**: `check` lists it now (motion_check `no_such_face`). A worried call = `worried_talk`; worried and silent = `concern`.
+- **A friend who looks at somebody beside the path**: for the close shot put the camera near the line of that look (line 17: az -8), eyes and half the head turn (`head` 0.5); from 40 degrees further round it was a pure profile.
+- **A close shot of the second friend next to a tall prop** (line 10): turn the camera to the other side until the drum leaves the picture, not closer.
