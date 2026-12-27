@@ -67,3 +67,17 @@
 - 썸네일과 올리기 글.
 
 참고: https://en.wikipedia.org/wiki/The_Gingerbread_Man , https://sites.pitt.edu/~dash/type2025.html , https://tedium.co/2020/12/25/xmas-gingerbread-history/ , https://kirkusreviews.com/book-reviews/kevin-lewis/the-runaway-pumpkin/print , https://penguinrandomhouse.com/books/309323/runaway-tomato-by-kim-cooley-reeder-illustrated-by-lincoln-agnew , https://www.pbs.org/video/sesame-street-cookie-crumby-pictures-jurassic-cookie , https://discover.salinapubliclibrary.org/Record/272145 , https://books.apple.com/ca/book/catch-that-cookie/id871580893 , https://rosenpublishing.com/node/93262
+
+# 추가 확인: 썸네일과 올리기 글 (2026-12-27)
+
+결론: **통과. 고칠 것 없음.** (실무 점검이며 법률 자문이 아님)
+
+| 항목 | 결과 | 이유 |
+|---|---|---|
+| 썸네일 (03-thumbnail.jpg) | 통과 | 멜로우와 큰 쿠키만 보임. 글자·상표 없음. 쿠키에 얼굴·팔다리 없음. 눈에 띄게 닮은 작품을 알아보지 못함 (그림 검색은 안 함) |
+| 제목 "The Giant Cookie Chase! 🍪" | 통과 | 검색에서 같은 제목을 찾지 못함. 가장 가까운 것은 Sesame Street "Jurassic Cookie"(소개 글에 "giant dino-cookie chase"). 제목도 이야기도 다름 |
+| 설명 | 통과 | 다른 작품 이름, 상표, 피하기로 한 말 없음. 나눠 먹는 이야기로 소개함 |
+| 태그 | 통과 | 일반 낱말과 우리 채널 이름뿐 |
+
+확인 못 함: YouTube 안 검색, 상표 등록 검색, 한국어·일본어 제목 검색.
+참고: https://www.pbs.org/video/sesame-street-cookie-crumby-pictures-jurassic-cookie
