@@ -80,6 +80,25 @@ for w in who:
     quiet = [f for f in range(N) if not any(ln["who"] == w and ln["t0"] * FPS - 4 <= f <= ln["t1"] * FPS + 5 for ln in lines)]
     print("  %-5s listening %d frames: mouth open in %d" % (w, len(quiet), sum(openv[w][f] > 0.15 for f in quiet)))
 
+# the same from the drawn picture: how much dark red mouth is really seen in each close-up
+for i, sg in enumerate(SEG):
+    f0, f1 = int(round(sg[1] * FPS)), int(round(sg[2] * FPS))
+    sp = [ln["who"] for ln in lines if sg[1] <= ln["t0"] + 0.13 < sg[2]]
+    fs = [os.path.join(clip, "segs", str(i), "frames", "%04d.png" % (k + 1)) for k in range(f1 - f0)]
+    if len(sp) != 1 or not all(map(os.path.exists, fs)):
+        continue
+    px = []
+    for p in fs:
+        c = np.asarray(Image.open(p).convert("RGB")).astype(int)
+        px.append(((c[..., 0] > 45) & (c[..., 0] < 130) & (c[..., 1] < 35) & (c[..., 2] < 60)).sum())
+    px = np.array(px, float)
+    res = {}
+    for s in range(-5, 6):
+        x, y = px[max(0, s):len(px) + min(0, s)], env[f0:f1][max(0, -s):len(px) - max(0, s)]
+        res[s] = float(np.corrcoef(x, y)[0, 1])
+    k = max(res, key=res.get)
+    print("  drawn mouth, shot %d (%s): best shift %+d frames (match %.2f; at 0: %.2f)  %s" % (i, sp[0], k, res[k], res[0], px.astype(int).tolist()))
+
 # the sheet: one picture per shape as it is in the film, the sound and the shape names under it
 fdir = os.path.join(clip, "frames")
 if not os.path.isdir(fdir):
@@ -101,7 +120,7 @@ for rr, w in enumerate(("sori", "pado")):
         if fs:
             f = fs[len(fs) // 2]
             x0, y0, q = CROP.get(w, [60, 380, 340])
-            im.paste(Image.open(os.path.join(fdir, "%04d.png" % (f + 1))).convert("RGB").crop((x0, y0, x0 + q, y0 + q)).resize((cell - 6, cell - 6)), (c * cell + 3, y))
+            im.paste(Image.open(os.path.join(clip, "segs", str(close), "frames", "%04d.png" % (f - f0 + 1))).convert("RGB").crop((x0, y0, x0 + q, y0 + q)).resize((cell - 6, cell - 6)), (c * cell + 3, y))
 y0 = 60 + 2 * (cell + 30)
 X = lambda t: 10 + t * (W - 20) / (N / FPS)
 mid = y0 + 60
