@@ -160,7 +160,7 @@ B(5, {"act": "sleep", "riders": {"sori": SIT, "pado": SIT}},
 # ================================================================== 6 They put their drum on the rock.
 B(6, {"act": "sleep", "riders": {"sori": {"arms": "hold"}, "pado": {"arms": "hold"}}},
   [F("sori", "happy"), F("pado", "happy"), LOOK("sori", "camera"), LOOK("pado", "camera"), CURVE("sori", 0, head_nod=[[0, 9], [0.9, 9], [1.3, 0]]), CURVE("pado", 0, head_nod=[[0, 6], [0.9, 6], [1.3, 0]])],
-  [sh(near(-0.25, 0.2, 3.9), "위에서 · 네 손이 북을 가운데에 내려놓는다", "손과 북이 주인공", az=0, el=26, size=HI(12.0), to_size=HI(11.2), cam="zoom_in")])
+  [sh(near(0.12, 0.2, 3.9), "위에서 · 네 손이 북을 가운데에 내려놓는다", "손과 북이 주인공", az=0, el=26, size=HI(12.8), to_size=HI(12.0), cam="zoom_in")])
 
 # ================================================================== 7 Wiggle, wiggle! The drum goes boom.
 B(7, {"act": "sleep"}, [],
