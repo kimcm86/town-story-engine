@@ -88,6 +88,9 @@ GAZE_SIGN = (-1.0, 1.0)     # eyeball turn in the head frame: (about z for "righ
 NO_BLINK = ("pop_joy", "big_joy")          # faces that hold the eyes open: no automatic blink on these frames
 
 
+TALK = 14                   # face values from here on (core/lipsync.py): 5 talk weights, the 5 mouth keys without them, weight of the resting face, teeth
+
+
 class FaceCtl:
     def __init__(self, name, obs, opts=None):
         self.name, self.obs = name, obs
@@ -95,7 +98,7 @@ class FaceCtl:
         self.lid_scale = (opts or {}).get("lid_scale", 1.0)    # deep-set eyes show a smaller cap: lid angles shrink
         self.hinge = (opts or {}).get("mouth") == "hinge"      # hinged jaw (tools/k3d_hinge.py): shut = "close" 1
         self.teeth = [ob for k, ob in obs.items() if k.startswith("tooth_")]   # rigid front teeth (sori): open mouth only
-        self.track = None
+        self.track = self.small = None
         self.eye0 = {}                                         # acting kit: rest turn of each eyeball (gaze)
         for sd in "LR":
             if "eye_" + sd in obs and "lidframe_" + sd in obs:
@@ -110,6 +113,9 @@ class FaceCtl:
         if act and any(act):
             base = [list(EXPR.get(f or "neutral", EXPR["neutral"])) for f in faces]
             self.track = [list(a) if a else b for a, b in zip(act, base)]
+            if any(a and len(a) > TALK for a in act):          # a talking film (plan key "lips"): small mouths of its own
+                import kids_talk
+                self.small = kids_talk.add(self.obs)
             return
         n = len(faces)
         tr = [list(EXPR.get(f or "neutral", EXPR["neutral"])) for f in faces]
@@ -181,16 +187,22 @@ class FaceCtl:
                 g = Euler((math.radians(v[12] * GAZE_SIGN[1]), 0.0, math.radians(v[11] * GAZE_SIGN[0])), "XYZ").to_quaternion()
                 o["eye_" + sd].rotation_euler = (ql.inverted() @ g @ ql @ q0).to_euler()
         kb = self.obs["body"].data.shape_keys.key_blocks
+        talk = v[TALK:] if len(v) > TALK and self.small else None      # (core/lipsync.py, kids_talk.py)
+        small = bool(talk and self.small.set(talk[:5], talk[5:10]))
+        if small:                                   # the shut face under it, as it was made
+            v = v[:5] + [1.0, 0.0, 0.0, 0.0, 0.0] + v[10:TALK]
         big = v[13] if len(v) > 13 and "big" in kb else 0.0     # acting kit: how much of the very big mouth shows (0..1)
         for kname, val in zip(KEYS, v[5:]):
             kb[kname].value = val * (1.0 - big) if big else val
         if "big" in kb:
             kb["big"].value = big
         if "yawn" in kb:                            # a friend with a yawn mouth of its own (duru_rock): the "yawn" face turns it fully on
-            kb["yawn"].value = max(0.0, min(1.0, v[6] / 0.9)) * max(0.0, min(1.0, v[9] / 0.35)) * max(0.0, 1.0 - v[5])
+            kb["yawn"].value = max(0.0, min(1.0, v[6] / 0.9)) * max(0.0, min(1.0, v[9] / 0.35)) * max(0.0, 1.0 - v[5]) * (talk[10] if talk else 1.0)
         if self.teeth:                              # teeth grow in as the mouth opens, gone while it is shut
             t = max(0.0, min(1.0, ((1.0 - v[5]) + v[6] - 0.25) / 0.25))
             t = t * t * (3 - 2 * t)
+            if talk:                                # talking: as long as the shape has room for behind the lip
+                t = t * talk[10] + talk[11]
             for ob in self.teeth:
                 ob.hide_render = t < 0.02
                 ob.scale = (max(t, 0.001),) * 3
@@ -210,7 +222,7 @@ class FaceCtl:
         ln = self.obs.get("mouthline")              # the drawn smile line: only while the mouth is shut
         if ln is not None:
             lk = ln.data.shape_keys.key_blocks
-            t = max(0.0, min(1.0, (v[5] - 0.7) / 0.28))
+            t = 0.0 if small else max(0.0, min(1.0, (v[5] - 0.7) / 0.28))
             lk["hide"].value = 1.0 - t * t * (3 - 2 * t)
             if big:                                 # the folded-away line still showed deep in the very big mouth, close by
                 ln.hide_render = True

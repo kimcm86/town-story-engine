@@ -32,6 +32,8 @@ SHAPES = {
     "OH": (0.05, 0.10, 0.00, 0.45, 0.70),     # oh: open and round
     "OO": (0.40, 0.00, 0.00, 0.50, 1.00),     # oo, w: small and round
 }
+OWN = ("OO", "OH", "F", "S", "EE")               # drawn as a small mouth of its own (blender/kids_talk.py); the numbers above serve the frames between
+TEETH = {"AH": 1.0, "EH": 0.75}       # front teeth (sori): only where there is room behind the lip
 OF = {}
 for _k, _v in dict(M="pbm", F="fv", S="tdnlszkgŋðθʃʒɹrɾʧʤT", EE="ij", EH="ɪeɛəɚɜᵻʌA", AH="aɑæɐIW", OH="oɔOY", OO="uʊwQ").items():
     for _c in _v:
@@ -226,14 +228,16 @@ def after(plan, b, S, actors, T0):
                 t0 = ln["words"][max(0, len(ln["words"]) - ln["text"].split("!")[-1].count(" "))][1] if "!" in ln["text"] else ln["t0"]
                 ask.append((t0 - T0, e - T0 + 0.25))
 
-        def act(t, old=a.act_fn, tr=tr, ask=ask):
+        say = [(ln["t0"] - T0 - 0.2, ln.get("end", ln["t1"]) - T0 + 0.45) for ln in mine]
+
+        def act(t, old=a.act_fn, tr=tr, ask=ask, say=say):
             v = old(t)
             x = t * FPS
 
             def val(i):
                 k, g = tr[max(0, min(len(tr) - 1, i))]
-                if k == "rest":
-                    return v[5:10]
+                if k == "rest":                                   # a pause in the line: shut, also when the plan gave him a talking face
+                    return [1.0, 0.0, v[7], v[8], 0.0] if any(p <= t <= q for p, q in say) else v[5:10]
                 c, wd, sm, sd, o = SHAPES[k]
                 return [1 - (1 - c) * g, wd * g, sm, sd, o]
             i = int(math.floor(x + 1e-6))
@@ -243,6 +247,18 @@ def after(plan, b, S, actors, T0):
             if tr[max(0, min(len(tr) - 1, i))][0] == "M":            # the lips really meet
                 m = list(SHAPES["M"])
             v[5:10] = [round(q, 3) for q in m]
+            # how much of each small shape, what is left for the face keys, how much of it is the resting face, teeth
+            own, left, rest, teeth = [0.0] * 5, [0.0] * 5, 0.0, 0.0
+            press = tr[max(0, min(len(tr) - 1, i))][0] == "M"
+            for j, q in ((0, 1.0),) if press else ((-1, 0.22), (0, 0.56), (1, 0.22)):
+                k, _ = tr[max(0, min(len(tr) - 1, i + j))]
+                if k in OWN:
+                    own[OWN.index(k)] += q
+                else:
+                    left = [p + q * r for p, r in zip(left, val(i + j))]
+                rest += q if k == "rest" else 0.0
+                teeth += q * TEETH.get(k, 0.0)
+            v += [0.0] * (14 - len(v)) + [round(q, 3) for q in own + left + [rest, teeth]]
             up = max([_bump(t, p, q, 0.18, 0.3) for p, q in ask] or [0.0])
             v[3] += 0.055 * up
             v[4] += -5.0 * up
