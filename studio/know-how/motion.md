@@ -214,3 +214,10 @@ One fact per line. Values are the ones that work today.
 - **Two friends listening to a big thing: put them behind it, camera in front, 15-36 degrees up**: both faces look over it at us. At its sides one of them always leaves the tall picture or shows the back.
 - **Across the path from the camera**: friends who watch somebody on the path stand on the far side, bodies turned to the lens, and only the head turns to them.
 - **"Sorry" reads with the body to the one who is asked, the face three quarters to the camera, hands together, and no `look_at`** (it turns the face away). Then a cut to the kind face.
+- **An ear on something: bend SIDEWAYS** (torso_roll 26, torso_pitch 10, head_tilt 24, all to the side of the thing). A bend to the front is not seen from the front: 32 degrees looked like standing. For the close shot stand beside the thing, camera 22 degrees to that side; the second friend 3.5 studs further back.
+- **Two `face` verbs of one friend at the same moment: only one is seen**, the later name in the alphabet ("wide" beat "talk", so the asking friend kept the mouth still). `check` finds it now (motion_check `two_faces`).
+- **Something lands on a word: count back from the landing**, not forward from the throw (rock act `"throws": [["L7w5", high, air]]`): the top of the flight falls on the word before.
+- **Both arms reach forward while running**: arms_swing at most 56. Over 57 the engine turns the lift into arms out to the sides. Go there in two poses (first elbows bent 62 at swing 36, then straight), or the elbow snaps from the run to the reach in one frame.
+- **A friend jumps down beside another who sits: `"spread": 0.4`** in the rock's `jumps` keeps the arms narrow on landing.
+- **Speakers live in one table** (walking_rock mkplan `SPEAK`): mouths, nods and faces come from it; every other time hangs on a word or on the length of the line.
+- **A face name that the models do not have ("shout") is drawn as a shut smile, without a warning**: `check` lists it now (motion_check `no_such_face`). A worried call = `worried_talk`; worried and silent = `concern`.

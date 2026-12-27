@@ -878,7 +878,9 @@
      "do": "look_at",
      "target": "prop:rock",
      "at": 0.5,
-     "until": 0.9
+     "until": 0.9,
+     "head": 0.25,
+     "body": 0.0
     },
     {
      "who": "sori",
@@ -890,10 +892,8 @@
     {
      "who": "pado",
      "do": "look_at",
-     "target": "sori",
+     "target": "camera",
      "at": 0.95,
-     "head": 0.25,
-     "body": 0.0,
      "until": 2.53
     },
     {
@@ -914,7 +914,7 @@
      "at": 0,
      "on": {
       "near": [
-       -0.1,
+       0.3,
        0.0
       ],
       "z": -0.1
@@ -925,10 +925,10 @@
      "ko": "바위 옆면 · 땅 가까이",
      "why": "흔들리는 바위와 풀, 달랑이는 발",
      "face_y": 0.5,
-     "az": -24,
-     "el": 1,
-     "size": 0.4556,
-     "to_size": 0.4956
+     "az": -38,
+     "el": -2,
+     "size": 0.4094,
+     "to_size": 0.4414
     }
    ]
   },
@@ -1751,15 +1751,15 @@
         0
        ],
        [
-        1.425,
+        1.4666,
         0
        ],
        [
-        1.4667,
+        1.5083,
         14
        ],
        [
-        1.79,
+        1.925,
         8
        ]
       ],
@@ -1818,15 +1818,15 @@
         0
        ],
        [
-        1.4667,
+        1.5083,
         0
        ],
        [
-        1.5084,
+        1.55,
         14
        ],
        [
-        1.79,
+        1.9667,
         8
        ]
       ],
@@ -1892,7 +1892,7 @@
      "at": 0,
      "on": {
       "near": [
-       0.12,
+       0.18,
        -1.0
       ],
       "z": -1.3
@@ -1905,8 +1905,8 @@
      "face_y": 0.5,
      "az": 5,
      "el": 36,
-     "size": 0.2522,
-     "to_size": 0.2716
+     "size": 0.25,
+     "to_size": 0.2592
     }
    ]
   },
@@ -2383,31 +2383,31 @@
     {
      "who": "sori",
      "do": "face",
-     "face": "shout",
+     "face": "worried_talk",
      "at": 0.0
     },
     {
      "who": "sori",
      "do": "face",
-     "face": "worried_open",
+     "face": "concern",
      "at": 0.78
     },
     {
      "who": "pado",
      "do": "face",
-     "face": "worried_open",
+     "face": "concern",
      "at": 0
     },
     {
      "who": "pado",
      "do": "face",
-     "face": "shout",
+     "face": "worried_talk",
      "at": 0.79
     },
     {
      "who": "pado",
      "do": "face",
-     "face": "worried_open",
+     "face": "concern",
      "at": 1.49
     },
     {
@@ -2568,9 +2568,10 @@
      "az": 15,
      "el": 7,
      "size": 0.3924,
+     "to_size": 0.3576,
      "to_on": {
       "near": [
-       -5.5,
+       -5.25,
        -7.5
       ]
      },
@@ -2592,12 +2593,12 @@
     "near": {
      "sori": [
       1.0,
-      -6.0,
+      -6.3,
       0
      ],
      "pado": [
       -1.2,
-      -8.2,
+      -8.4,
       0
      ]
     }
@@ -2606,13 +2607,13 @@
     {
      "who": "sori",
      "do": "face",
-     "face": "worried_open",
+     "face": "concern",
      "at": 0
     },
     {
      "who": "pado",
      "do": "face",
-     "face": "worried_open",
+     "face": "concern",
      "at": 0
     },
     {
@@ -2625,7 +2626,7 @@
       ]
      },
      "at": -0.05,
-     "speed": 2.6,
+     "speed": 2.2,
      "from": "moving",
      "through": true
     },
@@ -2639,7 +2640,7 @@
       ]
      },
      "at": -0.05,
-     "speed": 2.6,
+     "speed": 2.2,
      "from": "moving",
      "through": true
     },
@@ -2734,13 +2735,13 @@
     "act": "wake",
     "near": {
      "sori": [
-      0.6,
-      -5.0,
+      0.9,
+      -4.9,
       0
      ],
      "pado": [
-      -2.0,
-      -5.6,
+      -2.4,
+      -5.5,
       -10
      ]
     }
