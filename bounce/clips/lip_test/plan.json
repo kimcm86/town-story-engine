@@ -1,0 +1,352 @@
+{
+ "title": "Dialogue test",
+ "avatars": "assets/avatars_film4",
+ "lips": "lips.json",
+ "cast": {
+  "sori": "sori",
+  "pado": "pado",
+  "duru": "duru_rock"
+ },
+ "heights": true,
+ "acting": true,
+ "motion": "smooth",
+ "kids_look": "toon3d",
+ "look": "toon3d",
+ "arm_table": true,
+ "rocks": {
+  "sleep": {
+   "kind": "rock",
+   "at": [
+    2,
+    3,
+    0
+   ],
+   "wiggles": [
+    [
+     5.42,
+     7
+    ]
+   ]
+  }
+ },
+ "beats": [
+  {
+   "text": "Pado! Did you move?",
+   "set": "kids_hill_rock",
+   "life": [
+    0,
+    0
+   ],
+   "ground": "hill",
+   "place": {},
+   "do": [
+    {
+     "who": "sori",
+     "do": "face",
+     "face": "happy",
+     "at": 0
+    },
+    {
+     "who": "pado",
+     "do": "face",
+     "face": "happy",
+     "at": 0
+    },
+    {
+     "who": "sori",
+     "do": "look_at",
+     "target": "pado",
+     "at": 0
+    },
+    {
+     "who": "pado",
+     "do": "look_at",
+     "target": "sori",
+     "at": 0,
+     "head": 0.3
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": "sori",
+     "part": "talk",
+     "cam": "hold",
+     "size": 0.4,
+     "to_size": 0.43,
+     "az": -4,
+     "world_az": true
+    }
+   ],
+   "rock": {
+    "act": "sleep",
+    "drum": false,
+    "riders": {
+     "sori": {
+      "arms": "free"
+     },
+     "pado": {
+      "arms": "free"
+     }
+    }
+   },
+   "speech": {
+    "hands": [
+     {
+      "who": "sori",
+      "at": "w1-0.1",
+      "until": "w3+0.35",
+      "left": [
+       62,
+       18,
+       -10,
+       48
+      ]
+     }
+    ],
+    "loose": [
+     "sori",
+     "pado"
+    ]
+   }
+  },
+  {
+   "text": "No! Was that you?",
+   "set": "kids_hill_rock",
+   "life": [
+    0,
+    0
+   ],
+   "ground": "hill",
+   "place": {},
+   "do": [
+    {
+     "who": "pado",
+     "do": "face",
+     "face": "wide",
+     "at": 0
+    },
+    {
+     "who": "sori",
+     "do": "face",
+     "face": "happy",
+     "at": 0
+    },
+    {
+     "who": "pado",
+     "do": "look_at",
+     "target": "sori",
+     "at": 0,
+     "head": 0.3
+    },
+    {
+     "who": "sori",
+     "do": "look_at",
+     "target": "pado",
+     "at": 0
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": "pado",
+     "part": "talk",
+     "cam": "hold",
+     "size": 0.4,
+     "to_size": 0.43,
+     "az": 30,
+     "world_az": true
+    }
+   ],
+   "rock": {
+    "act": "sleep",
+    "drum": false,
+    "riders": {
+     "sori": {
+      "arms": "free"
+     },
+     "pado": {
+      "arms": "free"
+     }
+    }
+   },
+   "speech": {
+    "hands": [
+     {
+      "who": "pado",
+      "at": "w1-0.1",
+      "until": "w3+0.3",
+      "left": [
+       60,
+       14,
+       -10,
+       46
+      ]
+     }
+    ],
+    "loose": [
+     "sori",
+     "pado"
+    ]
+   }
+  },
+  {
+   "text": "No, not me! Then who was it?",
+   "set": "kids_hill_rock",
+   "life": [
+    0,
+    0
+   ],
+   "ground": "hill",
+   "place": {},
+   "do": [
+    {
+     "who": "sori",
+     "do": "face",
+     "face": "wide",
+     "at": 0
+    },
+    {
+     "who": "pado",
+     "do": "face",
+     "face": "happy",
+     "at": 0
+    },
+    {
+     "who": "pado",
+     "do": "face",
+     "face": "wide",
+     "at": "w3-0.1"
+    },
+    {
+     "who": "sori",
+     "do": "look_at",
+     "target": "pado",
+     "at": 0
+    },
+    {
+     "who": "pado",
+     "do": "look_at",
+     "target": "sori",
+     "at": 0,
+     "head": 0.3
+    },
+    {
+     "who": "sori",
+     "do": "look_at",
+     "target": {
+      "right": 6,
+      "up": -38
+     },
+     "at": 2.62,
+     "head": 0.6
+    },
+    {
+     "who": "pado",
+     "do": "look_at",
+     "target": {
+      "right": -6,
+      "up": -38
+     },
+     "at": 2.72,
+     "head": 0.6
+    },
+    {
+     "who": "sori",
+     "do": "face",
+     "face": "wide",
+     "at": 2.6
+    },
+    {
+     "who": "pado",
+     "do": "face",
+     "face": "wide",
+     "at": 2.7
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": [
+      "sori",
+      "pado"
+     ],
+     "cam": "hold",
+     "size": 0.8,
+     "to_size": 0.88,
+     "az": 10,
+     "world_az": true
+    }
+   ],
+   "rock": {
+    "act": "sleep",
+    "drum": false,
+    "riders": {
+     "sori": {
+      "arms": "free"
+     },
+     "pado": {
+      "arms": "free",
+      "seat": {
+       "head": [
+        -32,
+        0,
+        4
+       ]
+      }
+     }
+    }
+   },
+   "speech": {
+    "hands": [
+     {
+      "who": "sori",
+      "at": "w0+0.1",
+      "until": "w2+0.3",
+      "left": [
+       48,
+       10,
+       35,
+       100
+      ]
+     },
+     {
+      "who": "pado",
+      "at": "w3-0.1",
+      "until": "w6+0.2",
+      "right": [
+       45,
+       34,
+       -20,
+       62
+      ],
+      "left": [
+       45,
+       34,
+       -20,
+       62
+      ]
+     }
+    ],
+    "loose": [
+     "sori",
+     "pado"
+    ],
+    "lean": [
+     {
+      "who": "sori",
+      "at": 2.65,
+      "until": 9,
+      "pitch": 9
+     },
+     {
+      "who": "pado",
+      "at": 2.75,
+      "until": 9,
+      "pitch": 9
+     }
+    ]
+   }
+  }
+ ]
+}
