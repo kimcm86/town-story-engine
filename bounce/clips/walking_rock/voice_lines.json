@@ -12,7 +12,7 @@
   {"id": "07", "line": 7, "who": "narrator", "text": "Wiggle, wiggle... boom!", "voice": "af_heart", "speed": 1.0, "db": -20, "gap": 0.25},
   {"id": "08a", "line": 8, "who": "pado", "text": "Was that you?", "take": "mixp/08a_pado_21.wav", "db": -23, "gap": 0.72},
   {"id": "08b", "line": 8, "who": "sori", "text": "No! Not me!", "take": "mix/08b_sori_1.wav", "db": -19, "gap": 0.06, "max_pause": 0.16},
-  {"id": "09", "line": 9, "who": "sori", "text": "Shh... listen.", "take": "mix/09_sori_3.wav", "db": -27, "gap": 0.5, "max_pause": 0.32},
+  {"id": "09", "line": 8, "to_next": 1, "who": "sori", "text": "Shh... listen.", "take": "mix/09_sori_3.wav", "db": -27, "gap": 0.6, "max_pause": 0.32},
   {"id": "10a", "line": 10, "who": "narrator", "text": "Snore... snore...", "voice": "af_heart", "speed": 1.0, "db": -21, "gap": 0.7},
   {"id": "10b", "line": 10, "who": "pado", "text": "Um... do rocks snore?", "take": "mixp/10_pado_32.wav", "db": -23, "gap": 0.3},
   {"id": "11", "line": 11, "who": "narrator", "text": "Wiggle, wiggle, wiggle! The rock stands up!", "voice": "af_heart", "speed": 1.0, "db": -20, "gap": 0.25},

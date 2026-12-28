@@ -7,6 +7,7 @@
   {"id": "04", "line": 4, "who": "narrator", "text": "...", "voice": "af_heart", "speed": 1.0, "db": -20, "gap": 0.28}                   made here by Kokoro
   gap = silence before the line (negative: talks over the friend). db = how loud it feels (rms of its loud parts), as acted: never levelled to one value.
   spoken = the words as really said, when more is heard than the caption shows (a laugh: "Hehe!"). max_pause = a pause inside the take is cut to this.
+  to_next = so many of its last words already belong to the next beat (a cut in the middle of a line).
   off = why the line is left out for now. "line" = the beat of the plan it belongs to.
 Any line may be exchanged alone: change its take, run again.
 Writes audio/lines/<id>.wav (each line as used), audio/vo.wav (48 kHz), script.txt, timings.json (all words), lips.json (friends only: a narrator
@@ -100,13 +101,17 @@ def main(clip):
         assert len(w) <= len(s["words"]), "words of line " + ln["id"]
         words += w
         times += [q[1:] for q in s["words"][:len(w)]]
-        said.setdefault(ln["line"], []).append(ln["text"] if ln["who"] == "narrator" else '"%s"' % ln["text"])
+        t = (ln["text"] if ln["who"] == "narrator" else '"%s"' % ln["text"]).split()
+        k = len(t) - ln.get("to_next", 0)
+        for n, part in ((ln["line"], t[:k]), (ln["line"] + 1, t[k:])):
+            if part:
+                said.setdefault(n, []).append(" ".join(part))
     for i in range(len(times) - 1):                                     # one caption at a time, also when two friends overlap
         times[i][1] = min(times[i][1], times[i + 1][0])
     script = " ".join(" ".join(said[n]) for n in sorted(said))
     dur = round(len(out) / R, 3)
     open(os.path.join(clip, "script.txt"), "w", encoding="utf8").write(script)
-    json.dump(dict(words=script.split(), times=times, duration=dur), open(os.path.join(clip, "timings.json"), "w"), indent=0)
+    json.dump(dict(words=script.split(), times=times, duration=dur, lines=[" ".join(said[n]) for n in sorted(said)]), open(os.path.join(clip, "timings.json"), "w"), indent=0)
     json.dump([s for s in S if s["who"] != "narrator"], open(os.path.join(clip, "lips.json"), "w"), indent=1, ensure_ascii=False)
     print("\nid   who       from   until  before  dB   sure  words")
     end = 0.0

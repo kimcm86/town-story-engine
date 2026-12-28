@@ -399,15 +399,19 @@
      "pose": {
       "arms.swing": [
        18,
-       30
+       40
       ],
       "arms.raise": [
        10,
-       52
+       48
+      ],
+      "arms.twist": [
+       0,
+       -20
       ],
       "arms.elbow": [
        28,
-       20
+       5
       ]
      },
      "at": 1.6400000000000001,
@@ -420,20 +424,24 @@
      "pose": {
       "arms.swing": [
        18,
-       30
+       36
       ],
       "arms.raise": [
        10,
-       52
+       30
+      ],
+      "arms.twist": [
+       0,
+       20
       ],
       "arms.elbow": [
        28,
-       78
+       66
       ]
      },
      "at": 1.92,
      "keep": true,
-     "dur": 0.19
+     "dur": 0.22
     },
     {
      "who": "sori",
@@ -441,20 +449,24 @@
      "pose": {
       "arms.swing": [
        18,
-       30
+       40
       ],
       "arms.raise": [
        10,
-       52
+       48
+      ],
+      "arms.twist": [
+       0,
+       -20
       ],
       "arms.elbow": [
        28,
-       24
+       5
       ]
      },
-     "at": 2.11,
+     "at": 2.14,
      "keep": true,
-     "dur": 0.19
+     "dur": 0.22
     },
     {
      "who": "sori",
@@ -462,20 +474,24 @@
      "pose": {
       "arms.swing": [
        18,
-       30
+       36
       ],
       "arms.raise": [
        10,
-       52
+       30
+      ],
+      "arms.twist": [
+       0,
+       20
       ],
       "arms.elbow": [
        28,
-       78
+       66
       ]
      },
-     "at": 2.3,
+     "at": 2.36,
      "keep": true,
-     "dur": 0.19
+     "dur": 0.22
     },
     {
      "who": "sori",
@@ -483,20 +499,24 @@
      "pose": {
       "arms.swing": [
        18,
-       30
+       40
       ],
       "arms.raise": [
        10,
-       52
+       48
+      ],
+      "arms.twist": [
+       0,
+       -20
       ],
       "arms.elbow": [
        28,
-       24
+       5
       ]
      },
-     "at": 2.49,
+     "at": 2.58,
      "keep": true,
-     "dur": 0.19
+     "dur": 0.22
     },
     {
      "who": "sori",
@@ -504,20 +524,24 @@
      "pose": {
       "arms.swing": [
        18,
-       30
+       36
       ],
       "arms.raise": [
        10,
-       52
+       30
+      ],
+      "arms.twist": [
+       0,
+       20
       ],
       "arms.elbow": [
        28,
-       78
+       66
       ]
      },
-     "at": 2.68,
+     "at": 2.8,
      "keep": true,
-     "dur": 0.19
+     "dur": 0.22
     },
     {
      "who": "sori",
@@ -1209,7 +1233,7 @@
    "still_ok": true
   },
   {
-   "text": "\"Was that you?\" \"No! Not me!\"",
+   "text": "\"Was that you?\" \"No! Not me!\" \"Shh...",
    "set": "kids_hill_rock",
    "life": [
     0,
@@ -1221,7 +1245,7 @@
     "act": "sleep",
     "riders": {
      "sori": {
-      "arms": "rest"
+      "arms": "free"
      },
      "pado": {
       "arms": "rest"
@@ -1260,11 +1284,23 @@
      "at": 2.172
     },
     {
+     "who": "sori",
+     "do": "face",
+     "face": "wide",
+     "at": 2.926
+    },
+    {
+     "who": "sori",
+     "do": "face",
+     "face": "wide",
+     "at": 3.496
+    },
+    {
      "who": "pado",
      "do": "look_at",
      "target": "sori",
      "at": -0.05,
-     "until": 2.172,
+     "until": 2.1620000000000004,
      "head": 0.45,
      "body": 0.2
     },
@@ -1273,7 +1309,7 @@
      "do": "look_at",
      "target": "pado",
      "at": 0.2,
-     "until": 2.172,
+     "until": 2.1620000000000004,
      "head": 0.45,
      "body": 0.2
     },
@@ -1281,19 +1317,77 @@
      "who": "pado",
      "do": "look_at",
      "target": "prop:drum",
-     "at": 2.272,
-     "head": 0.8,
+     "at": 2.262,
+     "head": 0.9,
      "body": 0.0,
-     "until": 3.83
+     "until": 4.86
     },
     {
      "who": "sori",
      "do": "look_at",
      "target": "prop:drum",
-     "at": 2.222,
-     "head": 0.8,
-     "body": 0.0,
-     "until": 3.83
+     "at": 2.212,
+     "until": 2.566,
+     "head": 0.9,
+     "body": 0.0
+    },
+    {
+     "who": "sori",
+     "do": "look_at",
+     "target": "camera",
+     "at": 2.586,
+     "until": 4.86
+    },
+    {
+     "who": "pado",
+     "do": "hide",
+     "at": 2.786
+    },
+    {
+     "who": "sori",
+     "do": "pose",
+     "pose": {
+      "arms.swing": [
+       20,
+       20
+      ],
+      "arms.raise": [
+       8,
+       8
+      ],
+      "arms.elbow": [
+       28,
+       28
+      ]
+     },
+     "at": -0.05,
+     "keep": true,
+     "dur": 0.22
+    },
+    {
+     "who": "sori",
+     "do": "pose",
+     "pose": {
+      "arms.swing": [
+       20,
+       55
+      ],
+      "arms.raise": [
+       8,
+       36
+      ],
+      "arms.twist": [
+       0,
+       12
+      ],
+      "arms.elbow": [
+       28,
+       58
+      ]
+     },
+     "at": 2.666,
+     "keep": true,
+     "dur": 0.28
     },
     {
      "who": "sori",
@@ -1323,6 +1417,56 @@
        ],
        [
         1.472,
+        0
+       ]
+      ]
+     }
+    },
+    {
+     "who": "pado",
+     "do": "curve",
+     "at": -0.05,
+     "ch": {
+      "head.nod": [
+       [
+        0,
+        0
+       ],
+       [
+        2.312,
+        0
+       ],
+       [
+        2.712,
+        8
+       ]
+      ]
+     }
+    },
+    {
+     "who": "sori",
+     "do": "curve",
+     "at": -0.05,
+     "ch": {
+      "head.nod": [
+       [
+        0,
+        0
+       ],
+       [
+        2.262,
+        0
+       ],
+       [
+        2.642,
+        8
+       ],
+       [
+        2.636,
+        8
+       ],
+       [
+        2.856,
         0
        ]
       ]
@@ -1442,13 +1586,13 @@
      "who": "pado",
      "do": "eyes_open",
      "at": 0,
-     "until": 3.8260000000000005
+     "until": 4.855999999999998
     },
     {
      "who": "sori",
      "do": "eyes_open",
      "at": 0,
-     "until": 3.8260000000000005
+     "until": 4.855999999999998
     }
    ],
    "shots": [
@@ -1471,11 +1615,31 @@
      "el": 3,
      "size": 0.5045,
      "to_size": 0.5433
+    },
+    {
+     "at": 2.806,
+     "on": {
+      "near": [
+       -1.75,
+       -0.4
+      ],
+      "z": 0.2
+     },
+     "world_az": true,
+     "cam": "zoom_in",
+     "name": "S10",
+     "ko": "소리 얼굴 아주 가까이 · 앞 옆 20도",
+     "why": "쉿! 손가락 하나, 우리에게",
+     "face_y": 0.5,
+     "az": 20,
+     "el": 2,
+     "size": 0.9417,
+     "to_size": 1.0273
     }
    ]
   },
   {
-   "text": "\"Shh... listen.\"",
+   "text": "listen.\"",
    "set": "kids_hill_rock",
    "life": [
     0,
@@ -1500,7 +1664,7 @@
     "jumps": [
      {
       "who": "sori",
-      "at": -0.72,
+      "at": -0.786,
       "to": {
        "near": [
         -3.5,
@@ -1511,7 +1675,7 @@
      },
      {
       "who": "pado",
-      "at": -0.62,
+      "at": -0.673,
       "to": {
        "near": [
         2.85,
@@ -1531,7 +1695,13 @@
      "who": "sori",
      "do": "face",
      "face": "wide",
-     "at": 0
+     "at": 0.0
+    },
+    {
+     "who": "sori",
+     "do": "face",
+     "face": "wide",
+     "at": 0.42
     },
     {
      "who": "pado",
@@ -1544,56 +1714,14 @@
      "do": "turn",
      "yaw": 6,
      "at": 0.0,
-     "dur": 0.3
+     "dur": 0.2
     },
     {
      "who": "pado",
      "do": "turn",
      "yaw": -6,
      "at": 0.0,
-     "dur": 0.3
-    },
-    {
-     "who": "sori",
-     "do": "pose",
-     "pose": {
-      "arms.swing": [
-       8,
-       46
-      ],
-      "arms.raise": [
-       8,
-       20
-      ],
-      "arms.elbow": [
-       20,
-       112
-      ]
-     },
-     "at": 0.12,
-     "keep": true,
-     "dur": 0.22
-    },
-    {
-     "who": "sori",
-     "do": "pose",
-     "pose": {
-      "arms.swing": [
-       10,
-       8
-      ],
-      "arms.raise": [
-       8,
-       8
-      ],
-      "arms.elbow": [
-       20,
-       20
-      ]
-     },
-     "at": 0.8700000000000001,
-     "keep": true,
-     "dur": 0.3
+     "dur": 0.2
     },
     {
      "who": "sori",
@@ -1606,11 +1734,11 @@
         0
        ],
        [
-        0.92,
+        0.25,
         0
        ],
        [
-        1.32,
+        0.65,
         26
        ]
       ],
@@ -1620,11 +1748,11 @@
         0
        ],
        [
-        0.92,
+        0.25,
         0
        ],
        [
-        1.32,
+        0.65,
         10
        ]
       ],
@@ -1634,11 +1762,11 @@
         0
        ],
        [
-        0.92,
+        0.25,
         0
        ],
        [
-        1.32,
+        0.65,
         24
        ]
       ]
@@ -1655,11 +1783,11 @@
         0
        ],
        [
-        1.02,
+        0.33,
         0
        ],
        [
-        1.42,
+        0.73,
         -26
        ]
       ],
@@ -1669,11 +1797,11 @@
         0
        ],
        [
-        1.02,
+        0.33,
         0
        ],
        [
-        1.42,
+        0.73,
         10
        ]
       ],
@@ -1683,11 +1811,11 @@
         0
        ],
        [
-        1.02,
+        0.33,
         0
        ],
        [
-        1.42,
+        0.73,
         -24
        ]
       ]
@@ -1697,13 +1825,13 @@
      "who": "pado",
      "do": "eyes_open",
      "at": 0,
-     "until": 3.1019999999999968
+     "until": 2.1720000000000006
     },
     {
      "who": "sori",
      "do": "eyes_open",
      "at": 0,
-     "until": 3.1019999999999968
+     "until": 2.1720000000000006
     }
    ],
    "shots": [
@@ -1711,21 +1839,21 @@
      "at": 0,
      "on": {
       "near": [
-       0.18,
+       -0.3,
        -1.0
       ],
       "z": -1.3
      },
      "world_az": true,
      "cam": "zoom_in",
-     "name": "S10",
+     "name": "S11",
      "ko": "위에서 비스듬히 · 바위 뒤로 뛰어내려 바위에 귀를 댄다",
      "why": "무엇을 듣는지 궁금하다",
      "face_y": 0.5,
      "az": 5,
      "el": 36,
-     "size": 0.25,
-     "to_size": 0.2592
+     "size": 0.2374,
+     "to_size": 0.2457
     }
    ]
   },
@@ -1761,26 +1889,14 @@
     {
      "who": "sori",
      "do": "face",
-     "face": "happy",
+     "face": "wide",
      "at": 0
     },
     {
      "who": "pado",
      "do": "face",
-     "face": "happy",
+     "face": "wide",
      "at": 0
-    },
-    {
-     "who": "sori",
-     "do": "face",
-     "face": "wide",
-     "at": 0.35
-    },
-    {
-     "who": "pado",
-     "do": "face",
-     "face": "wide",
-     "at": 0.5
     },
     {
      "who": "pado",
@@ -1931,7 +2047,7 @@
      },
      "world_az": true,
      "cam": "zoom_in",
-     "name": "S11",
+     "name": "S12",
      "ko": "바위 옆 가까이 · 거의 눈높이",
      "why": "바위가 숨을 쉰다",
      "face_y": 0.5,
@@ -1951,7 +2067,7 @@
      },
      "world_az": true,
      "cam": "zoom_in",
-     "name": "S12",
+     "name": "S13",
      "ko": "파도 얼굴 가까이",
      "why": "바위가 코를 골아?",
      "face_y": 0.5,
@@ -2027,6 +2143,11 @@
     },
     {
      "who": "sori",
+     "do": "hide",
+     "at": 2.75
+    },
+    {
+     "who": "sori",
      "do": "hop",
      "at": 0.5,
      "soft": true,
@@ -2067,6 +2188,11 @@
        ]
       ]
      }
+    },
+    {
+     "who": "pado",
+     "do": "hide",
+     "at": 2.75
     },
     {
      "who": "pado",
@@ -2136,7 +2262,7 @@
      },
      "world_az": true,
      "cam": "hold",
-     "name": "S13",
+     "name": "S14",
      "ko": "넓게 · 땅 가까이",
      "why": "바위 전체가 땅에서 일어난다. 발이 나온다",
      "face_y": 0.5,
@@ -2155,7 +2281,7 @@
      },
      "world_az": true,
      "cam": "hold",
-     "name": "S14",
+     "name": "S15",
      "ko": "아주 가까이 · 땅 높이에서 네 발",
      "why": "바위에 발이 있다! 끝에 한 걸음 나간다",
      "face_y": 0.5,
@@ -2190,7 +2316,7 @@
      },
      "world_az": true,
      "cam": "hold",
-     "name": "S14",
+     "name": "S15",
      "ko": "아주 가까이 · 땅 높이에서 네 발",
      "why": "바위에 발이 있다! 끝에 한 걸음 나간다",
      "face_y": 0.5,
@@ -2407,18 +2533,18 @@
      },
      "world_az": true,
      "cam": "track",
-     "name": "S16",
+     "name": "S17",
      "ko": "앞에서 낮게 · 두 친구가 팔을 뻗고 우리 쪽으로 달려온다",
      "why": "부르는 두 얼굴, 발까지 다 보인다",
      "face_y": 0.5,
      "az": 15,
      "el": 7,
      "size": 0.3924,
-     "to_size": 0.3576,
+     "to_size": 0.3818,
      "to_on": {
       "near": [
-       -5.25,
-       -7.5
+       -5.3,
+       -3.2
       ]
      },
      "over": 2.129999999999998
@@ -2518,13 +2644,13 @@
      "who": "pado",
      "do": "eyes_open",
      "at": 0,
-     "until": 3.7290000000000063
+     "until": 3.728999999999999
     },
     {
      "who": "sori",
      "do": "eyes_open",
      "at": 0,
-     "until": 3.7290000000000063
+     "until": 3.728999999999999
     }
    ],
    "shots": [
@@ -2539,7 +2665,7 @@
      },
      "world_az": true,
      "cam": "hold",
-     "name": "S17",
+     "name": "S18",
      "ko": "옆에서 넓게 · 바위를 따라간다",
      "why": "쿵 쿵 쿵 걸어가는 바위, 튀는 북, 쫓아가는 둘",
      "face_y": 0.5,
@@ -2558,7 +2684,7 @@
      },
      "world_az": true,
      "cam": "hold",
-     "name": "S18",
+     "name": "S19",
      "ko": "바위만 · 낮게 가까이, 앞 옆 30도",
      "why": "크게 부풀었다 꺼진다: 바위가 하품을 한다",
      "face_y": 0.5,
@@ -2718,7 +2844,7 @@
      },
      "world_az": true,
      "cam": "zoom_in",
-     "name": "S19",
+     "name": "S20",
      "ko": "앞 옆 37도 · 퐁! 먼지 속에서 졸린 머리가 나온다",
      "why": "감은 눈, 그리고 하품: 바위가 친구였다",
      "face_y": 0.5,
@@ -2756,7 +2882,7 @@
      "on": "duru",
      "world_az": true,
      "cam": "hold",
-     "name": "S20",
+     "name": "S21",
      "ko": "두루 가까이 · 앞, 조금 낮게",
      "why": "하품 끝, 졸린 눈, 말하는 입",
      "az": -86,
@@ -2872,7 +2998,7 @@
      },
      "world_az": true,
      "cam": "zoom_in",
-     "name": "S21",
+     "name": "S22",
      "ko": "소리 얼굴 가까이",
      "why": "두루잖아!",
      "face_y": 0.5,
@@ -2892,7 +3018,7 @@
      },
      "world_az": true,
      "cam": "hold",
-     "name": "S22",
+     "name": "S23",
      "ko": "두루 전체 · 젖은 강아지처럼 부르르",
      "why": "흙이 날아가고 꿀색 등딱지가 나온다",
      "face_y": 0.5,
@@ -2911,7 +3037,7 @@
      },
      "world_az": true,
      "cam": "zoom_in",
-     "name": "S23",
+     "name": "S24",
      "ko": "두루 옆에서 · 셋이 함께 웃는다",
      "why": "우리 바위가 두루였다!",
      "face_y": 0.5,
@@ -3073,7 +3199,7 @@
      },
      "world_az": true,
      "cam": "zoom_in",
-     "name": "S24",
+     "name": "S25",
      "ko": "소리의 앞 옆 · 고개 숙여 사과한다",
      "why": "진짜 미안한 얼굴",
      "face_y": 0.5,
@@ -3087,7 +3213,7 @@
      "on": "duru",
      "world_az": true,
      "cam": "hold",
-     "name": "S25",
+     "name": "S26",
      "ko": "두루 가까이 · 다정한 눈",
      "why": "괜찮아, 하고 웃는 두루",
      "az": -122,
@@ -3192,7 +3318,7 @@
      ],
      "world_az": true,
      "cam": "hold",
-     "name": "S26",
+     "name": "S27",
      "ko": "넓게 따라감 · 앞, 소리 쪽 조금 위에서",
      "why": "세 얼굴과 북, 꽃길과 버섯집: 행진",
      "az": -78,
@@ -3347,7 +3473,7 @@
      },
      "world_az": true,
      "cam": "zoom_in",
-     "name": "S27",
+     "name": "S28",
      "ko": "낮은 정면 · 셋이 함께",
      "why": "마지막 웃음",
      "face_y": 0.5,

@@ -54,6 +54,8 @@ def shapes(line):
             out.append(["rest" if t1 - t0 > 0.14 and p != " " else " ", t0, t1])
         elif p == "h":
             out.append(["+", t0, t1])                        # h has no mouth of its own: it takes the vowel's
+        elif p == "ʃ" and t1 - t0 > 0.25:
+            out.append(["OO", t0, t1])                       # a long "shh": the lips are round and pushed forward
         else:
             out.append([OF.get(p, "S"), t0, t1])
     for i in range(len(out) - 1, -1, -1):                      # a stress mark is the start of its vowel, a gap between words the end of the sound before
