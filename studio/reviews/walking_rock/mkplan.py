@@ -304,7 +304,7 @@ B(15, {"act": "wake", "near": BACK15},
 TWO = lambda **k: sh(near(3.6, 1.9, 3.5), "소리와 파도 · 뛰어와서 멈춘다", "바위가 말을 했다! 두루잖아!", az=-112, el=5, size=HI(11.8), **k)
 # ================================================================== 16 "Good morning!" says Duru. "Is it breakfast?"
 C16 = we(16, 4) + 0.10                               # a quick look at the two: they come running, stop and stare
-SEE = {"near": [0.3, 8.0]}                           # just before Duru's nose: his face stays open to the camera
+SEE = {"near": [1.4, 8.4]}                           # just before Duru's nose: his face stays open to the camera
 RUNIN = {"sori": [2.95, 2.7, 0], "pado": [4.25, -3.5, 0]}
 B(16, {"act": "wake", "near": RUNIN}, [LOOK("duru", "camera"), F("sori", "wide"), F("pado", "wide")] +
   [q for w in RUNIN for q in ({"who": w, "do": "hide", "at": 0}, {"who": w, "do": "show", "at": C16}, RUN(w, {"near": A15[w][:2]}, C16 - 0.05, 5.6, through=False), LOOK(w, SEE if w == "sori" else "duru", C16 - 0.05, head=0.3 if w == "sori" else 0.5, body=0.0))],
@@ -323,10 +323,10 @@ B(17, {"act": "wake", "near": A15, "more_faces": [[C17 - 0.02, "joy_open"]]},
 # ================================================================== 18 "Sorry we jumped on you," says Sori.
 C18 = round(wt(18, 6) - 0.10, 3)
 SORRY = wt(18, 1) - 0.08
-B(18, {"act": "wake", "near": {"sori": A15["sori"][:2] + [-5], "pado": A15["pado"]}},
-  says(18, {"pado": "concern"}) + [F("sori", "happy", C18 + 0.05), F("pado", "happy", C18), {"who": "sori", "do": "hide", "at": C18}, {"who": "pado", "do": "hide", "at": C18}, LOOK("duru", "camera", C18 - 0.3, head=0.7), LOOK("pado", "duru"), LOOK("sori", {"near": [0.0, 9.0]}, 0, head=0.5, body=0.0), CURVE("sori", 0, head_nod=[[0, -7], [LEN[18], -7]]), {"who": "sori", "do": "hands_together", "at": 0.0, "z": 1.1}] +
+B(18, {"act": "wake", "near": {"sori": A15["sori"][:2] + [-5], "pado": [5.9, -1.9, 25]}},
+  says(18, {"pado": "concern"}) + [F("sori", "happy", C18 + 0.05), F("pado", "happy", C18), {"who": "sori", "do": "hide", "at": C18}, {"who": "pado", "do": "hide", "at": C18}, LOOK("duru", "camera", C18 - 0.3, head=0.7), LOOK("pado", "duru"), LOOK("sori", {"near": [1.6, 9.0]}, 0, head=0.5, body=0.0), CURVE("sori", 0, head_nod=[[0, -7], [LEN[18], -7]]), {"who": "sori", "do": "hands_together", "at": 0.0, "z": 1.1}] +
   [CURVE(w, 0, torso_pitch=[[0, 0], [SORRY + d, 0], [SORRY + 0.33 + d, 9], [SORRY + 0.8 + d, 9], [SORRY + 1.2 + d, 0]]) for w, d in (("sori", 0), ("pado", 0.12))],
-  [sh(near(3.3, 4.1, 3.4), "소리의 앞 옆 · 고개 숙여 사과한다", "진짜 미안한 얼굴", az=-118, el=4, size=HI(8.4), to_size=HI(7.8), cam="zoom_in"),
+  [sh(near(3.7, 4.1, 3.4), "소리의 앞 옆 · 고개 숙여 사과한다", "진짜 미안한 얼굴", az=-109, el=4, size=HI(9.2), to_size=HI(8.5), cam="zoom_in"),
    sh("duru", "두루 가까이 · 다정한 눈", "괜찮아, 하고 웃는 두루", at=C18, az=-84, size=0.70, height="chest")])
 
 # ================================================================== 19 Now Duru carries the band for everyone!
@@ -338,8 +338,8 @@ B(19, {"act": "band", "riders": {"sori": {"arms": "drum", "drop": [0.22, 1.2]}, 
 STONE = {"near": [-2.05, 8.5]}                         # in front of Sori's feet
 UP20 = round(0.55 * LEN[20], 2)                       # Sori has looked: up again, and they laugh
 B(20, {"act": "end", "near": {"sori": [-2.95, 5.2, -14], "pado": [2.95, 5.2, 8]}},
-  [F("sori", "happy"), F("pado", "happy"), F("sori", "joy_open", UP20 + 0.05), F("pado", "joy_open", UP20 + 0.17), LOOK("sori", STONE, 0, until=UP20 - 0.19, head=0.25, body=0.0), LOOK("pado", "sori", 0, until=UP20 - 0.2), LOOK("sori", "camera", UP20 - 0.15), LOOK("pado", "camera", UP20 - 0.1),
-   CURVE("sori", 0, torso_pitch=[[0, 20], [UP20 - 0.35, 20], [UP20, 0]], head_nod=[[0, -13], [UP20 - 0.35, -13], [UP20, 0]])] +
+  [F("sori", "happy"), F("pado", "happy"), F("sori", "joy_open", UP20 + 0.05), F("pado", "joy_open", UP20 + 0.17), LOOK("sori", STONE, 0, until=UP20 - 0.19, head=0.05, body=0.0), LOOK("pado", "sori", 0, until=UP20 - 0.2), LOOK("sori", "camera", UP20 - 0.15), LOOK("pado", "camera", UP20 - 0.1),
+   CURVE("sori", 0, torso_pitch=[[0, 20], [UP20 - 0.35, 20], [UP20, 0]], head_nod=[[0, -16], [UP20 - 0.35, -16], [UP20, 0]])] +
   [{"who": w, "do": "laugh", "at": UP20 + 0.05 + d, "until": LEN[20] + 0.4, "amp": 0.9} for w, d in (("sori", 0), ("pado", 0.12))],
   [sh(near(0, 4.6, 3.1), "낮은 정면 · 셋이 함께", "마지막 웃음", az=-101, el=14, size=HI(14.8), to_size=HI(14.4), cam="zoom_in")],
   props=[{"prop": "small_stone", "name": "small stone", "pos": STONE, "yaw": 20, "scale": 1.35}])
