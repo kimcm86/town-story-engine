@@ -296,7 +296,7 @@ B(14, {"act": "ridge", "near": {"sori": [1.0, -5.7, 0], "pado": [-1.2, -8.1, 0]}
 
 # ================================================================== 15 Pop! Out comes a sleepy green head!
 BACK15 = {"sori": [6.6, -1.0, 0], "pado": [-1.9, -5.5, -10]}      # they come running from behind (line 14): small, over his back
-A15 = {"sori": [4.1, 4.4, 25], "pado": [5.4, -2.1, 25]}      # lines 16-18: Sori has run on beside his head, Pado comes after
+A15 = {"sori": [4.1, 4.4, 25], "pado": [6.2, -2.9, 25]}      # lines 16-18: Sori has run on beside his head, Pado comes after
 B(15, {"act": "wake", "near": BACK15},
   [F("sori", "wide"), F("pado", "wide"), F("sori", "surprise", 0.1), F("pado", "surprise", 0.2), F("sori", "wide", 0.9), F("pado", "wide", 1.0), LOOK("sori", "duru"), LOOK("pado", "duru"), LOOK("duru", "camera", 0.85, head=0.6)] +
   [CURVE(w, 0, torso_pitch=[[0, 0], [0.12 + d, -9], [0.6 + d, -5], [1.4, 4]]) for w, d in (("sori", 0), ("pado", 0.08))],
@@ -306,7 +306,7 @@ TWO = lambda **k: sh(near(4.6, 2.3, 3.5), "소리와 파도 · 뛰어와서 멈�
 # ================================================================== 16 "Good morning!" says Duru. "Is it breakfast?"
 C16 = we(16, 4) + 0.10                               # a quick look at the two: they come running, stop and stare
 SEE = {"near": [2.4, 8.9]}                           # just before Duru's nose: his face stays open to the camera
-RUNIN = {"sori": [3.95, 3.2, 0], "pado": [5.45, -3.5, 0]}
+RUNIN = {"sori": [3.95, 3.2, 0], "pado": [6.25, -4.3, 0]}
 B(16, {"act": "wake", "near": RUNIN}, [LOOK("duru", "camera"), F("sori", "wide"), F("pado", "wide")] +
   [q for w in RUNIN for q in ({"who": w, "do": "hide", "at": 0}, {"who": w, "do": "show", "at": C16}, RUN(w, {"near": A15[w][:2]}, C16 - 0.05, 5.6, through=False), LOOK(w, SEE if w == "sori" else "duru", C16 - 0.05, head=0.3 if w == "sori" else 0.5, body=0.0))],
   [sh("duru", "두루 가까이 · 앞, 조금 낮게", "하품 끝, 졸린 눈, 말하는 입", az=-86, size=0.78, height="chest"), TWO(at=C16)])
@@ -316,7 +316,7 @@ C17 = SHAKE17 + 1.02
 YAW17 = [[0, -A15["sori"][2]], [FACE17 - PRE - 0.002, -A15["sori"][2]], [FACE17 - PRE, 0]]      # until the cut he stands as he came running
 B(17, {"act": "wake", "near": A15, "more_faces": [[C17 - 0.02, "joy_open"]]},
   [F("sori", "surprise"), F("pado", "wide"), F("sori", "joy_open", C17 - 0.15), F("pado", "joy_open", C17 - 0.05)] +
-  [{"who": w, "do": "laugh", "at": C17 + d, "until": LEN[17] + 0.4, "amp": 1.0} for w, d in (("sori", 0), ("pado", 0.1))] + [CURVE("sori", 0, root_yaw=YAW17), CURVE("pado", 0, root_yaw=YAW17), LOOK("sori", SEE, 0, until=FACE17 - 0.05, head=0.3, body=0.0), LOOK("sori", "duru", FACE17, until=C17, head=0.5, body=0.0), LOOK("pado", "duru", 0, until=C17, head=0.5, body=0.0), LOOK("sori", "camera", C17 + 0.05), LOOK("pado", "camera", C17 + 0.05), LOOK("duru", "camera", C17 - 0.15, head=0.6), CURVE("pado", 0, root_x=[[0, 0], [FACE17 - PRE - 0.002, 0], [FACE17 - PRE, 14], [C17 - PRE - 0.002, 14], [C17 - PRE, -1.2]])],
+  [{"who": w, "do": "laugh", "at": C17 + d, "until": LEN[17] + 0.4, "amp": 1.0} for w, d in (("sori", 0), ("pado", 0.1))] + [CURVE("sori", 0, root_yaw=YAW17), CURVE("pado", 0, root_yaw=YAW17), LOOK("sori", SEE, 0, until=FACE17 - 0.05, head=0.3, body=0.0), LOOK("sori", "duru", FACE17, until=C17, head=0.5, body=0.0), LOOK("pado", "duru", 0, until=C17, head=0.5, body=0.0), LOOK("sori", "camera", C17 + 0.05), LOOK("pado", "camera", C17 + 0.05), LOOK("duru", "camera", C17 - 0.15, head=0.6), CURVE("pado", 0, root_x=[[0, 0], [FACE17 - PRE - 0.002, 0], [FACE17 - PRE, 14], [C17 - PRE - 0.002, 14], [C17 - PRE, -0.4]])],
   [TWO(name="S%02d" % N[0]),
    sh(near(1.3, 2.3, 3.4), "두루 전체 · 젖은 강아지처럼 부르르", "흙이 날아가고 꿀색 등딱지가 나온다", at=FACE17, az=-70, el=7, size=HI(17.5)),
    sh(near(1.8, 1.65, 3.5), "두루 앞 옆 45도에서 · 셋이 함께 웃는다", "우리 바위가 두루였다!", at=C17, az=-56, el=21, size=HI(17.6), to_size=HI(17.2), cam="zoom_in")])
