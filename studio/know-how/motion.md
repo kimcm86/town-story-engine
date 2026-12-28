@@ -223,3 +223,11 @@ One fact per line. Values are the ones that work today.
 - **A face name that the models do not have ("shout") is drawn as a shut smile, without a warning**: `check` lists it now (motion_check `no_such_face`). A worried call = `worried_talk`; worried and silent = `concern`.
 - **A friend who looks at somebody beside the path**: for the close shot put the camera near the line of that look (line 17: az -8), eyes and half the head turn (`head` 0.5); from 40 degrees further round it was a pure profile.
 - **A close shot of the second friend next to a tall prop** (line 10): turn the camera to the other side until the drum leaves the picture, not closer.
+
+## 친구가 직접 말하는 영상 (4편, 2026-12-28)
+- 대사는 `voice_lines.json` 표 하나가 전부다. 한 줄을 바꾸면 `audio_tools/dialogue.py`를 다시 돌리고 `mkplan.py`를 다시 돌린다. 목소리, 자막, 입, 동작이 모두 단어에 묶여 있어 따로 고칠 것이 없다.
+- 말이 끝나고 다음 말까지 0.1초인 대화에서는 점프할 시간이 없다. 점프는 컷 앞에서 이미 시작한다 (`jumps`의 `at`은 0보다 작아도 된다): "Coming!"에 이미 뛰고, 첫 "boing"에 떨어진다.
+- 말 한 줄 안에서 컷할 때는 `to_next`: 뒤쪽 단어 몇 개가 다음 장면으로 간다 ("Shh..." 얼굴, "listen." 귀 대기).
+- 짧은 팔은 얼굴 옆으로 들면 볼에 가려 안 보인다. 주먹 자리를 `gesture._fist`로 재고 몸 앞(y 1.1 이상)에 둔다.
+- 말하는 친구에게 `look_at`을 안 주면 엔진이 듣는 쪽으로 고개를 돌려 옆얼굴이 된다. 말하는 줄에는 늘 준다.
+- 긴 "shh"는 둥근 입이다 (이 앞에는 웃는 실눈 입이었다).

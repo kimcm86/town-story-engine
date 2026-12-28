@@ -57,7 +57,8 @@ def dip(L, B, i):
 
 def main(lines, lipf, wav, verbose=False):
     lines, L_ = json.load(open(lines)), json.load(open(lipf))
-    x, _ = sf.read(wav)
+    x, r = sf.read(wav)
+    x = resample_poly(x, 24000, r) if r != 24000 else x
     voice, at, off, vow, pau, n = lipsync.loudness(wav), 0, [], [], [], int(len(x) / 24000 * FPS) + 24
     lipsync.ends(L_, voice)
     for src, ln in zip(lines, L_):

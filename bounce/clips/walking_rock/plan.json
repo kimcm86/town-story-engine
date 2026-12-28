@@ -831,7 +831,7 @@
      "do": "look_at",
      "target": "camera",
      "at": -0.05,
-     "until": 0.45
+     "until": 3.31
     },
     {
      "who": "sori",
@@ -841,26 +841,10 @@
      "until": 0.85
     },
     {
-     "who": "pado",
-     "do": "look_at",
-     "target": "prop:rock",
-     "at": 0.5,
-     "until": 0.9,
-     "head": 0.25,
-     "body": 0.0
-    },
-    {
      "who": "sori",
      "do": "look_at",
      "target": "pado",
      "at": 0.9,
-     "until": 3.31
-    },
-    {
-     "who": "pado",
-     "do": "look_at",
-     "target": "camera",
-     "at": 0.95,
      "until": 3.31
     },
     {
@@ -2770,6 +2754,14 @@
      "until": 3.11
     },
     {
+     "who": "duru",
+     "do": "look_at",
+     "target": "camera",
+     "at": 0.85,
+     "head": 0.6,
+     "until": 3.11
+    },
+    {
      "who": "sori",
      "do": "curve",
      "at": -0.05,
@@ -2848,10 +2840,10 @@
      "ko": "앞 옆 37도 · 퐁! 먼지 속에서 졸린 머리가 나온다",
      "why": "감은 눈, 그리고 하품: 바위가 친구였다",
      "face_y": 0.5,
-     "az": -64,
+     "az": -78,
      "el": 8,
-     "size": 0.277,
-     "to_size": 0.2943
+     "size": 0.2912,
+     "to_size": 0.3174
     }
    ]
   },
@@ -3112,6 +3104,37 @@
     },
     {
      "who": "sori",
+     "do": "look_at",
+     "target": {
+      "near": [
+       -0.5,
+       9.4
+      ]
+     },
+     "at": -0.05,
+     "head": 0.5,
+     "body": 0.0,
+     "until": 5.84
+    },
+    {
+     "who": "sori",
+     "do": "curve",
+     "at": -0.05,
+     "ch": {
+      "head.nod": [
+       [
+        0,
+        -7
+       ],
+       [
+        4.889,
+        -7
+       ]
+      ]
+     }
+    },
+    {
+     "who": "sori",
      "do": "hands_together",
      "at": 0.0,
      "z": 1.5
@@ -3132,11 +3155,11 @@
        ],
        [
         0.98,
-        13
+        9
        ],
        [
         1.45,
-        13
+        9
        ],
        [
         1.85,
@@ -3161,11 +3184,11 @@
        ],
        [
         1.1,
-        13
+        9
        ],
        [
         1.57,
-        13
+        9
        ],
        [
         1.97,
@@ -3479,8 +3502,8 @@
      "face_y": 0.5,
      "az": -101,
      "el": 9,
-     "size": 0.3285,
-     "to_size": 0.3445
+     "size": 0.3174,
+     "to_size": 0.3285
     }
    ],
    "not_shown": {
