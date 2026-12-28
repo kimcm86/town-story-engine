@@ -15,6 +15,7 @@ eyes, lids, brows and the resting mouth stay those of the approved face.
 import json
 import math
 import os
+import re
 import sys
 
 FPS = 24
@@ -238,9 +239,13 @@ def after(plan, b, S, actors, T0):
         ask = []
         for ln in mine:
             e = ln.get("end", ln["t1"])
-            if "?" in ln["text"]:
-                t0 = ln["words"][max(0, len(ln["words"]) - ln["text"].split("!")[-1].count(" "))][1] if "!" in ln["text"] else ln["t0"]
-                ask.append((t0 - T0, e - T0 + 0.25))
+            k = 0
+            for q in re.findall(r"[^.!?\u2026]+[.!?\u2026]*", ln["text"]):      # brows up over every question of the line, not over its answer
+                n_ = len(re.findall(r"[A-Za-z']+", q))
+                if "?" in q and n_ and k < len(ln["words"]):
+                    last = k + n_ >= len(ln["words"])
+                    ask.append((ln["words"][k][1] - T0, (e if last else ln["words"][k + n_ - 1][2]) - T0 + 0.25))
+                k += n_
 
         say = [(ln["t0"] - T0 - 0.2, ln.get("end", ln["t1"]) - T0 + 0.45) for ln in mine]
 

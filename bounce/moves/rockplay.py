@@ -229,7 +229,7 @@ def stage(plan, b, i, S, actors, at, T0):
     if not hasattr(S, "fx_problems"):
         S.fx_problems = []
     said = _warn(S.fx_problems, i)
-    jumps = sorted((dict(j, t=at(j.get("at", 0.0))) for j in cfg.get("jumps", [])), key=lambda j: j["t"])
+    jumps = sorted((dict(j, t=j["at"] if isinstance(j.get("at"), (int, float)) else at(j.get("at", 0.0))) for j in cfg.get("jumps", [])), key=lambda j: j["t"])      # a number may be under 0: the picture begins in the jump
     av = anim.sized(D.AVATAR, SIZE)
     du = actors[who]
     if str(du.avatar) != D.AVATAR:

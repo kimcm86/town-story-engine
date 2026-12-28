@@ -9,6 +9,7 @@
  "heights": true,
  "acting": true,
  "motion": "smooth",
+ "lips": "lips.json",
  "kids_look": "toon3d",
  "look": "toon3d",
  "arm_table": true,
@@ -36,7 +37,7 @@
    ],
    "throws": [
     [
-     "L7w5",
+     "L7w2",
      0.8,
      0.56
     ]
@@ -44,18 +45,18 @@
    "snores": [
     [
      "L10w0",
-     0.7,
+     0.56,
      0.07
     ],
     [
      "L10w1",
-     0.72,
+     0.7,
      0.07
     ]
    ],
    "up": "L11w5-0.1",
    "walk": {
-    "start": "L12w4",
+    "start": "L12w2+0.15",
     "cycles": 2
    },
    "drum": {
@@ -67,7 +68,7 @@
     "set_down": [
      "L6w0",
      "L6w1",
-     "L6w5",
+     "L6w4",
      0.42
     ]
    }
@@ -87,8 +88,8 @@
    },
    "snores": [
     [
-     "L14w5",
-     0.98,
+     "L14w4e+0.02",
+     1.0,
      0.12
     ]
    ]
@@ -97,17 +98,9 @@
    "kind": "wake",
    "after": "ridge",
    "pop": "L15w0",
-   "shake": "L17w0+0.700",
-   "talk": [
-    [
-     "L16w0",
-     "L16w1e"
-    ],
-    [
-     "L16w4",
-     "L16w6e"
-    ]
-   ]
+   "shake": "L17w0+0.630",
+   "yawn": "L16w0-1.05",
+   "yawn1": "L16w0-0.05"
   },
   "band": {
    "kind": "awake",
@@ -125,7 +118,7 @@
  },
  "beats": [
   {
-   "text": "Boing! Sori jumps on a big round rock!",
+   "text": "\"Boing!\" Sori found a big round rock!",
    "set": "kids_hill_rock",
    "life": [
     0,
@@ -165,18 +158,6 @@
     },
     {
      "who": "sori",
-     "do": "face",
-     "face": "joy_open",
-     "at": 0.26
-    },
-    {
-     "who": "sori",
-     "do": "face",
-     "face": "happy",
-     "at": 1.75
-    },
-    {
-     "who": "sori",
      "do": "look_at",
      "target": "ahead",
      "at": -0.05,
@@ -187,7 +168,7 @@
      "do": "look_at",
      "target": "camera",
      "at": 1.0,
-     "until": 3.26
+     "until": 3.77
     },
     {
      "who": "sori",
@@ -259,7 +240,7 @@
      "who": "sori",
      "do": "eyes_open",
      "at": 0,
-     "until": 3.26
+     "until": 3.774
     }
    ],
    "shots": [
@@ -287,7 +268,7 @@
    ]
   },
   {
-   "text": "\"Music time! Best stage ever!\" says Sori.",
+   "text": "\"Ooh, best stage ever! Pado, come up!\"",
    "set": "kids_hill_rock",
    "life": [
     0,
@@ -314,190 +295,40 @@
      "who": "sori",
      "do": "face",
      "face": "happy",
-     "at": 0.79
+     "at": 1.6
     },
     {
      "who": "sori",
      "do": "face",
      "face": "talk",
-     "at": 0.8
+     "at": 1.8
     },
     {
      "who": "sori",
      "do": "face",
      "face": "happy",
-     "at": 1.76
-    },
-    {
-     "who": "sori",
-     "do": "curve",
-     "at": -0.05,
-     "ch": {
-      "head.nod": [
-       [
-        0,
-        0
-       ],
-       [
-        0.06,
-        -1.0
-       ],
-       [
-        0.17,
-        4.0
-       ],
-       [
-        0.29,
-        0.6
-       ],
-       [
-        0.38,
-        -0.6
-       ],
-       [
-        0.49,
-        2.4
-       ],
-       [
-        0.61,
-        0.36
-       ],
-       [
-        0.79,
-        -0.85
-       ],
-       [
-        0.9,
-        3.4
-       ],
-       [
-        1.02,
-        0.51
-       ],
-       [
-        1.04,
-        -1.0
-       ],
-       [
-        1.15,
-        4.0
-       ],
-       [
-        1.27,
-        0.6
-       ],
-       [
-        1.39,
-        -0.6
-       ],
-       [
-        1.5,
-        2.4
-       ],
-       [
-        1.62,
-        0.36
-       ],
-       [
-        1.82,
-        0
-       ]
-      ],
-      "torso.pitch": [
-       [
-        0,
-        0
-       ],
-       [
-        0.14,
-        0
-       ],
-       [
-        0.25,
-        2.0
-       ],
-       [
-        0.36,
-        0
-       ],
-       [
-        0.46,
-        0
-       ],
-       [
-        0.57,
-        1.2
-       ],
-       [
-        0.68,
-        0
-       ],
-       [
-        0.87,
-        0
-       ],
-       [
-        0.98,
-        1.7
-       ],
-       [
-        1.09,
-        0
-       ],
-       [
-        1.12,
-        0
-       ],
-       [
-        1.23,
-        2.0
-       ],
-       [
-        1.34,
-        0
-       ],
-       [
-        1.47,
-        0
-       ],
-       [
-        1.58,
-        1.2
-       ],
-       [
-        1.69,
-        0
-       ]
-      ]
-     }
+     "at": 2.6
     },
     {
      "who": "sori",
      "do": "look_at",
      "target": "camera",
      "at": -0.05,
-     "until": 3.77
+     "until": 1.6800000000000002
     },
     {
      "who": "sori",
-     "do": "pose",
-     "pose": {
-      "arms.swing": [
-       16,
-       16
-      ],
-      "arms.raise": [
-       24,
-       24
-      ],
-      "arms.elbow": [
-       60,
-       60
+     "do": "look_at",
+     "target": {
+      "near": [
+       6.0,
+       2.5
       ]
      },
-     "at": -0.05,
-     "keep": true,
-     "dur": 0.22
+     "at": 1.7,
+     "head": 0.38,
+     "body": 0.1,
+     "until": 3.89
     },
     {
      "who": "sori",
@@ -508,17 +339,17 @@
        12
       ],
       "arms.raise": [
-       50,
-       50
+       48,
+       48
       ],
       "arms.elbow": [
-       24,
-       24
+       28,
+       28
       ]
      },
-     "at": 0.27,
+     "at": -0.05,
      "keep": true,
-     "dur": 0.24
+     "dur": 0.22
     },
     {
      "who": "sori",
@@ -537,7 +368,7 @@
        55
       ]
      },
-     "at": 0.75,
+     "at": 0.46,
      "keep": true,
      "dur": 0.3
     },
@@ -550,15 +381,15 @@
        12
       ],
       "arms.raise": [
-       58,
-       58
+       56,
+       56
       ],
       "arms.elbow": [
-       12,
-       12
+       14,
+       14
       ]
      },
-     "at": 1.2599999999999998,
+     "at": 1.0799999999999998,
      "keep": true,
      "dur": 0.24
     },
@@ -567,27 +398,132 @@
      "do": "pose",
      "pose": {
       "arms.swing": [
-       20,
-       20
+       18,
+       30
       ],
       "arms.raise": [
-       8,
-       8
+       10,
+       52
       ],
       "arms.elbow": [
        28,
-       28
+       20
       ]
      },
-     "at": 2.06,
+     "at": 1.6400000000000001,
      "keep": true,
-     "dur": 0.45
+     "dur": 0.26
+    },
+    {
+     "who": "sori",
+     "do": "pose",
+     "pose": {
+      "arms.swing": [
+       18,
+       30
+      ],
+      "arms.raise": [
+       10,
+       52
+      ],
+      "arms.elbow": [
+       28,
+       78
+      ]
+     },
+     "at": 1.92,
+     "keep": true,
+     "dur": 0.19
+    },
+    {
+     "who": "sori",
+     "do": "pose",
+     "pose": {
+      "arms.swing": [
+       18,
+       30
+      ],
+      "arms.raise": [
+       10,
+       52
+      ],
+      "arms.elbow": [
+       28,
+       24
+      ]
+     },
+     "at": 2.11,
+     "keep": true,
+     "dur": 0.19
+    },
+    {
+     "who": "sori",
+     "do": "pose",
+     "pose": {
+      "arms.swing": [
+       18,
+       30
+      ],
+      "arms.raise": [
+       10,
+       52
+      ],
+      "arms.elbow": [
+       28,
+       78
+      ]
+     },
+     "at": 2.3,
+     "keep": true,
+     "dur": 0.19
+    },
+    {
+     "who": "sori",
+     "do": "pose",
+     "pose": {
+      "arms.swing": [
+       18,
+       30
+      ],
+      "arms.raise": [
+       10,
+       52
+      ],
+      "arms.elbow": [
+       28,
+       24
+      ]
+     },
+     "at": 2.49,
+     "keep": true,
+     "dur": 0.19
+    },
+    {
+     "who": "sori",
+     "do": "pose",
+     "pose": {
+      "arms.swing": [
+       18,
+       30
+      ],
+      "arms.raise": [
+       10,
+       52
+      ],
+      "arms.elbow": [
+       28,
+       78
+      ]
+     },
+     "at": 2.68,
+     "keep": true,
+     "dur": 0.19
     },
     {
      "who": "sori",
      "do": "eyes_open",
      "at": 0,
-     "until": 3.7700000000000005
+     "until": 3.8949999999999996
     }
    ],
    "shots": [
@@ -614,7 +550,7 @@
    ]
   },
   {
-   "text": "Pado jumps up too. Boing, boing!",
+   "text": "\"Coming! Boing... boing!\"",
    "set": "kids_hill_rock",
    "life": [
     0,
@@ -639,7 +575,7 @@
     "jumps": [
      {
       "who": "pado",
-      "at": 0.36,
+      "at": -0.32,
       "to": {
        "rock": [
         2.15,
@@ -655,47 +591,41 @@
     {
      "who": "pado",
      "do": "face",
-     "face": "happy",
-     "at": 0
+     "face": "joy_open",
+     "at": 0.0
     },
     {
      "who": "pado",
      "do": "face",
      "face": "joy_open",
-     "at": 0.62
+     "at": 1.26
     },
     {
      "who": "pado",
      "do": "hop",
-     "at": 1.5,
+     "at": 0.6799999999999999,
      "soft": true,
      "hop_face": "joy_open"
-    },
-    {
-     "who": "pado",
-     "do": "face",
-     "face": "happy",
-     "at": 2.0
     },
     {
      "who": "pado",
      "do": "look_at",
      "target": "ahead",
      "at": -0.05,
-     "until": 1.26
+     "until": 0.5800000000000001
     },
     {
      "who": "pado",
      "do": "look_at",
      "target": "camera",
-     "at": 1.3599999999999999,
-     "until": 3.2
+     "at": 0.6799999999999999,
+     "until": 3.47
     },
     {
      "who": "pado",
      "do": "turn",
      "yaw": 22,
-     "at": 0.72,
+     "at": 0.03999999999999998,
      "dur": 0.45
     },
     {
@@ -716,7 +646,7 @@
      "do": "look_at",
      "target": "camera",
      "at": 1.5,
-     "until": 3.2
+     "until": 3.47
     },
     {
      "who": "sori",
@@ -729,11 +659,11 @@
         0
        ],
        [
-        0.81,
+        0.17,
         0
        ],
        [
-        1.21,
+        0.55,
         5
        ]
       ],
@@ -743,11 +673,11 @@
         0
        ],
        [
-        0.81,
+        0.17,
         0
        ],
        [
-        1.21,
+        0.55,
         5
        ]
       ],
@@ -757,15 +687,15 @@
         0
        ],
        [
-        1.34,
+        0.64,
         0
        ],
        [
-        1.42,
+        0.72,
         4
        ],
        [
-        1.64,
+        0.94,
         0
        ]
       ]
@@ -775,13 +705,13 @@
      "who": "pado",
      "do": "eyes_open",
      "at": 0,
-     "until": 3.2
+     "until": 3.4690000000000003
     },
     {
      "who": "sori",
      "do": "eyes_open",
      "at": 0,
-     "until": 3.2
+     "until": 3.4690000000000003
     }
    ],
    "shots": [
@@ -809,7 +739,7 @@
    ]
   },
   {
-   "text": "Wiggle! The rock moves a little.",
+   "text": "Wiggle! The rock moved a little.",
    "set": "kids_hill_rock",
    "life": [
     0,
@@ -855,6 +785,18 @@
     },
     {
      "who": "sori",
+     "do": "face",
+     "face": "surprise",
+     "at": 1.78
+    },
+    {
+     "who": "pado",
+     "do": "face",
+     "face": "surprise",
+     "at": 1.78
+    },
+    {
+     "who": "sori",
      "do": "look_at",
      "target": "camera",
      "at": -0.05,
@@ -888,26 +830,26 @@
      "do": "look_at",
      "target": "pado",
      "at": 0.9,
-     "until": 2.53
+     "until": 3.31
     },
     {
      "who": "pado",
      "do": "look_at",
      "target": "camera",
      "at": 0.95,
-     "until": 2.53
+     "until": 3.31
     },
     {
      "who": "pado",
      "do": "eyes_open",
      "at": 0,
-     "until": 2.5299999999999994
+     "until": 3.3119999999999994
     },
     {
      "who": "sori",
      "do": "eyes_open",
      "at": 0,
-     "until": 2.5299999999999994
+     "until": 3.3119999999999994
     }
    ],
    "shots": [
@@ -934,7 +876,7 @@
    ]
   },
   {
-   "text": "\"Did you move?\" asks Sori. \"No!\" says Pado.",
+   "text": "\"Pado? Did you move?\" \"Me? Nope!\"",
    "set": "kids_hill_rock",
    "life": [
     0,
@@ -964,7 +906,7 @@
      "who": "sori",
      "do": "face",
      "face": "wide",
-     "at": 0.65
+     "at": 1.47
     },
     {
      "who": "pado",
@@ -976,125 +918,34 @@
      "who": "pado",
      "do": "face",
      "face": "talk",
-     "at": 1.72
+     "at": 1.673
     },
     {
      "who": "pado",
      "do": "face",
      "face": "happy",
-     "at": 2.19
-    },
-    {
-     "who": "sori",
-     "do": "curve",
-     "at": -0.05,
-     "ch": {
-      "head.nod": [
-       [
-        0,
-        0
-       ],
-       [
-        0.06,
-        -1.0
-       ],
-       [
-        0.17,
-        4.0
-       ],
-       [
-        0.29,
-        0.6
-       ],
-       [
-        0.3,
-        -0.6
-       ],
-       [
-        0.41,
-        2.4
-       ],
-       [
-        0.53,
-        0.36
-       ],
-       [
-        0.65,
-        3.4
-       ],
-       [
-        0.77,
-        0.51
-       ],
-       [
-        0.97,
-        0
-       ]
-      ],
-      "torso.pitch": [
-       [
-        0,
-        0
-       ],
-       [
-        0.14,
-        0
-       ],
-       [
-        0.25,
-        2.0
-       ],
-       [
-        0.36,
-        0
-       ],
-       [
-        0.38,
-        0
-       ],
-       [
-        0.49,
-        1.2
-       ],
-       [
-        0.6,
-        0
-       ],
-       [
-        0.62,
-        0
-       ],
-       [
-        0.73,
-        1.7
-       ],
-       [
-        0.84,
-        0
-       ]
-      ]
-     }
+     "at": 2.573
     },
     {
      "who": "sori",
      "do": "look_at",
      "target": "pado",
      "at": -0.05,
-     "until": 3.81
+     "until": 3.91
     },
     {
      "who": "pado",
      "do": "look_at",
      "target": "sori",
      "at": 0.25,
-     "until": 1.6199999999999999
+     "until": 2.1029999999999998
     },
     {
      "who": "pado",
      "do": "look_at",
      "target": "camera",
-     "at": 1.67,
-     "until": 3.81
+     "at": 2.1229999999999998,
+     "until": 3.91
     },
     {
      "who": "pado",
@@ -1107,23 +958,23 @@
         0
        ],
        [
-        1.72,
+        2.223,
         0
        ],
        [
-        1.87,
-        11
+        2.373,
+        15
        ],
        [
-        2.05,
-        -11
+        2.553,
+        -15
        ],
        [
-        2.23,
-        8.25
+        2.733,
+        11.25
        ],
        [
-        2.43,
+        2.933,
         0
        ]
       ]
@@ -1133,13 +984,13 @@
      "who": "pado",
      "do": "eyes_open",
      "at": 0,
-     "until": 3.8100000000000005
+     "until": 3.907
     },
     {
      "who": "sori",
      "do": "eyes_open",
      "at": 0,
-     "until": 3.8100000000000005
+     "until": 3.907
     }
    ],
    "shots": [
@@ -1164,7 +1015,7 @@
      "to_size": 0.9417
     },
     {
-     "at": 1.62,
+     "at": 1.573,
      "on": {
       "near": [
        1.55,
@@ -1186,7 +1037,7 @@
    ]
   },
   {
-   "text": "They put their drum on the rock.",
+   "text": "\"Drum time! Down we go!\"",
    "set": "kids_hill_rock",
    "life": [
     0,
@@ -1207,13 +1058,19 @@
    },
    "do": [
     {
-     "who": "sori",
+     "who": "pado",
      "do": "face",
-     "face": "happy",
-     "at": 0
+     "face": "talk",
+     "at": 0.0
     },
     {
      "who": "pado",
+     "do": "face",
+     "face": "happy",
+     "at": 1.44
+    },
+    {
+     "who": "sori",
      "do": "face",
      "face": "happy",
      "at": 0
@@ -1223,14 +1080,14 @@
      "do": "look_at",
      "target": "camera",
      "at": -0.05,
-     "until": 2.45
+     "until": 2.78
     },
     {
      "who": "pado",
      "do": "look_at",
      "target": "camera",
      "at": -0.05,
-     "until": 2.45
+     "until": 2.78
     },
     {
      "who": "sori",
@@ -1243,11 +1100,11 @@
         9
        ],
        [
-        0.95,
+        1.06,
         9
        ],
        [
-        1.35,
+        1.46,
         0
        ]
       ]
@@ -1261,14 +1118,18 @@
       "head.nod": [
        [
         0,
+        2
+       ],
+       [
+        0.68,
         6
        ],
        [
-        0.95,
+        1.06,
         6
        ],
        [
-        1.35,
+        1.46,
         0
        ]
       ]
@@ -1278,13 +1139,13 @@
      "who": "pado",
      "do": "eyes_open",
      "at": 0,
-     "until": 2.4499999999999993
+     "until": 2.7810000000000006
     },
     {
      "who": "sori",
      "do": "eyes_open",
      "at": 0,
-     "until": 2.4499999999999993
+     "until": 2.7810000000000006
     }
    ],
    "shots": [
@@ -1311,7 +1172,7 @@
    ]
   },
   {
-   "text": "Wiggle, wiggle! The drum goes boom.",
+   "text": "Wiggle, wiggle... boom!",
    "set": "kids_hill_rock",
    "life": [
     0,
@@ -1348,7 +1209,7 @@
    "still_ok": true
   },
   {
-   "text": "\"Was that you?\" asks Pado. \"No!\" says Sori.",
+   "text": "\"Was that you?\" \"No! Not me!\"",
    "set": "kids_hill_rock",
    "life": [
     0,
@@ -1378,7 +1239,7 @@
      "who": "pado",
      "do": "face",
      "face": "wide",
-     "at": 0.65
+     "at": 0.61
     },
     {
      "who": "sori",
@@ -1390,118 +1251,49 @@
      "who": "sori",
      "do": "face",
      "face": "talk",
-     "at": 1.79
+     "at": 0.762
     },
     {
      "who": "sori",
      "do": "face",
      "face": "wide",
-     "at": 2.27
-    },
-    {
-     "who": "pado",
-     "do": "curve",
-     "at": -0.05,
-     "ch": {
-      "head.nod": [
-       [
-        0,
-        0
-       ],
-       [
-        0.06,
-        -1.0
-       ],
-       [
-        0.17,
-        4.0
-       ],
-       [
-        0.29,
-        0.6
-       ],
-       [
-        0.3,
-        -0.6
-       ],
-       [
-        0.41,
-        2.4
-       ],
-       [
-        0.53,
-        0.36
-       ],
-       [
-        0.65,
-        3.4
-       ],
-       [
-        0.77,
-        0.51
-       ],
-       [
-        0.97,
-        0
-       ]
-      ],
-      "torso.pitch": [
-       [
-        0,
-        0
-       ],
-       [
-        0.14,
-        0
-       ],
-       [
-        0.25,
-        2.0
-       ],
-       [
-        0.36,
-        0
-       ],
-       [
-        0.38,
-        0
-       ],
-       [
-        0.49,
-        1.2
-       ],
-       [
-        0.6,
-        0
-       ],
-       [
-        0.62,
-        0
-       ],
-       [
-        0.73,
-        1.7
-       ],
-       [
-        0.84,
-        0
-       ]
-      ]
-     }
+     "at": 2.172
     },
     {
      "who": "pado",
      "do": "look_at",
      "target": "sori",
      "at": -0.05,
-     "until": 3.86
+     "until": 2.172,
+     "head": 0.45,
+     "body": 0.2
     },
     {
      "who": "sori",
      "do": "look_at",
      "target": "pado",
      "at": 0.2,
-     "until": 3.86
+     "until": 2.172,
+     "head": 0.45,
+     "body": 0.2
+    },
+    {
+     "who": "pado",
+     "do": "look_at",
+     "target": "prop:drum",
+     "at": 2.272,
+     "head": 0.8,
+     "body": 0.0,
+     "until": 3.83
+    },
+    {
+     "who": "sori",
+     "do": "look_at",
+     "target": "prop:drum",
+     "at": 2.222,
+     "head": 0.8,
+     "body": 0.0,
+     "until": 3.83
     },
     {
      "who": "sori",
@@ -1514,23 +1306,23 @@
         0
        ],
        [
-        1.79,
+        0.762,
         0
        ],
        [
-        1.94,
+        0.912,
         14
        ],
        [
-        2.12,
+        1.092,
         -14
        ],
        [
-        2.3,
+        1.272,
         10.5
        ],
        [
-        2.5,
+        1.472,
         0
        ]
       ]
@@ -1555,11 +1347,11 @@
         6
        ],
        [
-        1.05,
+        1.01,
         6
        ],
        [
-        1.5,
+        1.46,
         0
        ]
       ],
@@ -1577,11 +1369,11 @@
         -5
        ],
        [
-        1.05,
+        1.01,
         -5
        ],
        [
-        1.5,
+        1.46,
         0
        ]
       ]
@@ -1606,15 +1398,15 @@
         -5
        ],
        [
-        1.72,
+        0.692,
         -5
        ],
        [
-        1.96,
+        0.932,
         3
        ],
        [
-        2.44,
+        1.412,
         0
        ]
       ],
@@ -1632,15 +1424,15 @@
         -4
        ],
        [
-        1.72,
+        0.692,
         -4
        ],
        [
-        1.94,
+        0.912,
         5
        ],
        [
-        2.44,
+        1.412,
         0
        ]
       ]
@@ -1650,13 +1442,13 @@
      "who": "pado",
      "do": "eyes_open",
      "at": 0,
-     "until": 3.8599999999999994
+     "until": 3.8260000000000005
     },
     {
      "who": "sori",
      "do": "eyes_open",
      "at": 0,
-     "until": 3.8599999999999994
+     "until": 3.8260000000000005
     }
    ],
    "shots": [
@@ -1683,7 +1475,7 @@
    ]
   },
   {
-   "text": "They both lean in very close.",
+   "text": "\"Shh... listen.\"",
    "set": "kids_hill_rock",
    "life": [
     0,
@@ -1708,7 +1500,7 @@
     "jumps": [
      {
       "who": "sori",
-      "at": 0.0,
+      "at": -0.72,
       "to": {
        "near": [
         -3.5,
@@ -1719,7 +1511,7 @@
      },
      {
       "who": "pado",
-      "at": 0.08,
+      "at": -0.62,
       "to": {
        "near": [
         2.85,
@@ -1751,50 +1543,74 @@
      "who": "sori",
      "do": "turn",
      "yaw": 6,
-     "at": 0.32,
-     "dur": 0.42
+     "at": 0.0,
+     "dur": 0.3
     },
     {
      "who": "pado",
      "do": "turn",
      "yaw": -6,
-     "at": 0.32,
-     "dur": 0.42
+     "at": 0.0,
+     "dur": 0.3
+    },
+    {
+     "who": "sori",
+     "do": "pose",
+     "pose": {
+      "arms.swing": [
+       8,
+       46
+      ],
+      "arms.raise": [
+       8,
+       20
+      ],
+      "arms.elbow": [
+       20,
+       112
+      ]
+     },
+     "at": 0.12,
+     "keep": true,
+     "dur": 0.22
+    },
+    {
+     "who": "sori",
+     "do": "pose",
+     "pose": {
+      "arms.swing": [
+       10,
+       8
+      ],
+      "arms.raise": [
+       8,
+       8
+      ],
+      "arms.elbow": [
+       20,
+       20
+      ]
+     },
+     "at": 0.8700000000000001,
+     "keep": true,
+     "dur": 0.3
     },
     {
      "who": "sori",
      "do": "curve",
      "at": -0.05,
      "ch": {
-      "arms.raise": [
-       [
-        0,
-        0
-       ],
-       [
-        1.4666,
-        0
-       ],
-       [
-        1.5083,
-        14
-       ],
-       [
-        1.925,
-        8
-       ]
-      ],
       "torso.roll": [
        [
         0,
         0
        ],
        [
-        0.97,
+        0.92,
         0
        ],
        [
-        1.37,
+        1.32,
         26
        ]
       ],
@@ -1804,11 +1620,11 @@
         0
        ],
        [
-        0.97,
+        0.92,
         0
        ],
        [
-        1.37,
+        1.32,
         10
        ]
       ],
@@ -1818,11 +1634,11 @@
         0
        ],
        [
-        0.97,
+        0.92,
         0
        ],
        [
-        1.37,
+        1.32,
         24
        ]
       ]
@@ -1833,35 +1649,17 @@
      "do": "curve",
      "at": -0.05,
      "ch": {
-      "arms.raise": [
-       [
-        0,
-        0
-       ],
-       [
-        1.5083,
-        0
-       ],
-       [
-        1.55,
-        14
-       ],
-       [
-        1.9667,
-        8
-       ]
-      ],
       "torso.roll": [
        [
         0,
         0
        ],
        [
-        1.07,
+        1.02,
         0
        ],
        [
-        1.47,
+        1.42,
         -26
        ]
       ],
@@ -1871,11 +1669,11 @@
         0
        ],
        [
-        1.07,
+        1.02,
         0
        ],
        [
-        1.47,
+        1.42,
         10
        ]
       ],
@@ -1885,11 +1683,11 @@
         0
        ],
        [
-        1.07,
+        1.02,
         0
        ],
        [
-        1.47,
+        1.42,
         -24
        ]
       ]
@@ -1899,13 +1697,13 @@
      "who": "pado",
      "do": "eyes_open",
      "at": 0,
-     "until": 2.740000000000002
+     "until": 3.1019999999999968
     },
     {
      "who": "sori",
      "do": "eyes_open",
      "at": 0,
-     "until": 2.740000000000002
+     "until": 3.1019999999999968
     }
    ],
    "shots": [
@@ -1932,7 +1730,7 @@
    ]
   },
   {
-   "text": "Snore... snore... Rocks don't snore!",
+   "text": "Snore... snore... \"Um... do rocks snore?\"",
    "set": "kids_hill_rock",
    "life": [
     0,
@@ -1985,28 +1783,16 @@
      "at": 0.5
     },
     {
-     "who": "sori",
-     "do": "face",
-     "face": "surprise",
-     "at": 1.52
-    },
-    {
      "who": "pado",
      "do": "face",
-     "face": "surprise",
-     "at": 1.67
-    },
-    {
-     "who": "sori",
-     "do": "face",
-     "face": "wide",
-     "at": 2.3699999999999997
+     "face": "worried_talk",
+     "at": 1.419
     },
     {
      "who": "pado",
      "do": "face",
      "face": "wide",
-     "at": 2.4699999999999998
+     "at": 3.379
     },
     {
      "who": "sori",
@@ -2019,11 +1805,11 @@
         26
        ],
        [
-        1.52,
+        0.86,
         26
        ],
        [
-        1.82,
+        1.16,
         -7
        ]
       ],
@@ -2033,11 +1819,11 @@
         10
        ],
        [
-        1.52,
+        0.86,
         10
        ],
        [
-        1.82,
+        1.16,
         -4
        ]
       ],
@@ -2047,11 +1833,11 @@
         24
        ],
        [
-        1.52,
+        0.86,
         24
        ],
        [
-        1.82,
+        1.16,
         0
        ]
       ]
@@ -2068,11 +1854,11 @@
         16
        ],
        [
-        1.64,
+        0.98,
         16
        ],
        [
-        1.94,
+        1.28,
         -4
        ]
       ],
@@ -2082,11 +1868,11 @@
         -6
        ],
        [
-        1.64,
+        0.98,
         -6
        ],
        [
-        1.94,
+        1.28,
         0
        ]
       ],
@@ -2096,11 +1882,11 @@
         -12
        ],
        [
-        1.64,
+        0.98,
         -12
        ],
        [
-        1.94,
+        1.28,
         0
        ]
       ]
@@ -2110,27 +1896,27 @@
      "who": "sori",
      "do": "look_at",
      "target": "camera",
-     "at": 1.52,
-     "until": 3.77
+     "at": 0.8600000000000001,
+     "until": 4.67
     },
     {
      "who": "pado",
      "do": "look_at",
      "target": "camera",
-     "at": 1.62,
-     "until": 3.77
+     "at": 0.9600000000000001,
+     "until": 4.67
     },
     {
      "who": "pado",
      "do": "eyes_open",
      "at": 0,
-     "until": 3.7699999999999996
+     "until": 4.666
     },
     {
      "who": "sori",
      "do": "eyes_open",
      "at": 0,
-     "until": 3.7699999999999996
+     "until": 4.666
     }
    ],
    "shots": [
@@ -2155,7 +1941,7 @@
      "to_size": 0.533
     },
     {
-     "at": 1.94,
+     "at": 1.319,
      "on": {
       "near": [
        0.7,
@@ -2217,27 +2003,27 @@
      "who": "sori",
      "do": "face",
      "face": "surprise",
-     "at": 1.53
+     "at": 2.3699999999999997
     },
     {
      "who": "pado",
      "do": "face",
      "face": "surprise",
-     "at": 1.6300000000000001
+     "at": 2.3699999999999997
     },
     {
      "who": "sori",
      "do": "look_at",
      "target": "prop:rock",
      "at": -0.05,
-     "until": 3.11
+     "until": 4.04
     },
     {
      "who": "pado",
      "do": "look_at",
      "target": "prop:rock",
      "at": -0.05,
-     "until": 3.11
+     "until": 4.04
     },
     {
      "who": "sori",
@@ -2329,13 +2115,13 @@
      "who": "pado",
      "do": "eyes_open",
      "at": 0,
-     "until": 3.1099999999999994
+     "until": 4.036000000000001
     },
     {
      "who": "sori",
      "do": "eyes_open",
      "at": 0,
-     "until": 3.1099999999999994
+     "until": 4.036000000000001
     }
    ],
    "shots": [
@@ -2357,11 +2143,30 @@
      "az": 18,
      "el": 1,
      "size": 0.2216
+    },
+    {
+     "at": 2.77,
+     "on": {
+      "near": [
+       0,
+       0.8
+      ],
+      "z": -3.4
+     },
+     "world_az": true,
+     "cam": "hold",
+     "name": "S14",
+     "ko": "아주 가까이 · 땅 높이에서 네 발",
+     "why": "바위에 발이 있다! 끝에 한 걸음 나간다",
+     "face_y": 0.5,
+     "az": 38,
+     "el": 2,
+     "size": 0.6011
     }
    ]
   },
   {
-   "text": "It has feet! The rock walks away!",
+   "text": "\"It has feet!\"",
    "set": "kids_hill_rock",
    "life": [
     0,
@@ -2397,7 +2202,7 @@
    "still_ok": true
   },
   {
-   "text": "\"Come back, rock! That's our drum!\"",
+   "text": "\"Wait! Come back!\" \"That's our drum!\"",
    "set": "kids_hill_rock",
    "life": [
     0,
@@ -2431,7 +2236,7 @@
      "who": "sori",
      "do": "face",
      "face": "concern",
-     "at": 0.78
+     "at": 1.12
     },
     {
      "who": "pado",
@@ -2443,13 +2248,13 @@
      "who": "pado",
      "do": "face",
      "face": "worried_talk",
-     "at": 0.79
+     "at": 1.12
     },
     {
      "who": "pado",
      "do": "face",
      "face": "concern",
-     "at": 1.49
+     "at": 2.05
     },
     {
      "who": "sori",
@@ -2484,14 +2289,14 @@
      "do": "look_at",
      "target": "prop:drum",
      "at": -0.05,
-     "until": 2.75
+     "until": 3.33
     },
     {
      "who": "pado",
      "do": "look_at",
      "target": "prop:drum",
      "at": -0.05,
-     "until": 2.75
+     "until": 3.33
     },
     {
      "who": "sori",
@@ -2581,13 +2386,13 @@
      "who": "pado",
      "do": "eyes_open",
      "at": 0,
-     "until": 2.75
+     "until": 3.3299999999999983
     },
     {
      "who": "sori",
      "do": "eyes_open",
      "at": 0,
-     "until": 2.75
+     "until": 3.3299999999999983
     }
    ],
    "shots": [
@@ -2602,7 +2407,7 @@
      },
      "world_az": true,
      "cam": "track",
-     "name": "S15",
+     "name": "S16",
      "ko": "앞에서 낮게 · 두 친구가 팔을 뻗고 우리 쪽으로 달려온다",
      "why": "부르는 두 얼굴, 발까지 다 보인다",
      "face_y": 0.5,
@@ -2616,12 +2421,12 @@
        -7.5
       ]
      },
-     "over": 1.55
+     "over": 2.129999999999998
     }
    ]
   },
   {
-   "text": "Stomp, stomp, stomp! Then the rock yawns.",
+   "text": "Stomp, stomp, stomp! And then...",
    "set": "kids_hill_rock",
    "life": [
     0,
@@ -2690,36 +2495,36 @@
      "do": "look_at",
      "target": "prop:drum",
      "at": -0.05,
-     "until": 3.55
+     "until": 3.73
     },
     {
      "who": "pado",
      "do": "look_at",
      "target": "prop:drum",
      "at": -0.05,
-     "until": 3.55
+     "until": 3.73
     },
     {
      "who": "sori",
      "do": "hide",
-     "at": 1.57
+     "at": 1.7
     },
     {
      "who": "pado",
      "do": "hide",
-     "at": 1.57
+     "at": 1.7
     },
     {
      "who": "pado",
      "do": "eyes_open",
      "at": 0,
-     "until": 3.5500000000000007
+     "until": 3.7290000000000063
     },
     {
      "who": "sori",
      "do": "eyes_open",
      "at": 0,
-     "until": 3.5500000000000007
+     "until": 3.7290000000000063
     }
    ],
    "shots": [
@@ -2734,7 +2539,7 @@
      },
      "world_az": true,
      "cam": "hold",
-     "name": "S16",
+     "name": "S17",
      "ko": "옆에서 넓게 · 바위를 따라간다",
      "why": "쿵 쿵 쿵 걸어가는 바위, 튀는 북, 쫓아가는 둘",
      "face_y": 0.5,
@@ -2743,7 +2548,7 @@
      "size": 0.2278
     },
     {
-     "at": 1.59,
+     "at": 1.72,
      "on": {
       "near": [
        0,
@@ -2753,7 +2558,7 @@
      },
      "world_az": true,
      "cam": "hold",
-     "name": "S17",
+     "name": "S18",
      "ko": "바위만 · 낮게 가까이, 앞 옆 30도",
      "why": "크게 부풀었다 꺼진다: 바위가 하품을 한다",
      "face_y": 0.5,
@@ -2764,7 +2569,7 @@
    ]
   },
   {
-   "text": "Pop! Out comes a sleepy green head!",
+   "text": "Pop! A sleepy green head!",
    "set": "kids_hill_rock",
    "life": [
     0,
@@ -2829,14 +2634,14 @@
      "do": "look_at",
      "target": "duru",
      "at": -0.05,
-     "until": 3.29
+     "until": 3.11
     },
     {
      "who": "pado",
      "do": "look_at",
      "target": "duru",
      "at": -0.05,
-     "until": 3.29
+     "until": 3.11
     },
     {
      "who": "sori",
@@ -2892,13 +2697,13 @@
      "who": "pado",
      "do": "eyes_open",
      "at": 0,
-     "until": 3.289999999999999
+     "until": 3.1129999999999995
     },
     {
      "who": "sori",
      "do": "eyes_open",
      "at": 0,
-     "until": 3.289999999999999
+     "until": 3.1129999999999995
     }
    ],
    "shots": [
@@ -2913,7 +2718,7 @@
      },
      "world_az": true,
      "cam": "zoom_in",
-     "name": "S18",
+     "name": "S19",
      "ko": "앞 옆 37도 · 퐁! 먼지 속에서 졸린 머리가 나온다",
      "why": "감은 눈, 그리고 하품: 바위가 친구였다",
      "face_y": 0.5,
@@ -2925,7 +2730,7 @@
    ]
   },
   {
-   "text": "\"Good morning!\" says Duru. \"Is it breakfast?\"",
+   "text": "\"Good morning... Is it breakfast?\"",
    "set": "kids_hill_rock",
    "life": [
     0,
@@ -2942,7 +2747,7 @@
      "do": "look_at",
      "target": "camera",
      "at": -0.05,
-     "until": 3.61
+     "until": 3.57
     }
    ],
    "shots": [
@@ -2951,7 +2756,7 @@
      "on": "duru",
      "world_az": true,
      "cam": "hold",
-     "name": "S19",
+     "name": "S20",
      "ko": "두루 가까이 · 앞, 조금 낮게",
      "why": "하품 끝, 졸린 눈, 말하는 입",
      "az": -86,
@@ -2964,7 +2769,7 @@
    }
   },
   {
-   "text": "\"Duru! You are our rock!\" They all laugh.",
+   "text": "\"Duru! You're our rock!\"",
    "set": "kids_hill_rock",
    "life": [
     0,
@@ -3004,26 +2809,26 @@
      "who": "sori",
      "do": "face",
      "face": "joy_open",
-     "at": 1.6500000000000001
+     "at": 1.5000000000000002
     },
     {
      "who": "pado",
      "do": "face",
      "face": "joy_open",
-     "at": 1.75
+     "at": 1.6
     },
     {
      "who": "sori",
      "do": "laugh",
-     "at": 1.8,
-     "until": 2.72,
+     "at": 1.6500000000000001,
+     "until": 2.978000000000003,
      "amp": 1.0
     },
     {
      "who": "pado",
      "do": "laugh",
-     "at": 1.9000000000000001,
-     "until": 2.72,
+     "at": 1.7500000000000002,
+     "until": 2.978000000000003,
      "amp": 1.0
     },
     {
@@ -3033,26 +2838,26 @@
      "at": -0.05,
      "head": 0.5,
      "body": 0.0,
-     "until": 3.32
+     "until": 3.58
     },
     {
      "who": "pado",
      "do": "look_at",
      "target": "duru",
      "at": -0.05,
-     "until": 3.32
+     "until": 3.58
     },
     {
      "who": "pado",
      "do": "eyes_open",
      "at": 0,
-     "until": 3.3200000000000003
+     "until": 3.578000000000003
     },
     {
      "who": "sori",
      "do": "eyes_open",
      "at": 0,
-     "until": 3.3200000000000003
+     "until": 3.578000000000003
     }
    ],
    "shots": [
@@ -3067,7 +2872,7 @@
      },
      "world_az": true,
      "cam": "zoom_in",
-     "name": "S20",
+     "name": "S21",
      "ko": "소리 얼굴 가까이",
      "why": "두루잖아!",
      "face_y": 0.5,
@@ -3077,7 +2882,7 @@
      "to_size": 0.8828
     },
     {
-     "at": 0.6,
+     "at": 0.6000000000000001,
      "on": {
       "near": [
        0,
@@ -3087,7 +2892,7 @@
      },
      "world_az": true,
      "cam": "hold",
-     "name": "S21",
+     "name": "S22",
      "ko": "두루 전체 · 젖은 강아지처럼 부르르",
      "why": "흙이 날아가고 꿀색 등딱지가 나온다",
      "face_y": 0.5,
@@ -3096,7 +2901,7 @@
      "size": 0.3229
     },
     {
-     "at": 1.8,
+     "at": 1.6500000000000001,
      "on": {
       "near": [
        1.6,
@@ -3106,7 +2911,7 @@
      },
      "world_az": true,
      "cam": "zoom_in",
-     "name": "S22",
+     "name": "S23",
      "ko": "두루 옆에서 · 셋이 함께 웃는다",
      "why": "우리 바위가 두루였다!",
      "face_y": 0.5,
@@ -3115,13 +2920,10 @@
      "size": 0.2912,
      "to_size": 0.3038
     }
-   ],
-   "not_shown": {
-    "laugh": "verb laugh + face joy_open, both friends"
-   }
+   ]
   },
   {
-   "text": "\"Sorry we jumped on you,\" says Sori.",
+   "text": "\"Oops. Sorry we jumped on you.\" \"That's okay. Hop on!\"",
    "set": "kids_hill_rock",
    "life": [
     0,
@@ -3155,138 +2957,7 @@
      "who": "sori",
      "do": "face",
      "face": "concern",
-     "at": 1.29
-    },
-    {
-     "who": "sori",
-     "do": "curve",
-     "at": -0.05,
-     "ch": {
-      "head.nod": [
-       [
-        0,
-        0
-       ],
-       [
-        0.06,
-        -1.0
-       ],
-       [
-        0.17,
-        4.0
-       ],
-       [
-        0.29,
-        0.6
-       ],
-       [
-        0.41,
-        -0.6
-       ],
-       [
-        0.52,
-        2.4
-       ],
-       [
-        0.64,
-        0.36
-       ],
-       [
-        0.76,
-        3.4
-       ],
-       [
-        0.88,
-        0.51
-       ],
-       [
-        1.0,
-        4.0
-       ],
-       [
-        1.12,
-        0.6
-       ],
-       [
-        1.24,
-        2.4
-       ],
-       [
-        1.36,
-        0.36
-       ],
-       [
-        1.56,
-        0
-       ]
-      ],
-      "torso.pitch": [
-       [
-        0,
-        0
-       ],
-       [
-        0.14,
-        0
-       ],
-       [
-        0.25,
-        2.0
-       ],
-       [
-        0.36,
-        0
-       ],
-       [
-        0.49,
-        0
-       ],
-       [
-        0.6,
-        1.2
-       ],
-       [
-        0.71,
-        0
-       ],
-       [
-        0.73,
-        0
-       ],
-       [
-        0.84,
-        1.7
-       ],
-       [
-        0.95,
-        0
-       ],
-       [
-        0.97,
-        0
-       ],
-       [
-        1.08,
-        2.0
-       ],
-       [
-        1.19,
-        0
-       ],
-       [
-        1.21,
-        0
-       ],
-       [
-        1.32,
-        1.2
-       ],
-       [
-        1.43,
-        0
-       ]
-      ]
-     }
+     "at": 1.98
     },
     {
      "who": "pado",
@@ -3298,20 +2969,20 @@
      "who": "sori",
      "do": "face",
      "face": "happy",
-     "at": 1.4400000000000002
+     "at": 2.1439999999999997
     },
     {
      "who": "pado",
      "do": "face",
      "face": "happy",
-     "at": 1.3900000000000001
+     "at": 2.094
     },
     {
      "who": "pado",
      "do": "look_at",
      "target": "duru",
      "at": -0.05,
-     "until": 3.2
+     "until": 5.84
     },
     {
      "who": "sori",
@@ -3330,19 +3001,19 @@
         0
        ],
        [
-        0.17,
+        0.65,
         0
        ],
        [
-        0.5,
+        0.98,
         13
        ],
        [
-        1.0,
+        1.45,
         13
        ],
        [
-        1.4,
+        1.85,
         0
        ]
       ]
@@ -3359,19 +3030,19 @@
         0
        ],
        [
-        0.29,
+        0.77,
         0
        ],
        [
-        0.62,
+        1.1,
         13
        ],
        [
-        1.12,
+        1.57,
         13
        ],
        [
-        1.52,
+        1.97,
         0
        ]
       ]
@@ -3381,13 +3052,13 @@
      "who": "pado",
      "do": "eyes_open",
      "at": 0,
-     "until": 3.200000000000003
+     "until": 5.838999999999999
     },
     {
      "who": "sori",
      "do": "eyes_open",
      "at": 0,
-     "until": 3.200000000000003
+     "until": 5.838999999999999
     }
    ],
    "shots": [
@@ -3402,7 +3073,7 @@
      },
      "world_az": true,
      "cam": "zoom_in",
-     "name": "S23",
+     "name": "S24",
      "ko": "소리의 앞 옆 · 고개 숙여 사과한다",
      "why": "진짜 미안한 얼굴",
      "face_y": 0.5,
@@ -3412,11 +3083,11 @@
      "to_size": 0.7635
     },
     {
-     "at": 1.3900000000000001,
+     "at": 2.094,
      "on": "duru",
      "world_az": true,
      "cam": "hold",
-     "name": "S24",
+     "name": "S25",
      "ko": "두루 가까이 · 다정한 눈",
      "why": "괜찮아, 하고 웃는 두루",
      "az": -122,
@@ -3425,11 +3096,11 @@
     }
    ],
    "not_shown": {
-    "jumped": "they say sorry for the jumps of lines 1 and 3"
+    "jumped": "Sori says sorry for the jumps of lines 1 and 3"
    }
   },
   {
-   "text": "Now Duru carries the band for everyone!",
+   "text": "Now Duru carries the band!",
    "set": "kids_hill_rock",
    "life": [
     0,
@@ -3496,19 +3167,19 @@
      "do": "look_at",
      "target": "camera",
      "at": 1.2,
-     "until": 3.06
+     "until": 2.72
     },
     {
      "who": "pado",
      "do": "eyes_open",
      "at": 0,
-     "until": 3.0600000000000023
+     "until": 2.7209999999999965
     },
     {
      "who": "sori",
      "do": "eyes_open",
      "at": 0,
-     "until": 3.0600000000000023
+     "until": 2.7209999999999965
     }
    ],
    "shots": [
@@ -3521,7 +3192,7 @@
      ],
      "world_az": true,
      "cam": "hold",
-     "name": "S25",
+     "name": "S26",
      "ko": "넓게 따라감 · 앞, 소리 쪽 조금 위에서",
      "why": "세 얼굴과 북, 꽃길과 버섯집: 행진",
      "az": -78,
@@ -3573,13 +3244,13 @@
      "who": "sori",
      "do": "face",
      "face": "joy_open",
-     "at": 0.8600000000000001
+     "at": 1.18
     },
     {
      "who": "pado",
      "do": "face",
      "face": "joy_open",
-     "at": 0.9800000000000001
+     "at": 1.2999999999999998
     },
     {
      "who": "sori",
@@ -3591,7 +3262,7 @@
       ]
      },
      "at": -0.05,
-     "until": 0.6200000000000001,
+     "until": 0.94,
      "head": 0.4,
      "body": 0.0
     },
@@ -3600,21 +3271,21 @@
      "do": "look_at",
      "target": "sori",
      "at": -0.05,
-     "until": 0.6100000000000001
+     "until": 0.9299999999999999
     },
     {
      "who": "sori",
      "do": "look_at",
      "target": "camera",
-     "at": 0.66,
-     "until": 2.48
+     "at": 0.9799999999999999,
+     "until": 3.06
     },
     {
      "who": "pado",
      "do": "look_at",
      "target": "camera",
-     "at": 0.7100000000000001,
-     "until": 2.48
+     "at": 1.0299999999999998,
+     "until": 3.06
     },
     {
      "who": "sori",
@@ -3627,11 +3298,11 @@
         23
        ],
        [
-        0.51,
+        0.83,
         23
        ],
        [
-        0.86,
+        1.18,
         0
        ]
       ]
@@ -3640,28 +3311,28 @@
     {
      "who": "sori",
      "do": "laugh",
-     "at": 0.8600000000000001,
-     "until": 1.8789999999999991,
+     "at": 1.18,
+     "until": 2.460000000000002,
      "amp": 0.9
     },
     {
      "who": "pado",
      "do": "laugh",
-     "at": 0.9800000000000001,
-     "until": 1.8789999999999991,
+     "at": 1.2999999999999998,
+     "until": 2.460000000000002,
      "amp": 0.9
     },
     {
      "who": "pado",
      "do": "eyes_open",
      "at": 0,
-     "until": 2.478999999999999
+     "until": 3.0600000000000023
     },
     {
      "who": "sori",
      "do": "eyes_open",
      "at": 0,
-     "until": 2.478999999999999
+     "until": 3.0600000000000023
     }
    ],
    "shots": [
@@ -3676,7 +3347,7 @@
      },
      "world_az": true,
      "cam": "zoom_in",
-     "name": "S26",
+     "name": "S27",
      "ko": "낮은 정면 · 셋이 함께",
      "why": "마지막 웃음",
      "face_y": 0.5,

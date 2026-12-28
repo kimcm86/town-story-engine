@@ -1,0 +1,122 @@
+"""A film where the friends talk themselves: one table of lines -> the finished voice, the word times and the lip times.
+
+    python3 audio_tools/dialogue.py <clip>              (KIDS_TAKES=<folder>: takes from somewhere else than <clip>/takes)
+
+<clip>/voice_lines.json: {"tail": seconds after the last word, "lines": [...]}; a line, in spoken order:
+  {"id": "05a", "line": 5, "who": "sori", "text": "the words of the caption", "take": "mix/05a_sori_2.wav", "db": -22, "gap": 0.75}      an acted take
+  {"id": "04", "line": 4, "who": "narrator", "text": "...", "voice": "af_heart", "speed": 1.0, "db": -20, "gap": 0.28}                   made here by Kokoro
+  gap = silence before the line (negative: talks over the friend). db = how loud it feels (rms of its loud parts), as acted: never levelled to one value.
+  spoken = the words as really said, when more is heard than the caption shows (a laugh: "Hehe!"). max_pause = a pause inside the take is cut to this.
+  off = why the line is left out for now. "line" = the beat of the plan it belongs to.
+Any line may be exchanged alone: change its take, run again.
+Writes audio/lines/<id>.wav (each line as used), audio/vo.wav (48 kHz), script.txt, timings.json (all words), lips.json (friends only: a narrator
+never moves a mouth) and prints the table. New takes: ask for the rights check before they are committed.
+"""
+import json
+import os
+import re
+import sys
+
+import numpy as np
+import soundfile as sf
+from scipy.signal import resample_poly
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import lips  # noqa: E402
+import make_voice as MV  # noqa: E402
+import narrate as N  # noqa: E402
+
+R = 24000
+
+
+def rms(y, n=1024, h=256):
+    z = np.pad(y, n // 2)
+    return np.array([np.sqrt(np.mean(z[i:i + n] ** 2)) for i in range(0, len(y) + 1, h)])
+
+
+def ready(y, ln):
+    """ends cut off, long pauses shortened, as loud as the table says, soft ends"""
+    k = np.nonzero(rms(y) > rms(y).max() * 10 ** (-38 / 20))[0]
+    y = y[k[0] * 256:min(len(y), (k[-1] + 1) * 256)]
+    if ln.get("max_pause"):
+        e = rms(y, 480, 240)
+        q = np.append(e < e.max() * 10 ** (-32 / 20), False)
+        parts, pos, s, keep, f = [], 0, None, int(ln["max_pause"] * R / 2), 240
+        for i, v in enumerate(q):
+            if v and s is None:
+                s = i
+            elif not v and s is not None:
+                a, b = s * 240, i * 240
+                s = None
+                if b - a > 2 * keep + 480:
+                    p = y[pos:a + keep].copy()
+                    p[-f:] *= np.linspace(1, 0, f)
+                    parts.append(p)
+                    y = y.copy()
+                    y[b - keep:b - keep + f] *= np.linspace(0, 1, f)
+                    pos = b - keep
+        y = np.concatenate(parts + [y[pos:]])
+    e = rms(y)
+    y = y * 10 ** (ln["db"] / 20) / np.sqrt(np.mean(e[e > e.max() * 0.1] ** 2))
+    f = int(0.012 * R)
+    y[:f] *= np.linspace(0, 1, f)
+    y[-3 * f:] *= np.linspace(1, 0, 3 * f)
+    return y
+
+
+def main(clip):
+    P = json.load(open(os.path.join(clip, "voice_lines.json"), encoding="utf8"))
+    L = [ln for ln in P["lines"] if not ln.get("off")]
+    A = os.path.join(clip, "audio")
+    D = os.path.join(A, "lines")
+    os.makedirs(D, exist_ok=True)
+    k, t, laid = lips.model(), 0.0, []
+    for ln in L:
+        if ln.get("take"):
+            y, r = sf.read(os.path.join(os.environ.get("KIDS_TAKES", os.path.join(clip, "takes")), ln["take"]))
+            y = y.mean(1) if y.ndim > 1 else y
+            y = y if r == R else resample_poly(y, R, r)
+        else:
+            y, _ = k.create(MV.say(ln["text"]), voice=ln["voice"], speed=float(ln.get("speed", 1.0)), lang="en-us")
+            y = N.tidy(np.asarray(y, np.float32), R, 0.22)              # as vo_prep.py does it for a film with a narrator alone
+        y = ready(np.asarray(y, float), ln)
+        t += ln["gap"]
+        laid.append((ln, t, y))
+        t += len(y) / R
+    out = np.zeros(int((t + P["tail"]) * R))
+    for _, a, y in laid:
+        i = int(a * R)
+        out[i:i + len(y)] += y
+    g = min(1.0, 0.9 / np.abs(out).max())
+    for ln, a, y in laid:
+        sf.write(os.path.join(D, ln["id"] + ".wav"), y * g, R)
+    sf.write(os.path.join(A, "vo.wav"), resample_poly(out * g, 2, 1), 2 * R)
+    json.dump([dict(who=ln["who"], take=ln["id"] + ".wav", text=ln.get("spoken", ln["text"])) for ln in L], open(os.path.join(D, "lines.json"), "w"), indent=1)
+    lips.main(os.path.join(D, "lines.json"), os.path.join(A, "vo.wav"), os.path.join(D, "all.json"))
+    S = json.load(open(os.path.join(D, "all.json")))
+    words, times, said = [], [], {}
+    for (ln, a, y), s in zip(laid, S):
+        w = ln["text"].split()
+        assert len(w) <= len(s["words"]), "words of line " + ln["id"]
+        words += w
+        times += [q[1:] for q in s["words"][:len(w)]]
+        said.setdefault(ln["line"], []).append(ln["text"] if ln["who"] == "narrator" else '"%s"' % ln["text"])
+    for i in range(len(times) - 1):                                     # one caption at a time, also when two friends overlap
+        times[i][1] = min(times[i][1], times[i + 1][0])
+    script = " ".join(" ".join(said[n]) for n in sorted(said))
+    dur = round(len(out) / R, 3)
+    open(os.path.join(clip, "script.txt"), "w", encoding="utf8").write(script)
+    json.dump(dict(words=script.split(), times=times, duration=dur), open(os.path.join(clip, "timings.json"), "w"), indent=0)
+    json.dump([s for s in S if s["who"] != "narrator"], open(os.path.join(clip, "lips.json"), "w"), indent=1, ensure_ascii=False)
+    print("\nid   who       from   until  before  dB   sure  words")
+    end = 0.0
+    for (ln, a, y), s in zip(laid, S):
+        print("%-4s %-9s %5.2f  %5.2f  %5.2f  %3d  %.2f  %s" % (ln["id"], ln["who"], a, a + len(y) / R, a - end, ln["db"], s["match"], re.sub(r"\s+", " ", ln.get("spoken", ln["text"]))))
+        end = a + len(y) / R
+    print("length %.2f s, scaled by %.2f, loudest peak %.2f" % (dur, g, np.abs(out * g).max()))
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 2:
+        sys.exit(__doc__)
+    main(sys.argv[1])
