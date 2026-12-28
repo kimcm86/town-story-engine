@@ -12,3 +12,13 @@ CC0가 아닌 것(CC-BY, 비상업, 출처 불명)은 쓰지 않는다. 저작�
 | assets/sfx/whoosh_0~2.wav | https://bigsoundbank.com/whoosh-3-s1795.html , whoosh-4-s1796.html , whoosh-5-s1797.html (Joseph Sardin) | CC0 1.0 | 2026-12-21 (파일 날짜) | 기록 없음 | 통과 2026-12-26: 세 페이지에서 CC0 확인 |
 
 목소리 (CC0 아님, 따로 승인): Kokoro-82M, https://huggingface.co/hexgrad/Kokoro-82M , Apache 2.0, 목소리 af_heart, 대표님 결정 2026-12-24.
+
+목소리 (CC0 아님, 2026-12-28 저작권팀 확인. 자세히: `studio/reviews/copyright-legal-voices.md`):
+
+| 도구 | 출처 | 라이선스 | 쓰는 곳 | 저작권팀 확인 |
+|---|---|---|---|---|
+| Qwen3-TTS 1.7B VoiceDesign (5ecdb673) | https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign | Apache 2.0 | 글 설명으로 새 목소리 만들기, 연기 | 통과 2026-12-28: 상업 이용 가능, 영상에 출처 표시 의무 없음. 실제 사람 목소리와 닮았는지는 확인 못 함 |
+| Qwen3-TTS 1.7B Base (fd4b2543) | https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-Base | Apache 2.0 | 우리가 만든 목소리로 새 대사 말하기 | 통과 2026-12-28: 위와 같음. 실제 사람 녹음을 넣으면 이 통과는 무효 |
+| wav2vec2-base-960h, ONNX 사본 (Xenova, a19f851b) | https://huggingface.co/Xenova/wav2vec2-base-960h (원본 https://huggingface.co/facebook/wav2vec2-base-960h) | 원본 Apache 2.0, 사본은 라이선스 표시 없음 | 입 모양 시간 재기만. 영상에 소리가 들어가지 않음 | 안에서 쓰는 것만 통과 2026-12-28: 사본 파일을 저장소에 올리거나 나눠 주지 않기 |
+
+통과한 목소리 파일 (`studio/audio/voices/`): sori13, pado10, duru, lolo, tali, somi, miso, pipo, tori, nubi, moko, tavi, wobi, bomi. 멜로우는 아직 정해지지 않아 확인 전.
