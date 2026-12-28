@@ -341,7 +341,7 @@ B(20, {"act": "end", "near": {"sori": [-2.95, 5.2, -14], "pado": [2.95, 5.2, 8]}
   [F("sori", "happy"), F("pado", "happy"), F("sori", "joy_open", UP20 + 0.05), F("pado", "joy_open", UP20 + 0.17), LOOK("sori", STONE, 0, until=UP20 - 0.19, head=0.05, body=0.0), LOOK("pado", "sori", 0, until=UP20 - 0.2), LOOK("sori", "camera", UP20 - 0.15), LOOK("pado", "camera", UP20 - 0.1),
    CURVE("sori", 0, torso_pitch=[[0, 20], [UP20 - 0.35, 20], [UP20, 0]], head_nod=[[0, -16], [UP20 - 0.35, -16], [UP20, 0]])] +
   [{"who": w, "do": "laugh", "at": UP20 + 0.05 + d, "until": LEN[20] + 0.4, "amp": 0.9} for w, d in (("sori", 0), ("pado", 0.12))],
-  [sh(near(0, 4.6, 3.1), "낮은 정면 · 셋이 함께", "마지막 웃음", az=-101, el=14, size=HI(14.8), to_size=HI(14.4), cam="zoom_in")],
+  [sh(near(-0.2, 4.6, 3.1), "낮은 정면 · 셋이 함께", "마지막 웃음", az=-101, el=14, size=HI(16.3), to_size=HI(15.9), cam="zoom_in")],
   props=[{"prop": "small_stone", "name": "small stone", "pos": STONE, "yaw": 20, "scale": 1.35}])
 
 plan = {"title": "The Walking Rock", "avatars": "assets/avatars_film4", "cast": {"sori": "sori", "pado": "pado", "duru": "duru_rock"}, "heights": True, "acting": True,
