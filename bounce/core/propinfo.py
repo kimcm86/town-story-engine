@@ -120,6 +120,7 @@ PROPS = {
     "swing_set_kids_v": dict(size=(15.0, 5.6, 10.3)),    # swing_set_kids with yoke seats (board 2.6)
     # kids asset batch 1 (2026-12-21)
     "small_stone":  dict(size=(0.92, 0.8, 0.46)),
+    "path_flowers": dict(size=(1.3, 0.7, 0.85)),
     # stepping_stones: spots = the five stone tops (x, y, z) in prop space, left to right: hop targets. The tops are
     # 0.4 up, 3.0 apart, each wider than two feet (2026-12-23: a block that stands clear of a kids puddle and of the meadow path), so a friend ON a
     # stone stands at z = 0.4, not 0. Plan: {"do": "climb", "on": "stones3"} reads this height (plan_story);

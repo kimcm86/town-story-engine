@@ -350,8 +350,9 @@ def _build_actor(S, actors, bases, name, a, n, dur, seed):
                 we = wh = wb = 1.0
             else:
                 we = _ss((t - lk["t"]) / (0.09 / sp))
-                wh = _ss((t - lk["t"] - 0.10) / (0.34 / sp))
-                wb = _ss((t - lk["t"] - 0.22) / (0.5 / sp))
+                lag = 0.0 if sp >= 20 else 1.0            # speed 60: on a cut, eyes and head are there in the first frame
+                wh = _ss((t - lk["t"] - 0.10 * lag) / (0.34 / sp))
+                wb = _ss((t - lk["t"] - 0.22 * lag) / (0.5 / sp))
             ey, ep = ey + (dy - ey) * we, ep + (dp - ep) * we
             hy, hp = hy + (dy * hs - hy) * wh, hp + (dp * hs * 0.8 - hp) * wh
             ty = ty + (dy * bsr - ty) * wb

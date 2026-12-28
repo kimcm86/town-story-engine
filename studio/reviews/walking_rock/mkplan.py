@@ -158,11 +158,11 @@ def B(n, rock, do, shots, **kw):
 DRUM = [-0.2, 6.7, 20]                             # where the drum waits in the grass (world), lines 1 and 2; Pado brings it along in line 3
 rocks = {
     "sleep": {"kind": "rock", "at": [2, 3, 0], "wiggles": [["L4w0", 4], ["L7w0", 7], ["L11w0", 11]], "throws": [["L7w2", 0.80, 0.56]], "snores": [["L10w0", 0.56, 0.07], ["L10w1", 0.70, 0.07]],
-              "up": "L11w5-0.1", "walk": {"start": "L12w2+0.15", "cycles": 2}, "drum": {"ground": DRUM, "set_down": ["L3w0-0.3", "L3w0-0.3", "L3w0-0.2", 0.3]}},
+              "up": "L11w5-0.1", "walk": {"start": "L12w2+0.15", "cycles": 2}, "drum": {"ground": DRUM, "set_down": ["L3w0-0.01", "L3w0-0.01", "L3w0+0.09", 0.3]}},
     "ridge": {"kind": "rock", "line": "ridge", "u": 0.30, "walk": {"beats": ["L14w0", "L14w1", "L14w2"], "first": 4, "cycles": 2}, "snores": [["L14w4e+0.02", 1.0, 0.12]]},
     "wake": {"kind": "wake", "after": "ridge", "pop": "L15w0", "shake": "L17w0+%.3f" % SHAKE17, "yawn": "L16w0-1.05", "yawn1": "L16w0-0.05"},
     "band": {"kind": "awake", "line": "ridge", "u": 0.45, "walk": {"start": "L19w0-1.3", "cycles": 2}},
-    "end": {"kind": "awake", "after": "band", "drum": {"ground": {"near": [5.0, 3.0, 15]}}},
+    "end": {"kind": "awake", "after": "band", "drum": {"ground": {"near": [2.5, 9.0, 15]}}},
 }
 SIT = {"arms": "rest"}
 
@@ -231,9 +231,9 @@ SHH = round(wt(8, 6) - 0.12, 3)                     # the cut to Sori: a finger 
 ROCK8 = {"sori": {"near": [0.6, 1.8]}, "pado": {"near": [-0.4, 1.8]}}      # the rock between them, under their feet
 B(8, {"act": "sleep", "riders": {"sori": {"arms": "free", "nod": 20}, "pado": dict(SIT, nod=22)}},
   says(8, {"sori": "wide"}) +
-  [LOOK("pado", "sori", 0, until=DOWN8 - 0.05, head=0.45, body=0.2), LOOK("sori", "pado", 0.2, until=DOWN8 - 0.05, head=0.45, body=0.2), LOOK("pado", ROCK8["pado"], DOWN8 + 0.05, head=0.6, body=0.0), LOOK("sori", ROCK8["sori"], DOWN8, until=SHH + 0.02, head=0.6, body=0.0), LOOK("sori", "camera", SHH + 0.05), {"who": "pado", "do": "hide", "at": SHH},
-   POSE("sori", 0, arms_swing=[20, 20], arms_raise=[8, 8], arms_elbow=[28, 28]), POSE("sori", SHH - 0.14, dur=0.28, arms_swing=[20, 48], arms_raise=[8, 60], arms_twist=[0, 0], arms_elbow=[28, 28]),
-   no("sori", NO8, 14), CURVE("pado", 0, head_nod=[[0, 0], [DOWN8 + 0.05, 0], [DOWN8 + 0.36, 18]]), CURVE("sori", 0, head_nod=[[0, 0], [DOWN8, 0], [DOWN8 + 0.30, 18], [SHH, 18], [SHH + 0.26, 0]]),
+  [LOOK("pado", "sori", 0, until=DOWN8 - 0.05, head=0.45, body=0.2), LOOK("sori", "pado", 0.2, until=DOWN8 - 0.05, head=0.45, body=0.2), LOOK("pado", ROCK8["pado"], DOWN8 + 0.05, head=0.6, body=0.0), LOOK("sori", ROCK8["sori"], DOWN8, until=SHH - 0.01, head=0.6, body=0.0), LOOK("sori", "camera", SHH - 0.005, speed=60), {"who": "pado", "do": "hide", "at": SHH},
+   POSE("sori", 0, arms_swing=[20, 20], arms_raise=[8, 8], arms_elbow=[28, 28]), POSE("sori", SHH - 0.14, dur=0.28, arms_swing=[20, 30], arms_raise=[8, 48], arms_twist=[0, 0], arms_elbow=[28, 40]),
+   no("sori", NO8, 14), CURVE("pado", 0, head_nod=[[0, 0], [DOWN8 + 0.05, 0], [DOWN8 + 0.36, 18]]), CURVE("sori", 0, head_nod=[[0, 0], [DOWN8, 0], [DOWN8 + 0.30, 18], [SHH - 0.002, 18], [SHH, 0]]),
    CURVE("pado", 0, torso_pitch=[[0, 0], [0.10, 0], [0.42, 6], [we(8, 2) + 0.35, 6], [we(8, 2) + 0.8, 0]], torso_roll=[[0, 0], [0.10, 0], [0.42, -5], [we(8, 2) + 0.35, -5], [we(8, 2) + 0.8, 0]]),
    CURVE("sori", 0, torso_roll=[[0, 0], [0.30, 0], [0.62, -5], [NO8 - 0.12, -5], [NO8 + 0.12, 3], [NO8 + 0.6, 0]], torso_pitch=[[0, 0], [0.30, 0], [0.62, -4], [NO8 - 0.12, -4], [NO8 + 0.10, 5], [NO8 + 0.6, 0]])],
   [sh(near(-0.2, 0, 4.4), "둘 가까이 · 소리 쪽 앞, 눈높이", "이번에는 파도가 묻는다: 5줄의 거울", az=4, el=3, size=HI(11.2), to_size=HI(10.4), cam="zoom_in"),
@@ -263,19 +263,20 @@ B(10, {"act": "sleep", "near": A10, "touch": ["sori", "pado"]},
 
 # ================================================================== 11 Wiggle, wiggle, wiggle! The rock stands up!
 C11 = we(11, 6) + 0.45                               # after the gasp: the feet; line 12 goes on in the same picture
-FEET = lambda **k: sh(near(1.75, 0.7, 2.3), "아주 가까이 · 땅 높이에서 네 발, 옆에서 파도가 들여다본다", "바위에 발이 있다! 끝에 한 걸음 나간다", az=28, el=2, size=HI(14.6), **k)
-PEEK = {"pado": [3.1, 2.9, 50]}                      # Pado beside the rock, bent down to its feet: he says "It has feet!"
-BEND = dict(torso_pitch=16, torso_roll=0)
+FEET = lambda **k: sh(near(1.5, 1.35, 2.1), "아주 가까이 · 땅 높이에서 네 발, 옆에서 파도가 들여다본다", "바위에 발이 있다! 끝에 한 걸음 나간다", az=42, el=2, size=HI(14.0), **k)
+PEEK = {"pado": [7.05, -0.75, 58]}                      # Pado beside the rock, bent down to its feet: he says "It has feet!"
+PEEKED = {"near": [1.0, 1.0]}                       # his eyes are on the feet, his face stays open to us
+BEND = dict(torso_pitch=3, torso_roll=0)
 B(11, {"act": "sleep", "near": {"sori": [-3.9, -2.7, -40], "pado": [4.3, -1.2, 50]}},
   [F("sori", "wide"), F("pado", "wide"), F("sori", "surprise", we(11, 6) + 0.05), F("pado", "surprise", we(11, 6) + 0.05), F("pado", "wide", C11 - 0.20), LOOK("sori", "prop:rock"), LOOK("pado", "prop:rock")] +
   [q for w, t, dx, dy in (("sori", 0.50, -0.62, -0.35), ("pado", 0.64, 0.62, -0.15)) for q in
-   ({"who": w, "do": "hop", "at": t, "soft": True, "height": 0.4, "hop_face": "wide"}, CURVE(w, t, root_x=[[0, 0], [0.08, 0], [0.38, dx]] + ([[C11 - t - 0.002, dx], [C11 - t, -1.2]] if w == "pado" else []), root_y=[[0, 0], [0.08, 0], [0.38, dy]] + ([[C11 - t - 0.002, dy], [C11 - t, 4.1]] if w == "pado" else [])))] +
-  [{"who": "sori", "do": "hide", "at": C11}, LOOK("pado", {"near": [1.0, 2.0]}, C11 - 0.1, head=0.5, body=0.0), CURVE("pado", 0, **{c: [[0, 0], [C11 - 0.002, 0], [C11, v]] for c, v in BEND.items()})],      # on the cut Pado stands beside the feet, as in line 12
+   ({"who": w, "do": "hop", "at": t, "soft": True, "height": 0.4, "hop_face": "wide"}, CURVE(w, t, root_x=[[0, 0], [0.08, 0], [0.38, dx]] + ([[C11 - t - 0.002, dx], [C11 - t, PEEK["pado"][0] - 4.3]] if w == "pado" else []), root_y=[[0, 0], [0.08, 0], [0.38, dy]] + ([[C11 - t - 0.002, dy], [C11 - t, PEEK["pado"][1] + 1.2]] if w == "pado" else [])))] +
+  [{"who": "sori", "do": "hide", "at": C11}, LOOK("pado", PEEKED, C11 - 0.005, head=0.8, body=0.0, speed=60), CURVE("pado", 0, **{c: [[0, 0], [C11 - 0.002, 0], [C11, v]] for c, v in BEND.items()})],      # on the cut Pado stands beside the feet, as in line 12
   [sh(near(-0.3, -0.4, 3.0), "넓게 · 땅 가까이", "바위 전체가 땅에서 일어난다. 발이 나온다", az=18, el=1, size=HI(25.5)), FEET(at=C11)])
 
 # ================================================================== 12 It has feet! The rock walks away!
 B(12, {"act": "sleep", "near": PEEK},
-  [F("pado", "worried_talk", 0), F("pado", "wide", we(12, 2)), LOOK("pado", {"near": [1.0, 2.0]}, 0, head=0.5, body=0.0), CURVE("pado", 0, **{c: [[0, v]] for c, v in BEND.items()})],
+  [F("pado", "worried_talk", 0), F("pado", "wide", we(12, 2)), LOOK("pado", PEEKED, 0, head=0.8, body=0.0), CURVE("pado", 0, **{c: [[0, v]] for c, v in BEND.items()})],
   [FEET(name="S%02d" % N[0])], still_ok=True)
 
 # ================================================================== 13 "Come back, rock! That's our drum!"
@@ -294,18 +295,18 @@ B(14, {"act": "ridge", "near": {"sori": [1.0, -5.7, 0], "pado": [-1.2, -8.1, 0]}
    sh(near(0, 0.3, 2.2), "바위만 · 낮게 가까이, 앞 옆 30도", "크게 부풀었다 꺼진다: 바위가 하품을 한다", at=C14, az=-71, el=7, size=HI(13.0))])
 
 # ================================================================== 15 Pop! Out comes a sleepy green head!
-BACK15 = {"sori": [4.9, -1.0, 0], "pado": [-2.4, -5.5, -10]}      # they come running from behind (line 14): small, over his back
-A15 = {"sori": [2.9, 4.1, 25], "pado": [4.2, -2.1, 25]}      # lines 16-18: Sori has run on beside his head, Pado comes after
+BACK15 = {"sori": [6.6, -1.0, 0], "pado": [-2.4, -5.5, -10]}      # they come running from behind (line 14): small, over his back
+A15 = {"sori": [3.9, 4.6, 25], "pado": [5.4, -2.1, 25]}      # lines 16-18: Sori has run on beside his head, Pado comes after
 B(15, {"act": "wake", "near": BACK15},
   [F("sori", "wide"), F("pado", "wide"), F("sori", "surprise", 0.1), F("pado", "surprise", 0.2), F("sori", "wide", 0.9), F("pado", "wide", 1.0), LOOK("sori", "duru"), LOOK("pado", "duru"), LOOK("duru", "camera", 0.85, head=0.6)] +
   [CURVE(w, 0, torso_pitch=[[0, 0], [0.12 + d, -9], [0.6 + d, -5], [1.4, 4]]) for w, d in (("sori", 0), ("pado", 0.08))],
-  [sh(near(0.0, -0.5, 4.0), "앞 옆 37도 · 퐁! 먼지 속에서 졸린 머리가 나온다", "감은 눈, 그리고 하품: 바위가 친구였다", az=-78, el=8, size=HI(19.4), to_size=HI(17.8), cam="zoom_in")])
+  [sh(near(1.2, -0.5, 4.0), "앞 옆 37도 · 퐁! 먼지 속에서 졸린 머리가 나온다", "감은 눈, 그리고 하품: 바위가 친구였다", az=-78, el=8, size=HI(19.4), to_size=HI(17.8), cam="zoom_in")])
 
-TWO = lambda **k: sh(near(3.6, 1.9, 3.5), "소리와 파도 · 뛰어와서 멈춘다", "바위가 말을 했다! 두루잖아!", az=-112, el=5, size=HI(11.8), **k)
+TWO = lambda **k: sh(near(4.6, 2.3, 3.5), "소리와 파도 · 뛰어와서 멈춘다", "바위가 말을 했다! 두루잖아!", az=-112, el=5, size=HI(11.8), **k)
 # ================================================================== 16 "Good morning!" says Duru. "Is it breakfast?"
 C16 = we(16, 4) + 0.10                               # a quick look at the two: they come running, stop and stare
-SEE = {"near": [1.4, 8.4]}                           # just before Duru's nose: his face stays open to the camera
-RUNIN = {"sori": [2.95, 2.7, 0], "pado": [4.25, -3.5, 0]}
+SEE = {"near": [2.4, 8.9]}                           # just before Duru's nose: his face stays open to the camera
+RUNIN = {"sori": [3.95, 3.2, 0], "pado": [5.45, -3.5, 0]}
 B(16, {"act": "wake", "near": RUNIN}, [LOOK("duru", "camera"), F("sori", "wide"), F("pado", "wide")] +
   [q for w in RUNIN for q in ({"who": w, "do": "hide", "at": 0}, {"who": w, "do": "show", "at": C16}, RUN(w, {"near": A15[w][:2]}, C16 - 0.05, 5.6, through=False), LOOK(w, SEE if w == "sori" else "duru", C16 - 0.05, head=0.3 if w == "sori" else 0.5, body=0.0))],
   [sh("duru", "두루 가까이 · 앞, 조금 낮게", "하품 끝, 졸린 눈, 말하는 입", az=-86, size=0.78, height="chest"), TWO(at=C16)])
@@ -315,18 +316,18 @@ C17 = SHAKE17 + 1.02
 YAW17 = [[0, -A15["sori"][2]], [FACE17 - 0.002, -A15["sori"][2]], [FACE17, 0]]      # until the cut he stands as he came running
 B(17, {"act": "wake", "near": A15, "more_faces": [[C17 - 0.02, "joy_open"]]},
   [F("sori", "surprise"), F("pado", "wide"), F("sori", "joy_open", C17 - 0.15), F("pado", "joy_open", C17 - 0.05)] +
-  [{"who": w, "do": "laugh", "at": C17 + d, "until": LEN[17] + 0.4, "amp": 1.0} for w, d in (("sori", 0), ("pado", 0.1))] + [CURVE("sori", 0, root_yaw=YAW17), CURVE("pado", 0, root_yaw=YAW17), LOOK("sori", SEE, 0, until=FACE17 - 0.05, head=0.3, body=0.0), LOOK("sori", "duru", FACE17, until=C17, head=0.5, body=0.0), LOOK("pado", "duru", 0, until=C17, head=0.5, body=0.0), LOOK("sori", "camera", C17 + 0.05), LOOK("pado", "camera", C17 + 0.05), LOOK("duru", "camera", C17 - 0.15, head=0.6)],
+  [{"who": w, "do": "laugh", "at": C17 + d, "until": LEN[17] + 0.4, "amp": 1.0} for w, d in (("sori", 0), ("pado", 0.1))] + [CURVE("sori", 0, root_yaw=YAW17), CURVE("pado", 0, root_yaw=YAW17), LOOK("sori", SEE, 0, until=FACE17 - 0.05, head=0.3, body=0.0), LOOK("sori", "duru", FACE17, until=C17, head=0.5, body=0.0), LOOK("pado", "duru", 0, until=C17, head=0.5, body=0.0), LOOK("sori", "camera", C17 + 0.05), LOOK("pado", "camera", C17 + 0.05), LOOK("duru", "camera", C17 - 0.15, head=0.6), CURVE("pado", 0, root_x=[[0, 0], [FACE17 - 0.002, 0], [FACE17, 14], [C17 - 0.002, 14], [C17, -1.2]])],
   [TWO(name="S%02d" % N[0]),
-   sh(near(0.6, 1.8, 3.4), "두루 전체 · 젖은 강아지처럼 부르르", "흙이 날아가고 꿀색 등딱지가 나온다", at=FACE17, az=-70, el=7, size=HI(17.5)),
-   sh(near(1.2, 1.2, 3.5), "두루 앞 옆 45도에서 · 셋이 함께 웃는다", "우리 바위가 두루였다!", at=C17, az=-56, el=21, size=HI(16.0), to_size=HI(15.4), cam="zoom_in")])
+   sh(near(1.3, 2.3, 3.4), "두루 전체 · 젖은 강아지처럼 부르르", "흙이 날아가고 꿀색 등딱지가 나온다", at=FACE17, az=-70, el=7, size=HI(17.5)),
+   sh(near(1.7, 1.5, 3.5), "두루 앞 옆 45도에서 · 셋이 함께 웃는다", "우리 바위가 두루였다!", at=C17, az=-56, el=21, size=HI(17.0), to_size=HI(16.6), cam="zoom_in")])
 
 # ================================================================== 18 "Sorry we jumped on you," says Sori.
 C18 = round(wt(18, 6) - 0.10, 3)
 SORRY = wt(18, 1) - 0.08
-B(18, {"act": "wake", "near": {"sori": A15["sori"][:2] + [-5], "pado": [5.9, -1.9, 25]}},
-  says(18, {"pado": "concern"}) + [F("sori", "happy", C18 + 0.05), F("pado", "happy", C18), {"who": "sori", "do": "hide", "at": C18}, {"who": "pado", "do": "hide", "at": C18}, LOOK("duru", "camera", C18 - 0.3, head=0.7), LOOK("pado", "duru"), LOOK("sori", {"near": [1.6, 9.0]}, 0, head=0.5, body=0.0), CURVE("sori", 0, head_nod=[[0, -7], [LEN[18], -7]]), {"who": "sori", "do": "hands_together", "at": 0.0, "z": 1.1}] +
+B(18, {"act": "wake", "near": {"sori": [4.7, 4.1, -5], "pado": [7.2, -1.9, 25]}},
+  says(18, {"pado": "concern"}) + [F("sori", "happy", C18 + 0.05), F("pado", "happy", C18), {"who": "sori", "do": "hide", "at": C18}, {"who": "pado", "do": "hide", "at": C18}, LOOK("duru", "camera", 0, head=0.7), LOOK("pado", "duru"), LOOK("sori", {"near": [3.4, 9.0]}, 0, head=0.5, body=0.0), CURVE("sori", 0, head_nod=[[0, -7], [LEN[18], -7]]), {"who": "sori", "do": "hands_together", "at": 0.0, "z": 1.1}] +
   [CURVE(w, 0, torso_pitch=[[0, 0], [SORRY + d, 0], [SORRY + 0.33 + d, 9], [SORRY + 0.8 + d, 9], [SORRY + 1.2 + d, 0]]) for w, d in (("sori", 0), ("pado", 0.12))],
-  [sh(near(3.7, 4.1, 3.4), "소리의 앞 옆 · 고개 숙여 사과한다", "진짜 미안한 얼굴", az=-109, el=4, size=HI(9.2), to_size=HI(8.5), cam="zoom_in"),
+  [sh(near(5.5, 4.1, 3.4), "소리의 앞 옆 · 고개 숙여 사과한다", "진짜 미안한 얼굴", az=-109, el=4, size=HI(9.2), to_size=HI(8.5), cam="zoom_in"),
    sh("duru", "두루 가까이 · 다정한 눈", "괜찮아, 하고 웃는 두루", at=C18, az=-84, size=0.70, height="chest")])
 
 # ================================================================== 19 Now Duru carries the band for everyone!
@@ -342,7 +343,7 @@ B(20, {"act": "end", "near": {"sori": [-2.95, 5.2, -14], "pado": [2.95, 5.2, 8]}
    CURVE("sori", 0, torso_pitch=[[0, 20], [UP20 - 0.35, 20], [UP20, 0]], head_nod=[[0, -16], [UP20 - 0.35, -16], [UP20, 0]])] +
   [{"who": w, "do": "laugh", "at": UP20 + 0.05 + d, "until": LEN[20] + 0.4, "amp": 0.9} for w, d in (("sori", 0), ("pado", 0.12))],
   [sh(near(-0.2, 4.6, 3.1), "낮은 정면 · 셋이 함께", "마지막 웃음", az=-101, el=14, size=HI(16.3), to_size=HI(15.9), cam="zoom_in")],
-  props=[{"prop": "small_stone", "name": "small stone", "pos": STONE, "yaw": 20, "scale": 1.35}])
+  props=[{"prop": "small_stone", "name": "small stone", "pos": STONE, "yaw": 20, "scale": 1.35}] + [{"prop": "path_flowers", "name": "flowers %d" % q, "pos": {"near": [x, y]}, "yaw": -11 + a, "scale": 1.2} for q, (x, y, a) in enumerate([(2.0, 12.6, 10), (-2.3, 11.2, -20)], 1)])
 
 plan = {"title": "The Walking Rock", "avatars": "assets/avatars_film4", "cast": {"sori": "sori", "pado": "pado", "duru": "duru_rock"}, "heights": True, "acting": True,
         "motion": "smooth", "lips": "lips.json", "kids_look": "toon3d", "look": "toon3d", "arm_table": True, "rocks": rocks, "beats": beats}
