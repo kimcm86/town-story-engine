@@ -4,6 +4,10 @@ from qwen_tts import Qwen3TTSModel
 H='/tmp/claude-0/s/391583893702/scratchpad/qtts/'
 D=dict(sori="Natural conversational acting like a real child talking to a best friend, warm and playful, clear American English, not robotic. Female voice, a girl of about eight, cheerful and a bit cheeky, warm, slightly nasal cute tone, expressive ups and downs. ",
 pado="Natural conversational acting, warm and playful, clear American English, not high-pitched. Male voice, a young teenage boy, light and raspy, bouncy, comic, friendly, low-medium pitch. ")
+D['duru']="Male voice. A very old grandfather, deep, creaky and shaky, kind. Lively, natural acting with real feeling, clear words, never robotic. "
+Y=[('14y','duru',"Aaaah... hmm.","One long slow sleepy yawn of an old turtle waking up, then a small content hum."),
+('16','duru',"Good morning... Is it breakfast?","Just waking up, half asleep, very slow, a yawn melting into 'good morning', then innocent hopeful curiosity on 'breakfast'."),
+('18b','duru',"That's okay. Hop on!","Slow kind chuckle, forgiving and warm on 'okay', then a playful, delighted lift on 'Hop on!'.")]
 L=[('02','sori',"Ooh, best stage EVER! Pado, come up!","Amazed gasp on 'Ooh', thrilled and loud on 'ever', then calls down eagerly to a friend below."),
 ('03','pado',"Coming! Boing... boing! Hehe!","Calls back excitedly while running, playful bounce on each 'boing', ends with a small giggle."),
 ('05a','sori',"Pado? Did you move?","Puzzled and suspicious, quieter, slow. Strong stress on 'you', voice rises at the end."),
