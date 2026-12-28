@@ -6,6 +6,7 @@
   {"id": "05a", "line": 5, "who": "sori", "text": "the words of the caption", "take": "mix/05a_sori_2.wav", "db": -22, "gap": 0.75}      an acted take
   {"id": "04", "line": 4, "who": "narrator", "text": "...", "voice": "af_heart", "speed": 1.0, "db": -20, "gap": 0.28}                   made here by Kokoro
   gap = silence before the line (negative: talks over the friend). db = how loud it feels (rms of its loud parts), as acted: never levelled to one value.
+  mouth_early = the first vowel's mouth opens so many seconds before the voice.
   spoken = the words as really said, when more is heard than the caption shows (a laugh: "Hehe!"). max_pause = a pause inside the take is cut to this.
   to_next = so many of its last words already belong to the next beat (a cut in the middle of a line).
   off = why the line is left out for now. "line" = the beat of the plan it belongs to.
@@ -95,6 +96,13 @@ def main(clip):
     json.dump([dict(who=ln["who"], take=ln["id"] + ".wav", text=ln.get("spoken", ln["text"])) for ln in L], open(os.path.join(D, "lines.json"), "w"), indent=1)
     lips.main(os.path.join(D, "lines.json"), os.path.join(A, "vo.wav"), os.path.join(D, "all.json"))
     S = json.load(open(os.path.join(D, "all.json")))
+    for ln, s in zip([q[0] for q in laid], S):                          # "mouth_early": the mouth is already open on the first sound (a line that begins the film with a "B")
+        if ln.get("mouth_early"):
+            q = [r for r in s["sounds"]]
+            while q[0][0] in "pbmˈˌ":                                  # the shut lips lie before the picture
+                q.pop(0)
+            q[0][1] = round(max(0.0, q[0][1] - ln["mouth_early"]), 3)
+            s["sounds"] = q
     words, times, said = [], [], {}
     for (ln, a, y), s in zip(laid, S):
         w = ln["text"].split()

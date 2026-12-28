@@ -39,7 +39,7 @@ SORI = dict(goal={1: (0.15, 0.06), -1: (-0.40, 0.33)}, out={1: (0.0, 0.0), -1: (
 SEAT = {"shell": {"sori": dict(SORI, at=(-1.36, -0.88), yaw=-38, lean=0, roll=-6, head=(33, 4, -6)), "pado": dict(PADO, at=(1.58, -0.30), yaw=71, lean=-4, roll=4, head=(-36, -8, 6))},
         "cover": {"sori": dict(SORI, at=(-1.27, -1.07), yaw=-34, lean=-3, roll=-9.5, head=(31, 4, -3)), "pado": dict(PADO, at=(1.55, -0.50), yaw=63, lean=-2, roll=3, head=(-30, -8, 6))}}
 # how high the stick's tip / the hand goes between two hits (VP, 2026-12-26)
-UP = {("sori", 1): 0.75, ("sori", -1): 0.35, ("pado", 1): 0.36, ("pado", -1): 0.38}
+UP = {("sori", 1): 0.50, ("sori", -1): 0.35, ("pado", 1): 0.36, ("pado", -1): 0.38}
 BOW = dict(sori=5.0, pado=2.5)                                             # degrees the upper body bends to the drum on a hit
 BOUNCE = 0.05                                                 # hips up after every footfall (they still press into the shell: press)
 
@@ -308,7 +308,10 @@ _BODY = {}
 class Ride:
     """act: the Rock or Wake they sit on. friends {name: dict(avatar, right [t..], left [t..], arms "rest" | "drum" | "hold" | "free", seat {..})}.
     right / left: the hits of that hand (video time). "hold": both hands on the hoop while the drum is set down (Rock drum set_down), then rest.
-    "free": the arms come from the friend's own channels (pose, wave ...). T0: the beat's first frame in the video, n: how many frames"""
+    taps [t..] with "hold": both hands go up and pat the hoop at these times, then rest.
+    "free": the arms come from the friend's own channels (pose, wave ...).
+    Also per friend: tip 0..1.5 (the body tips with the rock instead of staying upright), back (degrees the chest may lean back, usual 6),
+    nod (degrees the head may bow, usual 12), drop [t, height] (comes down onto the seat at t), hops [[t, height, seconds]] (knocked up off the seat). T0: the beat's first frame in the video, n: how many frames"""
 
     def __init__(self, act, friends, T0, n):
         self.act, self.T0, self.n = act, T0, n
@@ -346,7 +349,8 @@ class Ride:
         slow = sum(self.tilt(k0 + j) for j in range(-7, 8)) / 15.0
         lag = {"sori": 2.0, "pado": 3.0}.get(r.b.who, 2.5)      # frames: the bodies come a little later than the shell, not both at once
         q = self.tilt_at(x - lag)
-        roll = -0.55 * (now[0] - slow[0]) + 0.35 * (q[0] - slow[0]) + 2.6 * np.clip(q[2], -1.2, 1.2)
+        own = self.f[w]
+        roll = (float(own.get("tip", 0.0)) - 0.55) * (now[0] - slow[0]) + 0.35 * (q[0] - slow[0]) + 2.6 * np.clip(q[2], -1.2, 1.2)
         pitch = -0.55 * (now[1] - slow[1]) + 0.35 * (q[1] - slow[1])
         S = D.ry(roll) @ D.rx(pitch + 0.5 * math.sin(2 * math.pi * t / 1.7 + (r.b.who == "pado")))
         hits = [h for sd in ("right", "left") for h in self.f[w].get(sd) or ()]
@@ -357,15 +361,20 @@ class Ride:
         lean = twist = 0.0
         side = 3 if len(self.r) > 1 else 6                         # two on the rock: they do not lean into each other
         if self.f[w].get("arms") == "hold":                        # both hands on the drum: the body goes with them, then sits up again
-            k = 1 - D.ss((t - self.act.drum_["set_down"][2] - 0.12) / 0.45)
+            k = 1 - D.ss((t - self.let_go(w) - 0.12) / 0.45)
             lean, twist = (k * v for v in HOLD_BOW[r.b.who])
-        T = r.Y.T @ S @ r.Y @ D.rz(twist) @ D.rx(-lean) @ D.rx(-BOW[r.b.who] * bow - (2.0 if r.b.who == "sori" else 1.0) * knock - max(-6, min(10, torso[0]))) @ D.ry(max(-side, min(side, torso[1]))) @ r.T0
+        T = r.Y.T @ S @ r.Y @ D.rz(twist) @ D.rx(-lean) @ D.rx(-BOW[r.b.who] * bow - (2.0 if r.b.who == "sori" else 1.0) * knock - max(-float(own.get("back", 6)), min(10, torso[0]))) @ D.ry(max(-side, min(side, torso[1]))) @ r.T0
         h = s["head"]
         hi = (10, 1, 4) if r.b.who == "pado" and hits else (20, 12, 8)          # Pado plays right under his chin: his head has less room
+        hi = (hi[0], float(own.get("nod", hi[1])), hi[2])
         nod = h[1] - 0.6 * lean + 0.6 * BOW[r.b.who] * bow + (5.0 if r.b.who == "sori" else 3.0) * after + max(-10, min(hi[1], head[1]))
         H = D.rz(h[0] + max(-hi[0], min(hi[0], head[0]))) @ D.rx(-nod) @ D.ry(h[2] + max(-hi[2], min(hi[2], head[2])) - 0.5 * float((r.Y.T @ np.array([pitch, roll, 0]))[1]))
         up = max([math.sin(math.pi * min(1, max(0, (t - b - 0.02) / 0.16))) for b in self.act.lands] or [0.0])
         return T, H, BOUNCE * up
+
+    def let_go(self, w):
+        """when both hands leave the drum: it stands, or they have tapped it for the last time"""
+        return self.f[w]["taps"][-1] + 0.06 if self.f[w].get("taps") else self.act.drum_["set_down"][2]
 
     def goals(self, w, t, hop):
         """{side: (goal, high, stick)} for the arms that work now, {side: 0..1 how far the arm has gone to rest}"""
@@ -379,9 +388,8 @@ class Ride:
                 k = min(1.0, h / hi)
                 out[side] = (tuple(np.array(s["goal"][side]) + k * np.array(s["out"][side])), h + 1.1 * hop, av == "sori" and side == 1)
             elif mode == "hold":
-                sd = self.act.drum_["set_down"]
-                out[side] = (HOLDS[av][side], 0.0, False)
-                rest[side] = D.ss((t - sd[2] - (0.12 if av == "sori" else 0.27)) / 0.45)       # one after the other: the hands do not meet
+                out[side] = (HOLDS[av][side], beat(t, c["taps"], 0.34 if av == "sori" else 0.55) if c.get("taps") and t < c["taps"][-1] else 0.0, False)
+                rest[side] = D.ss((t - self.let_go(w) - (0.12 if av == "sori" else 0.27)) / 0.45)       # one after the other: the hands do not meet
         return out, rest
 
     def solve(self, look):
@@ -418,8 +426,12 @@ class Ride:
                 for i, row in enumerate(plan):
                     T, H, r.lift, r.dz, g, rest = row[w]
                     goal, high, stick = g[side]
+                    if self.f[w].get("sit") and i < self.f[w]["sit"][0] * FPS - 1:      # not on his seat yet
+                        A.append(x)
+                        st.append((high, 0.0, 0.0, 0.0))
+                        continue
                     if rest.get(side, 0) <= 0 or not A:              # (letting go: it stays where it was and blends to rest)
-                        x, f = r.solve(side, T, goal, high, x, stick=stick, near=i > 0, H=H)
+                        x, f = r.solve(side, T, goal, high, x, stick=stick, near=i > 0 and not self.f[w].get("sit"), H=H)
                     A.append(x)
                     st.append((high, f[2] / 12, f[3] / 6, f[5] / 14))      # wanted height, miss, deepest in the drum, deepest in the face
                 arms[side], stat[side] = np.array(A), np.array(st)
@@ -445,6 +457,17 @@ class Ride:
             out[side] = v * (1 - q) + lazy * q + 4 * q * (1 - q) * np.array(LET_GO.get((r.b.who, side), LET_GO[None]))
         return out
 
+    def air(self, w, T):
+        """how high over the seat he is: the end of a jump onto it, or knocked up by the rock"""
+        c, z = self.f[w], 0.0
+        if c.get("drop"):
+            tl, h = c["drop"]
+            z += h * (1 - max(0.0, 1 - (tl - T) / 0.30) ** 2) if T < tl else 0.0
+        for t, h, d in c.get("hops") or ():
+            u = (T - t) / d
+            z += 4 * h * u * (1 - u) if 0 < u < 1 else 0.0
+        return z
+
     def hits_at(self, w, t):
         """names of the hands that touch the drum on this frame (for the measuring tool)"""
         return ["%s %s" % (w, sd) for sd in ("right", "left") if self.f[w].get(sd) and any(abs(h - t) < 1e-3 for h in self.f[w][sd])]
@@ -457,6 +480,7 @@ class Ride:
         r.lift = up
         a = r.world(root, yaw, R, c, T, H, arms or self.arms(w, t))
         r.lift = 0.0
+        a["loc"][2] += self.air(w, t)
         return a
 
 

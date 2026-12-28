@@ -182,7 +182,7 @@ ORDER = ["Left Leg", "Left Arm", "Right Leg", "Right Arm"]    # a slow turtle: h
 CALM = dict(step=0.60, swing=0.50, stride=1.30, lift=0.30)     # awake, with the band on his back (line 19)
 STOMP = dict(step=0.48, swing=0.38, stride=1.70, lift=0.36)    # under the cover (lines 12 and 14)
 DIP = 0.11                                                    # he sinks this much when a foot lands: quickly down, slowly up again
-WIGGLE = {4: dict(dur=0.9, roll=3.2, up=0.13, beat=0.45), 7: dict(dur=1.15, roll=4.6, up=0.17, beat=0.46), 11: dict(dur=1.45, roll=6.2, up=0.21, beat=0.48)}     # line: it grows
+WIGGLE = {4: dict(dur=1.35, roll=5.2, up=0.15, beat=0.54), 7: dict(dur=1.15, roll=5.2, up=0.17, beat=0.46), 11: dict(dur=1.45, roll=6.4, up=0.21, beat=0.48)}     # line: it grows
 RISE = 0.65                                                   # seconds to stand up
 
 
@@ -432,6 +432,12 @@ class Rock:
     def drum(self, T, st, hop=0.0):
         dr, (R, c) = self.drum_, st["base"]
         sd = dr.get("set_down")
+        if getattr(self, "carry", None) and T < self.carry[1] and not getattr(self, "_asks", False):   # a friend brings it (moves/rockplay.py "brings")
+            self._asks = True                                 # (his feet ask for the rock's top, and with it for the drum: not again)
+            try:
+                return self.carry[0](T, on_shell(st["root"], st["yaw"], R, c, (0, 0, drum_tops()[1 if self.awake else 0] * st["swell"] + self.carry[2](T))))
+            finally:
+                self._asks = False
         if dr.get("ground") and T < (sd[0] if sd else 1e9) - 1e-6:
             x, y, yaw = dr["ground"]
             k = 0.06 * sum(max(0.0, ring(T - b, 0.4, 5.0)) for b in self.knocks)      # it hops a little when somebody lands

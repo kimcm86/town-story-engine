@@ -80,6 +80,11 @@ def act(plan, name):
             if "start" in w:
                 w["start"] = T(w["start"])
         dr = dict(c["drum"]) if c.get("drum") else None
+        if dr and isinstance(dr.get("ground"), dict):          # {"near": [x, y, turn]}: in the grass beside him
+            s = D.Rock(at=at, line=c.get("line"), u=c.get("u", 0.0), awake=kind == "awake").state(0.0)
+            q = dr["ground"]["near"]
+            v = s["root"] + D.rz(math.degrees(s["yaw"])) @ np.array([q[0], q[1], 0.0])
+            dr["ground"] = (float(v[0]), float(v[1]), math.degrees(s["yaw"]) + (q[2] if len(q) > 2 else 0.0))
         if dr and dr.get("set_down"):
             q = dr["set_down"]
             dr["set_down"] = (T(q[0]), T(q[1]), T(q[2]), float(q[3]) if len(q) > 3 else 0.42)
@@ -212,6 +217,87 @@ def _box(pts):
     return tuple(map(float, q.min(0))), tuple(map(float, q.max(0)))
 
 
+def _late(a, ride, w, sit, T0, seated):
+    """a friend who stands on the rock until sit[0] and has sat down at sit[1]: a small hop, the legs come forward, the body turns to the seat"""
+    t0, t1 = sit
+    own = {c: a.ch[c] for c in ("root.x", "root.y", "root.z", "root.yaw")}
+    raw, seat = [0], {}
+
+    def stand(t):
+        raw[0] += 1
+        try:
+            return type(a).world(a, t)
+        finally:
+            raw[0] -= 1
+
+    def part(c):
+        def fn(t):
+            if raw[0] or t <= t0:
+                return own[c].sample(t)
+            if round(t, 5) not in seat:
+                seat[round(t, 5)] = ride.actor(w, T0 + t)
+            s = seat[round(t, 5)]
+            v = dict(zip(("root.x", "root.y", "root.z"), s["loc"]), **{"root.yaw": math.degrees(s["yaw"])})[c]
+            k = D.ss((t - t0) / (t1 - t0)) if t < t1 else 1.0
+            o = own[c].sample(t)
+            return o + (v - o) * k if c != "root.yaw" else o + ((v - o + 180) % 360 - 180) * k
+        return fn
+    for c in own:
+        a.ch[c] = _Fn(part(c))
+
+    def world(t):
+        if t <= t0:
+            return stand(t)
+        q = seated(t)
+        if t >= t1:
+            return q
+        p, u = stand(t), (t - t0) / (t1 - t0)
+        k = D.ss(u)
+        mix = lambda x, y: x + (y - x) * k                       # noqa: E731
+        turn = (q["yaw"] - p["yaw"] + math.pi) % (2 * math.pi) - math.pi
+        loc = [mix(x, y) for x, y in zip(p["loc"], q["loc"])]
+        loc[2] += 0.45 * 4 * u * (1 - u)
+        return dict(loc=tuple(loc), yaw=p["yaw"] + turn * k, eul={n: tuple(mix(x, y) for x, y in zip(p["eul"][n], q["eul"][n])) for n in q["eul"]}, pose=q["pose"],
+                    bend={n: mix(p["bend"].get(n, 0.0), q["bend"].get(n, 0.0)) for n in set(p["bend"]) | set(q["bend"])})
+    a.world, a.stand = world, stand
+    a.feet_off = [(t0, 1e9)]
+
+
+CARRY = {"larm.swing": 37.0, "rarm.swing": 37.0, "larm.raise": 11.0, "rarm.raise": 11.0, "larm.twist": 19.0, "rarm.twist": 19.0, "larm.elbow": 30.0, "rarm.elbow": 30.0}
+
+
+def _brought(a, c, T0):
+    """the drum between the two hands of a friend who stands, walks or jumps; then over to its place while he sits down -> fn(film time, place on the rock)"""
+    import gesture as G
+    t0, t1 = c["sit"]
+    arms = dict(CARRY, **(c["brings"] if isinstance(c["brings"], dict) else {}))
+    a.post.append(lambda actor, t, p: p.update(arms))
+    seen = {}
+
+    def fn(T, spot):
+        t = T - T0
+        key = (round(t, 5), len(a.layers), sum(len(c.keys) for c in a.ch.values() if hasattr(c, "keys")))
+        if key not in seen:                                    # (the state of the rock is asked for hundreds of times a frame)
+            w = a.stand(t)
+            seen[key] = w, [G._fist(a.avatar, sd, w["pose"]) for sd in (-1, 1)]
+        w, q = seen[key]
+        k = getattr(a, "size", 1.0)
+        m = np.array([(q[0][i] + q[1][i]) / 2 for i in range(3)]) * k + [0, 0.12, -0.62]
+        p = np.array(w["loc"]) + D.rz(math.degrees(w["yaw"])) @ m
+        tip = D.rx(-0.5 * w["pose"]["torso.pitch"])
+        Q = D.quat(D.rz(math.degrees(w["yaw"])) @ tip)
+        if t <= t0:
+            return [p.tolist(), Q, [1, 1, 1]]
+        u = min(1.0, (t - t0) / (t1 - t0))
+        s = D.ss(u)
+        b = np.array(spot[0])
+        g = np.array(Q) * (1 if np.dot(Q, spot[1]) >= 0 else -1) * (1 - s) + np.array(spot[1]) * s
+        v = p + (b - p) * s
+        v[2] += 0.30 * 4 * u * (1 - u)
+        return [v.tolist(), (g / np.linalg.norm(g)).tolist(), [1, 1, 1]]
+    return fn
+
+
 def _warn(said, i):
     def say(t):
         said.append(t)
@@ -315,6 +401,13 @@ def stage(plan, b, i, S, actors, at, T0):
             c["avatar"] = kind
             if c.get("arms") == "drum" and not (c.get("right") or c.get("left")):      # the band: Sori on every footfall, Pado's hands in turn, twice as fast
                 c.update(dict(right="steps") if kind == "sori" else dict(right="steps", left="half"))
+            if c.get("sit"):                                         # stands (or lands) on the rock first, sits down from t0 to t1
+                c["sit"] = [at(q) for q in c["sit"]]
+            if c.get("drop"):
+                c["drop"] = [T0 + at(c["drop"][0]), c["drop"][1]]
+            c["hops"] = [(T0 + at(q[0]), q[1], q[2] if len(q) > 2 else 0.26) for q in c.get("hops", [])]
+            if c.get("taps"):
+                c["taps"] = [snap(T0 + at(q)) for q in c["taps"]]
             for k in ("right", "left"):
                 v = c.get(k)
                 if v in ("steps", "half"):
@@ -323,8 +416,15 @@ def stage(plan, b, i, S, actors, at, T0):
                     v = [q - (ac.step / 2 if v == "half" else 0.0) for q in ac.lands]
                 elif v:
                     v = [T0 + at(q) for q in v]
-                c[k] = [snap(q) for q in v] if v else None
+                c[k] = [snap(q) for q in v if not c.get("drop") or q > c["drop"][0] + 0.25] if v else None
             fr[w] = c
+        for w, c in fr.items():                                      # he brings the drum in both hands and puts it down in the middle as he sits
+            if c.get("brings"):
+                t0, t1 = c["sit"]
+                h0 = 0.30
+                low = lambda T, _a=T0 + t0, _b=T0 + t1 + 0.10: h0 * (1 - D.ramp(_a, _b, T))      # noqa: E731
+                ac.drum_ = dict(ac.drum_, set_down=(T0 + t0, T0 + t0, T0 + t1 + 0.10, h0))
+                ac.carry = (_brought(actors[w], c, T0), T0 + t1 + 0.12, low)
         ride = RD.Ride(ac, fr, T0, n)
         S.rock_ride = ride
 
@@ -352,6 +452,11 @@ def stage(plan, b, i, S, actors, at, T0):
         for w in ride.f:
             a = actors[w]
             path = {}
+            sit = ride.f[w].get("sit")
+            if sit:
+                _late(a, ride, w, sit, T0, rider_world(w))
+                _contact(S, who, w)
+                continue
 
             def spot(t, _w=w, _m=path):                         # where the seat is, without the sway of the head and arms
                 k = round(t, 5)
@@ -427,7 +532,7 @@ def stage(plan, b, i, S, actors, at, T0):
         return dict(min=lo, max=hi, head=tuple(map(float, head)), top=max(hi[2], float(s["head"][2]) + 1.25 * SIZE) if out(t) else hi[2])
     du.world, du.bounds, du.feet_off = world, bounds, [(-1.0, 1e9)]
     if cfg.get("faces", True) and not any(d.get("who") == who and d.get("face") for d in b.get("do", [])):
-        keys = sorted(ac.faces, key=lambda k: k[0])
+        keys = sorted(ac.faces + [(T0 + at(t), f) for t, f in cfg.get("more_faces", [])], key=lambda k: k[0])
         first = [f for t, f in keys if t <= T0 + 0.02]
         mine = [(0.0, first[-1] if first else keys[0][1])] + [(t - T0, f) for t, f in keys if T0 + 0.02 < t < T0 + S.duration]
         for t, f in mine:
