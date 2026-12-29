@@ -59,3 +59,24 @@ Pipo's Tiny Puff와 같은 제목은 찾지 못함. 그림책 "Ploof"는 읽는 
 확인 못 함: 모든 비교 작품의 실제 화면, YouTube 안 검색, 상표, 한국·일본 작품(거의 영어·프랑스어 검색).
 
 참고 (✓ 페이지를 열어 읽음, 나머지는 검색 요약): ✓ https://parentingpatch.com/tv-shows/the-new-adventures-of-oggy/season-3/episode-19/little-cloud/ , https://programmetv.ouest-france.fr/serie/animation/oggy-oggy-m193934636/s02e28-petit-nuage-c261465360/ (열리지 않음, 요약만) , https://www.imdb.com/title/tt0954799/plotsummary , ✓ https://www.readbrightly.com/books/9781774881927/ploof-by-ben-clanton-and-andy-chou-musser/ , ✓ https://en.wikipedia.org/wiki/Winnie-the-Pooh_(book) , https://www.goodreads.com/book/show/22854667-tracks-in-the-snow , https://www.goodreads.com/en/book/show/101018557 , https://en.wikipedia.org/wiki/The_Berenstain_Bears%27_Christmas_Tree , ✓ https://boky.kids/the-glitter-trail/ , https://www.imdb.com/title/tt30108974/ , https://www.tvokids.com/preschool/videos/paw-patrol-adventures-snow/pups-and-snow-monster , ✓ https://www.kirkusreviews.com/book-reviews/ekaterina-trukhan/apples-for-little-fox/
+
+---
+
+# 추가 확인: 5편 완성 대본 (2026-12-29, `dialogue.md` 969067b)
+
+**통과. 바꿀 줄 없음.** 24줄과 장면 설명, 소리 목록을 모두 읽음. 법률 자문이 아님.
+
+| 지킬 것 | 결과 |
+|---|---|
+| 구름이 혼자 떨어짐 | 지킴 (1줄) |
+| "집에 가고 싶다"를 가족과 높이로 | 지킴 (4~6줄). 바로 불기로 이어짐 |
+| 돌보기, 데려가기 없음. 언덕에서 입김으로만 | 지킴 |
+| 미소의 비: 따라다니지 않고 쫓아내지 않음 | 지킴 (14~15줄) |
+| 무지개는 넓은 바다 위, 선물 아님 | 지킴 (22줄) |
+| 짧고 밝은 작별, 구름의 "Pfff!"로 끝 | 지킴 (24줄) |
+| 제목, 양·비행기·토끼 모양 | 지킴. 대사에도 "little cloud"가 없음 |
+
+새로 본 닮은 점: **"Horton Hears a Who!"** (Dr. Seuss)도 모두의 소리가 모자랄 때 가장 작은 아이의 소리가 보태져 성공하고, 주인공이 코끼리다. 가장 작은 힘이 마지막을 채우는 틀은 "커다란 순무"에도 있는 흔한 것이고, 우리는 구름, 입김, 한 뼘으로 달라서 그대로 써도 된다. 그림에서만 조심: 코끼리 보미가 **꽃을 코로 들거나 귀를 대고 듣지 않게** 한다(17줄의 꽃은 피포 곁에 심어진 꽃으로). "No matter how small" 같은 말은 제목, 설명, 대사에 쓰지 않는다.
+
+남은 것: Oggy Oggy "Little Cloud"를 사람이 보는 일(아직 답 없음). 못 보면 7~15줄, 21~22줄의 화면이 겹칠 작은 위험이 남는다. 아기 구름 얼굴 그림도 나오면 확인.
+참고: https://en.wikipedia.org/wiki/Horton_Hears_a_Who! (검색 요약으로 읽음)
