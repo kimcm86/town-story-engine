@@ -1,0 +1,305 @@
+# Film 6, "The Sparkly Footprints": storyboard in words
+
+For the VP's review, 2026-12-29. Follows `dialogue.md`, approved by the CEO (23 lines). 26 shots, about 51 s.
+
+**All times are estimates and get replaced.** They come from the word count. Tie every action to its **word** when voices exist. The CEO's approval covers the script. No voices are ordered here.
+
+# 1. Fixed for the whole film
+
+## The place
+`kids_snow_hill`, with the flat snow round the origin as the stage: it is level for about 19 studs all round, so cameras can circle.
+
+| Thing | Where | Why |
+|---|---|---|
+| **The big tree** (new) | trunk at (0, 0) | room for the flower and for cameras on every side |
+| **The shining trail** | one straight line from (20, 9) to (4, 2), about 16 prints, toes toward the tree | from the front camera it runs from left to right |
+| **The wood** | 8 to 10 of the set's own round trees moved along the far side of the trail, 6 or more studs from it, two or three on the near side | makes a path without hiding feet or faces |
+| Snow house, sled slope | stay far behind | known landmarks |
+| **Take out** | the set's old footprint trail to the snow house, the bluish oval of the yard | old prints would give a false clue, and the oval would cut through the flower |
+
+**No falling snow in this film.** The first thing that ever falls from above is the sparkle on Lolo's nose. That is the clue.
+
+Angles are `world_az` starting values: 0 looks toward the snow house, minus is the east side, plus the west side.
+
+## The friends, measured on today's models
+
+| Friend | Height | Width | Largest size that still fits from the front |
+|---|---|---|---|
+| Tavi | 5.7 | 3.4, tail included | 0.60 |
+| Moko | 5.0 | 2.7 | 0.65 |
+| Lolo | 5.0 | **5.4 with gills** | **0.44** |
+| Wobi | 4.7 | 3.8 with ear tufts | 0.55. With open wings more: measure |
+
+- The three who search are 11.6 studs wide side by side, all four 15.4. So **never in one row**: the front one or two are clear, the others stand behind in the gaps, with background between the faces.
+- "Picture" below is how many studs fit from top to bottom. Its width is 0.56 of that.
+
+## Captions
+The caption sits at about 76% from the top. In **every** shot faces stay above 72%, and so do the footprint or the bag when they are the point. Feet of standing friends are at 80 to 88%.
+
+## What a child must be able to compare
+
+| Print or foot | Looks like |
+|---|---|
+| The riddle, Wobi | **three toes**, 0.88 long, drawn at most 1.05 times bigger |
+| Moko | much bigger, 1.19, covers it all |
+| Lolo | nearly the same length, smooth and round, **no toes** |
+| Tavi | smooth, long, **no toes** |
+
+Friends walk **beside** the trail, never on it. They leave small snow puffs but no plain prints, so only the shining ones count. Tavi's own shining prints are only three, near shot 8.
+
+**Light:** clear day until shot 16, a little lower and warmer in 17 to 19, pink evening from 20. Faces are bright all the time.
+
+**Mouths** open only for the speaker's words, a gasp or the laughs named. Eyes stay open.
+
+# 2. The shots
+
+## Shot 1 · 0.0 to 3.5 s · lines 1, 2
+- **Camera:** low over the trail, on the tree side, looking back along it and 25 degrees down. Picture 7. Still.
+- **Where:** empty, smooth snow. The wood soft behind.
+- **During:** at each "Ting!" one print lights up, the third the nearest and largest, at 60% height, its three toes toward us. Each glows, then stays lit. At 2.1 s Tavi's face pops in from the left, nose almost on the third print, and looks along the trail with big eyes.
+- **After:** his ears spring forward.
+- **Contact:** a pinch of glitter at each "Ting!". A small snow puff where his hands land.
+- **Join:** he whips his head round to the left.
+
+## Shot 2 · 3.5 to 5.0 s · line 3 · **scenic wide 1**
+- **Camera:** front, az -20, chest height. Picture 16, Tavi 0.36. Slow push in.
+- **Where:** Tavi near, in the middle. Moko and Lolo small in the wood on the left, coming nearer. Snow trees, blue shadows, the lit trail between them.
+- **During:** he waves with one arm, away from his face. Moko stomps, straight toward him. Lolo drifts along gazing up **at the tree tops**. It is a quiet hint: she always looks up.
+- **Listening:** Moko speeds up on his name.
+- **Contact:** a snow puff at each of Moko's steps.
+- **Join:** Moko keeps coming and fills the next shot.
+
+## Shot 3 · 5.0 to 6.4 s · line 4, "Me? Haha!"
+- **Camera:** front, az 15, Moko 0.42. Picture 12. Still.
+- **During:** he stops with one stomp, looks down, hopeful, points at himself. "Haha!" as he sees his foot and the print.
+- **Listening:** Tavi's snout and eyes at the right edge, looking down too.
+- **Contact:** stomp puff, low.
+- **Join:** he lifts his foot, and the cut lands with it.
+
+## Shot 4 · 6.4 to 8.7 s · line 4, "Too big!", start of line 5
+- **Camera:** feet only, from above at 45 degrees. Picture 4.5, the prints at 45 to 60% height. **Still, so the two feet can be compared.**
+- **During:** Moko's foot comes down on "big" and hides the whole print. He lifts it off, and the three toes are still there. Then Lolo's foot sets itself down gently **beside** the same print. Hold 0.7 s: smooth foot, three toes.
+- **Contact:** a flat little snow ring for Moko, almost nothing for Lolo.
+- **Join:** on "no toes" we go up to her face.
+
+## Shot 5 · 8.7 to 9.7 s · line 5, "no toes."
+- **Camera:** front, az -10, Lolo 0.42, all her gills in the picture. Picture 12. Still.
+- **During:** she looks from her foot to us, utterly serious. One slow blink after the last word.
+- **Listening:** Moko behind her in the gap at the right looks at his own toes.
+- **Join:** she looks at Tavi.
+
+## Shot 6 · 9.7 to 12.1 s · line 6
+- **Camera:** low, from behind the print, looking up a little. Picture 14, Tavi 0.40. Very slow push in.
+- **Where:** the three-toed print large in front, at 66 to 70% height. Tavi leans over it in the middle. Moko behind on the left, Lolo behind on the right, both faces in the gaps.
+- **During:** "Three toes..." to the print. On "who" he lifts his face, one eye narrow.
+- **After:** he sees the trail going on and sets off to the right.
+- **Listening:** the other two look at each other on "who is it?"
+- **Contact:** his breath makes one small white cloud, below his face.
+- **Join:** he leaves on the right.
+
+## Shot 7 · 12.1 to 13.0 s · the walk
+- **Camera:** from the side, az 0, moves along with them. Picture 18. Friends 0.27 to 0.31.
+- **Where:** Tavi in front, bent low, then Moko, then Lolo, one behind the other from left to right, so their widths do not matter. The trail runs nearer to us than their feet.
+- **During:** four or five real steps. Every print they pass gives a small "ting".
+- **Contact:** soft snow puffs behind the heels.
+- **Join:** Tavi stops short.
+
+## Shot 8 · 13.0 to 14.5 s · line 7
+- **Camera:** from above at 35 degrees, az 20. Picture 13, Tavi 0.42. Still.
+- **Where:** Tavi stands proudly, chest out. In front of him one shining print **without toes**, large, at 62% height, his own foot right next to it. One three-toed print at the edge for comparison.
+- **During:** he points straight down on "found".
+- **After:** hold 0.7 s. **Here a child can shout "No!" before Moko does.**
+- **Contact:** sparkles still fall from his sole.
+- **Join:** he looks up for applause.
+
+## Shot 9 · 14.5 to 16.6 s · line 8
+- **Camera:** front, az -15, Moko 0.38. Picture 13. Still.
+- **Where:** Moko in front, right of the middle. Lolo behind on the left, half hidden, her face clear.
+- **During:** Moko looks at the print, at the foot, at Tavi. He holds the giggle in, cheeks round. It comes out on "foot".
+- **Listening:** Lolo nods slowly, one time.
+- **Join:** both look at Tavi.
+
+## Shot 10 · 16.6 to 18.3 s · line 9
+- **Camera:** front, az 10, Tavi 0.46. Picture 12. Still.
+- **During:** he lifts his foot and looks at the shining sole. "Oh." His ears drop. Then ears up, chin up, "This way!", he turns on his heel and marches off to the right, far too sure.
+- **Contact:** a last sprinkle from his sole.
+- **Join:** he leaves on the right. It is one quick laugh and never comes back.
+
+## Shot 11 · 18.3 to 21.2 s · line 10 · **the trail ends**
+- **Camera:** beside the trunk, looking back along the trail, 20 degrees down. Picture 19. Friends 0.26 to 0.30. Still.
+- **Where:** prints come toward us and **stop at 60% height**. From there to us only smooth, untouched snow. Tavi in the middle, Moko left behind him, Lolo right behind him.
+- **During:** they march in and stop all at once, Tavi's toes one step before the last print. Moko bumps softly into his tail: "Huh?" They bend and look left and right. Tavi whispers.
+- **After:** quiet, 0.3 s.
+- **Contact:** the stop pushes three little heaps of snow.
+- **Join:** something glitters down past the top of the picture.
+
+## Shot 12 · 21.2 to 22.7 s · line 11
+- **Camera:** front, a little from above, az -10, Lolo 0.44. Picture 11. Still.
+- **During:** the sparkle lands on her nose at 21.2 s. She looks at it cross-eyed for half a second, then slowly up. "Maybe... up?" Her head is the last thing to move.
+- **Listening:** Tavi and Moko are behind her, only partly seen, still searching the ground. On "up?" both freeze.
+- **Contact:** one tiny flash on the nose. It stays there until line 17.
+- **Join:** we look where she looks.
+
+## Shot 13 · 22.7 to 25.0 s · line 12
+- **Camera:** from below, up the tree, az 35, the sun at **our** back. Picture 7 on the feet, sliding up to 13 on Wobi (0.36).
+- **Where:** a strong **side branch just below the tree top**, sticking out to the left. Blue sky behind.
+- **Before:** for **0.6 s only two orange feet with three toes**, dangling. A toe wiggles.
+- **During:** Wobi leans over the edge. He spreads his wings to hide the whole tree, crooked, one higher than the other, ear tufts wild, the bag swinging on its strap.
+- **Never:** in the middle of the top, wings even, a round light behind him, or the tree top lit. He must not look like an angel on a Christmas tree.
+- **Contact:** the branch nods. A lump of snow and a few sparkles fall, not onto his face.
+- **Join:** a happy shout from below makes him look down.
+
+## Shot 14 · 25.0 to 26.6 s · line 13 · **the glide** · scenic wide 2
+- **Camera:** side view, az -5. Picture 20, the whole tree in it. Still.
+- **Where:** the tree right of the middle. Three friends left, staggered. Tavi nearest, his face to us at three-quarters.
+- **During:** "Wobi!" with arms up. On "It's you!" Wobi opens his wings and slides down **once** in a smooth curve, 0.8 s, and sinks into the snow up to his ankles.
+- **After:** knees bend, a small wobble, wings in.
+- **Listening:** three heads follow him down.
+- **Contact:** one soft round snow puff, below his bow tie.
+- **Join:** the bag swings on after he has stopped.
+
+## Shot 15 · 26.6 to 28.9 s · line 14
+- **Camera:** front, az 20. Picture 13, Wobi 0.36, Moko 0.38. Slow push toward the bag.
+- **Where:** Wobi left, Moko right and half a step behind. The bag hangs between them, its hole at 60% height.
+- **During:** Moko points on "hole", giggling. A thin line of sparkles runs from the bag onto Wobi's **three-toed feet**, and they begin to shine.
+- **Listening:** Wobi looks at Moko, at the bag, at his feet.
+- **Join:** he lifts the bag by its strap toward his face.
+
+## Shot 16 · 28.9 to 30.6 s · line 15
+- **Camera:** very close, straight on. Picture 3.5. Still.
+- **During:** soft yellow cloth fills the picture. The hole is in the middle. **0.5 s of nothing, then one huge golden eye.** It blinks, looks left, looks right. "Ah. That's why." comes from behind the bag.
+- **Contact:** two or three sparkles trickle past the eye, not over it.
+- **Join:** the bag sinks out of the picture.
+
+## Shot 17 · 30.6 to 33.5 s · line 16
+- **Camera:** front, az -20, Wobi 0.46. Picture 10. Very slow push in.
+- **Where:** Wobi in front of the big teal tree, never the lilac hills. Behind him only the lowest branch glitters.
+- **During:** he looks at the tree on "tree", at his feet on "surprise". Ear tufts down, wings hanging.
+- **After:** a sigh. Hold 0.4 s.
+- **Contact:** the empty bag settles against his side.
+- **Join:** the next picture answers his look.
+
+## Shot 18 · 33.5 to 35.4 s · line 17
+- **Camera:** over Wobi's shoulder, az 25, Lolo 0.40. Picture 12. **Completely still.**
+- **During:** Lolo, perfectly calm, the sparkle still on her nose. Only her mouth moves. After the line the sparkle goes "ting" and drops off.
+- **Listening:** we see the side of Wobi's face at the left edge. A blink, one ear tuft goes up, a small smile, "hoo!".
+- **Join:** Tavi leans in from the right.
+
+## Shot 19 · 35.4 to 37.0 s · line 18
+- **Camera:** front, az 0. Picture 20. Friends 0.24 to 0.28. Slow push in.
+- **Where:** two in front: Tavi right, Wobi left, facing each other at three-quarters. Moko behind on the right, Lolo behind in the middle gap.
+- **During:** Tavi holds out both open hands, low. Wobi nods so hard that his tufts flap.
+- **After:** Wobi tips the bag, and the sparkles run into a small shining heap at their feet.
+- **Contact:** a gentle spray at knee height.
+- **Join:** the heap of sparkles carries over.
+
+## Shot 20 · 37.0 to 39.2 s · line 19 · **pink light begins**
+- **Camera:** feet only, low from the side. Picture 5, the feet at 45 to 65% height. Moves along to the right.
+- **During:** "Big feet!": Moko's foot goes into the sparkles, then hop, hop, big prints lighting up behind. "Little feet!": Lolo's feet the same way, on her **own** line, small round prints.
+- **Contact:** a thump with a wide snow ring for Moko, a tiny puff for Lolo.
+- **Join:** the hops go out of the picture on the right.
+
+## Shot 21 · 39.2 to 40.2 s · the petals grow
+- **Camera:** from above at 40 degrees, az -30. Picture 20. Friends 0.24 to 0.28.
+- **Where:** each friend on a separate petal: Tavi near, Wobi left, Moko right, Lolo far behind.
+- **During:** they hop **out from the tree and back in**, wings and arms out. Nobody goes round the tree and nobody holds hands. We see curved shining lines, not yet the whole flower.
+- **Contact:** a little puff at each landing.
+- **Join:** Moko lands with both feet and looks up.
+
+## Shot 22 · 40.2 to 42.3 s · line 20
+- **Camera:** front, az 15, Moko 0.32. Picture 16. Still.
+- **Where:** Moko right, Wobi left and a little behind, the dark tree beside them.
+- **During:** Moko calls upward, both arms high and wide, clear of his face. Wobi bends his knees, flaps twice, jumps and is **out of the top of the picture in half a second.**
+- **Listening:** Wobi salutes with one short nod before he goes.
+- **Contact:** a round snow puff where he stood.
+- **Join:** we go up with him, to the tree.
+
+## Shot 23 · 42.3 to 44.1 s · the tree lights up, "From up here..."
+- **Camera:** front, az 0, low. Picture 18, the tree fills it. Slow tilt from the trunk to the top.
+- **During:** sparkles rain down softly from above the picture. Small lights go on **from bottom to top**, white and peach, one ring of the crown after the other. Wobi is only heard.
+- **After:** the top lights last, as **several small separate dots**. They never gather into a star.
+- **Listening:** three heads at the lower edge, below the tree and above 72%, tip back.
+- **Join:** the voice is already up there. The cut lands on "it's".
+
+## Shot 24 · 44.1 to 46.0 s · line 21, "it's a flower!" · **the reward** · scenic wide 3
+- **Camera:** Wobi's view, straight down. Picture about 42, so the whole flower fits the width. Still for at least 1.3 s, then a very small turn. No mist.
+- **Where:** the round, lit tree crown is the middle of the flower. **Four petals, one friend each:** Moko's of big prints, Lolo's of round ones, Tavi's of long ones, Wobi's of three-toed ones. Petals start 4 studs from the trunk and end at about 11. The first straight trail runs in between two petals and looks like the stem.
+- **During:** all prints glow a little stronger on "flower". Tavi, Moko and Lolo stand on their petals and look up.
+- **Join:** the smallest movement in the picture is Tavi, already turning.
+
+## Shot 25 · 46.0 to 47.6 s · line 22
+- **Camera:** from above at 30 degrees, az 20, Tavi 0.38. Picture 15. Still.
+- **Where:** Tavi in the middle of his petal, its shining curve on both sides of him. Moko and Lolo small behind.
+- **During:** he looks left, right, lifts his foot and looks under it. A child sees the flower, and he does not.
+- **Listening:** Moko laughs, Lolo points at the ground with a closed smile.
+- **Contact:** sparkles under the lifted foot.
+- **Join:** a flutter and a soft landing are heard on the left. He turns there.
+
+## Shot 26 · 47.6 to 50.8 s · line 23 · the last picture
+- **Camera:** front, az 0. Starts on Wobi 0.34 (picture 14), pulls back to all four, 0.24 (picture 20), and stops at 49.8 s.
+- **Where:** they stand **in front of** the glowing tree. Wobi and Tavi in front, Lolo behind on the left, Moko behind on the right, all faces apart. The near petals shine on the snow before them. The tree top is in the picture, with nobody on it.
+- **During:** Wobi says it to his friends, not to us, wings a little open. On "prettier" the others look at him.
+- **After:** one happy sigh. Tavi looks down at last, sees the petal, and his mouth makes a small "oh". One last print lights up: "ting". Hold 0.8 s.
+- **End:** no ring round the tree, no holding hands, no song.
+
+# 3. Checks
+
+| Check | Result |
+|---|---|
+| Shots | 26 in 51 s, average just under 2 s. If it feels busy, join 7 with 8 first, then 21 with 20 |
+| Shots of 1 s or less | 5, 7 and 21. None of them carries the riddle |
+| Close shots, long enough to read | 4 (2.3 s, the two feet held 0.7 s), 8 (print held 0.7 s), 16 (1.7 s), 24 (1.9 s) |
+| Riddle in pictures only | 1, 4, 8, 11, 13. In sound only: "no toes", "three toes", "your foot", "up?" |
+| Same picture twice | 11 is like 1 on purpose: the prints come toward us, and this time they stop |
+| Front views in a row | Broken up by feet (4, 20), from above (8, 21, 24, 25), from below (13), through the hole (16) |
+| Scenic wides | 2, 14 and 24, each under 2 s |
+| Copyright | Straight trail, no circling. Own print is one short laugh. No monster, no star, no red or green balls, no presents. Wobi off the tree top. Flower only, no heart or wing. Navy hood only for Tavi |
+
+**Pictures that differ from dialogue.md**
+
+| Line | Change | Why |
+|---|---|---|
+| 3 | Lolo looks at the tree tops, not at snowflakes | No falling snow, so the first sparkle is a clear clue |
+| 4 | "Me? Haha!" on his face, only "Too big!" on the foot | A talking face first, then the joke |
+| 21 | The old trail is seen from above, as the flower's stem | It is there anyway. Without a plan it would look like a mistake. **The VP and the copyright team should agree** |
+
+# 4. What we have and what must be new
+
+**Ready to use**
+
+| What | Note |
+|---|---|
+| `kids_snow_hill` | approved. Its round trees with snow caps can be copied for the wood |
+| Look `dusk` | an orange-pink sky with a low sun, made for other sets. Try it here for shots 20 to 26 before making a new one |
+| Snow puffs at landings | the engine already gives small ones on snow |
+| `sparkle` effect | a short burst. Good for contact bits, not for the prints |
+| Walk, hop, jump, sit | need a look with these four friends. Wobi's arms are his wings |
+
+**New, in the order the grey film needs them**
+
+| # | What | For | Details |
+|---|---|---|---|
+| 1 | **Shining footprints** | almost all | four shapes from the friends' real feet. Hollow with a blue shade inside and a warm gold-peach glow. Off, lighting up, lit. Can be placed along a line or curve and lit on a word |
+| 2 | **The big tree** | 11, 13, 14, 17, 21 to 26 | the set's trees have a bare trunk and a ball, with **nothing to sit on**. Same style, about 13 studs high, round crown about 7 wide, a few thick side branches, one just below the top that carries Wobi. Never a pointed cone |
+| 3 | **Tree lights** | 17, 23 to 26 | small white and peach dots, separate, switched on in rings from bottom to top. One state with only the lowest branch lit |
+| 4 | **Wobi's bag** | 12 to 19, 22, 26 | small, plain, soft yellow cloth, thin shoulder strap, one round hole at the bottom. Full, half empty, empty. Hangs and swings, does not cut into the vest. A larger flat piece for shot 16 |
+| 5 | **Falling and running sparkles** | 11 to 16, 19, 23 | a single slow one, a thin line from the hole, a small heap, a wide soft rain. Must not look like snow: warmer, slower |
+| 6 | **Wobi's moves** | 13, 14, 22 | sit on a branch and lean over with crooked wings, one glide, two flaps with a jump out of the picture. The engine's only flying move is a hover with a buzz, made for a bug. Do not use it |
+| 7 | **The set, changed** | all | path of trees, old trail and blue oval taken out, large clean snow without mist from high above |
+| 8 | **Faces and small parts** | 12, 16, 18 | Lolo cross-eyed, a sparkle that stays on her nose, Wobi's eye close enough to fill a hole, ear tufts that droop and spring |
+
+# 5. Tests before the grey film
+
+| Order | Test | Passes if |
+|---|---|---|
+| 1 | **Layouts with simple blocks**, captions in: shots 6, 11, 14, 19, 24, 26 | all faces apart and above 72%, nobody cut off |
+| 2 | **The flower from above** at 180 x 320 | someone who does not know the film says "flower" within 1 second. If not, add prints or make the petals rounder, never hearts |
+| 3 | **Shining prints on pale snow by day** at 180 x 320, shots 1 and 4 | the three toes can be counted. This is the biggest risk I see: pale light on pale snow |
+| 4 | **Wobi's one glide**, with the bag | reads as an owl gliding, no hover, bag does not cut through him |
+| 5 | **Evening light** | four bright faces, Wobi clear of lilac hills |
+
+# 6. Still open
+
+- Nothing has been placed or drawn. Widths are from the models standing straight and facing front. Open wings are not measured.
+- The copyright team should see the first picture of the tree with its lights, and shot 13, before colour.
+- Moko's toes: nobody has counted them clearly. In shot 4 his foot covers the print, so it does not matter there. In shots 20 and 24 his prints only need to be big.
