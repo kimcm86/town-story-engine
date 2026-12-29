@@ -1402,7 +1402,10 @@ def prop(p, fps=24):
         if p.get("roll") and roll_r and p.get("path"):       # "roll": true: turns by the distance travelled
             q0 = Euler((0, 0, math.radians(p.get("yaw", 0)))).to_quaternion()
             r.rotation_mode = "QUATERNION"
-            for t, px, py, pz, q in propinfo.roll_path(p["path"], roll_r * p.get("scale", 1.0), fps, slope=p.get("roll") == "slope"):
+            # "rolled": ready keys (t, x, y, z, quaternion, yaw) of single frames picked from a film (reviews/*/look.py)
+            for t, px, py, pz, q, *yw in p.get("rolled") or propinfo.roll_path(p["path"], roll_r * p.get("scale", 1.0), fps, slope=p.get("roll") == "slope", start=p.get("roll0", 0.0)):
+                if yw:
+                    q0 = Euler((0, 0, math.radians(yw[0]))).to_quaternion()
                 rot = Quaternion(q) @ q0
                 r.rotation_quaternion = rot
                 r.location = Vector((px, py, pz)) + q0 @ piv - rot @ piv         # the pivot stays over (x, y)
@@ -1553,6 +1556,8 @@ def build_effects(data):
                     ob.location = p0.lerp(p1, _ease_out(u))
                     grow = min(1.0, 0.45 + u / 0.25 * 0.55)
                     shrink = 1.0 if u < 0.45 else max(0.0, 1 - (u - 0.45) / 0.55) ** 1.5
+                    if e.get("quick"):            # no lone round balls at the end: gone at 3/4 of the time
+                        shrink = 1.0 if u < 0.3 else max(0.0, 1 - (u - 0.3) / 0.45) ** 1.3
                     s = sz * grow * shrink
                     ob.scale = (s, s, s * 0.8)
                     ob.keyframe_insert("location", frame=f)

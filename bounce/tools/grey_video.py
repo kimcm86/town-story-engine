@@ -158,6 +158,9 @@ def grey(clip, beats=None, size="360x640", engine="workbench", redo=False):
     a, b = (0, n - 1) if not beats else [int(v) for v in (beats.split("-") + [beats])[:2]]
     gdir = os.path.join(clip, "grey")
     tm = json.load(open(os.path.join(clip, "timings.json")))
+    cp = os.path.join(clip, "captions.json")                 # the words as really spoken, when they differ from the
+    if os.path.exists(cp):                                   # staging times (as story_render.py does)
+        tm = dict(tm, **{k: v for k, v in json.load(open(cp, encoding="utf8")).items() if k in ("words", "times")})
     W, H = [int(v) for v in size.split("x")]
     f_lab, f_cap = font(max(11, H // 46)), font(max(16, H // 22))
     out_frames = os.path.join(gdir, "frames")

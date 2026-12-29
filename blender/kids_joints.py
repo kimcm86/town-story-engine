@@ -54,6 +54,8 @@ FOLD_LEAD = 2        # frames the ears start before the arms
 EAR_OUT = 26.0       # degrees an ear may swing out from the head (a hanging ear rests about 18 out: the tip stays low)
 EAR_IN = 3.0         # ... and in toward the cheek (a hanging ear lies on it already)
 EAR_FB = 30.0        # ... and to the front / back (FOLD needs about 27)
+EAR_BACK = (20.0, 24.0)   # lying this far back an ear presses in less and less, from 24 deg on not at all (nubi's ear root
+#                           shows small dots at 30 back + 3 in; vice-president, 2026-12-25)
 LIFT = 0.11          # s: a soft part swings outward / up by (how fast its parent falls) x this, and back in as it rises
 
 
@@ -362,8 +364,13 @@ def flop_keys(rig, frames, name, fps, order, scale=1.0, sub=4):
                     a_o = math.degrees(math.atan2(dd.dot(o_), along))
                     a_b = math.degrees(math.atan2(dd.dot(b_), along))
                     hangs = fl["arm"].z < 0
-                    c_o = max(-(EAR_IN if hangs else EAR_OUT), min(EAR_OUT, a_o))
                     c_b = max(-EAR_FB, min(EAR_FB, a_b))
+                    back = -c_b if b_.y > 0 else c_b
+                    in_ = EAR_IN * (1.0 - _smooth((back - EAR_BACK[0]) / (EAR_BACK[1] - EAR_BACK[0])))
+                    c_o = max(-(in_ if hangs else EAR_OUT), min(EAR_OUT, a_o))
+                    if os.environ.get("KIDS_EAR_LOG"):               # "EAR name side frame back out out-as-it-was-before"
+                        print("EAR", name, fl["name"].split()[0], i + 1, round(back, 1), round(c_o, 1),
+                              round(max(-(EAR_IN if hangs else EAR_OUT), min(EAR_OUT, a_o)), 1))
                     if abs(c_o - a_o) > 1e-6 or abs(c_b - a_b) > 1e-6 or dd.dot(ah_) <= 0:
                         d2 = ah_ + o_ * math.tan(math.radians(c_o)) + b_ * math.tan(math.radians(c_b))
                         q = fl["arm"].rotation_difference(d2)

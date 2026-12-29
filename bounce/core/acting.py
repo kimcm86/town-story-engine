@@ -85,6 +85,7 @@ class Act:
         self.winks = []          # (t, side +1 R / -1 L, dur)
         self.squints = []        # (t0, t1, amount 0..1)
         self.no_blink = []       # (t0, t1)
+        self.chews = []          # (t, dur, amount): one soft chew each (opt-in, plan verb "chew")
         self.auto_blink = True
         self.listen = True
         self.reacts = []         # extra body keys of the listener (set in finalize)
@@ -349,8 +350,9 @@ def _build_actor(S, actors, bases, name, a, n, dur, seed):
                 we = wh = wb = 1.0
             else:
                 we = _ss((t - lk["t"]) / (0.09 / sp))
-                wh = _ss((t - lk["t"] - 0.10) / (0.34 / sp))
-                wb = _ss((t - lk["t"] - 0.22) / (0.5 / sp))
+                lag = 0.0 if sp >= 20 else 1.0            # speed 60: on a cut, eyes and head are there in the first frame
+                wh = _ss((t - lk["t"] - 0.10 * lag) / (0.34 / sp))
+                wb = _ss((t - lk["t"] - 0.22 * lag) / (0.5 / sp))
             ey, ep = ey + (dy - ey) * we, ep + (dp - ep) * we
             hy, hp = hy + (dy * hs - hy) * wh, hp + (dp * hs * 0.8 - hp) * wh
             ty = ty + (dy * bsr - ty) * wb
@@ -501,6 +503,11 @@ def _build_actor(S, actors, bases, name, a, n, dur, seed):
                     w = side * k
         return w
 
+    bigs = [(t, next((t2 for t2, nm2 in fk if t2 > t and nm2 != "big_joy"), 1e9)) for t, nm in fk if nm == "big_joy"]
+
+    def big_at(t):                                          # the very big mouth opens over 0.4 s and shuts in 2 frames
+        return max((1.0 if t0 <= 0.02 else _ss((t - t0) / 0.4)) * (1.0 - _ss((t - t1) / 0.084)) for t0, t1 in bigs)      # wide open from the beat before
+
     def act_fn(t):
         v = face_at(t)
         gy, gp = arr_at(eye_y, t), arr_at(eye_p, t)
@@ -510,9 +517,15 @@ def _build_actor(S, actors, bases, name, a, n, dur, seed):
             if c > 0:
                 v[0] += c * (-8 - v[0])
                 v[1] += c * (-5 - v[1])
+        for tc, dc, am in act.chews:                        # a chew: the shut lips purse and spread again (values the face
+            if tc <= t <= tc + dc:                          # already has: smile, o, and a small slit; never an open mouth)
+                q = am * math.sin(math.pi * (t - tc) / dc) ** 2
+                v[5] -= 0.38 * q * v[5]
+                v[7] *= 1.0 - 0.9 * q
+                v[9] += 0.6 * q
         w = wink_at(t)
         if w:                                               # a wink: the cheek and brow on that side help
             v[7] += 0.15 * abs(w)
-        return [round(x, 3) for x in v] + [round(w, 3), round(gy, 2), round(gp, 2)]
+        return [round(x, 3) for x in v] + [round(w, 3), round(gy, 2), round(gp, 2)] + ([round(big_at(t), 3)] if bigs else [])
     a.act_fn = act_fn
     a._act_dbg = dict(eye_y=eye_y, eye_p=eye_p, head_y=head_y, tor_y=tor_y, blinks=keep)

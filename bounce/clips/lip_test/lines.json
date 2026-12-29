@@ -1,0 +1,4 @@
+[{"who": "sori", "voice": "af_sky", "pitch": 3.0, "text": "Pado! Did you move?"},
+ {"who": "pado", "voice": "am_puck", "pitch": 4.0, "text": "No! Was that you?"},
+ {"who": "sori", "voice": "af_sky", "pitch": 3.0, "text": "No, not me!"},
+ {"who": "pado", "voice": "am_puck", "pitch": 4.0, "text": "Then who was it?"}]

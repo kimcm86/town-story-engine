@@ -1,0 +1,25 @@
+beat  2 rock: pado's right hand does not get there (misses by 1.00, 0.00 into the face): turn the head less
+beat  0  f8->10   0.33 s  sori   left hand  23.3 % of the width in 2 frames (beside it 1.3, 7.6) 
+beat  5  f342->343  14.25 s  pado   right hand  5.2 % of the width in 1 frame (beside it 1.4, 0.2) 
+beat  6  f384->386  16.00 s  pado   head        7.3 % of the width in 2 frames (beside it 1.8, 0.6) 
+beat  8  f497->499  20.71 s  sori   body        6.7 % of the width in 2 frames (beside it 1.5) start
+beat  8  f497->499  20.71 s  sori   head        7.1 % of the width in 2 frames (beside it 2.1) start
+beat  8  f497->499  20.71 s  sori   left hand   6.8 % of the width in 2 frames (beside it 2.0) start
+beat  8  f497->499  20.71 s  sori   right hand  6.9 % of the width in 2 frames (beside it 2.5) start
+beat  8  f497->499  20.71 s  sori   left foot   7.6 % of the width in 2 frames (beside it 0.3) start
+beat  8  f497->499  20.71 s  sori   right foot  7.5 % of the width in 2 frames (beside it 0.4) start
+beat  8  f513->514  21.38 s  sori   left hand   3.0 % of the width in 1 frame (beside it 0.1, 0.0) 
+beat  8  f513->514  21.38 s  sori   right hand  3.0 % of the width in 1 frame (beside it 0.1, 0.0) 
+beat  8  f515->516  21.46 s  pado   left hand   2.8 % of the width in 1 frame (beside it 0.1, 0.0) 
+beat  8  f515->516  21.46 s  pado   right hand  2.8 % of the width in 1 frame (beside it 0.1, 0.0) 
+beat 12  f706->707  29.42 s  sori   left foot   2.7 % of the width in 1 frame (beside it 1.0, 1.1) 
+beat 12  f712->714  29.67 s  pado   right hand  9.8 % of the width in 2 frames (beside it 1.6, 1.7) 
+beat 12  f753->754  31.38 s  sori   left foot   2.8 % of the width in 1 frame (beside it 1.0, 1.0) 
+beat 15  f934->935  38.92 s  sori   left foot   3.8 % of the width in 1 frame (beside it 1.3) start
+beat 15  f935->936  38.96 s  sori   body        4.8 % of the width in 1 frame (beside it 1.2, 1.3) 
+beat 15  f935->936  38.96 s  sori   head        4.7 % of the width in 1 frame (beside it 1.3, 1.4) 
+beat 15  f935->936  38.96 s  sori   left hand   5.6 % of the width in 1 frame (beside it 1.3, 1.3) 
+beat 15  f942->943  39.25 s  pado   left hand   8.6 % of the width in 1 frame (beside it 0.5, 3.0) 
+beat 15  f944->945  39.33 s  pado   left foot   2.7 % of the width in 1 frame (beside it 0.7) end
+beat 17  f1051->1052  43.79 s  sori   left foot   2.7 % of the width in 1 frame (beside it 0.3, 0.1) 
+23 jump(s) of 2.5 % or more in walking_rock
