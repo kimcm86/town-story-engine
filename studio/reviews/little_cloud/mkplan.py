@@ -285,11 +285,11 @@ shot(5, [(6, 0, 5)], [(0, cam("5"))],
                torso_roll=[[0, 3], [um, 3], [um + 0.4, -2], [can + 0.2, 0]],
                rleg_swing=[[0, 6], [0.16, 16], [0.34, 2], [0.54, 16], [0.74, 2], [0.92, 14], [1.08, 0]], rleg_knee=[[0, 8], [0.92, 10], [1.08, 0]]),
           EYES("bomi", 0, -16, 0, can - 0.02), LOOK("bomi", "pipo", can, head=0.25, body=0),
-          LOOK("tali", "bomi", 0.25, go, head=0.06, body=0), LOOK("pipo", "bomi", 0.1, head=0.3, body=0),
-          {"who": "bomi", "do": "walk", "to": [L.TOP[0] + GB["bomi"][0], L.TOP[1] + GB["bomi"][1]], "at": round(go, 3), "speed": 3.0},
-          {"who": "tali", "do": "walk", "to": [L.TOP[0] + GB["tali"][0], L.TOP[1] + GB["tali"][1] + 1.6], "at": round(go - 0.12, 3), "speed": 3.4}], P,
+          LOOK("tali", "bomi", 0.25, head=0.15, body=0), LOOK("pipo", "bomi", 0.1, head=0.3, body=0),
+          MOVE("tali", torso_roll=[[0, 0], [go - 0.1, 0], [go + 0.4, 4]], root_squash=[[0, 0], [go - 0.05, 0], [go + 0.12, 0.04], [go + 0.4, -0.02]]),          # she stays: a walk that starts with a 130 degree turn swaps her feet in one picture
+          {"who": "bomi", "do": "walk", "to": [L.TOP[0] + GB["bomi"][0], L.TOP[1] + GB["bomi"][1]], "at": round(go, 3), "speed": 3.0}], P,
      {"az": 22, "tulips": [0, 1, 2], "small": {"keys": [{"t": 0, "on": "pipo", "kind": "sit"}], "look": [[0, 0.8, 0], [home + 0.25, 0.8, 0], [home + 0.4, 1, 0.5]], "swell": [[home + 0.30, 0.22]]}},
-     "앞 · 가만히", "보미의 수줍은 생각. 끝에 보미가 앞으로, 탈리가 옆으로 움직이기 시작한다", faces={"bomi": [(0, "shy"), (um, "talk"), (done, "happy")]})
+     "앞 · 가만히", "보미의 수줍은 생각. 끝에 보미가 앞으로 걷기 시작하고 탈리가 눈으로 따라간다", faces={"bomi": [(0, "shy"), (um, "talk"), (done, "happy")]})
 
 # ================================================================== 6  Up, up, up... plop!
 s = Shot(6)
