@@ -1,6 +1,6 @@
 # Film 5, "Pipo's Tiny Puff": dialogue script
 
-Draft for the VP's review, 2026-12-29. 24 lines, 87 words, about 49 seconds (estimate, no voices made yet).
+VP: 93, PASS on 2026-12-29, with the VP's changes in lines 2, 6 and 19 put in. 24 lines, 88 words, about 49 seconds (estimate, no voices made yet).
 
 **The story:** A little cloud drops on Pipo. Its family is far too high, so the friends blow it up, and each one gets the cloud back in a sillier place. Pipo thinks her puff is too little. Then three big puffs stop one hand short, and a tiny puff is exactly what is missing.
 
@@ -21,11 +21,11 @@ The little cloud has no words, only a face and tiny sounds.
 | # | Speaker | English words | Delivery | What is seen | Korean | Start (s) |
 |---|---|---|---|---|---|---|
 | 1 | Narrator | Plop! | Bright, short, a little surprised. Medium loud. The word lands exactly on the hit. Pause before: 0.15 s. | Pipo on the green hill. A small round cloud drops by itself (nobody knocked it down) and covers her down to the feet. | 퐁! | 0.1 |
-| 2 | Pipo | Hey! Who turned off the sky? | Muffled and cross, then baffled. "Hey!" is loud, the rest quick. Stress **sky**, voice goes up. Pause before: 0.25 s. | Only a cloud with chick feet. On "Hey!" two round eyes pop out of the fluff. They look left, then right. | 야! 누가 하늘을 껐어? | 0.8 |
+| 2 | Pipo | Hey! Who turned off the sky? | Muffled and cross, then baffled. "Hey!" is loud, the rest quick. Stress **sky**, voice goes up. Pause before: 0.25 s. | Only a cloud with chick feet, wobbling about blindly while it speaks. Right after "sky?" two round eyes pop out of the fluff. They look left, then right. | 야! 누가 하늘을 껐어? | 0.8 |
 | 3 | Tali | Pipo! That's a cloud! | Cuts in on Pipo's last sound. Hollow, huge, amazed. The loudest line so far. Stress **cloud**. Pause before: -0.10 s (overlap). | Tali's long neck swings in from the top. Her voice makes the cloud jump. It lands sitting on Pipo's head, so we see her whole face. | 피포! 그거 구름이야! | 3.4 |
 | 4 | Pipo | Oh... is that your family? | In the gap the cloud squeaks and looks up. All the crossness goes. Soft, low, curious. Stress **family**, rising. Pause before: 0.60 s. | From low behind Pipo: she and the little cloud look up. Far above, the big clouds float in a wide sky. | 어... 저 구름들이 네 가족이야? | 5.7 |
 | 5 | Tali | That's SO high! | A big voice trying to whisper. Long, stretched **SO**. Pause before: 0.15 s. | Tali stretches her neck as far as it goes. Still nowhere near. | 진짜 높다! | 8.0 |
-| 6 | Bomi | Um... what if we blow? | Shy, quiet, thick voice. "Um" is long, then the idea tumbles out. Stress **blow**, rising. Pause before: 0.30 s. | Bomi peeks round Tali's leg, one foot rubbing the grass. The cloud perks up. | 음... 우리가 후~ 불어 볼까? | 9.6 |
+| 6 | Bomi | Um... can we blow you home? | Shy, quiet, thick voice. "Um" is long, then the idea tumbles out. Stress **home**, rising, said to the cloud. Pause before: 0.30 s. | Bomi peeks round Tali's leg, one foot rubbing the grass. The cloud perks up. | 음... 우리가 후~ 불어서 집에 보내 줄까? | 9.6 |
 | 7 | Narrator | Up, up, up... plop! | In the gap Bomi breathes in and starts to blow. Each "up" is a step higher, then a held breath, then a flat, funny "plop". Pause before: 0.65 s. | Side view. Bomi blows through his trunk. The cloud goes straight up, runs out of push, and drops straight down on his head as a puffy hat. | 위로, 위로, 위로... 퐁! | 12.5 |
 | 8 | Miso | Nice hat, Bomi. | Dead calm, low, not loud. No laugh at all. Stress **hat**. Pause before: 0.30 s. | Miso looks him over once, slowly. Bomi's eyes roll up to the hat. | 모자 멋지다, 보미. | 14.5 |
 | 9 | Bomi | Oh... thank you. | He takes it as a real compliment. Almost a whisper, pleased and embarrassed. Pause before: 0.25 s. | Bomi's cheeks go pink. He straightens the cloud like a real hat. | 어... 고마워. | 16.0 |
@@ -38,7 +38,7 @@ The little cloud has no words, only a face and tiny sounds.
 | 16 | Tali | Pipo? | Small for Tali: gentle, hopeful, rising. Pause before: 0.35 s. | Three faces turn. The camera finds Pipo, half behind a flower. | 피포? | 28.1 |
 | 17 | Pipo | My puff is too little. | Low and small, eyes down, slower to the end. Stress **little**. No crying. Pause before: 0.40 s. | Pipo steps back. She tries a puff on the flower, and one petal barely moves. | 내 입김은 너무 작아. | 29.0 |
 | 18 | Bomi | Maybe... all together? | Shy but kind. Starts quiet and warms up. Rises on **together**. Pause before: 0.35 s. | Bomi offers it to everyone. Tali and Miso nod. Pipo stays back. | 그럼... 다 같이? | 31.5 |
-| 19 | Tali | One... more... tiny... puff! | In the gap: three whooshes. Her huge voice is now only a squeaky wheeze, with a gasp between words. Stress **tiny**. Pause before: 1.20 s. | The cloud hangs just one hand below the big clouds. Bomi and Miso, cheeks round and red, keep blowing. It starts to sink. | 작은... 입김... 한 번만... 더! | 34.0 |
+| 19 | Tali | Almost... one... tiny... puff! | In the gap: three whooshes. Her huge voice is now only a squeaky wheeze, with a gasp between words. Stress **tiny**. Pause before: 1.20 s. | The cloud hangs just one hand below the big clouds. Bomi and Miso, cheeks round and red, keep blowing. It starts to sink. | 거의 다 됐어... 작은... 입김... 하나만! | 34.0 |
 | 20 | Pipo | Tiny? I've got tiny! | Snaps back at once. "Tiny?" is a surprise, the rest brave and bright. Stress **I've**. Pause before: -0.05 s (overlap). | Pipo's head pops up and her head feather springs straight. She runs in between Bomi's feet. | 작은 거? 그건 내가 있지! | 36.2 |
 | 21 | Narrator | Up, up, up... home! | In the gap: Pipo's breath and "Pfff!". Hushed, climbing. "Home" is warm and long. No plop this time. Pause before: 0.95 s. | The tiny puff closes the one-hand gap. The big clouds fold round the little one, and all of them bounce. | 위로, 위로, 위로... 집이다! | 38.8 |
 | 22 | Tali | Ooh! A rainbow! | Her boom is back, full of wonder. Stress **rainbow**. Pause before: 0.35 s. | The widest picture. Four friends on the hill, small and spread out. A rainbow stands far away over the sea. | 우아! 무지개다! | 40.9 |
@@ -47,7 +47,7 @@ The little cloud has no words, only a face and tiny sounds.
 
 **How the time is counted:** 2.3 words a second, 0.45 s for a one-word line, 0.45 s extra for the gasps in line 19, plus the pauses. "Pause before" is the silence before the line, and the blowing happens inside it. The last word ends at 47.5 s, then 1.3 s for the cloud's puff and Pipo's giggle: **48.8 s**.
 
-**If the real voices run long:** film 4 was guessed at 45 s and came out at 51 s. Cut line 12 first, then line 16 (the three friends just look at Pipo). Together that saves about 2 s. Do not shorten the pauses before lines 14, 17 and 19, because the jokes and the feeling sit there.
+**If the real voices run long:** film 4 was guessed at 45 s and came out at 51 s. Up to 55 s is accepted. Cut line 12 first, then line 10 ("My turn!"), then the "So" in line 24. Keep line 16 ("Pipo?"): with sound only, line 17 makes no sense without it. Do not shorten the pauses before lines 14, 17 and 19, because the jokes and the feeling sit there.
 
 # 2. Other choices
 
