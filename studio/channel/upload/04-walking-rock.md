@@ -1,12 +1,9 @@
 # 4편 올리기 묶음: 걷는 바위 (walking_rock)
 
-## 제목 (추천: 1번, 아직 결정 전)
-1. The Walking Rock! 🥁
-2. Do Rocks Snore? | A Funny Friends Story 🥁
+## 제목 (대표님 결정, 2026-12-30. 그대로 복사)
+The Walking Rock! 🥁
 
-- 1번 뜻: "걷는 바위!" 짧고 쉬우며, 바위가 왜 걷는지는 알려 주지 않아서 궁금해집니다.
-- 2번 뜻: "바위도 코를 골까?" 영화 속 파도의 말입니다.
-- 두 제목 모두 바위의 비밀(두루)을 말하지 않습니다. 설명과 태그에도 두루와 거북이를 일부러 넣지 않았습니다.
+- 뜻: "걷는 바위!" 바위의 비밀(두루)을 말하지 않습니다. 설명과 태그에도 두루와 거북이를 일부러 넣지 않았습니다.
 
 쓰지 않을 말(저작권팀): "Unidentified Crawling Object", "The Surprise Picnic", "Scary Rock", 제목으로 "Wiggle, Wiggle, Boom!"(같은 이름의 아이 노래가 있음), "real children's voices", "voice actors", 다른 만화 이름.
 
