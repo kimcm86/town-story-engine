@@ -48,3 +48,17 @@ AI 질문은 `copyright-legal-voices.md`와 같음: "아니요" 유지 가능. �
 참고: https://thetvdb.com/series/jungle-beat/allseasons/official (검색 요약으로 읽음), https://kirkusreviews.com/book-reviews/michael-spooner/old-meshikee-and-the-little-crabs/print (검색 요약으로 읽음), https://bigsoundbank.com/robots.txt
 
 **따뜻한 목소리 5줄 (2026-12-29, fcc3c42): 통과.** 자세히: `copyright-legal-little_cloud-sound.md`
+
+## 색 미리보기 확인 (2026-12-29, rock 가지 baf7a99, `colour1/film_colour1.mp4`)
+**결론: 미리보기로 대표님께 보여 드려도 됨 (통과).** 고칠 것 없음. 장면표와 영상에서 뽑은 정지 그림을 봄. 영상을 이어서 보거나 소리를 듣지는 못함.
+
+- **두루:** 통과. 34초에 돌 껍데기에 구멍이 나며 머리가 나오고, 40~41초에 돌 껍데기만 떨어짐. 주황 등딱지는 끝까지 몸에 붙어 있음. 등딱지 밖으로 나오지 않음.
+- **두루가 밴드를 태우고 가는 장면 (47초):** 통과. 등에는 파도, 소리, 북만 있음. 도시락이나 돗자리 없음.
+- **그 밖의 그림:** 알려진 캐릭터나 장면으로 알아본 것 없음. 버섯 집은 한 채만 보여 배경 조건을 지킴. 북은 무늬나 상표 없는 흔한 장난감 북.
+- **소리:** 미리보기의 소리는 확인을 마친 따뜻한 목소리 믹스와 같음 (fcc3c42). 믹스에 실제로 쓴 목록(자동 소리 포함)을 읽음: `f4_*`, `bird`, `cloth`, `step_grass`, `hit_soft_light`, `whoosh`. 모두 `licenses.md`에 통과 기록이 있음. **`bodyfall`, `punch_light`는 없음.** 배경음(amb_*)도 없음.
+- **말:** 대본은 통과한 그대로.
+
+**최종본에 남은 것**
+1. 최종 영상에서 바뀐 장면만 다시 보기. 소리를 새로 섞으면 그 목록도 다시 보기.
+2. 올릴 제목, 설명, 태그, 썸네일 확인.
+3. 비공개로 먼저 올려 YouTube 저작권 검사 결과 보기.
