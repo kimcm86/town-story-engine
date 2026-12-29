@@ -106,6 +106,7 @@ def _play(x, y):
 # lane no bush, fern or rock stands, and flowers near the walking line stay out (they hid feet in W1 / W1b).
 LANES = [((82.4, 25.9), (54.0, 0.8), (30.5, 0.0)), ((73.5, 53.0), (67.5, 1.0), (45.6, 0.5))]
 CLUMPS = [(139.5, 0.6), (181.5, -4.3)]      # one big flower clump each for the plain lower corner of W4 and W6
+BARE = []                                   # clumps that are not drawn: their place stays free and everything else stays where it is
 
 
 def _lane(x, y, pad=2.5):
@@ -400,7 +401,7 @@ def build(rng, lk, sea=None):
         stand.append((x, y))
     st = rng.getstate()
     for ci, (x, y) in enumerate(CLUMPS):                   # a big flowering clump: a leafy mound full of blossom
-        Gb = lens_group(x, y, 3.0)
+        Gb = lens_group(x, y, 3.0) if (x, y) not in BARE else VOID
         for j, (dx, dy, s) in enumerate(((0.0, 0.0, 1.15), (1.5, 0.5, 0.8), (-1.3, 0.8, 0.7))):
             Gb.dz = H.ground_z(x + dx, y + dy) - 0.12 * s
             KM._bush(Gb, rng, x + dx, y + dy, s, leaf[(ci + j) % 4], bloss[(ci + j) % len(bloss)])
@@ -539,7 +540,7 @@ def build(rng, lk, sea=None):
         for j in range(rng.randint(4, 7) if where == "path" else rng.randint(5, 9)):
             x, y = gx + rng.gauss(0, 0.6 if where == "path" else 1.25), gy + rng.gauss(0, 0.6 if where == "path" else 1.0)
             if where == "clump":
-                if H.spine_d(x, y) < 7.2:
+                if H.spine_d(x, y) < 7.2 or _near(x, y, BARE, 7.0):
                     continue
             elif (where != "path" and _play(x, y)) or _path_d(x, y) < 2.4 or _foot(x, y) or _near(x, y, stand, 1.0) or math.hypot(x - hx, y - hy) < 5.0:
                 continue
