@@ -113,7 +113,7 @@ Not in the captions. If the voice tool makes one sound odd, keep the face and dr
 | Decision | Kept? |
 |---|---|
 | Pipo leads; Bomi, Tali and Miso all speak; the cloud has no words | Yes. Pipo has the most words (30), and the first and last friend line |
-| First 2 seconds: "Plop!", covered, two eyes pop out | Yes. Bump at 0.2 s, eyes at about 1.2 s |
+| First 2 seconds: "Plop!", covered, two eyes pop out | Yes. Bump at 0.2 s, eyes right after "sky?", as the VP asked |
 | Bomi's hat, Tali's beard | Yes, lines 7 to 12 |
 | Miso's turn: rain on her alone, no picture three times | Yes, lines 13 to 15. Seen from the side, from below, then from above |
 | Pipo steps back: "My puff is too little" | Yes, line 17, the approved words |
