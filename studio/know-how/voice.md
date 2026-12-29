@@ -49,6 +49,10 @@
 - 드릴 때는 파일 이름에 친구, 동물, 남/여를 쓰고 번호별 설명 표를 같이 준다. 한 번에 다섯 친구, 아이 3 + 만화 3.
 
 ## 검사
+**언제나 먼저 하는 단계 (2026-12-29부터):** 모든 녹음은 영화나 듣기 파일에 넣기 전에 받아 적어서 대본과 비교한다. `audio_tools/check_words.py`가 `hear.py`로 듣고, 빠진 말과 더 들어간 말을 알려 준다. `LOOK`이 나오면 이유를 확인할 때까지 넣지 않는다.
+- 목소리 도구에 넣는 글에는 "~", "*" 같은 기호를 쓰지 않는다. 4편 내레이터 끝줄에 쓴 "~"를 도구가 "틸다"라고 소리 내어 읽었고, 받아 적기를 건너뛰어 그대로 대표님께 갔다.
+- 부드러운 말끝은 기호가 아니라 연기 설명이나 문장으로 만든다.
+
 받아 적기로 발음 확인, 높이와 억양 폭 측정, 친구끼리 높이가 겹치지 않는지, 마지막은 대표님 귀.
 
 출처: https://alphavillejournal.com/Issue%203/HTML/ArticleHolliday.html , https://www.backstage.com/magazine/article/how-to-get-cast-in-a-pixar-movie-78310/ , https://20k.org/episodes/thevoicesofbluey , https://www.voices.com/podcasts/voiceoverexperts/?p=132 , https://edge.airmedia.org/dug-dog (검색 요약으로 읽음, 원문 전체를 읽지는 않음)

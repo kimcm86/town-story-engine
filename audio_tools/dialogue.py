@@ -7,6 +7,7 @@
   {"id": "04", "line": 4, "who": "narrator", "text": "...", "voice": "af_heart", "speed": 1.0, "db": -20, "gap": 0.28}                   made here by Kokoro
   gap = silence before the line (negative: talks over the friend). db = how loud it feels (rms of its loud parts), as acted: never levelled to one value.
   mouth_early = the first vowel's mouth opens so many seconds before the voice.
+  first_word_at = [0.04, 0.08, 0.20]: the first word's sounds, set by hand where the listener put them late: start of each sound, then the end, seconds in the line.
   spoken = the words as really said, when more is heard than the caption shows (a laugh: "Hehe!"). max_pause = a pause inside the take is cut to this.
   to_next = so many of its last words already belong to the next beat (a cut in the middle of a line).
   muffle = said under something soft (a cloud, a blanket): dull in vo.wav only; lines/<id>.wav, word and lip times stay those of the clear voice.
@@ -117,6 +118,21 @@ def main(clip):
                 q.pop(0)
             q[0][1] = round(max(0.0, q[0][1] - ln["mouth_early"]), 3)
             s["sounds"] = q
+    for (ln, at, _), s in zip(laid, S):
+        if ln.get("first_word_at"):
+            T, q = ln["first_word_at"], []
+            for r in s["sounds"]:
+                if r[0] in " ,":
+                    break
+                if r[0] not in "ˈˌ":
+                    q.append(r)
+            assert len(q) == len(T) - 1, "first_word_at of line " + ln["id"]
+            for r, b, e in zip(q, T, T[1:]):
+                r[1], r[2] = round(at + b, 3), round(at + e, 3)
+            for i, r in enumerate(s["sounds"][:-1]):                       # a stress mark sits on the sound it belongs to
+                if r[0] in "ˈˌ" and s["sounds"][i + 1] in q:
+                    r[1] = r[2] = s["sounds"][i + 1][1]
+            s["words"][0][1], s["words"][0][2] = q[0][1], q[-1][2]
     words, times, said = [], [], {}
     for (ln, a, y), s in zip(laid, S):
         w = ln["text"].split()

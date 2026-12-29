@@ -9,6 +9,7 @@ Whisper small.en through faster-whisper (MIT, free, runs on this computer, nothi
 then run this file with ~/ears/bin/python. Read the names by sound: "Nubie" or "Newbie" is right, "Nubai" is wrong.
 Tested on film 1: the old voice was heard as "Nubai", the corrected one as "Nubie".
 """
+import os
 import sys
 from math import gcd
 
@@ -19,7 +20,7 @@ from scipy.signal import resample_poly
 
 if len(sys.argv) < 2:
     sys.exit(__doc__)
-model = WhisperModel("small.en", device="cpu", compute_type="int8", cpu_threads=3)
+model = WhisperModel("small.en", device="cpu", compute_type="int8", cpu_threads=int(os.environ.get("OMP_NUM_THREADS", 3)))
 for f in sys.argv[1:]:
     a, sr = sf.read(f, dtype="float32")
     if a.ndim > 1:
