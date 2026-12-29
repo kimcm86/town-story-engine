@@ -1,0 +1,39 @@
+start_s	sound	gain	hangs on
+0.00	f5_breeze	0.08	bed, own wind
+0.21	f5_bump	0.62	line 1 Plop!
+3.50	f5_pop_eyes	0.22	end of line 2: the eyes pop out
+4.91	f5_eep	0.30	line 3 'cloud!': it jumps
+5.31	f5_bump_small	0.34	0.4 s later: it sits on Pipo's head
+5.63	f5_mm_ask	0.40	gap before line 4: it looks up
+9.31	bird	0.06	gap after line 5
+11.91	f5_breath_trunk	0.22	before line 7: Bomi breathes in
+12.20	f5_whoosh_trunk	0.20	line 7, first to third 'up'
+13.44	f5_fall	0.13	just before 'plop!': it falls
+13.72	f5_bump	0.55	line 7 'plop!': on Bomi's head
+16.92	bird	0.05	end of line 9
+17.00	f5_breeze	0.08	bed, own wind
+17.75	f5_breath_huge	0.34	end of line 10: Tali breathes in
+17.97	f5_whoosh_huge	0.72	0.82 s before line 11: her gust
+18.71	f5_bump_small	0.40	just before line 11: on her nose
+20.77	f5_hm_bomi	0.00	line 12, under Pipo's words: Bomi laughs with a closed mouth
+21.92	bird	0.05	gap after line 12
+23.05	f5_whoosh_neat	0.42	0.3 s after line 13: Miso's puff
+23.15	f5_bump_small	0.16	the beard comes off
+23.41	f5_sniff_a	0.34	before line 14: first sniffle
+23.48	f5_rain	0.17	0.43 s before line 14, until 'huh?'
+23.64	f5_sniff_b	0.28	second sniffle
+27.17	f5_sniff_b	0.16	after 'huh?': one last sniff
+27.24	f5_drop	0.20	0.3 s before line 16: the last drop
+29.05	f5_pf_weak	0.16	line 17, after 'puff': at the flower
+31.73	f5_breath_trunk	0.24	end of line 18: they breathe in
+31.80	f5_breath_huge	0.22	end of line 18: they breathe in
+32.13	f5_whoosh_three	0.78	0.34 s after line 18: three together
+33.35	f5_whoosh_under	0.08	under line 19
+34.00	f5_breeze	0.08	bed, own wind
+38.15	f5_pipo_breath	0.30	before the Pfff: Pipo breathes in
+38.43	f5_pipo_pfff	1.20	0.60 s before line 21: Pfff!
+40.26	f5_bump	0.38	line 21 'home!': they touch
+40.54	f5_mmm_home	0.30	after 'home!': happy clouds
+42.70	bird	0.07	gap after line 22
+47.38	f5_cloud_pfff	0.62	0.22 s after the last word: the cloud's own Pfff
+47.72	f5_giggle_pipo	0.00	after the cloud's Pfff reaches her: Pipo giggles
