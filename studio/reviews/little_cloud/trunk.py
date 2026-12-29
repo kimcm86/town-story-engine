@@ -17,15 +17,12 @@ import plan_story  # noqa: E402
 
 CLIP = os.path.join(W, "bounce", "clips", "little_cloud")
 P = plan_story.Plan(CLIP)
-HS = 1.26                                        # tools/kids_3d.py grow_head
-grow = lambda x, y, z: np.array([x * HS, y * HS, 2.62 + (z - 2.62) * HS])      # noqa: E731
-# tools/kids_3d_cast4.py BOMI_TRUNKS["b"]: (forward, up, radius)
-TRUNK = [(0.72, 3.44, 0.28), (1.05, 3.41, 0.255), (1.32, 3.34, 0.22), (1.52, 3.26, 0.18), (1.69, 3.24, 0.15), (1.82, 3.31, 0.13), (1.84, 3.43, 0.12), (1.77, 3.52, 0.11)]
 FACES = dict(                                    # on the model (tools/kids_3d.py: head scale, shift): eyes x, y, z, r; mouth y, z, r; middle of the head z
     pipo=(0.60, 1.02, 3.22, 0.35, 1.45, 2.60, 0.20, 3.10), miso=(0.66, 1.09, 3.65, 0.39, 1.25, 2.86, 0.28, 3.50), tali=(0.61, 0.95, 4.85, 0.32, 1.45, 3.94, 0.32, 4.55))
 D, _ = CS.ball(12)
 SH = {k: CS.shape(D, k) for k in CS.SHAPES}
 SH["tiptoe"] = CS.tiptoe(SH["normal"])
+HG = C.HEAD_GROWN
 CAP = (0.725, 0.785)                             # the caption's band in the picture (tools/story_render.py --caption-y 0.77)
 
 
@@ -62,12 +59,12 @@ if __name__ == "__main__":
             size = lambda p, r: r * 0.5 / math.tan(math.radians(cam["fov"]) / 2) / np.linalg.norm(p - cp)      # noqa: E731
             q, h = C.head(A["bomi"], t)
             k = A["bomi"].size
-            line = []
-            for (y0, z0, r0), (y1, z1, r1) in zip(TRUNK, TRUNK[1:]):
-                for u in (0, 0.5):
-                    line.append((h(grow(0, y0 + (y1 - y0) * u, z0 + (z1 - z0) * u) * k), (r0 + (r1 - r0) * u) * HS * k))
-            line.append((h(grow(0, *TRUNK[-1][:2]) * k), TRUNK[-1][2] * HS * k))
-            line = line[2:]                                          # (the root lies in his own face)
+            pts, rad_ = C.trunk(A["bomi"], t)
+            line = list(zip(pts, rad_))[8::2]                        # (the root lies in his own face)
+            v_ = C.shape_at(A["bomi"], "blow", t)
+            z_, r_ = h((0, 0.95 * HG * k, (2.62 + 1.02 * HG) * k)), 0.37 * k      # his own eyes: x 0.57, z 3.64 of the design
+            face = q @ np.array([0, 1.0, 0])
+            ang.append((v_, math.degrees(math.acos(max(-1, min(1, face[:2] @ (cp - z_)[:2] / np.linalg.norm(face[:2]) / np.linalg.norm((cp - z_)[:2])))))))
             Q = [(pj(p), size(p, r), np.linalg.norm(p - cp)) for p, r in line]
             for v, r, _z in Q:
                 box = [min(box[0], (v[0] - r) * 16 / 9), max(box[1], (v[0] + r) * 16 / 9), min(box[2], v[1] - r), max(box[3], v[1] + r)]
@@ -85,7 +82,7 @@ if __name__ == "__main__":
                     add(part + o, min(np.linalg.norm(v - e) - vr - er if vz < ez else 9 for v, vr, vz in Q) if 0 < e[0] * 16 / 9 < 1 else 9)
                 ce = ho(np.array([0, 0, mid]) * a.size)                # his head as an egg, his body as a barrel
                 bx = json.load(open(os.path.join(os.environ["KIDS_AVATARS"], o, "avatar.json")))["boxes"]
-                rad = np.array([bx["Head"][1][0] * 0.85, 1.0 * HS * 0.95, (bx["Head"][1][2] - bx["Head"][0][2]) / 2 * 0.85]) * a.size
+                rad = np.array([bx["Head"][1][0] * 0.85, 1.0 * HG * 0.95, (bx["Head"][1][2] - bx["Head"][0][2]) / 2 * 0.85]) * a.size
                 for p, r in line:
                     v = qo.T @ (p - ce)
                     add("TOUCHES the head of " + o, float((np.linalg.norm(v / rad) - 1) * min(rad)) - r)
@@ -93,6 +90,10 @@ if __name__ == "__main__":
                     add("TOUCHES the body of " + o, float(np.linalg.norm((p - foot)[:2])) - 0.8 * a.size - r if (p - foot)[2] < bx["Torso"][1][2] * a.size else 9)
                 for hh in hands(a, t):
                     add("TOUCHES a hand of " + o, min(np.linalg.norm(p - hh) - r for p, r in line) - 0.26 * a.size)
+            for sx in (-1, 1):                                       # his own eyes: how much of the middle is behind the trunk
+                e = pj(h((sx * 0.57 * HG * k, 0.80 * HG * k, (2.62 + 1.02 * HG) * k)))
+                if (q @ np.array([sx * 0.6, 1.0, 0])) @ (cp - z_) > 0:
+                    add("crosses his own eye", min(np.linalg.norm(v - e) - r for v, r, _z in Q))
             for hh in hands(A["bomi"], t):
                 add("TOUCHES his own hand", min(np.linalg.norm(p - hh) - r for p, r in line) - 0.26 * k)
             for v, r, _z in Q:
@@ -111,5 +112,7 @@ if __name__ == "__main__":
                 p0 = np.array([x, y, z])
                 add("TOUCHES a " + mt, min(np.linalg.norm(p - p0) - rr for p, rr in line) - r)
         print("%d trunk in the picture x %.2f-%.2f y %.2f-%.2f | closest: %s" % (n, *box, ", ".join("%s %.2f" % (w, g) for w, g in sorted(near.items(), key=lambda v: v[1])[:4] if g < 1)))
+        up = [g for v, g in ang if v > 0.5]
+        print("   raised in %d pictures%s" % (len(up), ", head %.0f to %.0f degrees off the camera" % (min(up), max(up)) if up else ""))
         for w, v in hit.items():
             print("   **", w, "pictures", v[0][0], "to", v[-1][0], "(%d of %d), deepest %.2f at %.2f s" % (len({x[0] for x in v}), len(d["frames"]), min(g for _, g in v), min(v, key=lambda x: x[1])[0] / 24), flush=True)

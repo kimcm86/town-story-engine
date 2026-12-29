@@ -48,6 +48,10 @@ BALL = dict(wide=(0.20, 0.9), huge=(0.22, 1.1), thin=(0.13, 0.16), round=(0.25, 
 RATE = dict(wide=1, huge=3, thin=2, round=1)
 MOUTH = dict(pipo=(1.35, 2.75), tali=(1.25, 3.10), miso=(1.25, 3.05), bomi=(1.75, 3.15))      # in front of the middle, over the feet (model size 1)
 
+# Bomi's trunk (tools/kids_3d_cast4.py BOMI_TRUNKS["b"], bomi_blow): forward, up, radius along its middle line, before the head is grown
+TRUNK = ((0.72, 3.44, 0.28), (1.05, 3.41, 0.255), (1.32, 3.34, 0.22), (1.52, 3.26, 0.18), (1.69, 3.24, 0.15), (1.82, 3.31, 0.13), (1.84, 3.43, 0.12), (1.77, 3.52, 0.11))
+TRUNK_UP, TRUNK_DROOP, HEAD_GROWN = 58.0, 20.0, 1.26
+
 
 def _s(u):
     u = max(0.0, min(1.0, u))
@@ -87,6 +91,39 @@ def head(a, t):
     q = R @ T @ H
     neck = loc + R @ (np.array([0, 0, th]) + T @ n) * k
     return q, lambda p: neck + q @ (np.array(p) / k - np.array([0, 0, th]) - n) * k
+
+
+def shape_at(a, name, t):
+    """value of a model shape of the friend (anim.Actor.shape) at time t"""
+    g = 0.0
+    for t0, v, dur in getattr(a, "shape_keys", {}).get(name, []):
+        if t < t0:
+            break
+        g = v if t >= t0 + dur else g + (v - g) * _s((t - t0) / dur)
+    return g
+
+
+def trunk(a, t, n=36):
+    """(places, radii) along the middle of Bomi's trunk in the set, root to tip, curled or lifted as his shape "blow" says"""
+    c = np.array(TRUNK)
+    c = np.vstack([2 * c[0] - c[1], c, 2 * c[-1] - c[-2]])
+    pts = []
+    for q in np.linspace(0, len(c) - 3, n + 1):
+        i = min(int(q), len(c) - 4)
+        u, (p0, p1, p2, p3) = q - i, c[i:i + 4]
+        pts.append(0.5 * (2 * p1 + (p2 - p0) * u + (2 * p0 - 5 * p1 + 4 * p2 - p3) * u * u + (3 * p1 - p0 - 3 * p2 + p3) * u ** 3))
+    pts = np.array(pts)
+    d = np.gradient(pts[:, :2], axis=0)
+    rest = np.unwrap(np.arctan2(d[:, 1], d[:, 0]))
+    ds = np.linalg.norm(np.diff(pts[:, :2], axis=0), axis=1)
+    x = np.concatenate([[0.0], np.cumsum(ds)]) / ds.sum()
+    u = np.clip((x - 0.04) / 0.5, 0, 1)
+    up = rest[0] + (math.radians(TRUNK_UP) - rest[0]) * u * u * (3 - 2 * u) - math.radians(TRUNK_DROOP) * x ** 2
+    th = rest + shape_at(a, "blow", t) * (up - rest)
+    way = np.stack([np.cos(th), np.sin(th)], 1)
+    yz = pts[0, :2] + np.concatenate([[[0.0, 0.0]], np.cumsum(0.5 * (way[1:] + way[:-1]) * ds[:, None], axis=0)])
+    h, k = head(a, t)[1], a.size
+    return np.array([h((0, y * HEAD_GROWN * k, (2.62 + (z - 2.62) * HEAD_GROWN) * k)) for y, z in yz]), pts[:, 2] * HEAD_GROWN * k
 
 
 def quat(M):
@@ -204,6 +241,9 @@ def stage(cfg, S, actors, at):
                         a = actors[br["who"]]
                         fwd, z = MOUTH[br["who"]]
                         p = head(a, t)[1]((0, fwd * a.size, z * a.size))
+                        if getattr(a, "shape_keys", None):              # through the trunk: the breath starts just off its tip
+                            line, _r = trunk(a, t)
+                            p = line[-1] + (line[-1] - line[-4]) / np.linalg.norm(line[-1] - line[-4]) * 0.3
                     else:
                         p = np.array(br["from"], float)
                     sp = dict(wide=0.75, huge=0.95, thin=0.05).get(kd, 0.5)

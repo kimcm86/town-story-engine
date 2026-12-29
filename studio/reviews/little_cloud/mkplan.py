@@ -141,6 +141,17 @@ def hop_to(who, t, dur, dx, dy, h=0.55):
                 lleg_knee=leg, rleg_knee=leg)
 
 
+def trunk(*blow_, puff=()):
+    """Bomi blows through his trunk (model shapes): "blow" 0 = curled .. 1 = straight up, "puff" = a little air in the cheeks.
+    A puff (VP): the tip dips while he breathes in, swings up as the air leaves, kicks back a little and stands again."""
+    return [{"who": "bomi", "do": "shape", "shape": n, "keys": [[round(t, 3), v] for t, v in ks]} for n, ks in (("blow", blow_), ("puff", puff)) if ks]
+
+
+def kick(t, back=0.12):
+    """the air leaves at t: the tip swings up to straight, kicks back, stands"""
+    return (t + 0.05, 1.0), (t + 0.13, 1.0 - back), (t + 0.27, 1.0)
+
+
 def L_s(u):
     u = max(0.0, min(1.0, u))
     return u * u * (3 - 2 * u)
@@ -283,18 +294,23 @@ shot(5, [(6, 0, 5)], [(0, cam("5"))],
 # ================================================================== 6  Up, up, up... plop!
 s = Shot(6)
 P, D = first("6")
+P["bomi"][2] += -16                                           # over 30 degrees to the side, toward the cloud: from the front the lifted trunk is a horn (VP)
 u1, u2, u3, plop = (s.w(7, k) for k in range(4))
 drop = plop - 0.26
+out6 = [0.28, u2 - 0.13, u3 - 0.13]                       # the air leaves three times, a little before each "up"
+end6 = u3 + 0.20
 gx, gy = GB["bomi"]
 air = lambda t, top, ease="rise", kind="normal": {"t": round(t, 3), "at": [gx, gy], "top": top, "ease": ease, "kind": kind}      # noqa: E731
 nod3 = lambda q: [[0, 14 * q], [u1 - 0.05, 14 * q], [u1 + 0.22, 9 * q], [u2, 9 * q], [u2 + 0.2, 4 * q], [u3, 4 * q], [u3 + 0.2, 0], [drop + 0.03, 0], [plop + 0.06, 20 * q], [plop + 0.3, 17 * q]]      # noqa: E731
 shot(6, [(7, 0, 3)], [(0, cam("6"))],
      D + [MOVE("pipo", head_nod=nod3(1.0)), MOVE("miso", head_nod=nod3(0.9)), MOVE("tali", head_nod=nod3(1.0)),
-          MOVE("bomi", torso_pitch=[[0, 0], [0.22, -5], [u1 - 0.1, -5], [u1 + 0.1, 3], [drop - 0.05, 2], [drop + 0.15, 0]], head_nod=[[0, 12], [0.25, 0], [plop - 0.04, -2], [plop + 0.07, 26], [plop + 0.4, 18]],
-               root_squash=[[0, 0], [0.25, -0.035], [u1 - 0.08, -0.03], [u1 + 0.15, 0.02], [plop - 0.02, 0.0], [plop + 0.07, 0.09], [plop + 0.26, -0.02], [plop + 0.42, 0]])]
-     + [LOOK(n, "ahead", 0) for n in NAMES], P,
-     {"az": 60, "tulips": [0, 1, 2], "big": BIG, "breaths": [{"who": "bomi", "kind": "wide", "at": round(u1 - 0.22, 3), "until": round(u3 + 0.2, 3)}],
-      "small": {"keys": [{"t": 0, "on": "pipo", "kind": "sit"}, {"t": round(u1 - 0.2, 3), "on": "pipo", "kind": "sit"}, air(u1 + 0.24, 7.5, "smooth"), air(u2 - 0.02, 7.5), air(u2 + 0.2, 9.5), air(u3 - 0.02, 9.5), air(u3 + 0.22, 11.5), air(drop, 11.4),
+          MOVE("bomi", torso_pitch=[[0, 0], [out6[0] - 0.06, -6], [out6[0] + 0.12, 3], [out6[1] - 0.05, 0], [out6[1] + 0.1, 3], [out6[2] - 0.03, 1], [out6[2] + 0.1, 3], [drop - 0.05, 2], [drop + 0.15, 0]], head_nod=[[0, 12], [0.25, 0], [plop - 0.04, -2], [plop + 0.07, 26], [plop + 0.4, 18]],
+               root_squash=[[0, 0], [out6[0] - 0.06, -0.05], [out6[0] + 0.14, 0.02], [plop - 0.02, 0.0], [plop + 0.07, 0.09], [plop + 0.26, -0.02], [plop + 0.42, 0]])]
+     + [LOOK(n, "ahead", 0) for n in NAMES]
+     + trunk((0, 0.30), (0.12, 0.20), *kick(out6[0]), (out6[1] - 0.04, 0.90), *kick(out6[1], 0.09), (out6[2] - 0.01, 0.92), *kick(out6[2], 0.09), (end6, 1.0), (plop - 0.05, 0.0),
+             puff=((0, 0), (out6[0] - 0.05, 0.2), (out6[0] + 0.06, 1.0), (end6 - 0.05, 0.8), (end6 + 0.15, 0.0))), P,
+     {"az": 60, "tulips": [0, 1, 2], "big": BIG, "breaths": [{"who": "bomi", "kind": "wide", "at": round(q, 3), "until": round(z, 3)} for q, z in zip(out6, (out6[0] + 0.28, out6[1] + 0.22, end6 - 0.06))],
+      "small": {"keys": [{"t": 0, "on": "pipo", "kind": "sit"}, {"t": round(out6[0] + 0.04, 3), "on": "pipo", "kind": "sit"}, {"t": round(out6[0] + 0.25, 3), "at": [gx + 2.0, gy + 1.2], "top": 7.7, "ease": "fall", "kind": "normal"}, air(u1 + 0.29, 8.3), air(out6[1] + 0.06, 8.2), air(u2 + 0.2, 9.9), air(out6[2] + 0.06, 9.85), air(u3 + 0.22, 11.5), air(drop, 11.4),
                          {"t": plop, "on": "bomi", "kind": "hat", "ease": "fall"}],
                 "sq": [[plop - 0.02, 0.38]], "look": [[0, 0, 0], [u1, 0, 1], [drop - 0.16, 0, 1], [drop - 0.06, 0, -1], [plop, 0, -1], [plop + 0.3, 0, 0]], "lids": [[0, 1], [drop - 0.1, 1], [drop, 1.3], [plop, 0.2], [plop + 0.3, 1]]},
       "fluff": [[plop, 10]]},
@@ -456,8 +472,9 @@ shot(16, [(18, 0, 2)], [(0, cam("16"))],
 # ================================================================== 17  three breaths, no words
 s = Shot(17)
 P, D = first("17")
+P["bomi"][2] += -46                                           # over 30 degrees to the side, toward the cloud: from the front the lifted trunk is a horn (VP)
 top17 = L.BIG_LOW - 0.8
-tw = 0.20
+tw = 0.30                                                     # a breath in of 0.3 s, then all three blow
 D17 = []
 for n in ("bomi", "miso", "tali"):
     yaw = P[n][2]
@@ -465,7 +482,8 @@ for n in ("bomi", "miso", "tali"):
     D17 += [steps(n, 0.0, 0.24, 0.45 * math.sin(a), -0.45 * math.cos(a), yaw, n=2, lead=1),
             MOVE(n, torso_pitch=[[0, -6], [tw - 0.04, -6], [tw + 0.12, 5], [9, 5]], root_squash=[[0, -0.03], [tw, -0.03], [tw + 0.14, 0.03], [9, 0.04]], head_nod=[[0, 10], [tw, 8], [s.len - 0.1, 0]], arms_swing=[[0, 0], [tw, 0], [tw + 0.2, -18]])]
 shot(17, [], [(0, cam("17"))],
-     D + D17 + [MOVE("pipo", head_nod=[[0, 14], [0.12, 14], [0.6, 0]], torso_pitch=[[0, 0], [0.15, 0], [0.6, 6]])] + [LOOK(n, "ahead", 0) for n in NAMES], P,
+     D + D17 + [MOVE("pipo", head_nod=[[0, 14], [0.12, 14], [0.6, 0]], torso_pitch=[[0, 0], [0.15, 0], [0.6, 6]])] + [LOOK(n, "ahead", 0) for n in NAMES]
+     + trunk((0, 0.86), (0.15, 0.70), (tw - 0.06, 0.70), *kick(tw), puff=((0, 0.3), (tw - 0.04, 0.3), (tw + 0.08, 1.0))), P,
      {"az": 60, "tulips": [0, 1, 2], "big": BIG, "breaths": [{"who": "bomi", "kind": "wide", "at": tw, "until": round(s.len, 3)}, {"who": "tali", "kind": "huge", "at": tw, "until": round(s.len, 3), "reach": 0.9}, {"who": "miso", "kind": "thin", "at": tw, "until": round(s.len, 3)}],
       "small": {"keys": [{"t": 0, "at": list(MID), "low": 6.4}, {"t": tw - 0.02, "at": list(MID), "low": 6.3}, {"t": round(s.len - 0.08, 3), "at": list(MID), "top": top17, "ease": "rise"}], "look": [[0, 0, -0.5], [tw, 0, 1]], "lids": [[0, 1]]}},
      "옆 아래에서 · 6번과 똑같은 그림", "셋이 함께 불면 거의 다 올라간다", blow=[blow(n, tw - 0.02, s.len + 0.1) for n in ("miso", "tali")])
@@ -483,13 +501,18 @@ shot(18, [(19, 0, 0)], [(0, cam("18"))], [], {},
 s = Shot(19)
 ti, pu = s.w(19, 2), s.w(19, 3)
 P, D = first("19")
+P["bomi"][2] += 24                                            # his head goes over 30 degrees to the side: from the front the lifted trunk is a horn (VP)
+in19, out19 = 0.46, 0.80                                      # his own breath in, between Tali's words
+TURN19 = 16
 gasp = [ti - 0.24, pu - 0.22]
 shot(19, [(19, 1, 3)], [(0, cam("19"))],
      D + [MOVE("tali", root_squash=[[0, 0.02], [gasp[0], 0.03], [ti - 0.05, 0.0], [ti + 0.3, 0.06], [gasp[1], 0.06], [pu - 0.05, 0.02], [pu + 0.3, 0.10]], torso_pitch=[[0, 2], [gasp[0], 3], [ti - 0.05, -3], [ti + 0.3, 6], [gasp[1], 6], [pu - 0.05, -2], [pu + 0.3, 10]],
                head_nod=[[0, -3], [pu, -3], [pu + 0.3, 5]], arms_raise=[[0, 14], [pu + 0.3, 4]]),
           LOOK("tali", "camera", 0, ti - 0.1, head=0.3, body=0), LOOK("tali", {"right": -16, "up": -2}, ti, head=0.5, body=0),
-          MOVE("miso", torso_pitch=[[0, 3], [9, 3]]), EYES("miso", 12, 0, 0.45), LOOK("bomi", "ahead", 0)], P,
-     {"az": 6, "breaths": [{"who": "miso", "kind": "thin", "at": 0, "until": round(s.len, 3), "to": [-0.5, -1.0, 14]}]},
+          MOVE("miso", torso_pitch=[[0, 3], [9, 3]]), EYES("miso", 12, 0, 0.45), LOOK("bomi", "ahead", 0),
+          MOVE("bomi", head_turn=[[0, TURN19], [9, TURN19]], torso_pitch=[[0, 3], [in19, 3], [out19 - 0.06, -4], [out19 + 0.12, 4]], root_squash=[[0, 0.02], [in19, 0.03], [out19 - 0.06, -0.035], [out19 + 0.14, 0.03]])]
+     + trunk((0, 1.0), (in19, 1.0), (in19 + 0.16, 0.82), (out19 - 0.06, 0.82), *kick(out19), puff=((0, 1.0), (in19, 0.9), (in19 + 0.1, 0.2), (out19 - 0.03, 0.2), (out19 + 0.08, 1.0))), P,
+     {"az": 6, "breaths": [{"who": "miso", "kind": "thin", "at": 0, "until": round(s.len, 3), "to": [-0.5, -1.0, 14]}] + [{"who": "bomi", "kind": "wide", "at": round(q, 3), "until": round(z, 3), "to": [-0.5, -1.0, 14], "reach": 0.8} for q, z in ((0, in19), (out19, s.len))]},
      "앞 가까이 · 가만히", "탈리는 숨이 다 찼다. 한 번만 더, 아주 작은 바람이면 된다", faces={"tali": [(0, "worried_talk"), (s.e(19), "concern")]},
      blow=[blow("miso", -0.1, s.len + 0.1), blow("tali", gasp[0], ti - 0.07, "ʌ"), blow("tali", gasp[1], pu - 0.07, "ʌ")])
 
@@ -498,6 +521,7 @@ s = Shot(20)
 P, D = first("20", start={"pipo": (3.3, 5.2)})
 P["pipo"][2] = -15 + 38
 D = [d for d in D if d["who"] != "pipo"]
+P["bomi"][2] += 12                                            # as in 19: the lifted trunk from the side, never from the front (VP)
 ive = s.w(20, 1)
 # the punchline is said to us (coordinator, 2026-12-29): "Tiny?" - one proud hop toward us in the pause - "I've got tiny!" chest out, face and beak to us - puff
 x1, y1 = 3.3, 5.2
@@ -514,8 +538,9 @@ shot(20, [(20, 0, 3)], [(0, c20a), (run0, c20a), (arr + 0.12, c20b)],
                arms_swing=[[0, 0], [arr + 0.08, 0], [ive + 0.08, -14], [said, -14], [said + 0.14, 0], [pfff - 0.05, 0], [pfff + 0.08, -28]]),
           hop_to("pipo", run0, arr - run0, GD20[0] - x1, GD20[1] - y1),
           LOOK("pipo", "camera", 0, said + 0.06, head=0.7, body=0), LOOK("pipo", {"right": 20, "up": 0}, said + 0.1, head=0.9, body=0),
-          LOOK("bomi", "pipo", 0.2, head=0.4, body=0), LOOK("miso", "pipo", 0.3, head=0.4, body=0), LOOK("tali", "pipo", 0.4, head=0.4, body=0)], P,
-     {"az": -15, "tulips": [0, 1, 2], "balls": [{"r": 0.26, "keys": [[pfff, x1 - 0.75, y1 + 0.75, 4.7, 0.5], [pfff + 0.12, x1 - 0.6, y1 + 0.6, 6.0, 1.0], [s.len + 0.1, x1 - 0.5, y1 + 0.3, 11.5, 1.0]]}]},
+          LOOK("bomi", "pipo", 0.2, only="eyes"), LOOK("miso", "pipo", 0.3, head=0.4, body=0), LOOK("tali", "pipo", 0.4, head=0.4, body=0)]
+     + trunk((0, 1.0), (0.45, 1.0), (ive, 0.93), (said + 0.2, 0.97), (9, 0.97), puff=((0, 1.0), (0.45, 0.9), (0.75, 0.2))), P,
+     {"az": -15, "tulips": [0, 1, 2], "breaths": [{"who": "bomi", "kind": "wide", "at": 0, "until": 0.45, "to": [-0.5, -1.0, 14], "reach": 0.8}], "balls": [{"r": 0.26, "keys": [[pfff, x1 - 0.75, y1 + 0.75, 4.7, 0.5], [pfff + 0.12, x1 - 0.6, y1 + 0.6, 6.0, 1.0], [s.len + 0.1, x1 - 0.5, y1 + 0.3, 11.5, 1.0]]}]},
      "피포에게서 시작해 조금 따라간다", "가슴을 펴고 우리에게 말한다: 작은 바람이라면 나한테 있어!", faces={"pipo": [(0, "wide"), (s.w(20, 0) + 0.02, "talk"), (s.e(20, 0) + 0.04, "happy"), (ive - 0.04, "talk"), (s.e(20), "happy")], "bomi": [(0, "happy")]},
      blow=[blow("pipo", pfff - 0.30, pfff - 0.05, "ʌ"), blow("pipo", pfff, pfff + 0.24)])
 

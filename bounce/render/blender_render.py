@@ -769,6 +769,7 @@ for name, rig in rigs.items():           # kids3d: expressions drive eyelids/bro
         _act = [fr["actors"].get(name, {}).get("act") for fr in frames]      # acting kit (core/acting.py), opt-in
         rig["face_ctl"].prepare([fr["actors"].get(name, {}).get("face") for fr in frames], data["fps"],
                                 **({"act": _act} if any(_act) else {}))
+        rig["face_ctl"].shapes = [fr["actors"].get(name, {}).get("shapes") for fr in frames]      # Actor.shape (Bomi's "blow")
 for name, rig in rigs.items():           # soft parts (ears, tail, gills) follow a beat late
     if rig.get("flop"):
         _kids_joints.flop_keys(rig, frames, name, data["fps"], JOINT_ORDER, rig["data"].get("render_scale", 1.0))

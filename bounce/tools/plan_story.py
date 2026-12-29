@@ -1100,6 +1100,11 @@ def build_beat(plan, i, flow=True):
             A.point(a, t, at_xy=tuple(d.get("xy", (0.0, 8.0))), face=d.get("face"))
         elif verb == "face":
             a.face(t, d["face"])
+        elif verb == "shape":                        # {"do": "shape", "shape": "blow", "keys": [[t, value], ...]}: a shape of the model (Bomi's trunk)
+            ks = d["keys"]
+            a.shape(at(ks[0][0]) - 0.02, d["shape"], ks[0][1])
+            for (t0_, _v0), (t1_, v1_) in zip(ks, ks[1:]):
+                a.shape(at(t0_), d["shape"], v1_, at(t1_) - at(t0_))
         elif verb == "turn":
             if d.get("steps"):                       # {"steps": 4, "dur": 0.6}: turns round on small steps, head first
                 cur = a.value("root.yaw", t)

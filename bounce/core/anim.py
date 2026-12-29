@@ -269,6 +269,15 @@ class Actor:
         self.face_keys.append((t, name))
         self.face_keys.sort()
 
+    def shape(self, t, name, value, dur=0.0):
+        """A shape of the model over time (shape key `name` of the body, e.g. Bomi's "blow": the trunk tip lifts and
+        straightens, 0 = curled at rest .. 1 = straight): from time t the value eases to `value` over `dur` seconds.
+        A model without that shape ignores it."""
+        if not hasattr(self, "shape_keys"):
+            self.shape_keys = {}
+        self.shape_keys.setdefault(name, []).append((t, float(value), max(0.0, dur)))
+        self.shape_keys[name].sort()
+
     def show(self, t, on=True):
         self.visible = [v for v in self.visible if abs(v[0] - t) > 1e-9] + [(t, on)]
         self.visible.sort()
@@ -1065,6 +1074,21 @@ class Scene:
                 sq = w["pose"].get("root.squash", 0.0)                # opt-in squash and stretch (moves/flow.py)
                 if abs(sq) > 1e-4:
                     fr["actors"][a.name]["squash"] = round(max(-0.3, min(0.4, sq)), 4)
+                if getattr(a, "shape_keys", None):                    # model shapes over time (Actor.shape)
+                    sh_ = {}
+                    for kn_, ks_ in a.shape_keys.items():
+                        g = 0.0
+                        for (t0, val, dur) in ks_:
+                            if t >= t0 + dur:
+                                g = val
+                            elif t > t0:
+                                u_ = (t - t0) / dur
+                                g = g + (val - g) * u_ * u_ * (3 - 2 * u_)
+                                break
+                            else:
+                                break
+                        sh_[kn_] = round(g, 4)
+                    fr["actors"][a.name]["shapes"] = sh_
                 if getattr(a, "girth_keys", None):                    # belly size 0..1 (plan_story sink/girth)
                     g = 0.0
                     for (t0, val, dur) in sorted(a.girth_keys):

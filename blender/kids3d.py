@@ -91,6 +91,22 @@ NO_BLINK = ("pop_joy", "big_joy")          # faces that hold the eyes open: no a
 TALK = 14                   # face values from here on (core/lipsync.py): 5 talk weights, the 5 mouth keys without them, weight of the resting face, teeth
 
 
+# KIDS_SHAPE="blow=1": shape keys of a friend's own (bomi's lifted trunk "blow") held at a value, for stills and tests.
+# A film moves such a key from its motion; until that is wired, this is the only way to show it.
+SHAPES = {k: float(v) for k, v in (x.split("=") for x in os.environ.get("KIDS_SHAPE", "").split(",") if x)}
+
+
+def set_shape(kb, name, v):
+    """A model shape at value v (0..1). A shape with in-between keys name_a, name_b (bomi's "blow": the trunk a third
+    and two thirds of the way) goes through them in turn, so a curl opens along an arc and not straight across."""
+    if name not in kb:
+        return
+    steps = [kb[n] for n in (name + "_a", name + "_b") if n in kb] + [kb[name]]
+    u = max(0.0, min(1.0, v)) * len(steps)
+    for i, k in enumerate(steps):
+        k.value = max(0.0, 1.0 - abs(u - (i + 1))) if i < len(steps) - 1 else max(0.0, min(1.0, u - i))
+
+
 class FaceCtl:
     def __init__(self, name, obs, opts=None):
         self.name, self.obs = name, obs
@@ -147,6 +163,13 @@ class FaceCtl:
     def apply(self, i):
         if self.track:
             self.apply_values(self.track[max(0, min(len(self.track) - 1, i))])
+        sh_ = getattr(self, "shapes", None)         # model shapes over time (anim.Actor.shape): {key: value} a frame
+        sh_ = sh_[max(0, min(len(sh_) - 1, i))] if sh_ else None
+        if sh_ and "body" in self.obs and self.obs["body"].data.shape_keys:
+            kb = self.obs["body"].data.shape_keys.key_blocks
+            for kn_, val_ in sh_.items():
+                if kn_ not in SHAPES:
+                    set_shape(kb, kn_, val_)
 
     def apply_values(self, v):
         up, lo, tilt, bz, brot = v[:5]
@@ -198,6 +221,8 @@ class FaceCtl:
             kb["big"].value = big
         if "yawn" in kb:                            # a friend with a yawn mouth of its own (duru_rock): the "yawn" face turns it fully on
             kb["yawn"].value = max(0.0, min(1.0, v[6] / 0.9)) * max(0.0, min(1.0, v[9] / 0.35)) * max(0.0, 1.0 - v[5]) * (talk[10] if talk else 1.0)
+        for kn_, val_ in SHAPES.items():            # stills and tests: KIDS_SHAPE (below)
+            set_shape(kb, kn_, val_)
         if self.teeth:                              # teeth grow in as the mouth opens, gone while it is shut
             t = max(0.0, min(1.0, ((1.0 - v[5]) + v[6] - 0.25) / 0.25))
             t = t * t * (3 - 2 * t)
