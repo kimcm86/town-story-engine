@@ -38,6 +38,8 @@ VP: 92, PASS on 2026-12-29, with all the VP's fixes put in (`studio/reviews/vp/2
 
 **Four different breaths**, so a child sees who blew: Bomi's is wide, soft and slow. Tali's is huge and fast. Miso's is one thin straight line. Pipo's is a single small round puff. All are pale, see-through, gone within 0.4 s, and never cross a face.
 
+**Mood in every shot** (CEO, 2026-12-29): we make animation for toddlers, and no friend ever looks or sounds annoyed. May a 3-year-old copy this face? No sneering, no sulking, no cold stare, no sigh.
+
 **Mouths.** Open only on the speaker's own words, a blow, a gasp or the short laughs named below. Listeners keep a closed smile. Eyes stay open.
 
 # 2. The shots
@@ -102,18 +104,18 @@ Size = height of the friend against the height of the picture.
 - **Join:** the hat stays on.
 
 ## Shot 7 · 14.7 to 17.8 s · lines 8, 9
-- **Camera:** front, az -10, two friends 0.36. Still, because the calm is the joke.
+- **Camera:** front, az -10, two friends 0.36. Still, so the kind words have room.
 - **Where:** Bomi left with the hat, Miso right beside him and a little nearer, in three-quarter view. Tali is next, just out of the picture.
-- **During:** Miso looks from hat to feet and back, then speaks without moving. Bomi's eyes roll up to the hat and he looks shyly down. On "thank you" he tips his head a little to one side, and the hat settles straight.
+- **During:** Miso looks at the hat with a small, real smile and says it from the heart, with a little nod on "hat". Bomi's eyes roll up to the hat and he looks shyly down. On "thank you" he tips his head a little to one side, and the hat settles straight.
 - **After:** a small proud closed smile, hands together at his tummy.
-- **Listening:** Bomi freezes for Miso's line. Miso gives one slow blink after his.
+- **Listening:** Bomi freezes for Miso's line. Miso smiles back after his.
 - **Contact:** the hat wobbles late, after the head. No hand touches the face.
 - **Join:** Tali's shadow falls across them from the right on the last word.
 
 ## Shot 8 · 17.8 to 19.3 s · line 10, Tali's blow
 - **Camera:** from low, az 25, Tali 0.55. It leans back slightly with her breath in.
 - **Where:** Tali in the middle, leaning in over Miso, whose ear tips show at the lower edge. Bomi's hat at the left edge.
-- **During:** "My turn!", then a giant breath in. It pulls the hat sideways off Bomi's head until it hangs in front of her upturned face. Her cheeks swell. She blows. The cloud shoots straight up out of the picture.
+- **During:** "My turn!", laughing and bouncing on her toes, then a giant breath in. She smiles at Bomi first: she joins the game and takes nothing away. It pulls the hat sideways off Bomi's head until it hangs in front of her upturned face. Her cheeks swell. She blows. The cloud shoots straight up out of the picture.
 - **After:** she watches it go, very pleased.
 - **Listening:** Bomi feels the top of his head go light and looks up.
 - **Contact:** Tali's collar and the grass flutter toward her, then away.
@@ -132,14 +134,14 @@ Size = height of the friend against the height of the picture.
 - **Camera:** front, az -25, two friends 0.33. Still.
 - **Where:** Pipo near, on the left, Bomi beside and half a step behind her. The end of the beard hangs in at the right edge.
 - **During:** Pipo waves both wings, away from her face, laughing through the words. Bomi laughs with his mouth closed and his shoulders shaking.
-- **After:** Miso, on Bomi's right, turns and strolls off to the right toward Tali, not looking at anyone.
+- **After:** Miso, on Bomi's right, turns and strolls off to the right toward Tali, with a small smile.
 - **Contact:** Pipo's two small hops push the grass.
 - **Join:** Miso's walk leads on. She arrives in the next shot from the left.
 
 ## Shot 11 · 22.8 to 24.2 s · line 13, Miso's puff
 - **Camera:** from above, from the cloud's side, looking down at about 45 degrees, az 15, Miso 0.40. The hill must fill the picture. No misty high view.
 - **Where:** Miso steps under Tali's chin and looks up at us.
-- **During:** "Easy.", then one neat little puff. The cloud comes off Tali's chin, rises about 1 stud toward us and just stops over Miso.
+- **During:** "Easy." with a playful smile, then one neat little puff. The cloud comes off Tali's chin, rises about 1 stud toward us and just stops over Miso.
 - **After:** Tali leans back out of the picture. The cloud's lip starts to tremble.
 - **Listening:** Tali watches with her mouth closed.
 - **Contact:** the puff makes one small dent in the fluff.
@@ -148,7 +150,7 @@ Size = height of the friend against the height of the picture.
 ## Shot 12 · 24.2 to 26.7 s · line 14
 - **Camera:** flat front, az 0, Miso 0.30. **Completely still.** Miso exactly in the middle.
 - **Where:** **only three.** Miso in front, Bomi behind on the left, Tali behind on the right, both a full step away from the rain, in bright sun. Pipo is by her tulips on the left, out of the picture.
-- **During:** a narrow rain falls on Miso only. Her ears fold down one after the other. She looks at the camera and speaks. On "me" she blinks once.
+- **During:** a narrow rain falls on Miso only. Her ears fold down one after the other. She looks at the camera and speaks, a little amused at herself. On "me" she blinks once and the corner of her mouth goes up.
 - **After:** hold 0.3 s. Nobody moves but the rain.
 - **Listening:** two heads turn from the cloud to Miso, then to each other.
 - **Contact:** tiny splashes on her ear tips, shoulders and the grass. None across her eyes or mouth.
@@ -156,7 +158,7 @@ Size = height of the friend against the height of the picture.
 
 ## Shot 13 · 26.7 to 28.3 s · line 15
 - **Camera:** close, az -30, from beside Miso's cheek, Miso 0.62 with the cloud in the upper third. Slow push in.
-- **During:** she stops minding the wet, tips her head up and speaks quietly. The cloud looks up at the big clouds, then down, and nods.
+- **During:** she forgets the wet, comes right up to the cloud and speaks very softly, with warm eyes. The cloud looks up at the big clouds, then down, and nods.
 - **After:** the rain stops. One last drop lands on her nose. Closed smile.
 - **Listening:** the cloud. Its nod comes on "huh?".
 - **Contact:** one drop, one tiny splash. No dark patch on her fur.
