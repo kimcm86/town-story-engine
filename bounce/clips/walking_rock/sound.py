@@ -5,7 +5,7 @@
 Writes assets/sfx/f4_*.wav (made here from numbers, no outside material; the friends' laughs and gasps are cut from takes/snd),
 sfx_extra.json (steps, hops and landings come from foley.py by themselves) and audio/music.flac (mix.py picks it up).
 Every time below is the time of the picture's contact, worked out from plan.json's acts (rock_duru.py) and grey5. A sound with
-gain 0 is switched OFF on purpose (Duru's yawn waits for the CEO).
+gain 0 is switched OFF on purpose (none at the moment).
 """
 import glob
 import json
@@ -240,13 +240,17 @@ VOICES = {"gasp_sori": ("snd/gasp_sori_32.wav", .33, .72, .01, .06), "gasp_sori2
           "gasp_pado": ("snd/gasp_pado_11.wav", .17, .50, .01, .06), "gasp_pado2": ("snd/gasp_pado_12.wav", .17, .46, .01, .06),
           "laugh_sori": ("snd/laugh_sori_21.wav", .41, 1.40, .01, .15), "laugh_pado": ("snd/giggle_pado_31.wav", .17, 1.10, .01, .08),
           "laugh_duru": ("snd/laugh_duru_31.wav", .10, 1.20, .02, .10), "giggle_sori": ("snd/giggle_sori_31.wav", .54, .97, .01, .04),
-          "giggle_pado": ("snd/giggle_pado_12.wav", .73, 1.36, .01, .04), "yawn_duru": ("mix/14y_duru_3.wav", 1.30, 2.36, .22, .08)}
+          "giggle_pado": ("snd/giggle_pado_12.wav", .73, 1.36, .01, .04), "yawn_duru": ("mix/14y_duru_3.wav", 1.74, 2.36, .12, .10)}
 
 
 def voices():
     for name, (take, a, z, fi, fo) in VOICES.items():
         x, r = sf.read(os.path.join(CLIP, "takes", take))
         x = resample_poly(x, SR, r)[N(a):N(z)]
+        if name == "yawn_duru":                                   # the fades of the clip the CEO approved: a rounder start, a softer end
+            x[:N(fi)] *= np.sin(np.linspace(0, np.pi / 2, N(fi))) ** 2
+            x[-N(.08):] *= np.linspace(1, 0, N(.08))
+            fi = 0
         save(name, x, fade=fo, fade_in=fi)
 
 
@@ -293,7 +297,7 @@ def effects():
     at(34.688, ("f4_lump_small", .24)), at(34.848, ("f4_lump", .28)), at(35.048, ("f4_lump", .30)), at(35.08, ("f4_pebbles_few", .12))
     at(34.70, ("f4_gasp_pado2", .10))
     at(35.198, ("f4_stomp", .18)), at(35.578, ("f4_stomp", .18))
-    at(35.48, ("f4_yawn_duru", 0.0))                             # OFF: the CEO decides. On = .40
+    at(35.84, ("f4_yawn_duru", .40))                             # approved by the CEO (2026-12-29): after "head!", over before "Good morning"
     # 17: he shakes like a wet dog, the cover slides off left and right, the drum hops and lands, all three laugh
     at(40.0, ("f4_shake", .30)), at(40.30, ("cloth", .12)), at(40.42, ("f4_crumble", .24)), at(40.82, ("f4_crumble", .24))
     at(41.0, ("f4_lump", .30)), at(41.047, ("f4_drum_down", .45)), at(41.05, ("f4_lump_small", .22))

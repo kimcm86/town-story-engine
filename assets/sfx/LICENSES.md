@@ -9,5 +9,5 @@ Rebuild with `python bounce/tools/build_sfx_lib.py <kenney_extract_dir> <bigsoun
 
 - `f4_*` (film 4, 2026-12-29): made by us in `bounce/clips/walking_rock/sound.py`. Stone, earth, stones, drum, pop, snore and breeze are
   worked out from numbers, no outside sound goes in. `f4_gasp_*`, `f4_laugh_*`, `f4_giggle_*`, `f4_yawn_duru` are the friends' own voices
-  (Qwen3-TTS, Apache 2.0; takes in `bounce/clips/walking_rock/takes/snd`).
+  (Qwen3-TTS, Apache 2.0; takes in `bounce/clips/walking_rock/takes/snd`, the yawn in `takes/mix/14y_duru_3.wav`; on since the CEO approved it, 2026-12-29).
 - `bird_0..3`: "Robin #1" to "Robin #4", https://bigsoundbank.com/s1667.html to s1670.html, Joseph Sardin, BigSoundBank. Each page says CC0 (read 2026-12-29).
