@@ -475,7 +475,8 @@ P, D = first("20", start={"pipo": GD["pipo"]})
 P["pipo"][2] = -15 + 10
 D = [d for d in D if d["who"] != "pipo"]
 ive = s.w(20, 1)
-run0, x1, y1 = s.e(20, 0) + 0.03, 1.2, 0.7
+RUN = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "run20.json")))      # found by tune20.py: after new voices run it again
+run0, x1, y1 = s.e(20, 0) + RUN["after"], 1.2, 0.7
 pfff = s.len - 0.42
 arr = pfff - 0.62
 c20a = cam(dict(BY["20"], move={}, mid=-0.7, hp=10.4))
@@ -483,7 +484,7 @@ c20b = cam("20")
 shot(20, [(20, 0, 3)], [(0, c20a), (run0, c20a), (arr + 0.05, c20b)],
      D + [MOVE("pipo", head_nod=[[0, 14], [0.02, 14], [0.2, -8], [0.4, 0], [arr + 0.2, 0], [pfff - 0.22, -30], [pfff - 0.05, -36], [pfff + 0.06, -26], [9, -28]], root_squash=[[0, 0.03], [0.05, 0.03], [0.2, -0.05], [0.36, 0], [arr + 0.2, 0], [pfff - 0.1, -0.05], [pfff + 0.05, 0.03], [pfff + 0.22, -0.02], [9, 0]],
                torso_pitch=[[0, 0], [arr + 0.2, 0], [pfff - 0.08, -7], [pfff + 0.06, 3], [9, 1]], arms_raise=[[0, 0], [0.1, 0], [0.22, 34], [run0, 10], [run0 + 0.1, 0], [arr + 0.25, 0], [pfff - 0.08, 24], [pfff + 0.06, 6]], arms_swing=[[0, 0], [arr + 0.3, 0], [pfff - 0.05, 0], [pfff + 0.08, -28]]),
-          {"who": "pipo", "do": "scurry", "to": [L.TOP[0] + x1, L.TOP[1] + y1], "at": round(run0, 3), "speed": 4.5, "stop": True},
+          {"who": "pipo", "do": "scurry", "to": [L.TOP[0] + x1, L.TOP[1] + y1], "at": round(run0, 3), "speed": RUN["speed"], "stop": True},
           {"who": "pipo", "do": "turn", "yaw": -15 + 60, "at": round(pfff - 0.46, 3), "dur": 0.32},
           LOOK("pipo", "camera", 0, run0 - 0.02, head=0.5, body=0), LOOK("pipo", "ahead", run0),
           LOOK("bomi", "pipo", 0.2, head=0.4, body=0), LOOK("miso", "pipo", 0.3, head=0.4, body=0), LOOK("tali", "pipo", 0.4, head=0.4, body=0)], P,
