@@ -52,3 +52,7 @@
 받아 적기로 발음 확인, 높이와 억양 폭 측정, 친구끼리 높이가 겹치지 않는지, 마지막은 대표님 귀.
 
 출처: https://alphavillejournal.com/Issue%203/HTML/ArticleHolliday.html , https://www.backstage.com/magazine/article/how-to-get-cast-in-a-pixar-movie-78310/ , https://20k.org/episodes/thevoicesofbluey , https://www.voices.com/podcasts/voiceoverexperts/?p=132 , https://edge.airmedia.org/dug-dog (검색 요약으로 읽음, 원문 전체를 읽지는 않음)
+
+## 짜증내지 않는 말투 (대표님 규칙, 2026-12-29)
+- 모든 친구, 모든 편. 연기 지시에 cross / annoyed / snaps / impatient / sarcastic / sighing 을 쓰지 않는다. 대신 startled, eager, playful, warm, gently deadpan 을 쓴다.
+- 대표님께 들려 드리기 전에 말투 칸을 한 줄씩 읽어 확인하고, 세게 받아치는 줄은 따뜻한 후보와 나란히 만든다.
