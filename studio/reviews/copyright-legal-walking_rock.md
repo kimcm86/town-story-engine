@@ -62,3 +62,24 @@ AI 질문은 `copyright-legal-voices.md`와 같음: "아니요" 유지 가능. �
 1. 최종 영상에서 바뀐 장면만 다시 보기. 소리를 새로 섞으면 그 목록도 다시 보기.
 2. 올릴 제목, 설명, 태그, 썸네일 확인.
 3. 비공개로 먼저 올려 YouTube 저작권 검사 결과 보기.
+
+## 올리기 글과 최종 소리 확인 (2026-12-29)
+**결론: 1번과 2번 제목, 설명, 태그, 썸네일 장면, 최종 소리는 통과. 3번 제목은 쓰지 않기를 권함.** 본 것: `studio/channel/upload/04-walking-rock.md` (b0684a6), rock 가지 cc75f4a.
+
+| 제목 | 판정 | 이유 |
+|---|---|---|
+| 1. The Walking Rock! | 통과 (추천) | 같은 제목의 어린이책이나 만화를 다시 찾아도 없음 |
+| 2. Do Rocks Snore? \| A Funny Friends Story | 통과 | 같은 제목이나 코 고는 바위 이야기를 찾지 못함. "Funny Friends"는 흔한 말이고 그런 이름의 채널도 못 찾음 |
+| 3. Wiggle, Wiggle, Boom! | **쓰지 않기** | 같은 제목의 노래가 있음: Wiggle Giggle Songs "Wiggle Wiggle Boom" (2024). LUMI TV의 유아 춤 노래 "Wiggle wiggle boom boom!"도 있음 (검색 요약). The Wiggles의 넷플릭스 시리즈 제목은 "Wiggle Wiggle Wiggle!"이고, WIGGLES는 등록 상표. 흔한 말이라 곧바로 침해는 아니지만, 유아용 영상 제목으로는 헷갈리기 쉬움 |
+
+- 영화 속 해설 "Wiggle, wiggle... boom!"과 설명의 "wiggle, wiggle..."은 그대로 써도 됨. 제목이 아니라 움직임을 말하는 보통 말.
+- **새로 찾은 가까운 책:** "Rabbit and Skunk and the Scary Rock" (Carla Stevens, 1962). 토끼가 바위에서 나는 소리에 겁먹고, 스컹크는 바위가 소리를 낼 리 없다고 함. 알고 보니 우드척의 장난 (검색 요약으로 읽음). 우리는 바위가 잠든 친구 두루이고, 북 무대와 함께 타기가 중심이라 다름. 이 책 제목과 비슷한 말("Scary Rock")은 제목, 설명, 태그에 쓰지 않기.
+
+**설명과 태그: 통과.** 다른 작품이나 채널 이름 없음. "배운다", "발달에 좋다" 같은 교육 효과 약속 없음. "예, 아동용입니다" 설정과 맞음. 태그 21개, 305자로 500자 한도 안. "talk in their own voices"는 캐릭터마다 목소리가 생겼다는 뜻이라 괜찮음. "진짜 아이 목소리"나 "성우"라고는 쓰지 않기.
+
+**썸네일 장면 (colour2에서 봄): 둘 다 통과.** 소리와 북(10.5초), 파도(23.75초) 모두 알려진 캐릭터로 보이지 않음. 북 옆의 토끼는 건전지 광고 토끼(분홍색, 북 치며 행진)와 색, 옷, 자세가 다름. 토끼를 분홍으로 바꾸거나 행진시키지 않으면 됨. 자막 없이 뽑은 완성 그림과 넣을 글자는 나오면 다시 보기.
+
+**최종 소리 (sound2/full_mix_yawn.wav): 통과.** 미리보기 때 목록과 견주어 바뀐 것은 두루의 하품 하나 (35.84초, 켜짐). 하품은 같은 녹음 14y_duru_3에서 자른 것이 맞음. 그 뒤로는 소리 크기만 아주 조금 다름. **`bodyfall`, `punch_light`, 배경음은 없음.**
+
+확인 못 함: YouTube 안 검색, 상표 전체 검색, 한국·일본 작품, 실제로 들리는 소리.
+참고: https://music.apple.com/us/artist/wiggle-giggle-songs/1765630733 (페이지를 열어 읽음), https://www.netflix.com/au/title/81147117 , https://trademark.justia.com/762/48/wiggles-76248691.html , https://www.kirkusreviews.com/book-reviews/a/carla-stevens-2/rabbit-and-skunk-and-the-scary-rock/ (검색 요약)
