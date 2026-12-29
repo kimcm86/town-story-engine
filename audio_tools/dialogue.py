@@ -9,6 +9,7 @@
   mouth_early = the first vowel's mouth opens so many seconds before the voice.
   spoken = the words as really said, when more is heard than the caption shows (a laugh: "Hehe!"). max_pause = a pause inside the take is cut to this.
   to_next = so many of its last words already belong to the next beat (a cut in the middle of a line).
+  muffle = said under something soft (a cloud, a blanket): dull in vo.wav only; lines/<id>.wav, word and lip times stay those of the clear voice.
   off = why the line is left out for now. "line" = the beat of the plan it belongs to.
 Any line may be exchanged alone: change its take, run again.
 Writes audio/lines/<id>.wav (each line as used), audio/vo.wav (48 kHz), script.txt, timings.json (all words), lips.json (friends only: a narrator
@@ -21,7 +22,7 @@ import sys
 
 import numpy as np
 import soundfile as sf
-from scipy.signal import resample_poly
+from scipy.signal import butter, resample_poly, sosfiltfilt
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import lips  # noqa: E402
@@ -66,6 +67,13 @@ def ready(y, ln):
     return y
 
 
+def muffled(y):
+    """through a thick, soft cover: the top gone, a little chesty, still easy to understand"""
+    lo = sosfiltfilt(butter(2, 1150, "low", fs=R, output="sos"), y)
+    x = lo + 0.25 * sosfiltfilt(butter(1, [250, 600], "band", fs=R, output="sos"), y) + 0.10 * sosfiltfilt(butter(1, 3200, "low", fs=R, output="sos"), y)
+    return x * np.sqrt((y ** 2).sum() / (x ** 2).sum()) * 0.95
+
+
 def main(clip):
     P = json.load(open(os.path.join(clip, "voice_lines.json"), encoding="utf8"))
     L = [ln for ln in P["lines"] if not ln.get("off")]
@@ -96,6 +104,12 @@ def main(clip):
     json.dump([dict(who=ln["who"], take=ln["id"] + ".wav", text=ln.get("spoken", ln["text"])) for ln in L], open(os.path.join(D, "lines.json"), "w"), indent=1)
     lips.main(os.path.join(D, "lines.json"), os.path.join(A, "vo.wav"), os.path.join(D, "all.json"))
     S = json.load(open(os.path.join(D, "all.json")))
+    if any(ln.get("muffle") for ln in L):                               # after the listening, which needs the clear voice
+        for ln, a, y in laid:
+            if ln.get("muffle"):
+                i = int(a * R)
+                out[i:i + len(y)] += muffled(y) - y
+        sf.write(os.path.join(A, "vo.wav"), resample_poly(out * g, 2, 1), 2 * R)
     for ln, s in zip([q[0] for q in laid], S):                          # "mouth_early": the mouth is already open on the first sound (a line that begins the film with a "B")
         if ln.get("mouth_early"):
             q = [r for r in s["sounds"]]

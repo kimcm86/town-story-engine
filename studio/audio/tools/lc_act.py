@@ -5,7 +5,7 @@ from qwen_tts import Qwen3TTSModel
 S='/tmp/claude-0/s/391583893702/scratchpad/'; H=S+'qtts/'; O=S+'f5v/'; V='/home/user/town-story-engine/studio/audio/voices/'
 E=" Natural conversational acting with real feeling, talking to friends right here, clear American English words, never robotic. Acting for this line: "
 D=dict(pipo="Female voice. A girl of twelve with a deep, husky, tomboyish low voice, brave.",bomi="Male voice. A boy of thirteen, deep, broken, bashful.",
-tali="Female voice. A giant woman, booming, hollow, very deep voice.",miso="Female voice. A girl of twelve, cool, low, dry and sarcastic.")
+tali="Female voice. A giant woman, booming, hollow, very deep voice.",miso="Female voice. A girl of twelve, cool, low, soft and calm, friendly.")
 RT=dict(pipo="Wait for me! I'm small, but I'm very, very brave! Yay! I did it!",bomi="Oops! Sorry! My feet are so big. Here, let me help you. I'm strong!",
 tali="Up here! I can see the whole hill! Don't worry, I will show you the way.",miso="Hmm, wait! I have a clever idea. Watch this! Ta-da! It works!")
 L=[('02','pipo',"W-what happened? Is it night already?","Startled, then baffled, not cross. Trips over the first word, the rest is quick. Stress on 'night', voice goes up at the end."),
