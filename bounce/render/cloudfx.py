@@ -98,7 +98,7 @@ def apply(data, rigs):
     keyed = []
     if fr and "small" in fr[0]:
         from mathutils import Quaternion, Vector
-        e = CM.little(root)
+        e = CM.little(root, eye_holes=any(f["small"]["w"][-1] > 0 for f in fr))
         dots = [_ball("lc5_dot", "dot", root, 12, 8) for _ in (0, 1)]
         keyed += [e] + dots
         base, *more = [np.array([v.co for v in kb.data]) for kb in e.data.shape_keys.key_blocks]      # normal, then CM.KEYS
@@ -165,9 +165,9 @@ def apply(data, rigs):
         from mathutils import Quaternion, Vector
         front = [CS.shape(np.array([v / np.linalg.norm(v)]), "cover")[0] for v in (np.array([x, 1.35, z - 2.4]) for x, z in CS.EYES)]
         for i, f in enumerate(fr):
-            q, op = Quaternion(f["peep"][2]), f["peep"][3]
+            q, op = Quaternion(f["peep"][2]), f["peep"][3] if f["small"]["w"][-1] > 0.5 else 1.0      # (no cover: no plugs)
             for o, at, p in zip(ob, f["peep"][:2], front):
-                _key(o, i + 1, Vector(at) + q @ Vector((0, p[1] - 0.12, 0)), (max(0.001, 0.44 * (1 - op)),) * 3, q)
+                _key(o, i + 1, Vector(at) + q @ Vector((0, p[1] - 0.05, 0)), tuple(max(0.001, r * (1 - op)) for r in (0.44, 0.14, 0.44)), q)
         keyed += ob
     if fr and "shade" in fr[0]:
         o = _mesh("lc5_shade", [(math.cos(q * math.pi / 16), math.sin(q * math.pi / 16), 0.05) for q in range(32)], [tuple(range(32))], "shade", root)

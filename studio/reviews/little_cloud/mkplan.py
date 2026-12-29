@@ -225,7 +225,7 @@ shot(1, [(1, 0, 0), (2, 0, 5), (3, 0, 0)], [(0, c1), (s.len, closer(c1, 0.95))],
                lleg_swing=[[0, 0], [wob[0], 0], [wob[0] + 0.13, 20], [wob[0] + 0.3, 0], [wob[2], 0], [wob[2] + 0.13, 18], [wob[2] + 0.3, 0]],
                lleg_knee=[[0, 0], [wob[0], 0], [wob[0] + 0.13, 38], [wob[0] + 0.3, 0], [wob[2], 0], [wob[2] + 0.13, 34], [wob[2] + 0.3, 0]],
                rleg_swing=[[0, 0], [wob[1], 0], [wob[1] + 0.13, 20], [wob[1] + 0.3, 0]], rleg_knee=[[0, 0], [wob[1], 0], [wob[1] + 0.13, 38], [wob[1] + 0.3, 0]],
-               head_turn=[[0, 0], [out1 + 0.05, 0], [out1 + 0.18, 9], [out1 + 0.3, 9], [out1 + 0.42, -12]]),
+               head_turn=[[0, 0], [out1 + 0.05, 0], [out1 + 0.18, 9], [out1 + 0.3, 9], [out1 + 0.42, -6]]),
           EYES("pipo", 0, -10, 0, out1), EYES("pipo", -20, 0, out1 + 0.02, out1 + 0.25), EYES("pipo", 20, 0, out1 + 0.28)], P,
      {"az": -15, "tulips": [1, 2], "small": {"keys": [{"t": 0, "on": "pipo", "kind": "normal", "d": [0, 0, 1.35]}, {"t": land, "on": "pipo", "kind": "normal", "d": [0, 0, 0.1], "ease": "fall"},
                                                        {"t": land + 0.17, "on": "pipo", "kind": "cover", "ease": "line"}],
@@ -241,7 +241,7 @@ hop = s.w(3, 3) + 0.06
 sat = hop + 0.42
 shot(2, [(3, 1, 3)], [(0, cam("2"))],
      D + [MOVE("tali", torso_pitch=[[0, -6], [0.32, 1], [0.5, 0]], head_nod=[[0, -12], [0.36, 2], [0.55, 0]], torso_roll=[[0, -3], [0.36, 1], [0.55, 0]]),
-          MOVE("pipo", head_nod=[[0, 6], [hop, 6], [hop + 0.16, 0], [sat, 0], [sat + 0.08, 5], [sat + 0.3, 0]]),
+          MOVE("pipo", head_nod=[[0, 1], [hop, 1], [hop + 0.16, 0], [sat, 0], [sat + 0.08, 5], [sat + 0.3, 0]]),
           LOOK("tali", "pipo", 0, head=0.3, body=0), EYES("pipo", 14, 0, 0, hop + 0.1), EYES("pipo", 0, 22, hop + 0.14)], P,
      {"az": 12, "tulips": [0, 1, 2], "small": {"keys": [{"t": 0, "on": "pipo", "kind": "cover"}, {"t": hop, "on": "pipo", "kind": "cover"}, {"t": hop + 0.20, "on": "pipo", "kind": "normal", "d": [0, 0, 3.0], "ease": "rise"},
                                                          {"t": sat, "on": "pipo", "kind": "sit", "ease": "fall"}],
@@ -503,7 +503,7 @@ ti, pu = s.w(19, 2), s.w(19, 3)
 P, D = first("19")
 P["bomi"][2] += 24                                            # his head goes over 30 degrees to the side: from the front the lifted trunk is a horn (VP)
 in19, out19 = 0.46, 0.80                                      # his own breath in, between Tali's words
-TURN19 = 16
+TURN19 = 13
 gasp = [ti - 0.24, pu - 0.22]
 shot(19, [(19, 1, 3)], [(0, cam("19"))],
      D + [MOVE("tali", root_squash=[[0, 0.02], [gasp[0], 0.03], [ti - 0.05, 0.0], [ti + 0.3, 0.06], [gasp[1], 0.06], [pu - 0.05, 0.02], [pu + 0.3, 0.10]], torso_pitch=[[0, 2], [gasp[0], 3], [ti - 0.05, -3], [ti + 0.3, 6], [gasp[1], 6], [pu - 0.05, -2], [pu + 0.3, 10]],
@@ -521,7 +521,8 @@ s = Shot(20)
 P, D = first("20", start={"pipo": (3.3, 5.2)})
 P["pipo"][2] = -15 + 38
 D = [d for d in D if d["who"] != "pipo"]
-P["bomi"][2] += 12                                            # as in 19: the lifted trunk from the side, never from the front (VP)
+P["tali"][0] = round(P["tali"][0] - 0.9, 3)                          # (an ear of hers stood at the edge of the picture)
+P["bomi"][2] += 6                                            # as in 19: the lifted trunk from the side, never from the front (VP)
 ive = s.w(20, 1)
 # the punchline is said to us (coordinator, 2026-12-29): "Tiny?" - one proud hop toward us in the pause - "I've got tiny!" chest out, face and beak to us - puff
 x1, y1 = 3.3, 5.2

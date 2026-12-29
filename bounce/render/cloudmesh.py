@@ -66,11 +66,12 @@ def mesh(name, P, faces, materials, parent=None):
     return ob
 
 
-def little(parent=None, name="little_cloud"):
+def little(parent=None, name="little_cloud", eye_holes=True):
+    """eye_holes=False: for shots in which it never covers Pipo (a closed hole leaves a small star in the surface)"""
     dirs, faces = _dirs()
     P = {k: CS.shape(dirs, k) for k in CS.SHAPES}
     P["tiptoe"] = CS.tiptoe(P["normal"])
-    holes = CS.holes(dirs)
+    holes = CS.holes(dirs) if eye_holes else []
     nb = {}
     for q in faces:
         for a, b in zip(q, np.roll(q, 1)):
@@ -88,6 +89,16 @@ def little(parent=None, name="little_cloud"):
         for k in P:
             if k != "cover":
                 P[k][patch] = P[k][mid]
+    cut = []                                                           # a square with one corner outside the hole is cut in two, or the rim gets teeth
+    for f in faces:
+        f = [int(v) for v in f]
+        out = [i for i, v in enumerate(f) if not inside[v]]
+        if len(f) == 4 and len(out) == 1:
+            f = f[out[0]:] + f[:out[0]]
+            cut += [(f[0], f[1], f[3]), (f[1], f[2], f[3])]
+        else:
+            cut.append(tuple(f))
+    faces = cut
     ob = mesh(name, P["normal"], faces, list(mats()), parent)
     ob.data.polygons.foreach_set("material_index", [1 if inside[list(f)].all() else 0 for f in faces])
     ob.shape_key_add(name="Basis")

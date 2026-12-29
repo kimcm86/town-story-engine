@@ -67,8 +67,8 @@ SHAPES = {
     "cover": ((0, 0.1, 2.4), [(0, 0.1, 1.60, 1.55), (0, 0.1, 2.90, 1.45)] + _ring(6, 1.25, 1.20, 0.95, 0.9, 0.3, (1.0, 0.9, 1.05, 0.92, 1.0, 0.88))
               + _ring(5, 0.95, 3.10, 0.85, 0.9, 0.9) + [(0.08, 0.1, 3.90, 0.62), (0.16, 0.1, 4.33, 0.30)], 0.42),
 }
-EYES = ((-0.50, 3.45), (0.50, 3.45))     # pipo's eyes in the cover (x, z), seen from the front (+y)
-EYE_R = 0.36
+EYES = ((-0.58, 3.03), (0.58, 3.03))     # pipo's eyes in the cover (x, z), seen from the front (+y): on the model 0.60, 3.22, the cover hangs 0.15 up
+EYE_R = 0.39
 
 
 def shape(dirs, name, steps=220, K=K):

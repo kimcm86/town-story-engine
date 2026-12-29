@@ -32,10 +32,11 @@ import sys
 import numpy as np
 
 B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-for _p in ("core", "scenes"):
+for _p in ("core", "scenes", "render"):
     if os.path.join(B, _p) not in sys.path:
         sys.path.insert(0, os.path.join(B, _p))
 import anim  # noqa: E402
+import cloudshape as CS  # noqa: E402
 import little_cloud_layout as L  # noqa: E402
 
 KINDS = ("sit", "hat", "beard", "tiptoe", "cover")      # the shapes besides the normal one (render/cloudmesh.py KEYS)
@@ -294,7 +295,7 @@ def stage(cfg, S, actors, at):
                 v = peep_way(t)
                 a = actors[peep["who"]]
                 q, w = head(a, t)
-                f["peep"] = [r4(w((sd * 0.50, 0.0, 3.45))) for sd in (-1, 1)] + [r4(quat(q)), round(v[0], 3), round(v[1], 3)]
+                f["peep"] = [r4(w((ex, AT["cover"][1], AT["cover"][0] + ez))) for ex, ez in CS.EYES] + [r4(quat(q)), round(v[0], 3), round(v[1], 3)]
             if shade:
                 x, y, rr = shade(t)
                 f["shade"] = r4([x, y, L.ground(x, y), rr])
