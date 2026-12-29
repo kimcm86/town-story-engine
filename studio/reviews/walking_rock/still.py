@@ -22,7 +22,7 @@ for a in sys.argv[2:]:
     with tempfile.TemporaryDirectory() as o:
         json.dump(build(int(ln) - 1).bake(FPS), open(os.path.join(o, "bake.json"), "w"), default=float)
         cmd = ["nice", "-n", "19", settings.blender_exe(), "-b", "--python", os.path.join(W, "bounce/render/blender_render.py"), "--", os.path.join(o, "bake.json"), o,
-               "--res", os.environ.get("RES", "720x1280"), "--samples", os.environ.get("SAMPLES", "12"), "--quality", "preview", "--pick", str(f)]
+               "--res", os.environ.get("RES", "720x1280"), "--samples", os.environ.get("SAMPLES", "12"), "--quality", "preview", "--blur", "0", "--dof", os.environ.get("DOF", "0"), "--pick", str(f)]
         r = subprocess.run((["flock", os.environ["BLENDER_LOCK"]] if os.environ.get("BLENDER_LOCK") else []) + cmd, capture_output=True, text=True)
         if "RENDERED" not in r.stdout:
             sys.exit(r.stdout[-2500:] + r.stderr[-2500:])

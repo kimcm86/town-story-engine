@@ -307,7 +307,7 @@ TWO = lambda **k: sh(near(4.6, 2.3, 3.5), "소리와 파도 · 뛰어와서 멈�
 C16 = we(16, 4) + 0.10                               # a quick look at the two: they come running, stop and stare
 SEE = {"near": [2.4, 8.9]}                           # just before Duru's nose: his face stays open to the camera
 RUNIN = {"sori": [3.95, 3.2, 0], "pado": [6.25, -4.3, 0]}
-B(16, {"act": "wake", "near": RUNIN}, [LOOK("duru", "camera"), F("sori", "wide"), F("pado", "wide")] +
+B(16, {"act": "wake", "near": RUNIN, "drum_out": [[0, C16]]}, [LOOK("duru", "camera"), F("sori", "wide"), F("pado", "wide")] +
   [q for w in RUNIN for q in ({"who": w, "do": "hide", "at": 0}, {"who": w, "do": "show", "at": C16}, RUN(w, {"near": A15[w][:2]}, C16 - 0.05, 5.6, through=False), LOOK(w, SEE if w == "sori" else "duru", C16 - 0.05, head=0.3 if w == "sori" else 0.5, body=0.0))],
   [sh("duru", "두루 가까이 · 앞, 조금 낮게", "하품 끝, 졸린 눈, 말하는 입", az=-86, size=0.78, height="chest"), TWO(at=C16)])
 
@@ -324,7 +324,7 @@ B(17, {"act": "wake", "near": A15, "more_faces": [[C17 - 0.02, "joy_open"]]},
 # ================================================================== 18 "Sorry we jumped on you," says Sori.
 C18 = round(wt(18, 6) - 0.10, 3)
 SORRY = wt(18, 1) - 0.08
-B(18, {"act": "wake", "near": {"sori": [4.7, 4.1, -5], "pado": [7.05, -1.9, 25]}},
+B(18, {"act": "wake", "near": {"sori": [4.7, 4.1, -5], "pado": [7.05, -1.9, 25]}, "drum_out": [[C18, 99]]},
   says(18, {"pado": "concern"}) + [F("sori", "happy", C18 + 0.05), F("pado", "happy", C18), {"who": "sori", "do": "hide", "at": C18}, {"who": "pado", "do": "hide", "at": C18}, LOOK("duru", "camera", 0, head=0.7), LOOK("pado", "duru"), LOOK("sori", {"near": [3.4, 9.0]}, 0, head=0.5, body=0.0), CURVE("sori", 0, head_nod=[[0, -7], [LEN[18], -7]]), {"who": "sori", "do": "hands_together", "at": 0.0, "z": 1.1}] +
   [CURVE(w, 0, torso_pitch=[[0, 0], [SORRY + d, 0], [SORRY + 0.33 + d, 9], [SORRY + 0.8 + d, 9], [SORRY + 1.2 + d, 0]]) for w, d in (("sori", 0), ("pado", 0.12))],
   [sh(near(5.5, 4.1, 3.4), "소리의 앞 옆 · 고개 숙여 사과한다", "진짜 미안한 얼굴", az=-109, el=4, size=HI(9.5), to_size=HI(8.9), cam="zoom_in"),

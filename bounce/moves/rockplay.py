@@ -575,6 +575,8 @@ def stage(plan, b, i, S, actors, at, T0):
             f["rock"], f["sway"], f["flat"] = {who: r6(s["J"])}, round(float(s["sway"]), 5), s["flat"]
             if drum:
                 p, q, sc = s["drum"]
+                if any(a_ - 1e-3 <= t < b_ - 1e-3 for a_, b_ in cfg.get("drum_out", [])):       # "drum_out": [[from, to]], seconds of the beat: a close shot where the drum would peek out behind his head
+                    p = (p[0], p[1], p[2] - 60.0)
                 f["drum"] = [r5(p), [round(float(x), 6) for x in q], r5(sc)]
             if s.get("pieces"):
                 f["pieces"] = {m: [r5(p), [round(float(x), 6) for x in q], r5(sc)] for m, (p, q, sc) in s["pieces"].items()}
