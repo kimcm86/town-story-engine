@@ -167,7 +167,10 @@ def _face(m):
     # a small surprise: a small open mouth with a flat top, wider than high. NOT a round blowing mouth, no puffed cheeks
     # (this cloud never blows: only the friends' breath lifts it)
     top = M("SUBTRACT", v, MZ + 0.085)
-    o_ = both(both(lt(M("ADD", sq(M("DIVIDE", u, 0.060)), sq(M("DIVIDE", top, 0.070))), 1.0), lt(top, 0.0)), gt(oh, 0.5))
+    o_ = both(both(lt(M("ADD", sq(M("DIVIDE", u, 0.060)), sq(M("DIVIDE", top, 0.070))), 1.0), lt(top, 0.0)), rnd)
+    # kind 2 (final): the small round mouth of the sheet. ONLY for a short surprise (S02); never while a breath is on screen
+    o_ = either(o_, both(lt(M("ADD", sq(M("DIVIDE", u, 0.040)), sq(M("DIVIDE", M("SUBTRACT", v, MZ + 0.035), 0.050))), 1.0), k2))
+    o_ = both(o_, gt(oh, 0.5))
     ink = either(either(either(rim, irim), either(either(pupil, oval), happy)), either(either(sleepy, brow), either(smile, o_)))
     here = both(both(gt(P("face_on"), 0.5), lt(P("cover_w"), 0.5)), both(gt(nrm.outputs[1], 0.05), gt(xyz.outputs[1], P("face_y"))))
     col = tuple(b.inputs["Base Color"].default_value)

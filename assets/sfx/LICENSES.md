@@ -14,7 +14,7 @@ Rebuild with `python bounce/tools/build_sfx_lib.py <kenney_extract_dir> <bigsoun
 - `f5_*` (film 5, 2026-12-29): made by us in `bounce/clips/little_cloud/sound.py`, worked out from numbers (noise and sine tones). No recording and no outside
   sound goes in. The files:
   - Blows and breaths: `f5_blow_bomi_a/b/c` (three toots), `f5_blow_tali_in`, `f5_blow_tali_big`, `f5_blow_miso`, `f5_blow_pipo_b/c`, `f5_blow_all_bomi/miso/tali`,
-    `f5_blow_tali_hh_a/b`, `f5_blow_pipo_in`, `f5_blow_pipo_puff`, `f5_blow_touch`, `f5_blow_burst`, `f5_breath_trunk`.
+    `f5_blow_tali_hh_a/b`, `f5_blow_pipo_in`, `f5_blow_pipo_puff`, `f5_blow_touch`, `f5_breath_trunk`. "Home": `f5_home_settle` (bells and a soft cushion).
   - The cloud: `f5_eep`, `f5_mm_ask`, `f5_mmm_home`, `f5_sniff_a/b`, `f5_pop_eyes`, `f5_rain`, `f5_drop`, `f5_fall`, `f5_bump`, `f5_bump_small`. Wind: `f5_breeze`.
   - Exception: `f5_giggle_pipo` and `f5_hm_bomi` (switched off, not heard) are the friends' own voices (Qwen3-TTS, Apache 2.0; takes in
     `bounce/clips/little_cloud/takes/snd`; rights check still to do).

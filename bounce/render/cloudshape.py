@@ -67,7 +67,7 @@ SHAPES = {
                               (-0.29, 0.02, -0.62, 0.32), (0.29, 0.02, -0.62, 0.32), (0, 0.06, -0.93, 0.30), (0.04, 0.04, -1.16, 0.17)], None),
     # covering Pipo: 4 wide, 4.3 high, from just above her feet; hollow (nothing inside), two eye holes; a slim waist at
     # shoulder height, so that his wing tips (1.7 out) can feel their way out
-    "cover": ((0, 0.1, 2.3), [(0, 0.1, 1.42, 1.26), (0, 0.1, 3.03, 1.40), (0, 0.95, 2.42, 1.02)] + _ring(6, 1.24, 1.00, 0.82, 0.9, 0.3, (1.0, 0.9, 1.05, 0.92, 1.0, 0.88))
+    "cover": ((0, 0.1, 2.3), [(0, 0.1, 1.36, 1.20), (0, 0.1, 3.03, 1.40), (0, 0.95, 2.42, 1.02)] + _ring(6, 1.24, 1.00, 0.82, 0.9, 0.3, (1.0, 0.9, 1.05, 0.92, 1.0, 0.88))
               + _ring(5, 0.95, 3.15, 0.85, 0.9, 0.9) + [(0.08, 0.1, 3.90, 0.62), (0.16, 0.1, 4.33, 0.30)], 0.42),
 }
 EYES = ((-0.58, 3.20), (0.58, 3.20))     # pipo's eyes in the cover (x, z), seen from the front (+y), the cover hanging 0.15 up

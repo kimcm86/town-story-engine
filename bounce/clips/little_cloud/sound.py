@@ -213,7 +213,7 @@ BLOWS = [
     (20, "pipo_in", "Pipo", 37.99, 38.14, None, 38.20, -13, lambda d, p, h: draw(d, 700, 2800, .04)),
     (20, "pipo_puff", "Pipo", 38.25, 38.30, None, 38.55, 0, lambda d, p, h: room(pff(d, p), .22, .10)),  # THE puff of the film
     (21, "touch", "the puff touches the cloud", 39.03, 39.08, None, 39.45, -13, lambda d, p, h: boing(d)),
-    (21, "burst", "the puff bursts on 'home'", 40.20, 40.24, None, 41.00, -15, lambda d, p, h: sparkle(d)),
+    (21, "home_settle", "'home!': the big clouds fold round the little one", 40.20, 40.24, None, 41.30, -14, lambda d, p, h: settle(d)),
 ]
 T_BIG, T_MISO, T_ALL, T_IN, T_PFFF = (next(q[3] for q in BLOWS if q[1] == n) for n in ("tali_big", "miso", "all_bomi", "pipo_in", "pipo_puff"))
 
@@ -232,14 +232,17 @@ def boing(d):
     return (np.sin(ph) + .15 * np.sin(2 * ph)) * np.minimum(1, t / .02) * np.exp(-t / .13) + .25 * band(rs.randn(len(t)), 200, 900) * np.exp(-t / .05) * np.minimum(1, t / .01)
 
 
-def sparkle(d):
-    """five tiny bells and a breath of air, no bang"""
+def settle(d):
+    """home: a few warm low bells and something very soft that sinks into a cushion. No air in it: our cloud never blows"""
     x = np.zeros(N(d))
-    for i, (m, g) in enumerate((("D6", .8), ("A6", 1), ("F#6", .7), ("D7", .55), ("A6", .4))):
-        add(x, K.bell(K.hz(m), .7), .01 + i * .055, g)
-    x = x / abs(x).max()
-    a = band(rs.randn(N(.25)), 1500, 5000)
-    add(x, a / abs(a).max() * np.sin(np.pi * T(.25) / .25) ** 2, 0, .12)
+    for i, (m, g) in enumerate((("D5", 1), ("F#5", .75), ("A5", .7), ("D6", .4))):
+        b = K.bell(K.hz(m), 1.0)
+        b[:N(.012)] *= np.linspace(0, 1, N(.012))
+        add(x, sosfilt(butter(2, 2500, "low", fs=SR, output="sos"), b), .01 + i * .075, g)
+    x /= abs(x).max()
+    t = T(.45)
+    c = np.sin(2 * np.pi * np.cumsum(105 + 45 * np.exp(-t / .08)) / SR) * np.sin(np.pi / 2 * np.clip(t / .05, 0, 1)) ** 2 * np.exp(-t / .11)
+    add(x, c / abs(c).max(), .03, .55)
     return x
 
 
@@ -247,8 +250,9 @@ def blows():
     """makes them all, gives back their gains: the level column holds in the finished effect track (gain 1 of mix.py = a peak 5 dB over the voice's mean)"""
     out = []
     for shot, name, who, a, p, h, z, level, make_one in BLOWS:
-        save("blow_" + name, make_one(z - a, p - a, None if h is None else h - a), fade=.012 if z - a < .3 else .04, fade_in=.004)
-        x, _ = sf.read(os.path.join(LIB, "f5_blow_%s.wav" % name))
+        name = name if name.startswith("home") else "blow_" + name
+        save(name, make_one(z - a, p - a, None if h is None else h - a), fade=.012 if z - a < .3 else .04, fade_in=.004)
+        x, _ = sf.read(os.path.join(LIB, "f5_%s.wav" % name))
         r = max(np.sqrt((x[i:i + 2400] ** 2).mean()) for i in range(0, max(1, len(x) - 2400), 240))
         out.append((a, shot, who, name, round(float(10 ** ((level - 5) / 20) * .9 / r), 3)))
     return out
@@ -376,7 +380,7 @@ def effects():
     at(w(4) - .40, "gap before line 4: it looks up", "f5_mm_ask", .40)
     at(w(7) - .50, "before line 7: Bomi breathes in", "f5_breath_trunk", .22)
     for t, shot, who, name, g in blows():
-        at(t, "BLOWS, shot %d: %s" % (shot, who), "f5_blow_" + name, g)
+        at(t, "BLOWS, shot %d: %s" % (shot, who), "f5_" + name, g)
     at(w(7, 3) - .26, "just before 'plop!': it falls", "f5_fall", .13)
     at(w(7, 3) + .03, "line 7 'plop!': on Bomi's head", "f5_bump", .55)
     at(w(11) - .28, "before line 11: on her nose", "f5_bump_small", .40)
@@ -388,12 +392,11 @@ def effects():
     at(w(15, 2) + .42, "after 'huh?': one last sniff", "f5_sniff_b", .16)
     at(e(15) + .02, "after line 15: the last drop", "f5_drop", .20)
     at(e(18) - .06, "end of line 18: they breathe in", "f5_breath_trunk", .24)
-    at(HOME + .12, "line 21 'home!': the clouds touch", "f5_bump", .26)
     at(HOME + .40, "after 'home!': happy clouds", "f5_mmm_home", .30)
     for t, tied, g, d in ((e(5) + .02, "gap after line 5", .06, .6), (e(9) - .05, "end of line 9", .05, .5), (e(12) + .05, "gap after line 12", .05, .6), (e(22) + .02, "gap after line 22", .07, .8)):
         at(t, tied, "bird", g, d)
     at(w(12, 1) - .05, "line 12, under Pipo's words: Bomi laughs with a closed mouth", "f5_hm_bomi", 0.0)          # OFF: the friends' wordless sounds wait. On = .17
-    at(e(24) + .56, "after the cloud's Pfff reaches her: Pipo giggles", "f5_giggle_pipo", 0.0)      # OFF, as above. On = .62
+    at(e(24) + .56, "after the last word: Pipo giggles", "f5_giggle_pipo", 0.0)      # OFF, as above. On = .62
     L.sort(key=lambda q: q[0])
     json.dump([[t, name, g, *d] for t, _, name, g, *d in L], open(os.path.join(CLIP, "sfx_extra.json"), "w"))
     with open(os.path.join(CLIP, "sound_events.tsv"), "w", encoding="utf8") as f:

@@ -79,8 +79,10 @@ EXPR.update({       # film 4 (sleepy friends, 2026-12-26): final numbers, nothin
     "kind": (66, -44, -8, 0.10, -14, 1.0, 0.0, 1.0, 0.0, 0.0),          # the closed smile with the brows a little up and soft
     # film 5
     "beam": (68, -46, 0, 0.10, 0, 0.0, 0.7, 1.15, 0.0, 0.0),             # a big laugh with wide open eyes, no worry in the brows (Pipo, last picture)
+    "delight": (66, -34, 0, 0.07, -2, 0.0, 1.0, 1.4, 0.0, 0.0),           # so happy: cheeks up under the eyes, the mouth wide open (Pipo hears his name)
+    "puffed_shut": (62, -48, -3, 0.12, -10, 1.0, 0.0, 0.0, 0.0, 0.0),  # between two breaths: a small shut mouth, brows up
     "puffed_talk": (62, -50, -3, 0.12, -8, 0.05, 0.1, 0.2, 0.0, 0.5),    # out of breath, sweet: brows up, a small round mouth
-    "puffed": (62, -48, -3, 0.11, -8, 0.45, 0.0, 0.7, 0.0, 0.15),        # the same, smiling, mouth a little open
+    "puffed": (62, -48, -3, 0.12, -10, 0.25, 0.0, 0.15, 0.0, 0.35),        # the same after the words: a small round open mouth
     "kind_talk": (66, -44, -8, 0.10, -14, 0.25, 0.0, 0.75, 0.0, 0.1),   # its words
     "sleepy_talk": (11, -42, -10, 0.09, -22, 0.10, 0.0, 0.45, 0.0, 0.15),       # words with the lids still down ("Good morning ...")
     # a slow yawn: sleepy, yawn_small, yawn_half, yawn (hold), yawn_half, yawn_small, sleepy; a step every 0.13 s

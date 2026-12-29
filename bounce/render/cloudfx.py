@@ -17,11 +17,13 @@ import cloudmesh as CM  # noqa: E402
 import cloudshape as CS  # noqa: E402
 
 COL = dict(cloud=(1.0, 1.0, 1.0), big=(0.88, 0.91, 0.96), breath=(1.0, 1.0, 1.0), rain=(0.35, 0.52, 0.80), bow=(0.80, 0.62, 0.72), deep=(0.07, 0.20, 0.55),
-           tulip=(0.85, 0.45, 0.55), stem=(0.45, 0.62, 0.45), dot=(0.10, 0.12, 0.18), white=(0.97, 0.97, 0.95), shade=(0.15, 0.22, 0.20), drop=(0.35, 0.52, 0.80), petal=(0.85, 0.45, 0.55))
-# THE CLOUDS' FACES HERE ARE STAND-INS for the grey film only. The real face (colour film) is cloudmesh.face(): it waits for the VP and the copyright check. Everything about them is in this table and in _smile(), _little_face(), _big_face().
+           tulip=(0.85, 0.45, 0.55), stem=(0.45, 0.62, 0.45), dot=(0.10, 0.12, 0.18), white=(0.97, 0.97, 0.95), shade=(0.15, 0.22, 0.20), drop=(0.35, 0.52, 0.80), petal=(0.85, 0.45, 0.55),
+           puff=(1.0, 1.0, 1.0), breath2=(1.0, 1.0, 1.0), breath3=(1.0, 1.0, 1.0), breath4=(1.0, 1.0, 1.0))
+# THE CLOUDS' FACES IN THIS FILE ARE STAND-INS for the grey film only. The real face (colour film) is cloudmesh.face(), final since 29 Dec (kind 2). The stand-ins are in this table and in _smile(), _big_face().
 # parts of the cloud's width (x) and height (z): eyes apart, eyes high, how far a look moves them, mouth under the eyes; then studs: eye (wide, high), smile (wide)
 FACE = dict(x=0.12, z=0.57, look=(0.05, 0.03), mouth=0.17, eye=(0.12, 0.17), smile=0.42, shut=0.32, big=dict(x=0.12, z=0.56, mouth=0.15, eye=0.13, smile=0.13))
-ALPHA = dict(breath=0.42, shade=0.35)
+ALPHA = dict(breath=0.42, breath2=0.33, breath3=0.23, breath4=0.13, shade=0.35)      # in the grey film
+SOFT = dict(puff=(0.90, 0.55), breath=(0.50, 0.9), breath2=(0.40, 0.9), breath3=(0.28, 0.9), breath4=(0.16, 0.9))      # in colour: how thick in the middle, how much of the ball its soft rim is
 GREY = "--grey" in sys.argv         # the grey film keeps the stand-in faces (its renderer shows no drawn surface)
 MAT = {}
 
@@ -32,6 +34,21 @@ def _mat(k):
         m.diffuse_color = COL[k] + (ALPHA.get(k, 1.0),)
         m.use_nodes = True
         m.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = COL[k] + (1.0,)
+        if k in SOFT:                                      # a bit of cloud, not a bead: see-through toward its rim, its shaded side pale
+            nt, b = m.node_tree, m.node_tree.nodes["Principled BSDF"]
+            full, rim = SOFT[k]
+            lw, mr = nt.nodes.new("ShaderNodeLayerWeight"), nt.nodes.new("ShaderNodeMapRange")
+            lw.inputs["Blend"].default_value = 0.5         # "Facing" = 1 - cosine: 0 in the middle, 1 at the rim
+            mr.interpolation_type = "SMOOTHSTEP"
+            for n, v in (("From Min", 1.0 - rim), ("From Max", 1.0), ("To Min", full), ("To Max", 0.0)):
+                mr.inputs[n].default_value = v
+            nt.links.new(lw.outputs["Facing"], mr.inputs["Value"])
+            nt.links.new(mr.outputs["Result"], b.inputs["Alpha"])
+            b.inputs["Roughness"].default_value = 1.0
+            b.inputs["Specular IOR Level"].default_value = 0.0
+            b.inputs["Emission Color"].default_value = (0.93, 0.96, 1.0, 1.0)
+            b.inputs["Emission Strength"].default_value = 0.35
+            m.surface_render_method = "BLENDED"
         MAT[k] = m
     return MAT[k]
 
@@ -191,7 +208,8 @@ def apply(data, rigs):
         for mt, x, y, z, r in f["puffs"]:
             k = n[mt] = n.get(mt, 0) + 1
             if (mt, k) not in pool:
-                o = pool[mt, k] = _ball("lc5_puff_" + mt, mt, root, 14, 8)
+                o = pool[mt, k] = _ball("lc5_puff_" + mt, mt, root, *((24, 14) if mt in SOFT else (14, 8)))
+                o.visible_shadow = mt not in SOFT
                 _key(o, 1, (0, 0, -40), (0.001,) * 3)
                 if i > 0:
                     _key(o, i, (0, 0, -40), (0.001,) * 3)          # still away in the frame before
@@ -233,9 +251,11 @@ def apply(data, rigs):
         R, w, n, z0 = L.BOW["r"], L.BOW["w"], 60, -L.TOP_Z - 0.3
         v = [(L.BOW["x"] - rr * math.cos(math.pi * q / n), L.BOW["y"], z0 + L.BOW["up"] * rr * math.sin(math.pi * q / n)) for rr in (R - w, R) for q in range(n + 1)]
         _mesh("lc5_bow", v, [(q, q + 1, n + 2 + q, n + 1 + q) for q in range(n)], "bow", root, smooth=False)
-    if c.get("deep"):
-        v = [(*turned(-s, -60.0), z) for s, z in ((-200, -200), (200, -200), (200, 200), (-200, 200))]
-        _mesh("lc5_deep", v, [(0, 1, 2, 3)], "deep", root, smooth=False)
+    if c.get("sky"):                                                 # high up: the same day sky as in the other shots and nothing else
+        ours = {root, *root.children_recursive}
+        for o in bpy.data.objects:
+            if o not in ours and o.type not in ("LIGHT", "CAMERA"):
+                o.hide_render = True
     for o in bpy.data.objects:                                       # the set's own clouds: away while ours are looked at
         if o.name.startswith(("kid_cloudpuff", "kid_cloudbank")):
             o.hide_render = True
