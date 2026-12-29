@@ -130,6 +130,17 @@ def steps(who, t, dur, dx, dy, yaw, n=2, lift=0.16, lead=0):
     return MOVE(who, **{c.replace(".", "_"): ([[0, ks[0][1]]] if ks[0][0] > 0 else []) + ks for c, ks in keys.items()})
 
 
+def hop_to(who, t, dur, dx, dy, h=0.55):
+    """one proud two-footed hop from (dx, dy) away to the place he stands in: load, air (a true arc), soft landing. Feet move in the air only."""
+    up, down = t + 0.28 * dur, t + 0.86 * dur                      # leaves and meets the grass
+    air = [q / 10 for q in range(11)]
+    T = lambda q: up + (down - up) * q                             # noqa: E731
+    way = lambda c: [[0, c], [up, c]] + [[T(q), c * (1 - q)] for q in air[1:]]      # noqa: E731
+    leg = [[0, 0], [up, 0], [T(0.45), 30], [T(0.85), 4], [down, 0]]
+    return MOVE(who, root_x=way(dx), root_y=way(dy), root_z=[[0, 0], [up, 0]] + [[T(q), 4 * h * q * (1 - q)] for q in air[1:]],
+                lleg_knee=leg, rleg_knee=leg)
+
+
 def L_s(u):
     u = max(0.0, min(1.0, u))
     return u * u * (3 - 2 * u)
@@ -150,6 +161,10 @@ def first(sh, start=None, drop=()):
     return place, do
 
 
+# a lean turns the whole friend round a place above his hips: studs his hips go for one degree (forward or back, sideways); measured on the models
+HIPS = dict(pipo=(0.040, 0.0435), bomi=(0.0435, 0.0445), miso=(0.035, 0.0405), tali=(0.031, 0.0315))
+
+
 def shot(n, words, view, do, place, cloud, ko, why, faces=None, quiet=(), **kw):
     s = Shot(n)
     text = " ".join(" ".join(WORDS[W0[a - 1] + p:W0[a - 1] + q + 1]) for a, p, q in words)
@@ -159,10 +174,19 @@ def shot(n, words, view, do, place, cloud, ko, why, faces=None, quiet=(), **kw):
         do = do + [F(who, f, t) for t, f in mine]
         if who not in quiet:
             do = do + [OPEN(who)]
+    for d in [d for d in do if d["do"] == "curve" and d["who"] in place]:      # a lean bends at the hips: the legs turn back and the hips stay over the feet
+        a = math.radians(place[d["who"]][2])
+        for c, legs, gain, way in (("torso.pitch", (("lleg.swing", 1), ("rleg.swing", 1)), HIPS[d["who"]][0], (-math.sin(a), math.cos(a))),
+                                   ("torso.roll", (("lleg.raise", -1), ("rleg.raise", 1)), HIPS[d["who"]][1], (math.cos(a), math.sin(a)))):
+            if c in d["ch"]:
+                ks = d["ch"][c]
+                ch = {lg: [[t, round(k * v, 3)] for t, v in ks] for lg, k in legs}
+                ch.update({r: [[t, round(gain * v * q, 4)] for t, v in ks] for r, q in zip(("root.x", "root.y"), way)})
+                do = do + [{"who": d["who"], "do": "curve", "at": d["at"], "ch": ch}]
     lim = {"name": "S%02d" % n, "ko": ko, "why": why, "at": 0, "view": [[round(t, 3), c] for t, c in view], "on": list(place)[:1] if n not in (18, 21) else [], "ok": ["BACK", "EDGE", "TINY", "BLOCK", "CLOSE", "HEAD"]}
     first_w = "w0" if words else "prev"
     ref = w(words[0][0], words[0][1]) if words else e(18)
-    b = {"text": text, "start": "%s%+.4f" % (first_w, s.t0 - ref), "set": "kids_hill_sea", "life": [0, 0], "ground": "hill", "place": place, "do": do, "shots": [lim], "cloud": cloud}
+    b = {"text": text, "start": "%s%+.4f" % (first_w, s.t0 - ref), "set": "kids_hill_sea", "life": [0, 0], "ground": "hill", "hill_legs": "calm", "place": place, "do": do, "shots": [lim], "cloud": cloud}
     b.update(kw)
     if "home" in text:
         b["not_shown"] = {"home": "the big clouds are the home"}
@@ -471,25 +495,28 @@ shot(19, [(19, 1, 3)], [(0, cam("19"))],
 
 # ================================================================== 20  "Tiny? I've got tiny!" ... Pfff!
 s = Shot(20)
-P, D = first("20", start={"pipo": GD["pipo"]})
-P["pipo"][2] = -15 + 10
+P, D = first("20", start={"pipo": (3.3, 5.2)})
+P["pipo"][2] = -15 + 38
 D = [d for d in D if d["who"] != "pipo"]
 ive = s.w(20, 1)
-RUN = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "run20.json")))      # found by tune20.py: after new voices run it again
-run0, x1, y1 = s.e(20, 0) + RUN["after"], 1.2, 0.7
+# the punchline is said to us (coordinator, 2026-12-29): "Tiny?" - one proud hop toward us in the pause - "I've got tiny!" chest out, face and beak to us - puff
+x1, y1 = 3.3, 5.2
+GD20 = GD["pipo"]
+run0, arr = s.e(20, 0) + 0.04, ive - 0.10
 pfff = s.len - 0.42
-arr = pfff - 0.62
+said = s.e(20)
 c20a = cam(dict(BY["20"], move={}, mid=-0.7, hp=10.4))
-c20b = cam("20")
-shot(20, [(20, 0, 3)], [(0, c20a), (run0, c20a), (arr + 0.05, c20b)],
-     D + [MOVE("pipo", head_nod=[[0, 14], [0.02, 14], [0.2, -8], [0.4, 0], [arr + 0.2, 0], [pfff - 0.22, -30], [pfff - 0.05, -36], [pfff + 0.06, -26], [9, -28]], root_squash=[[0, 0.03], [0.05, 0.03], [0.2, -0.05], [0.36, 0], [arr + 0.2, 0], [pfff - 0.1, -0.05], [pfff + 0.05, 0.03], [pfff + 0.22, -0.02], [9, 0]],
-               torso_pitch=[[0, 0], [arr + 0.2, 0], [pfff - 0.08, -7], [pfff + 0.06, 3], [9, 1]], arms_raise=[[0, 0], [0.1, 0], [0.22, 34], [run0, 10], [run0 + 0.1, 0], [arr + 0.25, 0], [pfff - 0.08, 24], [pfff + 0.06, 6]], arms_swing=[[0, 0], [arr + 0.3, 0], [pfff - 0.05, 0], [pfff + 0.08, -28]]),
-          {"who": "pipo", "do": "scurry", "to": [L.TOP[0] + x1, L.TOP[1] + y1], "at": round(run0, 3), "speed": RUN["speed"], "stop": True},
-          {"who": "pipo", "do": "turn", "yaw": -15 + 60, "at": round(pfff - 0.46, 3), "dur": 0.32},
-          LOOK("pipo", "camera", 0, run0 - 0.02, head=0.5, body=0), LOOK("pipo", "ahead", run0),
+c20b = cam(dict(BY["20"], move=dict(pipo=(x1, y1)), mid=-1.0, hp=11.0))
+shot(20, [(20, 0, 3)], [(0, c20a), (run0, c20a), (arr + 0.12, c20b)],
+     D + [MOVE("pipo", head_nod=[[0, 14], [0.02, 14], [0.2, -8], [0.4, 0], [arr + 0.05, 0], [ive + 0.02, -7], [said - 0.24, -5], [said - 0.12, 3], [said + 0.04, -4], [pfff - 0.22, -30], [pfff - 0.05, -36], [pfff + 0.06, -26], [9, -28]],
+               root_squash=[[0, 0.03], [0.05, 0.03], [0.2, -0.05], [0.34, 0], [run0 + 0.02, 0.02], [run0 + 0.12, 0.09], [run0 + 0.2, -0.05], [arr - 0.12, -0.02], [arr, 0.08], [arr + 0.12, -0.035], [ive + 0.10, -0.03], [said - 0.24, -0.03], [said - 0.12, 0.02], [said, -0.03], [pfff - 0.1, -0.05], [pfff + 0.05, 0.03], [pfff + 0.22, -0.02], [9, 0]],
+               torso_pitch=[[0, 0], [arr + 0.08, 0], [ive + 0.06, -7], [said, -7], [said + 0.12, -3], [pfff - 0.08, -7], [pfff + 0.06, 3], [9, 1]], arms_raise=[[0, 0], [0.1, 0], [0.22, 34], [run0, 10], [run0 + 0.12, 4], [run0 + 0.3, 38], [arr, 24], [ive + 0.08, 20], [said, 20], [said + 0.14, 8], [pfff - 0.08, 24], [pfff + 0.06, 6]],
+               arms_swing=[[0, 0], [arr + 0.08, 0], [ive + 0.08, -14], [said, -14], [said + 0.14, 0], [pfff - 0.05, 0], [pfff + 0.08, -28]]),
+          hop_to("pipo", run0, arr - run0, GD20[0] - x1, GD20[1] - y1),
+          LOOK("pipo", "camera", 0, said + 0.06, head=0.7, body=0), LOOK("pipo", {"right": 20, "up": 0}, said + 0.1, head=0.9, body=0),
           LOOK("bomi", "pipo", 0.2, head=0.4, body=0), LOOK("miso", "pipo", 0.3, head=0.4, body=0), LOOK("tali", "pipo", 0.4, head=0.4, body=0)], P,
      {"az": -15, "tulips": [0, 1, 2], "balls": [{"r": 0.26, "keys": [[pfff, x1 - 0.75, y1 + 0.75, 4.7, 0.5], [pfff + 0.12, x1 - 0.6, y1 + 0.6, 6.0, 1.0], [s.len + 0.1, x1 - 0.5, y1 + 0.3, 11.5, 1.0]]}]},
-     "피포에게서 시작해 함께 달려간다", "작은 바람이라면 피포에게 있다!", faces={"pipo": [(0, "wide"), (s.w(20, 0) + 0.02, "talk"), (s.e(20), "happy")], "bomi": [(0, "happy")]},
+     "피포에게서 시작해 조금 따라간다", "가슴을 펴고 우리에게 말한다: 작은 바람이라면 나한테 있어!", faces={"pipo": [(0, "wide"), (s.w(20, 0) + 0.02, "talk"), (s.e(20, 0) + 0.04, "happy"), (ive - 0.04, "talk"), (s.e(20), "happy")], "bomi": [(0, "happy")]},
      blow=[blow("pipo", pfff - 0.30, pfff - 0.05, "ʌ"), blow("pipo", pfff, pfff + 0.24)])
 
 # ================================================================== 21  Up, up, up... home!
