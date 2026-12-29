@@ -1,7 +1,7 @@
 """FILM 5 "Pipo's Tiny Puff": draws what moves/cloudplay.py put into the bake (data["cloud5"]). Runs inside Blender.
 
 The clouds are the real plain shapes (cloudmesh.py, cloudshape.py). STAND-INS still: two dots for the little cloud's eyes (no face, no colour yet),
-balls for the breaths, sticks for the rain, a half ring for the rainbow, two white plugs that close the eye holes until Pipo peeps out."""
+balls for the breaths, sticks for the rain, a half ring for the rainbow."""
 import math
 import os
 import random
@@ -98,9 +98,11 @@ def apply(data, rigs):
     keyed = []
     if fr and "small" in fr[0]:
         from mathutils import Quaternion, Vector
-        e = CM.little(root, eye_holes=any(f["small"]["w"][-1] > 0 for f in fr))
+        e = CM.little(root, eye_holes=False)
+        peeps = [f["small"]["w"][-1] > 0.5 and f.get("peep", (0, 0, 0, 0))[3] >= 0.5 for f in fr]      # the same cloud with eye holes takes its place while Pipo peeps out
+        h = CM.little(root, "little_cloud_holes") if any(peeps) else None
         dots = [_ball("lc5_dot", "dot", root, 12, 8) for _ in (0, 1)]
-        keyed += [e] + dots
+        keyed += [e] + dots + ([h] if h else [])
         base, *more = [np.array([v.co for v in kb.data]) for kb in e.data.shape_keys.key_blocks]      # normal, then CM.KEYS
         last = was = None
         for i, f in enumerate(fr):
@@ -109,9 +111,13 @@ def apply(data, rigs):
             if last and last.dot(q) < 0:
                 q.negate()
             last = q
-            _key(e, i + 1, f["at"], f["sc"], q)
+            for o in (e, h):
+                if o:
+                    _key(o, i + 1, f["at"], f["sc"] if peeps[i] == (o is h) else (0.001,) * 3, q)
             if f["w"] != was or i == len(fr) - 1 or fr[i + 1]["small"]["w"] != f["w"]:
-                CM.pose(e, i + 1, dict(zip(CM.KEYS, f["w"])))
+                for o in (e, h):
+                    if o:
+                        CM.pose(o, i + 1, dict(zip(CM.KEYS, f["w"])))
             was = f["w"]
             P = (base + sum(w * (m - base) for w, m in zip(f["w"], more) if w)) if any(f["w"]) else base
             sc, (ls, lu) = f["sc"], f["look"]
@@ -160,15 +166,6 @@ def apply(data, rigs):
                 u = (i / data["fps"] * 2.6 + ph) % 1.0
                 on = f["rain"] > rank * 0.98
                 _key(o, i + 1, (mx + dx, my + dy, top - 0.4 - u * (top - 0.4 - low)) if on else (0, 0, -40), (1, 1, 1 if on else 0.001))
-    if fr and "peep" in fr[0]:
-        ob = [_ball("lc5_plug", "cloud", root, 24, 14) for _ in (0, 1)]                   # the eye holes are shut till he peeps out: his own eyes show in them
-        from mathutils import Quaternion, Vector
-        front = [CS.shape(np.array([v / np.linalg.norm(v)]), "cover")[0] for v in (np.array([x, 1.35, z - 2.4]) for x, z in CS.EYES)]
-        for i, f in enumerate(fr):
-            q, op = Quaternion(f["peep"][2]), f["peep"][3] if f["small"]["w"][-1] > 0.5 else 1.0      # (no cover: no plugs)
-            for o, at, p in zip(ob, f["peep"][:2], front):
-                _key(o, i + 1, Vector(at) + q @ Vector((0, p[1] - 0.05, 0)), tuple(max(0.001, r * (1 - op)) for r in (0.44, 0.14, 0.44)), q)
-        keyed += ob
     if fr and "shade" in fr[0]:
         o = _mesh("lc5_shade", [(math.cos(q * math.pi / 16), math.sin(q * math.pi / 16), 0.05) for q in range(32)], [tuple(range(32))], "shade", root)
         for i, f in enumerate(fr):
