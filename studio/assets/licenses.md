@@ -10,6 +10,10 @@ CC0가 아닌 것(CC-BY, 비상업, 출처 불명)은 쓰지 않는다. 저작�
 | assets/sfx/step_grass_*.wav, hit_soft_light_*.wav | https://kenney.nl/assets/impact-sounds (Kenney) | CC0 1.0 | 2026-12-21 (파일 날짜) | 기록 없음 | 통과 2026-12-26: 원래 페이지에서 CC0 확인 |
 | assets/sfx/cloth_*.wav | https://kenney.nl/assets/rpg-audio (Kenney) | CC0 1.0 | 2026-12-21 (파일 날짜) | 기록 없음 | 통과 2026-12-26: 위와 같음 |
 | assets/sfx/whoosh_0~2.wav | https://bigsoundbank.com/whoosh-3-s1795.html , whoosh-4-s1796.html , whoosh-5-s1797.html (Joseph Sardin) | CC0 1.0 | 2026-12-21 (파일 날짜) | 기록 없음 | 통과 2026-12-26: 세 페이지에서 CC0 확인 |
+| assets/sfx/bird_0~3.wav (4편에서 처음 씀) | https://bigsoundbank.com/s1667.html , s1668.html , s1669.html , s1670.html ("Robin #1"~"#4", Joseph Sardin, BigSoundBank) | CC0 1.0 (네 페이지에 "CC0 (public domain): Free and royalty-free", 2026-12-29 소리팀이 읽음) | 2026-12-20 (저장소에 넣은 날) | 기록 없음 | 확인 전 |
+| assets/sfx/f4_wiggle_*, rise, crumble, shake, lump*, stomp, pebbles_*, drum_*, pop, snore_*, breeze.wav (rock 가지) | 우리가 만듦: `bounce/clips/walking_rock/sound.py` (숫자로 계산, 바깥 소리 없음) | 우리 것 | 2026-12-29 | 소리팀 | 확인 전 |
+| assets/sfx/f4_gasp_*, laugh_*, giggle_*, yawn_duru.wav (rock 가지) | 우리가 만듦: Qwen3-TTS + 확정 목소리 sori13, pado10, duru. 말 없는 웃음과 놀람 | Apache 2.0 도구 (아래 목소리 표), 소리는 우리 것 | 2026-12-29 | 소리팀 | 확인 전. yawn_duru는 꺼 둠 (대표님 결정 기다림) |
+| bounce/clips/walking_rock/audio/music.flac (rock 가지) | 우리가 만듦: 같은 `sound.py`의 새 곡(사장조, 100 bpm), 악기는 `kids_tune.py` | 우리 것. 바깥 음원 없음 | 2026-12-29 | 소리팀 | 확인 전. 멜로디 검색은 하지 않음 |
 
 목소리 (CC0 아님, 따로 승인): Kokoro-82M, https://huggingface.co/hexgrad/Kokoro-82M , Apache 2.0, 목소리 af_heart, 대표님 결정 2026-12-24.
 
