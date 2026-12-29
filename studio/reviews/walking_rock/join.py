@@ -2,6 +2,7 @@
 
     python3 studio/reviews/walking_rock/join.py studio/reviews/walking_rock/sound1/full_mix.wav out.mp4
 
+WORDS=<timings.json>: word times for the captions only, when a voice was replaced and the cuts stay.
 Same steps as bounce/tools/story_render.py --only-post, but with the given mix instead of a new automatic one."""
 import glob
 import json
@@ -19,7 +20,7 @@ import post  # noqa: E402
 CLIP = os.path.join(W, "bounce", "clips", "walking_rock")
 mix, out = [os.path.abspath(p) for p in sys.argv[1:3]]
 FPS, SEG, frames_of, build = plan_story.load(CLIP)
-fdir = os.path.join(CLIP, "frames")
+fdir = os.path.join(os.environ.get("JOIN_DIR", CLIP), "frames")          # about 0.9 GB: JOIN_DIR=/dev/shm/film4 keeps it off the disk
 shutil.rmtree(fdir, ignore_errors=True)
 os.makedirs(fdir)
 pairs, missing = [], []
@@ -31,7 +32,7 @@ for i, s in enumerate(SEG):
 if missing:
     sys.exit("missing %d frames, first %s" % (len(missing), missing[0][0]))
 grade.grade_files(pairs, "kids")
-tm = json.load(open(os.path.join(CLIP, "timings.json"), encoding="utf8"))
+tm = json.load(open(os.environ.get("WORDS", os.path.join(CLIP, "timings.json")), encoding="utf8"))
 caps = []
 for k, w in enumerate(tm["words"]):
     text = w.strip('".,!?;:¿¡').lower()
@@ -39,7 +40,7 @@ for k, w in enumerate(tm["words"]):
         caps.append([tm["times"][k][0], tm["times"][k + 1][0] if k + 1 < len(tm["words"]) else tm["duration"], text, "word"])
 post.STYLES["word"]["base"] = 0.77
 post.captions(fdir, dict(fps=FPS, captions=caps, effects=[]))
-silent = os.path.join(CLIP, "silent.mp4")
+silent = os.path.join(os.path.dirname(fdir), "silent.mp4")
 post.encode(fdir, silent, FPS)
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", silent, "-i", mix, "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-aac_coder", "fast", "-b:a", "192k", "-shortest", out], check=True)
 print("film ->", out, len(pairs), "frames")

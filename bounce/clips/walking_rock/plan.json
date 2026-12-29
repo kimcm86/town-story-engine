@@ -3246,7 +3246,8 @@
      "size": 0.2912,
      "to_size": 0.3174
     }
-   ]
+   ],
+   "hill_legs": "calm"
   },
   {
    "text": "\"Good morning... Is it breakfast?\"",
@@ -3262,12 +3263,12 @@
     "near": {
      "sori": [
       3.95,
-      3.2,
+      2.9,
       0
      ],
      "pado": [
       6.25,
-      -4.3,
+      -4.7,
       0
      ]
     },
@@ -3317,7 +3318,7 @@
        4.4
       ]
      },
-     "at": 2.3200000000000003,
+     "at": 1.9200000000000002,
      "speed": 5.6,
      "from": "moving",
      "through": false
@@ -3355,7 +3356,7 @@
        -2.9
       ]
      },
-     "at": 2.3200000000000003,
+     "at": 1.9200000000000002,
      "speed": 5.6,
      "from": "moving",
      "through": false
@@ -3417,7 +3418,8 @@
    ],
    "not_shown": {
     "breakfast": "he only asks for it, half asleep"
-   }
+   },
+   "hill_legs": "calm"
   },
   {
    "text": "\"Duru! You're our rock!\"",
@@ -3685,7 +3687,8 @@
      "size": 0.321,
      "to_size": 0.3285
     }
-   ]
+   ],
+   "hill_legs": "calm"
   },
   {
    "text": "\"Oops. Sorry we jumped on you.\" \"That's okay. Hop on!\"",
@@ -3917,7 +3920,8 @@
    ],
    "not_shown": {
     "jumped": "Sori says sorry for the jumps of lines 1 and 3"
-   }
+   },
+   "hill_legs": "calm"
   },
   {
    "text": "Now Duru carries the band!",
