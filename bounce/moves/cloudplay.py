@@ -11,15 +11,15 @@ All places are studs from the hilltop (scenes/little_cloud_layout.py): x, y, and
                 kind: normal tiptoe cover sit hat beard (render/cloudshape.py; places: AT); "size": [w, h] stretches it;
                 "ease" = how it gets to this key: smooth | rise (fast, then slow) | fall (slow, then fast) | line;
                 "d": [x, y, z] moved by so much;  "off": the same in the friend's own directions (right, ahead, up)
-     "sq":  [[t, amount], ...]              a landing: flat, up again, still (amount 0.3 = a third flatter)
+     "sq":  [[t, amount(, "soft")], ...]    a landing: flat, up again, still (amount 0.3 = a third flatter); "soft" = back without a swing
      "swell": [[t, amount], ...]            one soft swell and back
      "shake": [[t0, t1, amount], ...]       trembles;  "bob": 0.06  hangs softly in the air
      "look": [[t, right, up], ...]          where its two dots look, -1..1 (stand-in for the face);  "lids": [[t, 0..1], ...]  1 = open, 0 = no eyes at all
      "lag": 0.08}                           follows the head so much later
   "big": {"at": [x, y], "low": 16.5, "bump": false, "move": [[t, dx, dy, dz], ...]},
   "breaths": [{"who" | "from": [x, y, z], "kind": "wide" | "huge" | "thin" | "round", "at", "until", "to": [x, y, z] (else: the cloud),
-                "seen": 0..1 (drawn from that part of its way on), "by": [[x, y, z], ...] (goes through these places, studs from the mouth, before its goal), "size": [1.0, 1.0] (times as big at the mouth, at the end)}],
-  "balls": [{"r": 0.25, "keys": [[t, x, y, z(, size)], ...], "mat": "cloud"}],      a drop, or Pipo's round puff with
+                "seen": 0..1 (drawn from that part of its way on), "by": [[x, y, z], ...] (goes through these places, studs from the mouth, before its goal), "size": [1.0, 1.0] (times as big at the mouth, at the end), "under": 0.9 (its goal, so far below the cloud's middle), "pale": true (paler on its way)}],
+  "balls": [{"r": 0.25, "keys": [[t, x, y, z(, size)], ...], "mat": "puff"}],      a drop, or Pipo's round puff with
            "beak": {"who": "pipo", "at": t}   the keys are studs from the tip of his beak as it is at that time, or
            "under": true                      studs from the little cloud's underside (it goes along with the cloud);  "line": true = straight between the keys
   "fluff": [[t, n], ...]                    soft bits fly from the little cloud's sides
@@ -164,7 +164,7 @@ class Small:
         self.keys = sorted((dict(k, t=at(k["t"])) for k in cfg["keys"]), key=lambda k: k["t"])
         tr = lambda n, d: track(cfg.get(n) or [[0] + d], at)      # noqa: E731
         self.look, self.lids = tr("look", [0, 0]), tr("lids", [1])
-        self.sq = [(at(t), a) for t, a in cfg.get("sq", [])]
+        self.sq = [(at(q[0]), q[1], len(q) > 2) for q in cfg.get("sq", [])]
         self.swell = [(at(t), a) for t, a in cfg.get("swell", [])]
         self.shake = [(at(a), at(b), v) for a, b, v in cfg.get("shake", [])]
 
@@ -202,8 +202,10 @@ class Small:
             v = u if (a.get("kind") == "cover") == (b.get("kind") == "cover") else min(1.0, (t - a["t"]) / min(SWITCH, span))
             p, s, q, w = p + (p2 - p) * u, s + (s2 - s) * u, mix(q, q2, u), w + (w2 - w) * v
         f = 0.0
-        for t0, v in self.sq:                                # flat at once, a little too tall, still
-            if t >= t0:
+        for t0, v, soft in self.sq:                          # flat at once, a little too tall, still ("soft": back without a swing)
+            if t >= t0 and soft:
+                f += v * math.exp(-5.0 * (t - t0)) * min(1.0, (t - t0) / 0.045 + 0.35)
+            elif t >= t0:
                 f += v * math.exp(-6.5 * (t - t0)) * math.cos(2 * math.pi * 2.6 * (t - t0)) * min(1.0, (t - t0) / 0.045 + 0.35)
         for t0, v in self.swell:
             f -= v * math.sin(math.pi * max(0.0, min(1.0, (t - t0) / 0.24)))
@@ -236,7 +238,7 @@ def stage(cfg, S, actors, at):
     big_way = track(big.get("move") or [[0, 0, 0, 0]], at) if big else None
     rain = cfg.get("rain")
     amount = track(rain["amount"], at) if rain else None
-    balls = [(b.get("mat", "cloud"), b["r"], track(b["keys"], at, b.get("line")), at(b["keys"][0][0]), at(b["keys"][-1][0]), b) for b in cfg.get("balls", [])]
+    balls = [(b.get("mat", "puff"), b["r"], track(b["keys"], at, b.get("line")), at(b["keys"][0][0]), at(b["keys"][-1][0]), b) for b in cfg.get("balls", [])]
     peep = cfg.get("peep")
     peep_way = track(peep["keys"], at) if peep else None
     shade = track(cfg["shade"], at) if cfg.get("shade") else None
@@ -262,13 +264,13 @@ def stage(cfg, S, actors, at):
                     else:
                         p = np.array(br["from"], float)
                     sp = dict(wide=0.75, huge=0.95, thin=0.05).get(kd, 0.5)
-                    off = np.array([r.uniform(-sp, sp), r.uniform(-sp, sp), 0])
-                    to = (lambda tt, o=off: small(min(tt, S.duration))[0] - up * 0.9 + o) if "to" not in br else (lambda tt, o=off, q=np.array(br["to"], float): q + o)
+                    off = np.array([r.uniform(-sp, sp), r.uniform(-sp, sp), 0]) * br.get("spread", 1.0)
+                    to = (lambda tt, o=off: small(min(tt, S.duration))[0] - up * br.get("under", 0.9) + o) if "to" not in br else (lambda tt, o=off, q=np.array(br["to"], float): q + o)
                     reach = br.get("reach", 1.0)
                     mid = None
                     if br.get("by"):                                    # out of the mouth and past the face first, then toward the cloud
                         mid = [p + np.array(q_, float) for q_ in br["by"]]
-                    out.append(("breath", t, life, (lambda tt, q=p: q), (lambda tt, q=p, w=to, k=reach: q + (w(tt) - q) * k), *(v * q_ for v, q_ in zip(BALL[kd], br.get("size", (1.0, 1.0)))), br.get("seen", 0.3 if kd == "huge" else 0), mid))
+                    out.append(("breath*" if br.get("pale") else "breath", t, life, (lambda tt, q=p: q), (lambda tt, q=p, w=to, k=reach: q + (w(tt) - q) * k), *(v * q_ for v, q_ in zip(BALL[kd], br.get("size", (1.0, 1.0)))), br.get("seen", 0.3 if kd == "huge" else 0), mid))
         for n, (t, m) in enumerate(cfg.get("fluff", [])):
             t, r = at(t), random.Random(n + 50)
             c, s = small(t)[:2]
@@ -301,7 +303,7 @@ def stage(cfg, S, actors, at):
                     e = 1 - (1 - u) ** 1.6
                     p = a(t) + (b(t) - a(t)) * e if mid is None else through([a(t)] + mid + [b(t)], e)
                     rr = (r0 + (r1 - r0) * e) * min(1.0, u / 0.12 + 0.3) * min(1.0, (1 - u) / 0.25)
-                    f["puffs"].append([mt] + r4([*p, rr]))
+                    f["puffs"].append([mt if mt[-1] != "*" else mt[:-1] + ("", "2", "3", "4")[min(3, int(u * 4))]] + r4([*p, rr]))
             for mt, rad, way, t0, t1, bl in balls:
                 if t0 - 1e-6 <= t <= t1:
                     v = list(way(t))

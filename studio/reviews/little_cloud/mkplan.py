@@ -483,7 +483,7 @@ shot(15, [(17, 0, 4)], [(0, cam("15")), (s.len, closer(cam("15"), 1.05))],
 # ================================================================== 16  "Maybe... all together?"
 s = Shot(16)
 P, D = first("16")
-aside(P["bomi"], 15, -0.45)                                    # his trunk away from Miso (VP)
+aside(P["bomi"], 15, -0.70)                                    # his trunk away from Miso (VP)
 tg = s.w(18, 2)
 inh = s.e(18) - 0.24
 MID = (-0.5, -1.0)
@@ -515,10 +515,11 @@ for n in ("bomi", "miso", "tali"):
     a = math.radians(yaw)
     D17 += [steps(n, 0.0, 0.24, 0.45 * math.sin(a), -0.45 * math.cos(a), yaw, n=2, lead=1),
             MOVE(n, torso_pitch=[[0, -6], [tw - 0.04, -6], [tw + 0.12, 5], [9, 5]], root_squash=[[0, -0.03], [tw, -0.03], [tw + 0.14, 0.03], [9, 0.04]], head_nod=[[0, 10], [tw, 8], [s.len - 0.1, 0]], arms_swing=[[0, 0], [tw, 0], [tw + 0.2, -18]])]
+FAINT = {"pale": True, "under": 1.8, "spread": 0.6}          # smaller and paler on the way up, gone one ball below the cloud: only Pipo's puff ever touches it (VP)
 shot(17, [], [(0, cam("17"))],
      D + D17 + [MOVE("pipo", head_nod=[[0, 14], [0.12, 14], [0.45, 4], [0.62, 26], [0.86, 26], [1.1, 2]]), EYES("pipo", 0, -20, 0.52, 0.92)] + [LOOK(n, "ahead", 0) for n in ("bomi", "miso", "tali")] + [LOOK("pipo", "ahead", 0, 0.5)]
      + trunk((0, 0.86), (0.15, 0.70), (tw - 0.06, 0.70), *kick(tw), puff=((0, 0.3), (tw - 0.04, 0.3), (tw + 0.08, 1.0))), P,
-     {"az": 60, "tulips": [0, 1, 2], "big": BIG, "breaths": [{"who": "bomi", "kind": "wide", "at": tw, "until": round(s.len, 3)}, {"who": "tali", "kind": "huge", "at": tw, "until": round(s.len, 3), "reach": 0.9, "seen": 0.0, "by": [pic(60, -1.15, 0.3, -0.35), pic(60, -1.55, 0.0, 1.3), pic(60, -2.0, -0.5, 3.6)], "size": [0.6, 0.6]}, {"who": "miso", "kind": "thin", "at": tw, "until": round(s.len, 3)}],
+     {"az": 60, "tulips": [0, 1, 2], "big": BIG, "breaths": [dict(FAINT, who="bomi", kind="wide", at=tw, until=round(s.len, 3), size=[1.0, 0.42]), {**FAINT, "who": "tali", "kind": "huge", "at": tw, "until": round(s.len, 3), "seen": 0.0, "by": [pic(60, -1.15, 0.3, -0.35), pic(60, -1.55, 0.0, 1.3), pic(60, -2.0, -0.5, 3.6)], "size": [0.9, 0.30]}, dict(FAINT, who="miso", kind="thin", at=tw, until=round(s.len, 3), size=[1.0, 0.8])],
       "small": {"keys": [{"t": 0, "at": list(MID), "low": 6.4}, {"t": tw - 0.02, "at": list(MID), "low": 6.3}, {"t": round(s.len - 0.08, 3), "at": list(MID), "top": top17, "ease": "rise"}], "look": [[0, 0, -0.5], [tw, 0, 1]], "lids": [[0, 1]]}},
      "옆 아래에서 · 6번과 똑같은 그림", "셋이 함께 불면 거의 다 올라간다", blow=[blow(n, tw - 0.02, s.len + 0.1) for n in ("miso", "tali")])
 
@@ -607,7 +608,7 @@ for q in range(25):
 shot(21, [(21, 0, 3)], [(0, c18), (u[3] + 0.25, c18), (s.len, closer(c18, 1.3, tz=0.5))], [], {},
      {"az": 20, "sky": True, "big": dict(BIG, bump=True, move=[[0, 0, 0, 0], [home - 0.55, 0, 0, 0], [home + 0.05, 0, 0, -0.30], [s.len - 0.02, *pic(20, 0, -1.3, -1.25)], [s.len + 0.3, *pic(20, 0, -1.3, -1.25)]]),
       "small": {"keys": [low(0, 1.05)] + climb + [low(home + 0.36, 0.24, "smooth"), low(s.len, 0.23, "smooth")],
-                "sq": [[touch + 0.01, 0.20], [home + 0.04, 0.05]], "look": [[0, 0, -1], [touch + 0.10, 0, -1], [touch + 0.40, 0, 1]],
+                "sq": [[touch + 0.01, 0.20, "soft"], [home + 0.04, 0.05, "soft"]], "look": [[0, 0, -1], [touch + 0.10, 0, -1], [touch + 0.40, 0, 1]],
                 "lids": [[0, 1], [touch, 1], [touch + 0.09, 1.3], [touch + 0.6, 1.3], [touch + 0.85, 1.05], [home + 0.05, 1.05], [home + 0.15, 0.12], [9, 0.12]]},
       "balls": puff21},
      "18번과 똑같은 그림에서 천천히 멀어진다", "작은 바람이 톡! 그 힘으로 집까지 올라간다")
