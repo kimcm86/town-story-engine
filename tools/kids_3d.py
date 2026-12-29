@@ -1335,7 +1335,10 @@ def build(name):
         # design's head coordinates and gives them back moved; what it leaves alone stays point for point.
         Pd_ = (V - SH - HO) / hs + HO
         kb = body.shape_key_add(name=kn_)
-        kb.data.foreach_set("co", (V + hs * (fn_(Pd_) - Pd_)).ravel())
+        D_ = hs * (fn_(Pd_) - Pd_)
+        for _ in range((spec.get("key_smooth") or {}).get(kn_, 0)):      # the move evened out over the skin: in a pinched
+            D_ = 0.5 * D_ + 0.5 * nb_mean(D_, E, len(V))                 # crease (inside bomi's curled tip) neighbours went
+        kb.data.foreach_set("co", (V + D_).ravel())                      # different ways and the skin tore into nicks
         kb.slider_min, kb.slider_max = 0.0, 1.0
         kb.value = 0.0                            # (a new key is saved switched on; the film's engine only sets the keys it knows)
     if os.environ.get("K3D_JAW") and not hm:

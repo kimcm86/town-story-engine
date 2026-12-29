@@ -96,6 +96,17 @@ TALK = 14                   # face values from here on (core/lipsync.py): 5 talk
 SHAPES = {k: float(v) for k, v in (x.split("=") for x in os.environ.get("KIDS_SHAPE", "").split(",") if x)}
 
 
+def set_shape(kb, name, v):
+    """A model shape at value v (0..1). A shape with in-between keys name_a, name_b (bomi's "blow": the trunk a third
+    and two thirds of the way) goes through them in turn, so a curl opens along an arc and not straight across."""
+    if name not in kb:
+        return
+    steps = [kb[n] for n in (name + "_a", name + "_b") if n in kb] + [kb[name]]
+    u = max(0.0, min(1.0, v)) * len(steps)
+    for i, k in enumerate(steps):
+        k.value = max(0.0, 1.0 - abs(u - (i + 1))) if i < len(steps) - 1 else max(0.0, min(1.0, u - i))
+
+
 class FaceCtl:
     def __init__(self, name, obs, opts=None):
         self.name, self.obs = name, obs
@@ -157,8 +168,8 @@ class FaceCtl:
         if sh_ and "body" in self.obs and self.obs["body"].data.shape_keys:
             kb = self.obs["body"].data.shape_keys.key_blocks
             for kn_, val_ in sh_.items():
-                if kn_ in kb and kn_ not in SHAPES:
-                    kb[kn_].value = val_
+                if kn_ not in SHAPES:
+                    set_shape(kb, kn_, val_)
 
     def apply_values(self, v):
         up, lo, tilt, bz, brot = v[:5]
@@ -211,8 +222,7 @@ class FaceCtl:
         if "yawn" in kb:                            # a friend with a yawn mouth of its own (duru_rock): the "yawn" face turns it fully on
             kb["yawn"].value = max(0.0, min(1.0, v[6] / 0.9)) * max(0.0, min(1.0, v[9] / 0.35)) * max(0.0, 1.0 - v[5]) * (talk[10] if talk else 1.0)
         for kn_, val_ in SHAPES.items():            # stills and tests: KIDS_SHAPE (below)
-            if kn_ in kb:
-                kb[kn_].value = val_
+            set_shape(kb, kn_, val_)
         if self.teeth:                              # teeth grow in as the mouth opens, gone while it is shut
             t = max(0.0, min(1.0, ((1.0 - v[5]) + v[6] - 0.25) / 0.25))
             t = t * t * (3 - 2 * t)

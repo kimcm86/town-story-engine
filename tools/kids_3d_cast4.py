@@ -466,19 +466,18 @@ def bomi_trunk_paints(which, dark):
 
 
 def bomi_puff(P):
-    """The "puff" shape key: both cheeks fill with air (he blows through the trunk with a shut mouth)."""
+    """The "puff" shape key: both cheeks fill with a little air (he blows through the trunk with a shut mouth).
+    Sideways only: pushed forward, the far cheek stood in front of the mouth like a second nose (VP 2026-12-29)."""
     out = P.copy()
     for sx in (-1, 1):
-        d = P - np.array([sx * 0.86, 0.8, 2.98])
-        w = 0.1 * np.exp(-(d * d).sum(1) / (2 * 0.22 ** 2))
+        d = P - np.array([sx * 0.9, 0.62, 2.98])
+        w = 0.05 * np.exp(-(d * d).sum(1) / (2 * 0.22 ** 2))
         u = np.clip((3.2 - P[:, 2]) / 0.2, 0, 1)             # nothing under the eye rings: they do not move, and the
-        w = w * u * u * (3 - 2 * u)                          # cheek came through them as a row of stitches
-        n = P - np.array([0.0, 0.0, 3.3])
-        out += w[:, None] * n / (np.linalg.norm(n, axis=1, keepdims=True) + 1e-9)
+        out[:, 0] += sx * w * u * u * (3 - 2 * u)            # cheek came through them as a row of stitches
     return out
 
 
-def bomi_blow(which):
+def bomi_blow(which, amount=1.0):
     """The "blow" shape key (film 5: he blows the little cloud home): the trunk lifts and the curled tip straightens,
     so its end points up and forward. Every point keeps its place along and around the trunk; the root does not move."""
     pts = bomi_line(which, fine=6)            # (15 points: the skin creased across the trunk at every joint of the line)
@@ -487,8 +486,11 @@ def bomi_blow(which):
     L = S[-1]
     th0 = math.atan2(T[0][1], T[0][0])
     u = np.clip((S / L - 0.04) / 0.5, 0, 1)
-    th = th0 + (math.radians(BOMI_BLOW) - th0) * u * u * (3 - 2 * u)
-    th = th - math.radians(BOMI_DROOP) * (S / L) ** 2          # not a straight stick: the end leans forward a little
+    th1 = th0 + (math.radians(BOMI_BLOW) - th0) * u * u * (3 - 2 * u)
+    th1 = th1 - math.radians(BOMI_DROOP) * (S / L) ** 2        # not a straight stick: the end leans forward a little
+    th_rest = np.unwrap(np.arctan2(T[:, 1], T[:, 0]))
+    th = th_rest + amount * (th1 - th_rest)                    # (amount < 1: the in-between shapes blow_a, blow_b; the angle
+    #                                                            along the line is blended, so the trunk keeps its length)
     T2 = np.stack([np.cos(th), np.sin(th)], 1)
     yz2 = yz[0] + np.concatenate([[[0.0, 0.0]], np.cumsum(0.5 * (T2[1:] + T2[:-1]) * np.diff(S)[:, None], axis=0)])
     N2 = np.stack([-T2[:, 1], T2[:, 0]], 1)
@@ -569,7 +571,9 @@ def bomi():
                 eyes=dict(x=0.57, z=3.64, r=0.3, iris="#3D5FA8", lash="#2C3A66"),
                 brow=dict(col="#6F86BF"),
                 mouth=dict(z=2.8, W=0.25, H=0.1, D=0.26, curve=0.1, clean_chin=True, tongue_back=0.2),
-                rigid=rigid, garments=[shorts, tee], keys={} if trunk == "old" else {"blow": bomi_blow(trunk), "puff": bomi_puff})
+                rigid=rigid, garments=[shorts, tee], keys={} if trunk == "old" else {"blow_a": bomi_blow(trunk, 1 / 3), "blow_b": bomi_blow(trunk, 2 / 3),
+                                                "blow": bomi_blow(trunk), "puff": bomi_puff},
+                key_smooth={"blow_a": 8, "blow_b": 8, "blow": 8})
 
 
 def tavi():
