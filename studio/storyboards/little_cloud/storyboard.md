@@ -2,6 +2,8 @@
 
 VP: 92, PASS on 2026-12-29, with all the VP's fixes put in (`studio/reviews/vp/2026-12-29-little-cloud-storyboard.md`). Follows the approved `dialogue.md` (24 lines). 24 shots, about 49 s.
 
+**Rule: the cloud never blows.** It never practises blowing either. No balloon, plane, parachute or helping wind: only the friends' breath lifts it.
+
 **All times are estimates and get replaced.** They come from the word count, not from voices. When the real voices from branch `little_cloud` are ready, tie every action to its **word**, not to these seconds. "L7 plop" means the start of the word "plop" in line 7.
 
 # 1. Fixed for the whole film
@@ -247,14 +249,14 @@ Size = height of the friend against the height of the picture.
 - **Contact:** grass under his bending knees.
 - **Join:** she looks from him up to the sky.
 
-## Shot 24 · 44.8 to 49.2 s · line 24, the cloud's own "Pfff!"
+## Shot 24 · 44.8 to 49.2 s · line 24, the wave goodbye
 - **Camera:** starts on Pipo, az 5, 0.45, and pulls back smoothly to all four with sea, rainbow and the little cloud at the top, Pipo 0.27. The pull ends at "Bye-bye!".
 - **Where:** Pipo in front, seen between Bomi and Miso. The three stand behind her in a loose curve.
 - **During:** she works it out while speaking and laughs into "helps". On "Bye-bye!" she waves. The others wave too, with closed smiles.
-- **After:** the little cloud, tucked in among the big ones, puffs its cheeks. "Pfff!" One small round puff comes down. Her head feather flutters. She giggles. Hold 0.8 s.
+- **After:** the little cloud, tucked in among the big ones, smiles sleepily, mouth closed. Pipo is still waving and giggles. The music rings out. Hold 0.8 s.
 - **Listening:** all three friends look at Pipo, then up at the cloud.
-- **Contact:** only her feather and three blades of grass move.
-- **End:** the puff moves her feather and nothing falls on her. No tears, no clinging, nobody reaching after the cloud.
+- **Contact:** Pipo's feet stay planted while she waves. Nothing comes down from the cloud.
+- **End:** calm and happy. No tears, no clinging, nobody reaching after the cloud.
 
 # 3. Checks
 
@@ -289,10 +291,10 @@ Sizes in studs. Order = what the grey film needs first.
 | # | What | Needed for | Details |
 |---|---|---|---|
 | 1 | **Little cloud, normal** | almost all | about 2.8 wide, 1.9 high. Five to seven large smooth bumps, one soft tip on top. Real round volume, never flat like cut paper. Bluish white, so it shows on sky and on the set's clouds |
-| 2 | **Its faces** | all | eyes and a small mouth, no arms or legs. Asleep-tight, wide awake, wobbling mouth, looking up, looking to the side, worried, crying, nod, happy, cheeks full with a blowing mouth. Eyes must be able to look up and down |
+| 2 | **Its faces** | all | eyes and a small mouth, no arms or legs. Asleep-tight, wide awake, wobbling mouth, looking up, looking to the side, worried, crying, nod, happy, sleepy smile with a closed mouth (shot 24). **No blowing face.** Eyes must be able to look up and down |
 | 3 | **Its shapes, changing smoothly** | 1, 6 to 11, 18 | (a) covering Pipo: about 4 wide and **4.2 to 4.4 high**, so only her feet show, hollow, open at the feet, with two holes for her eyes. (b) sitting on a head. (c) hat: about 3.2 wide, 1.3 high, fits Bomi without touching his eyes. (d) beard: about 2.2 wide, **1.3 to 1.5 long**, ending at the middle of her tummy, tapering, hangs from Tali's chin with her mouth free. (e) stretched upward. Plus squash on landing. If it does not change smoothly, swap the shape at the moment it is squashed |
 | 4 | **Family of big clouds** | 4, 6, 17, 18, 21, 22, 24 | three or four, together about 14 wide, **no faces**. One low bump that reaches down for the gap. Must fold round the little one and bounce. Smooth undersides, they are seen close |
-| 5 | **Four breaths** | 6, 8, 11, 15, 17, 19 to 21, 24 | wide and slow, huge, one thin line, one small round puff (0.5 wide). The round puff is used twice: up from Pipo, down from the cloud |
+| 5 | **Four breaths** | 6, 8, 11, 15, 17, 19 to 21 | wide and slow, huge, one thin line, one small round puff (0.5 wide). The round puff comes only from Pipo, always upward in 20 and 21 |
 | 6 | **Blowing faces** | 6, 8, 11, 15 to 20 | Tali and Miso: cheeks full, then small round mouth. A redder, tired version for shot 19. Pipo: beak just open, small round cheeks. Bomi: cheeks full with closed mouth, because he blows through his trunk |
 | 7 | **Bomi's trunk puff** | 5, 6, 17, 19, 20 | trunk lifts, swells slightly from root to tip, tip points up. It must not cover eyes or mouth. **Waits for the CEO's decision on the trunk.** Do not make his blowing face or trunk move before that |
 | 8 | **Rain** | 11 to 13 | narrow, only as wide as Miso with her ears. Can start, thin out, end in one last drop. The finished `rain` effect fills the whole screen, so it cannot be used as it is. No drops in front of eyes or mouth |

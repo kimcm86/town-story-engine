@@ -2,6 +2,8 @@
 
 VP: 93, PASS on 2026-12-29, with the VP's changes in lines 2, 6 and 19 put in. Line 2's words were changed after that by the CEO (2026-12-29): "누가 하늘을 껐어?" is not natural Korean. 24 lines, 88 words, about 49 seconds (estimate, no voices made yet).
 
+**Rule: the cloud never blows.** It never practises blowing either. No balloon, plane, parachute or helping wind: only the friends' breath lifts it.
+
 **The story:** A little cloud drops on Pipo. Its family is far too high, so the friends blow it up, and each one gets the cloud back in a sillier place. Pipo thinks her puff is too little. Then three big puffs stop one hand short, and a tiny puff is exactly what is missing.
 
 **The five voices**
@@ -43,9 +45,9 @@ The little cloud has no words, only a face and tiny sounds.
 | 21 | Narrator | Up, up, up... home! | In the gap: Pipo's breath and "Pfff!". Hushed, climbing. "Home" is warm and long. No plop this time. Pause before: 0.95 s. | The tiny puff closes the one-hand gap. The big clouds fold round the little one, and all of them bounce. | 위로, 위로, 위로... 집이다! | 38.8 |
 | 22 | Tali | Ooh! A rainbow! | Her boom is back, full of wonder. Stress **rainbow**. Pause before: 0.35 s. | The widest picture. Four friends on the hill, small and spread out. A rainbow stands far away over the sea. | 우아! 무지개다! | 40.9 |
 | 23 | Bomi | We needed you, Pipo. | Quiet, warm, steady. For once no "um". Stress **you**. Pause before: 0.30 s. | Bomi bends down to Pipo's height. She looks at her toes, then smiles. | 네가 꼭 필요했어, 피포. | 42.5 |
-| 24 | Pipo | So even a tiny puff helps! Bye-bye! | Works it out as she says it, more and more pleased. Stress **tiny**. "Bye-bye!" is light and happy, called up to the sky. Pause before: 0.20 s. | Pipo looks up and waves. Then the little cloud sends down its own tiny "Pfff!" and her head feather flutters. She giggles. Hold on all four and the rainbow. | 작은 입김도 도움이 되네! 안녕! | 44.5 |
+| 24 | Pipo | So even a tiny puff helps! Bye-bye! | Works it out as she says it, more and more pleased. Stress **tiny**. "Bye-bye!" is light and happy, called up to the sky. Pause before: 0.20 s. | Pipo looks up and waves. The little cloud smiles sleepily among its family. She giggles, the music rings out. Hold on all four and the rainbow. | 작은 입김도 도움이 되네! 안녕! | 44.5 |
 
-**How the time is counted:** 2.3 words a second, 0.45 s for a one-word line, 0.45 s extra for the gasps in line 19, plus the pauses. "Pause before" is the silence before the line, and the blowing happens inside it. The last word ends at 47.5 s, then 1.3 s for the cloud's puff and Pipo's giggle: **48.8 s**.
+**How the time is counted:** 2.3 words a second, 0.45 s for a one-word line, 0.45 s extra for the gasps in line 19, plus the pauses. "Pause before" is the silence before the line, and the blowing happens inside it. The last word ends at 47.5 s, then 1.3 s for the cloud's sleepy smile, Pipo's giggle and the end of the music: **48.8 s**.
 
 **If the real voices run long:** film 4 was guessed at 45 s and came out at 51 s. Up to 55 s is accepted. Cut line 12 first, then line 10 ("My turn!"), then the "So" in line 24. Keep line 16 ("Pipo?"): with sound only, line 17 makes no sense without it. Do not shorten the pauses before lines 14, 17 and 19, because the jokes and the feeling sit there.
 
@@ -91,7 +93,7 @@ Not in the captions. If the voice tool makes one sound odd, keep the face and dr
 | 37.9 | Pipo | quick breath in, then "Pfff!" The clearest sound in the film |
 | 40.2 | clouds | a soft, happy "mmm" as they fold together |
 | 40.6 | Pipo | a short "oh!" as the rainbow shows |
-| 47.6 | cloud | its own tiny "Pfff!" from high up. The last story sound |
+| 47.6 | music | the last notes ring out while the little cloud smiles sleepily. The cloud makes no sound |
 | 48.0 | Pipo | delighted giggle to the end |
 
 # 4. Words a 3-year-old may not know
@@ -118,7 +120,7 @@ Not in the captions. If the voice tool makes one sound odd, keep the face and dr
 | Miso's turn: rain on her alone, no picture three times | Yes, lines 13 to 15. Seen from the side, from below, then from above |
 | Pipo steps back: "My puff is too little" | Yes, line 17, the approved words |
 | Three puffs stop one hand short, tiny puff closes it, and we see why | Yes, lines 18 to 21. The gap is on screen and the cloud starts to sink before she helps |
-| Last picture: four on the hill, rainbow over the far sea, cloud's "Pfff!" moves Pipo's feather | Yes, lines 22 to 24 |
+| Last picture: four on the hill, rainbow over the far sea | Yes, lines 22 to 24. The cloud's own "Pfff!" was taken out on 2026-12-29: it only smiles sleepily |
 | No "Little Cloud" in the title | Yes. No spoken line has the phrase either |
 | No sheep, plane or rabbit cloud | Yes. Only a hat and a beard. The beard should not look like a sheep's wool |
 | Compare with Oggy Oggy before the storyboard | **Open.** The copyright team read summaries only. A person still has to watch it |
@@ -133,12 +135,12 @@ Not in the captions. If the voice tool makes one sound odd, keep the face and dr
 | Nobody nurses it, keeps it or takes it home | Yes |
 | It cries because it can't get up; it follows nobody; nobody chases it away | Yes, line 15 "Too high, huh?" It goes straight up and drops straight down on whoever stands under it |
 | The rainbow is wide over the sea, not a gift | Yes. Nobody says the clouds made it, and it touches no one |
-| Short, happy goodbye, ending on the cloud's "Pfff!" | Yes. One "Bye-bye!", no tears |
+| Short, happy goodbye | Yes. One "Bye-bye!", no tears. It no longer ends on the cloud's "Pfff!" (see the rule at the top) |
 | Finished script goes back to the copyright team | **To do** |
 
 **The studio's rules**
 - One complete story, no counting-in or fixed opening. The narrator has 9 words. "Up, up, up" is also visible, but it stays because children can say it along, and because "plop, plop, home" carries the change.
-- A joke or surprise at about 1, 3, 8, 14, 16, 19, 24, 31 (petal), 34, 36, 41 and 48 s. The longest wait is about 7 s, in the quiet part with Miso and Pipo.
+- A joke or surprise at about 1, 3, 8, 14, 16, 19, 24, 31 (petal), 34, 36 and 41 s, then a calm end. The longest wait is about 7 s, in the quiet part with Miso and Pipo.
 - Nobody laughs at Pipo for being small, at Bomi for being big, or at a friend's body.
 
 **Not checked:** I have not heard any of this. The times are arithmetic. The blows have about 1 second each, so the grey film must show whether the climb and the one-hand gap can be read that fast.
