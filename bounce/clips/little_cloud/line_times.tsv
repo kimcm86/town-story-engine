@@ -1,0 +1,26 @@
+id	who	start_s	length_s	end_s	pause_before_s	dB	take	words
+01	narrator	0.15	0.49	0.64	0.15	-19	nar/01.wav	Plop!
+02	pipo	0.89	3.00	3.89	0.25	-20	mix/02_pipo_21.wav	W-what happened? Is it night already?
+03	tali	3.79	1.92	5.70	-0.10	-16	mix/03_tali_11.wav	Pipo! That's a cloud!
+04	pipo	6.30	1.61	7.91	0.60	-24	mix/04_pipo_43.wav	Oh... is that your family?
+05	tali	8.06	1.61	9.67	0.15	-20	mix/05_tali_21.wav	That's SO high!
+06	bomi	9.97	2.06	12.04	0.30	-23	mix/06_bomi_21.wav	Um... can we blow you home?
+07	narrator	12.69	1.72	14.40	0.65	-20	nar/07.wav	Up, up, up... plop!
+08	miso	14.70	1.09	15.79	0.30	-22	mix/08_miso_42.wav	Nice hat, Bomi.
+09	bomi	16.04	1.14	17.18	0.25	-26	mix/09_bomi_21.wav	Oh... thank you.
+10	tali	17.18	0.84	18.03	0.00	-17	mix/10_tali_32.wav	My turn!
+11	tali	18.98	1.61	20.59	0.95	-16	mix/11_tali_12.wav	Look! I'm a grandpa!
+12	pipo	20.49	1.67	22.16	-0.10	-18	mix/12_pipo_22.wav	Hi, Grandpa Tali!
+13	miso	22.41	0.63	23.04	0.25	-21	mix/13_miso_62.wav	Easy.
+14	miso	24.14	1.91	26.05	1.10	-22	mix/14_miso_52.wav	It's raining. Only on me.
+15	miso	26.45	1.24	27.69	0.40	-24	mix/15_miso_11.wav	Too high, huh?
+16	tali	28.04	0.65	28.69	0.35	-22	mix/16_tali_11.wav	Pipo?
+17	pipo	29.09	1.65	30.74	0.40	-25	mix/17_pipo_62.wav	My puff is too little.
+18	bomi	31.09	1.34	32.44	0.35	-22	mix/18_bomi_32.wav	Maybe... all together?
+19	tali	33.64	2.73	36.37	1.20	-22	mix/19_tali_32.wav	Almost... one... tiny... puff!
+20	pipo	36.32	1.97	38.29	-0.05	-18	mix/20_pipo_22.wav	Tiny? I've got tiny!
+21	narrator	39.24	1.56	40.80	0.95	-22	nar/21.wav	Up, up, up... home!
+22	tali	41.15	1.84	42.98	0.35	-16	mix/22_tali_31.wav	Ooh! A rainbow!
+23	bomi	43.28	1.27	44.55	0.30	-23	mix/23_bomi_22.wav	We needed you, Pipo.
+24	pipo	44.75	2.68	47.43	0.20	-19	mix/24_pipo_62.wav	So even a tiny puff helps! Bye-bye!
+whole track		0.00	48.73
