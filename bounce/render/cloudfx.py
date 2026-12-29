@@ -1,27 +1,24 @@
 """FILM 5 "Pipo's Tiny Puff": draws what moves/cloudplay.py put into the bake (data["cloud5"]). Runs inside Blender.
 
-STAND-INS for the grey film: round lumps for the clouds, two dots for the little cloud's eyes (no face, no colour yet), balls for the breaths,
-sticks for the rain, a half ring for the rainbow. The real little cloud comes from branch little_cloud_props: it needs the same numbers a frame
-("small": place, turn (quaternion), width, height, depth, how much a beard, look right, look up, lids)."""
+The clouds are the real plain shapes (cloudmesh.py, cloudshape.py). STAND-INS still: two dots for the little cloud's eyes (no face, no colour yet),
+balls for the breaths, sticks for the rain, a half ring for the rainbow, two white plugs that close the eye holes until Pipo peeps out."""
 import math
 import os
 import random
 import sys
 
 import bpy
+import numpy as np
 
 B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(B, "scenes"))
 import little_cloud_layout as L  # noqa: E402
+import cloudmesh as CM  # noqa: E402
+import cloudshape as CS  # noqa: E402
 
 COL = dict(cloud=(1.0, 1.0, 1.0), big=(0.88, 0.91, 0.96), breath=(1.0, 1.0, 1.0), rain=(0.35, 0.52, 0.80), bow=(0.80, 0.62, 0.72), deep=(0.07, 0.20, 0.55),
            tulip=(0.85, 0.45, 0.55), stem=(0.45, 0.62, 0.45), dot=(0.10, 0.12, 0.18), white=(0.97, 0.97, 0.95), shade=(0.15, 0.22, 0.20), drop=(0.35, 0.52, 0.80), petal=(0.85, 0.45, 0.55))
 ALPHA = dict(breath=0.42, shade=0.35)
-# lumps (x, y ahead, z, radius) of a cloud 2.8 wide, 1.9 high; the same six as a beard: a wide top, one round end
-SMALL = [(0, 0, 0.10, 0.85), (-0.72, 0.05, -0.25, 0.68), (0.72, 0.05, -0.25, 0.68), (-0.35, 0.35, -0.35, 0.60), (0.38, 0.35, -0.35, 0.60), (0, -0.4, -0.2, 0.70)]
-BEARD = [(0, 0.05, 0.08, 0.86), (-0.80, -0.05, 0.26, 0.60), (0.80, -0.05, 0.26, 0.60), (-0.42, 0.10, -0.08, 0.60), (0.42, 0.10, -0.08, 0.60), (0, 0.10, -0.42, 0.55)]
-BIG = [(-5.2, 0, 1.7, 1.7), (-3.0, 0.6, 2.4, 2.4), (0.0, 0, 2.9, 2.9), (3.1, 0.5, 2.3, 2.3), (5.3, 0, 1.6, 1.6), (-1.6, -0.8, 4.2, 2.4), (1.8, -0.8, 4.3, 2.3)]
-BUMP = [(0, 0, 1.5, 1.5), (-2.3, 0, 3.0, 2.0), (2.3, 0, 3.1, 2.0), (0, -0.5, 3.6, 2.6)]
 MAT = {}
 
 
@@ -40,6 +37,8 @@ def grey():
     for k, m in MAT.items():
         m.diffuse_color = COL[k] + (ALPHA.get(k, 1.0),)
     for m in bpy.data.materials:
+        if m.get("plain"):
+            m.diffuse_color = tuple(m["plain"])
         if "sky" in m.name.lower():
             m.diffuse_color = (0.42, 0.62, 0.84, 1.0)
     bpy.context.scene.world.color = (0.42, 0.62, 0.84)
@@ -98,41 +97,38 @@ def apply(data, rigs):
     turned = lambda x, y: (x * math.cos(a) - y * math.sin(a), x * math.sin(a) + y * math.cos(a))      # noqa: E731
     keyed = []
     if fr and "small" in fr[0]:
-        e = bpy.data.objects.new("lc5_small", None)
-        bpy.context.scene.collection.objects.link(e)
-        e.parent = root
-        lumps = [_ball("lc5_lump", "cloud", e) for _ in SMALL]
-        dots = [_ball("lc5_dot", "dot", root, 12, 8) for _ in (0, 1)]
-        keyed += [e] + lumps + dots
-        last = None
         from mathutils import Quaternion, Vector
+        e = CM.little(root)
+        dots = [_ball("lc5_dot", "dot", root, 12, 8) for _ in (0, 1)]
+        keyed += [e] + dots
+        base, *more = [np.array([v.co for v in kb.data]) for kb in e.data.shape_keys.key_blocks]      # normal, then CM.KEYS
+        last = was = None
         for i, f in enumerate(fr):
-            x, y, z, qw, qx, qy, qz, w, h, d, bd, ls, lu, lid = f["small"]
-            q = Quaternion((qw, qx, qy, qz))
+            f = f["small"]
+            q = Quaternion(f["q"])
             if last and last.dot(q) < 0:
                 q.negate()
             last = q
-            k = (w / 2.8, d / 2.8, h / 1.9)
-            _key(e, i + 1, (x, y, z), k, q)
-            if i == 0 or fr[i - 1]["small"][10] != bd:
-                for o, p0, p1 in zip(lumps, SMALL, BEARD):
-                    v = [m + (n - m) * bd for m, n in zip(p0, p1)]
-                    _key(o, i + 1, v[:3], (v[3],) * 3)
-            big_ = min(k[0], 1.25)
-            for sd, o in zip((-1, 1), dots):                     # round dots, not stretched with the cloud, on its front
-                px, pz = (0.36 * sd - 0.16 * ls) * k[0], (0.02 + 0.16 * lu) * k[2]
-                fy = max((n * k[1] + r * k[1] * math.sqrt(max(0.0, 1 - ((px / k[0] - m) / r) ** 2 - ((pz / k[2] - o_) / r) ** 2)) for m, n, o_, r in
-                          ([[s0 + (s1 - s0) * bd for s0, s1 in zip(p0, p1)] for p0, p1 in zip(SMALL, BEARD)]) if ((px / k[0] - m) / r) ** 2 + ((pz / k[2] - o_) / r) ** 2 < 1), default=0.8 * k[1])
-                v = q @ Vector((px, fy, pz)) + Vector((x, y, z))
-                _key(o, i + 1, v, (0.13 * big_, 0.07, (0.02 + 0.15 * lid) * big_) if lid > 0.01 else (0.001,) * 3, q)
+            _key(e, i + 1, f["at"], f["sc"], q)
+            if f["w"] != was or i == len(fr) - 1 or fr[i + 1]["small"]["w"] != f["w"]:
+                CM.pose(e, i + 1, dict(zip(CM.KEYS, f["w"])))
+            was = f["w"]
+            P = (base + sum(w * (m - base) for w, m in zip(f["w"], more) if w)) if any(f["w"]) else base
+            sc, (ls, lu) = f["sc"], f["look"]
+            z0, z1 = P[:, 2].min(), P[:, 2].max()
+            wd = np.ptp(P[:, 0])
+            for sd, o in zip((-1, 1), dots):                     # round dots on its front, not stretched with it
+                px, pz = (0.13 * sd - 0.057 * ls) * wd, z0 + (0.46 + 0.085 * lu) * (z1 - z0)
+                near = np.hypot(P[:, 0] - px, P[:, 2] - pz) < 0.16
+                fy = P[near, 1].max() if near.any() else P[:, 1].max()
+                _key(o, i + 1, q @ Vector((px * sc[0], fy * sc[1], pz * sc[2])) + Vector(f["at"]), (0.13, 0.07, 0.02 + 0.15 * f["lid"]) if f["lid"] > 0.01 else (0.001,) * 3, q)
     if fr and "big" in fr[0]:
         e = bpy.data.objects.new("lc5_big", None)
         bpy.context.scene.collection.objects.link(e)
         e.parent = root
         e.rotation_euler = (0, 0, a)
-        for x, y, z, r in (BUMP if c["bump"] else BIG):
-            o = _ball("lc5_bigball", "big", e, 32, 20)
-            o.location, o.scale = (x, y, z), (r,) * 3
+        for o in CM.big(e):
+            o.location = (-CS.LOW[0], -CS.LOW[1], 0) if c["bump"] else (0, 0, 0)      # shots 18 and 21: the low lobe hangs over the little one
         for i, f in enumerate(fr):
             _key(e, i + 1, f["big"])
         keyed.append(e)
@@ -165,14 +161,14 @@ def apply(data, rigs):
                 on = f["rain"] > rank * 0.98
                 _key(o, i + 1, (mx + dx, my + dy, top - 0.4 - u * (top - 0.4 - low)) if on else (0, 0, -40), (1, 1, 1 if on else 0.001))
     if fr and "peep" in fr[0]:
-        ob = [(_ball("lc5_eye", "white", root, 16, 10), _ball("lc5_pupil", "dot", root, 12, 8)) for _ in (0, 1)]
+        ob = [_ball("lc5_plug", "cloud", root, 24, 14) for _ in (0, 1)]                   # the eye holes are shut till he peeps out: his own eyes show in them
         from mathutils import Quaternion, Vector
+        front = [CS.shape(np.array([v / np.linalg.norm(v)]), "cover")[0] for v in (np.array([x, 1.35, z - 2.4]) for x, z in CS.EYES)]
         for i, f in enumerate(fr):
-            q, op, rt = Quaternion(f["peep"][2]), f["peep"][3], f["peep"][4]
-            for (w, p), at in zip(ob, f["peep"][:2]):
-                _key(w, i + 1, at, (0.36 * min(1, 9 * op) + 0.001, 0.16 * min(1, 9 * op) + 0.001, max(0.001, 0.42 * op)), q)
-                _key(p, i + 1, Vector(at) + q @ Vector((-0.16 * rt, 0.12, 0)), (0.19 * min(1, 9 * op) + 0.001, 0.08 * min(1, 9 * op) + 0.001, max(0.001, 0.24 * op)), q)
-        keyed += [o for t in ob for o in t]
+            q, op = Quaternion(f["peep"][2]), f["peep"][3]
+            for o, at, p in zip(ob, f["peep"][:2], front):
+                _key(o, i + 1, Vector(at) + q @ Vector((0, p[1] - 0.12, 0)), (max(0.001, 0.44 * (1 - op)),) * 3, q)
+        keyed += ob
     if fr and "shade" in fr[0]:
         o = _mesh("lc5_shade", [(math.cos(q * math.pi / 16), math.sin(q * math.pi / 16), 0.05) for q in range(32)], [tuple(range(32))], "shade", root)
         for i, f in enumerate(fr):

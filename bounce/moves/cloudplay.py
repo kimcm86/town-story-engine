@@ -8,9 +8,9 @@ All places are studs from the hilltop (scenes/little_cloud_layout.py): x, y, and
   "small": {
      "keys": [{"t": 0, "on": "pipo", "kind": "sit"},                         sits on that friend and follows the head
               {"t": 1.2, "at": [1.0, 0.6], "top": 7.5, "ease": "rise"}, ...],   or hangs at a place ("top" | "low" edge)
-                kind: normal cover sit hat beard (scenes/little_cloud_layout.py SIZE, ON); "size": [w, h] instead;
+                kind: normal tiptoe cover sit hat beard (render/cloudshape.py; places: AT); "size": [w, h] stretches it;
                 "ease" = how it gets to this key: smooth | rise (fast, then slow) | fall (slow, then fast) | line;
-                "d": [x, y, z] moved by so much
+                "d": [x, y, z] moved by so much;  "off": the same in the friend's own directions (right, ahead, up)
      "sq":  [[t, amount], ...]              a landing: flat, up again, still (amount 0.3 = a third flatter)
      "swell": [[t, amount], ...]            one soft swell and back
      "shake": [[t0, t1, amount], ...]       trembles;  "bob": 0.06  hangs softly in the air
@@ -38,9 +38,11 @@ for _p in ("core", "scenes"):
 import anim  # noqa: E402
 import little_cloud_layout as L  # noqa: E402
 
-SIZE = {k: (w, h, 1.9 * 2.8 if k == "cover" else w) for k, (w, h) in L.SIZE.items()}      # wide, high, deep
-SIZE["beard"] = (1.75, 1.4, 1.5)            # VP: top 3/4 of her face wide (the taper is in the lumps)
-ON = dict(L.ON)
+KINDS = ("sit", "hat", "beard", "tiptoe", "cover")      # the shapes besides the normal one (render/cloudmesh.py KEYS)
+SIZE = dict(normal=(2.75, 1.94), tiptoe=(2.61, 2.13), sit=(2.75, 1.56), hat=(3.17, 1.36), beard=(1.72, 1.47), cover=(4.24, 4.25))      # wide, high
+# on a friend: height of the origin over the feet (the underside; a beard hangs from it), how far ahead (know-how/little-cloud-shapes.md)
+AT = dict(cover=(0.15, 0.10), beard=(3.70, 1.00), pipo=(3.85, 0.10), bomi=(4.62, 0.25), tali=(4.75, 0.15), miso=(4.4, 0.10))
+SWITCH = 0.125                              # the cover comes and goes in 3 pictures: a half-way cover tears
 LIFE = dict(wide=0.38, huge=0.26, thin=0.30, round=0.4)
 BALL = dict(wide=(0.20, 0.9), huge=(0.22, 1.1), thin=(0.13, 0.16), round=(0.25, 0.25))      # radius at the mouth, at the end
 RATE = dict(wide=1, huge=3, thin=2, round=1)
@@ -115,47 +117,63 @@ class Small:
         self.shake = [(at(a), at(b), v) for a, b, v in cfg.get("shake", [])]
 
     def state(self, k, t):
-        """where key k has the cloud at time t: middle, size, turn, how much a beard"""
+        """where key k has the cloud at time t: origin, stretch (wide, high), turn, weights of KINDS"""
         kind = k.get("kind", "normal")
-        size = np.array(SIZE[kind] if "size" not in k else tuple(k["size"]) + (k["size"][0],), float)
+        w = np.array([float(n == kind) for n in KINDS])
+        wide, high = SIZE[kind]
+        sc = np.ones(2)
+        if "size" in k:
+            if kind == "normal" and k["size"][1] > high:            # taller than itself: on tiptoe
+                w[3] = min(1.0, (k["size"][1] - high) / 0.19)
+                wide, high = wide - 0.14 * w[3], high + 0.19 * w[3]
+            sc = np.array([k["size"][0] / wide, k["size"][1] / high])
         d = np.array(k.get("d", (0, 0, 0)), float)
         if "on" in k:
             q, at = head(self.ac[k["on"]], max(0.0, t - self.c.get("lag", 0.05)))
-            low, fwd = ON.get(kind, ON["sit"])
-            if kind == "beard":
-                low, fwd = 3.7 - size[1], 1.15
-            return at((0.0, fwd, low + size[1] / 2)) + d, size, quat(q), float(kind == "beard")
+            low, fwd = AT.get(kind) or AT[k["on"]]
+            lx, ly, lz = k.get("off", (0, 0, 0))
+            return at((lx, fwd + ly, low + lz)) + d, sc, quat(q), w
         x, y = k["at"]
-        z = k["top"] - size[1] / 2 if "top" in k else k["low"] + size[1] / 2
-        return np.array([x, y, z]) + d, size, quat(rz(self.az)), 0.0
+        z = k["top"] - high * sc[1] if "top" in k else k["low"]
+        return np.array([x, y, z]) + d, sc, quat(rz(self.az)), w
 
     def __call__(self, t):
-        a = [k for k in self.keys if k["t"] <= t + 1e-6][-1:] or self.keys[:1]
-        a = a[0]
-        p, s, q, bd = self.state(a, t)
+        """-> middle, (wide, high) as seen, turn, origin, stretch (x, y, z), weights"""
+        a = ([k for k in self.keys if k["t"] <= t + 1e-6][-1:] or self.keys[:1])[0]
+        p, s, q, w = self.state(a, t)
         nx = [k for k in self.keys if k["t"] > max(t, a["t"]) + 1e-6][:1]
         if nx and t > a["t"]:
             b = nx[0]
-            u = EASE[b.get("ease", "smooth")]((t - a["t"]) / (b["t"] - a["t"]))
-            p2, s2, q2, b2 = self.state(b, t)
-            p, s, q, bd = p + (p2 - p) * u, s + (s2 - s) * u, mix(q, q2, u), bd + (b2 - bd) * u
+            span = b["t"] - a["t"]
+            u = EASE[b.get("ease", "smooth")]((t - a["t"]) / span)
+            p2, s2, q2, w2 = self.state(b, t)
+            v = u if (a.get("kind") == "cover") == (b.get("kind") == "cover") else min(1.0, (t - a["t"]) / min(SWITCH, span))
+            p, s, q, w = p + (p2 - p) * u, s + (s2 - s) * u, mix(q, q2, u), w + (w2 - w) * v
         f = 0.0
         for t0, v in self.sq:                                # flat at once, a little too tall, still
             if t >= t0:
                 f += v * math.exp(-6.5 * (t - t0)) * math.cos(2 * math.pi * 2.6 * (t - t0)) * min(1.0, (t - t0) / 0.045 + 0.35)
         for t0, v in self.swell:
             f -= v * math.sin(math.pi * max(0.0, min(1.0, (t - t0) / 0.24)))
-        low = p[2] - s[2 - 1] / 2                                # a flat cloud keeps its lower edge where it is
-        s = s * np.array([1 + 0.55 * f, max(0.35, 1 - f), 1 + 0.55 * f])
-        if a.get("on") or (nx and nx[0].get("on")):
-            p = np.array([p[0], p[1], low + s[1] / 2]) if f else p
+        sc = np.array([s[0] * (1 + 0.55 * f), s[0] * (1 + 0.55 * f), s[1] * max(0.35, 1 - f)])      # round its origin: the underside stays where it is
         for t0, t1, v in self.shake:
             if t0 < t < t1:
                 g = _s((t - t0) / 0.12) * _s((t1 - t) / 0.12) * v
                 p = p + rz(self.az) @ np.array([g * math.sin(2 * math.pi * 7 * t), 0, 0.3 * g * math.sin(2 * math.pi * 9 * t)])
         if self.c.get("bob") and "on" not in a:
             p = p + np.array([0, 0, self.c["bob"] * math.sin(2 * math.pi * 0.55 * t)])
-        return p, s, q, bd
+        r = 1 - float(w.sum())
+        wide, high = (r * SIZE["normal"][i] + sum(w[j] * SIZE[k][i] for j, k in enumerate(KINDS)) for i in (0, 1))
+        half = 0.5 * (r * SIZE["normal"][1] + sum(w[j] * SIZE[k][1] * (-1 if k == "beard" else 1) for j, k in enumerate(KINDS)))
+        M = turn_of(q)
+        return p + M @ np.array([0, 0, half * sc[2]]), np.array([wide * sc[0], high * sc[2]]), q, p, sc, w
+
+
+def turn_of(q):
+    """(w, x, y, z) -> matrix"""
+    w, x, y, z = q
+    return np.array([[1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)], [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
+                     [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]])
 
 
 def stage(cfg, S, actors, at):
@@ -195,7 +213,7 @@ def stage(cfg, S, actors, at):
                     out.append(("breath", t, life, (lambda tt, q=p: q), (lambda tt, q=p, w=to, k=reach: q + (w(tt) - q) * k), *BALL[kd]))
         for n, (t, m) in enumerate(cfg.get("fluff", [])):
             t, r = at(t), random.Random(n + 50)
-            c, s, _q, _b = small(t)
+            c, s = small(t)[:2]
             for i in range(m):
                 sd = 1 if i % 2 else -1
                 p = c + rz(az) @ np.array([sd * s[0] * 0.5, 0.3, -0.25 * s[1]])
@@ -214,8 +232,8 @@ def stage(cfg, S, actors, at):
             t = i / fps
             f = {}
             if small:
-                p, s, q, bd = small(t)
-                f["small"] = r4(p) + r4(q) + r4(s) + [round(bd, 3)] + r4(small.look(t)) + r4(small.lids(t))
+                c_, _s2, q, p, sc, w_ = small(t)
+                f["small"] = dict(at=r4(p), q=r4(q), sc=r4(sc), w=r4(w_), look=r4(small.look(t)), lid=round(small.lids(t)[0], 4), mid=r4(c_))
             if big:
                 f["big"] = r4([big["at"][0] + big_way(t)[0], big["at"][1] + big_way(t)[1], big["low"] + big_way(t)[2]])
             f["puffs"] = []
@@ -236,7 +254,7 @@ def stage(cfg, S, actors, at):
                 v = peep_way(t)
                 a = actors[peep["who"]]
                 q, w = head(a, t)
-                f["peep"] = [r4(w((sd * 0.62, 2.35, 3.0))) for sd in (-1, 1)] + [r4(quat(q)), round(v[0], 3), round(v[1], 3)]
+                f["peep"] = [r4(w((sd * 0.50, 0.0, 3.45))) for sd in (-1, 1)] + [r4(quat(q)), round(v[0], 3), round(v[1], 3)]
             if shade:
                 x, y, rr = shade(t)
                 f["shade"] = r4([x, y, L.ground(x, y), rr])
