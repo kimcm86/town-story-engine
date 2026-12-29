@@ -416,11 +416,12 @@ BOMI_BLOW = 58.0         # the "blow" shape: the trunk points this far above lev
 BOMI_DROOP = 20.0        # ... and its end leans this much forward again (slightly curved, not a stick)
 
 
-def bomi_line(which):
-    """The trunk's middle line as points (y, z, radius): a Catmull-Rom curve through the table's points."""
+def bomi_line(which, fine=1):
+    """The trunk's middle line as points (y, z, radius): a Catmull-Rom curve through the table's points
+    (fine: that many times more points, for the blow shape)."""
     c = np.array(BOMI_TRUNKS[which], float)
     c = np.vstack([2 * c[0] - c[1], c, 2 * c[-1] - c[-2]])
-    segs, n = len(c) - 3, 2 * len(c) - 5
+    segs, n = len(c) - 3, (2 * len(c) - 5) * fine
     pts = []
     for t in np.linspace(0, segs, n + 1):
         i = min(int(t), segs - 1)
@@ -457,9 +458,9 @@ def bomi_trunk_paints(which, dark):
         t = np.array([np.interp(s, S, T[:, k]) for k in range(2)])
         n = np.array([-t[1], t[0]])
         tilt = math.degrees(math.atan2(t[1], t[0]))               # the thin side of the patch lies along the trunk
-        out.append(paint((0, y + n[0] * r * 0.8, z + n[1] * r * 0.8), (r * 0.95, 0.017, r * 0.55), dark, 0.03, 0.42, rot=(tilt, 0, 0), head=True))
+        out.append(paint((0, y + n[0] * r * 0.8, z + n[1] * r * 0.8), (r * 0.95, 0.03, r * 0.55), dark, 0.045, 0.34, rot=(tilt, 0, 0), head=True))      # (thinner than the mesh: they broke up into dashes when the trunk stretched)
     e, te = pts[-1], T[-1]
-    out.append(paint((0, e[0], e[1]), (0.19, 0.19, 0.19), dark, 0.1, 0.5, head=True))          # (0.3: from the front the tip was still one lump with the root)
+    out.append(paint((0, e[0], e[1]), (0.19, 0.19, 0.19), dark, 0.1, 0.65, head=True))          # (0.3: from the front the tip was still one lump with the root)
     out.append(paint((0, e[0] + te[0] * e[2] * 0.95, e[1] + te[1] * e[2] * 0.95), (0.062, 0.062, 0.062), "#5871B0", 0.025, 0.9, head=True))
     return out
 
@@ -468,8 +469,10 @@ def bomi_puff(P):
     """The "puff" shape key: both cheeks fill with air (he blows through the trunk with a shut mouth)."""
     out = P.copy()
     for sx in (-1, 1):
-        d = P - np.array([sx * 0.84, 0.8, 3.1])
-        w = 0.1 * np.exp(-(d * d).sum(1) / (2 * 0.24 ** 2))
+        d = P - np.array([sx * 0.86, 0.8, 2.98])
+        w = 0.1 * np.exp(-(d * d).sum(1) / (2 * 0.22 ** 2))
+        u = np.clip((3.2 - P[:, 2]) / 0.2, 0, 1)             # nothing under the eye rings: they do not move, and the
+        w = w * u * u * (3 - 2 * u)                          # cheek came through them as a row of stitches
         n = P - np.array([0.0, 0.0, 3.3])
         out += w[:, None] * n / (np.linalg.norm(n, axis=1, keepdims=True) + 1e-9)
     return out
@@ -478,7 +481,7 @@ def bomi_puff(P):
 def bomi_blow(which):
     """The "blow" shape key (film 5: he blows the little cloud home): the trunk lifts and the curled tip straightens,
     so its end points up and forward. Every point keeps its place along and around the trunk; the root does not move."""
-    pts = bomi_line(which)
+    pts = bomi_line(which, fine=6)            # (15 points: the skin creased across the trunk at every joint of the line)
     yz, R = pts[:, :2], pts[:, 2]
     S, T, N = bomi_frames(yz)
     L = S[-1]
