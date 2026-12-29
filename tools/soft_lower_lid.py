@@ -18,6 +18,9 @@ import sys
 import bpy
 import numpy as np
 
+LID_ANGLES = (-75.0, -60.0, -48.0, -40.0, -32.0, -24.0, -16.0, -8.0, 0.0, 10.0)
+
+
 def _world(ob):
     """Points, point normals and point colours of a mesh, in the world."""
     M = np.array(ob.matrix_world)
@@ -32,13 +35,42 @@ def _world(ob):
     np.add.at(n, li, ln.reshape(-1, 3))
     n = n @ M[:3, :3].T
     n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-12
-    c = None
-    ca = me.color_attributes.get("Col")
-    if ca is not None and ca.domain == "POINT":
-        c = np.zeros(len(me.vertices) * 4)
-        ca.data.foreach_get("color", c)
-        c = c.reshape(-1, 4)
+    c = _get_col(me)
     return co.reshape(-1, 3) @ M[:3, :3].T + M[:3, 3], n, c
+
+
+def _col_attr(me):
+    ca = me.color_attributes.get("Col")
+    if ca is None and len(me.color_attributes):
+        ca = me.color_attributes[0]
+    return ca
+
+
+def _get_col(me):
+    """The paint of a mesh, one colour for each point (whether it is kept by point or by face corner)."""
+    ca = _col_attr(me)
+    if ca is None:
+        return None
+    c = np.zeros(len(ca.data) * 4)
+    ca.data.foreach_get("color", c)
+    c = c.reshape(-1, 4)
+    if ca.domain == "POINT":
+        return c
+    li = np.zeros(len(me.loops), int)
+    me.loops.foreach_get("vertex_index", li)
+    out, n = np.zeros((len(me.vertices), 4)), np.zeros(len(me.vertices))
+    np.add.at(out, li, c)
+    np.add.at(n, li, 1.0)
+    return out / np.maximum(n, 1.0)[:, None]
+
+
+def _set_col(me, c):
+    ca = _col_attr(me)
+    if ca.domain != "POINT":
+        li = np.zeros(len(me.loops), int)
+        me.loops.foreach_get("vertex_index", li)
+        c = c[li]
+    ca.data.foreach_set("color", np.ascontiguousarray(c).ravel())
 
 
 def lids_like_cheek():
@@ -59,13 +91,12 @@ def lids_like_cheek():
             continue
         if rim is not None:
             rim.visible_shadow = False
-        rot0 = tuple(lid.rotation_euler)
-        lid.rotation_euler = (np.radians(lo_deg), rot0[1], rot0[2])
-        bpy.context.view_layer.update()
-        ML = np.array(lid.matrix_world)
-        lid.rotation_euler = rot0
         if cap is not None:
             pc, pn, pcol = _world(cap)
+            if rim is not None and len(rim.data.vertices) == 96 * 11:      # beyond the patch the ring carries the face
+                rc, rn, rcol = _world(rim)                                 # (rows 6.. lie on it, lit and painted as it)
+                if rcol is not None and pcol is not None:
+                    pc, pn, pcol = np.vstack([pc, rc[6 * 96:]]), np.vstack([pn, rn[6 * 96:]]), np.vstack([pcol, rcol[6 * 96:]])
         elif len(rim.data.vertices) == 96 * 11:
             rc, rn, _c = _world(rim)
             idx = np.arange(len(rc))
@@ -73,29 +104,72 @@ def lids_like_cheek():
             pc, pn, pcol = rc[pick], rn[pick], None
         else:
             continue
-        lc = np.zeros(len(lid.data.vertices) * 3)
-        lid.data.vertices.foreach_get("co", lc)
-        lw = lc.reshape(-1, 3) @ ML[:3, :3].T + ML[:3, 3]
-        nrm, colr = np.zeros((len(lw), 3)), (None if pcol is None else np.zeros((len(lw), 4)))
-        for i_, q in enumerate(lw):                              # the three nearest points of the face, nearer counts more
-            d2 = ((pc - q) ** 2).sum(1)
-            k3 = np.argpartition(d2, 3)[:3]
-            w3 = 1.0 / (d2[k3] + 1e-8)
-            nrm[i_] = (pn[k3] * w3[:, None]).sum(0)
-            if colr is not None:
-                colr[i_] = (pcol[k3] * w3[:, None]).sum(0) / w3.sum()
-        RL = ML[:3, :3] / np.linalg.norm(ML[:3, :3], axis=0, keepdims=True)
-        nl = nrm @ RL                                            # world -> the lid's own frame
-        lid.data.normals_split_custom_set_from_vertices((nl / (np.linalg.norm(nl, axis=1, keepdims=True) + 1e-12)).tolist())
-        ca = lid.data.color_attributes.get("Col")
-        if colr is not None and ca is not None and ca.domain == "POINT":
-            c0 = np.zeros(len(lw) * 4)
-            ca.data.foreach_get("color", c0)
-            c0 = c0.reshape(-1, 4)
-            skin = np.median(c0[:, :3], axis=0)                  # (the lash edge keeps its dark colour)
-            is_skin = np.abs(c0[:, :3] - skin).max(1) < 0.06
-            c0[is_skin, :3] = colr[is_skin, :3]
-            ca.data.foreach_set("color", c0.ravel())
+        # paint: from the face skin itself where it is near (the lid stands a little out of the face just under the
+        # eye, and the paint changes over a short way there: cream muzzle, cheek spot), else from patch and ring
+        qc, qcol = pc, pcol
+        body = obs.get("body")
+        if body is not None and pcol is not None:
+            bc_, _bn, bcol_ = _world(body)
+            if bcol_ is not None:
+                ctr_ = np.array(lid.matrix_world.translation)
+                near = ((bc_ - ctr_) ** 2).sum(1) < (2.2 * max(lid.matrix_world.to_scale())) ** 2
+                qc, qcol = np.vstack([pc, bc_[near]]), np.vstack([pcol, bcol_[near]])
+        me = lid.data
+        lc = np.zeros(len(me.vertices) * 3)
+        me.vertices.foreach_get("co", lc)
+        lc = lc.reshape(-1, 3)
+        c0 = _get_col(me)
+        sk = me.attributes.get("skin")                           # which points are skin (the lash edge keeps its colour):
+        if sk is None and c0 is not None:                        # found once, on the lid as it was built
+            skin = np.median(c0[:, :3], axis=0)
+            sk = me.attributes.new("skin", "FLOAT", "POINT")
+            sk.data.foreach_set("value", (c0[:, :3].max(1) > 0.5 * skin.max()).astype(float))   # (lashes are dark; the
+                                                                 # skin may be of two paints, as Tali's yellow and cream)
+        is_skin = None
+        if sk is not None:
+            is_skin = np.zeros(len(me.vertices))
+            sk.data.foreach_get("value", is_skin)
+            is_skin = is_skin > 0.5
+        rot0 = tuple(lid.rotation_euler)
+        # The lid turns as the eye opens and shuts, and the face under it is another one at every angle: the face's
+        # direction and paint are stored for a row of angles (fn_<k>, fc_<k>; "fn_angles" on the object), and the
+        # face control (blender/kids3d.py) blends them for the angle of each frame. Fixed at one angle, the lid was
+        # a patch of its own shade whenever it stood at another (VP 2026-12-29).
+        for k_, deg in enumerate(LID_ANGLES + (lo_deg,)):
+            lid.rotation_euler = (np.radians(deg), rot0[1], rot0[2])
+            bpy.context.view_layer.update()
+            ML = np.array(lid.matrix_world)
+            lw = lc @ ML[:3, :3].T + ML[:3, 3]
+            nrm, colr = np.zeros((len(lw), 3)), (None if pcol is None else np.zeros((len(lw), 4)))
+            for i_, q in enumerate(lw):                          # the three nearest points of the face, nearer counts more
+                d2 = ((pc - q) ** 2).sum(1)
+                k3 = np.argpartition(d2, 3)[:3]
+                w3 = 1.0 / (d2[k3] + 1e-8)
+                nrm[i_] = (pn[k3] * w3[:, None]).sum(0)
+                if colr is not None:
+                    d2 = ((qc - q) ** 2).sum(1)
+                    k3 = np.argpartition(d2, 3)[:3]
+                    w3 = 1.0 / (d2[k3] + 1e-8)
+                    colr[i_] = (qcol[k3] * w3[:, None]).sum(0) / w3.sum()
+            nl = nrm @ ML[:3, :3]                                # world -> the lid's own frame (the frame is flattened
+            nl /= np.linalg.norm(nl, axis=1, keepdims=True) + 1e-12     # front to back: a direction goes back by the transpose)
+            cc = None
+            if colr is not None and c0 is not None and is_skin is not None:
+                cc = c0.copy()
+                cc[is_skin, :3] = colr[is_skin, :3]
+            if k_ < len(LID_ANGLES):
+                a_ = me.attributes.get("fn_%d" % k_) or me.attributes.new("fn_%d" % k_, "FLOAT_VECTOR", "POINT")
+                a_.data.foreach_set("vector", nl.ravel())
+                if cc is not None:
+                    a_ = me.attributes.get("fc_%d" % k_) or me.attributes.new("fc_%d" % k_, "FLOAT_COLOR", "POINT")
+                    a_.data.foreach_set("color", cc.ravel())
+            else:                                                # as the file stands: the calm open eye
+                me.normals_split_custom_set_from_vertices(nl.tolist())
+                if cc is not None:
+                    _set_col(me, cc)
+        lid.rotation_euler = rot0
+        lid["fn_angles"] = [float(v) for v in LID_ANGLES]
+        print("[soft_lower_lid] lid", lid.name, "face paint" if pcol is not None else "NO face paint", "skin points", None if is_skin is None else int(is_skin.sum()))
         n_r += 1
     return n_r
 

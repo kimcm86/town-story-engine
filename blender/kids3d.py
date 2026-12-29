@@ -171,6 +171,130 @@ class FaceCtl:
                 if kn_ not in SHAPES:
                     set_shape(kb, kn_, val_)
 
+    def lid_lip(self, rim, lid, lf, cap=None):
+        """The face runs up to the eye white (VP 2026-12-29: no piece of its own under the eye).
+        Under an open eye a strip of the lower lid showed between the eye white and the face: a round shell, another
+        surface than the face, so it kept a shade and an edge of its own whatever paint and light it was given. Now
+        the skin ring round the eye (it IS the face there: lit and painted as the face under it) is drawn up over the
+        lid: its lip, which otherwise rolls down into the socket, lies on the lid shell and ends at the lid's edge.
+        Done each frame, for the lid's angle of that frame; where the lid's edge is below the ring (wide open eye,
+        the corners, above the eye) the ring stays as it is. Only for a ring the film look has prepared ("lip0")."""
+        me = rim.data
+        if "lip0" not in me.attributes or "nrm0" not in me.attributes or len(me.vertices) != 96 * 11:
+            return
+        import numpy as np
+        st = self.__dict__.setdefault("_lip", {})
+        c = st.get(lid.name)
+        if c is None:
+            v = np.zeros(len(lid.data.vertices) * 3, np.float32)
+            lid.data.vertices.foreach_get("co", v)
+            v = v.reshape(-1, 3)
+            rr = np.linalg.norm(v, axis=1)
+            c = st[lid.name] = dict(edge=float((v[:, 2] / rr).max()), shell=float(rr.max()), cap=None)
+            if cap is not None and cap.type == "MESH":               # the face as it was before the socket was cut: the lip
+                cm = cap.data                                         # is lit as the face that lies under each of its points
+                cv = np.zeros(len(cm.vertices) * 3, np.float32)
+                cm.vertices.foreach_get("co", cv)
+                ln = np.zeros(len(cm.loops) * 3, np.float32)
+                cm.corner_normals.foreach_get("vector", ln)
+                li = np.zeros(len(cm.loops), np.int32)
+                cm.loops.foreach_get("vertex_index", li)
+                cn = np.zeros((len(cm.vertices), 3))
+                np.add.at(cn, li, ln.reshape(-1, 3))
+                Mc = np.array(cap.matrix_basis)
+                c["cap"] = (cv.reshape(-1, 3) @ Mc[:3, :3].T + Mc[:3, 3] - np.array(rim.location), cn @ Mc[:3, :3].T)
+        get = lambda nm: (lambda q: (me.attributes[nm].data.foreach_get("vector", q), q.reshape(11, 96, 3))[1])(np.zeros(96 * 11 * 3, np.float32))   # noqa: E731
+        P0, N0 = get("lip0").astype(float), get("nrm0")
+        Mf = np.array(lf.matrix_basis)
+        Mi = np.linalg.inv(Mf)
+        n = np.array(lid.rotation_euler.to_matrix())[:, 2]             # the lid's own "up": its edge lies across it
+        p5 = (P0[5] + np.array(rim.location)) @ Mi[:3, :3].T + Mi[:3, 3]      # the ring where the lip begins, in the eye's frame
+        rad5 = np.linalg.norm(p5, axis=1)
+        d5 = p5 / rad5[:, None]
+        a = d5 @ n
+        t = d5 - a[:, None] * n
+        t /= np.linalg.norm(t, axis=1, keepdims=True) + 1e-9
+        s0 = min(0.6, c["edge"] + 0.006)
+        dT = s0 * n + math.sqrt(1.0 - s0 * s0) * t                     # on the lid's edge, straight "up the lid" from there
+        w = np.clip((s0 - a) / 0.16, 0.0, 1.0)
+        w = w * w * (3 - 2 * w)
+        for _ in range(3):                                             # (a soft start at the corners of the eye: no fold)
+            w = 0.5 * w + 0.25 * (np.roll(w, 1) + np.roll(w, -1))
+        w = w[:, None]
+        ang = np.arccos(np.clip((d5 * dT).sum(1), -1.0, 1.0))
+        top = c["shell"] * 1.014
+        P = P0.copy()
+        for j, (u, rad) in enumerate(((0.96, c["shell"] * 0.986), (1.0, top), (0.66, top), (0.33, top), (0.10, None))):
+            sn = np.maximum(np.sin(ang), 1e-6)
+            d = (np.sin((1 - u) * ang) / sn)[:, None] * d5 + (np.sin(u * ang) / sn)[:, None] * dT
+            d = np.where((ang < 1e-4)[:, None], d5, d)
+            rj = (rad5 + (top - rad5) * min(1.0, u * 2.5)) if rad is None or u < 1.0 and j > 1 else rad
+            pl = (d * np.asarray(rj).reshape(-1, 1)) @ Mf[:3, :3].T + Mf[:3, 3] - np.array(rim.location)
+            P[j] = P0[j] * (1 - w) + pl * w
+        N = N0.astype(float).copy()
+        if c["cap"] is not None:
+            fp = np.vstack([c["cap"][0], P0[6:].reshape(-1, 3)])
+            fn = np.vstack([c["cap"][1], N0[6:].reshape(-1, 3)])
+            q = P[:5].reshape(-1, 3)
+            d2 = ((q[:, None, :] - fp[None, :, :]) ** 2).sum(2)
+            k3 = np.argpartition(d2, 3, axis=1)[:, :3]
+            w3 = 1.0 / (np.take_along_axis(d2, k3, 1) + 1e-8)
+            nf = (fn[k3] * w3[:, :, None]).sum(1)
+            nf /= np.linalg.norm(nf, axis=1, keepdims=True) + 1e-12
+            nf = nf.reshape(5, 96, 3)
+            N[:5] = N[:5] * (1 - w[None]) + nf * w[None]
+            N[5] = N[5] * (1 - 0.5 * w) + nf[4] * (0.5 * w)
+            N /= np.linalg.norm(N, axis=2, keepdims=True) + 1e-12
+        me.vertices.foreach_set("co", P.ravel())
+        me.normals_split_custom_set_from_vertices(N.reshape(-1, 3).tolist())
+        me.update()
+
+    def lid_face(self, ob, deg):
+        """A lower lid that carries the face for a row of angles (tools/soft_lower_lid.py: fn_<k>, fc_<k>) is lit and
+        painted as the face that lies under it at this frame's angle, so it never shows as a patch of its own."""
+        st = self.__dict__.setdefault("_lidface", {})
+        c = st.get(ob.name)
+        if c is None:
+            c = False
+            ang = ob.get("fn_angles")
+            me = ob.data
+            if ang and all(("fn_%d" % k) in me.attributes for k in range(len(ang))):
+                import numpy as np
+                def rd(nm, key, m):
+                    q = np.zeros(len(me.vertices) * m, np.float32)
+                    me.attributes[nm].data.foreach_get(key, q)
+                    return q.reshape(-1, m)
+                c = dict(ang=np.array(list(ang), float), n=[rd("fn_%d" % k, "vector", 3) for k in range(len(ang))], last=None,
+                         c=[rd("fc_%d" % k, "color", 4) for k in range(len(ang))] if "fc_0" in me.attributes else None, np=np)
+            st[ob.name] = c
+            if os.environ.get("K3D_LIDDBG"):
+                with open(os.environ["K3D_LIDDBG"], "a") as f_:
+                    f_.write("LIDDBG %s angles %s deg %.1f attrs %s mat %s\n" % (ob.name, bool(c), deg, sorted(k for k in me.attributes.keys() if k[:2] in ("fn", "fc"))[:3], ob.material_slots[0].material.name if ob.material_slots else None))
+        if not c or (c["last"] is not None and abs(c["last"] - deg) < 0.02):
+            return
+        np = c["np"]
+        a = c["ang"]
+        d = min(max(deg, a[0]), a[-1])
+        k = int(min(max(np.searchsorted(a, d) - 1, 0), len(a) - 2))
+        t = float((d - a[k]) / (a[k + 1] - a[k]))
+        n = c["n"][k] * (1 - t) + c["n"][k + 1] * t
+        n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-12
+        me = ob.data
+        me.normals_split_custom_set_from_vertices(n.tolist())
+        if c["c"] is not None:
+            ca = me.color_attributes.get("Col")
+            if ca is not None and ca.domain == "POINT":
+                ca.data.foreach_set("color", (c["c"][k] * (1 - t) + c["c"][k + 1] * t).ravel())
+        me.update()
+        c["last"] = deg
+        if os.environ.get("K3D_LIDDBG"):
+            with open(os.environ["K3D_LIDDBG"], "a") as f_:
+                cc_ = (c["c"][k] * (1 - t) + c["c"][k + 1] * t) if c["c"] is not None else None
+                m_ = ob.material_slots[0].material
+                f_.write("LIDSET %s deg %.1f mat %s users %d B %s attrnodes %s domain %s\n" % (
+                    ob.name, deg, m_.name, me.users, None if cc_ is None else np.percentile(cc_[:, 2], [0, 25, 50, 75, 100]).round(2),
+                    [(n.attribute_name, n.attribute_type) for n in m_.node_tree.nodes if n.type == "ATTRIBUTE"], me.color_attributes["Col"].domain))
+
     def apply_values(self, v):
         up, lo, tilt, bz, brot = v[:5]
         if up > 30:
@@ -201,6 +325,9 @@ class FaceCtl:
                     o[nm + sd].hide_render = not shut
             o["lidU_" + sd].rotation_euler = (math.radians(u_), math.radians(-sx * tilt), 0)
             o["lidD_" + sd].rotation_euler = (math.radians(l_), math.radians(-sx * tilt * 0.3), 0)
+            self.lid_face(o["lidD_" + sd], l_)
+            if not shut and ("rim_" + sd) in o and ("lidframe_" + sd) in o:
+                self.lid_lip(o["rim_" + sd], o["lidD_" + sd], o["lidframe_" + sd], o.get("cap_" + sd))
             b = o["brow_" + sd]
             base = b["base"]
             b.location = (base[0], base[1], base[2] + bz)

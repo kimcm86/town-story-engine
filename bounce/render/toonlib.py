@@ -513,9 +513,6 @@ def _grow_rim(ob, c, k, lf=None, NR=96, rows=11):
     rho = np.linalg.norm(R0 - cl, axis=2)                              # (row, spoke): how far out along the face
     if not np.all(np.diff(rho, axis=0) > 1e-6) or np.any(k * rho[5] >= rho[-1] - 1e-4):
         return False
-    if abs(k - 1.0) < 1e-6:
-        ob.visible_shadow = False
-        return True
     new = rho * k
     u = (rho[6:] - rho[5]) / (rho[-1] - rho[5])
     new[6:] = k * rho[5] + u * (rho[-1] - k * rho[5])
@@ -536,12 +533,37 @@ def _grow_rim(ob, c, k, lf=None, NR=96, rows=11):
     off0 = P[0] - R0[0]
     for j, g in enumerate((1.0, 0.6, 0.25)):
         P2[j] += off0 * (g * deep)
+    _flat_rim(P, R0, N, P2, N2, C2)
     me.vertices.foreach_set("co", P2.ravel())
     if C2 is not None:
         ca.data.foreach_set("color", C2.ravel())
     me.normals_split_custom_set_from_vertices(N2.reshape(-1, 3).tolist())
+    if os.environ.get("TOON_LIP", "1") != "0":                        # for the face control: the ring as it stands now. Each
+        for nm_, A in (("lip0", P2), ("nrm0", N2)):                   # frame it draws the ring's lip up over the lower lid
+            at_ = me.attributes.get(nm_) or me.attributes.new(nm_, "FLOAT_VECTOR", "POINT")     # (blender/kids3d.py: lid_lip)
+            at_.data.foreach_set("vector", np.ascontiguousarray(A, np.float32).ravel())
     me.update()
     return True
+
+
+def _flat_rim(P, R0, N, P2, N2, C2, low=0.006, lip=0.010):
+    """No edge and no shade of its own from the eye white to the cheek (VP 2026-12-29: "faint still fails").
+    What still showed under the eyes was the ring's own shape: the lip that rolls from the face down into the socket
+    was lit as a lip (its directions turn up to 130 degrees away from the face's), and the band beyond it stood up to
+    0.023 over the skin. Now the whole ring is lit and painted as the face under it: the lip rows (0..5) take the
+    direction and paint of the first row that lies on the face, the band is no higher than `low`, the lip no higher
+    than `lip`. TOON_RIM_FLAT=0 leaves the ring as built (tests)."""
+    if os.environ.get("TOON_RIM_FLAT", "1") == "0":
+        return
+    h = ((P - R0) * N).sum(2)
+    for j in (6, 7, 8):
+        P2[j] -= N2[j] * np.maximum(0.0, h[j] - low)[:, None]
+    over = np.maximum(0.0, h[5] - lip)
+    P2[5] -= N2[5] * over[:, None]
+    for j in range(6):
+        N2[j] = N2[7]
+        if C2 is not None:
+            C2[j, :, :3] = C2[6, :, :3]
 
 
 def _grow_eyes(obs, s):
@@ -551,6 +573,13 @@ def _grow_eyes(obs, s):
             continue
         c = tuple(lf.location)
         lf.scale = tuple(v * s for v in lf.scale)
+        ld, bd = obs.get("lidD_" + sd), obs.get("body")
+        if ld is not None and bd is not None and bd.material_slots and ld.material_slots and os.environ.get("TOON_LID", "") != "ownmat":
+            ld.material_slots[0].material = bd.material_slots[0].material      # the lower lid is face skin: the face's material
+            ld.visible_shadow = False
+        if os.environ.get("K3D_LIDDBG"):
+            with open(os.environ["K3D_LIDDBG"], "a") as f_:
+                f_.write("TOONDBG %s lid %s body %s lidmat %s keys %s\n" % (sd, ld and ld.name, bd and bd.name, ld and ld.material_slots[0].material.name, sorted(obs.keys())[:6]))
         for nm in ("rim_", "cap_", "capline_"):
             ob = obs.get(nm + sd)
             if ob is None:
@@ -563,11 +592,28 @@ def _grow_eyes(obs, s):
                 if bd is not None and bd.material_slots and ob.material_slots and os.environ.get("TOON_RIM", "") != "ownmat":
                     ob.material_slots[0].material = bd.material_slots[0].material      # like the lids': a shade apart)
                 continue
+            if nm == "cap_" and os.environ.get("TOON_CAP", "") != "rigid":
+                continue                          # the shut-eye patch IS the face there: moved, its paint cut the cheek spot
             _scale_about(ob, c, 1.0 + (s - 1.0) * 2.4)                 # the opening grows faster than the ball
 
 
 def _test_hide(obs):
     """TOON_HIDE=lidD_,cap_ (tests): those parts of every friend are not drawn (shrunk to nothing)."""
+    if os.environ.get("TOON_DBGCOL"):                                 # (test: which piece is where: lid green, ring lip
+        for nm, ob in obs.items():                                    # red, ring band blue)
+            if ob.type != "MESH" or not nm.startswith(("lidD_", "rim_")):
+                continue
+            ca = ob.data.color_attributes.get("Col")
+            c = np.zeros(len(ca.data) * 4, np.float32)
+            ca.data.foreach_get("color", c)
+            c = c.reshape(-1, 4)
+            if nm.startswith("lidD_"):
+                c[:, :3] = (0.0, 0.8, 0.0)
+            else:
+                c[:6 * 96, :3] = (0.9, 0.0, 0.0)
+                c[6 * 96:, :3] = (0.0, 0.0, 0.9)
+            ca.data.foreach_set("color", c.ravel())
+            ob.data.update()
     for pre in [x for x in os.environ.get("TOON_HIDE", "").split(",") if x]:
         for nm, ob in obs.items():
             if nm.startswith(pre):
