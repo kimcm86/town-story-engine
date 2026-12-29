@@ -11,7 +11,7 @@ VP: 93, PASS on 2026-12-29, with the VP's changes in lines 2, 6 and 19 put in. L
 | Pipo (she) | Asks questions, brave and quick. When she is unsure she gets short and quiet |
 | Tali (she) | Big, happy announcements. No small voice, except when she runs out of air |
 | Bomi (he) | Starts with "um", "oh" or "maybe", and the kindest idea comes after it |
-| Miso (she) | As few words as possible, never excited, sees everything. Kind when it counts |
+| Miso (she) | As few words as possible, never excited, sees everything. Always warm under it, never annoyed |
 | Narrator | Only counts the climb: "plop" twice, then "home" |
 
 The little cloud has no words, only a face and tiny sounds.
@@ -32,14 +32,14 @@ The little cloud has no words, only a face and tiny sounds.
 | 10 | Tali | My turn! | Right on top of the sweet moment. Big, eager, fast. Stress **my**. Pause before: 0.00 s. | Low camera looking up. Tali takes a huge breath and her cheeks fill. | 내 차례! | 17.3 |
 | 11 | Tali | Look! I'm a grandpa! | In the gap: her big whoosh, then a soft plop. Very proud, as deep and booming as she can go. Stress **grandpa**. Pause before: 0.95 s. | The cloud drops and sticks under her chin as a long white beard. She strokes it. | 봐 봐! 나 할아버지야! | 19.2 |
 | 12 | Pipo | Hi, Grandpa Tali! | Jumps in before Tali has finished. Laughing through the words, quick. Pause before: -0.10 s (overlap). | Pipo waves both wings from far below. Bomi shakes with a closed-mouth giggle. | 안녕하세요, 탈리 할아버지! | 20.8 |
-| 13 | Miso | Easy. | One word, cool and bored. She is very sure of herself. Pause before: 0.25 s. | Seen from above, from the cloud's side. Miso strolls under it and gives one small, neat puff. | 쉽네. | 22.4 |
-| 14 | Miso | It's raining. Only on me. | In the gap: puff, the cloud stops just above her, sniffle, rain. Flat and slow, a tiny stop after "raining". Stress **me**, going down. Pause before: 1.10 s. | Three friends in sunshine. Miso alone under the crying cloud, ears dripping, looking straight ahead. | 비 온다. 나한테만. | 23.9 |
+| 13 | Miso | Easy. | One word, relaxed and playful, with a small smile in it. She is very sure of herself, never cold. Pause before: 0.25 s. | Seen from above, from the cloud's side. Miso strolls under it and gives one small, neat puff. | 쉽네. | 22.4 |
+| 14 | Miso | It's raining. Only on me. | In the gap: puff, the cloud stops just above her, sniffle, rain. Calm and gently deadpan, a little amused, never annoyed. Slow, a tiny stop after "raining". Stress **me**, going down. Pause before: 1.10 s. | Three friends in sunshine. Miso alone under the crying cloud, ears dripping, looking straight ahead. | 비 온다. 나한테만. | 23.9 |
 | 15 | Miso | Too high, huh? | Her cool voice melts. Quiet and close, slower. Stress **high**. Pause before: 0.40 s. | Close. Miso stops minding the wet and looks up. The cloud nods. The rain turns to one last drop. | 너무 높지? | 26.5 |
 | 16 | Tali | Pipo? | Small for Tali: gentle, hopeful, rising. Pause before: 0.35 s. | Three faces turn. The camera finds Pipo, half behind a flower. | 피포? | 28.1 |
 | 17 | Pipo | My puff is too little. | Low and small, eyes down, slower to the end. Stress **little**. No crying. Pause before: 0.40 s. | Pipo steps back. She tries a puff on the flower, and one petal barely moves. | 내 입김은 너무 작아. | 29.0 |
 | 18 | Bomi | Maybe... all together? | Shy but kind. Starts quiet and warms up. Rises on **together**. Pause before: 0.35 s. | Bomi offers it to everyone. Tali and Miso nod. Pipo stays back. | 그럼... 다 같이? | 31.5 |
 | 19 | Tali | Almost... one... tiny... puff! | In the gap: three whooshes. Her huge voice is now only a squeaky wheeze, with a gasp between words. Stress **tiny**. Pause before: 1.20 s. | The cloud hangs just one hand below the big clouds. Bomi and Miso, cheeks round and red, keep blowing. It starts to sink. | 거의 다 됐어... 작은... 입김... 하나만! | 34.0 |
-| 20 | Pipo | Tiny? I've got tiny! | Snaps back at once. "Tiny?" is a surprise, the rest brave and bright. Stress **I've**. Pause before: -0.05 s (overlap). | Pipo's head pops up and her head feather springs straight. She runs in between Bomi's feet. | 작은 거? 그건 내가 잘하지! | 36.2 |
+| 20 | Pipo | Tiny? I've got tiny! | Jumps in at once, eager and delighted, never sharp. "Tiny?" is a happy surprise, the rest brave and bright. Stress **I've**. Pause before: -0.05 s (overlap). | Pipo's head pops up and her head feather springs straight. She runs in between Bomi's feet. | 작은 거? 그건 내가 잘하지! | 36.2 |
 | 21 | Narrator | Up, up, up... home! | In the gap: Pipo's breath and "Pfff!". Hushed, climbing. "Home" is warm and long. No plop this time. Pause before: 0.95 s. | The tiny puff closes the one-hand gap. The big clouds fold round the little one, and all of them bounce. | 위로, 위로, 위로... 집이다! | 38.8 |
 | 22 | Tali | Ooh! A rainbow! | Her boom is back, full of wonder. Stress **rainbow**. Pause before: 0.35 s. | The widest picture. Four friends on the hill, small and spread out. A rainbow stands far away over the sea. | 우아! 무지개다! | 40.9 |
 | 23 | Bomi | We needed you, Pipo. | Quiet, warm, steady. For once no "um". Stress **you**. Pause before: 0.30 s. | Bomi bends down to Pipo's height. She looks at her toes, then smiles. | 네가 꼭 필요했어, 피포. | 42.5 |
