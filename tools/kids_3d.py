@@ -908,7 +908,8 @@ def build(name):
                                                                       "  <-- WARNING" if bad_ else ""))
     # The tongue stays in the bowl of the mouth. Tried (2026-12-23): placing it behind the lower lip. There is
     # no hollow there (the bowl is cut from the front of the face), so it sank into the chin and vanished.
-    tongue = ell((0, mo["y0"] - Dp * 0.45, zc - H * 0.62), (W * 0.62, Dp * 0.5, H * 0.42), part="Head",
+    tongue = ell((0, mo["y0"] - Dp * (0.45 + mo.get("tongue_back", 0.0)), zc - H * 0.62),     # (tongue_back: bomi, its tip showed past the lip from the side)
+                 (W * 0.62, Dp * 0.5, H * 0.42), part="Head",
                  col="#FF8FA3", k=0.02, tag="tongue")
     n_base = len(prims)
     prims0 = list(prims)                                  # the face before sockets and mouth are cut
@@ -1064,6 +1065,9 @@ def build(name):
         dc = cav(V)
         dt = tongue.fn(V)
         a = smoothstep(0.016, 0.006, dc) * smoothstep(-0.004, 0.006, dt)
+        if mo.get("clean_chin"):                  # a soft lip edge: the colour steps along the rim were saw teeth at the corners
+            for _ in range(2):
+                a = 0.5 * a + 0.5 * nb_mean(a[:, None], E, len(V))[:, 0]
     C = C * (1 - a[:, None]) + lin(spec.get("mouth_col", "#8A1F33")) * a[:, None]
     deep = smoothstep(mo["y0"] - 0.05, mo["y0"] - Dp * 0.8, Vs[:, 1]) * a      # darker toward the throat
     C *= (1 - 0.45 * deep)[:, None]
@@ -1658,7 +1662,8 @@ def build(name):
         if RIM == "under":                         # below the eye the flush "wide" ring, beside and above the first one
             und_ = smoothstep(0.1, -0.4, np.sin(2 * math.pi * np.arange(NR) / NR))[None, :]
             pw_ = np.array([(-0.13, -0.09), (-0.10, -0.04), (-0.075, -0.005), (-0.05, 0.006), (-0.025, 0.01), (0.01, 0.011),
-                            (0.08, 0.011), (0.16, 0.011), (0.25, 0.01), (0.3, -0.012), (0.34, -0.045)])
+                            (0.08, 0.010), (0.16, 0.008), (0.25, 0.006), (0.3, -0.012), (0.34, -0.045)])      # (lower toward
+            #                                        its outer edge than "wide": a faint round line still showed on tali, VP 2026-12-29)
             DRa = DRa * (1 - und_) + pw_[:, :1] * und_
             LLa = LLa * (1 - und_) + pw_[:, 1:] * und_
         RP = np.array([c + rdir[i] * (rstar[i] + DRa[j, i]) * r for j in range(len(prof_)) for i in range(NR)])

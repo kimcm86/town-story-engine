@@ -176,7 +176,7 @@ def tali():
     P[-1].flap_of = "Tail"
     P += limbs(arm_r=0.215, leg_r=0.3, foot=(0.29, 0.4, 0.19), foot_col=hoof)
     paints = [paint((0, 0.55, 1.4), (0.46, 0.4, 0.56), cream, 0.08, 0.9),
-              paint((0, 1.0, 3.74), (0.62, 0.5, 0.42), cream, 0.1, 0.95, head=True)]      # soft cream muzzle
+              paint((0, 1.0, 3.74), (0.62, 0.5, 0.42), cream, 0.15, 0.95, head=True)]     # soft cream muzzle (edge 0.1: its top edge was bumpy under the eyes)
     for (x, y, z, r) in ((0.55, 0.25, 1.95, 0.22), (-0.6, 0.05, 1.55, 0.2), (0.3, -0.5, 1.6, 0.26), (-0.3, -0.5, 2.05, 0.2),
                          (0.62, -0.2, 1.15, 0.2), (-0.35, -0.45, 1.1, 0.2), (0.0, -0.6, 1.25, 0.15),
                          (1.0, 0.0, 1.85, 0.15), (-1.02, 0.0, 1.8, 0.16), (-0.5, 0.1, 0.6, 0.15), (0.48, -0.15, 0.55, 0.15)):
@@ -412,7 +412,8 @@ BOMI_TRUNKS = {
     "b": [(0.72, 3.44, 0.28), (1.05, 3.41, 0.255), (1.32, 3.34, 0.22), (1.52, 3.26, 0.18), (1.69, 3.24, 0.15), (1.82, 3.31, 0.13),
           (1.84, 3.43, 0.12), (1.77, 3.52, 0.11)],
 }
-BOMI_BLOW = 58.0        # the "blow" shape: the trunk points this far above level, straight, its end toward the cloud
+BOMI_BLOW = 58.0         # the "blow" shape: the trunk points this far above level, its end toward the cloud
+BOMI_DROOP = 20.0        # ... and its end leans this much forward again (slightly curved, not a stick)
 
 
 def bomi_line(which):
@@ -458,8 +459,19 @@ def bomi_trunk_paints(which, dark):
         tilt = math.degrees(math.atan2(t[1], t[0]))               # the thin side of the patch lies along the trunk
         out.append(paint((0, y + n[0] * r * 0.8, z + n[1] * r * 0.8), (r * 0.95, 0.017, r * 0.55), dark, 0.03, 0.42, rot=(tilt, 0, 0), head=True))
     e, te = pts[-1], T[-1]
-    out.append(paint((0, e[0], e[1]), (0.17, 0.17, 0.17), dark, 0.11, 0.3, head=True))
+    out.append(paint((0, e[0], e[1]), (0.19, 0.19, 0.19), dark, 0.1, 0.5, head=True))          # (0.3: from the front the tip was still one lump with the root)
     out.append(paint((0, e[0] + te[0] * e[2] * 0.95, e[1] + te[1] * e[2] * 0.95), (0.062, 0.062, 0.062), "#5871B0", 0.025, 0.9, head=True))
+    return out
+
+
+def bomi_puff(P):
+    """The "puff" shape key: both cheeks fill with air (he blows through the trunk with a shut mouth)."""
+    out = P.copy()
+    for sx in (-1, 1):
+        d = P - np.array([sx * 0.84, 0.8, 3.1])
+        w = 0.1 * np.exp(-(d * d).sum(1) / (2 * 0.24 ** 2))
+        n = P - np.array([0.0, 0.0, 3.3])
+        out += w[:, None] * n / (np.linalg.norm(n, axis=1, keepdims=True) + 1e-9)
     return out
 
 
@@ -473,6 +485,7 @@ def bomi_blow(which):
     th0 = math.atan2(T[0][1], T[0][0])
     u = np.clip((S / L - 0.04) / 0.5, 0, 1)
     th = th0 + (math.radians(BOMI_BLOW) - th0) * u * u * (3 - 2 * u)
+    th = th - math.radians(BOMI_DROOP) * (S / L) ** 2          # not a straight stick: the end leans forward a little
     T2 = np.stack([np.cos(th), np.sin(th)], 1)
     yz2 = yz[0] + np.concatenate([[[0.0, 0.0]], np.cumsum(0.5 * (T2[1:] + T2[:-1]) * np.diff(S)[:, None], axis=0)])
     N2 = np.stack([-T2[:, 1], T2[:, 0]], 1)
@@ -488,8 +501,9 @@ def bomi_blow(which):
             ab = yz[i + 1] - yz[i]
             t = np.clip(((q - yz[i]) @ ab) / (ab @ ab), 0, 1)
             d = np.linalg.norm(q - (yz[i] + t[:, None] * ab), axis=1)
-            m = d < best
-            best[m], sb[m] = d[m], S[i] + t[m] * (S[i + 1] - S[i])
+            d = d / (R[i] + t * (R[i + 1] - R[i]))             # in trunk widths: where the curled tip comes close to the thick
+            m = d < best                                       # part, a skin point belongs to the part whose skin it is
+            best[m], sb[m] = d[m], S[i] + t[m] * (S[i + 1] - S[i])   # (a small piece of the tip stayed behind, VP 2026-12-29)
         at = lambda A: np.stack([np.interp(sb, S, A[:, k]) for k in range(2)], 1)          # noqa: E731
         c, t_, n_ = at(yz), at(T), at(N)
         a, b = ((q - c) * n_).sum(1), ((q - c) * t_).sum(1)
@@ -551,8 +565,8 @@ def bomi():
                 paints=paints,
                 eyes=dict(x=0.57, z=3.64, r=0.3, iris="#3D5FA8", lash="#2C3A66"),
                 brow=dict(col="#6F86BF"),
-                mouth=dict(z=2.8, W=0.25, H=0.1, D=0.26, curve=0.1, clean_chin=True),
-                rigid=rigid, garments=[shorts, tee], keys={} if trunk == "old" else {"blow": bomi_blow(trunk)})
+                mouth=dict(z=2.8, W=0.25, H=0.1, D=0.26, curve=0.1, clean_chin=True, tongue_back=0.2),
+                rigid=rigid, garments=[shorts, tee], keys={} if trunk == "old" else {"blow": bomi_blow(trunk), "puff": bomi_puff})
 
 
 def tavi():

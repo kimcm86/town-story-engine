@@ -152,6 +152,13 @@ class FaceCtl:
     def apply(self, i):
         if self.track:
             self.apply_values(self.track[max(0, min(len(self.track) - 1, i))])
+        sh_ = getattr(self, "shapes", None)         # model shapes over time (anim.Actor.shape): {key: value} a frame
+        sh_ = sh_[max(0, min(len(sh_) - 1, i))] if sh_ else None
+        if sh_ and "body" in self.obs and self.obs["body"].data.shape_keys:
+            kb = self.obs["body"].data.shape_keys.key_blocks
+            for kn_, val_ in sh_.items():
+                if kn_ in kb and kn_ not in SHAPES:
+                    kb[kn_].value = val_
 
     def apply_values(self, v):
         up, lo, tilt, bz, brot = v[:5]

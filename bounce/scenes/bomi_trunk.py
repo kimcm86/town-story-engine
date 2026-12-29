@@ -4,7 +4,7 @@ and calm shut smile as the face pictures of all_friends.py.
     FRIEND=bomi KIDS_AVATARS=<dir with that model> LOOK=toon3d python3 bounce/run.py bounce/scenes/bomi_trunk.py \
         --sheet-only --frames 1-9 --res 720x720 --quality final
     frame 1 front, 2 three-quarter, 3 side, 4 the slight turn of the face pictures, 5 talking, 6 mouth wide open,
-    7 laughing with shut eyes, 8 eyes closed, 9 lids half down, 10 and 11 blowing (with KIDS_SHAPE=blow=1: Bomi's trunk)
+    7 laughing with shut eyes, 8 eyes closed, 9 lids half down, 10 and 11 blowing (with KIDS_SHAPE=blow=1,puff=1: Bomi's trunk and cheeks), 12 talking and 13 wide open from the side
 Then tools/bomi_trunk_sheet.py puts pictures together."""
 import math
 import os
@@ -21,7 +21,8 @@ SIDE = dict(bomi=0.7).get(FRIEND, 0.3)                      # the camera goes wi
 VIEWS = [("front", 0, 0, 0.0, "happy"), ("threeq", -42, 0, 0.43, "happy"), ("side", -90, 0, 1.0, "happy"),
          ("slight", -16, 0, 0.0, "happy"), ("talk", 0, 0, 0.0, "talk"), ("open", -42, 0, 0.43, "joy_open"),
          ("laugh", 0, 0, 0.0, "joy"), ("closed", 0, 0, 0.0, "sleep"), ("half", -42, 0, 0.43, "smug"),
-         ("blow", -62, -24, 0.7, "surprise"), ("blowfront", -20, -12, 0.0, "surprise")]
+         ("blow", -62, -24, 0.7, "happy"), ("blowfront", -20, -12, 0.0, "happy"),
+         ("talkside", -90, 0, 1.0, "talk"), ("openside", -90, 0, 1.0, "joy_open")]
 
 
 def build():
