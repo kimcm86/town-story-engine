@@ -46,3 +46,5 @@ AI 질문은 `copyright-legal-voices.md`와 같음: "아니요" 유지 가능. �
 
 확인 못 함: 실제로 들리는 소리, 소리로 하는 음악 검색, 상표, YouTube 안 검색, 한국·일본 작품.
 참고: https://thetvdb.com/series/jungle-beat/allseasons/official (검색 요약으로 읽음), https://kirkusreviews.com/book-reviews/michael-spooner/old-meshikee-and-the-little-crabs/print (검색 요약으로 읽음), https://bigsoundbank.com/robots.txt
+
+**따뜻한 목소리 5줄 (2026-12-29, fcc3c42): 통과.** 자세히: `copyright-legal-little_cloud-sound.md`

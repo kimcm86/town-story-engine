@@ -16,6 +16,11 @@ CC0가 아닌 것(CC-BY, 비상업, 출처 불명)은 쓰지 않는다. 저작�
 | bounce/clips/walking_rock/audio/music.flac (rock 가지) | 우리가 만듦: 같은 `sound.py`의 새 곡(사장조, 100 bpm), 악기는 `kids_tune.py` | 우리 것. 바깥 음원 없음 | 2026-12-29 | 소리팀 | 통과 2026-12-29: 악보를 알려진 곡 51개와 비교, 겹치는 긴 가락 없음. 소리로 하는 검색은 안 함 |
 | bounce/clips/little_cloud/takes/mix/*.wav (little_cloud 가지, 8946e33, 5편 친구 대사 21줄) | 우리가 만듦: `studio/audio/tools/lc_act.py`. Qwen3-TTS + 확정 목소리 pipo, bomi, tali, miso | Apache 2.0 도구 (아래 목소리 표), 바깥 녹음 없음 | 2026-12-29 | 소리팀 | 통과 2026-12-29: 4편 대사와 같은 방법. 실제 사람과 닮았는지는 확인 못 함 |
 | bounce/clips/little_cloud/takes/nar/*.wav (little_cloud 가지, 8946e33, 5편 내레이터 3줄) | 우리가 만듦: `studio/audio/tools/lc_narrator.py`. Kokoro af_heart를 잘라 이음 | Apache 2.0 도구 (아래), 바깥 녹음 없음 | 2026-12-29 | 소리팀 | 통과 2026-12-29: 이미 승인된 내레이터 목소리 |
+| assets/sfx/f5_*.wav, 단 f5_giggle_pipo와 f5_hm_bomi는 아래 줄 (little_cloud 가지, 11612f9, 5편) | 우리가 만듦: `bounce/clips/little_cloud/sound.py` (숫자로 계산, 바깥 소리 없음) | 우리 것 | 2026-12-29 | 소리팀 | 통과 2026-12-29: 만드는 글을 읽고, 다시 만들어 파일이 똑같음을 확인. 5편은 위의 bird_0~3도 씀 |
+| assets/sfx/f5_giggle_pipo.wav, f5_hm_bomi.wav 와 원본 bounce/clips/little_cloud/takes/snd/*.wav (little_cloud 가지, 11612f9, 지금은 꺼짐) | 우리가 만듦: `studio/audio/tools/lc_warm.py`. Qwen3-TTS + 확정 목소리 pipo, bomi. 말 없는 웃음 | Apache 2.0 도구 (아래 목소리 표), 바깥 녹음 없음 | 2026-12-29 | 소리팀 | 통과 2026-12-29: 켜도 됨. 실제 사람과 닮았는지는 확인 못 함 |
+| bounce/clips/little_cloud/audio/music.flac (little_cloud 가지, 11612f9) | 우리가 만듦: 같은 `sound.py`의 새 곡(라장조, 100 bpm), 악기는 `kids_tune.py` | 우리 것. 바깥 음원 없음 | 2026-12-29 | 소리팀 | 통과 2026-12-29: 악보를 알려진 곡 51개와 비교, 겹치는 긴 가락 없음. 소리로 하는 검색은 안 함 |
+| bounce/clips/little_cloud/takes/warm/*.wav (little_cloud 가지, 9db7e91, 5편 따뜻한 대사 8줄) | 우리가 만듦: `studio/audio/tools/lc_warm.py`. Qwen3-TTS + 확정 목소리 pipo, tali, miso | Apache 2.0 도구 (아래 목소리 표), 바깥 녹음 없음 | 2026-12-29 | 소리팀 | 통과 2026-12-29: 위 5편 대사와 같은 방법. 실제 사람과 닮았는지는 확인 못 함 |
+| bounce/clips/walking_rock/takes/warm/*.wav (little_cloud 가지, fcc3c42, 4편 따뜻한 대사 5줄) | 우리가 만듦: 같은 `lc_warm.py`. Qwen3-TTS + 확정 목소리 sori13, pado10 | Apache 2.0 도구 (아래 목소리 표), 바깥 녹음 없음 | 2026-12-29 | 소리팀 | 통과 2026-12-29: 위와 같음 |
 
 목소리 (CC0 아님, 따로 승인): Kokoro-82M, https://huggingface.co/hexgrad/Kokoro-82M , Apache 2.0, 목소리 af_heart, 대표님 결정 2026-12-24.
 
