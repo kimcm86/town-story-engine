@@ -11,3 +11,11 @@ Rebuild with `python bounce/tools/build_sfx_lib.py <kenney_extract_dir> <bigsoun
   worked out from numbers, no outside sound goes in. `f4_gasp_*`, `f4_laugh_*`, `f4_giggle_*`, `f4_yawn_duru` are the friends' own voices
   (Qwen3-TTS, Apache 2.0; takes in `bounce/clips/walking_rock/takes/snd`).
 - `bird_0..3`: "Robin #1" to "Robin #4", https://bigsoundbank.com/s1667.html to s1670.html, Joseph Sardin, BigSoundBank. Each page says CC0 (read 2026-12-29).
+- `f5_*` (film 5, 2026-12-29): made by us in `bounce/clips/little_cloud/sound.py`, worked out from numbers (noise and sine tones). No recording and no outside
+  sound goes in. The files:
+  - Blows and breaths: `f5_blow_bomi_a/b/c` (three toots), `f5_blow_tali_in`, `f5_blow_tali_big`, `f5_blow_miso`, `f5_blow_pipo_b/c`, `f5_blow_all_bomi/miso/tali`,
+    `f5_blow_tali_hh_a/b`, `f5_blow_pipo_in`, `f5_blow_pipo_puff`, `f5_blow_touch`, `f5_blow_burst`, `f5_breath_trunk`.
+  - The cloud: `f5_eep`, `f5_mm_ask`, `f5_mmm_home`, `f5_sniff_a/b`, `f5_pop_eyes`, `f5_rain`, `f5_drop`, `f5_fall`, `f5_bump`, `f5_bump_small`. Wind: `f5_breeze`.
+  - Exception: `f5_giggle_pipo` and `f5_hm_bomi` (switched off, not heard) are the friends' own voices (Qwen3-TTS, Apache 2.0; takes in
+    `bounce/clips/little_cloud/takes/snd`; rights check still to do).
+  - Film 5 also uses `bird_0..3` (CC0, page read 2026-12-29, listed on branch rock). The tune is our own (`tune()` in the same file).
