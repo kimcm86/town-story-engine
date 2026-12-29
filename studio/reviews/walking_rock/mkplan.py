@@ -300,7 +300,7 @@ A15 = {"sori": [4.1, 4.4, 25], "pado": [6.2, -2.9, 25]}      # lines 16-18: Sori
 B(15, {"act": "wake", "near": BACK15},
   [F("sori", "wide"), F("pado", "wide"), F("sori", "surprise", 0.1), F("pado", "surprise", 0.2), F("sori", "wide", 0.9), F("pado", "wide", 1.0), LOOK("sori", "duru"), LOOK("pado", "duru"), LOOK("duru", "camera", 0.85, head=0.6)] +
   [CURVE(w, 0, torso_pitch=[[0, 0], [0.12 + d, -9], [0.6 + d, -5], [1.4, 4]]) for w, d in (("sori", 0), ("pado", 0.08))],
-  [sh(near(1.2, -0.5, 4.0), "앞 옆 37도 · 퐁! 먼지 속에서 졸린 머리가 나온다", "감은 눈, 그리고 하품: 바위가 친구였다", az=-78, el=8, size=HI(19.4), to_size=HI(17.8), cam="zoom_in")])
+  [sh(near(1.2, -0.5, 4.0), "앞 옆 37도 · 퐁! 먼지 속에서 졸린 머리가 나온다", "감은 눈, 그리고 하품: 바위가 친구였다", az=-78, el=8, size=HI(19.4), to_size=HI(17.8), cam="zoom_in", face_y=0.36)])      # all of them 14 % higher: the caption has its usual place under Duru's face
 
 TWO = lambda **k: sh(near(4.6, 2.3, 3.5), "소리와 파도 · 뛰어와서 멈춘다", "바위가 말을 했다! 두루잖아!", az=-112, el=5, size=HI(11.8), **k)
 # ================================================================== 16 "Good morning!" says Duru. "Is it breakfast?"
