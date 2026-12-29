@@ -14,7 +14,7 @@ All places are studs from the hilltop (scenes/little_cloud_layout.py): x, y, and
      "sq":  [[t, amount], ...]              a landing: flat, up again, still (amount 0.3 = a third flatter)
      "swell": [[t, amount], ...]            one soft swell and back
      "shake": [[t0, t1, amount], ...]       trembles;  "bob": 0.06  hangs softly in the air
-     "look": [[t, right, up], ...]          where its two dots look, -1..1 (stand-in for the face);  "lids": [[t, 0..1], ...]  1 = open
+     "look": [[t, right, up], ...]          where its two dots look, -1..1 (stand-in for the face);  "lids": [[t, 0..1], ...]  1 = open, 0 = no eyes at all
      "lag": 0.08}                           follows the head so much later
   "big": {"at": [x, y], "low": 16.5, "bump": false, "move": [[t, dx, dy, dz], ...]},
   "breaths": [{"who" | "from": [x, y, z], "kind": "wide" | "huge" | "thin" | "round", "at", "until", "to": [x, y, z] (else: the cloud)}],
@@ -42,9 +42,9 @@ SIZE = {k: (w, h, 1.9 * 2.8 if k == "cover" else w) for k, (w, h) in L.SIZE.item
 SIZE["beard"] = (1.75, 1.4, 1.5)            # VP: top 3/4 of her face wide (the taper is in the lumps)
 ON = dict(L.ON)
 LIFE = dict(wide=0.38, huge=0.26, thin=0.30, round=0.4)
-BALL = dict(wide=(0.42, 0.9), huge=(0.45, 1.1), thin=(0.13, 0.16), round=(0.25, 0.25))      # radius at the mouth, at the end
+BALL = dict(wide=(0.20, 0.9), huge=(0.22, 1.1), thin=(0.13, 0.16), round=(0.25, 0.25))      # radius at the mouth, at the end
 RATE = dict(wide=1, huge=3, thin=2, round=1)
-MOUTH = dict(pipo=(1.35, 2.75), tali=(1.35, 3.55), miso=(1.25, 3.05), bomi=(1.75, 3.15))      # in front of the middle, over the feet (model size 1)
+MOUTH = dict(pipo=(1.35, 2.75), tali=(1.25, 3.10), miso=(1.25, 3.05), bomi=(1.75, 3.15))      # in front of the middle, over the feet (model size 1)
 
 
 def _s(u):
@@ -178,9 +178,10 @@ def stage(cfg, S, actors, at):
         for n, br in enumerate(cfg.get("breaths", [])):
             r, kd = random.Random(n + 5), br["kind"]
             t0, t1, life = at(br["at"]), at(br["until"]), LIFE[kd]
-            for f in range(int(round((t1 - t0) * fps))):
-                for m in range(RATE[kd] if kd != "wide" or f % 2 == 0 else 0):
-                    t = t0 + (f + m / RATE[kd]) / fps
+            gap = 1.37 / fps / (RATE[kd] if kd != "wide" else 0.5)            # not in step with the pictures, or the stream seems to stand still
+            for f in range(int((t1 - t0) / gap) + 1):
+                for m in (0,):
+                    t = t0 + f * gap
                     if br.get("who"):
                         a = actors[br["who"]]
                         fwd, z = MOUTH[br["who"]]

@@ -162,6 +162,8 @@ def shot(n, words, view, do, place, cloud, ko, why, faces=None, quiet=(), **kw):
     ref = w(words[0][0], words[0][1]) if words else e(18)
     b = {"text": text, "start": "%s%+.4f" % (first_w, s.t0 - ref), "set": "kids_hill_sea", "life": [0, 0], "ground": "hill", "place": place, "do": do, "shots": [lim], "cloud": cloud}
     b.update(kw)
+    if "home" in text:
+        b["not_shown"] = {"home": "the big clouds are the home"}
     beats.append(b)
 
 
@@ -190,7 +192,7 @@ shot(1, [(1, 0, 0), (2, 0, 5), (3, 0, 0)], [(0, c1), (s.len, closer(c1, 0.95))],
           EYES("pipo", 0, -10)], P,
      {"az": -15, "tulips": [1, 2], "small": {"keys": [{"t": 0, "on": "pipo", "kind": "normal", "d": [0, 0, 1.35]}, {"t": land, "on": "pipo", "kind": "normal", "d": [0, 0, 0.1], "ease": "fall"},
                                                        {"t": land + 0.17, "on": "pipo", "kind": "cover", "ease": "line"}],
-                                               "sq": [[land + 0.13, 0.22]], "look": [[0, 0, 2.3], [9, 0, 2.3]], "swell": [[s.w(2, k), 0.05] for k in range(6)], "lids": [[0, 0.12], [9, 0.12]]},
+                                               "sq": [[land + 0.13, 0.22]], "look": [[0, 0, 2.3], [9, 0, 2.3]], "swell": [[s.w(2, k), 0.05] for k in range(6)], "lids": [[0, 0.12], [out1 - 0.02, 0.12], [out1, 0]]},
       "fluff": [[land + 0.15, 8]],
       "peep": {"who": "pipo", "keys": [[0, 0, 0], [out1, 0, 0], [out1 + 0.07, 1, 0], [out1 + 0.10, 1, -1], [out1 + 0.24, 1, -1], [out1 + 0.32, 1, 1], [9, 1, 1]]}},
      "가슴 높이, 조금 왼쪽 · 아주 천천히 다가간다", "하늘에서 쏙: 주황 발만 보인다. 누구지?")
@@ -206,7 +208,7 @@ shot(2, [(3, 1, 3)], [(0, cam("2"))],
           LOOK("tali", "pipo", 0, head=0.3, body=0), EYES("pipo", 14, 0, 0, hop + 0.1), EYES("pipo", 0, 22, hop + 0.14)], P,
      {"az": 12, "tulips": [0, 1, 2], "small": {"keys": [{"t": 0, "on": "pipo", "kind": "cover"}, {"t": hop, "on": "pipo", "kind": "cover"}, {"t": hop + 0.20, "on": "pipo", "kind": "normal", "d": [0, 0, 3.0], "ease": "rise"},
                                                          {"t": sat, "on": "pipo", "kind": "sit", "ease": "fall"}],
-                                                "sq": [[sat - 0.02, 0.25]], "lids": [[0, 0.12], [hop, 0.12], [hop + 0.05, 1.2], [sat + 0.3, 1]], "look": [[0, 0, 2.3], [hop, 0, 2.3], [hop + 0.2, 0, 0.3], [sat + 0.1, 0, 0], [sat + 0.25, 0, -1]]},
+                                                "sq": [[sat - 0.02, 0.25]], "lids": [[0, 0], [hop + 0.02, 0], [hop + 0.05, 1.2], [sat + 0.3, 1]], "look": [[0, 0, 2.3], [hop, 0, 2.3], [hop + 0.2, 0, 0.3], [sat + 0.1, 0, 0], [sat + 0.25, 0, -1]]},
       "fluff": [[hop + 0.05, 6]], "peep": {"who": "pipo", "keys": [[0, 1, 1], [hop + 0.03, 1, 1], [hop + 0.05, 0, 1]]}},
      "앞 · 둘 · 가만히", "탈리가 알려 주고, 구름이 놀라 머리 위로 올라앉는다", faces={"pipo": [(0, "wide"), (sat + 0.45, "happy")], "tali": [(0, "happy"), (s.w(3, 1), "talk"), (s.e(3), "happy")]})
 
@@ -277,14 +279,15 @@ s = Shot(7)
 P, D = first("7", drop=("tali", "pipo"))
 oh, ty = s.w(9, 0), s.w(9, 1)
 shot(7, [(8, 0, 2), (9, 0, 2)], [(0, cam("7"))],
-     D + [LOOK("miso", (gx, gy, 5.6), 0, 0.02, head=0.08, body=0), LOOK("miso", (gx, gy, 0.6), 0.04, 0.24, head=0.12, body=0), LOOK("miso", (gx, gy, 5.6), 0.26, s.e(8) + 0.35, head=0.08, body=0), LOOK("miso", "camera", s.e(8) + 0.4, head=0.3, body=0),
-          {"who": "miso", "do": "blink", "at": round(s.e(9, 1) + 0.02, 3), "dur": 0.24},
+     D + [LOOK("miso", (gx, gy, 5.6), 0, s.w(8, 2) - 0.02, head=0.08, body=0), LOOK("miso", "bomi", s.w(8, 2) + 0.02, head=0.1, body=0),
+          MOVE("miso", head_nod=[[0, 0], [s.w(8, 1) - 0.08, 0], [s.w(8, 1) + 0.10, 8], [s.w(8, 1) + 0.36, 0]], head_tilt=[[0, 0], [oh, 0], [oh + 0.4, -4]]),
+          {"who": "miso", "do": "blink", "at": round(s.e(9, 1) + 0.02, 3), "dur": 0.18},
           MOVE("bomi", head_nod=[[0, 0], [oh - 0.1, 0], [oh + 0.15, -5], [oh + 0.45, -4], [ty, 8], [ty + 0.6, 6]], head_tilt=[[0, 0], [ty, 0], [ty + 0.32, 10], [9, 10]], torso_roll=[[0, 0], [ty, 0], [ty + 0.4, 3]]),
           LOOK("bomi", "miso", 0.1, oh - 0.12, only="eyes"), EYES("bomi", 0, 24, oh - 0.08, ty), EYES("bomi", 6, -14, ty + 0.04, s.e(9) + 0.05),
           {"who": "bomi", "do": "hands_together", "at": round(ty + 0.1, 3)}], P,
      {"az": 35, "small": {"keys": [{"t": 0, "on": "bomi", "kind": "hat"}], "lag": 0.17, "look": [[0, 0, 0], [0.4, 0.8, -0.2], [oh, 0, -0.8], [ty + 0.3, 0, 0]], "swell": [[ty + 0.42, 0.06]]},
       "shade": [[0, -9.5, -1.5, 2.2], [s.w(9, 2) - 0.25, -9.5, -1.5, 2.2], [s.len, -1.6, 0.2, 3.0]]},
-     "앞 · 둘 · 가만히 있는 것이 웃음", "모자가 되었다. 끝에 탈리의 그림자가 들어온다", quiet=("miso",),
+     "앞 · 둘 · 가만히", "미소의 진심 어린 칭찬: 모자가 되었다. 끝에 탈리의 그림자가 들어온다", quiet=("miso",),
      faces={"miso": [(0, "happy"), (s.w(8, 0), "talk"), (s.e(8), "happy")], "bomi": [(0, "wide"), (oh, "talk"), (s.e(9), "shy")]})
 
 # ================================================================== 8  "My turn!"
@@ -294,9 +297,9 @@ turn = s.w(10, 1)
 br, bl = s.e(10) - 0.10, s.len - 0.40
 front = [-4.3, -2.0]
 shot(8, [(10, 0, 1)], [(0, cam("8")), (br, cam("8")), (bl, closer(cam("8"), 1.03))],
-     D + [MOVE("tali", torso_pitch=[[0, 4], [0.2, 0], [br, 0], [bl - 0.06, -9], [bl + 0.10, 6], [s.len, 3]], root_squash=[[0, 0], [br, 0], [bl - 0.05, -0.06], [bl + 0.1, 0.05], [bl + 0.35, 0]],
+     D + [MOVE("tali", torso_pitch=[[0, 4], [0.2, 0], [br, 0], [bl - 0.06, -9], [bl + 0.10, 6], [s.len, 3]], root_squash=[[0, 0], [0.10, 0.045], [0.24, -0.04], [0.36, 0.045], [0.50, -0.04], [br, 0], [bl - 0.05, -0.06], [bl + 0.1, 0.05], [bl + 0.35, 0]],
                head_nod=[[0, 12], [0.25, 6], [br, 4], [bl - 0.05, -8], [bl + 0.1, 0], [s.len, -8]], arms_raise=[[0, 10], [turn, 26], [br, 18], [bl - 0.05, 34], [bl + 0.12, 8]], arms_swing=[[0, 0], [bl - 0.05, 0], [bl + 0.12, -24]]),
-          LOOK("tali", "camera", 0, br - 0.05, head=0.3, body=0), LOOK("tali", "ahead", br)], P,
+          LOOK("tali", {"right": -22, "up": -6}, 0, turn - 0.04, head=0.4, body=0), LOOK("tali", "camera", turn, br - 0.05, head=0.3, body=0), LOOK("tali", "ahead", br)], P,
      {"az": 20, "small": {"keys": [{"t": 0, "at": [1.0, 0.6], "low": 4.9, "kind": "hat"}, {"t": br, "at": [1.0, 0.6], "low": 4.9, "kind": "hat"}, {"t": bl - 0.05, "at": front, "low": 3.5, "ease": "smooth"}, {"t": bl + 0.03, "at": front, "low": 3.5},
                                    {"t": bl + 0.24, "at": front, "low": 15.0, "ease": "fall"}],
                           "look": [[0, 1, 0], [bl, 0, -1]], "lids": [[0, 1], [bl - 0.1, 1.3]], "swell": [[bl + 0.02, -0.25]]},
@@ -359,24 +362,24 @@ s = Shot(12)
 P, D = first("12")
 me = s.w(14, 4)
 shot(12, [(14, 0, 4)], [(0, cam("12"))],
-     D + [MOVE("miso", head_nod=[[0, -20], [0.12, -20], [0.42, 2], [s.len, 1]], torso_pitch=[[0, 0], [0.2, 0], [0.4, 2]]), LOOK("miso", "camera", 0.15, me + 0.4, head=0.2, body=0), LOOK("miso", tuple([mx, my + 1, 8]), me + 0.55, head=0.3, body=0),
+     D + [MOVE("miso", head_nod=[[0, -20], [0.12, -20], [0.42, 2], [s.len, 1]], torso_pitch=[[0, 0], [0.2, 0], [0.4, 2]], head_tilt=[[0, 0], [me, 0], [me + 0.35, 5]]), LOOK("miso", "camera", 0.15, me + 0.4, head=0.2, body=0), LOOK("miso", tuple([mx, my + 1, 8]), me + 0.55, head=0.3, body=0),
           {"who": "miso", "do": "blink", "at": round(me + 0.06, 3), "dur": 0.2},
           LOOK("bomi", tuple([mx, my, 7.0]), 0, 0.75, head=0.5, body=0), LOOK("bomi", "miso", 0.8, s.w(14, 2), head=0.3, body=0), LOOK("bomi", "tali", s.w(14, 2) + 0.1, head=0.3, body=0),
           LOOK("tali", tuple([mx, my, 7.0]), 0, 0.95, head=0.5, body=0), LOOK("tali", "miso", 1.0, s.w(14, 2) + 0.2, head=0.3, body=0), LOOK("tali", "bomi", s.w(14, 2) + 0.3, head=0.3, body=0)], P,
      {"az": 22, "small": {"keys": [dict(t=0, **over)], "bob": 0.05, "shake": [[0, 0.5, 0.05]], "look": [[0, 0, -0.5], [9, 0, -0.5]], "lids": [[0, 0.7], [9, 0.7]]}, "rain": {"at": [mx, my], "from": 6.3, "amount": [[0, 0], [0.12, 0.1], [0.5, 1], [9, 1]]}},
-     "앞 · 셋 · 완전히 멈춘 카메라", "비는 미소에게만 온다", quiet=("miso",), faces={"miso": [(0, "wide"), (0.4, "halflid"), (s.w(14, 0), "talk"), (s.e(14), "halflid")], "bomi": [(0, "wide")], "tali": [(0, "wide")]})
+     "앞 · 셋 · 완전히 멈춘 카메라", "비는 미소에게만 온다", quiet=("miso",), faces={"miso": [(0, "wide"), (0.35, "happy"), (s.w(14, 0), "talk"), (s.e(14), "happy")], "bomi": [(0, "wide")], "tali": [(0, "wide")]})
 
 # ================================================================== 13  "Too high, huh?"
 s = Shot(13)
 P, D = first("13", drop=("bomi",))
 huh = s.w(15, 2)
 shot(13, [(15, 0, 2)], [(0, cam("13")), (s.len, closer(cam("13"), 0.95))],
-     D + [MOVE("miso", head_nod=[[0, 14], [0.05, 14], [0.4, 0]], head_tilt=[[0, 0], [huh - 0.1, 0], [huh + 0.25, -6]]), LOOK("miso", tuple([mx, my + 0.6, 7.2]), 0, s.len - 0.24, only="eyes"), EYES("miso", -20, 0, s.len - 0.2)], P,
+     D + [MOVE("miso", head_nod=[[0, 14], [0.05, 14], [0.4, 0]], head_tilt=[[0, 0], [huh - 0.1, 0], [huh + 0.25, -6]], root_squash=[[0, 0], [0.1, 0], [0.5, -0.045], [9, -0.045]], torso_pitch=[[0, 0], [0.1, 0], [0.5, 5]]), LOOK("miso", tuple([mx, my + 0.6, 7.2]), 0, s.len - 0.24, only="eyes"), EYES("miso", -20, 0, s.len - 0.2)], P,
      {"az": -30, "small": {"keys": [dict(t=0, **over), dict(t=huh + 0.06, **over), dict(t=huh + 0.2, d=[0, 0, -0.3], **over), dict(t=huh + 0.36, **over), dict(t=huh + 0.5, d=[0, 0, -0.25], **over), dict(t=huh + 0.66, **over)], "bob": 0.04,
                            "look": [[0, 0, -0.4], [0.3, 0, -0.4], [0.5, 0, 1], [huh - 0.15, 0, 1], [huh, 0, -1]], "lids": [[0, 0.7], [0.5, 1]]},
       "rain": {"at": [mx, my], "from": 6.3, "amount": [[0, 1], [0.3, 0.8], [huh, 0.12], [huh + 0.12, 0]]},
       "balls": [{"r": 0.10, "mat": "drop", "keys": [[s.len - 0.52, mx + 0.55, my + 1.35, 6.2], [s.len - 0.30, mx + 0.62, my + 1.42, 4.4]]}]},
-     "볼 옆 가까이 · 천천히 다가간다", "미소가 알아준다: 너무 높지?", faces={"miso": [(0, "halflid"), (0.2, "happy"), (s.w(15, 0), "talk"), (s.e(15), "happy")]})
+     "볼 옆 가까이 · 천천히 다가간다", "미소가 알아준다: 너무 높지?", faces={"miso": [(0, "happy"), (s.w(15, 0), "talk"), (s.e(15), "happy")]})
 
 # ================================================================== 14  "Pipo?"
 s = Shot(14)
@@ -394,13 +397,14 @@ px, py = L.GROUPS["C"]["pipo"]
 pf, too = s.w(17, 1), s.w(17, 3)
 yaw = P["pipo"][2]
 tul = (L.TULIPS[0], L.TULIPS[1] - 0.3)
+tz = L.ground(*tul)
 shot(15, [(17, 0, 4)], [(0, cam("15")), (s.len, closer(cam("15"), 1.05))],
      D + [steps("pipo", 0.0, 0.34, 0.35 * -math.sin(math.radians(yaw)), 0.35 * math.cos(math.radians(yaw)), yaw),
           MOVE("pipo", head_nod=[[0, -8], [pf, -8], [pf + 0.14, -2], [too, -6], [too + 0.35, 12], [9, 12]], head_turn=[[0, 0], [pf - 0.1, 0], [pf + 0.05, 10], [too, 8], [too + 0.3, -4]], arms_swing=[[0, 0], [too - 0.1, 0], [too + 0.35, -30]], arms_raise=[[0, 0], [too + 0.35, 5]],
                torso_roll=[[0, 0], [too, 0], [too + 0.5, 3]]),
           LOOK("pipo", "ahead", 0, pf - 0.12), EYES("pipo", -8, -14, pf - 0.1, too - 0.05), EYES("pipo", 0, -22, too, s.len - 0.16), EYES("pipo", 16, 4, s.len - 0.14)], P,
-     {"az": -20, "tulips": [0, 1, 2], "breaths": [{"who": "pipo", "kind": "thin", "at": round(s.e(17, 1) + 0.02, 3), "until": round(s.e(17, 1) + 0.14, 3), "to": [tul[0], tul[1], 2.5]}],
-      "balls": [{"r": 0.12, "mat": "petal", "keys": [[s.e(17, 1) + 0.14, tul[0], tul[1] + 0.35, 2.75], [s.e(17, 1) + 0.42, tul[0] - 0.35, tul[1] + 0.4, 3.35], [s.len, tul[0] - 0.7, tul[1] + 0.4, 1.7]]}]},
+     {"az": -20, "tulips": [0, 1, 2], "breaths": [{"who": "pipo", "kind": "thin", "at": round(s.e(17, 1) + 0.02, 3), "until": round(s.e(17, 1) + 0.14, 3), "to": [tul[0], tul[1], tz + 2.25]}],
+      "balls": [{"r": 0.12, "mat": "petal", "keys": [[s.e(17, 1) + 0.14, tul[0], tul[1] + 0.35, tz + 2.3], [s.e(17, 1) + 0.42, tul[0] - 0.35, tul[1] + 0.4, tz + 2.6], [s.len, tul[0] - 0.7, tul[1] + 0.4, tz + 1.0]]}]},
      "눈높이 · 천천히 멀어진다", "혼자 있는 피포: 내 바람은 너무 작아", faces={"pipo": [(0, "concern"), (s.w(17, 0), "worried_talk"), (s.e(17), "concern")]}, blow=[blow("pipo", s.e(17, 1) - 0.02, s.w(17, 2) - 0.10)])
 
 # ================================================================== 16  "Maybe... all together?"
@@ -469,7 +473,7 @@ P, D = first("20", start={"pipo": GD["pipo"]})
 P["pipo"][2] = -15 + 10
 D = [d for d in D if d["who"] != "pipo"]
 ive = s.w(20, 1)
-run0, x1, y1 = ive - 0.20, 1.5, 0.9
+run0, x1, y1 = ive - 0.32, 1.2, 0.5
 pfff = s.len - 0.42
 arr = pfff - 0.62
 c20a = cam(dict(BY["20"], move={}, mid=-0.7, hp=10.4))

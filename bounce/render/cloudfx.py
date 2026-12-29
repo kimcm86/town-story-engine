@@ -16,7 +16,7 @@ import little_cloud_layout as L  # noqa: E402
 
 COL = dict(cloud=(1.0, 1.0, 1.0), big=(0.88, 0.91, 0.96), breath=(1.0, 1.0, 1.0), rain=(0.35, 0.52, 0.80), bow=(0.80, 0.62, 0.72), deep=(0.07, 0.20, 0.55),
            tulip=(0.85, 0.45, 0.55), stem=(0.45, 0.62, 0.45), dot=(0.10, 0.12, 0.18), white=(0.97, 0.97, 0.95), shade=(0.15, 0.22, 0.20), drop=(0.35, 0.52, 0.80), petal=(0.85, 0.45, 0.55))
-ALPHA = dict(breath=0.55, shade=0.35)
+ALPHA = dict(breath=0.42, shade=0.35)
 # lumps (x, y ahead, z, radius) of a cloud 2.8 wide, 1.9 high; the same six as a beard: a wide top, one round end
 SMALL = [(0, 0, 0.10, 0.85), (-0.72, 0.05, -0.25, 0.68), (0.72, 0.05, -0.25, 0.68), (-0.35, 0.35, -0.35, 0.60), (0.38, 0.35, -0.35, 0.60), (0, -0.4, -0.2, 0.70)]
 BEARD = [(0, 0.05, 0.08, 0.86), (-0.80, -0.05, 0.26, 0.60), (0.80, -0.05, 0.26, 0.60), (-0.42, 0.10, -0.08, 0.60), (0.42, 0.10, -0.08, 0.60), (0, 0.10, -0.42, 0.55)]
@@ -124,7 +124,7 @@ def apply(data, rigs):
                 fy = max((n * k[1] + r * k[1] * math.sqrt(max(0.0, 1 - ((px / k[0] - m) / r) ** 2 - ((pz / k[2] - o_) / r) ** 2)) for m, n, o_, r in
                           ([[s0 + (s1 - s0) * bd for s0, s1 in zip(p0, p1)] for p0, p1 in zip(SMALL, BEARD)]) if ((px / k[0] - m) / r) ** 2 + ((pz / k[2] - o_) / r) ** 2 < 1), default=0.8 * k[1])
                 v = q @ Vector((px, fy, pz)) + Vector((x, y, z))
-                _key(o, i + 1, v, (0.13 * big_, 0.07, (0.02 + 0.15 * lid) * big_), q)
+                _key(o, i + 1, v, (0.13 * big_, 0.07, (0.02 + 0.15 * lid) * big_) if lid > 0.01 else (0.001,) * 3, q)
     if fr and "big" in fr[0]:
         e = bpy.data.objects.new("lc5_big", None)
         bpy.context.scene.collection.objects.link(e)
@@ -144,6 +144,8 @@ def apply(data, rigs):
             if (mt, k) not in pool:
                 o = pool[mt, k] = _ball("lc5_puff_" + mt, mt, root, 14, 8)
                 _key(o, 1, (0, 0, -40), (0.001,) * 3)
+                if i > 0:
+                    _key(o, i, (0, 0, -40), (0.001,) * 3)          # still away in the frame before
                 keyed.append(o)
             _key(pool[mt, k], i + 1, (x, y, z), (max(r, 0.001),) * 3)
         for (mt, k), o in pool.items():
