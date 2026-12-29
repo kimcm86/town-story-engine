@@ -177,7 +177,7 @@ Size = height of the friend against the height of the picture.
 - **Camera:** front, eye height, az -20, Pipo 0.52, with empty space on the right where the others are. Slow pull back.
 - **Where:** Pipo behind three **planted** tulips that reach her chest.
 - **Before:** she takes one step back.
-- **During:** on "puff" she blows at one tulip. One petal lifts and falls back. "Too little" goes to her toes, wings behind her back.
+- **During:** on "puff" she blows at one tulip. One petal lifts and falls back. One weak puff only, at the flower: no repeat, and the cloud does not copy her. "Too little" goes to her toes, wings behind her back.
 - **After:** 0.2 s of quiet. Sad eyes, no tears.
 - **Listening:** nobody in the picture. That is why she looks alone.
 - **Contact:** one petal, one blade of grass under her stepping foot.
@@ -228,9 +228,9 @@ Size = height of the friend against the height of the picture.
 
 ## Shot 21 · 39.2 to 41.1 s · line 21 · **home**
 - **Camera:** the same picture as shot 18, then a slow pull back.
-- **During:** the little puff comes in from below, bumps the cloud's bottom and gives one small push on each "up". The blue gap shrinks in three steps. **On "home" the tips touch.** The big bumps fold round the little cloud, which closes its eyes for half a second and smiles.
+- **During:** the little puff rises **from the bottom edge of the picture**, touches the cloud's bottom, spreads sideways and fades within 0.3 s. Its push carries the cloud up, one small step on each "up", and the blue gap shrinks. The cloud's mouth stays a closed smile, so it never looks as if it blows itself up. **On "home" the tips touch.** The big bumps fold round the little cloud, which closes its eyes for half a second and smiles. No burst on "home".
 - **After:** all of them bounce once, softly.
-- **Contact:** the two tips press flat against each other. A few bits of fluff float away.
+- **Contact:** the two tips press flat against each other. No loose bits, nothing drifts down from the cloud.
 - **Join:** the light grows a little warmer, and we go out to the widest picture.
 
 ## Shot 22 · 41.1 to 42.8 s · line 22 · **scenic wide 2**
@@ -271,6 +271,13 @@ Size = height of the friend against the height of the picture.
 | Too small | Shots 4, 6, 17 and 22, all because height or view is the subject |
 | Copyright | The cloud falls by itself, follows no one, only breath moves it. No nursing. The tulips are planted, and Bomi never holds one or listens to one. Rainbow far over the sea |
 
+**Copyright conditions, 2026-12-30** (`studio/reviews/copyright-legal-films5-6.md`, cleared if these are kept)
+- The cloud goes up only from a friend's breath, and each breath is seen going from the friend to the cloud. No helping wind, no lesson or practice in blowing, nobody knocks the cloud upward. A startled hop is fine.
+- Shot 18: the cloud's mouth is closed and there are no bits under it.
+- Shot 15: Pipo's single puff at the flower is cleared.
+- Keep our own parts big: hat, beard, rain on Miso, the one-hand gap, tiny Pipo. The hill stays by the sea, no forest or lake, and no line of animals blowing in turn beyond our friends.
+- Title, description and thumbnail never look as if the cloud blows, never ask who can blow hardest, and never claim to be the first such story.
+
 # 4. Pictures that differ from dialogue.md
 
 The words do not change. These pictures do not fit today's models, so I replaced them:
@@ -302,7 +309,9 @@ Sizes in studs. Order = what the grey film needs first.
 | 10 | **Small parts** | many | bits of fluff, drop splash, three tall planted tulips up to Pipo's chest with one loose petal, grass that leans in a breath, Pipo's head feather that bends, springs and flutters |
 | 11 | **Set** | all | `kids_hill_sea`, the hilltop. The VP passed it with 92. Move the set's own small clouds away from the space behind the gap in 18 and 21 |
 
-**The cloud must not look like** a sheep (no small curls, no legs, above all as a beard), a plane or a rabbit. The copyright team wants to see its face picture before it is used, to compare it with the clouds in Oggy Oggy and Pocoyo.
+**The cloud must not look like** a sheep (no small curls, no legs, above all as a beard), a plane or a rabbit.
+
+**Its face** (copyright, 2026-12-30): not the grey film's face with two tall black oval eyes on three even white bumps. Give it round eyes with a coloured iris and a shine like our friends', small eyebrows, uneven bumps and the pointed tip. No round blowing mouth, no puffed cheeks, no arms, legs or wings, no baby things, no rainbow or heart on its tummy. The copyright team sees the picture before colour, and the CEO is asked one thing: does it look like Oggy's cloud?
 
 **Tests, in the VP's order**
 
@@ -314,17 +323,15 @@ Sizes in studs. Order = what the grey film needs first.
 | 4 | Rain on Miso only |
 | 5 | Bomi blowing through his trunk, after the trunk is decided |
 
-**What may start, and what waits until someone has watched Oggy Oggy**
+**What may start, and what still waits** (the CEO has watched Oggy Oggy, copyright cleared the film with conditions, 2026-12-30)
 
 | Start now | Wait |
 |---|---|
-| voices, layout test, the whole grey film with a plain cloud | the little cloud's **last face and colour** |
-| big clouds, four breaths, blowing faces (not Bomi's) | the last shape of **hat and beard** |
-| narrow rain, tulips, grass, feather | the rainbow in colour |
-| the shape-change test and the gap test | **colour of shots 6 to 13 and 22** |
+| **colour**, rainbow, hat and beard included | the puff picture in **shot 21**, until it follows the shot's new text |
+| everything else in this list | the **little cloud's face**, until the copyright team has seen it |
 
 # 6. Still open
 
-- Nobody has watched the Oggy Oggy episode yet. Three questions: how does the cloud go up, is there a rainbow, does the cloud become a hat or a beard? If nobody can watch it, the CEO is told the risk and decides.
+- Before the upload, a person looks once at the publisher's public pictures of the picture book "Nuage" (link in the copyright report). This does not hold up the colour.
 - The CEO has to decide on Bomi's trunk.
 - I planned this from the model sizes, set notes and still pictures. Nothing has been placed or drawn.

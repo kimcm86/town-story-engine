@@ -123,7 +123,7 @@ Not in the captions. If the voice tool makes one sound odd, keep the face and dr
 | Last picture: four on the hill, rainbow over the far sea | Yes, lines 22 to 24. The cloud's own "Pfff!" was taken out on 2026-12-29: it only smiles sleepily |
 | No "Little Cloud" in the title | Yes. No spoken line has the phrase either |
 | No sheep, plane or rabbit cloud | Yes. Only a hat and a beard. The beard should not look like a sheep's wool |
-| Compare with Oggy Oggy before the storyboard | **Open.** The copyright team read summaries only. A person still has to watch it |
+| Compare with Oggy Oggy before the storyboard | **Done 2026-12-30.** The CEO watched it: there the cloud learns to blow itself up, and there is no beard and no rainbow. Our story stays as it is |
 
 **The copyright team's conditions (`studio/reviews/copyright-legal-films5-6.md`)**
 
@@ -136,7 +136,7 @@ Not in the captions. If the voice tool makes one sound odd, keep the face and dr
 | It cries because it can't get up; it follows nobody; nobody chases it away | Yes, line 15 "Too high, huh?" It goes straight up and drops straight down on whoever stands under it |
 | The rainbow is wide over the sea, not a gift | Yes. Nobody says the clouds made it, and it touches no one |
 | Short, happy goodbye | Yes. One "Bye-bye!", no tears. It no longer ends on the cloud's "Pfff!" (see the rule at the top) |
-| Finished script goes back to the copyright team | **To do** |
+| Finished script goes back to the copyright team | **Done 2026-12-30:** cleared with conditions, listed in `storyboard.md`, section 3. Pipo's single puff at the flower in line 17 is cleared |
 
 **The studio's rules**
 - One complete story, no counting-in or fixed opening. The narrator has 9 words. "Up, up, up" is also visible, but it stays because children can say it along, and because "plop, plop, home" carries the change.
