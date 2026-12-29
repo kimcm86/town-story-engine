@@ -559,14 +559,22 @@ def _flat_rim(P, R0, N, P2, N2, C2, low=0.006, lip=0.010):
     if os.environ.get("TOON_RIM_FLAT", "1") == "0":
         return
     h = ((P - R0) * N).sum(2)
-    for j in (6, 7, 8):
-        P2[j] -= N2[j] * np.maximum(0.0, h[j] - low)[:, None]
+    low = float(os.environ.get("TOON_RIM_LOW", low))
+    for j, lw in ((6, low), (7, low), (8, low * float(os.environ.get("TOON_RIM_FOOT", 1.0)))):
+        P2[j] -= N2[j] * np.maximum(0.0, h[j] - lw)[:, None]
     over = np.maximum(0.0, h[5] - lip)
     P2[5] -= N2[5] * over[:, None]
     for j in range(6):
         N2[j] = N2[7]
         if C2 is not None:
             C2[j, :, :3] = C2[6, :, :3]
+    if os.environ.get("TOON_RIM_EDGE", "1") != "0":       # the foot that dives under the face: lit and painted as the
+        for j, dz in ((9, 0.02), (10, 0.045)):            # last row on it, and it dives straight down there: across a
+            N2[j] = N2[8]                                 # hollow of the face (between Sori's eyes) a slanting foot
+            if os.environ.get("TOON_RIM_EDGE", "1") != "slant":      # came back out as a hair-thin line
+                P2[j] = P2[8] - N2[8] * dz
+            if C2 is not None:
+                C2[j, :, :3] = C2[8, :, :3]
 
 
 def _grow_eyes(obs, s):
@@ -687,8 +695,7 @@ def friend(rig, name, avatar, mode, opts):
             obs[ob.name[len(name) + 1:]] = ob
     # ---- shape: bigger head, bigger eyes, thicker brows
     rig["joints"]["Head"].scale = (sp["head"],) * 3
-    if abs(sp["eye"] - 1.0) > 1e-3:
-        _grow_eyes(obs, sp["eye"])
+    _grow_eyes(obs, sp["eye"])       # also at 1.0 (Duru): the ring is laid flat on the face and prepared for the lip
     _test_hide(obs)
     for sd in "LR":
         b = obs.get("brow_" + sd)

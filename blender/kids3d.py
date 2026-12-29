@@ -189,6 +189,9 @@ class FaceCtl:
         The lip is lit and painted as the face that lay there before the socket was cut (the shut-eye patch).
         Only for a ring the film look has prepared ("lip0")."""
         me = rim.data
+        if os.environ.get("K3D_LIDDBG"):
+            with open(os.environ["K3D_LIDDBG"], "a") as f_:
+                f_.write("LIPDBG %s attrs %s n %d lid %s\n" % (rim.name, sorted(me.attributes.keys()), len(me.vertices), tuple(round(x, 3) for x in lid.rotation_euler)))
         if "lip0" not in me.attributes or "nrm0" not in me.attributes or len(me.vertices) != 96 * 11:
             return
         import numpy as np
@@ -204,7 +207,7 @@ class FaceCtl:
                 v = v.reshape(-1, 3)
                 rr = np.linalg.norm(v, axis=1)
                 zr = sgn * v[:, 2] / rr
-                c["lids"].append((ob, sgn, float(zr.max()) + gap, float(rr.max())))
+                c["lids"].append((ob, sgn, float(zr.max()) + gap, float(rr.max()), v.astype(float), rr.astype(float)))
             if cap is not None and cap.type == "MESH":               # the face as it was before the socket was cut
                 cm = cap.data
                 cv = np.zeros(len(cm.vertices) * 3, np.float32)
@@ -231,9 +234,21 @@ class FaceCtl:
         rad5 = np.linalg.norm(p5, axis=1)
         d5 = p5 / rad5[:, None]
         P, W = P0.copy(), np.zeros((96, 1))
-        for ob, sgn, s0, shell in c["lids"]:
-            n = sgn * np.array(ob.rotation_euler.to_matrix())[:, 2]    # across the lid's edge, toward the open eye
+        for ob, sgn, s0, shell, lv, lr in c["lids"]:
+            Rl = np.array(ob.rotation_euler.to_matrix())
+            n = sgn * Rl[:, 2]                                         # across the lid's edge, toward the open eye
             a = d5 @ n
+            if sgn > 0 and os.environ.get("K3D_LID_SINK", "0") == "1":
+                # the lid's shell far below its edge has no business outside the face: where the eye bulges out of
+                # the face (Duru, Pado) it came through the skin below the ring as a hair-thin arc. Beyond the place
+                # where the ring's lip begins it is drawn in to just over the eyeball.
+                dv = (lv / lr[:, None]) @ Rl.T
+                lim = a[np.argmax(dv @ d5.T, axis=1)]
+                t = np.clip((lim - float(os.environ.get("K3D_LID_SINK_AT", 0.0)) - lv[:, 2] / lr) / 0.03, 0.0, 1.0)
+                t = t * t * (3 - 2 * t)
+                rn = lr * (1 - t) + np.minimum(lr, float(os.environ.get("K3D_LID_SINK_R", 1.012))) * t
+                ob.data.vertices.foreach_set("co", (lv * (rn / lr)[:, None]).astype(np.float32).ravel())
+                ob.data.update()
             t = d5 - a[:, None] * n
             t /= np.linalg.norm(t, axis=1, keepdims=True) + 1e-9
             s0 = max(-0.9, min(0.6, s0))
@@ -253,6 +268,18 @@ class FaceCtl:
                 pl = (d * np.asarray(rj).reshape(-1, 1)) @ Mf[:3, :3].T + Mf[:3, 3] - np.array(rim.location)
                 P[j] += (pl - P0[j]) * w
             W = W + w
+            if os.environ.get("K3D_LIDDBG"):
+                with open(os.environ["K3D_LIDDBG"], "a") as f_:
+                    f_.write("LIPW %s sgn %d s0 %.3f shell %.3f a %.3f..%.3f rad5 %.3f..%.3f w>0.5 %d\n" % (rim.name, sgn, s0, shell, a.min(), a.max(), rad5.min(), rad5.max(), int((w > 0.5).sum())))
+            if sgn > 0 and os.environ.get("K3D_LIP_BAND", "0") == "1":
+                # where the eye bulges out of the face (Duru, Pado) the lid's shell came through the skin just below
+                # the lip as a hair-thin arc: the ring's band is kept on top of the shell there too
+                for j in (5, 6, 7, 8, 9):
+                    q = (P[j] + np.array(rim.location)) @ Mi[:3, :3].T + Mi[:3, 3]
+                    r = np.linalg.norm(q, axis=1)
+                    on = ((q / r[:, None]) @ n < s0) & (r < top)
+                    q[on] *= (top / r[on])[:, None]
+                    P[j][on] = (q @ Mf[:3, :3].T + Mf[:3, 3] - np.array(rim.location))[on]
         w = W
         N = N0.copy()
         if c["cap"] is not None:
