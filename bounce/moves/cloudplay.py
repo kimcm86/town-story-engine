@@ -239,7 +239,7 @@ def stage(cfg, S, actors, at):
             f["puffs"] = []
             for mt, t0, life, a, b, r0, r1 in sp:
                 u = (t - t0) / life
-                if 0 <= u < 1:
+                if (0.3 if mt == "breath" and r1 > 1 else 0) <= u < 1:          # (the huge breath is seen once it has left the face)
                     e = 1 - (1 - u) ** 1.6
                     p = a(t) + (b(t) - a(t)) * e
                     rr = (r0 + (r1 - r0) * e) * min(1.0, u / 0.12 + 0.3) * min(1.0, (1 - u) / 0.25)
