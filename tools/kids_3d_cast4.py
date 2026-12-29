@@ -401,12 +401,52 @@ def tori():
                 rigid=rigid, garments=[shirt, apron, spines])
 
 
+# Bomi's trunk proposals (2026-12-29; VP: from the front the first one is "a short tube with a lid", turned it touches
+# an eye). BOMI_TRUNK=a|b builds one; unset, Bomi is built as before. Middle line in the head's mirror plane as
+# (y forward, z up, radius): a broad root under the eye line that melts into the face, forward and down while it
+# thins, the tip turned up (b: longer, curled). Seen from the front the tip ends a little above the line of the
+# happy smile, and the part that stands out stays under the middle of the eyes, so it covers neither.
+# In film 5 it must lift to blow: build it with a bone of its own then (BOMI_TRUNK_UP shows the lifted shape).
+BOMI_TRUNKS = {
+    "a": [(0.72, 3.45, 0.30), (1.02, 3.41, 0.26), (1.25, 3.33, 0.215), (1.40, 3.25, 0.175), (1.52, 3.23, 0.15), (1.60, 3.30, 0.13)],
+    "b": [(0.72, 3.45, 0.30), (1.05, 3.42, 0.265), (1.32, 3.34, 0.22), (1.52, 3.26, 0.18), (1.69, 3.24, 0.15), (1.82, 3.31, 0.13),
+          (1.83, 3.43, 0.12), (1.74, 3.51, 0.11)],
+}
+
+
+def bomi_trunk(which, up=0.0):
+    """The trunk as a chain of round cones along a smooth curve. up (degrees): the trunk lifted as one soft bone
+    would lift it (each point turns about the root by up x its place along the trunk): the blowing pose, for tests."""
+    c = np.array(BOMI_TRUNKS[which], float)
+    c = np.vstack([2 * c[0] - c[1], c, 2 * c[-1] - c[-2]])
+    segs, n = len(c) - 3, 2 * len(c) - 5
+    pts = []
+    for t in np.linspace(0, segs, n + 1):           # Catmull-Rom through the points
+        i = min(int(t), segs - 1)
+        u = t - i
+        p0, p1, p2, p3 = c[i:i + 4]
+        pts.append(0.5 * (2 * p1 + (p2 - p0) * u + (2 * p0 - 5 * p1 + 4 * p2 - p3) * u * u + (3 * p1 - p0 - 3 * p2 + p3) * u ** 3))
+    if up:
+        L = np.cumsum([0.0] + [math.hypot(*(pts[i + 1][:2] - pts[i][:2])) for i in range(n)])
+        piv = np.array([0.9, 3.36])
+        for q, l in zip(pts, L):
+            a = math.radians(up * (l / L[-1]) ** 0.8)
+            d = q[:2] - piv
+            q[:2] = piv + (d[0] * math.cos(a) - d[1] * math.sin(a), d[0] * math.sin(a) + d[1] * math.cos(a))
+    return [K.cone((0, pts[i][0], pts[i][1]), (0, pts[i + 1][0], pts[i + 1][1]), pts[i][2], pts[i + 1][2], part="Head",
+                   k=0.22 if i == 0 else 0.07, tag="muzzle") for i in range(n)]
+
+
 def bomi():
     """Baby elephant: periwinkle blue, a short trunk raised in a happy curl, big ears lined with pink."""
     blue, dark, pink, light = "#A3BCEB", "#7089C4", "#F7B6C6", "#D2DFF8"
     P = torso(0.76, 0.66) + skull(1.06, 0.96, 0.95)
-    P += [K.cone((0, 0.62, 3.3), (0, 1.22, 3.22), 0.34, 0.2, part="Head", k=0.2, tag="muzzle"),
-          K.cone((0, 1.22, 3.22), (0, 1.55, 3.5), 0.2, 0.155, part="Head", k=0.06, tag="muzzle")]
+    new_trunk = os.environ.get("BOMI_TRUNK", "").lower()         # "" = the first trunk, "a" / "b" = the 2026-12-29 proposals
+    if new_trunk:
+        P += bomi_trunk(new_trunk, float(os.environ.get("BOMI_TRUNK_UP", 0)))
+    else:
+        P += [K.cone((0, 0.62, 3.3), (0, 1.22, 3.22), 0.34, 0.2, part="Head", k=0.2, tag="muzzle"),
+              K.cone((0, 1.22, 3.22), (0, 1.55, 3.5), 0.2, 0.155, part="Head", k=0.06, tag="muzzle")]
     for sx in (-1, 1):
         P.append(K.ell((sx * 1.38, -0.12, 3.52), (0.6, 0.15, 0.72), rot=(0, 0, sx * 15), part="Head", k=0.12, tag="ear"))
     # the tail starts above the waistband (review loop 1: it used to poke through the shorts)
@@ -414,10 +454,11 @@ def bomi():
           K.ell((0, -0.99, 1.45), (0.13, 0.14, 0.15), part="Torso", col=dark, k=0.05, tag="tail")]
     P += limbs(arm_r=0.26, leg_r=0.37, hand=(0.25, 0.27, 0.25), foot=(0.35, 0.42, 0.22), arm_out=0.52, leg_x=0.47)
     P += K.neck(0.42)
-    paints = [paint((0, 0.6, 1.4), (0.55, 0.45, 0.6), light, 0.1, 0.85),
-              paint((0, 1.63, 3.61), (0.1, 0.1, 0.08), dark, 0.03, head=True)]
-    for y in (1.0, 1.14, 1.28):
-        paints.append(paint((0, y, 3.25), (0.45, 0.014, 0.45), dark, 0.012, 0.45, head=True))
+    paints = [paint((0, 0.6, 1.4), (0.55, 0.45, 0.6), light, 0.1, 0.85)]
+    if not new_trunk:                              # the dark end ("lid") and the three rings belong to the first trunk only
+        paints.append(paint((0, 1.63, 3.61), (0.1, 0.1, 0.08), dark, 0.03, head=True))
+        for y in (1.0, 1.14, 1.28):
+            paints.append(paint((0, y, 3.25), (0.45, 0.014, 0.45), dark, 0.012, 0.45, head=True))
     paints += K.blush(0.84, 0.8, 3.1, "#FF8FA0", 0.45)
     for sx in (-1, 1):
         paints.append(paint((sx * 1.43, 0.08, 3.5), (0.42, 0.14, 0.54), pink, 0.04, head=True, rot=(0, 0, sx * 15)))
