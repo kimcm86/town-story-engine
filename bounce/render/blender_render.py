@@ -822,6 +822,9 @@ def _apply_frame(scn, *_):
 if data.get("rock4"):               # film 4: Duru as the rock, his cover, drum and dust (render/rockfx.py)
     import rockfx
     rockfx.apply(data, rigs)
+if data.get("cloud5"):              # film 5: the little cloud and all that belongs to it (render/cloudfx.py)
+    import cloudfx
+    cloudfx.apply(data, rigs)
 bsets.build_effects(data)
 if LOOK.get("toon"):                # cartoon looks (render/toonlib.py): surfaces, eyes, outlines; opt-in only
     import toonlib
@@ -1045,6 +1048,8 @@ def _foot_spots():
 
 if GREY:
     _grey_setup()
+    if data.get("cloud5"):
+        cloudfx.grey()
 os.makedirs(outdir, exist_ok=True)
 scene.render.filepath = os.path.join(outdir, "")
 scene.render.use_file_extension = True

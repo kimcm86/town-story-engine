@@ -179,6 +179,10 @@ def load(plan):
         plan._loud = loudness(wav) if os.path.exists(wav) else None
         if plan._loud:                                          # the voice's last sound rings out inside a pause: end where it is silent
             ends(plan._lips, plan._loud)
+        for b in plan.p["beats"]:                               # beat key "blow": [{"who", "at", "until"}]: a small round mouth without a word
+            for q in b.get("blow", []):
+                t0, t1 = (b["_t0"] + q[k] for k in ("at", "until"))
+                plan._lips.append(dict(who=q["who"], text="", t0=t0, t1=t1, end=t1, heard=True, words=[], sounds=[[q.get("sound", "u"), t0, t1]]))
     return plan._lips
 
 

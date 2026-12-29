@@ -120,10 +120,17 @@ class Plan:
                     j = min(k, len(words) - 1)
                 b["_wt"].append(times[j][0])
                 k = j + 1
+        starts, said, k = [], 0.0, 0                 # said: when the last word before this beat ends
         for i, b in enumerate(beats):
-            t0 = 0.0 if i == 0 else b["_wt"][0]
-            t1 = beats[i + 1]["_wt"][0] if i + 1 < len(beats) else dur
-            b["_t0"], b["_t1"] = t0, t1
+            t0 = b["_wt"][0] if b["_wt"] else said
+            if b.get("start"):                       # {"start": "w0-0.4"}: the beat (= the cut) begins before or after its
+                q = re.match(r"(w0|prev)\s*([+-]\s*[\d.]+)?$", b["start"])      # first word; "prev+0.2": after the last word
+                t0 = (b["_wt"][0] if q.group(1) == "w0" else said) + float((q.group(2) or "0").replace(" ", ""))      # before it
+            starts.append(0.0 if i == 0 else t0)
+            k += len(b["_wt"])
+            said = times[min(k, len(times)) - 1][1] if k else 0.0
+        for i, b in enumerate(beats):
+            b["_t0"], b["_t1"] = starts[i], starts[i + 1] if i + 1 < len(beats) else dur
         self.duration = dur
 
     def segments(self):
@@ -1574,12 +1581,18 @@ def build_beat(plan, i, flow=True):
         FX.from_plan(S, b["fx"] if "fx" in b else plan.p.get("fx"), at, T0)
         for m in S.fx_problems:                                    # make_video check lists these; a render says so
             print("beat %d fx problem (effect left out): %s" % (i, m), file=sys.stderr)
+    if b.get("cloud"):                               # film 5: the little cloud, breaths, rain, rainbow (moves/cloudplay.py)
+        import cloudplay
+        cloudplay.stage(b["cloud"], S, actors, at)
     if b.get("rock"):                                # film 4: Duru as the rock, his cover, drum and riders (moves/rockplay.py)
         rockplay.stage(plan, b, i, S, actors, at, T0)
     # shots
     group = list(actors.values())
     if b.get("shots"):
         for sh in b["shots"]:
+            if sh.get("view"):                       # a camera given in numbers (a layout the VP has passed): core cut + glide
+                C.view(S, at(sh.get("at", 0.0)), sh, actors, at)
+                continue
             on = sh.get("on")
             if isinstance(on, dict):                 # frame a spot (e.g. a turkey): invisible stand-in actor there
                 px = S.actor("_spot%d" % len(S.actors), avatar="red", x=on["x"], y=on["y"], yaw=on.get("yaw", 0))
