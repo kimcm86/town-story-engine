@@ -63,9 +63,10 @@ SHAPES = {
     # corners lie back and up along her jaw, so it grows from the chin from the side too. Hangs down from the origin (the chin)
     "beard": ((0, 0, -0.55), [(-0.50, -0.30, -0.22, 0.36), (0.50, -0.30, -0.22, 0.36), (0, 0.0, -0.36, 0.46), (-0.25, -0.06, -0.60, 0.36),
                               (0.25, -0.06, -0.60, 0.36), (0, 0.0, -0.86, 0.34), (0.0, 0.02, -1.06, 0.25)], None),
-    # covering Pipo: 4 wide, 4.3 high, from just above her feet; hollow (nothing inside), two eye holes
-    "cover": ((0, 0.1, 2.4), [(0, 0.1, 1.60, 1.55), (0, 0.1, 2.90, 1.45)] + _ring(6, 1.25, 1.20, 0.95, 0.9, 0.3, (1.0, 0.9, 1.05, 0.92, 1.0, 0.88))
-              + _ring(5, 0.95, 3.10, 0.85, 0.9, 0.9) + [(0.08, 0.1, 3.90, 0.62), (0.16, 0.1, 4.33, 0.30)], 0.42),
+    # covering Pipo: 4 wide, 4.3 high, from just above her feet; hollow (nothing inside), two eye holes; a slim waist at
+    # shoulder height, so that his wing tips (1.7 out) can feel their way out
+    "cover": ((0, 0.1, 2.3), [(0, 0.1, 1.42, 1.26), (0, 0.1, 3.03, 1.40), (0, 0.95, 2.42, 1.02)] + _ring(6, 1.24, 1.00, 0.82, 0.9, 0.3, (1.0, 0.9, 1.05, 0.92, 1.0, 0.88))
+              + _ring(5, 0.95, 3.15, 0.85, 0.9, 0.9) + [(0.08, 0.1, 3.90, 0.62), (0.16, 0.1, 4.33, 0.30)], 0.42),
 }
 EYES = ((-0.58, 3.03), (0.58, 3.03))     # pipo's eyes in the cover (x, z), seen from the front (+y): on the model 0.60, 3.22, the cover hangs 0.15 up
 EYE_R = 0.39

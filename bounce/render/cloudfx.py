@@ -18,6 +18,9 @@ import cloudshape as CS  # noqa: E402
 
 COL = dict(cloud=(1.0, 1.0, 1.0), big=(0.88, 0.91, 0.96), breath=(1.0, 1.0, 1.0), rain=(0.35, 0.52, 0.80), bow=(0.80, 0.62, 0.72), deep=(0.07, 0.20, 0.55),
            tulip=(0.85, 0.45, 0.55), stem=(0.45, 0.62, 0.45), dot=(0.10, 0.12, 0.18), white=(0.97, 0.97, 0.95), shade=(0.15, 0.22, 0.20), drop=(0.35, 0.52, 0.80), petal=(0.85, 0.45, 0.55))
+# THE CLOUDS' FACES ARE STAND-INS for the grey film only; the real face waits for the copyright check. Everything about them is in this table and in _smile(), _little_face(), _big_face().
+# parts of the cloud's width (x) and height (z): eyes apart, eyes high, how far a look moves them, mouth under the eyes; then studs: eye (wide, high), smile (wide)
+FACE = dict(x=0.12, z=0.57, look=(0.05, 0.03), mouth=0.17, eye=(0.12, 0.17), smile=0.42, shut=0.32, big=dict(x=0.12, z=0.56, mouth=0.15, eye=0.13, smile=0.13))
 ALPHA = dict(breath=0.42, shade=0.35)
 MAT = {}
 
@@ -61,6 +64,35 @@ def _ball(name, mt, parent, n=24, k=14):
     return _mesh(name, v, [(j * n + i, (j + 1) * n + i, (j + 1) * n + (i + 1) % n, j * n + (i + 1) % n) for j in range(k) for i in range(n)], mt, parent)
 
 
+def _smile(name, parent, flip=False, n=14):
+    """a bent line 1 wide, 0.32 deep: a smile, or (flip) a happily closed eye"""
+    v, r = [], 0.075
+    for i in range(n + 1):
+        a = math.pi * i / n
+        x, z = -0.5 * math.cos(a), 0.32 * math.sin(a) * (1 if flip else -1)
+        for k in range(6):
+            b = k * math.pi / 3
+            v.append((x + r * math.cos(b) * math.cos(a), r * 0.6 * math.sin(b), z + r * math.cos(b) * math.sin(a) * (1 if flip else -1)))
+    return _mesh(name, v, [(i * 6 + k, i * 6 + (k + 1) % 6, i * 6 + 6 + (k + 1) % 6, i * 6 + 6 + k) for i in range(n) for k in range(6)], "dot", parent)
+
+
+def _front(P, x, z, r=0.16):
+    """how far ahead the cloud's skin is at (x, z)"""
+    near = np.hypot(P[:, 0] - x, P[:, 2] - z) < r
+    return P[near, 1].max() if near.any() else P[:, 1].max()
+
+
+def _big_face(o):
+    """a big cloud sleeps with a smile: the little one's family"""
+    P, g = np.array([v.co for v in o.data.vertices]), FACE["big"]
+    lo, hi = P.min(0), P.max(0)
+    w, h, cx = hi[0] - lo[0], hi[2] - lo[2], (lo[0] + hi[0]) / 2
+    for x, z, s in ((-g["x"], g["z"], g["eye"]), (g["x"], g["z"], g["eye"]), (0, g["z"] - g["mouth"], g["smile"])):
+        e = _smile("lc5_bigface", o)
+        px, pz = cx + x * w, lo[2] + z * h
+        e.location, e.scale = (px, _front(P, px, pz, 0.25) + 0.05, pz), (s * w,) * 3
+
+
 def _stick(name, h, r, mt, parent):
     v = [(r * math.cos(q * math.pi / 3), r * math.sin(q * math.pi / 3), z) for z in (0, h) for q in range(6)]
     return _mesh(name, v, [(q, (q + 1) % 6, 6 + (q + 1) % 6, 6 + q) for q in range(6)], mt, parent)
@@ -102,7 +134,8 @@ def apply(data, rigs):
         peeps = [f["small"]["w"][-1] > 0.5 and f.get("peep", (0, 0, 0, 0))[3] >= 0.5 for f in fr]      # the same cloud with eye holes takes its place while Pipo peeps out
         h = CM.little(root, "little_cloud_holes") if any(peeps) else None
         dots = [_ball("lc5_dot", "dot", root, 12, 8) for _ in (0, 1)]
-        keyed += [e] + dots + ([h] if h else [])
+        shut, mouth = [_smile("lc5_shut", root, flip=True) for _ in (0, 1)], _smile("lc5_mouth", root)
+        keyed += [e, mouth] + dots + shut + ([h] if h else [])
         base, *more = [np.array([v.co for v in kb.data]) for kb in e.data.shape_keys.key_blocks]      # normal, then CM.KEYS
         last = was = None
         for i, f in enumerate(fr):
@@ -123,17 +156,22 @@ def apply(data, rigs):
             sc, (ls, lu) = f["sc"], f["look"]
             z0, z1 = P[:, 2].min(), P[:, 2].max()
             wd = np.ptp(P[:, 0])
-            for sd, o in zip((-1, 1), dots):                     # round dots on its front, not stretched with it
-                px, pz = (0.13 * sd - 0.057 * ls) * wd, z0 + (0.46 + 0.085 * lu) * (z1 - z0)
-                near = np.hypot(P[:, 0] - px, P[:, 2] - pz) < 0.16
-                fy = P[near, 1].max() if near.any() else P[:, 1].max()
-                _key(o, i + 1, q @ Vector((px * sc[0], fy * sc[1], pz * sc[2])) + Vector(f["at"]), (0.13, 0.07, 0.02 + 0.15 * f["lid"]) if f["lid"] > 0.01 else (0.001,) * 3, q)
+            put = lambda x, z, more: q @ Vector((x * sc[0], (_front(P, x, z) + more) * sc[1], z * sc[2])) + Vector(f["at"])      # noqa: E731
+            none, open_ = (0.001,) * 3, f["lid"] >= 0.3
+            ez = z0 + (FACE["z"] + FACE["look"][1] * lu) * (z1 - z0)
+            for sd, o, c_ in zip((-1, 1), dots, shut):          # round dots on its front, not stretched with it; closed: two happy lines
+                x = (FACE["x"] * sd - FACE["look"][0] * ls) * wd
+                _key(o, i + 1, put(x, ez, 0), (FACE["eye"][0], 0.07, 0.02 + FACE["eye"][1] * f["lid"]) if open_ else none, q)
+                _key(c_, i + 1, put(x, ez, 0.03), (FACE["shut"],) * 3 if 0.01 < f["lid"] < 0.3 else none, q)
+            x, z = -FACE["look"][0] * ls * wd, ez - FACE["mouth"] * (z1 - z0)
+            _key(mouth, i + 1, put(x, z, 0.03), (FACE["smile"],) * 3 if f["lid"] > 0.01 and f["w"][-1] < 0.5 else none, q)
     if fr and "big" in fr[0]:
         e = bpy.data.objects.new("lc5_big", None)
         bpy.context.scene.collection.objects.link(e)
         e.parent = root
         e.rotation_euler = (0, 0, a)
         for o in CM.big(e):
+            _big_face(o)
             o.location = (-CS.LOW[0], -CS.LOW[1], 0) if c["bump"] else (0, 0, 0)      # shots 18 and 21: the low lobe hangs over the little one
         for i, f in enumerate(fr):
             _key(e, i + 1, f["big"])
