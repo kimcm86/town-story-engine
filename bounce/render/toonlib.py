@@ -484,6 +484,66 @@ def _scale_about(ob, c, s):
     ob.scale = tuple(v * s for v in ob.scale)
 
 
+def _grow_rim(ob, c, k, lf=None, NR=96, rows=11):
+    """The skin ring round an eye grows with the eye opening, but ALONG the face. (Scaled as a whole about the eye, as
+    it was until 2026-12-29, the curved patch came off the face: its outer edge, made to dive under the skin, floated
+    over it and showed as a round line beside, above and under every eye, the band inside it stood up as a pouch, and
+    its paint no longer lay on the body's paint. CEO: "wrinkles, the friend looks old".)
+    The ring carries the face under each of its points ("rest", rows from the lid edge outward). Its inner rows (to
+    the lid edge, row 5) move out k times as before; the rows beyond are squeezed into what is left, the outer edge
+    stays where it was made. Every point then sits on the face at its new place (found along its own spoke of the
+    ring), keeps its own height over the face, and takes the face's direction and paint from there.
+    False = not such a ring (the caller scales it the old way)."""
+    me = ob.data
+    if len(me.vertices) != NR * rows or "rest" not in me.attributes or any(abs(v - 1.0) > 1e-6 for v in ob.scale):
+        return False
+    from mathutils import Vector
+    get = lambda d, key, m: (lambda q: (d.foreach_get(key, q), q.reshape(-1, m))[1])(np.zeros(len(d) * m))   # noqa: E731
+    P = get(me.vertices, "co", 3).reshape(rows, NR, 3)
+    R0 = get(me.attributes["rest"].data, "vector", 3).reshape(rows, NR, 3)
+    ln = get(me.corner_normals, "vector", 3)
+    li = np.zeros(len(me.loops), int)
+    me.loops.foreach_get("vertex_index", li)
+    N = np.zeros((rows * NR, 3))
+    np.add.at(N, li, ln)
+    N = (N / (np.linalg.norm(N, axis=1, keepdims=True) + 1e-12)).reshape(rows, NR, 3)
+    ca = me.color_attributes.get("Col")
+    C = get(ca.data, "color", 4).reshape(rows, NR, 4) if ca is not None and ca.domain == "POINT" else None
+    cl = np.array(Vector(c) - Vector(ob.location))
+    rho = np.linalg.norm(R0 - cl, axis=2)                              # (row, spoke): how far out along the face
+    if not np.all(np.diff(rho, axis=0) > 1e-6) or np.any(k * rho[5] >= rho[-1] - 1e-4):
+        return False
+    if abs(k - 1.0) < 1e-6:
+        ob.visible_shadow = False
+        return True
+    new = rho * k
+    u = (rho[6:] - rho[5]) / (rho[-1] - rho[5])
+    new[6:] = k * rho[5] + u * (rho[-1] - k * rho[5])
+    P2, N2 = np.zeros_like(P), np.zeros_like(N)
+    C2 = None if C is None else C.copy()
+    for i in range(NR):
+        at = lambda A: np.stack([np.interp(new[:, i], rho[:, i], A[:, i, d]) for d in range(A.shape[2])], 1)   # noqa: E731
+        P2[:, i] = at(R0) + (P[:, i] - R0[:, i])
+        N2[:, i] = at(N)
+        if C2 is not None:
+            C2[:, i] = at(C)
+    N2 /= np.linalg.norm(N2, axis=2, keepdims=True) + 1e-12
+    ob.visible_shadow = False                                          # (a skin over the skin: its shadow was a dark line)
+    # The ring's inner edge rolls down into the socket and must end UNDER the lid shell. The lids grow less than the
+    # opening, so the edge stopped short of them: through the slit the white ball showed as a thin pale line with
+    # specks, a finger under the eye white. The three innermost rows go deeper, straight on the way they already go.
+    deep = float(os.environ.get("TOON_RIM_DEEP", 1.0))
+    off0 = P[0] - R0[0]
+    for j, g in enumerate((1.0, 0.6, 0.25)):
+        P2[j] += off0 * (g * deep)
+    me.vertices.foreach_set("co", P2.ravel())
+    if C2 is not None:
+        ca.data.foreach_set("color", C2.ravel())
+    me.normals_split_custom_set_from_vertices(N2.reshape(-1, 3).tolist())
+    me.update()
+    return True
+
+
 def _grow_eyes(obs, s):
     for sd in "LR":
         lf = obs.get("lidframe_" + sd)
@@ -493,8 +553,25 @@ def _grow_eyes(obs, s):
         lf.scale = tuple(v * s for v in lf.scale)
         for nm in ("rim_", "cap_", "capline_"):
             ob = obs.get(nm + sd)
-            if ob is not None:
-                _scale_about(ob, c, 1.0 + (s - 1.0) * 2.4)             # the opening grows faster than the ball
+            if ob is None:
+                continue
+            if nm == "rim_" and os.environ.get("TOON_RIM", "") == "off":      # (test: the face without its rings)
+                ob.scale = (0.0, 0.0, 0.0)
+                continue
+            if nm == "rim_" and os.environ.get("TOON_RIM", "") != "rigid" and _grow_rim(ob, c, 1.0 + (s - 1.0) * float(os.environ.get("TOON_RIM_K", 1.0)), lf):
+                bd = obs.get("body")              # ... and wears the body's own material (it had a twin of its own, made
+                if bd is not None and bd.material_slots and ob.material_slots and os.environ.get("TOON_RIM", "") != "ownmat":
+                    ob.material_slots[0].material = bd.material_slots[0].material      # like the lids': a shade apart)
+                continue
+            _scale_about(ob, c, 1.0 + (s - 1.0) * 2.4)                 # the opening grows faster than the ball
+
+
+def _test_hide(obs):
+    """TOON_HIDE=lidD_,cap_ (tests): those parts of every friend are not drawn (shrunk to nothing)."""
+    for pre in [x for x in os.environ.get("TOON_HIDE", "").split(",") if x]:
+        for nm, ob in obs.items():
+            if nm.startswith(pre):
+                ob.scale = (0.0, 0.0, 0.0)
 
 
 def _draw_eye_rings(obs, line, upper=1.0):
@@ -563,6 +640,7 @@ def friend(rig, name, avatar, mode, opts):
     rig["joints"]["Head"].scale = (sp["head"],) * 3
     if abs(sp["eye"] - 1.0) > 1e-3:
         _grow_eyes(obs, sp["eye"])
+    _test_hide(obs)
     for sd in "LR":
         b = obs.get("brow_" + sd)
         if b is not None:
