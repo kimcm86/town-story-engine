@@ -2,7 +2,7 @@
 
     python3 studio/reviews/walking_rock/join.py studio/reviews/walking_rock/sound1/full_mix.wav out.mp4
 
-SEGS=<folder>: frames from there (final.py) instead of segs/.
+FRAMES=<json {film frame from 1: picture}>: these (final.py) instead of segs/; only a part of the film is joined when it holds only a part.
 WORDS=<timings.json>: word times for the captions only, when a voice was replaced and the cuts stay.
 Same steps as bounce/tools/story_render.py --only-post, but with the given mix instead of a new automatic one."""
 import glob
@@ -19,17 +19,19 @@ import plan_story  # noqa: E402
 import post  # noqa: E402
 
 CLIP = os.path.join(W, "bounce", "clips", "walking_rock")
-SEGS = os.environ.get("SEGS", os.path.join(CLIP, "segs"))           # final.py: frames of its own
 mix, out = [os.path.abspath(p) for p in sys.argv[1:3]]
 FPS, SEG, frames_of, build = plan_story.load(CLIP)
 fdir = os.path.join(os.environ.get("JOIN_DIR", CLIP), "frames")          # about 0.9 GB: JOIN_DIR=/dev/shm/film4 keeps it off the disk
 shutil.rmtree(fdir, ignore_errors=True)
 os.makedirs(fdir)
 pairs, missing = [], []
-for i, s in enumerate(SEG):
+given = {int(k): v for k, v in json.load(open(os.environ["FRAMES"])).items()} if os.environ.get("FRAMES") else None
+for n, p in sorted((given or {}).items()):
+    (pairs if os.path.exists(p) else missing).append((p, os.path.join(fdir, "%04d.png" % n)))
+for i, s in enumerate(SEG if given is None else []):
     f0, f1 = frames_of(s[1], s[2])
     for k in range(f1 - f0):
-        p = os.path.join(SEGS, str(i), "frames", "%04d.png" % (k + 1))
+        p = os.path.join(CLIP, "segs", str(i), "frames", "%04d.png" % (k + 1))
         (pairs if os.path.exists(p) else missing).append((p, os.path.join(fdir, "%04d.png" % (f0 + k + 1))))
 if missing:
     sys.exit("missing %d frames, first %s" % (len(missing), missing[0][0]))
@@ -46,6 +48,10 @@ for base in sorted({c[4] for c in caps}):
     post.STYLES["word"]["base"] = base
     post.captions(fdir, dict(fps=FPS, captions=[c[:4] for c in caps if c[4] == base], effects=[]))
 silent = os.path.join(os.path.dirname(fdir), "silent.mp4")
+n0 = min(given) if given else 1
+if n0 > 1:                                             # a part: numbered from 1 for the film file, its sound from the same place
+    for n in sorted(given):
+        os.rename(os.path.join(fdir, "%04d.png" % n), os.path.join(fdir, "%04d.png" % (n - n0 + 1)))
 post.encode(fdir, silent, FPS)
-subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", silent, "-i", mix, "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-aac_coder", "fast", "-b:a", "192k", "-shortest", out], check=True)
+subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", silent, "-ss", "%.4f" % ((n0 - 1) / FPS), "-i", mix, "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-aac_coder", "fast", "-b:a", "192k", "-shortest", out], check=True)
 print("film ->", out, len(pairs), "frames")
