@@ -96,6 +96,7 @@
   },
   "wake": {
    "kind": "wake",
+   "shut_until_yawn": true,
    "after": "ridge",
    "pop": "L15w0",
    "shake": "L17w0+0.630",
@@ -1157,17 +1158,8 @@
     {
      "who": "sori",
      "do": "look_at",
-     "target": "prop:drum",
-     "at": -0.05,
-     "until": 1.02,
-     "head": 0.12,
-     "body": 0.0
-    },
-    {
-     "who": "sori",
-     "do": "look_at",
      "target": "camera",
-     "at": 1.07,
+     "at": -0.05,
      "until": 2.78
     },
     {
@@ -3715,7 +3707,7 @@
     },
     "drum_out": [
      [
-      2.094,
+      2.054,
       99
      ]
     ]
@@ -3979,17 +3971,8 @@
     {
      "who": "sori",
      "do": "look_at",
-     "target": "pado",
-     "at": -0.05,
-     "until": 0.75,
-     "head": 0.4,
-     "body": 0.0
-    },
-    {
-     "who": "sori",
-     "do": "look_at",
      "target": "camera",
-     "at": 0.8,
+     "at": -0.05,
      "until": 2.72
     },
     {

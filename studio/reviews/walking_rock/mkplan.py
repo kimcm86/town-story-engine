@@ -160,7 +160,7 @@ rocks = {
     "sleep": {"kind": "rock", "at": [2, 3, 0], "wiggles": [["L4w0", 4], ["L7w0", 7], ["L11w0", 11]], "throws": [["L7w2", 0.80, 0.56]], "snores": [["L10w0", 0.56, 0.07], ["L10w1", 0.70, 0.07]],
               "up": "L11w5-0.1", "walk": {"start": "L12w2+0.15", "cycles": 2}, "drum": {"ground": DRUM, "set_down": ["L3w0-0.01", "L3w0-0.01", "L3w0+0.09", 0.3]}},
     "ridge": {"kind": "rock", "line": "ridge", "u": 0.30, "walk": {"beats": ["L14w0", "L14w1", "L14w2"], "first": 4, "cycles": 2}, "snores": [["L14w4e+0.02", 1.0, 0.12]]},
-    "wake": {"kind": "wake", "after": "ridge", "pop": "L15w0", "shake": "L17w0+%.3f" % SHAKE17, "yawn": "L16w0-1.05", "yawn1": "L16w0-0.05"},
+    "wake": {"kind": "wake", "shut_until_yawn": True, "after": "ridge", "pop": "L15w0", "shake": "L17w0+%.3f" % SHAKE17, "yawn": "L16w0-1.05", "yawn1": "L16w0-0.05"},
     "band": {"kind": "awake", "line": "ridge", "u": 0.45, "walk": {"start": "L19w0-1.3", "cycles": 2}},
     "end": {"kind": "awake", "after": "band", "drum": {"ground": {"near": [2.5, 9.0, 15]}}},
 }
@@ -213,7 +213,7 @@ B(5, {"act": "sleep", "riders": {"sori": SIT, "pado": SIT}},
 # ================================================================== 6 "Drum time! Down we go!" The hands go up, and down on the drum: tap, tap
 TAP = [wt(6, 2) + 0.06, wt(6, 4) + 0.06]               # "Down" and "go!"
 B(6, {"act": "sleep", "riders": {w: {"arms": "hold", "taps": TAP} for w in ("sori", "pado")}},
-  says(6) + [F("sori", "happy"), LOOK("sori", "prop:drum", 0, until=TAP[1] - 0.05, head=0.12, body=0.0), LOOK("sori", "camera", TAP[1]), LOOK("pado", "camera")],
+  says(6) + [F("sori", "happy"), LOOK("sori", "camera"), LOOK("pado", "camera")],
   [sh(near(-0.02, 0.2, 4.5), "위에서 · 네 손이 북을 두 번 톡톡 친다", "손과 북이 주인공", az=0, el=17, size=HI(11.8), to_size=HI(11.2), cam="zoom_in")])
 
 # ================================================================== 7 Wiggle, wiggle! The drum goes boom.
@@ -324,7 +324,7 @@ B(17, {"act": "wake", "near": A15, "more_faces": [[C17 - 0.02, "joy_open"]]},
 # ================================================================== 18 "Sorry we jumped on you," says Sori.
 C18 = round(wt(18, 6) - 0.10, 3)
 SORRY = wt(18, 1) - 0.08
-B(18, {"act": "wake", "near": {"sori": [4.7, 4.1, -5], "pado": [7.05, -1.9, 25]}, "drum_out": [[C18, 99]]},
+B(18, {"act": "wake", "near": {"sori": [4.7, 4.1, -5], "pado": [7.05, -1.9, 25]}, "drum_out": [[C18 - 0.04, 99]]},
   says(18, {"pado": "concern"}) + [F("sori", "happy", C18 + 0.05), F("pado", "happy", C18), {"who": "sori", "do": "hide", "at": C18}, {"who": "pado", "do": "hide", "at": C18}, LOOK("duru", "camera", 0, head=0.7), LOOK("pado", "duru"), LOOK("sori", {"near": [3.4, 9.0]}, 0, head=0.5, body=0.0), CURVE("sori", 0, head_nod=[[0, -7], [LEN[18], -7]]), {"who": "sori", "do": "hands_together", "at": 0.0, "z": 1.1}] +
   [CURVE(w, 0, torso_pitch=[[0, 0], [SORRY + d, 0], [SORRY + 0.33 + d, 9], [SORRY + 0.8 + d, 9], [SORRY + 1.2 + d, 0]]) for w, d in (("sori", 0), ("pado", 0.12))],
   [sh(near(5.5, 4.1, 3.4), "소리의 앞 옆 · 고개 숙여 사과한다", "진짜 미안한 얼굴", az=-109, el=4, size=HI(9.5), to_size=HI(8.9), cam="zoom_in"),
@@ -332,7 +332,7 @@ B(18, {"act": "wake", "near": {"sori": [4.7, 4.1, -5], "pado": [7.05, -1.9, 25]}
 
 # ================================================================== 19 Now Duru carries the band for everyone!
 B(19, {"act": "band", "riders": {"sori": {"arms": "drum", "drop": [0.22, 1.2]}, "pado": {"arms": "drum", "drop": [0.32, 1.2]}}},
-  [F("sori", "joy_open"), F("pado", "happy"), F("pado", "joy_open", 0.9), F("sori", "happy", 1.2), LOOK("sori", "pado", 0.0, until=0.75, head=0.4, body=0.0), LOOK("sori", "camera", 0.8)],
+  [F("sori", "joy_open"), F("pado", "happy"), F("pado", "joy_open", 0.9), F("sori", "happy", 1.2), LOOK("sori", "camera")],
   [sh(["duru", "sori", "pado"], "넓게 따라감 · 앞, 소리 쪽 조금 위에서", "세 얼굴과 북, 꽃길과 버섯집: 행진", az=-78, el=13, size=0.53, follow=True, face_y=0.36)])
 
 # ================================================================== 20 Always look before you jump!

@@ -73,7 +73,7 @@ for a in sys.argv[1:]:
             if st.f_bavail * st.f_frsize < 1.6e9:
                 sys.exit("STOP: less than 1.6 GB of disk left")
             cmd = ["nice", "-n", os.environ.get("NICE", "19"), settings.blender_exe(), "-b", "--python", os.path.join(W, "bounce/render/blender_render.py"), "--", os.path.join(seg, "bake.json"), fd,
-                   "--res", "540x960", "--samples", "8", "--blur", "0", "--dof", "0", "--frames", "%d-%d" % (todo[0], todo[n - 1])]
+                   "--res", "540x960", "--samples", os.environ.get("SAMPLES", "8"), "--blur", "0", "--dof", "0", "--frames", "%d-%d" % (todo[0], todo[n - 1])]
             lock = os.environ.get("BLENDER_LOCK") if not HOLD else None
             if HOLD:
                 hold()

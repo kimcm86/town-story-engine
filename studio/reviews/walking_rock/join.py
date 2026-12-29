@@ -34,12 +34,16 @@ if missing:
 grade.grade_files(pairs, "kids")
 tm = json.load(open(os.environ.get("WORDS", os.path.join(CLIP, "timings.json")), encoding="utf8"))
 caps = []
+LOW = {k: 0.875 for k in range(72, 77)}              # "Pop! A sleepy green head!" (S20): under Duru's face, the yawn stays free
+DONE = {16, 85}                                        # "boing!" and "rock!": everybody laughs afterwards, so the word goes 0.3 s after it is said
 for k, w in enumerate(tm["words"]):
     text = w.strip('".,!?;:¿¡').lower()
     if text:
-        caps.append([tm["times"][k][0], tm["times"][k + 1][0] if k + 1 < len(tm["words"]) else tm["duration"], text, "word"])
-post.STYLES["word"]["base"] = 0.77
-post.captions(fdir, dict(fps=FPS, captions=caps, effects=[]))
+        end = tm["times"][k + 1][0] if k + 1 < len(tm["words"]) else tm["duration"]
+        caps.append([tm["times"][k][0], min(end, tm["times"][k][1] + 0.3) if k in DONE else end, text, "word", LOW.get(k, 0.77)])
+for base in sorted({c[4] for c in caps}):
+    post.STYLES["word"]["base"] = base
+    post.captions(fdir, dict(fps=FPS, captions=[c[:4] for c in caps if c[4] == base], effects=[]))
 silent = os.path.join(os.path.dirname(fdir), "silent.mp4")
 post.encode(fdir, silent, FPS)
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", silent, "-i", mix, "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-aac_coder", "fast", "-b:a", "192k", "-shortest", out], check=True)

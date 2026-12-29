@@ -68,6 +68,8 @@ def act(plan, name):
     if kind == "wake":
         times = {k: T(v) for k, v in c.items() if k in list(D.WAKE) + ["duck", "hop", "slide", "slide2"] and k != "step"}
         a = D.Wake(T(c["pop"]), at=c.get("at"), after=after, talk=[(T(p), T(q)) for p, q in c.get("talk", [])], shake=T(c.get("shake")), **times)
+        if c.get("shut_until_yawn"):                         # his eyes stay shut from the pop to the yawn: half open and looking aside reads as annoyed
+            a.faces = [k for k in a.faces if not (k[1] == "sleepy" and k[0] < a.T["yawn"])]
     elif kind in ("rock", "awake"):
         at = c.get("at")
         if after is not None:
