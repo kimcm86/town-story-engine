@@ -45,7 +45,7 @@ for name, c, amount, t in (("C1 shot 12: rain only on Miso", cam(mx, my, 6.0, 22
 # --- D. the breaths as soft air (the motion maker's numbers: radius at the mouth, at the end; mouth = ahead, up for size 1)
 SZ = dict(tali=6.08 / 5.0, miso=5.19 / 5.0, pipo=4.73 / 5.0)            # (size against the 5-stud model; only to place the mouth here)
 MOUTH = dict(pipo=(1.35, 2.75), tali=(1.25, 3.10), miso=(1.25, 3.05))
-KIND = dict(tali=("huge", 0.22, 1.1, 9, 0.5), miso=("thin", 0.13, 0.16, 12, 0.0), pipo=("round", 0.25, 0.25, 1, 0.0))
+KIND = dict(tali=("huge", 0.22, 1.1, 9, 0.5), miso=("thin", 0.13, 0.16, 34, 0.0), pipo=("round", 0.25, 0.25, 1, 0.0))
 for wname in ("tali", "miso", "pipo"):
     kd, r0, r1, n, sp = KIND[wname]
     mx_, my_ = local(px, py, yw, 0, MOUTH[wname][0] * SZ[wname])
@@ -79,6 +79,10 @@ for name, c, t in (("F1 splashes on her ears", cam(mx, my, 5.0, 22, 2, 3.2), 0.5
 for n in ("1", "2", "4", "6", "7", "12", "20", "22"):
     T.append(("G shot %s: the set through the layout camera" % n, shot_cam(LAY[n]["camera"]), friends(n),
               dict(tulips=dict(at=TU, lift=0.0, which=[0, 1] if n in ("1", "3") else [0, 1, 2]))))
+# --- H. the rainbow of shots 22 to 24: soft, wide, far out over the sea (the layout's place), never down to a friend
+RB = dict(x=180.0 + 122.0, y=-14.0 - 700.0, r=188.0, w=20.0, up=0.87, z0=-0.3)
+for n in ("22", "23", "24 start", "24 end"):
+    T.append(("H shot %s: the rainbow" % n, shot_cam(LAY[n]["camera"]), friends(n), dict(rainbow=RB, tulips=dict(at=TU, lift=0.0))))
 T.insert(1, ("A1c cover close: the eye holes", cam(px, py, 3.3, AZ, 2, 3.4), {"pipo": (px, py, yw)}, T[0][3]))
 
 write(sys.argv[1], [(t[0], 0.0, i, t[1], t[2], t[3]) for i, t in enumerate(T)])

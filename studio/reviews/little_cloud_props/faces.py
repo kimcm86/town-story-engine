@@ -7,7 +7,10 @@ AZ = 20.0
 px, py = at(0.0, 0.0)
 yw = face_cam(AZ)
 T = []
-OPEN, SHUT, OH = dict(), dict(lid=0.0), dict(oh=1.0)
+import os  # noqa: E402
+
+KIND = int(os.environ.get("EYE_KIND", "0"))          # which of the two eye designs
+OPEN, SHUT, OH = dict(kind=KIND), dict(lid=0.0, kind=KIND), dict(oh=1.0, kind=KIND)
 
 
 def fl(w, face, lz=6.0, tilt=0.0):
@@ -18,7 +21,7 @@ C = lambda az=AZ, el=0, hh=6.4, up=7.0: cam(px, py, up, az, el, hh)      # noqa:
 T += [("1 floating: eyes open, a tiny smile", C(), {}, fl({}, OPEN)),
       ("2 closed, happy", C(), {}, fl({}, SHUT)),
       ("3 a small surprise", C(), {}, fl({}, OH)),
-      ("4 looking to the side and up", C(), {}, fl({}, dict(look=(1.0, 0.8)))),
+      ("4 looking to the side and up", C(), {}, fl({}, dict(look=(1.0, 0.8), kind=KIND))),
       ("5 three quarter", C(AZ - 40), {}, fl({}, OPEN)),
       ("6 from the side", C(AZ - 75), {}, fl({}, OPEN)),
       ("7 from below", C(AZ, -22, up=6.6), {}, fl({}, OPEN)),

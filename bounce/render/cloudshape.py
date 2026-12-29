@@ -48,16 +48,16 @@ def _ring(n, r, z, size, y_squash=1.0, phase=0.0, sizes=None):
     return out
 
 
-_B6 = (1.0, 0.9, 1.05, 0.92, 1.0, 0.88)          # the six bumps are not quite alike
+_B6 = (1.0, 0.84, 1.10, 0.90, 1.06, 0.80)          # the six bumps are not quite alike
 _PH = 1.0472                                     # two bumps flank the front like cheeks, the face lies on the dome between and above them
 # name: (centre the points are pushed out from, balls (x, y, z, radius), flat underside at this z or None)
 SHAPES = {
     # 2.8 wide, 1.9 high: six clear soft bumps round a body, a round dome and one small soft tip (the hat's bumps are the model)
     "normal": ((0, 0, 0.80), [(0, 0, 0.72, 0.72)] + _ring(6, 0.93, 0.50, 0.47, 0.84, _PH, _B6)
-               + [(0.0, 0.14, 1.12, 0.74), (0.12, 0.06, 1.77, 0.17)], None),
+               + [(-0.04, 0.14, 1.12, 0.74), (0.14, 0.06, 1.74, 0.19), (0.17, 0.05, 1.86, 0.10)], None),
     # sitting on a head: lower and wider, the underside flat
     "sit": ((0, 0, 0.55), [(0, 0, 0.46, 0.74)] + _ring(6, 0.95, 0.36, 0.47, 0.84, _PH, _B6)
-            + [(0.0, 0.14, 0.82, 0.70), (0.12, 0.06, 1.41, 0.16)], 0.0),
+            + [(-0.04, 0.14, 0.82, 0.70), (0.14, 0.06, 1.38, 0.18), (0.17, 0.05, 1.49, 0.10)], 0.0),
     # hat: 3.2 wide, 1.3 high, a low brim of bumps and a round crown with the tip
     "hat": ((0, 0, 0.45), [(0, 0, 0.42, 0.80)] + _ring(6, 1.14, 0.30, 0.46, 0.84, _PH, _B6)
             + [(0.0, 0, 0.78, 0.52), (0.10, 0, 1.10, 0.20)], 0.0),
@@ -70,12 +70,12 @@ SHAPES = {
     "cover": ((0, 0.1, 2.3), [(0, 0.1, 1.42, 1.26), (0, 0.1, 3.03, 1.40), (0, 0.95, 2.42, 1.02)] + _ring(6, 1.24, 1.00, 0.82, 0.9, 0.3, (1.0, 0.9, 1.05, 0.92, 1.0, 0.88))
               + _ring(5, 0.95, 3.15, 0.85, 0.9, 0.9) + [(0.08, 0.1, 3.90, 0.62), (0.16, 0.1, 4.33, 0.30)], 0.42),
 }
-EYES = ((-0.58, 3.03), (0.58, 3.03))     # pipo's eyes in the cover (x, z), seen from the front (+y): on the model 0.60, 3.22, the cover hangs 0.15 up
-EYE_R = 0.34                             # only her eyes: no brow, no cheek
+EYES = ((-0.58, 3.20), (0.58, 3.20))     # pipo's eyes in the cover (x, z), seen from the front (+y), the cover hanging 0.15 up
+EYE_R = 0.29                             # only her eyes: no brow, no cheek, no lower lid
 
 
 # the face on each shape: (eye height z, size, nothing of the face further back than this y). Eyes rather high. cover: no face
-FACE = dict(normal=(1.30, 1.0, 0.30), tiptoe=(1.43, 1.0, 0.30), sit=(1.03, 0.85, 0.30), hat=(1.03, 0.70, 0.12), beard=(-0.22, 0.60, -0.15))
+FACE = dict(normal=(1.32, 1.15, 0.30), tiptoe=(1.45, 1.15, 0.30), sit=(1.05, 0.98, 0.30), hat=(1.04, 0.80, 0.12), beard=(-0.20, 0.68, -0.15))
 
 
 def shape(dirs, name, steps=220, K=K):

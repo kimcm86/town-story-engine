@@ -79,14 +79,19 @@ def _round_holes(m):
     m.surface_render_method = "DITHERED"
 
 
-INK = (0.07, 0.09, 0.20)          # the face's lines and eyes: a deep blue, not black
+INK = (0.07, 0.09, 0.20)          # the face's lines: a deep blue, not black
+IRIS = ((0.50, 0.42, 0.92), (0.16, 0.62, 0.80), (0.07, 0.09, 0.20))     # the round eyes' colours: violet (kind 0), sea green-blue (kind 1)
+KIND = 2        # the eyes every cloud gets unless told otherwise. 2 = the look of the sheet the CEO saw (29 Dec): tall deep blue
+#                 eyes with one glint, no brows. 0, 1 = the round eyes with iris, shine and brows (little_cloud-face-sheet-round.jpg),
+#                 ready in case the copyright check asks for them: change this one number.
 
 
 def _face(m):
     """The clouds' face, drawn in the surface itself, so it lies on the cloud from every angle and bends with every shape.
     Seen from the front (object x, z), only on skin that faces the front. All of it is steered by properties of the object
-    (see face()): face_on, face_x, face_z, face_y, face_s, look_x, look_y, lid (1 open, 0 closed and happy), oh (1 a small
-    surprise), sleep (1 the sleepy family). Our own design: two tall oval eyes with one glint, set high and wide; a tiny smile."""
+    (see face()). Our own design, like our friends' eyes: ROUND eyes with a coloured iris, a dark pupil and two shines, set
+    high; small brows; a tiny smile. Kind 0: a white eye with a thin rim and the iris in it; kind 1: one big iris, no white.
+    Never: tall black oval eyes, a blowing mouth, puffed cheeks, marks under the eyes."""
     nt = m.node_tree
     b = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
 
@@ -108,6 +113,8 @@ def _face(m):
     both = lambda a, c: M("MULTIPLY", a, c)                                  # noqa: E731
     either = lambda a, c: M("MAXIMUM", a, c)                                 # noqa: E731
     inv = lambda a: M("SUBTRACT", 1.0, a)                                    # noqa: E731
+    dist = lambda du, dv: M("SQRT", M("ADD", sq(du), sq(dv)))               # noqa: E731
+    lt, gt = (lambda a, c: M("LESS_THAN", a, c)), (lambda a, c: M("GREATER_THAN", a, c))
     tc = nt.nodes.new("ShaderNodeTexCoord")
     xyz = nt.nodes.new("ShaderNodeSeparateXYZ")
     nt.links.new(tc.outputs["Object"], xyz.inputs[0])
@@ -118,53 +125,83 @@ def _face(m):
     nrm = nt.nodes.new("ShaderNodeSeparateXYZ")
     nt.links.new(vt.outputs[0], nrm.inputs[0])
     s = M("MAXIMUM", P("face_s"), 0.01)
-    u = M("SUBTRACT", M("DIVIDE", M("SUBTRACT", xyz.outputs[0], P("face_x")), s), M("MULTIPLY", P("look_x"), 0.04))
-    v = M("SUBTRACT", M("DIVIDE", M("SUBTRACT", xyz.outputs[2], P("face_z")), s), M("MULTIPLY", P("look_y"), 0.03))
-    oh, lid, sleep = P("oh"), P("lid"), P("sleep")
-    E, MZ, R = 0.32, -0.28, 0.10                                             # eyes apart (half), mouth under the eyes, the smile's circle
-    au = M("SUBTRACT", M("ABSOLUTE", u), E)
+    u = M("DIVIDE", M("SUBTRACT", xyz.outputs[0], P("face_x")), s)
+    v = M("DIVIDE", M("SUBTRACT", xyz.outputs[2], P("face_z")), s)
+    oh, lid, sleep, kind = P("oh"), P("lid"), P("sleep"), P("eye_kind")
+    k0, k2 = lt(kind, 0.5), gt(kind, 1.5)
+    rnd = lt(kind, 1.5)
+    E, MZ, R = 0.30, -0.27, 0.10                                             # eyes apart (half), mouth under the eyes, the smile's circle
+    au = M("SUBTRACT", M("ABSOLUTE", u), E)                                  # (the eyes' own place: the same for both eyes)
+    is_open = gt(lid, 0.5)
+    d_eye = dist(au, v)
+    RE = M("MULTIPLY_ADD", oh, 0.010, 0.118)                                 # the white eye (kind 0), a little wider in a surprise
+    white = both(both(lt(d_eye, RE), is_open), k0)
+    rim = both(both(lt(M("ABSOLUTE", M("SUBTRACT", d_eye, RE)), 0.011), is_open), k0)
+    iris = pupil = shine = irim = None
+    for sd in (-1.0, 1.0):                                                   # the iris looks about inside the eye
+        iu = M("SUBTRACT", M("SUBTRACT", u, sd * E), M("MULTIPLY", P("look_x"), 0.030))
+        iv = M("SUBTRACT", v, M("MULTIPLY", P("look_y"), 0.026))
+        d = dist(iu, iv)
+        ri = M("MULTIPLY_ADD", kind, 0.018, 0.092)                           # kind 1: one big iris
+        one = (lt(d, ri), lt(M("ABSOLUTE", M("SUBTRACT", d, ri)), M("MULTIPLY_ADD", kind, 0.005, 0.005)), lt(d, M("MULTIPLY_ADD", kind, 0.010, 0.040)),
+               either(lt(dist(M("ADD", iu, 0.030), M("SUBTRACT", iv, 0.034)), 0.026), lt(dist(M("SUBTRACT", iu, 0.030), M("ADD", iv, 0.030)), 0.012)))
+        iris, irim, pupil, shine = [o if w is None else either(w, o) for w, o in zip((iris, irim, pupil, shine), one)]
+    iris, irim, pupil, shine = [both(both(w, is_open), rnd) for w in (iris, irim, pupil, shine)]
+    # kind 2: two tall eyes in the lines' deep blue with one glint each, a little further apart
+    ou, ov = M("SUBTRACT", u, M("MULTIPLY", P("look_x"), 0.04)), M("SUBTRACT", v, M("MULTIPLY", P("look_y"), 0.03))
+    oau = M("SUBTRACT", M("ABSOLUTE", ou), E + 0.02)
     rx, ry = M("MULTIPLY_ADD", oh, 0.012, 0.085), M("MULTIPLY_ADD", oh, 0.022, 0.125)
-    is_open = M("GREATER_THAN", lid, 0.5)
-    eye = both(M("LESS_THAN", M("ADD", sq(M("DIVIDE", au, rx)), sq(M("DIVIDE", v, ry))), 1.0), is_open)
-    glint = None
-    for gx in (E - 0.030, -E - 0.030):
-        g = M("LESS_THAN", M("ADD", sq(M("SUBTRACT", u, gx)), sq(M("SUBTRACT", v, 0.050))), 0.030 ** 2)
-        glint = g if glint is None else either(glint, g)
-    glint = both(glint, is_open)
+    oval = both(both(lt(M("ADD", sq(M("DIVIDE", oau, rx)), sq(M("DIVIDE", ov, ry))), 1.0), is_open), k2)
+    for gx in (E + 0.02 - 0.030, -E - 0.02 - 0.030):
+        shine = either(shine, both(both(lt(dist(M("SUBTRACT", ou, gx), M("SUBTRACT", ov, 0.050)), 0.030), is_open), k2))
 
-    def arc(du, dv, r, th, upper):                                           # half a ring round (du, dv) = (0, 0)
-        ring = M("LESS_THAN", M("ABSOLUTE", M("SUBTRACT", M("SQRT", M("ADD", sq(du), sq(dv))), r)), th)
-        return both(ring, M("GREATER_THAN", dv, 0.012) if upper else M("LESS_THAN", dv, -0.012))
-    happy = both(arc(au, M("ADD", v, 0.035), 0.085, 0.018, True), both(inv(is_open), inv(sleep)))
-    sleepy = both(arc(au, M("SUBTRACT", v, 0.045), 0.085, 0.018, False), sleep)
+    def arc(du, dv, r, th, upper, cut=0.012):                                # half a ring round (du, dv) = (0, 0)
+        ring = lt(M("ABSOLUTE", M("SUBTRACT", dist(du, dv), r)), th)
+        return both(ring, gt(dv, cut) if upper else lt(dv, -cut))
+    happy = both(arc(au, M("ADD", v, 0.035), 0.085, 0.016, True), both(inv(is_open), inv(sleep)))
+    sleepy = both(arc(au, M("SUBTRACT", v, 0.045), 0.085, 0.016, False), sleep)
+    brow = arc(au, M("SUBTRACT", v, M("MULTIPLY_ADD", oh, 0.030, 0.075)), 0.130, 0.013, True, cut=0.112)      # a small brow over each eye
+    brow = both(brow, rnd)
     mv = M("SUBTRACT", v, MZ + R)
-    smile = both(both(arc(u, mv, R, 0.015, False), M("LESS_THAN", M("ABSOLUTE", u), 0.078)), M("LESS_THAN", oh, 0.5))
-    o_ = both(M("LESS_THAN", M("ADD", sq(M("DIVIDE", u, 0.040)), sq(M("DIVIDE", M("SUBTRACT", v, MZ + 0.035), 0.050))), 1.0), M("GREATER_THAN", oh, 0.5))
-    ink = either(either(eye, happy), either(sleepy, either(smile, o_)))
-    here = both(both(M("GREATER_THAN", P("face_on"), 0.5), M("LESS_THAN", P("cover_w"), 0.5)),
-                both(M("GREATER_THAN", nrm.outputs[1], 0.05), M("GREATER_THAN", xyz.outputs[1], P("face_y"))))
-    ink, glint = both(ink, here), both(glint, here)
-    base = tuple(b.inputs["Base Color"].default_value)
-    mx = nt.nodes.new("ShaderNodeMix")
-    mx.data_type = "RGBA"
-    nt.links.new(ink, mx.inputs[0])
-    mx.inputs[6].default_value, mx.inputs[7].default_value = base, INK + (1.0,)
-    m2 = nt.nodes.new("ShaderNodeMix")
-    m2.data_type = "RGBA"
-    nt.links.new(glint, m2.inputs[0])
-    nt.links.new(mx.outputs[2], m2.inputs[6])
-    m2.inputs[7].default_value = (1.0, 1.0, 1.0, 1.0)
-    nt.links.new(m2.outputs[2], b.inputs["Base Color"])
-    nt.links.new(m2.outputs[2], b.inputs["Emission Color"])
+    smile = both(both(arc(u, mv, R, 0.014, False), lt(M("ABSOLUTE", u), 0.078)), lt(oh, 0.5))
+    # a small surprise: a small open mouth with a flat top, wider than high. NOT a round blowing mouth, no puffed cheeks
+    # (this cloud never blows: only the friends' breath lifts it)
+    top = M("SUBTRACT", v, MZ + 0.085)
+    o_ = both(both(lt(M("ADD", sq(M("DIVIDE", u, 0.060)), sq(M("DIVIDE", top, 0.070))), 1.0), lt(top, 0.0)), gt(oh, 0.5))
+    ink = either(either(either(rim, irim), either(either(pupil, oval), happy)), either(either(sleepy, brow), either(smile, o_)))
+    here = both(both(gt(P("face_on"), 0.5), lt(P("cover_w"), 0.5)), both(gt(nrm.outputs[1], 0.05), gt(xyz.outputs[1], P("face_y"))))
+    col = tuple(b.inputs["Base Color"].default_value)
+    ic = nt.nodes.new("ShaderNodeCombineColor")
+    for i, k in enumerate(("iris_r", "iris_g", "iris_b")):
+        nt.links.new(P(k), ic.inputs[i])
+    last = None
+    for mask, c in ((white, (1.0, 1.0, 1.0, 1.0)), (iris, ic.outputs[0]), (ink, INK + (1.0,)), (shine, (1.0, 1.0, 1.0, 1.0))):
+        mx = nt.nodes.new("ShaderNodeMix")
+        mx.data_type = "RGBA"
+        nt.links.new(both(mask, here), mx.inputs[0])
+        if last is None:
+            mx.inputs[6].default_value = col
+        else:
+            nt.links.new(last, mx.inputs[6])
+        if isinstance(c, tuple):
+            mx.inputs[7].default_value = c
+        else:
+            nt.links.new(c, mx.inputs[7])
+        last = mx.outputs[2]
+    nt.links.new(last, b.inputs["Base Color"])
+    nt.links.new(last, b.inputs["Emission Color"])
 
 
-def face(ob, frame=None, look=(0.0, 0.0), lid=1.0, oh=0.0, sleep=0.0, on=True, at=None):
+def face(ob, frame=None, look=(0.0, 0.0), lid=1.0, oh=0.0, sleep=0.0, on=True, at=None, kind=None):
     """the face of a cloud on one frame. look: -1..1 right, up; lid 1 = eyes open, 0 = closed and happy; oh 1 = a small
-    surprise (rounder eyes, a tiny round mouth); sleep 1 = the family's sleepy eyes. at = (x, eye height z, y, size): where
+    surprise (wider eyes, a small open mouth with a flat top; never a blowing mouth); sleep 1 = the family's sleepy eyes. at = (x, eye height z, y, size): where
     it lies (the little cloud's own place follows its shape: pose() sets it)"""
     vals = dict(face_on=1.0 if on else 0.0, look_x=look[0], look_y=look[1], lid=lid, oh=oh, sleep=sleep)
     if at is not None:
         vals.update(face_x=at[0], face_z=at[1], face_y=at[2], face_s=at[3])
+    if kind is not None or "eye_kind" not in ob:                     # which of the two eye designs (0 or 1) and its colour
+        kind = KIND if kind is None else int(kind)
+        vals.update(eye_kind=kind, iris_r=IRIS[kind][0], iris_g=IRIS[kind][1], iris_b=IRIS[kind][2])
     for k, v in vals.items():
         ob[k] = float(v)
         if frame is not None:
@@ -252,7 +289,7 @@ def pose(ob, frame, weights=None):
         ob.keyframe_insert('["%s"]' % k, frame=frame)
 
 
-def big(parent=None, faces=False):
+def big(parent=None, faces=False, kind=None):
     """faces=True: each sleeps with a smile on its biggest lobe (the little one's family)"""
     dirs, fq = _dirs()
     low = CS.big_low(dirs)[0]
@@ -261,6 +298,7 @@ def big(parent=None, faces=False):
         ob = mesh("big_cloud_%d" % j, CS.big(dirs, j) - (0, 0, low), fq, [mats()[0]], parent)
         if faces:
             x, y, z, r = max(balls, key=lambda q: q[3] - 0.4 * abs(q[1]) - (9 if q[1] < -0.2 else 0))
-            face(ob, lid=0.0, sleep=1.0, at=(off[0] + x, off[2] + z - low + 0.12 * r, off[1] + y + 0.25 * r, r * 1.05))
+            awake = False                                  # the whole family asleep and smiling, as on the sheet
+            face(ob, lid=1.0 if awake else 0.0, sleep=0.0 if awake else 1.0, look=(0.0, -1.0), kind=kind, at=(off[0] + x, off[2] + z - low + 0.12 * r, off[1] + y + 0.25 * r, r * 1.05))
         out.append(ob)
     return out

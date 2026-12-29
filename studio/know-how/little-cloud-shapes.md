@@ -39,7 +39,7 @@ import cloudbits as CB
 ob = CB.puff(parent)                          # one soft puff of air, radius 1 (in place of a stand-in ball)
 ob.color = (1, 1, 1, 0.55)                    # its strength; key it down to 0 as the breath ends
 t = CB.tulips(parent, at=(5.0, 6.2), ground=L.ground, which=(0, 1, 2))     # which: leave one out in shots 1 and 3
-CB.petal(t, frame, lift)                      # the loose petal: 0 at rest, 1 = lifted 40 degrees; it never comes off
+CB.petal(t, frame, lift)                      # the loose petal: 0 at rest, 1 = lifted 18 degrees; it never comes off
 CB.rain(get)                                  # get(frame - 1) -> None or the rain's numbers (see its doc line)
 ```
 

@@ -38,7 +38,7 @@ if any(f.get("cloud") for f in _lc):
 
 # ---- the family of big clouds: "big" = where their lowest point (the low lobe) is
 if any(f.get("big") for f in _lc):
-    _bigs = CM.big(faces=any(f.get("big_faces") for f in _lc))
+    _bigs = CM.big(faces=any(f.get("big_faces") for f in _lc), kind=data["lc"].get("kind"))
     for i, f in enumerate(_lc):
         for b in _bigs:
             b.hide_render = not f.get("big")
@@ -75,7 +75,7 @@ for i, f in enumerate(_lc):
         o.hide_render = k >= len(pf)
         o.keyframe_insert("hide_render", frame=i + 1)
         if k < len(pf):
-            o.location, o.scale, o.color = pf[k][:3], (pf[k][3],) * 3, (1, 1, 1, pf[k][4] if len(pf[k]) > 4 else 0.55)
+            o.location, o.scale, o.color = pf[k][:3], (pf[k][3],) * 3, (1, 1, 1, pf[k][4] if len(pf[k]) > 4 else 0.3)
             for dp in ("location", "scale", "color"):
                 o.keyframe_insert(dp, frame=i + 1)
 
@@ -89,5 +89,15 @@ if _tf:
         for o in _tul["tulips"] + ([_tul["petal"]] if _tul["petal"] else []):
             o.hide_render = not f.get("tulips")
             o.keyframe_insert("hide_render", frame=i + 1)
+
+# ---- the rainbow far over the sea: "rainbow" = {"x", "y", "r", "w", "up", "z0", "strength"}
+_rb = next((f["rainbow"] for f in _lc if f.get("rainbow")), None)
+if _rb:
+    _bow = CB.rainbow(None, **{k: v for k, v in _rb.items() if k != "strength"})
+    for i, f in enumerate(_lc):
+        _bow.hide_render = not f.get("rainbow")
+        _bow.keyframe_insert("hide_render", frame=i + 1)
+        _bow.color = (1, 1, 1, (f.get("rainbow") or {}).get("strength", 0.7))
+        _bow.keyframe_insert("color", frame=i + 1)
 
 print("[lc] clouds and rain built for", len(_lc), "frames", flush=True)

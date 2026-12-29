@@ -24,19 +24,23 @@ PINK = ((0.95, 0.42, 0.55), (0.98, 0.60, 0.30), (0.93, 0.36, 0.48))
 def air():
     """pale see-through air: thick in the middle, fading to nothing at the rim, so a breath is a soft shape, never a ball"""
     if "air" not in _M:
-        m = CM._mat("lc_air", (0.93, 0.97, 1.0), alpha=0.5, emit=0.9)
+        m = CM._mat("lc_air", (0.93, 0.97, 1.0), alpha=0.5, emit=0.6)
         nt = m.node_tree
         b = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
         lw = nt.nodes.new("ShaderNodeLayerWeight")
         lw.inputs["Blend"].default_value = 0.35
         mu = nt.nodes.new("ShaderNodeMath")
-        mu.operation = "MULTIPLY_ADD"                     # alpha = (1 - facing) * strength, strength from the object's colour alpha
+        mu.operation = "MULTIPLY_ADD"
+        sq = nt.nodes.new("ShaderNodeMath")                # (squared: a softer rim)
+        sq.operation = "POWER"
+        sq.inputs[1].default_value = 2.0                     # alpha = (1 - facing) * strength, strength from the object's colour alpha
         inv = nt.nodes.new("ShaderNodeMath")
         inv.operation = "SUBTRACT"
         inv.inputs[0].default_value = 1.0
         nt.links.new(lw.outputs["Facing"], inv.inputs[1])
         oi = nt.nodes.new("ShaderNodeObjectInfo")
-        nt.links.new(inv.outputs[0], mu.inputs[0])
+        nt.links.new(inv.outputs[0], sq.inputs[0])
+        nt.links.new(sq.outputs[0], mu.inputs[0])
         nt.links.new(oi.outputs["Alpha"], mu.inputs[1])
         mu.inputs[2].default_value = 0.0
         nt.links.new(mu.outputs[0], b.inputs["Alpha"])
@@ -73,7 +77,7 @@ def _rz(a):
     return [[math.cos(a), -math.sin(a), 0], [math.sin(a), math.cos(a), 0], [0, 0, 1]]
 
 
-def puff(parent=None, name="lc_puff", strength=0.55):
+def puff(parent=None, name="lc_puff", strength=0.3):
     """one soft puff, radius 1. ob.color[3] is how strong it is: key it down to 0 as the breath ends"""
     v, f = _ellipsoid((0, 0, 0), (1, 1, 1), 24, 14)
     ob = CM.mesh(name, v, f, [air()], parent)
@@ -93,12 +97,16 @@ def tulips(parent=None, at=(0.0, 0.0), ground=lambda x, y: 0.0, which=(0, 1, 2),
         dx, dy, h = TULIPS[n]
         hh, lean = h - 0.36, (0.05, -0.03, 0.04)[n]
         parts = []
-        for i in range(8):                                 # the stem: a slim chain, leaning a little
-            z = hh * (i + 0.5) / 8
-            parts.append((_ellipsoid((lean * (z / hh) ** 2 * hh, 0, z), (0.06, 0.06, hh / 13), 8, 4), 0))
-        for sd, zl, ln in ((1, 0.18, 0.95), (-1, 0.12, 0.75)):                 # two long leaves from the foot
-            a = sd * 0.42
-            parts.append((_ellipsoid((sd * (0.10 + ln * 0.5 * math.sin(abs(a))), 0, zl + ln * 0.5 * math.cos(a)), (0.045, 0.16, ln * 0.5), 10, 6,
+        sv, sf = [], []                                    # the stem: one smooth slim tube, leaning a little
+        for i in range(11):
+            z = hh * i / 10
+            sv += [(lean * (z / hh) ** 2 * hh + 0.055 * math.cos(q * math.pi / 4), 0.055 * math.sin(q * math.pi / 4), z) for q in range(8)]
+            if i:
+                sf += [((i - 1) * 8 + q, (i - 1) * 8 + (q + 1) % 8, i * 8 + (q + 1) % 8, i * 8 + q) for q in range(8)]
+        parts.append(((np.array(sv), sf), 0))
+        for sd, zl, ln in ((1, 0.10, 1.25), (-1, 0.06, 1.0)):                  # two long broad leaves from the foot
+            a = sd * 0.30
+            parts.append((_ellipsoid((sd * (0.06 + ln * 0.5 * math.sin(abs(a))), 0, zl + ln * 0.5 * math.cos(a)), (0.05, 0.21, ln * 0.5), 10, 8,
                                      rot=[[math.cos(a), 0, math.sin(a)], [0, 1, 0], [-math.sin(a), 0, math.cos(a)]]), 0))
         top = (lean * hh, 0.0, hh)
         ob = None
@@ -130,12 +138,12 @@ def tulips(parent=None, at=(0.0, 0.0), ground=lambda x, y: 0.0, which=(0, 1, 2),
 
 
 def petal(obs, frame, lift):
-    """the loose petal lifts outward about its foot (lift 1 = 40 degrees) and falls back; it never comes off"""
+    """the loose petal lifts outward about its foot (lift 1 = 18 degrees: it barely moves) and falls back; it never comes off"""
     p = obs.get("petal")
     if p is None:
         return
     ax = p["out"]
-    p.rotation_axis_angle = (-math.radians(40.0) * lift, ax[0], ax[1], ax[2])
+    p.rotation_axis_angle = (-math.radians(18.0) * lift, ax[0], ax[1], ax[2])
     p.keyframe_insert("rotation_axis_angle", frame=frame)
 
 
@@ -196,4 +204,52 @@ def rain(get, n=90, speed=7.5, seed=7):
         ob.data.update()
 
     bpy.app.handlers.frame_change_pre.append(frame)
+    return ob
+
+
+BOW = ((0.97, 0.63, 0.71), (0.98, 0.77, 0.56), (0.99, 0.91, 0.62), (0.68, 0.90, 0.72), (0.62, 0.83, 0.97), (0.77, 0.70, 0.94))     # outside to inside
+
+
+def rainbow(parent=None, x=0.0, y=0.0, r=188.0, w=20.0, up=0.87, z0=0.0, strength=0.7, n=96, bands=24):
+    """a soft, wide rainbow far out over the sea: half a ring standing at (x, y), outer radius r, band w wide, `up` = how much
+    flatter than a circle, its feet at z0 (the water). The set's own soft colours melt into each other, the band fades at both rims
+    and toward its feet, so it never looks like a solid arch and never comes down to a friend. ob.color[3] = how strong (key 0 to 1)."""
+    if "bow" not in _M:
+        m = CM._mat("lc_bow", (1, 1, 1), alpha=0.5, emit=1.0)
+        nt = m.node_tree
+        b = next(q for q in nt.nodes if q.type == "BSDF_PRINCIPLED")
+        at = nt.nodes.new("ShaderNodeAttribute")
+        at.attribute_type, at.attribute_name = "GEOMETRY", "bow"
+        oi = nt.nodes.new("ShaderNodeObjectInfo")
+        mu = nt.nodes.new("ShaderNodeMath")
+        mu.operation = "MULTIPLY"
+        nt.links.new(at.outputs["Alpha"], mu.inputs[0])
+        nt.links.new(oi.outputs["Alpha"], mu.inputs[1])
+        for k in ("Base Color", "Emission Color"):
+            nt.links.new(at.outputs["Color"], b.inputs[k])
+        nt.links.new(mu.outputs[0], b.inputs["Alpha"])
+        m.surface_render_method = "BLENDED"
+        m["plain"] = [0.80, 0.62, 0.72, 0.5]
+        _M["bow"] = m
+    V, F, C = [], [], []
+    for j in range(bands + 1):
+        t = j / bands                                       # 0 outside, 1 inside
+        rr = r - w * t
+        k = t * (len(BOW) - 1)
+        i0 = min(int(k), len(BOW) - 2)
+        c = [BOW[i0][q] + (BOW[i0 + 1][q] - BOW[i0][q]) * (k - i0) for q in range(3)]
+        edge = math.sin(math.pi * t) ** 0.7                 # soft at both rims
+        for i in range(n + 1):
+            a = math.pi * i / n
+            V.append((x - rr * math.cos(a), y, z0 + up * rr * math.sin(a)))
+            foot = min(1.0, math.sin(a) / 0.22) ** 1.5      # melts away toward the water
+            C.append(c + [edge * foot])
+    for j in range(bands):
+        for i in range(n):
+            q = j * (n + 1) + i
+            F.append((q, q + 1, q + n + 2, q + n + 1))
+    ob = CM.mesh("lc_rainbow", np.array(V), F, [_M["bow"]], parent)
+    ob.data.attributes.new("bow", "FLOAT_COLOR", "POINT").data.foreach_set("color", np.array(C, dtype=np.float32).ravel())
+    ob.color = (1, 1, 1, strength)
+    ob.visible_shadow = False
     return ob
