@@ -14,7 +14,7 @@ sys.path.insert(0, os.path.join(W, "bounce", "core"))
 sys.path.insert(0, os.path.join(W, "bounce", "moves"))
 import kidjump as KJ  # noqa: E402
 
-CLIP = os.path.join(W, "bounce", "clips", "walking_rock")
+CLIP = os.environ.get("DATA") or os.path.join(W, "bounce", "clips", "walking_rock")      # DATA=<a copy of the clip>: try a change there first
 FPS = 24
 TM = json.load(open(os.path.join(CLIP, "timings.json")))
 L = TM["lines"]                                    # the words of every beat; who says what: voice_lines.json (audio_tools/dialogue.py makes the voice and the times)
@@ -306,9 +306,9 @@ TWO = lambda **k: sh(near(4.6, 2.3, 3.5), "소리와 파도 · 뛰어와서 멈�
 # ================================================================== 16 "Good morning!" says Duru. "Is it breakfast?"
 C16 = we(16, 4) + 0.10                               # a quick look at the two: they come running, stop and stare
 SEE = {"near": [2.4, 8.9]}                           # just before Duru's nose: his face stays open to the camera
-RUNIN = {"sori": [3.95, 3.2, 0], "pado": [6.25, -4.3, 0]}
+RUNIN = {"sori": [3.95, 2.9, 0], "pado": [6.25, -4.7, 0]}          # they stand before line 17 begins: no pop inside S22
 B(16, {"act": "wake", "near": RUNIN, "drum_out": [[0, C16]]}, [LOOK("duru", "camera"), F("sori", "wide"), F("pado", "wide")] +
-  [q for w in RUNIN for q in ({"who": w, "do": "hide", "at": 0}, {"who": w, "do": "show", "at": C16}, RUN(w, {"near": A15[w][:2]}, C16 - 0.05, 5.6, through=False), LOOK(w, SEE if w == "sori" else "duru", C16 - 0.05, head=0.3 if w == "sori" else 0.5, body=0.0))],
+  [q for w in RUNIN for q in ({"who": w, "do": "hide", "at": 0}, {"who": w, "do": "show", "at": C16}, RUN(w, {"near": A15[w][:2]}, C16 - 0.45, 5.6, through=False), LOOK(w, SEE if w == "sori" else "duru", C16 - 0.05, head=0.3 if w == "sori" else 0.5, body=0.0))],
   [sh("duru", "두루 가까이 · 앞, 조금 낮게", "하품 끝, 졸린 눈, 말하는 입", az=-86, size=0.78, height="chest"), TWO(at=C16)])
 
 # ================================================================== 17 "Duru! You are our rock!" They all laugh.
@@ -344,6 +344,9 @@ B(20, {"act": "end", "near": {"sori": [-3.3, 5.2, -14], "pado": [2.95, 5.2, 8]}}
   [{"who": w, "do": "laugh", "at": UP20 + 0.05 + d, "until": LEN[20] + 0.4, "amp": 0.9} for w, d in (("sori", 0), ("pado", 0.12))],
   [sh(near(-0.4, 4.6, 3.1), "낮은 정면 · 셋이 함께", "마지막 웃음", az=-101, el=14, size=HI(17.8), to_size=HI(17.4), cam="zoom_in")],
   props=[{"prop": "small_stone", "name": "small stone", "pos": STONE, "yaw": 20, "scale": 1.35}] + [{"prop": "path_flowers", "name": "flowers %d" % q, "pos": {"near": [x, y]}, "yaw": -11 + a, "scale": 1.2} for q, (x, y, a) in enumerate([(2.0, 12.6, 10), (-2.3, 11.2, -20)], 1)])
+
+for n_ in (15, 16, 17, 18):                          # on the slope: legs by one direct rule, no flips between two knee poses (moves/hillplay.py)
+    beats[n_ - 1]["hill_legs"] = "calm"
 
 plan = {"title": "The Walking Rock", "avatars": "assets/avatars_film4", "cast": {"sori": "sori", "pado": "pado", "duru": "duru_rock"}, "heights": True, "acting": True,
         "motion": "smooth", "lips": "lips.json", "kids_look": "toon3d", "look": "toon3d", "arm_table": True, "rocks": rocks, "beats": beats}

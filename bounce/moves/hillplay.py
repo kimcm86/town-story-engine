@@ -66,7 +66,39 @@ def _solve4(J, r, lam):
     return [A[i][4] / A[i][i] for i in range(4)]
 
 
-def feet_on(a):
+def _calm(q, ch, meas, goal, was):
+    """A leg on the slope by one direct rule (plan key "hill_legs": "calm"): the sole lies along the grass, the knee bends as far as
+    the lift asks (at most to 100 degrees) and the thigh goes half of it, so the foot stays under the hip. Nothing is searched, so
+    the leg never flips between a straight and a folded knee from one picture to the next; a foot out of reach sinks a hair into
+    the grass. -> channel values"""
+    def at(v):
+        for cc, x in zip(ch, v):
+            q[cc] = x
+        return meas(q)
+    m = at(was)
+    long_ = max(0.2, math.hypot(0.5 * (at([was[0], was[1], was[2] + 5.0, was[3]])[2] - at([was[0], was[1], was[2] - 5.0, was[3]])[2]) / math.sin(math.radians(5.0)), 0.0))
+    tilt = math.degrees(math.atan2((goal[2] - goal[1]) - (m[2] - m[1]), long_))      # > 0: toes up
+    tilt = 26.0 * math.tanh(tilt / 26.0)
+
+    def leg(k):
+        return [was[0] + 0.5 * k, was[1] + k, was[2] - 0.5 * k - tilt, was[3]]
+
+    def lift(k):
+        n = at(leg(k))
+        return 0.5 * (n[1] + n[2])
+    want = 0.5 * (goal[1] + goal[2])
+    lo, hi = -min(was[1], 30.0), max(0.0, 100.0 - was[1])
+    a, b = lo, hi
+    for _ in range(14):
+        k = 0.5 * (a + b)
+        if lift(k) < want:
+            a = k
+        else:
+            b = k
+    return leg(0.5 * (a + b))
+
+
+def feet_on(a, calm=False):
     """The post step: feet from the flat floor onto the slope. Put it after the legs and before the hands."""
     k = a.size
     hip0 = [anim.body_shape(a.avatar)[1][n][0] for n, _l in LEGS]
@@ -108,7 +140,7 @@ def feet_on(a):
         v_ = math.hypot(a.value("root.x", t + dt) - a.value("root.x", t - dt),
                         a.value("root.y", t + dt) - a.value("root.y", t - dt)) / (2 * dt)
         back = BACK * _s((v_ - 0.4) / 1.8) * 0.8 * k * up            # > 0 uphill: feet a bit ahead ... downhill behind
-        dz = -(DROP * (1.0 - _s((v_ - 2.0) / 3.0)) * min(1.0, abs(up) / 0.3) + 0.11 * min(1.2, abs(side) / 0.3)) * k
+        dz = -(DROP * (1.0 - _s((v_ - 2.0) / 3.0)) * min(1.0, abs(up) / 0.3) + (0.04 if calm else 0.11) * min(1.2, abs(side) / 0.3)) * k
         p["root.z"] += dz
         for name, leg in LEGS:
             f = f0[name]
@@ -130,6 +162,10 @@ def feet_on(a):
             W = (1.0, 0.5, 1.0, 1.0)                                 # out of reach: the heel gives first
             q, ch = p, (leg + ".swing", leg + ".knee", leg + ".foot", leg + ".raise")
             best, ra0, was = None, q[ch[3]], [q[cc] for cc in ch]
+            if calm:
+                for cc, v, v0 in zip(ch, _calm(q, ch, meas, goal, was), was):
+                    q[cc] = v0 + (v - v0) * near
+                continue
             if q[ch[1]] < 14.0 and top > 0.02:                       # a straight leg has no way to go: start with a bent knee
                 q[ch[1]] += 24.0
                 q[ch[0]] += 12.0

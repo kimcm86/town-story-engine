@@ -1438,7 +1438,7 @@ def build_beat(plan, i, flow=True):
             raise ValueError("unknown verb %r in beat %d" % (verb, i))
     if on_hill:
         for a in actors.values():
-            HP.feet_on(a)
+            HP.feet_on(a, calm=b.get("hill_legs", plan.p.get("hill_legs")) == "calm")
         HP.lift_effects(S)
     for d in b.get("do", []):
         if d.get("do") == "turkey":                  # turkeys born from a person appear when the person vanishes
