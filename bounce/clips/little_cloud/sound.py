@@ -5,7 +5,8 @@
 Writes assets/sfx/f5_*.wav (worked out here from numbers, no outside material; the friends' giggles are cut from takes/snd),
 sfx_extra.json (steps, hops and landings come from foley.py by themselves), sound_events.tsv (what hangs on which word) and
 audio/music.flac (mix.py picks it up).
-No time is typed in: w(line, word) and e(line, word) are the start and the end of a spoken word (timings.json), and the small numbers added are
+The friends' blows and breaths are the exception: they follow the picture, so their film seconds stand in one list, BLOWS. Everything else has no typed
+time: w(line, word) and e(line, word) are the start and the end of a spoken word (timings.json), and the small numbers added are
 those of the picture's contacts in studio/reviews/little_cloud/mkplan.py (branch little_cloud_layout). To move one effect, change its row in effects().
 Mix film 5 with MUSIC_DB=18: the music then lies as far under the lines as in film 4.
 """
@@ -103,34 +104,56 @@ def slow(d, step, lo=.7):
     return np.interp(T(d), q, lo + (1 - lo) * rs.rand(len(q)))
 
 
-def trunk(d):
-    """Bomi: soft and round, air through a long tube (the tube's own tones), nothing sharp"""
+def lift(d, peak, hold=None):
+    """loudness of one breath: up to its peak, held until hold, away until d; all seconds from its start"""
+    t, hold = T(d), peak if hold is None else hold
+    up, down = np.clip(t / peak, 0, 1), np.clip((t - hold) / (d - hold), 0, 1)
+    return np.sin(np.pi / 2 * up) ** 2 * np.cos(np.pi / 2 * down) ** 1.5
+
+
+def toot(d, peak, hz):
+    """Bomi, one toot: a round "oo" through a long soft nose. Nearly a pure tone with a little air: no brass, no rattle"""
+    u = T(d) / d
+    ph = 2 * np.pi * np.cumsum(hz * np.interp(u, [0, .35, .75, 1], [.90, 1, 1.01, .96])) / SR
+    x = np.sin(ph) + .22 * np.sin(2 * ph) + .07 * np.sin(3 * ph)
+    return room((x + .22 * band(rs.randn(N(d)), 300, 1300)) * lift(d, peak), .25, .14)
+
+
+def trunk(d, peak, hold):
+    """Bomi, the long breath: round air through a long tube, one soft toot at its front"""
     n = rs.randn(N(d))
-    x = .5 * band(n, 180, 700) + sum(g * band(n, f * .93, f * 1.07, 1) for f, g in ((235, 1.3), (470, .9), (705, .45)))
-    return band(x, None, 2000, 3) * shape(d, .16, .25) * slow(d, .12)
+    x = .5 * band(n, 180, 700) + sum(g * band(n, f * .93, f * 1.07, 1) for f, g in ((294, 1.3), (587, .8), (880, .35)))
+    x = band(x, None, 2000, 3) * slow(d, .12) * lift(d, peak, hold)
+    add(x, toot(.55, peak, 294), 0, .9 * abs(x).max())
+    return x
 
 
-def huge(d):
-    """Tali: a storm in one breath: deep, wide, it opens upwards and falls away"""
-    n, u = rs.randn(N(d)), T(d) / d
-    k = np.sin(np.pi * np.clip(u * 1.15, 0, 1)) ** .7
-    return band(1.4 * band(n, 70, 320) + band(n, 300, 1300) * (.4 + .6 * k) + .42 * band(n, 1300, 4200) * k ** 2, None, 5500, 3) * shape(d, .05, d * .45) * slow(d, .05, .75)
+def huge(d, peak, hold=None):
+    """Tali: big and airy, it opens wide and flies away"""
+    n, k = rs.randn(N(d)), lift(d, peak, hold)
+    return band(1.1 * band(n, 90, 340) + band(n, 300, 1400) * (.4 + .6 * k) + .40 * band(n, 1400, 3800) * k ** 2, None, 5000, 3) * k * slow(d, .05, .8)
 
 
-def neat(d):
-    """Miso: one thin, exact 'fff', like cooling soup"""
+def neat(d, peak, hold=None):
+    """Miso: one light, soft "hoo", like cooling soup"""
     n = rs.randn(N(d))
-    return (band(n, 1800, 5200) + .35 * band(n, 900, 1500)) * shape(d, .02, .06)
+    return band(band(n, 1100, 3600) + .5 * band(n, 650, 1100), None, 5000, 3) * lift(d, peak, hold)
 
 
-def pfff(d, size=1.0):
-    """lips pop open, then a proud little spray of air that flutters. size below 1 = smaller mouth"""
+def pff(d, peak, size=1.0, pop=.28):
+    """Pipo: a tiny round "pff". Dry and smooth: no flutter of the lips (that sounds rude), a small soft "p" and a little "oo" in the air"""
     t = T(d)
     n = rs.randn(N(d))
-    pop = np.sin(2 * np.pi * np.cumsum((260 + 300 * np.exp(-t / .012)) / size) / SR) * np.exp(-t / .018) * np.minimum(1, t / .0015)
-    fl = 1 - .42 * (.5 + .5 * np.sin(2 * np.pi * (34 / size ** .5) * t)) * np.clip(t / .05, 0, 1)
-    air = (band(n, 950 / size, 3000 / size) + .75 * band(n, 2800 / size, min(7500 / size, 15000)) + .5 * band(n, 420 / size, 900 / size)) * fl
-    return 1.5 * pop + air * np.minimum(1, np.maximum(0, t - .006) / .012) * np.clip((d - t) / (d * .55), 0, 1) ** 1.1
+    p = np.sin(2 * np.pi * np.cumsum((330 + 260 * np.exp(-t / .015)) / size ** .5) / SR) * np.exp(-t / .016) * np.minimum(1, t / .003)
+    oo = np.sin(2 * np.pi * np.cumsum(np.interp(t / d, [0, .3, 1], [700, 760, 620]) / size ** .5) / SR)
+    return band(band(n, 1000, 3200) + .5 * band(n, 3000, 6500) + .16 * oo, None, 7500, 3) * lift(d, peak) + pop * p
+
+
+def puffed(d, peak):
+    """Tali out of breath: a quick little "hhip" in, never a sigh (a sigh falls, this climbs)"""
+    n, u = rs.randn(N(d)), T(d) / d
+    a = band(n, 700, 1300) * (1 - u) + band(n, 1100, 2100) * u + .4 * band(n, 2400, 4200) * u
+    return (a + .10 * np.sin(2 * np.pi * np.cumsum(480 + 420 * u) / SR) * u) * lift(d, peak)
 
 
 def draw(d, lo, hi, end=.05):
@@ -167,14 +190,68 @@ def breeze(d):
 
 
 # ------------------------------------------------------------------ lengths that follow the words
-D_TRUNK = w(7, 2) + .20 - (w(7) - .22) + .10                                      # Bomi blows through all three "up"
-T_TALI = w(11) - .82                                                              # Tali's gust; her breath in goes before it
-T_THREE = e(18) + .34                                                             # the three blow together
-D_THREE = max(.45, w(19) - .12 - T_THREE)
-D_UNDER = e(19) - w(19) + .1                                                      # Bomi and Miso go on blowing under Tali's words
 T_RAIN = w(14) - .55 + .12
 RAIN = [(0, 0), (.38, 1), (w(15, 2) - .15 - T_RAIN, .8), (w(15, 2) - T_RAIN, .15), (w(15, 2) + .12 - T_RAIN, 0)]
-T_PFFF = w(21) - .60
+
+# ------------------------------------------------------------------ THE LIST of blows and breaths. Film seconds, read off the picture: a redraw changes only this list
+# shot, sound, who, start, peak, held until (None: not held), end, loudest 50 ms in dB against the voice's mean level, what is heard
+BLOWS = [
+    (6, "bomi_a", "Bomi", 12.28, 12.40, None, 12.56, -11, lambda d, p, h: toot(d, p, 294)),              # three toots up the chord: D, F sharp, A
+    (6, "bomi_b", "Bomi", 12.71, 12.80, None, 12.93, -11, lambda d, p, h: toot(d, p, 370)),
+    (6, "bomi_c", "Bomi", 12.98, 13.10, None, 13.25, -11, lambda d, p, h: toot(d, p, 440)),
+    (8, "tali_in", "Tali", 17.69, 17.83, None, 17.89, -13, lambda d, p, h: draw(d, 160, 1300)),
+    (8, "tali_big", "Tali", 17.98, 18.10, None, 18.32, -3, lambda d, p, h: room(huge(d, p), .45, .22, 100, 1800)),
+    (11, "miso", "Miso", 22.77, 22.86, None, 23.07, -9, lambda d, p, h: neat(d, p)),
+    # Pipo's first puff, 29.05: no sound of its own. It would fill the gap before the "ff" of his word "puff" and the word is heard as "pup" (tested)
+    (15, "pipo_b", "Pipo", 29.20, 29.23, None, 29.32, -14, lambda d, p, h: pff(d, p, .85, 0)),           # lies on that "ff", so without the "p"
+    (15, "pipo_c", "Pipo", 29.34, 29.37, None, 29.44, -13, lambda d, p, h: pff(d, p, .75, .1)),
+    (17, "all_bomi", "Bomi", 32.20, 32.35, 34.42, 34.74, -7, lambda d, p, h: under(trunk(d, p, h))),
+    (17, "all_miso", "Miso", 32.20, 32.35, 34.42, 34.74, -16, lambda d, p, h: under(neat(d, p, h))),
+    (17, "all_tali", "Tali", 32.20, 32.35, 33.10, 33.44, -6, lambda d, p, h: huge(d, p, h)),             # she stops first: "Almost..." is hers
+    (19, "tali_hh_a", "Tali", 34.87, 34.99, None, 35.04, -12, lambda d, p, h: puffed(d, p)),
+    (19, "tali_hh_b", "Tali", 35.66, 35.77, None, 35.81, -12, lambda d, p, h: puffed(d, p)),
+    (20, "pipo_in", "Pipo", 37.99, 38.14, None, 38.20, -13, lambda d, p, h: draw(d, 700, 2800, .04)),
+    (20, "pipo_puff", "Pipo", 38.25, 38.30, None, 38.55, 0, lambda d, p, h: room(pff(d, p), .22, .10)),  # THE puff of the film
+    (21, "touch", "the puff touches the cloud", 39.03, 39.08, None, 39.45, -13, lambda d, p, h: boing(d)),
+    (21, "burst", "the puff bursts on 'home'", 40.20, 40.24, None, 41.00, -15, lambda d, p, h: sparkle(d)),
+]
+T_BIG, T_MISO, T_ALL, T_IN, T_PFFF = (next(q[3] for q in BLOWS if q[1] == n) for n in ("tali_big", "miso", "all_bomi", "pipo_in", "pipo_puff"))
+
+
+def under(x):
+    """the long breath steps back while Tali speaks (line 19)"""
+    t = T_ALL + np.arange(len(x)) / SR
+    return x * 10 ** (np.interp(t, [w(19) - .30, w(19) - .06], [0, -13]) / 20)
+
+
+def boing(d):
+    """something round bumps softly into a pillow and is carried: one low wobble"""
+    t = T(d)
+    f = 294 * (1 + .30 * np.exp(-t / .10) * np.sin(2 * np.pi * 8.5 * t - .9))
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    return (np.sin(ph) + .15 * np.sin(2 * ph)) * np.minimum(1, t / .02) * np.exp(-t / .13) + .25 * band(rs.randn(len(t)), 200, 900) * np.exp(-t / .05) * np.minimum(1, t / .01)
+
+
+def sparkle(d):
+    """five tiny bells and a breath of air, no bang"""
+    x = np.zeros(N(d))
+    for i, (m, g) in enumerate((("D6", .8), ("A6", 1), ("F#6", .7), ("D7", .55), ("A6", .4))):
+        add(x, K.bell(K.hz(m), .7), .01 + i * .055, g)
+    x = x / abs(x).max()
+    a = band(rs.randn(N(.25)), 1500, 5000)
+    add(x, a / abs(a).max() * np.sin(np.pi * T(.25) / .25) ** 2, 0, .12)
+    return x
+
+
+def blows():
+    """makes them all, gives back their gains: the level column holds in the finished effect track (gain 1 of mix.py = a peak 5 dB over the voice's mean)"""
+    out = []
+    for shot, name, who, a, p, h, z, level, make_one in BLOWS:
+        save("blow_" + name, make_one(z - a, p - a, None if h is None else h - a), fade=.012 if z - a < .3 else .04, fade_in=.004)
+        x, _ = sf.read(os.path.join(LIB, "f5_blow_%s.wav" % name))
+        r = max(np.sqrt((x[i:i + 2400] ** 2).mean()) for i in range(0, max(1, len(x) - 2400), 240))
+        out.append((a, shot, who, name, round(float(10 ** ((level - 5) / 20) * .9 / r), 3)))
+    return out
 
 
 def make():
@@ -188,20 +265,8 @@ def make():
     for f, g, t in ((262, .8, 0), (330, .6, .03), (393, .5, .05), (786, .55, .10)):
         add(x, hum([(0, f * .94), (.25, f), (.7, f * 1.015), (1, f * .97)], .70, .04, .03, .006, .12, .25), t, g)
     save("mmm_home", room(x, .5, .22), fade=.15)
-    save("cloud_pfff", room(pfff(.26, .62), .3, .2), fade=.05)
     save("pop_eyes", room(np.concatenate([drop(520, .09), drop(660, .12)]), .2), fade=.04)
-    save("whoosh_trunk", trunk(D_TRUNK), fade=.05)
     save("breath_trunk", draw(.26, 220, 900), fade=.01)
-    save("whoosh_huge", room(huge(.72), .4, .2, 100, 1500), fade=.2)
-    save("breath_huge", draw(max(.16, T_TALI - .06 - (e(10) - .02)), 160, 1300), fade=.01)
-    save("whoosh_neat", neat(.26), fade=.02)
-    q = np.zeros(N(D_THREE + .5))
-    add(q, trunk(D_THREE + .3) / 1.0, 0, .8), add(q, huge(D_THREE + .15), .02, .9), add(q, neat(D_THREE + .2), .05, .22)
-    save("whoosh_three", q, fade=.3)
-    save("whoosh_under", trunk(D_UNDER) + .10 * neat(D_UNDER), fade=.2, fade_in=.15)
-    save("pf_weak", pfff(.13, .9)[N(.012):] * .5, fade=.06)
-    save("pipo_breath", draw(.25, 700, 3000, .04), fade=.01)
-    save("pipo_pfff", room(pfff(.44), .25, .10), fade=.05)
     save("rain", rain(RAIN[-1][0], RAIN), fade=.05)
     save("drop", room(drop(980), .3, .2), fade=.05)
     t = T(.24)
@@ -285,11 +350,11 @@ def tune():
     for i, m in enumerate(("D5", "F#5", "A5", "D6", "F#6", "A6")):                 # the rainbow opens: one run of bells, just before the word
         put(K.bell(K.hz(m), 1.4), w(22, 2) - .42 + i * .075, .10)
     out = out[:N(SECS)]
-    out[-N(.35):] *= np.linspace(1, 0, N(.35))
+    out[-N(.7):] *= np.cos(np.linspace(0, np.pi / 2, N(.7))) ** 1.5              # the last chord rings out softly under the picture
     # loudness over time, dB: hush for the small sounds and the two quiet lines
     c = [(0, -1), (w(4) - .6, 0), (w(4) - .4, -4), (e(4), -3), (w(5) + .3, 0), (e(7, 2), 0), (w(7, 3) - .1, -8), (w(7, 3) + .3, -3), (w(10), 0),
-         (e(13), 0), (e(13) + .3, -12), (w(14) - .2, -9), (e(14), -7), (w(15), -4), (w(17) - .3, -4), (w(17), -6), (e(17), -6), (w(18), -3), (w(19), 0), (e(19), 0),
-         (e(20), -3), (T_PFFF - .35, -20), (T_PFFF + .45, -20), (w(21) + .1, -5), (HOME - .15, -4), (HOME, 2.5), (e(22), 2.5), (w(23), -1), (e(23), -1), (w(24), 0), (e(24), 1.5), (e(24) + .15, -10), (e(24) + .55, -8), (e(24) + .9, 0), (SECS + 1, 0)]
+         (T_MISO - .25, 0), (T_MISO + .02, -12), (w(14) - .2, -9), (e(14), -7), (w(15), -4), (w(17) - .3, -4), (w(17), -6), (e(17), -6), (w(18), -3), (w(19), 0), (e(19), 0),
+         (e(20), -3), (T_IN - .05, -9), (T_PFFF - .08, -20), (T_PFFF + .34, -20), (w(21) + .1, -5), (HOME - .15, -4), (HOME, 2.5), (e(22), 2.5), (w(23), -1), (e(23), -1), (w(24), 0), (e(24), 1.5), (e(24) + .15, 6), (SECS, 9)]
     c = [q for i, q in enumerate(c) if i == 0 or q[0] > c[i - 1][0]]
     out *= 10 ** (np.interp(np.arange(len(out)) / SR, *zip(*c)) / 20)
     os.makedirs(os.path.join(CLIP, "audio"), exist_ok=True)
@@ -305,34 +370,26 @@ def effects():
     for i, t in enumerate((0.0, 17.0, 34.0)):
         at(t, "bed, own wind", "f5_breeze", .08)
     at(w(1) + .06, "line 1 Plop!", "f5_bump", .62)
-    at(e(2) + .08, "end of line 2: the eyes pop out", "f5_pop_eyes", .22)
+    at(w(2, 5) + .06, "line 2 'already?': the eyes pop out", "f5_pop_eyes", .22)
     at(w(3, 3) + .06, "line 3 'cloud!': it jumps", "f5_eep", .30)
     at(w(3, 3) + .46, "0.4 s later: it sits on Pipo's head", "f5_bump_small", .34)
     at(w(4) - .40, "gap before line 4: it looks up", "f5_mm_ask", .40)
     at(w(7) - .50, "before line 7: Bomi breathes in", "f5_breath_trunk", .22)
-    at(w(7) - .22, "line 7, first to third 'up'", "f5_whoosh_trunk", .20)
+    for t, shot, who, name, g in blows():
+        at(t, "BLOWS, shot %d: %s" % (shot, who), "f5_blow_" + name, g)
     at(w(7, 3) - .26, "just before 'plop!': it falls", "f5_fall", .13)
     at(w(7, 3) + .03, "line 7 'plop!': on Bomi's head", "f5_bump", .55)
-    at(e(10) - .02, "end of line 10: Tali breathes in", "f5_breath_huge", .34)
-    at(T_TALI, "0.82 s before line 11: her gust", "f5_whoosh_huge", .72)
-    at(w(11) - .08, "just before line 11: on her nose", "f5_bump_small", .40)
-    at(e(13) + .30, "0.3 s after line 13: Miso's puff", "f5_whoosh_neat", .42)
-    at(e(13) + .40, "the beard comes off", "f5_bump_small", .16)
+    at(w(11) - .28, "before line 11: on her nose", "f5_bump_small", .40)
+    at(w(11) - .04, "then on her chin", "f5_bump_small", .14)
+    at(T_MISO + .10, "the beard comes off", "f5_bump_small", .16)
     at(w(14) - .50, "before line 14: first sniffle", "f5_sniff_a", .34)
     at(w(14) - .27, "second sniffle", "f5_sniff_b", .28)
     at(T_RAIN, "0.43 s before line 14, until 'huh?'", "f5_rain", .17)
     at(w(15, 2) + .42, "after 'huh?': one last sniff", "f5_sniff_b", .16)
-    at(w(16) - .30, "0.3 s before line 16: the last drop", "f5_drop", .20)
-    at(e(17, 1) - .02, "line 17, after 'puff': at the flower", "f5_pf_weak", .16)
+    at(e(15) + .02, "after line 15: the last drop", "f5_drop", .20)
     at(e(18) - .06, "end of line 18: they breathe in", "f5_breath_trunk", .24)
-    at(e(18) + .00, "end of line 18: they breathe in", "f5_breath_huge", .22)
-    at(T_THREE, "0.34 s after line 18: three together", "f5_whoosh_three", .78)
-    at(w(19) - .15, "under line 19", "f5_whoosh_under", .08)
-    at(T_PFFF - .28, "before the Pfff: Pipo breathes in", "f5_pipo_breath", .30)
-    at(T_PFFF, "0.60 s before line 21: Pfff!", "f5_pipo_pfff", 1.20)
-    at(HOME + .12, "line 21 'home!': they touch", "f5_bump", .38)
+    at(HOME + .12, "line 21 'home!': the clouds touch", "f5_bump", .26)
     at(HOME + .40, "after 'home!': happy clouds", "f5_mmm_home", .30)
-    at(e(24) + .22, "0.22 s after the last word: the cloud's own Pfff", "f5_cloud_pfff", .62)
     for t, tied, g, d in ((e(5) + .02, "gap after line 5", .06, .6), (e(9) - .05, "end of line 9", .05, .5), (e(12) + .05, "gap after line 12", .05, .6), (e(22) + .02, "gap after line 22", .07, .8)):
         at(t, tied, "bird", g, d)
     at(w(12, 1) - .05, "line 12, under Pipo's words: Bomi laughs with a closed mouth", "f5_hm_bomi", 0.0)          # OFF: the friends' wordless sounds wait. On = .17
