@@ -229,7 +229,7 @@ P, D = first("2")
 hop = s.w(3, 3) + 0.06
 sat = hop + 0.42
 shot(2, [(3, 1, 3)], [(0, cam("2"))],
-     D + [MOVE("tali", torso_pitch=[[0, -6], [0.32, 1], [0.5, 0]], head_nod=[[0, -12], [0.36, 2], [0.55, 0]], torso_roll=[[0, -9], [0.36, 1.5], [0.55, 0]]),
+     D + [MOVE("tali", torso_pitch=[[0, -6], [0.32, 1], [0.5, 0]], head_nod=[[0, -12], [0.36, 2], [0.55, 0]], torso_roll=[[0, -3], [0.36, 1], [0.55, 0]]),
           MOVE("pipo", head_nod=[[0, 6], [hop, 6], [hop + 0.16, 0], [sat, 0], [sat + 0.08, 5], [sat + 0.3, 0]]),
           LOOK("tali", "pipo", 0, head=0.3, body=0), EYES("pipo", 14, 0, 0, hop + 0.1), EYES("pipo", 0, 22, hop + 0.14)], P,
      {"az": 12, "tulips": [0, 1, 2], "small": {"keys": [{"t": 0, "on": "pipo", "kind": "cover"}, {"t": hop, "on": "pipo", "kind": "cover"}, {"t": hop + 0.20, "on": "pipo", "kind": "normal", "d": [0, 0, 3.0], "ease": "rise"},
