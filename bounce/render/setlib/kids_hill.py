@@ -120,6 +120,27 @@ def _lane(x, y, pad=2.5):
     return False
 
 
+# a film's own sight lanes and bare places (a set made from this one fills them: kids_hill_cloud). Inside a film lane no
+# tree, sapling, bush, clump, fern or rock stands; in a bare place (x, y, radius) no flower either. Empty: nothing changes.
+FILM_LANES = []
+FILM_BARE = []
+
+
+def _film(x, y, pad=2.5):
+    global LANES
+    if not FILM_LANES:
+        return False
+    keep, LANES = LANES, FILM_LANES
+    try:
+        return _lane(x, y, pad)
+    finally:
+        LANES = keep
+
+
+def _bare(x, y):
+    return any(math.hypot(x - bx, y - by) < br for bx, by, br in FILM_BARE)
+
+
 def _low(x, y):
     """Beside the walking line, where cameras sit: only low things."""
     return _foot(x, y, 9.0) or H.spine_d(x, y) < 16.0
@@ -331,13 +352,15 @@ def build(rng, lk, sea=None):
 
     # ---- trees by hand (far side of the line: crowns over the skyline; camera side: few and far)
     for k, (x, y, s, kind, shape, extra) in enumerate(TREES):
+        Gk, G = G, (VOID if _film(x, y, 6.0) else G)
         G.dz = H.ground_z(x, y) - 0.25                     # a little into the slope: the foot never hangs out
         if shape == "fork":
             KM._fork_tree(G, rng, x, y, s, leaf[kind], trunk, apple if kind in (0, 3) else None, sway=H.spine_d(x, y) < 60)
         else:
             KM._tree(G, rng, x, y, s, leaf[kind], trunk, extra, apple if extra == "fruit" else bloss)
+        G = Gk
     for k, (x, y) in enumerate(SAPLINGS):                  # slim young trees: they sweep past a camera that follows
-        g = lens_group(x, y, 1.8)
+        g = VOID if _film(x, y, 6.0) else lens_group(x, y, 1.8)
         g.dz = H.ground_z(x, y) - 0.15
         KM._sapling(g, rng, x, y, rng.uniform(0.9, 1.1), leaf[(k * 3 + 1) % 4], trunk)
     stand = [(t[0], t[1]) for t in TREES] + SAPLINGS + [REST_TREE]
@@ -347,8 +370,10 @@ def build(rng, lk, sea=None):
         if d < (46.0 if y > 0 else 34.0) or math.hypot(x, y) < 40 or _near(x, y, stand, 9.0) or math.hypot(x - H.HOUSE[0], y - H.HOUSE[1]) < 16:
             continue
         stand.append((x, y))
+        Gk, G = G, (VOID if _film(x, y, 6.0) else G)
         G.dz = H.ground_z(x, y) - 0.25
         KM._tree(G, rng, x, y, rng.uniform(0.9, 1.4), leaf[k % 4], trunk, detail=0.5, sway=False)
+        G = Gk
     G.dz = 0.0
     for k in range(40):                                    # and on the flat land beyond, as far as the middle hills
         a, r = rng.uniform(0, 2 * math.pi), rng.uniform(150, 235)
@@ -386,7 +411,7 @@ def build(rng, lk, sea=None):
         d = H.spine_d(x, y)
         if d < 11.5 or _foot(x, y, 4.0) or _near(x, y, stand, 3.0 + s) or math.hypot(x - hx, y - hy) < 10.5 or (-18 < x < 18 and 8 < y < 60):
             continue
-        if _lane(x, y, 4.0) or _near(x, y, CLUMPS, 5.0):
+        if _lane(x, y, 4.0) or _near(x, y, CLUMPS, 5.0) or _film(x, y, 4.0):
             KM._bush(VOID, rng, x, y, min(s, 0.95) if _low(x, y) else (min(s, 1.0) if d < 26.0 and k < 70 and off > 0 else s),
                      leaf[(k + 1) % 4], berry if k % 4 == 0 else (bloss[0] if k % 4 == 2 else None))
             continue
@@ -400,7 +425,7 @@ def build(rng, lk, sea=None):
         stand.append((x, y))
     st = rng.getstate()
     for ci, (x, y) in enumerate(CLUMPS):                   # a big flowering clump: a leafy mound full of blossom
-        Gb = lens_group(x, y, 3.0)
+        Gb = VOID if _film(x, y, 3.0) else lens_group(x, y, 3.0)
         for j, (dx, dy, s) in enumerate(((0.0, 0.0, 1.15), (1.5, 0.5, 0.8), (-1.3, 0.8, 0.7))):
             Gb.dz = H.ground_z(x + dx, y + dy) - 0.12 * s
             KM._bush(Gb, rng, x + dx, y + dy, s, leaf[(ci + j) % 4], bloss[(ci + j) % len(bloss)])
@@ -489,7 +514,7 @@ def build(rng, lk, sea=None):
             x, y = fx + rng.gauss(0, 1.5), fy + rng.gauss(0, 1.2)
             if _play(x, y) or H.spine_d(x, y) < 9.0 or _near(x, y, stand, 1.4) or math.hypot(x - hx, y - hy) < 8.5:
                 continue
-            Gf = VOID if _lane(x, y) else Gf0
+            Gf = VOID if _lane(x, y) or _film(x, y) else Gf0
             Gf.dz = H.ground_z(x, y) - 0.04
             near = _low(x, y)
             kind = (j + fi) % 3
@@ -544,7 +569,7 @@ def build(rng, lk, sea=None):
             elif (where != "path" and _play(x, y)) or _path_d(x, y) < 2.4 or _foot(x, y) or _near(x, y, stand, 1.0) or math.hypot(x - hx, y - hy) < 5.0:
                 continue
             low = _low(x, y)
-            Gk, G = G, (VOID if (where != "path" and H.spine_d(x, y) < 14.0 and _lane(x, y)) else G)
+            Gk, G = G, (VOID if (where != "path" and H.spine_d(x, y) < 14.0 and _lane(x, y)) or _bare(x, y) else G)
             G.dz = H.ground_z(x, y) - 0.02
             KM._flower(G, rng, x, y, kind, c1 if j % 3 else c2, centre if c1 is not petals[1] else petals[2], stem_g,
                        rng.uniform(0.42, 0.52) if where == "clump" else (rng.uniform(0.26, 0.34) if low else rng.uniform(0.34, 0.46)),

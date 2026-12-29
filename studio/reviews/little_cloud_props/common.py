@@ -60,7 +60,7 @@ def high(touch=0.0, kind="tiptoe"):
                    cloud=dict(loc=[gx, gy, G0 + 16.5 - touch - h], yaw=yw, w={kind: 1.0} if kind != "normal" else {}, scale=[1, 1, 1]))
 
 
-def write(path, T, fps=24):
+def write(path, T, fps=24, set_name="kids_hill_cloud"):
     """T = [(name, time, cut, camera, {who: (x, y, yaw)}, lc)]"""
     names = sorted({w for t in T for w in t[4]})
     frames = []
@@ -71,7 +71,24 @@ def write(path, T, fps=24):
             x, y, yaw = a.get(w, FAR + (0,))
             acts[w] = dict(loc=[x, y, G(x, y) if w in a else 0.0], yaw=math.radians(yaw), joints=J, face=None, vis=w in a)
         frames.append(dict(t=t, cut=cut, cam=c, actors=acts, heads={}))
-    d = dict(fps=fps, frames=frames, set="kids_hill_sea", look="toon3d", props=[], actors={w: w for w in names}, joint_order={}, abs0=3.0,
+    d = dict(fps=fps, frames=frames, set=set_name, look="toon3d", props=[], actors={w: w for w in names}, joint_order={}, abs0=3.0,
              lc=dict(frames=[t[5] for t in T]))
     json.dump(d, open(path, "w"))
     json.dump([t[0] for t in T], open(path + ".names", "w"))
+
+
+def shot_cam(c):
+    """a camera of the layout (layout.json "camera")"""
+    return cam(TOP[0] + c["tx"], TOP[1] + c["ty"], c["tz"], c["az"], c.get("el", 0), 2 * c["dist"] * math.tan(math.radians(c["fov"] / 2)), c["fov"], z=G0)
+
+
+def stream(p0, p1, r0, r1, n, strength=0.55, spread=0.0, seed=1):
+    """a breath caught at one moment: n soft puffs on the way from the mouth p0 to p1, growing from r0 to r1 and fading"""
+    import random
+    rr = random.Random(seed)
+    out = []
+    for i in range(n):
+        u = (i + 0.5) / n
+        out.append([p0[0] + (p1[0] - p0[0]) * u + rr.uniform(-spread, spread) * u, p0[1] + (p1[1] - p0[1]) * u + rr.uniform(-spread, spread) * u,
+                    p0[2] + (p1[2] - p0[2]) * u, r0 + (r1 - r0) * u, strength * (1 - 0.75 * u)])
+    return out

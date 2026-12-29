@@ -12,10 +12,11 @@ import numpy as np
 
 sys.path.insert(0, os.path.join(os.environ["LC_DIR"], "..", "..", "..", "bounce", "render"))
 import cloudmesh as CM  # noqa: E402
+import cloudbits as CB  # noqa: E402
+sys.path.insert(0, os.path.join(os.environ["LC_DIR"], "..", "..", "..", "bounce", "core"))
 
 _lc = data["lc"]["frames"]
 _white, _hole = CM.mats()
-_wet = CM._mat("lc_rain", (0.36, 0.62, 0.96), alpha=0.9, emit=0.6)
 _mesh = CM.mesh
 
 # ---- the little cloud: one mesh, a shape key per shape
@@ -59,45 +60,32 @@ if any(f.get("deep") for f in _lc):
                     q.hide_render = bool(f.get("deep"))
                     q.keyframe_insert("hide_render", frame=i + 1)
 
-# ---- rain no wider than one friend: streaks that fall from the cloud and stop on her head or on the grass
+# ---- rain no wider than one friend, with tiny splashes (render/cloudbits.py)
 if any(f.get("rain") for f in _lc):
-    _N, _V, _LEN, _HW, _GAP = 90, 7.5, 0.36, 0.034, 0.7
-    _rs = np.random.RandomState(7)
-    _rr, _aa = np.sqrt(_rs.rand(400)), _rs.rand(400) * 2 * np.pi
-    _xy = np.c_[_rr * np.cos(_aa) * 1.50, _rr * np.sin(_aa) * 1.20]
-    _xy = _xy[~((_xy[:, 1] > 0.55) & (np.abs(_xy[:, 0]) < 1.10))][:_N]
-    _N = len(_xy)          # none in front of her face (her front is +y)
-    _ph, _rank = _rs.rand(_N), (np.arange(_N) + 0.5) / _N
-    _rain = _mesh("lc_rain", np.zeros((_N * 12, 3)), [(i * 12 + a, i * 12 + b, i * 12 + c, i * 12 + d) for i in range(_N) for a, b, c, d in
-                                                      ((0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7), (8, 9, 10, 11))], [_wet])
+    CB.rain(lambda i: _lc[max(0, min(len(_lc) - 1, i))].get("rain"))
 
-    def _rain_frame(scn, *_):
-        f = _lc[max(0, min(len(_lc) - 1, scn.frame_current - 1))].get("rain")
-        _rain.hide_render = not f
-        if not f:
-            return
-        top, yaw, t = f["top"], math.radians(f.get("yaw", 0.0)), f.get("t", 0.0)
-        hz, hx, hy = f["head"]
-        co = np.zeros((_N, 12, 3))
-        for i, (x, y) in enumerate(_xy):
-            q = 1.0 - (x / hx) ** 2 - (y / hy) ** 2
-            land = f["ground"] + hz - (1.0 - math.sqrt(q)) * 1.2 if q > 0 else f["ground"]      # on her crown, or past her on the grass
-            fall = top[2] - land
-            s = (t * _V + _ph[i] * (fall + _GAP)) % (fall + _GAP)                 # how far it has fallen (then a short pause)
-            if _rank[i] >= f.get("amount", 1.0):
-                continue
-            wx, wy = top[0] + x * math.cos(yaw) - y * math.sin(yaw), top[1] + x * math.sin(yaw) + y * math.cos(yaw)
-            if s <= fall:
-                z1 = top[2] - s
-                z0 = min(top[2], z1 + _LEN)
-                ring = [(-_HW, -_HW), (_HW, -_HW), (_HW, _HW), (-_HW, _HW)]
-                co[i, :4] = [(wx + a, wy + b, z0) for a, b in ring]
-                co[i, 4:8] = [(wx + a, wy + b, z1) for a, b in ring]
-            else:                                                                  # a small flat splash where it landed
-                r = 0.05 + 0.14 * (s - fall) / _GAP
-                co[i, 8:] = [(wx + a * r, wy + b * r, land + 0.03) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
-        _rain.data.vertices.foreach_set("co", co.ravel())
-        _rain.data.update()
+# ---- breath: "puffs" = [[x, y, z, radius, strength], ...] soft puffs of air
+_np = max(len(f.get("puffs") or []) for f in _lc)
+_pool = [CB.puff(name="lc_puff%d" % k) for k in range(_np)]
+for i, f in enumerate(_lc):
+    pf = f.get("puffs") or []
+    for k, o in enumerate(_pool):
+        o.hide_render = k >= len(pf)
+        o.keyframe_insert("hide_render", frame=i + 1)
+        if k < len(pf):
+            o.location, o.scale, o.color = pf[k][:3], (pf[k][3],) * 3, (1, 1, 1, pf[k][4] if len(pf[k]) > 4 else 0.55)
+            for dp in ("location", "scale", "color"):
+                o.keyframe_insert(dp, frame=i + 1)
 
-    bpy.app.handlers.frame_change_pre.append(_rain_frame)
+# ---- the planted tulips: "tulips" = {"at": [x, y], "which": [0, 1, 2], "lift": 0..1 of the loose petal}
+_tf = next((f["tulips"] for f in _lc if f.get("tulips")), None)
+if _tf:
+    import hillmap as _H
+    _tul = CB.tulips(None, _tf["at"], _H.ground_z, _tf.get("which", (0, 1, 2)))
+    for i, f in enumerate(_lc):
+        CB.petal(_tul, i + 1, (f.get("tulips") or {}).get("lift", 0.0))
+        for o in _tul["tulips"] + ([_tul["petal"]] if _tul["petal"] else []):
+            o.hide_render = not f.get("tulips")
+            o.keyframe_insert("hide_render", frame=i + 1)
+
 print("[lc] clouds and rain built for", len(_lc), "frames", flush=True)
