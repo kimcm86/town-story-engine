@@ -17,7 +17,8 @@ All places are studs from the hilltop (scenes/little_cloud_layout.py): x, y, and
      "look": [[t, right, up], ...]          where its two dots look, -1..1 (stand-in for the face);  "lids": [[t, 0..1], ...]  1 = open, 0 = no eyes at all
      "lag": 0.08}                           follows the head so much later
   "big": {"at": [x, y], "low": 16.5, "bump": false, "move": [[t, dx, dy, dz], ...]},
-  "breaths": [{"who" | "from": [x, y, z], "kind": "wide" | "huge" | "thin" | "round", "at", "until", "to": [x, y, z] (else: the cloud)}],
+  "breaths": [{"who" | "from": [x, y, z], "kind": "wide" | "huge" | "thin" | "round", "at", "until", "to": [x, y, z] (else: the cloud),
+                "seen": 0..1 (drawn from that part of its way on)}],
   "balls": [{"r": 0.25, "keys": [[t, x, y, z(, size)], ...], "mat": "cloud"}],      Pipo's round puff, a drop, a petal
   "fluff": [[t, n], ...]                    soft bits fly from the little cloud's sides
   "rain": {"at": [x, y], "from": 6.2, "amount": [[t, 0..1], ...]},
@@ -251,7 +252,7 @@ def stage(cfg, S, actors, at):
                     off = np.array([r.uniform(-sp, sp), r.uniform(-sp, sp), 0])
                     to = (lambda tt, o=off: small(min(tt, S.duration))[0] - up * 0.9 + o) if "to" not in br else (lambda tt, o=off, q=np.array(br["to"], float): q + o)
                     reach = br.get("reach", 1.0)
-                    out.append(("breath", t, life, (lambda tt, q=p: q), (lambda tt, q=p, w=to, k=reach: q + (w(tt) - q) * k), *BALL[kd]))
+                    out.append(("breath", t, life, (lambda tt, q=p: q), (lambda tt, q=p, w=to, k=reach: q + (w(tt) - q) * k), *BALL[kd], br.get("seen", 0.3 if kd == "huge" else 0)))
         for n, (t, m) in enumerate(cfg.get("fluff", [])):
             t, r = at(t), random.Random(n + 50)
             c, s = small(t)[:2]
@@ -259,7 +260,7 @@ def stage(cfg, S, actors, at):
                 sd = 1 if i % 2 else -1
                 p = c + rz(az) @ np.array([sd * s[0] * 0.5, 0.3, -0.25 * s[1]])
                 e = p + rz(az) @ np.array([sd * r.uniform(0.6, 1.3), r.uniform(-0.3, 0.3), 0]) + up * r.uniform(-0.5, 0.5)
-                out.append(("cloud", t, r.uniform(0.35, 0.5), (lambda tt, q=p: q), (lambda tt, q=e: q), 0.17, 0.02))
+                out.append(("cloud", t, r.uniform(0.35, 0.5), (lambda tt, q=p: q), (lambda tt, q=e: q), 0.17, 0.02, 0))
         return out
 
     old = S.bake
@@ -278,9 +279,9 @@ def stage(cfg, S, actors, at):
             if big:
                 f["big"] = r4([big["at"][0] + big_way(t)[0], big["at"][1] + big_way(t)[1], big["low"] + big_way(t)[2]])
             f["puffs"] = []
-            for mt, t0, life, a, b, r0, r1 in sp:
+            for mt, t0, life, a, b, r0, r1, seen in sp:
                 u = (t - t0) / life
-                if (0.3 if mt == "breath" and r1 > 1 else 0) <= u < 1:          # (the huge breath is seen once it has left the face)
+                if seen <= u < 1:          # (the huge breath is seen once it has left the face)
                     e = 1 - (1 - u) ** 1.6
                     p = a(t) + (b(t) - a(t)) * e
                     rr = (r0 + (r1 - r0) * e) * min(1.0, u / 0.12 + 0.3) * min(1.0, (1 - u) / 0.25)

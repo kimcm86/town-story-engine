@@ -175,7 +175,7 @@ def apply(data, rigs):
         if o.animation_data:
             _straight(o)
     for n in c.get("tulips", []):
-        dx, dy, h = ((-0.9, 0.1, 2.3), (0.0, -0.3, 2.6), (0.8, 0.2, 2.2))[n]
+        dx, dy, h = ((-0.9, 0.1, 1.8), (0.0, -0.3, 1.95), (0.8, 0.2, 1.7))[n]         # below Pipo's chin
         x, y = L.TULIPS[0] + dx, L.TULIPS[1] + dy
         z = L.ground(x, y)
         o = _stick("lc5_stem", h - 0.4, 0.07, "stem", root)
