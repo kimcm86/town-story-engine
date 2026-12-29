@@ -91,6 +91,11 @@ NO_BLINK = ("pop_joy", "big_joy")          # faces that hold the eyes open: no a
 TALK = 14                   # face values from here on (core/lipsync.py): 5 talk weights, the 5 mouth keys without them, weight of the resting face, teeth
 
 
+# KIDS_SHAPE="blow=1": shape keys of a friend's own (bomi's lifted trunk "blow") held at a value, for stills and tests.
+# A film moves such a key from its motion; until that is wired, this is the only way to show it.
+SHAPES = {k: float(v) for k, v in (x.split("=") for x in os.environ.get("KIDS_SHAPE", "").split(",") if x)}
+
+
 class FaceCtl:
     def __init__(self, name, obs, opts=None):
         self.name, self.obs = name, obs
@@ -198,6 +203,9 @@ class FaceCtl:
             kb["big"].value = big
         if "yawn" in kb:                            # a friend with a yawn mouth of its own (duru_rock): the "yawn" face turns it fully on
             kb["yawn"].value = max(0.0, min(1.0, v[6] / 0.9)) * max(0.0, min(1.0, v[9] / 0.35)) * max(0.0, 1.0 - v[5]) * (talk[10] if talk else 1.0)
+        for kn_, val_ in SHAPES.items():            # stills and tests: KIDS_SHAPE (below)
+            if kn_ in kb:
+                kb[kn_].value = val_
         if self.teeth:                              # teeth grow in as the mouth opens, gone while it is shut
             t = max(0.0, min(1.0, ((1.0 - v[5]) + v[6] - 0.25) / 0.25))
             t = t * t * (3 - 2 * t)

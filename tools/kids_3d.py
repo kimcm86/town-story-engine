@@ -783,8 +783,25 @@ def eye_cover(head_f, eyes, eframes, r, eflat, iris_frac=0.58, gaze=0.3, reach=1
 
 # ------------------------------------------------------------------ character assembly
 
+RIM = None            # set by build(): see rim_kind
+
+
+def rim_kind(name):
+    """How the socket ring and the lower lid of this friend are made: the friend's own BODY["rim"], or K3D_RIM.
+    K3D_RIM=under (every friend of this build) or K3D_RIM=bomi:under,tali:under (2026-12-29, CEO: "it looks like fat
+    under the eyes"): BELOW the eye the ring lies nearly flush on the cheek and dives in at its end (the "wide"
+    shape) and the lower lid is lit like the flat face, so no fold or pouch shows; beside and above the eye the ring
+    is the first, proud one, point for point. Eyeball, lids' shape and place, lash and blink are not touched."""
+    v = os.environ.get("K3D_RIM", "")
+    if v and ":" not in v:
+        return v
+    return dict(x.split(":") for x in v.split(",") if x).get(name, FR.get("rim"))
+
+
 def build(name):
+    global RIM
     PIV = set_frame(name)
+    RIM = rim_kind(name)
     spec = CAST[name]()
     if os.environ.get("K3D_NAKED"):               # the bare body: no clothes, no buttons (body studies)
         spec["garments"] = []
@@ -1025,6 +1042,12 @@ def build(name):
             Cc = Cc * (1 - a_[:, None]) + q.col * a_[:, None]
         return Cc
     C = colour_at(Vs, dist)
+    if mo.get("clean_chin") and not hm:
+        # the bowl mouth's tongue lies right behind the skin under the lips, and its pink came through as two faint
+        # slanted lines on the chin (bomi, VP 2026-12-29): on the outer skin the tongue has no say in the colour.
+        d2_ = dist.copy()
+        d2_[(chunked(face_f, V) > -0.012) & (cav(V) > 0.0), -1] = 1e3       # (outside the bowl: the tongue itself stays pink)
+        C = colour_at(Vs, d2_)
     if hm:                                        # inside = the points that are not on the shut head's skin
         f0_ = chunked(shut_f, Vs)
         tg_a = smoothstep(0.02, 0.0, tg_d) * low_
@@ -1303,6 +1326,14 @@ def build(name):
     else:
         oz, oy = open_dz(-0.35, -0.1)
         key("o", dx=mouth_move("o", x, z, fy)[0], dz=oz, dy=oy)
+    for kn_, fn_ in (spec.get("keys") or {}).items():
+        # shapes of the design's own (bomi's "blow": the trunk lifted and straightened). fn_ takes points in the
+        # design's head coordinates and gives them back moved; what it leaves alone stays point for point.
+        Pd_ = (V - SH - HO) / hs + HO
+        kb = body.shape_key_add(name=kn_)
+        kb.data.foreach_set("co", (V + hs * (fn_(Pd_) - Pd_)).ravel())
+        kb.slider_min, kb.slider_max = 0.0, 1.0
+        kb.value = 0.0                            # (a new key is saved switched on; the film's engine only sets the keys it knows)
     if os.environ.get("K3D_JAW") and not hm:
         # the hinged jaw, first try (2026-12-23): a key that sets the lower lip, the floor of the mouth and the chin
         # BACK by as much as a jaw turning about a hinge under the ear would (set-back = jaw_back x the drop from
@@ -1529,7 +1560,7 @@ def build(name):
             LC = np.array([lash if is_l else LCc[i] * f_ for i, (is_l, f_) in enumerate(LC)])
             lid = new_obj("lid%s_%s" % ("U" if up > 0 else "D", sd), LV, np.array(LQ), col, m_lid)
             fix_normals(lid)
-            if up < 0 and FR.get("rim") in ("low", "wide"):
+            if up < 0 and RIM in ("low", "wide", "under"):
                 # film 2 friends: under their big eyes a wide strip of lower lid shows. Lit as a ball it read as a
                 # pouch ("eye bags"): light it almost like the flat face around it, and no darker edge.
                 ln0_ = LV / np.linalg.norm(LV, axis=1, keepdims=True)
@@ -1602,7 +1633,7 @@ def build(name):
         # close-ups). It lies on the face around the opening and rolls down into the socket onto the eye.
         NR = 96
         rdir = np.array([Lf[:, 0] * math.cos(2 * math.pi * i / NR) + Lf[:, 2] * math.sin(2 * math.pi * i / NR) for i in range(NR)])
-        rs_ = np.linspace(0.4, 1.6, 97) if FR.get("rim") == "wide" else np.linspace(0.4, 1.35, 77)
+        rs_ = np.linspace(0.4, 1.6, 97) if RIM == "wide" else np.linspace(0.4, 1.35, 77)
         allP = onto_face((c + rdir[:, None, :] * (rs_[None, :, None] * r)).reshape(-1, 3))
         qq = ((allP - c) @ Lf) / (1.10 * r * np.array([1, EFLAT, 1]))
         ins = (np.linalg.norm(qq, axis=1) < 1).reshape(NR, len(rs_))
@@ -1612,21 +1643,29 @@ def build(name):
         # (the ring also stands a little proud, like a soft lid edge, so in profile the eye stays inside the head line)
         prof_ = [(-0.13, -0.09), (-0.10, -0.04), (-0.075, -0.005 * lsc), (-0.05, 0.012 * lsc), (-0.025, 0.02 * lsc),
                  (0.02, 0.023 * lsc), (0.08, 0.021 * lsc), (0.16, 0.014 * lsc), (0.25, 0.004 * lsc), (0.31, -0.01), (0.38, -0.035)]
-        if FR.get("rim") == "low":                 # film 2 friends: a narrow, low ring. The wide proud one stood off their
+        if RIM == "low":                 # film 2 friends: a narrow, low ring. The wide proud one stood off their
             prof_ = [(-0.13, -0.09), (-0.10, -0.04), (-0.075, -0.005), (-0.05, 0.006), (-0.025, 0.01), (0.0, 0.011),   # faces and
                      (0.03, 0.009), (0.06, 0.005), (0.09, 0.0), (0.12, -0.01), (0.16, -0.03)]        # read as bags under the eyes
-        if FR.get("rim") == "wide":                # film 3 friends: as low, but reaching over the band where the body mesh is
+        if RIM == "wide":                # film 3 friends: as low, but reaching over the band where the body mesh is
             prof_ = [(-0.13, -0.09), (-0.10, -0.04), (-0.075, -0.005), (-0.05, 0.006), (-0.025, 0.01), (0.01, 0.011),  # crumpled
                      (0.08, 0.011), (0.16, 0.011), (0.25, 0.01), (0.3, -0.012), (0.34, -0.045)]     # by the socket cut (a row
             #                                        of "stitches" showed under the eyes in close-ups), then diving in steeply
         wd_ = np.ones(NR)                          # (wide only below the eye: beside and above, the two rings met on the forehead
-        if FR.get("rim") == "wide":                # as thin scratches)
+        if RIM == "wide":                # as thin scratches)
             wd_ = 1.0 - 0.55 * smoothstep(-0.55, 0.0, np.sin(2 * math.pi * np.arange(NR) / NR))
-        RP = np.array([c + rdir[i] * (rstar[i] + dr_ * (wd_[i] if dr_ > 0 else 1.0)) * r for dr_, _l in prof_ for i in range(NR)])
+        DRa = np.array([[dr_ * (wd_[i] if dr_ > 0 else 1.0) for i in range(NR)] for dr_, _l in prof_])     # (row of the ring, angle)
+        LLa = np.array([[l_] * NR for _d, l_ in prof_])
+        if RIM == "under":                         # below the eye the flush "wide" ring, beside and above the first one
+            und_ = smoothstep(0.1, -0.4, np.sin(2 * math.pi * np.arange(NR) / NR))[None, :]
+            pw_ = np.array([(-0.13, -0.09), (-0.10, -0.04), (-0.075, -0.005), (-0.05, 0.006), (-0.025, 0.01), (0.01, 0.011),
+                            (0.08, 0.011), (0.16, 0.011), (0.25, 0.01), (0.3, -0.012), (0.34, -0.045)])
+            DRa = DRa * (1 - und_) + pw_[:, :1] * und_
+            LLa = LLa * (1 - und_) + pw_[:, 1:] * und_
+        RP = np.array([c + rdir[i] * (rstar[i] + DRa[j, i]) * r for j in range(len(prof_)) for i in range(NR)])
         RS0 = onto_face(RP)
         rn_ = grad(face_f, RS0)
         rn_ /= np.linalg.norm(rn_, axis=1, keepdims=True)
-        rl_ = np.repeat([l_ for _d, l_ in prof_], NR)[:, None]
+        rl_ = LLa.reshape(-1, 1)
         rin_ = np.repeat([d_ < 0 for d_, _l in prof_], NR)[:, None]
         RS = RS0 + np.where(rin_ & (rl_ < 0), fy_[None] * rl_, rn_ * rl_)      # up along the face normal, down into the socket
         RQ = [(j * NR + i, j * NR + (i + 1) % NR, (j + 1) * NR + (i + 1) % NR, (j + 1) * NR + i)
@@ -1681,7 +1720,7 @@ def build(name):
         brow.parent, brow.location = att["Head"], bp
         brow.rotation_mode = "XYZ"
         brow["base"] = [float(v) for v in bp]
-        if FR.get("rim") == "wide":                # film 3 friends: the brow slides up ALONG the forehead (its frame lies on it).
+        if RIM == "wide":                # film 3 friends: the brow slides up ALONG the forehead (its frame lies on it).
             lean_ = math.radians(FR.get("brow_lean", 0.0))
             fr_ = bpy.data.objects.new("browframe_" + sd, None)      # Lifted straight up it stood off the head like a small
             col.objects.link(fr_)                                    # horn, seen from the side
@@ -1866,6 +1905,12 @@ def build(name):
             if o.users == 0:
                 blk.remove(o)
     bpy.context.preferences.filepaths.save_version = 0            # no .blend1 backups
+    if RIM == "under":                            # ... and the lower lids lit like the cheek under them (see rim_kind)
+        try:
+            import soft_lower_lid
+            print("[k3d] %s lower lids lit like the cheek: %d" % (name, soft_lower_lid.lids_like_cheek()))
+        except Exception as e_:                    # the friend is still built: the lids keep the flat light
+            print("[k3d] %s lower lids NOT relit: %r" % (name, e_))
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(d, "character.blend"), compress=True)
     print("[k3d] built", name, "-", spec["role"])
 
@@ -2105,6 +2150,8 @@ HINGE = dict(tali=dict(hinge=(0.0, 4.0)), moko=dict(hinge=(0.0, 3.32)), mellow=d
              lolo=dict(hinge=(0.0, 3.33)),
              tavi=dict(hinge=(0.0, 3.37)), miso=dict(hinge=(0.0, 3.28)),    # film 2 (pipo: in its spec)
              tori=dict(hinge=(0.0, 3.41)), somi=dict(hinge=(0.0, 3.28)))   # film 3
+# (bomi: no hinge yet. Tried 2026-12-29 at (0.0, 3.19): two points of the tongue were tied to the underside of the trunk,
+# a pink thread from the mouth to the trunk in every pose. He keeps the bowl mouth of his first model.)
 
 
 # ------------------------------------------------------------------ the four friends

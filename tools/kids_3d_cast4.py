@@ -401,49 +401,116 @@ def tori():
                 rigid=rigid, garments=[shirt, apron, spines])
 
 
-# Bomi's trunk proposals (2026-12-29; VP: from the front the first one is "a short tube with a lid", turned it touches
-# an eye). BOMI_TRUNK=a|b builds one; unset, Bomi is built as before. Middle line in the head's mirror plane as
-# (y forward, z up, radius): a broad root under the eye line that melts into the face, forward and down while it
-# thins, the tip turned up (b: longer, curled). Seen from the front the tip ends a little above the line of the
-# happy smile, and the part that stands out stays under the middle of the eyes, so it covers neither.
-# In film 5 it must lift to blow: build it with a bone of its own then (BOMI_TRUNK_UP shows the lifted shape).
+# Bomi's trunk (2026-12-29). The first one read from the front as "a short tube with a lid" and touched an eye when he
+# turned (VP); of two proposals the CEO chose the long one, "b". BOMI_TRUNK=old builds the first trunk, a the short one.
+# Middle line in the head's mirror plane as (y forward, z up, radius): a root under the eye line that melts into the
+# face, forward and down while it thins, the tip curled up. Seen from the front the tip ends a little above the line
+# of the happy smile, and the part that stands out stays under the middle of the eyes, so it covers neither.
 BOMI_TRUNKS = {
     "a": [(0.72, 3.45, 0.30), (1.02, 3.41, 0.26), (1.25, 3.33, 0.215), (1.40, 3.25, 0.175), (1.52, 3.23, 0.15), (1.60, 3.30, 0.13)],
-    "b": [(0.72, 3.45, 0.30), (1.05, 3.42, 0.265), (1.32, 3.34, 0.22), (1.52, 3.26, 0.18), (1.69, 3.24, 0.15), (1.82, 3.31, 0.13),
-          (1.83, 3.43, 0.12), (1.74, 3.51, 0.11)],
+    # (VP: the root 15 % narrower at eye height than in the proposal, so the inner whites of both eyes show)
+    "b": [(0.72, 3.44, 0.28), (1.05, 3.41, 0.255), (1.32, 3.34, 0.22), (1.52, 3.26, 0.18), (1.69, 3.24, 0.15), (1.82, 3.31, 0.13),
+          (1.84, 3.43, 0.12), (1.77, 3.52, 0.11)],
 }
+BOMI_BLOW = 58.0        # the "blow" shape: the trunk points this far above level, straight, its end toward the cloud
 
 
-def bomi_trunk(which, up=0.0):
-    """The trunk as a chain of round cones along a smooth curve. up (degrees): the trunk lifted as one soft bone
-    would lift it (each point turns about the root by up x its place along the trunk): the blowing pose, for tests."""
+def bomi_line(which):
+    """The trunk's middle line as points (y, z, radius): a Catmull-Rom curve through the table's points."""
     c = np.array(BOMI_TRUNKS[which], float)
     c = np.vstack([2 * c[0] - c[1], c, 2 * c[-1] - c[-2]])
     segs, n = len(c) - 3, 2 * len(c) - 5
     pts = []
-    for t in np.linspace(0, segs, n + 1):           # Catmull-Rom through the points
+    for t in np.linspace(0, segs, n + 1):
         i = min(int(t), segs - 1)
         u = t - i
         p0, p1, p2, p3 = c[i:i + 4]
         pts.append(0.5 * (2 * p1 + (p2 - p0) * u + (2 * p0 - 5 * p1 + 4 * p2 - p3) * u * u + (3 * p1 - p0 - 3 * p2 + p3) * u ** 3))
-    if up:
-        L = np.cumsum([0.0] + [math.hypot(*(pts[i + 1][:2] - pts[i][:2])) for i in range(n)])
-        piv = np.array([0.9, 3.36])
-        for q, l in zip(pts, L):
-            a = math.radians(up * (l / L[-1]) ** 0.8)
-            d = q[:2] - piv
-            q[:2] = piv + (d[0] * math.cos(a) - d[1] * math.sin(a), d[0] * math.sin(a) + d[1] * math.cos(a))
+    return np.array(pts)
+
+
+def bomi_frames(yz):
+    """Along a line of (y, z) points: place along it (0..length), unit tangents and normals (the trunk's upper side)."""
+    d = np.gradient(yz, axis=0)
+    T = d / np.linalg.norm(d, axis=1, keepdims=True)
+    S = np.concatenate([[0.0], np.cumsum(np.linalg.norm(np.diff(yz, axis=0), axis=1))])
+    return S, T, np.stack([-T[:, 1], T[:, 0]], 1)
+
+
+def bomi_trunk(which):
+    """The trunk as a chain of round cones along the middle line."""
+    pts = bomi_line(which)
     return [K.cone((0, pts[i][0], pts[i][1]), (0, pts[i + 1][0], pts[i + 1][1]), pts[i][2], pts[i + 1][2], part="Head",
-                   k=0.22 if i == 0 else 0.07, tag="muzzle") for i in range(n)]
+                   k=0.22 if i == 0 else 0.07, tag="muzzle") for i in range(len(pts) - 1)]
+
+
+def bomi_trunk_paints(which, dark):
+    """So the front view reads as a trunk and not as a lump (VP): three soft folds across its upper side (short arcs
+    that fade out, no ring round it), the last bit a shade darker, and a darker nostril on the very end."""
+    pts = bomi_line(which)
+    S, T, N = bomi_frames(pts[:, :2])
+    out = []
+    for f in (0.30, 0.43, 0.56):
+        s = f * S[-1]
+        y, z, r = (np.interp(s, S, pts[:, k]) for k in range(3))
+        t = np.array([np.interp(s, S, T[:, k]) for k in range(2)])
+        n = np.array([-t[1], t[0]])
+        tilt = math.degrees(math.atan2(t[1], t[0]))               # the thin side of the patch lies along the trunk
+        out.append(paint((0, y + n[0] * r * 0.8, z + n[1] * r * 0.8), (r * 0.95, 0.017, r * 0.55), dark, 0.03, 0.42, rot=(tilt, 0, 0), head=True))
+    e, te = pts[-1], T[-1]
+    out.append(paint((0, e[0], e[1]), (0.17, 0.17, 0.17), dark, 0.11, 0.3, head=True))
+    out.append(paint((0, e[0] + te[0] * e[2] * 0.95, e[1] + te[1] * e[2] * 0.95), (0.062, 0.062, 0.062), "#5871B0", 0.025, 0.9, head=True))
+    return out
+
+
+def bomi_blow(which):
+    """The "blow" shape key (film 5: he blows the little cloud home): the trunk lifts and the curled tip straightens,
+    so its end points up and forward. Every point keeps its place along and around the trunk; the root does not move."""
+    pts = bomi_line(which)
+    yz, R = pts[:, :2], pts[:, 2]
+    S, T, N = bomi_frames(yz)
+    L = S[-1]
+    th0 = math.atan2(T[0][1], T[0][0])
+    u = np.clip((S / L - 0.04) / 0.5, 0, 1)
+    th = th0 + (math.radians(BOMI_BLOW) - th0) * u * u * (3 - 2 * u)
+    T2 = np.stack([np.cos(th), np.sin(th)], 1)
+    yz2 = yz[0] + np.concatenate([[[0.0, 0.0]], np.cumsum(0.5 * (T2[1:] + T2[:-1]) * np.diff(S)[:, None], axis=0)])
+    N2 = np.stack([-T2[:, 1], T2[:, 0]], 1)
+
+    def fn(P):
+        out = P.copy()
+        near = np.nonzero((np.abs(P[:, 0]) < 0.5) & (P[:, 1] > 0.7) & (P[:, 2] > 2.8) & (P[:, 2] < 4.0))[0]
+        if not len(near):
+            return out
+        q = P[near, 1:3]
+        best, sb = np.full(len(q), 1e9), np.zeros(len(q))
+        for i in range(len(yz) - 1):                       # the nearest place on the middle line
+            ab = yz[i + 1] - yz[i]
+            t = np.clip(((q - yz[i]) @ ab) / (ab @ ab), 0, 1)
+            d = np.linalg.norm(q - (yz[i] + t[:, None] * ab), axis=1)
+            m = d < best
+            best[m], sb[m] = d[m], S[i] + t[m] * (S[i + 1] - S[i])
+        at = lambda A: np.stack([np.interp(sb, S, A[:, k]) for k in range(2)], 1)          # noqa: E731
+        c, t_, n_ = at(yz), at(T), at(N)
+        a, b = ((q - c) * n_).sum(1), ((q - c) * t_).sum(1)
+        r = np.interp(sb, S, R)
+        dist = np.sqrt(a * a + b * b + P[near, 0] ** 2)
+        e = np.clip((1.6 * r + 0.10 - dist) / (0.4 * r + 0.07), 0, 1)                    # 1 on the trunk, 0 on the face
+        f = np.clip((sb / L - 0.05) / 0.4, 0, 1)                                          # 0 at the root
+        w = e * e * (3 - 2 * e) * f * f * (3 - 2 * f)
+        q2 = at(yz2) + at(N2) * a[:, None] + at(T2) * b[:, None]
+        out[near, 1:3] = q + w[:, None] * (q2 - q)
+        return out
+    return fn
 
 
 def bomi():
-    """Baby elephant: periwinkle blue, a short trunk raised in a happy curl, big ears lined with pink."""
+    """Baby elephant: periwinkle blue, a trunk that comes down and curls up at the tip, big ears lined with pink."""
     blue, dark, pink, light = "#A3BCEB", "#7089C4", "#F7B6C6", "#D2DFF8"
     P = torso(0.76, 0.66) + skull(1.06, 0.96, 0.95)
-    new_trunk = os.environ.get("BOMI_TRUNK", "").lower()         # "" = the first trunk, "a" / "b" = the 2026-12-29 proposals
-    if new_trunk:
-        P += bomi_trunk(new_trunk, float(os.environ.get("BOMI_TRUNK_UP", 0)))
+    trunk = os.environ.get("BOMI_TRUNK", "b").lower()            # b = the CEO's choice; old = the first trunk
+    if trunk != "old":
+        P += bomi_trunk(trunk)
     else:
         P += [K.cone((0, 0.62, 3.3), (0, 1.22, 3.22), 0.34, 0.2, part="Head", k=0.2, tag="muzzle"),
               K.cone((0, 1.22, 3.22), (0, 1.55, 3.5), 0.2, 0.155, part="Head", k=0.06, tag="muzzle")]
@@ -455,10 +522,12 @@ def bomi():
     P += limbs(arm_r=0.26, leg_r=0.37, hand=(0.25, 0.27, 0.25), foot=(0.35, 0.42, 0.22), arm_out=0.52, leg_x=0.47)
     P += K.neck(0.42)
     paints = [paint((0, 0.6, 1.4), (0.55, 0.45, 0.6), light, 0.1, 0.85)]
-    if not new_trunk:                              # the dark end ("lid") and the three rings belong to the first trunk only
+    if trunk == "old":                             # the dark end ("lid") and the three rings of the first trunk
         paints.append(paint((0, 1.63, 3.61), (0.1, 0.1, 0.08), dark, 0.03, head=True))
         for y in (1.0, 1.14, 1.28):
             paints.append(paint((0, y, 3.25), (0.45, 0.014, 0.45), dark, 0.012, 0.45, head=True))
+    else:
+        paints += bomi_trunk_paints(trunk, dark)
     paints += K.blush(0.84, 0.8, 3.1, "#FF8FA0", 0.45)
     for sx in (-1, 1):
         paints.append(paint((sx * 1.43, 0.08, 3.5), (0.42, 0.14, 0.54), pink, 0.04, head=True, rot=(0, 0, sx * 15)))
@@ -482,8 +551,8 @@ def bomi():
                 paints=paints,
                 eyes=dict(x=0.57, z=3.64, r=0.3, iris="#3D5FA8", lash="#2C3A66"),
                 brow=dict(col="#6F86BF"),
-                mouth=dict(z=2.8, W=0.25, H=0.1, D=0.26, curve=0.1),
-                rigid=rigid, garments=[shorts, tee])
+                mouth=dict(z=2.8, W=0.25, H=0.1, D=0.26, curve=0.1, clean_chin=True),
+                rigid=rigid, garments=[shorts, tee], keys={} if trunk == "old" else {"blow": bomi_blow(trunk)})
 
 
 def tavi():

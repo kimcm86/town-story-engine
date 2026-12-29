@@ -1,7 +1,8 @@
 """Puts the pictures of bounce/scenes/bomi_trunk.py together for a phone screen:
 
     python3 tools/bomi_trunk_sheet.py compare <out.jpg> <frames now> <frames A> <frames B>     columns now / A / B, rows front / three-quarter / side
-    python3 tools/bomi_trunk_sheet.py blow <out.jpg> <frames A lifted> <frames B lifted>       frame 5 of each, side by side"""
+    python3 tools/bomi_trunk_sheet.py blow <out.jpg> <frames A lifted> <frames B lifted>       frame 5 of each, side by side
+    python3 tools/bomi_trunk_sheet.py grid <out.jpg> <columns> <x0,y0,x1,y1 crop as shares> [label=]picture ...   any pictures, in rows"""
 import os
 import sys
 
@@ -31,6 +32,27 @@ def cell(folder, frame, crop):
 
 
 kind, out, dirs = sys.argv[1], sys.argv[2], sys.argv[3:]
+if kind == "grid":
+    cols, crop = int(dirs[0]), [float(v) for v in dirs[1].split(",")]
+    items = [(x.split("=", 1) if "=" in x else ("", x)) for x in dirs[2:]]
+    ims = []
+    for lab, f in items:
+        im = Image.open(f).convert("RGB")
+        w, h = im.size
+        im = im.crop((int(crop[0] * w), int(crop[1] * h), int(crop[2] * w), int(crop[3] * h)))
+        if lab:
+            label(im, lab, 14, 14, im.width // 18)
+        ims.append(im)
+    cw, ch = ims[0].size
+    rows = (len(ims) + cols - 1) // cols
+    W = Image.new("RGB", (cols * cw + (cols + 1) * G, rows * ch + (rows + 1) * G), "white")
+    for i, im in enumerate(ims):
+        last = len(ims) - (rows - 1) * cols if i // cols == rows - 1 else cols          # a short last row sits in the middle
+        W.paste(im, (G + (i % cols) * (cw + G) + (cols - last) * (cw + G) // 2, G + (i // cols) * (ch + G)))
+    os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
+    W.save(out, quality=92)
+    print(out, W.size)
+    sys.exit()
 if kind == "compare":
     names, frames, crop = ["지금", "A", "B"], [1, 2, 3], (0.0, 0.05, 1.0, 0.89)
 else:
