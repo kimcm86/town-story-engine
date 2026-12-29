@@ -1,6 +1,6 @@
 # Film 5, "Pipo's Tiny Puff": storyboard in words
 
-For the VP's review, 2026-12-29. Follows the approved `dialogue.md` (24 lines). 24 shots, about 49 s.
+VP: 92, PASS on 2026-12-29, with all the VP's fixes put in (`studio/reviews/vp/2026-12-29-little-cloud-storyboard.md`). Follows the approved `dialogue.md` (24 lines). 24 shots, about 49 s.
 
 **All times are estimates and get replaced.** They come from the word count, not from voices. When the real voices from branch `little_cloud` are ready, tie every action to its **word**, not to these seconds. "L7 plop" means the start of the word "plop" in line 7.
 
@@ -13,12 +13,16 @@ For the VP's review, 2026-12-29. Follows the approved `dialogue.md` (24 lines). 
 | Part | Order |
 |---|---|
 | Shots 1 to 5 | Pipo in the middle. Tali on her right, Bomi behind Tali. Miso a little apart, far right |
-| Shots 6 to 10 | Pipo hops one step left. Bomi steps out to the middle. Pipo, Bomi, Tali, Miso |
+| Shots 6 to 10 | Pipo hops one step left. Bomi steps out to the middle, Miso comes up beside him. **Pipo, Bomi, Miso, Tali** |
 | Shots 11 to 14 | Miso strolls to the front middle, just under Tali's chin. Pipo stays far left by three tall tulips |
 | Shots 15 to 19 | Pipo alone on the left by the tulips. Bomi, Miso and Tali close together in the middle |
 | Shots 20 to 24 | Pipo between Bomi and Miso: Bomi, Pipo, Miso, Tali |
 
 **Heights, measured on today's models.** Pipo 4.7 studs, Miso 5.2, Bomi 5.3, Tali 6.1 with horns. Pipo is hardly smaller than Bomi. Her puff is small, not her body. No picture may depend on her being tiny.
+
+**Widths:** Bomi 5.3 with his ears, Tali 3.3, Miso 2.7, Pipo 2.5. A picture is only 0.56 as wide as it is high. So friends never stand in one row: they are staggered in depth, with background between the faces.
+
+**Captions** sit at about 76% from the top. In every shot faces stay above 72%. In the wide pictures feet are at 80%.
 
 **The big clouds** hang about 16.5 studs above the grass, over the friends, at the same height in every shot until the little cloud is home. The climbs are measured against them:
 
@@ -78,7 +82,7 @@ Size = height of the friend against the height of the picture.
 - **Join:** Bomi is the last to lower his head, and he looks at the cloud.
 
 ## Shot 5 · 9.4 to 12.3 s · line 6
-- **Camera:** front, az 22, Bomi 0.52. Slow push in.
+- **Camera:** front, az 22, Bomi 0.42. Slow push in.
 - **Where:** Bomi leans out from behind Tali's shoulder. The little cloud on Pipo's head shows at the left edge, out of focus of the story but clearly there.
 - **Before:** one foot rubs the grass. He looks down, up, down.
 - **During:** "Um..." to the ground, "can we blow you home?" straight to the cloud. On "home" his trunk points up.
@@ -88,7 +92,7 @@ Size = height of the friend against the height of the picture.
 - **Join:** his step goes left, and he arrives in the next shot.
 
 ## Shot 6 · 12.3 to 14.7 s · line 7 · **first climb**
-- **Camera:** side view, az 70, low, still. The picture is 18 studs high, so grass, Bomi (0.29) and the **lower edge of the big clouds** are all in it.
+- **Camera:** side view, az 70, low, still. The picture is **22 studs** high, feet at 80%, so grass, Bomi (0.24) and the **lower edge of the big clouds** are all in it.
 - **Where:** Bomi in the middle under the cloud. Pipo has hopped aside, smaller at the edge.
 - **Before:** Bomi breathes in, chest up. His breath catches the cloud under its edge and it lifts off Pipo's head.
 - **During:** one step up on each "up": to 7.5, 9.5 and 11.5 studs, with a tiny stop between. He walks one step to stay under it. Then the breath ends, the cloud hangs for 0.3 s, and it sees the ground. It drops straight down and lands at "plop".
@@ -98,8 +102,8 @@ Size = height of the friend against the height of the picture.
 - **Join:** the hat stays on.
 
 ## Shot 7 · 14.7 to 17.8 s · lines 8, 9
-- **Camera:** front, az -10, two friends 0.42. Still, because the calm is the joke.
-- **Where:** Bomi left with the hat, Miso right and a little nearer, in three-quarter view.
+- **Camera:** front, az -10, two friends 0.36. Still, because the calm is the joke.
+- **Where:** Bomi left with the hat, Miso right beside him and a little nearer, in three-quarter view. Tali is next, just out of the picture.
 - **During:** Miso looks from hat to feet and back, then speaks without moving. Bomi's eyes roll up to the hat and he looks shyly down. On "thank you" he tips his head a little to one side, and the hat settles straight.
 - **After:** a small proud closed smile, hands together at his tummy.
 - **Listening:** Bomi freezes for Miso's line. Miso gives one slow blink after his.
@@ -108,7 +112,7 @@ Size = height of the friend against the height of the picture.
 
 ## Shot 8 · 17.8 to 19.3 s · line 10, Tali's blow
 - **Camera:** from low, az 25, Tali 0.55. It leans back slightly with her breath in.
-- **Where:** Tali in the middle, Bomi's hat at the left edge.
+- **Where:** Tali in the middle, leaning in over Miso, whose ear tips show at the lower edge. Bomi's hat at the left edge.
 - **During:** "My turn!", then a giant breath in. It pulls the hat sideways off Bomi's head until it hangs in front of her upturned face. Her cheeks swell. She blows. The cloud shoots straight up out of the picture.
 - **After:** she watches it go, very pleased.
 - **Listening:** Bomi feels the top of his head go light and looks up.
@@ -119,18 +123,18 @@ Size = height of the friend against the height of the picture.
 - **Camera:** front, chest height, az 0, Tali 0.55. Still.
 - **Where:** Tali alone, sky around her head.
 - **Before:** 0.15 s of empty sky above her, chin up. The cloud drops in from the top, **lands on her nose, slides over it and sticks under her chin.** It must be a beard before "grandpa". If the voices leave less than 0.35 s for the fall, wait with "Look!".
-- **During:** "Look!" with wide eyes. On "grandpa" she stands tall and nods slowly, so the beard swings. If her hand can reach the lower end cleanly, she strokes it.
+- **During:** "Look!" with wide eyes. On "grandpa" she stands tall and nods slowly, so the beard swings.
 - **Listening:** the cloud's face sits in the beard, eyes to the side, puzzled.
 - **Contact:** nose squashes the cloud once. Two bits of fluff fall beside her.
 - **Join:** her nod points left, toward Pipo.
 
 ## Shot 10 · 21.2 to 22.8 s · line 12
-- **Camera:** front, az -25, two friends 0.42. Still.
+- **Camera:** front, az -25, two friends 0.33. Still.
 - **Where:** Pipo near, on the left, Bomi beside and half a step behind her. The end of the beard hangs in at the right edge.
 - **During:** Pipo waves both wings, away from her face, laughing through the words. Bomi laughs with his mouth closed and his shoulders shaking.
-- **After:** Miso walks past behind them from right to left, not looking at anyone.
+- **After:** Miso, on Bomi's right, turns and strolls off to the right toward Tali, not looking at anyone.
 - **Contact:** Pipo's two small hops push the grass.
-- **Join:** Miso's walk leads on. She arrives in the next shot from the same side.
+- **Join:** Miso's walk leads on. She arrives in the next shot from the left.
 
 ## Shot 11 · 22.8 to 24.2 s · line 13, Miso's puff
 - **Camera:** from above, from the cloud's side, looking down at about 45 degrees, az 15, Miso 0.40. The hill must fill the picture. No misty high view.
@@ -142,11 +146,11 @@ Size = height of the friend against the height of the picture.
 - **Join:** the first drop falls away from us, straight down onto Miso.
 
 ## Shot 12 · 24.2 to 26.7 s · line 14
-- **Camera:** flat front, az 0, all four 0.28. **Completely still.** Miso exactly in the middle.
-- **Where:** Pipo, Bomi, Miso, Tali. The others stand a full step away from the rain, in bright sun.
+- **Camera:** flat front, az 0, Miso 0.30. **Completely still.** Miso exactly in the middle.
+- **Where:** **only three.** Miso in front, Bomi behind on the left, Tali behind on the right, both a full step away from the rain, in bright sun. Pipo is by her tulips on the left, out of the picture.
 - **During:** a narrow rain falls on Miso only. Her ears fold down one after the other. She looks at the camera and speaks. On "me" she blinks once.
 - **After:** hold 0.3 s. Nobody moves but the rain.
-- **Listening:** three heads turn from the cloud to Miso, then to each other.
+- **Listening:** two heads turn from the cloud to Miso, then to each other.
 - **Contact:** tiny splashes on her ear tips, shoulders and the grass. None across her eyes or mouth.
 - **Join:** she lifts her eyes to the cloud.
 
@@ -159,8 +163,8 @@ Size = height of the friend against the height of the picture.
 - **Join:** Tali's voice makes Miso's eyes go left.
 
 ## Shot 14 · 28.3 to 29.3 s · line 16
-- **Camera:** front, az 30, from Pipo's side, three friends 0.35. Still.
-- **Where:** Miso front, Bomi left, Tali right and higher. The cloud still floats low, just over Miso's ears.
+- **Camera:** front, az 30, from Pipo's side, three friends 0.30. Still.
+- **Where:** Miso in front, Bomi behind on the left, Tali behind on the right and higher. The cloud still floats low, just over Miso's ears.
 - **During:** Tali turns first and says "Pipo?". Bomi and Miso turn 0.15 s apart. All look past the camera to the left, with warm faces and no pushing.
 - **Contact:** none. The cloud bobs very gently.
 - **Join:** they look at Pipo, and we cut to her.
@@ -176,33 +180,35 @@ Size = height of the friend against the height of the picture.
 - **Join:** her eyes come up a little at Bomi's voice.
 
 ## Shot 16 · 31.8 to 33.3 s · line 18
-- **Camera:** front, az 15, three friends 0.36. Slow push in.
-- **Where:** Bomi left, Miso middle, Tali right, the cloud just above. Pipo's shoulder soft at the left edge.
+- **Camera:** front, az 15, three friends 0.30. Slow push in.
+- **Where:** Miso in front, Bomi behind on the left, Tali behind on the right, the cloud just above. Pipo's shoulder soft at the left edge.
 - **During:** Bomi looks at Miso, at Tali, and on "together" also toward Pipo. The other two nod.
 - **After:** all three bend their knees and breathe in at once.
 - **Listening:** the cloud looks from one to the next.
 - **Contact:** grass presses under three pairs of feet.
 - **Join:** the breath in is cut in the middle. The blow starts the next shot.
 
-## Shot 17 · 33.3 to 34.6 s · start of line 19 · **second climb**
-- **Camera:** low side view, az 70, **the same picture as shot 6**, still. Friends 0.29.
+## Shot 17 · 33.3 to 34.3 s · start of line 19 · **second climb**
+- **Camera:** low side view, az 70, **the same picture as shot 6** (22 studs, feet at 80%), still. Friends 0.24.
 - **During:** three different breaths join under the cloud. It goes up in one long rise, passes Bomi's old height, and slows down near the top.
 - **After:** it stops just under the big clouds. In this size the gap is only a thin line of blue.
 - **Listening:** at the edge Pipo's head goes up with it. She leans forward.
 - **Contact:** grass under them blows flat outward in a ring.
 - **Join:** the cloud is at the top of the picture. We go up to it.
 
-## Shot 18 · 34.6 to 35.6 s · line 19, "Almost..." · **the one-hand gap**
+## Shot 18 · 34.3 to 35.6 s · line 19, "Almost..." · **the one-hand gap**
 - **Camera:** up beside the clouds, level, az 20. The picture is only 6 studs high. Still.
-- **Where:** one round bump of the big cloud hangs down from the top. The little cloud reaches up from below. **Clear blue sky between the two tips, 0.8 stud, about one seventh of the picture's height, right in the middle.**
-- **During:** the little cloud stretches its top as far as it can. It shakes. The gap stays the same for 0.5 s so a child can see it, then grows a little as the cloud starts to sink.
+- **Where:** one round bump of the big cloud hangs down from the top. The little cloud reaches up from below. **Clear blue sky between the two tips, 0.8 stud, about one seventh of the picture's height, right in the middle.** Behind the gap only deep blue sky, no other cloud.
+- **During:** the little cloud stretches its top as far as it can. It shakes. **The gap stays the same for at least 0.8 s** so a child can see it, then grows a little as the cloud starts to sink.
 - **Listening:** the cloud looks up at the bump, then worriedly down.
+- **Length:** never under 1.3 s. If it is short, take the time from the end of shot 17.
 - **Contact:** none. They do not touch. That is the point.
 - **Join:** its look goes down to the friends.
 
 ## Shot 19 · 35.6 to 36.6 s · line 19, "one... tiny... puff!"
-- **Camera:** front, close, az -8, three faces side by side, a little staggered, 0.45. Still.
-- **During:** Bomi's trunk and Miso's cheeks keep blowing. Tali turns half to the left and squeezes the words out between gasps. Her knees sink a little with each word.
+- **Camera:** front, close, az -8, **Tali alone large** in front, 0.45. Still.
+- **Where:** small behind her, one on each side: Bomi's lifted trunk and Miso's full cheeks.
+- **During:** those two keep blowing. Tali turns half to the left and squeezes the words out between gasps. Her knees sink a little with each word.
 - **Contact:** Tali's ears droop on "puff".
 - **Listening:** Miso looks sideways at Tali without stopping.
 - **Join:** Tali's eyes go to Pipo on "tiny".
@@ -225,13 +231,13 @@ Size = height of the friend against the height of the picture.
 
 ## Shot 22 · 41.1 to 42.8 s · line 22 · **scenic wide 2**
 - **Camera:** front, az 14, el 6 (the tested view W6), friends 0.19. Slow pull back.
-- **Where:** Bomi, Pipo, Miso, Tali spread out on the hilltop. The rainbow stands **far away over the sea**, both ends on the water, already complete at the first frame. The big clouds are above the friends and touch no part of it.
+- **Where:** Bomi, Pipo, Miso, Tali spread out on the hilltop, **in depth as well as sideways**. The top is only 14 studs wide. The rainbow stands **far away over the sea**, both ends on the water, already complete at the first frame. The big clouds are above the friends and touch no part of it.
 - **During:** they were looking up. Tali sees it first and turns, then all turn. Tali is in side view so her mouth shows.
 - **Contact:** sparkles on the sea only.
 - **Join:** all are turned to the sea. Bomi turns back to Pipo first.
 
 ## Shot 23 · 42.8 to 44.8 s · line 23
-- **Camera:** close, az -15, two friends 0.52. Slow push in.
+- **Camera:** close, az -15, two friends 0.42. Slow push in.
 - **Where:** Bomi left, Pipo right, the rainbow's colours soft between them, not on them.
 - **During:** Bomi bends his knees until their eyes are level. He says it to her, not to us.
 - **After:** she looks at her toes, then up at him. Closed smile.
@@ -240,7 +246,8 @@ Size = height of the friend against the height of the picture.
 - **Join:** she looks from him up to the sky.
 
 ## Shot 24 · 44.8 to 49.2 s · line 24, the cloud's own "Pfff!"
-- **Camera:** starts on Pipo, az 5, 0.45, and pulls back smoothly to all four with sea, rainbow and the little cloud at the top, 0.27. The pull ends at "Bye-bye!".
+- **Camera:** starts on Pipo, az 5, 0.45, and pulls back smoothly to all four with sea, rainbow and the little cloud at the top, Pipo 0.27. The pull ends at "Bye-bye!".
+- **Where:** Pipo in front, seen between Bomi and Miso. The three stand behind her in a loose curve.
 - **During:** she works it out while speaking and laughs into "helps". On "Bye-bye!" she waves. The others wave too, with closed smiles.
 - **After:** the little cloud, tucked in among the big ones, puffs its cheeks. "Pfff!" One small round puff comes down. Her head feather flutters. She giggles. Hold 0.8 s.
 - **Listening:** all three friends look at Pipo, then up at the cloud.
@@ -254,7 +261,7 @@ Size = height of the friend against the height of the picture.
 | Same picture twice | Only on purpose: 17 repeats 6, and 21 repeats 18, so a child can compare |
 | Three turns, three views | Bomi from the side, Tali from below, Miso from above |
 | Scenic wides | Shots 4 and 22, about 2 s each. The end of 24 is a third |
-| Shots under 1 s | None, but 14, 18 and 19 are only about 1 s |
+| Shots under 1 s | None, but 14, 17 and 19 are only about 1 s |
 | Number of shots | 24. The study rule says about 20 for 45 s. If it feels busy, join 9 with 10 first |
 | Longest shot | 24, about 4.4 s, with the camera moving. Shots 1 and 7 are 3.7 and 3.1 s |
 | Too small | Shots 4, 6, 17 and 22, all because height or view is the subject |
@@ -268,7 +275,7 @@ The words do not change. These pictures do not fit today's models, so I replaced
 |---|---|---|
 | 1, 2 | One small cloud covers Pipo down to the feet | The cloud must stretch to cover her and shrink again, or it is too big for a hat |
 | 9 | Bomi straightens the hat | He tips his head. His arms are short and would cross his face |
-| 11 | Tali strokes the beard | A swinging nod first, a stroke only if her hand reaches |
+| 11 | Tali strokes the beard | A swinging nod. The hand is not planned |
 | 12 | Pipo waves "from far below" | From beside Bomi. She is nearly as tall |
 | 19 | Three friends and the gap in one picture | Three shots: climb, gap, faces. In one picture the gap would be too thin on a phone |
 | 20 | Runs in between Bomi's feet | Runs in between Bomi and Miso |
@@ -281,22 +288,39 @@ Sizes in studs. Order = what the grey film needs first.
 |---|---|---|---|
 | 1 | **Little cloud, normal** | almost all | about 2.8 wide, 1.9 high. Five to seven large smooth bumps, one soft tip on top. Real round volume, never flat like cut paper. Bluish white, so it shows on sky and on the set's clouds |
 | 2 | **Its faces** | all | eyes and a small mouth, no arms or legs. Asleep-tight, wide awake, wobbling mouth, looking up, looking to the side, worried, crying, nod, happy, cheeks full with a blowing mouth. Eyes must be able to look up and down |
-| 3 | **Its shapes, changing smoothly** | 1, 6 to 11, 18 | (a) covering Pipo: about 4 wide and 4 high, hollow, open at the feet, with two holes for her eyes. (b) sitting on a head. (c) hat: about 3.2 wide, 1.3 high, fits Bomi without touching his eyes. (d) beard: about 2.2 wide, 2.2 long, tapering, hangs from Tali's chin with her mouth free. (e) stretched upward. Plus squash on landing |
+| 3 | **Its shapes, changing smoothly** | 1, 6 to 11, 18 | (a) covering Pipo: about 4 wide and **4.2 to 4.4 high**, so only her feet show, hollow, open at the feet, with two holes for her eyes. (b) sitting on a head. (c) hat: about 3.2 wide, 1.3 high, fits Bomi without touching his eyes. (d) beard: about 2.2 wide, **1.3 to 1.5 long**, ending at the middle of her tummy, tapering, hangs from Tali's chin with her mouth free. (e) stretched upward. Plus squash on landing. If it does not change smoothly, swap the shape at the moment it is squashed |
 | 4 | **Family of big clouds** | 4, 6, 17, 18, 21, 22, 24 | three or four, together about 14 wide, **no faces**. One low bump that reaches down for the gap. Must fold round the little one and bounce. Smooth undersides, they are seen close |
 | 5 | **Four breaths** | 6, 8, 11, 15, 17, 19 to 21, 24 | wide and slow, huge, one thin line, one small round puff (0.5 wide). The round puff is used twice: up from Pipo, down from the cloud |
 | 6 | **Blowing faces** | 6, 8, 11, 15 to 20 | Tali and Miso: cheeks full, then small round mouth. A redder, tired version for shot 19. Pipo: beak just open, small round cheeks. Bomi: cheeks full with closed mouth, because he blows through his trunk |
-| 7 | **Bomi's trunk puff** | 5, 6, 17, 19, 20 | trunk lifts, swells slightly from root to tip, tip points up. It must not cover eyes or mouth. **Test first:** today's trunk already sticks forward and up, and we don't know how far it bends |
-| 8 | **Rain** | 11 to 13 | narrow, only as wide as Miso with her ears. Can start, thin out, end in one last drop. The finished `rain` effect fills the whole screen, so it cannot be used as it is |
+| 7 | **Bomi's trunk puff** | 5, 6, 17, 19, 20 | trunk lifts, swells slightly from root to tip, tip points up. It must not cover eyes or mouth. **Waits for the CEO's decision on the trunk.** Do not make his blowing face or trunk move before that |
+| 8 | **Rain** | 11 to 13 | narrow, only as wide as Miso with her ears. Can start, thin out, end in one last drop. The finished `rain` effect fills the whole screen, so it cannot be used as it is. No drops in front of eyes or mouth |
 | 9 | **Rainbow** | 22 to 24 | wide, soft, far behind the sea, both ends on the water. Must not lie on a face in shot 23 |
 | 10 | **Small parts** | many | bits of fluff, drop splash, three tall planted tulips up to Pipo's chest with one loose petal, grass that leans in a breath, Pipo's head feather that bends, springs and flutters |
 | 11 | **Set** | all | `kids_hill_sea`, the hilltop. The VP passed it with 92. Move the set's own small clouds away from the space behind the gap in 18 and 21 |
 
 **The cloud must not look like** a sheep (no small curls, no legs, above all as a beard), a plane or a rabbit. The copyright team wants to see its face picture before it is used, to compare it with the clouds in Oggy Oggy and Pocoyo.
 
-**Test before the grey film:** the change from cover to hat to beard, Bomi's trunk, Tali's hand to the beard, and whether the gap in shot 18 reads at 180 x 320.
+**Tests, in the VP's order**
+
+| Order | Test |
+|---|---|
+| 1 | Layouts with simple blocks and captions: shots 6, 12, 14, 16, 19, 24 |
+| 2 | The cloud from cover to hat to beard |
+| 3 | The gap in shot 18 at 180 x 320 |
+| 4 | Rain on Miso only |
+| 5 | Bomi blowing through his trunk, after the trunk is decided |
+
+**What may start, and what waits until someone has watched Oggy Oggy**
+
+| Start now | Wait |
+|---|---|
+| voices, layout test, the whole grey film with a plain cloud | the little cloud's **last face and colour** |
+| big clouds, four breaths, blowing faces (not Bomi's) | the last shape of **hat and beard** |
+| narrow rain, tulips, grass, feather | the rainbow in colour |
+| the shape-change test and the gap test | **colour of shots 6 to 13 and 22** |
 
 # 6. Still open
 
-- Nobody has watched the Oggy Oggy episode yet. The VP and the copyright team wanted that done before the storyboard. If someone sees blowing, a cloud hat or beard, or a rainbow there, shots 6 to 13 and 22 may change.
-- Bomi's trunk may be redesigned, if the CEO chooses that. Do the blowing test on the version that stays.
+- Nobody has watched the Oggy Oggy episode yet. Three questions: how does the cloud go up, is there a rainbow, does the cloud become a hat or a beard? If nobody can watch it, the CEO is told the risk and decides.
+- The CEO has to decide on Bomi's trunk.
 - I planned this from the model sizes, set notes and still pictures. Nothing has been placed or drawn.
