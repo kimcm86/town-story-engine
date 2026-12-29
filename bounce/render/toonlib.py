@@ -539,6 +539,9 @@ def _grow_rim(ob, c, k, lf=None, NR=96, rows=11):
         ca.data.foreach_set("color", C2.ravel())
     me.normals_split_custom_set_from_vertices(N2.reshape(-1, 3).tolist())
     if os.environ.get("TOON_LIP", "1") != "0":                        # for the face control: the ring as it stands now. Each
+        if C2 is not None:
+            at_ = me.attributes.get("col0") or me.attributes.new("col0", "FLOAT_COLOR", "POINT")
+            at_.data.foreach_set("color", np.ascontiguousarray(C2, np.float32).ravel())
         for nm_, A in (("lip0", P2), ("nrm0", N2)):                   # frame it draws the ring's lip up over the lower lid
             at_ = me.attributes.get(nm_) or me.attributes.new(nm_, "FLOAT_VECTOR", "POINT")     # (blender/kids3d.py: lid_lip)
             at_.data.foreach_set("vector", np.ascontiguousarray(A, np.float32).ravel())
