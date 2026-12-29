@@ -343,12 +343,13 @@ B(20, {"act": "end", "near": {"sori": [-3.3, 5.2, -14], "pado": [2.95, 5.2, 8]}}
    CURVE("sori", 0, torso_pitch=[[0, 20], [UP20 - 0.35, 20], [UP20, 0]], head_nod=[[0, -16], [UP20 - 0.35, -16], [UP20, 0]])] +
   [{"who": w, "do": "laugh", "at": UP20 + 0.05 + d, "until": LEN[20] + 0.4, "amp": 0.9} for w, d in (("sori", 0), ("pado", 0.12))],
   [sh(near(-0.4, 4.6, 3.1), "낮은 정면 · 셋이 함께", "마지막 웃음", az=-101, el=14, size=HI(17.8), to_size=HI(17.4), cam="zoom_in")],
-  props=[{"prop": "small_stone", "name": "small stone", "pos": STONE, "yaw": 20, "scale": 1.35}] + [{"prop": "path_flowers", "name": "flowers %d" % q, "pos": {"near": [x, y]}, "yaw": -11 + a, "scale": 1.2} for q, (x, y, a) in enumerate([(2.0, 12.6, 10), (-2.3, 11.2, -20)], 1)])
+  props=[{"prop": "small_stone", "name": "small stone", "pos": STONE, "yaw": 20, "scale": 1.35}] + [{"prop": "path_flowers", "name": "flowers %d" % q, "pos": {"near": [x, y]}, "yaw": -11 + a, "scale": 1.2} for q, (x, y, a) in enumerate([(-2.3, 11.2, -20)], 2)])      # (a clump at 2.0, 12.6 stood before the drum)
 
 for n_ in (15, 16, 17, 18):                          # on the slope: legs by one direct rule, no flips between two knee poses (moves/hillplay.py)
     beats[n_ - 1]["hill_legs"] = "calm"
+beats[13 - 1].setdefault("speech", {})["rest_smile"] = 0.35      # S17: they run and call, but a shut mouth smiles a little
 
 plan = {"title": "The Walking Rock", "avatars": "assets/avatars_film4", "cast": {"sori": "sori", "pado": "pado", "duru": "duru_rock"}, "heights": True, "acting": True,
-        "motion": "smooth", "lips": "lips.json", "kids_look": "toon3d", "look": "toon3d", "arm_table": True, "rocks": rocks, "beats": beats}
+        "motion": "smooth", "lips": "lips.json", "lips_clean": {"shut": ["sori", "pado"], "half": ["sori"]}, "kids_look": "toon3d", "look": "toon3d", "arm_table": True, "rocks": rocks, "beats": beats}
 json.dump(plan, open(os.path.join(CLIP, "plan.json"), "w", encoding="utf8"), ensure_ascii=False, indent=1)
 print("lines", len(beats), "shots", N[0], "longest shot %.2f s" % max((b - a) for bt, n in zip(beats, range(1, 21)) for a, b in zip([q["at"] for q in bt["shots"]], [q["at"] for q in bt["shots"][1:]] + [LEN[n]])))

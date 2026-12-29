@@ -10,6 +10,15 @@
  "acting": true,
  "motion": "smooth",
  "lips": "lips.json",
+ "lips_clean": {
+  "shut": [
+   "sori",
+   "pado"
+  ],
+  "half": [
+   "sori"
+  ]
+ },
  "kids_look": "toon3d",
  "look": "toon3d",
  "arm_table": true,
@@ -2919,7 +2928,10 @@
      },
      "over": 2.129999999999998
     }
-   ]
+   ],
+   "speech": {
+    "rest_smile": 0.35
+   }
   },
   {
    "text": "Stomp, stomp, stomp! And then...",
@@ -4192,18 +4204,6 @@
      },
      "yaw": 20,
      "scale": 1.35
-    },
-    {
-     "prop": "path_flowers",
-     "name": "flowers 1",
-     "pos": {
-      "near": [
-       2.0,
-       12.6
-      ]
-     },
-     "yaw": -1,
-     "scale": 1.2
     },
     {
      "prop": "path_flowers",

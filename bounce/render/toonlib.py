@@ -659,6 +659,17 @@ def _set_3d(m, o):
         nt.links.new(col, b.inputs["Base Color"])
     for l in list(b.inputs["Normal"].links):
         nt.links.remove(l)
+    if o.get("form"):                                                  # opt-in: what looks down is darker. In a cast shadow only even sky light is left: a bush there is
+        g = _new(nt, "ShaderNodeNewGeometry")                          # one flat colour and looks see-through
+        x = _new(nt, "ShaderNodeSeparateXYZ")
+        nt.links.new(g.outputs["Normal"], x.inputs[0])
+        r = _new(nt, "ShaderNodeMapRange")
+        for i_, v_ in enumerate((-0.6, 0.9, 1.0 - o["form"], 1.0)):
+            r.inputs[i_ + 1].default_value = v_
+        nt.links.new(x.outputs[2], r.inputs[0])
+        bc = b.inputs["Base Color"]
+        old = bc.links[0].from_socket if bc.links else tuple(bc.default_value)
+        nt.links.new(_mixc(nt, 1.0, old, r.outputs[0], "MULTIPLY"), bc)
     if "Specular IOR Level" in b.inputs:
         b.inputs["Specular IOR Level"].default_value = min(b.inputs["Specular IOR Level"].default_value, 0.15)
     b.inputs["Roughness"].default_value = max(b.inputs["Roughness"].default_value, 0.75)

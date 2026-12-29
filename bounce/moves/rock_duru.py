@@ -467,6 +467,7 @@ HEAD_LOW = -0.11                                              # under the chin, 
 LAND = {"right_side": (1, 0.00, (1.0, -0.02), 3.05), "left_front": (1, 0.02, (-1.0, 0.10), 3.15), "right_back": (1, 0.05, (1.0, -0.34), 3.25),
         "left_side": (2, 0.00, (-1.0, 0.00), 3.05), "right_front": (2, 0.02, (1.0, 0.06), 3.15), "left_back": (2, 0.04, (-1.0, -0.32), 3.25)}
 SLIDE, HOP, POWER = 0.72, 0.95, 2.3                           # seconds a clump slides; how high the drum hops; how fast a clump starts (0.15 s: about 40 % of the way)
+LOW = {"right_front": (0.46, 0.0, 1.2)}                       # seconds, lift, how the fall starts (2 = late): this one stood before Pado's mouth in S25, so it goes down at once
 # the plug: the big top piece flies to his front left, on his right side only a small lump drops low into the grass (a camera stands there)
 POP = {"plug_left": (0.00, (-3.35, 5.00), 0.46, 0.55, 28), "plug_right": (0.00, (2.95, 3.45), 0.30, 0.06, -30), "plug_top": (0.00, (-4.75, 6.20), 0.66, 1.15, 70)}
 TIP = {"plug_left": 84, "plug_right": 84, "plug_top": 34}     # how far a piece tips over on its back while it flies
@@ -507,7 +508,7 @@ class Wake:
         for n, (_, _, u, d) in LAND.items():
             m = self.P.V[n].mean(0)[:2]
             pf.append(dict(t=self.go[n] + 0.05, pos=w(u[0] * 1.5, 1.3 + 0.4 * u[1], 2.2), size=0.26, n=6))
-            pf.append(dict(t=self.go[n] + 0.80 * SLIDE, pos=w(*(m + self.P.low[n][2] * d)), size=0.34, n=9))
+            pf.append(dict(t=self.go[n] + 0.80 * LOW.get(n, (SLIDE,))[0], pos=w(*(m + self.P.low[n][2] * d)), size=0.34, n=9))
         self.puffs, self.lands = pf, []
         # his face, as keys for the engine: eyes shut, heavy lids, the slow yawn in steps, sleepy words, eyes shut while he shakes, friendly
         a, b = F["yawn"], F["yawn1"]
@@ -661,22 +662,23 @@ class Pieces:
         t0, D_, V = self.W.go[n], LAND[n][3], self.V[n]
         if t <= t0:
             return c, R, (1, 1, 1)
-        u = min(1.0, (t - t0) / SLIDE)
+        slide, lift, late = LOW.get(n, (SLIDE, 0.17, 2))
+        u = min(1.0, (t - t0) / slide)
         d = D_ * (1 - (1 - u) ** POWER)
         ds, al, dr = self.low[n]
         c0 = np.array([0, 0, O[2]])
         m = V.mean(0)
         end = m[:2] + dr * D_
         ground = -(c0[2] + V[:, 2].min()) - 0.05 + self.W.g(end)           # its foot a little in the grass
-        fall = ground * min(1.0, max(0.0, (u - 0.12) / 0.70)) ** 2
+        fall = ground * min(1.0, max(0.0, (u - 0.12) / 0.70)) ** late
         allow = -float(np.interp(d, ds, np.minimum.accumulate(np.minimum(al, 8)[::-1])[::-1]))
-        h = max(fall, min(0.0, allow)) + (0.17 * math.sin(math.pi * min(1, u / 0.35)) if u < 0.35 else 0)
+        h = max(fall, min(0.0, allow)) + (lift * math.sin(math.pi * min(1, u / 0.35)) if u < 0.35 else 0)
         k = ramp(0.35, 0.95, u)                                    # near him it moves with the shell, then on its own
         cc = c * (1 - k) + c0 * k
         N = self.W.lean(end)
         Rk = np.linalg.svd(N * k + R * (1 - k))
         Rk = Rk[0] @ Rk[2]
-        q = ramp(0.66, 1.18, (t - t0) / SLIDE)                     # it crumbles into a low heap when it comes down
+        q = ramp(0.66, 1.18, (t - t0) / slide)                     # it crumbles into a low heap when it comes down
         s = (1 - 0.12 * q, 1 - 0.12 * q, 1 - 0.72 * q)
         p = cc + np.array([dr[0] * d, dr[1] * d, h + V[:, 2].min() * (1 - s[2])])
         p = p + [m[0] * (1 - s[0]), m[1] * (1 - s[1]), 0]

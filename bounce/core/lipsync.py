@@ -5,6 +5,9 @@ plan.json, in a beat:   "speech": {"hands": [{"who", "at", "until", "right": [sw
                                    "nods": 1.0, "loose": ["who", ...],
                                    "lean": [{"who", "at", "until", "pitch"}]}     all optional (at / until: like in "do")
 
+plan.json, top level:   "lips_clean": {"shut": [who, ...], "half": [who, ...]}      lips that tear in a close-up, see clean()
+plan.json, in a beat:   "speech": {"rest_smile": 0.35}     a shut mouth of this beat smiles a little, whatever his face says (eyes and brows stay)
+
 What it does, for every friend who speaks in the beat (all friends need "acting": true):
   * mouth: 8 shapes (SHAPES) chosen from the sounds, LEAD seconds early, eased over 2-3 frames, no shape under 2 frames, at most
     RATE_MAX a second. Loud vowels open wider than quiet ones. Everybody else keeps the mouth of his face: only the speaker's moves.
@@ -225,7 +228,49 @@ def before(plan, b, S, actors, at, T0):
         actors[w].layer(hands)
 
 
+SHUT, WIDE = 0.60, 0.20       # clean(): from this "close" on a mouth is drawn shut; up to this "wide" a half open one is drawn small
+
+
+def clean(v, shut, half):
+    """One frame's face values without the two poses that tear a friend's own mouth (lips, lining and tongue are one cut skin):
+      shut: nearly shut (close 0.6 to 0.97): the smooth shut face is off already while the folded lips still cross each other. Lasts one
+            frame, on the way in or out: drawn shut.
+      half: half open and not wide (sori): the tongue is pushed over the lower lip. Drawn as a small mouth (blender/kids_talk.py), oh and ee mixed."""
+    if v is None or sum(v[14:19]) >= 0.5 or (v[5] >= 0.97 and v[6] < 0.05):
+        return v
+    v = list(v)
+    talk = len(v) > 14
+    if shut and v[5] >= SHUT and v[6] < WIDE:
+        v[5:10] = [1.0, 0.0, v[7], v[8], 0.0]
+        if talk:
+            v[14:] = [0.0] * 5 + v[5:10] + [1.0, 0.0]
+    elif half and talk and 0.10 <= v[5] < SHUT and v[6] < WIDE:
+        k = min(1.0, (SHUT - v[5]) / 0.40)                        # the wider open, the rounder and higher
+        v[14:] = [0.0, round(0.65 * k, 3), 0.0, 0.0, round(1 - 0.65 * k, 3)] + [0.0] * 7
+    return v
+
+
 def after(plan, b, S, actors, T0):
+    """the mouths of the beat, then the poses that tear taken out"""
+    smile = (b.get("speech") or {}).get("rest_smile")
+    if smile is not None:
+        for a in actors.values():
+            if getattr(a, "act_fn", None):
+                def rest(t, old=a.act_fn):
+                    v = list(old(t))
+                    if v[5] >= 0.97 and v[6] < 0.05:
+                        v[7], v[8] = max(v[7], smile), 0.0
+                    return v
+                a.act_fn = rest
+    _speak(plan, b, S, actors, T0)
+    c = plan.p.get("lips_clean")
+    for w, a in actors.items() if c else ():
+        d = w in c.get("shut", ()), w in c.get("half", ())
+        if any(d) and getattr(a, "act_fn", None):
+            a.act_fn = lambda t, old=a.act_fn, d=d: clean(old(t), *d)
+
+
+def _speak(plan, b, S, actors, T0):
     """after the acting kit: the speaker's mouth and brows on top of the finished face"""
     n = int(round(S.duration * FPS)) + 1
     S.lips = {}
