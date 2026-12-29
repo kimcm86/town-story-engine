@@ -249,8 +249,12 @@ def apply(data, rigs):
         o.location, o.scale = (x, y, z + h - 0.35), (0.31, 0.31, 0.4)
     if c.get("bow"):
         R, w, n, z0 = L.BOW["r"], L.BOW["w"], 60, -L.TOP_Z - 0.3
-        v = [(L.BOW["x"] - rr * math.cos(math.pi * q / n), L.BOW["y"], z0 + L.BOW["up"] * rr * math.sin(math.pi * q / n)) for rr in (R - w, R) for q in range(n + 1)]
-        _mesh("lc5_bow", v, [(q, q + 1, n + 2 + q, n + 1 + q) for q in range(n)], "bow", root, smooth=False)
+        if not GREY:                                                 # colour: the soft, wide rainbow in our set's colours (cloudbits.py)
+            import cloudbits
+            cloudbits.rainbow(root, L.BOW["x"], L.BOW["y"], R, w, L.BOW["up"], z0)
+        else:
+            v = [(L.BOW["x"] - rr * math.cos(math.pi * q / n), L.BOW["y"], z0 + L.BOW["up"] * rr * math.sin(math.pi * q / n)) for rr in (R - w, R) for q in range(n + 1)]
+            _mesh("lc5_bow", v, [(q, q + 1, n + 2 + q, n + 1 + q) for q in range(n)], "bow", root, smooth=False)
     if c.get("sky"):                                                 # high up: the same day sky as in the other shots and nothing else
         ours = {root, *root.children_recursive}
         for o in bpy.data.objects:
