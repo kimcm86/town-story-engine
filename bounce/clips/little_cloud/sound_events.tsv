@@ -39,8 +39,7 @@ start_s	sound	gain	hangs on
 37.99	f5_blow_pipo_in	0.46	BLOWS, shot 20: Pipo
 38.25	f5_blow_pipo_puff	2.34	BLOWS, shot 20: Pipo
 39.03	f5_blow_touch	0.22	BLOWS, shot 21: the puff touches the cloud
-40.20	f5_blow_burst	0.30	BLOWS, shot 21: the puff bursts on 'home'
-40.26	f5_bump	0.26	line 21 'home!': the clouds touch
+40.20	f5_home_settle	0.29	BLOWS, shot 21: 'home!': the big clouds fold round the little one
 40.54	f5_mmm_home	0.30	after 'home!': happy clouds
 42.70	bird	0.07	gap after line 22
-47.72	f5_giggle_pipo	0.00	after the cloud's Pfff reaches her: Pipo giggles
+47.72	f5_giggle_pipo	0.00	after the last word: Pipo giggles
