@@ -23,7 +23,7 @@ COL = dict(cloud=(1.0, 1.0, 1.0), big=(0.88, 0.91, 0.96), breath=(1.0, 1.0, 1.0)
 # parts of the cloud's width (x) and height (z): eyes apart, eyes high, how far a look moves them, mouth under the eyes; then studs: eye (wide, high), smile (wide)
 FACE = dict(x=0.12, z=0.57, look=(0.05, 0.03), mouth=0.17, eye=(0.12, 0.17), smile=0.42, shut=0.32, big=dict(x=0.12, z=0.56, mouth=0.15, eye=0.13, smile=0.13))
 ALPHA = dict(breath=0.42, breath2=0.33, breath3=0.23, breath4=0.13, shade=0.35)      # in the grey film
-SOFT = dict(puff=(0.90, 0.55), breath=(0.50, 0.9), breath2=(0.40, 0.9), breath3=(0.28, 0.9), breath4=(0.16, 0.9))      # in colour: how thick in the middle, how much of the ball its soft rim is
+SOFT = dict(puff=(0.88, 1.0), breath=(0.50, 0.9), breath2=(0.40, 0.9), breath3=(0.28, 0.9), breath4=(0.16, 0.9))      # in colour: how thick in the middle, how much of the ball its soft rim is
 GREY = "--grey" in sys.argv         # the grey film keeps the stand-in faces (its renderer shows no drawn surface)
 MAT = {}
 
@@ -40,15 +40,16 @@ def _mat(k):
             lw, mr = nt.nodes.new("ShaderNodeLayerWeight"), nt.nodes.new("ShaderNodeMapRange")
             lw.inputs["Blend"].default_value = 0.5         # "Facing" = 1 - cosine: 0 in the middle, 1 at the rim
             mr.interpolation_type = "SMOOTHSTEP"
-            for n, v in (("From Min", 1.0 - rim), ("From Max", 1.0), ("To Min", full), ("To Max", 0.0)):
+            for n, v in (("From Min", 1.0 - rim), ("From Max", 0.78 if k == "puff" else 1.0), ("To Min", full), ("To Max", 0.0)):
                 mr.inputs[n].default_value = v
             nt.links.new(lw.outputs["Facing"], mr.inputs["Value"])
             nt.links.new(mr.outputs["Result"], b.inputs["Alpha"])
             b.inputs["Roughness"].default_value = 1.0
             b.inputs["Specular IOR Level"].default_value = 0.0
-            b.inputs["Emission Color"].default_value = (0.93, 0.96, 1.0, 1.0)
-            b.inputs["Emission Strength"].default_value = 0.35
+            b.inputs["Emission Color"].default_value = (0.30, 0.48, 1.0, 1.0) if k == "puff" else (0.93, 0.96, 1.0, 1.0)      # (the puff in shadow: lavender like the cloud's underside, not grey)
+            b.inputs["Emission Strength"].default_value = 0.28 if k == "puff" else 0.35
             m.surface_render_method = "BLENDED"
+            m.use_backface_culling = True                  # its far side does not shine through
         MAT[k] = m
     return MAT[k]
 

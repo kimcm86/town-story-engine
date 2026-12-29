@@ -1,6 +1,6 @@
 # Film 5: how to call the little cloud's shapes
 
-Plain grey-white, no face, no final colour. Files: `bounce/render/cloudshape.py` (numbers, numpy only), `bounce/render/cloudmesh.py` (Blender).
+Files: `bounce/render/cloudshape.py` (numbers, numpy only), `bounce/render/cloudmesh.py` (Blender).
 
 ```python
 import cloudmesh as CM
@@ -54,3 +54,16 @@ CB.rain(get)                                  # get(frame - 1) -> None or the ra
 Use `"set": "kids_hill_cloud"` for film 5: `kids_hill_sea` with free sight from every camera of the layout to the friends, no flowers
 within 9 studs of the hilltop or round the tulips. Same ground and places. If cameras move by more than a few studs, make the lanes
 again: `python3 studio/reviews/little_cloud_props/lanes.py <layout.json>` and paste them into `bounce/render/setlib/kids_hill_cloud.py`.
+
+## The face (final since 29 Dec: CEO yes, copyright CLEAR)
+Picture: `studio/reviews/img/little_cloud-face-sheet.jpg`. Two tall deep blue eyes with one glint, a tiny smile; the family asleep and smiling.
+
+- It is DRAWN IN THE CLOUD'S SURFACE (shader in `cloudmesh._face`), so it lies on the cloud from every angle and bends with every shape. Never build eyes as separate objects.
+- `CM.face(ob, frame, look=(right, up), lid=1 open / 0 closed and happy, oh=1 small surprise, sleep=1 family, on=False to hide)`.
+  `CM.pose()` moves the face to its place on each shape (`cloudshape.FACE`). The cover has no face. In the film: `cloudfx.apply()` does it (colour only; grey keeps its stand-ins).
+- RULE: the small round mouth (`oh=1`) only for a short surprise (S02). Never while a breath is on screen (S06, S08, S11, S17, S19 to S21) and not in S18: there the smile. The film's plan has no surprise channel yet, so today the cloud always smiles.
+- `cloudmesh.KIND = 2` is this face. 0 and 1 are round eyes with iris, shine and brows (`little_cloud-face-sheet-round.jpg`), kept only in case the look must change one day.
+- Check without Blender that nothing of the face is cut at the edge: `python3 studio/reviews/little_cloud_props/face_fit.py [segments]`.
+
+## Rainbow
+`cloudbits.rainbow(parent, x, y, r, w, up, z0, strength)`: soft band in the set's colours, fading at both rims and toward the water. `cloudfx` uses it in colour with `little_cloud_layout.BOW`.
