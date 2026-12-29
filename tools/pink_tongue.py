@@ -1,6 +1,8 @@
 """Paints a friend's tongue pink (sori's was nearly the colour of the fur and looked like a lump on the chin when the mouth opened). Only
 colours inside the mouth change, nothing of the shut face.
-    blender -b --python tools/pink_tongue.py -- <character.blend in> <character.blend out>"""
+    blender -b --python tools/pink_tongue.py -- <character.blend in> <character.blend out>
+    LIP=own   the lowest front edge keeps the colour it has (a friend whose muzzle is not the colour of the skin round it: pado)"""
+import os
 import sys
 
 import bpy
@@ -30,7 +32,8 @@ fur = np.clip((c[:, 1] - RED[1]) / (skin[1] - RED[1]), 0, 1)        # how much f
 w = np.clip((t - 0.10) / 0.12, 0, 1) * np.clip(fur / 0.5, 0, 1)
 zt = V[deep][:, 2]
 top = np.clip((V[:, 2] - (zt.min() + 0.045)) / 0.02, 0, 1) * np.clip((t - 0.22) / 0.10, 0, 1)           # its lowest front edge becomes the lower lip, in the colour of the skin
-new = skin * (1 - top[:, None]) + PINK * top[:, None]
+lip = c[:, :3].copy() if os.environ.get("LIP") == "own" else skin                                        # pado: his lip is the cream of his muzzle, not the green round it
+new = lip * (1 - top[:, None]) + PINK * top[:, None]
 print("KK tongue from", zt.min(), "to", zt.max())
 c[:, :3] = c[:, :3] * (1 - w[:, None]) + new * w[:, None]
 print("KK painted", (w > 0.02).sum())
