@@ -255,7 +255,9 @@ def after(plan, b, S, actors, T0):
 
         say = [(ln["t0"] - T0 - 0.2, ln.get("end", ln["t1"]) - T0 + 0.45) for ln in mine]
 
-        def act(t, old=a.act_fn, tr=tr, ask=ask, say=say):
+        glad = (b.get("speech") or {}).get("smile", {}).get(w, 1.0)        # beat key "speech": {"smile": {who: 0..1}}: less smile in the open sounds (out of breath)
+
+        def act(t, old=a.act_fn, tr=tr, ask=ask, say=say, glad=glad):
             v = old(t)
             x = t * FPS
 
@@ -264,7 +266,7 @@ def after(plan, b, S, actors, T0):
                 if k == "rest":                                   # a pause in the line: shut, also when the plan gave him a talking face
                     return [1.0, 0.0, v[7], v[8], 0.0] if any(p <= t <= q for p, q in say) else v[5:10]
                 c, wd, sm, sd, o = SHAPES[k]
-                return [1 - (1 - c) * g, wd * g, sm, sd, o]
+                return [1 - (1 - c) * g, wd * g, sm * glad, sd, o]
             i = int(math.floor(x + 1e-6))
             m = [0.0] * 5
             for j, q in ((-1, 0.22), (0, 0.56), (1, 0.22)):       # eased: a change is spread over 2-3 frames

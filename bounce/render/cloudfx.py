@@ -16,7 +16,7 @@ import little_cloud_layout as L  # noqa: E402
 import cloudmesh as CM  # noqa: E402
 import cloudshape as CS  # noqa: E402
 
-COL = dict(cloud=(1.0, 1.0, 1.0), big=(0.88, 0.91, 0.96), breath=(1.0, 1.0, 1.0), rain=(0.35, 0.52, 0.80), bow=(0.80, 0.62, 0.72), deep=(0.07, 0.20, 0.55),
+COL = dict(cloud=(1.0, 1.0, 1.0), big=(0.88, 0.91, 0.96), breath=(1.0, 1.0, 1.0), rain=(0.35, 0.52, 0.80), bow=(0.80, 0.62, 0.72),
            tulip=(0.85, 0.45, 0.55), stem=(0.45, 0.62, 0.45), dot=(0.10, 0.12, 0.18), white=(0.97, 0.97, 0.95), shade=(0.15, 0.22, 0.20), drop=(0.35, 0.52, 0.80), petal=(0.85, 0.45, 0.55))
 # THE CLOUDS' FACES ARE STAND-INS for the grey film only; the real face waits for the copyright check. Everything about them is in this table and in _smile(), _little_face(), _big_face().
 # parts of the cloud's width (x) and height (z): eyes apart, eyes high, how far a look moves them, mouth under the eyes; then studs: eye (wide, high), smile (wide)
@@ -224,9 +224,11 @@ def apply(data, rigs):
         R, w, n, z0 = L.BOW["r"], L.BOW["w"], 60, -L.TOP_Z - 0.3
         v = [(L.BOW["x"] - rr * math.cos(math.pi * q / n), L.BOW["y"], z0 + L.BOW["up"] * rr * math.sin(math.pi * q / n)) for rr in (R - w, R) for q in range(n + 1)]
         _mesh("lc5_bow", v, [(q, q + 1, n + 2 + q, n + 1 + q) for q in range(n)], "bow", root, smooth=False)
-    if c.get("deep"):
-        v = [(*turned(-s, -60.0), z) for s, z in ((-200, -200), (200, -200), (200, 200), (-200, 200))]
-        _mesh("lc5_deep", v, [(0, 1, 2, 3)], "deep", root, smooth=False)
+    if c.get("sky"):                                                 # high up: the same day sky as in the other shots and nothing else
+        ours = {root, *root.children_recursive}
+        for o in bpy.data.objects:
+            if o not in ours and o.type not in ("LIGHT", "CAMERA"):
+                o.hide_render = True
     for o in bpy.data.objects:                                       # the set's own clouds: away while ours are looked at
         if o.name.startswith(("kid_cloudpuff", "kid_cloudbank")):
             o.hide_render = True
