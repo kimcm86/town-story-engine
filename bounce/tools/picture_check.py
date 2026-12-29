@@ -35,6 +35,11 @@ def _evidence(b):
                 if d.get("do") == "sit" and re.match(r"(%s|%s)\d+$" % (re.escape(p["prop"]), re.escape(p.get("name", p["prop"]))),
                                                      str(d.get("on", ""))):
                     ev.add("verb:ride")
+    if isinstance(b.get("rock"), dict):                                  # film 4 (moves/rockplay.py)
+        if b["rock"].get("jumps"):
+            ev.update({"verb:jump", "verb:hop"})
+        if b["rock"].get("act") == "wake":
+            ev.add("verb:pop")
     for d in b.get("do", []):
         v = d.get("do")
         ev.add("verb:" + str(v))

@@ -77,7 +77,19 @@ PROPS = {
     # past it (the hand is seen under it from the front and the side; held at the hip it pressed into the shorts,
     # VP 2026-12-25). Same fist point as big_cookie / ball. z -0.8: back on the palm (at -1.15 only its near end lay on the fingertips).
     "giant_cookie_piece":  dict(size=(1.2, 1.2, 0.45), hand=True, grip=(0.0, 0.2, -0.8), hold_rot=(-90.0, 0.0, 0.0),
-                                hold_pose={"rarm.swing": 72, "rarm.raise": 6}),
+                                hold_pose={"rarm.swing": 72, "rarm.raise": 6},
+                                # seated and eating (film 3): from the fist (under and behind it) to the lips, measured on each
+                                # friend by reviews/giant_cookie/eat.py SOLVE=1; the plan has the arm that belongs to it (EATS)
+                                grip_by=dict(tori=((-0.173, 0.250, -0.461), (-60.2, 141.7, -50.2)), somi=((-0.286, 0.491, -0.259), (115.2, 6.4, 124.4)),
+                                             nubi=((0.041, 0.007, -0.173), (17.4, 106.1, 42.9)), mellow=((-0.202, 0.028, -0.724), (-22.0, 116.0, -3.8)))),
+    # the toy drum (2026-12-26, walking_rock) stands on its lower hoop; hit = the middle of the skin in prop space.
+    # drum_stick lies forward and a little down out of the right fist (the engine holds props in the right hand only).
+    "toy_drum":     dict(size=(1.45, 1.45, 0.96), hit=(0.0, 0.0, 0.86)),
+    "drum_stick":   dict(size=(0.22, 0.22, 1.3), hand=True, grip=(0.0, 0.0, -0.98), hold_rot=(-115.0, 0.0, 0.0),
+                         hold_pose={"rarm.swing": 48, "rarm.raise": 6},
+                         # seated at the drum (film 4): her fist closes 0.3 above the stick's end and the stick goes on in line with the
+                         # forearm, so that the tip comes down on the skin over the hoop (moves/rock_ride.py)
+                         grip_by=dict(sori=((0.0, -0.0817, -0.1334), (-165.0, 0.0, 0.0)))),
     "big_tree":     dict(size=(4.8, 4.8, 8.0)),
     "cereal_bowl":  dict(size=(1.6, 1.6, 0.7)),
     "wedding_arch": dict(size=(8.0, 1.0, 7.8)),
@@ -107,6 +119,8 @@ PROPS = {
     "finish_gate_track": dict(size=(28.4, 1.2, 11.9)),   # the whole kids track: posts x +-13.6 on the grass, banner 8.9-11.0
     "swing_set_kids_v": dict(size=(15.0, 5.6, 10.3)),    # swing_set_kids with yoke seats (board 2.6)
     # kids asset batch 1 (2026-12-21)
+    "small_stone":  dict(size=(0.92, 0.8, 0.46)),
+    "path_flowers": dict(size=(1.3, 0.7, 0.85)),
     # stepping_stones: spots = the five stone tops (x, y, z) in prop space, left to right: hop targets. The tops are
     # 0.4 up, 3.0 apart, each wider than two feet (2026-12-23: a block that stands clear of a kids puddle and of the meadow path), so a friend ON a
     # stone stands at z = 0.4, not 0. Plan: {"do": "climb", "on": "stones3"} reads this height (plan_story);
@@ -213,10 +227,12 @@ def seat(set_name, name, props=()):
     return dict(x=x, y=y, yaw=yaw, h=h)
 
 
-def grip(name):
+def grip(name, who=None):
     """-> (loc, rot_deg) of a held item in the right arm's space (arm local -z runs shoulder -> fist, arm local +y
     = world up when the arm points forward)."""
     info = PROPS.get(name, {})
+    if who in info.get("grip_by", {}):
+        return info["grip_by"][who]
     sx, sy, sz = info.get("size", (0.5, 0.5, 0.5))
     loc = info.get("grip", (0.0, -sz * 0.5 + 0.25, -1.6 - max(0.0, sy / 2 - 0.35)))
     return loc, info.get("hold_rot", (-90.0, 0.0, 0.0))
@@ -231,7 +247,7 @@ def pivot(name):
     return tuple(PROPS.get(name, {}).get("pivot", (0.0, 0.0, 0.0)))
 
 
-def roll_path(keys, r, fps=24, slope=False):
+def roll_path(keys, r, fps=24, slope=False, start=0.0):
     """Rolling without slipping. keys [(t, x, y, yaw, z[, ...]), ...] -> one key per frame
     [(t, x, y, z, (qw, qx, qy, qz))]: the turn (a quaternion) grows by distance / r about the level axis across the
     way travelled, on the ground and in the air (a bouncing ball keeps its spin)."""
@@ -249,6 +265,13 @@ def roll_path(keys, r, fps=24, slope=False):
         return k[1], k[2], (k[4] if len(k) > 4 else 0.0)
     import math
     out, q, prev = [], (1.0, 0.0, 0.0, 0.0), None
+    if start:                              # "roll0": degrees it has already rolled along its way at the first key
+        k0 = keys[0]
+        k1 = next((k for k in keys if math.hypot(k[1] - k0[1], k[2] - k0[2]) > 1e-6), None)
+        if k1:
+            d = math.hypot(k1[1] - k0[1], k1[2] - k0[2])
+            h = math.radians(start) / 2
+            q = (math.cos(h), -(k1[2] - k0[2]) / d * math.sin(h), (k1[1] - k0[1]) / d * math.sin(h), 0.0)
     f0, f1 = int(math.floor(keys[0][0] * fps + 1e-6)), int(math.ceil(keys[-1][0] * fps - 1e-6))
     for f in range(f0, f1 + 1):
         x, y, z = pos(f / fps)

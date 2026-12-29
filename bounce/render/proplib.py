@@ -513,13 +513,13 @@ def giant_cookie(k):
 def giant_cookie_bitten(k):
     """The same cookie after Mellow's CHOMP: one mouthful out of the leading (+x) rim at mouth height. Same chips
     as giant_cookie, so it can replace it on a cut."""
-    _big_cookie(k, bites=CC.bite(-4.0, 1.25, 1.0))
+    _big_cookie(k, bites=CC.bite(CC.BITTEN_ANG, **CC.MELLOW_BITE))
 
 
 def giant_cookie_shared(k):
     """The cookie lying on the grass for the munching at the end: Mellow's big bite (+x) and three friend-size
     bites round the rim, one for each friend who sits there, and a few still crumbs."""
-    bites = CC.bite(0.0, 1.25, 1.0) + CC.bite(100.0, 0.8, 0.9) + CC.bite(182.0, 0.8, 1.1) + CC.bite(265.0, 0.8, 0.9)
+    bites = CC.bite(0.0, **CC.MELLOW_BITE) + CC.bite(100.0, 0.8, 0.9) + CC.bite(182.0, 0.8, 1.1) + CC.bite(265.0, 0.8, 0.9)
     _big_cookie(k, bites=bites, up=False, both=False)
     R = COOKIE_R
     _cookie_crumbs(k, [(R * 1.0 * math.cos(math.radians(a)), R * 1.0 * math.sin(math.radians(a))) for a in (0, 100, 182, 265)], seed=4)
@@ -532,6 +532,45 @@ def giant_cookie_piece(k):
     R, T = 0.66, 0.36
     _cookie_disc(k, R, T, bites=[(R * 1.15, 0.0, R * 0.5), (-R * 1.2, R * 0.3, R * 0.55)], seed=8, outline=CC.piece_outline(),
                  up=False, both=False, chip_tab={1: CC.PIECE_FRONT}, grains={1: CC.grains(33, 5, 0.5)})
+
+def toy_drum(k):
+    """A small rope-tuned toy drum standing on its lower hoop (film "walking_rock"). The cord runs hoop to hoop through
+    both hoops, and a leather ear draws its two strands together over every lower corner, as on a real one."""
+    R, H, HR, n = 0.61, 0.96, 0.68, 8                       # shell radius, height, hoop radius, cord corners per hoop
+    red, gold, cord, skin, worn, ear = "#e8584c", "#f7c350", "#fff6e2", "#fdf0d2", "#f3deb4", "#a9673a"
+    hh = 0.165                                              # hoop height
+    _lathe(k, [(R, 0.06), (R + 0.012, H * 0.5), (R, H - 0.06)], red, sides=48, rough=0.38)
+    for z0, up in ((0.0, -1), (H - hh, 1)):                  # the hoops: wooden bands, a little wider than the shell
+        a, b, t = R - 0.03, HR, 0.035
+        _lathe(k, [(a, z0 + t), (a + t, z0), (b - t, z0), (b, z0 + t), (b, z0 + hh - t), (b - t, z0 + hh), (a + t, z0 + hh),
+                   (a, z0 + hh - t), (a, z0 + t)], gold, sides=48, rough=0.42)
+        zs = z0 + hh - 0.075 if up > 0 else z0 + 0.075       # the skin lies lower than the hoop's edge and sags a little
+        prof = [(a + 0.02, zs + up * 0.012), (R * 0.86, zs), (R * 0.62, zs - up * 0.012), (R * 0.40, zs - up * 0.022)]
+        _lathe(k, prof, skin, sides=48, rough=0.26)
+        _lathe(k, [(R * 0.40, zs - up * 0.022), (R * 0.2, zs - up * 0.027), (0.0, zs - up * 0.029)], worn, sides=48, rough=0.3)
+    zt, zb, ro = H - hh * 0.5, hh * 0.5, HR + 0.022
+    at = lambda r, a, z: (r * math.cos(a), r * math.sin(a), z)
+    st = 2 * math.pi / n
+    for i in range(n):
+        a0 = i * st                                          # lower corner here, upper corners half a step to each side
+        ze = 0.36                                            # the ear: the two strands run side by side below it
+        for sd in (-1, 1):
+            at_, ae = a0 + sd * st / 2, a0 + sd * 0.05
+            pts = [at(ro, at_, zt), at(R + 0.065, at_ - sd * 0.02, H - hh - 0.02)]
+            for u in (0.25, 0.5, 0.75):
+                pts.append(at(R + 0.055, at_ + (ae - at_) * u, (H - hh - 0.02) + (ze - (H - hh - 0.02)) * u))
+            pts += [at(R + 0.055, ae, ze), at(R + 0.055, ae, hh + 0.03), at(ro, a0 + sd * 0.03, zb)]
+            _tube(k, pts, 0.026, cord, sides=8, rough=0.7)
+        for a, z in ((a0, zb), (a0 + st / 2, zt)):           # the cord goes through the hoop: a small knot of cord in it
+            k.sphere(0.045, at(HR + 0.004, a, z), cord, rough=0.7)
+        k.box((0.085, 0.17, 0.15), at(R + 0.062, a0, ze - 0.01), ear, rot=(0, 0, math.degrees(a0)), rough=0.62, bevel=0.03)
+
+
+def drum_stick(k):
+    """One short wooden drumstick, the grip end at the root, the round tip up."""
+    _lathe(k, [(0.0, 0.0), (0.055, 0.012), (0.072, 0.05), (0.07, 0.42), (0.05, 1.02), (0.046, 1.1)], "#e2b277", sides=16, rough=0.45)
+    k.sphere(0.11, (0, 0, 1.18), "#f7c350", scale=(1, 1, 1.1), rough=0.35)
+
 
 def pizza_slice(k):
     me = bmesh.new()
@@ -1444,6 +1483,27 @@ def stepping_stones(k):
         k.sphere(mr, (x + mx, y + my, STONE_TOP - 0.03), "#A9DDB0", scale=(1.0, 0.8, 0.12), rough=0.95)   # moss at the rim
 
 
+def small_stone(k):
+    """A round grey stone as big as a friend's foot, half in the grass, with a moss patch (walking_rock, last line)."""
+    _pebble(k, 0.46, 0.44, (0, 0, 0), "#B9BDC6", sq=0.86, yaw=25, lob=0.05, pw=3)
+    k.sphere(0.17, (-0.12, 0.05, 0.40), "#A9DDB0", scale=(1.0, 0.8, 0.3), rough=0.95)
+
+
+def path_flowers(k):
+    """Three low flowers with a few leaves for an empty piece of path side (walking_rock, last line)."""
+    for x, y, h, c, tulip in ((-0.42, 0.10, 0.62, "#F6B6C8", 0), (0.12, -0.12, 0.44, "#FFF3DA", 0), (0.46, 0.22, 0.70, "#F7C46C", 1)):
+        k.cyl(0.035, h, (x, y, h / 2), "#7DB37A", sides=8, bevel=0.0)
+        for sx in (-1, 1):
+            k.sphere(0.15, (x + sx * 0.13, y, 0.10), "#86BF82", scale=(1.0, 0.45, 0.55), rough=0.95)
+        if tulip:
+            k.sphere(0.17, (x, y, h + 0.10), c, scale=(0.85, 0.85, 1.15), rough=0.9)
+            continue
+        for q in range(6):                                        # the heads look up and a little to the front (+y)
+            a = math.radians(60 * q)
+            k.sphere(0.10, (x + 0.14 * math.cos(a), y + 0.05 + 0.10 * math.sin(a), h + 0.04 - 0.07 * math.sin(a)), c, scale=(1.0, 0.85, 0.6), rough=0.9)
+        k.sphere(0.085, (x, y + 0.07, h + 0.09), "#F7C46C", rough=0.9)
+
+
 def _canopy(k, R, H, z0, color, flip=False, ribs=8, seg=48, rings=9, rough=0.55):
     """An open umbrella dome: rim at z0 (radius R), top at z0 + H, the rim lifts a little between the ribs."""
     bm = bmesh.new()
@@ -1806,13 +1866,13 @@ def snowman(k):
 
 
 BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and name in (
-    "controller mug knife soda toothbrush ticket remote remote_floor cookie big_cookie cookie_piece cookie_pieces giant_cookie giant_cookie_bitten giant_cookie_shared giant_cookie_piece pizza_slice homework homework_desk lamp "
+    "controller mug knife soda toothbrush ticket remote remote_floor cookie big_cookie cookie_piece cookie_pieces giant_cookie giant_cookie_bitten giant_cookie_shared giant_cookie_piece toy_drum drum_stick pizza_slice homework homework_desk lamp "
     "lamp_broken mud cookie_jar plates_broken plate_stack tray pizza_box nest night_light console skateboard bike "
     "swing_set bleachers stairs marker pool_noodle oven_mitt mailbag microphone soccer_ball soccer_ball_old ball ball_old big_tree cereal_bowl wedding_arch "
     "rocking_chair shelf_photo sandbox slide jungle_gym exam_bed medical_cabinet maze_door maze_slab door_leaf "
     "statue_broken puddle fallen_slab map_paper map_stack map_pile pizza_box_open finish_ribbon finish_ribbon_low "
     "stepping_stones umbrella umbrella_down sled sled_pull snowman swing_frame swing_frame_kids swing_set_kids "
-    "puddle_kids party_popper finish_ribbon_long finish_gate_track swing_set_kids_v").split()}
+    "puddle_kids party_popper finish_ribbon_long finish_gate_track swing_set_kids_v small_stone path_flowers").split()}
 for _cn, _cc in (("red", "#ef4444"), ("blue", "#3b82f6")):
     for _h in (55, 100, 150, 190):
         BUILDERS["swing_seat_%s_%d" % (_cn, _h)] = _swing_seat(_cc, _h / 100.0)

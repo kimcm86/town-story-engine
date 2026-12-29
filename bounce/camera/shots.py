@@ -1120,3 +1120,16 @@ def check(S, fps=30, verbose=True):
                     st["f0"], st["kind"], ",".join(st["names"]), 100 * tp[0], 100 * tp[-1], 100 * tp[len(tp) // 2]))
     check.stats = stats
     return out
+
+
+def view(S, t, sh, actors, at):
+    """{"view": [[time, {tx, ty, tz, dist, az, el, fov}], ...], "on": [friends the shot is about], "ok": [...]}: a camera given in
+    numbers. It stands or glides through the keys, easing in and out."""
+    ks = [(at(k), v) for k, v in sh["view"]]
+    cam = S.cut(0.0 if t < 0.06 else t, **ks[0][1])
+    for n in ks[0][1]:
+        if len(ks) > 1 and any(abs(v[n] - ks[0][1][n]) > 1e-6 for _, v in ks):
+            for k, v in ks:
+                cam.ch[n].key(k, v[n], "smooth")
+    cam.info = dict(t=t, kind="shot", subjects=[actors[n] for n in sh.get("on") or [] if n in actors], frame=dict(ks[0][1]), fg=None, waive=list(sh.get("ok", [])))
+    return cam

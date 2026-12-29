@@ -1,9 +1,10 @@
 """Our own cheerful background tune for a kids short: ukulele, bells, soft bass, shaker. No outside material.
 
-    python audio_tools/kids_tune.py <clip_dir> <seconds> [calm=32.1-34.2,...] [seed=1]
+    python audio_tools/kids_tune.py <clip_dir> <seconds> [calm=32.1-34.2,...] [seed=1] [tune=roll]
 
 Writes <clip_dir>/audio/music.wav (audio_tools/mix.py picks it up). `calm` spans drop to bells and a soft chord, for a
-quiet moment of the story; the tune comes back after them. The last bar rings out.
+quiet moment of the story; the tune comes back after them. The last bar rings out. `tune` picks another melody of ours
+(TUNES: own chords, own key, own speed); without it the first one, as in films 1 and 2.
 """
 import os
 import sys
@@ -55,12 +56,25 @@ A = [("C", "E5 . G5 . . E5 D5 ."), ("Em", "G5 . . . B4 . D5 ."), ("F", "C5 . A4 
 B = [("F", "A5 . . F5 . C5 . ."), ("G", "B5 . . G5 . D5 . ."), ("Em", "G5 . E5 . . B4 . ."), ("Am", "C5 . E5 . . . . ."),
      ("F", "A4 . C5 . F5 . A5 ."), ("G", "G5 . . . . D5 G5 ."), ("C", "E5 . C5 . . . . ."), ("G", "D5 . . . . . . .")]
 
+# "roll" (film 3, the rolling cookie): F major, a little faster; short steps that tumble down, then climb back up in leaps
+CH.update({"Bb": ["Bb2", "F3", "Bb3", "D4"], "C7": ["C3", "Bb3", "E4", "G4"]})
+ROOT.update({"Bb": ("Bb2", "F2"), "C7": ("C3", "G2")})
+NOTE["Bb"] = 10
+RA = [("F", "C6 . A5 G5 F5 . . C5"), ("Bb", "D5 . F5 . Bb5 . . ."), ("C7", "G5 . E5 D5 C5 . . G4"), ("F", "A4 . C5 . F5 . . ."),
+      ("F", "C6 . A5 G5 F5 . A5 ."), ("Dm", "D5 . F5 A5 . . D6 ."), ("C7", "C6 . Bb5 . G5 . E5 ."), ("F", "F5 . . . . . . .")]
+RB = [("Dm", "D5 D5 . F5 . . A5 ."), ("Am", "E5 E5 . A5 . . C6 ."), ("Bb", "Bb5 . A5 . F5 . D5 ."), ("C7", "E5 . G5 . . . . ."),
+      ("Dm", "F5 F5 . A5 . . D6 ."), ("Bb", "D6 . Bb5 . F5 . . ."), ("C7", "E5 . G5 . Bb5 . G5 ."), ("F", "A5 . F5 . . . . .")]
+TUNES = {"": (A + B + A + B + A, 112, "C", "C6"), "roll": (RA + RB + RA + RB + RA, 126, "F", "F5")}
+
 
 def main():
+    global BEAT
     clip, secs = sys.argv[1], float(sys.argv[2])
     opts = dict(a.split("=") for a in sys.argv[3:])
     calm = [tuple(map(float, s.split("-"))) for s in opts.get("calm", "").split(",") if s]
     rs = np.random.RandomState(int(opts.get("seed", 1)))
+    form, bpm, home, high = TUNES[opts.get("tune", "")]
+    BEAT = 60 / bpm
     out = np.zeros(int((secs + 3) * SR))
 
     def put(x, t, g):
@@ -69,13 +83,12 @@ def main():
         n = min(len(x), len(out) - i)
         out[i:i + n] += x[:n] * g
     bars = int(np.ceil(secs / (4 * BEAT)))
-    form = A + B + A + B + A
     for b in range(bars):
         t0 = b * 4 * BEAT
         ch, mel = form[b % len(form)]
         last = b == bars - 1 or t0 + 4 * BEAT > secs - 0.2
         if last:
-            ch, mel = "C", "C6 . . . . . . ."
+            ch, mel = home, high + " . . . . . . ."
         quiet = any(a <= t0 + 2 * BEAT <= z for a, z in calm)
         for k, m in enumerate(mel.split()):
             if m != ".":

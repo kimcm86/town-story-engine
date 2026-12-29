@@ -1,0 +1,4236 @@
+{
+ "title": "The Walking Rock",
+ "avatars": "assets/avatars_film4",
+ "cast": {
+  "sori": "sori",
+  "pado": "pado",
+  "duru": "duru_rock"
+ },
+ "heights": true,
+ "acting": true,
+ "motion": "smooth",
+ "lips": "lips.json",
+ "kids_look": "toon3d",
+ "look": "toon3d",
+ "arm_table": true,
+ "rocks": {
+  "sleep": {
+   "kind": "rock",
+   "at": [
+    2,
+    3,
+    0
+   ],
+   "wiggles": [
+    [
+     "L4w0",
+     4
+    ],
+    [
+     "L7w0",
+     7
+    ],
+    [
+     "L11w0",
+     11
+    ]
+   ],
+   "throws": [
+    [
+     "L7w2",
+     0.8,
+     0.56
+    ]
+   ],
+   "snores": [
+    [
+     "L10w0",
+     0.56,
+     0.07
+    ],
+    [
+     "L10w1",
+     0.7,
+     0.07
+    ]
+   ],
+   "up": "L11w5-0.1",
+   "walk": {
+    "start": "L12w2+0.15",
+    "cycles": 2
+   },
+   "drum": {
+    "ground": [
+     -0.2,
+     6.7,
+     20
+    ],
+    "set_down": [
+     "L3w0-0.01",
+     "L3w0-0.01",
+     "L3w0+0.09",
+     0.3
+    ]
+   }
+  },
+  "ridge": {
+   "kind": "rock",
+   "line": "ridge",
+   "u": 0.3,
+   "walk": {
+    "beats": [
+     "L14w0",
+     "L14w1",
+     "L14w2"
+    ],
+    "first": 4,
+    "cycles": 2
+   },
+   "snores": [
+    [
+     "L14w4e+0.02",
+     1.0,
+     0.12
+    ]
+   ]
+  },
+  "wake": {
+   "kind": "wake",
+   "after": "ridge",
+   "pop": "L15w0",
+   "shake": "L17w0+0.630",
+   "yawn": "L16w0-1.05",
+   "yawn1": "L16w0-0.05"
+  },
+  "band": {
+   "kind": "awake",
+   "line": "ridge",
+   "u": 0.45,
+   "walk": {
+    "start": "L19w0-1.3",
+    "cycles": 2
+   }
+  },
+  "end": {
+   "kind": "awake",
+   "after": "band",
+   "drum": {
+    "ground": {
+     "near": [
+      2.5,
+      9.0,
+      15
+     ]
+    }
+   }
+  }
+ },
+ "beats": [
+  {
+   "text": "\"Boing!\" Sori found a big round rock!",
+   "set": "kids_hill_rock",
+   "life": [
+    0,
+    0
+   ],
+   "ground": "hill",
+   "place": {},
+   "rock": {
+    "act": "sleep",
+    "near": {
+     "sori": [
+      -4.6,
+      0.0,
+      -80
+     ]
+    },
+    "jumps": [
+     {
+      "who": "sori",
+      "at": 0.0,
+      "to": {
+       "rock": [
+        -0.7,
+        0.2
+       ]
+      },
+      "height": 2.3
+     }
+    ]
+   },
+   "do": [
+    {
+     "who": "sori",
+     "do": "face",
+     "face": "joy_open",
+     "at": 0
+    },
+    {
+     "who": "sori",
+     "do": "face",
+     "face": "happy",
+     "at": 0.62
+    },
+    {
+     "who": "sori",
+     "do": "look_at",
+     "target": "ahead",
+     "at": -0.05,
+     "until": 0.95
+    },
+    {
+     "who": "sori",
+     "do": "look_at",
+     "target": "camera",
+     "at": 1.0,
+     "until": 3.77
+    },
+    {
+     "who": "sori",
+     "do": "turn",
+     "yaw": -30,
+     "at": 0.4,
+     "dur": 0.45
+    },
+    {
+     "who": "sori",
+     "do": "curve",
+     "at": -0.05,
+     "ch": {
+      "torso.roll": [
+       [
+        0,
+        0
+       ],
+       [
+        1.1,
+        0
+       ],
+       [
+        1.35,
+        5
+       ],
+       [
+        1.7,
+        -5
+       ],
+       [
+        2.05,
+        4
+       ],
+       [
+        2.35,
+        0
+       ]
+      ],
+      "arms.raise": [
+       [
+        0,
+        0
+       ],
+       [
+        1.15,
+        0
+       ],
+       [
+        1.45,
+        26
+       ],
+       [
+        1.5083,
+        24.5
+       ],
+       [
+        1.55,
+        38.5
+       ],
+       [
+        2.25,
+        20
+       ]
+      ]
+     }
+    },
+    {
+     "who": "sori",
+     "do": "eyes_open",
+     "at": 0,
+     "until": 3.774
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": {
+      "near": [
+       -1.2,
+       0.6
+      ],
+      "z": -0.2
+     },
+     "world_az": true,
+     "cam": "zoom_in",
+     "name": "S01",
+     "ko": "낮은 앞 옆 · 소리가 풀밭에서 바위 위로 크게 뛰어오른다",
+     "why": "첫 1초에 큰 동작과 바위와 북이 다 보인다",
+     "face_y": 0.5,
+     "az": -35,
+     "el": -1,
+     "size": 0.3767,
+     "to_size": 0.4154,
+     "over": 2.1
+    }
+   ]
+  },
+  {
+   "text": "\"Ooh, best stage ever! Pado, come up!\"",
+   "set": "kids_hill_rock",
+   "life": [
+    0,
+    0
+   ],
+   "ground": "hill",
+   "place": {},
+   "rock": {
+    "act": "sleep",
+    "riders": {
+     "sori": {
+      "arms": "free"
+     }
+    }
+   },
+   "do": [
+    {
+     "who": "sori",
+     "do": "face",
+     "face": "joy_open",
+     "at": 0.0
+    },
+    {
+     "who": "sori",
+     "do": "face",
+     "face": "happy",
+     "at": 1.6
+    },
+    {
+     "who": "sori",
+     "do": "face",
+     "face": "talk",
+     "at": 1.8
+    },
+    {
+     "who": "sori",
+     "do": "face",
+     "face": "happy",
+     "at": 2.6
+    },
+    {
+     "who": "sori",
+     "do": "look_at",
+     "target": "camera",
+     "at": -0.05,
+     "until": 1.6800000000000002
+    },
+    {
+     "who": "sori",
+     "do": "look_at",
+     "target": {
+      "near": [
+       6.0,
+       2.5
+      ]
+     },
+     "at": 1.7,
+     "head": 0.38,
+     "body": 0.1,
+     "until": 3.89
+    },
+    {
+     "who": "sori",
+     "do": "pose",
+     "pose": {
+      "arms.swing": [
+       12,
+       12
+      ],
+      "arms.raise": [
+       48,
+       48
+      ],
+      "arms.elbow": [
+       28,
+       28
+      ]
+     },
+     "at": -0.05,
+     "keep": true,
+     "dur": 0.22
+    },
+    {
+     "who": "sori",
+     "do": "pose",
+     "pose": {
+      "arms.swing": [
+       16,
+       16
+      ],
+      "arms.raise": [
+       30,
+       30
+      ],
+      "arms.elbow": [
+       55,
+       55
+      ]
+     },
+     "at": 0.46,
+     "keep": true,
+     "dur": 0.3
+    },
+    {
+     "who": "sori",
+     "do": "pose",
+     "pose": {
+      "arms.swing": [
+       12,
+       12
+      ],
+      "arms.raise": [
+       56,
+       56
+      ],
+      "arms.elbow": [
+       14,
+       14
+      ]
+     },
+     "at": 1.0799999999999998,
+     "keep": true,
+     "dur": 0.24
+    },
+    {
+     "who": "sori",
+     "do": "pose",
+     "pose": {
+      "arms.swing": [
+       18,
+       40
+      ],
+      "arms.raise": [
+       10,
+       48
+      ],
+      "arms.twist": [
+       0,
+       -20
+      ],
+      "arms.elbow": [
+       28,
+       5
+      ]
+     },
+     "at": 1.6400000000000001,
+     "keep": true,
+     "dur": 0.26
+    },
+    {
+     "who": "sori",
+     "do": "pose",
+     "pose": {
+      "arms.swing": [
+       18,
+       36
+      ],
+      "arms.raise": [
+       10,
+       30
+      ],
+      "arms.twist": [
+       0,
+       20
+      ],
+      "arms.elbow": [
+       28,
+       66
+      ]
+     },
+     "at": 1.92,
+     "keep": true,
+     "dur": 0.22
+    },
+    {
+     "who": "sori",
+     "do": "pose",
+     "pose": {
+      "arms.swing": [
+       18,
+       40
+      ],
+      "arms.raise": [
+       10,
+       48
+      ],
+      "arms.twist": [
+       0,
+       -20
+      ],
+      "arms.elbow": [
+       28,
+       5
+      ]
+     },
+     "at": 2.14,
+     "keep": true,
+     "dur": 0.22
+    },
+    {
+     "who": "sori",
+     "do": "pose",
+     "pose": {
+      "arms.swing": [
+       18,
+       36
+      ],
+      "arms.raise": [
+       10,
+       30
+      ],
+      "arms.twist": [
+       0,
+       20
+      ],
+      "arms.elbow": [
+       28,
+       66
+      ]
+     },
+     "at": 2.36,
+     "keep": true,
+     "dur": 0.22
+    },
+    {
+     "who": "sori",
+     "do": "pose",
+     "pose": {
+      "arms.swing": [
+       18,
+       40
+      ],
+      "arms.raise": [
+       10,
+       48
+      ],
+      "arms.twist": [
+       0,
+       -20
+      ],
+      "arms.elbow": [
+       28,
+       5
+      ]
+     },
+     "at": 2.58,
+     "keep": true,
+     "dur": 0.22
+    },
+    {
+     "who": "sori",
+     "do": "pose",
+     "pose": {
+      "arms.swing": [
+       18,
+       36
+      ],
+      "arms.raise": [
+       10,
+       30
+      ],
+      "arms.twist": [
+       0,
+       20
+      ],
+      "arms.elbow": [
+       28,
+       66
+      ]
+     },
+     "at": 2.8,
+     "keep": true,
+     "dur": 0.22
+    },
+    {
+     "who": "sori",
+     "do": "eyes_open",
+     "at": 0,
+     "until": 3.8949999999999996
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": {
+      "near": [
+       -1.75,
+       -0.4
+      ],
+      "z": 0.2
+     },
+     "world_az": true,
+     "cam": "zoom_in",
+     "name": "S02",
+     "ko": "소리 가까이 · 눈높이, 앞 15도",
+     "why": "신난 얼굴: 여기가 무대다",
+     "face_y": 0.5,
+     "az": 15,
+     "el": 1,
+     "size": 0.8561,
+     "to_size": 0.9417
+    }
+   ]
+  },
+  {
+   "text": "\"Coming! Boing... boing!\"",
+   "set": "kids_hill_rock",
+   "life": [
+    0,
+    0
+   ],
+   "ground": "hill",
+   "place": {},
+   "rock": {
+    "act": "sleep",
+    "riders": {
+     "sori": {
+      "arms": "rest"
+     },
+     "pado": {
+      "arms": "hold",
+      "sit": [
+       1.7,
+       2.1
+      ],
+      "brings": true
+     }
+    },
+    "near": {
+     "pado": [
+      4.7,
+      -1.2,
+      60
+     ]
+    },
+    "jumps": [
+     {
+      "who": "pado",
+      "at": -0.32,
+      "to": {
+       "rock": [
+        2.15,
+        0.3
+       ]
+      },
+      "height": 2.3,
+      "spread": 0.4
+     }
+    ]
+   },
+   "do": [
+    {
+     "who": "pado",
+     "do": "face",
+     "face": "joy_open",
+     "at": 0.0
+    },
+    {
+     "who": "pado",
+     "do": "face",
+     "face": "joy_open",
+     "at": 1.26
+    },
+    {
+     "who": "pado",
+     "do": "hop",
+     "at": 0.6799999999999999,
+     "soft": true,
+     "hop_face": "joy_open"
+    },
+    {
+     "who": "pado",
+     "do": "look_at",
+     "target": "ahead",
+     "at": -0.05,
+     "until": 0.5800000000000001
+    },
+    {
+     "who": "pado",
+     "do": "look_at",
+     "target": "camera",
+     "at": 0.6799999999999999,
+     "until": 1.24
+    },
+    {
+     "who": "pado",
+     "do": "look_at",
+     "target": "sori",
+     "at": 1.28,
+     "until": 1.66,
+     "head": 0.45,
+     "body": 0.1
+    },
+    {
+     "who": "pado",
+     "do": "look_at",
+     "target": "camera",
+     "at": 1.7,
+     "head": 0.8,
+     "body": 0.0,
+     "until": 3.29
+    },
+    {
+     "who": "pado",
+     "do": "turn",
+     "yaw": 22,
+     "at": 0.03999999999999998,
+     "dur": 0.45
+    },
+    {
+     "who": "pado",
+     "do": "laugh",
+     "at": 1.2,
+     "until": 1.99,
+     "amp": 1.3
+    },
+    {
+     "who": "sori",
+     "do": "laugh",
+     "at": 1.3,
+     "until": 2.5890000000000004,
+     "amp": 1.2
+    },
+    {
+     "who": "sori",
+     "do": "face",
+     "face": "happy",
+     "at": 0
+    },
+    {
+     "who": "sori",
+     "do": "face",
+     "face": "joy_open",
+     "at": 1.29
+    },
+    {
+     "who": "sori",
+     "do": "look_at",
+     "target": "pado",
+     "at": -0.05,
+     "until": 1.74
+    },
+    {
+     "who": "sori",
+     "do": "look_at",
+     "target": "camera",
+     "at": 1.79,
+     "until": 3.29
+    },
+    {
+     "who": "sori",
+     "do": "curve",
+     "at": -0.05,
+     "ch": {
+      "torso.roll": [
+       [
+        0,
+        0
+       ],
+       [
+        0.17,
+        0
+       ],
+       [
+        0.55,
+        5
+       ]
+      ],
+      "head.tilt": [
+       [
+        0,
+        0
+       ],
+       [
+        0.17,
+        0
+       ],
+       [
+        0.55,
+        5
+       ]
+      ],
+      "torso.pitch": [
+       [
+        0,
+        0
+       ],
+       [
+        0.64,
+        0
+       ],
+       [
+        0.72,
+        4
+       ],
+       [
+        0.94,
+        0
+       ]
+      ]
+     }
+    },
+    {
+     "who": "pado",
+     "do": "eyes_open",
+     "at": 0,
+     "until": 3.2890000000000006
+    },
+    {
+     "who": "sori",
+     "do": "eyes_open",
+     "at": 0,
+     "until": 3.2890000000000006
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": {
+      "near": [
+       0.25,
+       0.2
+      ],
+      "z": -0.8
+     },
+     "world_az": true,
+     "cam": "zoom_in",
+     "name": "S03",
+     "ko": "낮은 앞 · 파도가 북을 안고 뛰어올라 통통 두 번, 웃고 앉는다",
+     "why": "북이 바위에 올라오는 것이 보인다",
+     "face_y": 0.5,
+     "az": 8,
+     "el": -1,
+     "size": 0.3285,
+     "to_size": 0.3717,
+     "over": 2.0
+    }
+   ]
+  },
+  {
+   "text": "Wiggle! The rock moved a little.",
+   "set": "kids_hill_rock",
+   "life": [
+    0,
+    0
+   ],
+   "ground": "hill",
+   "place": {},
+   "rock": {
+    "act": "sleep",
+    "riders": {
+     "sori": {
+      "arms": "rest",
+      "tip": 1.2
+     },
+     "pado": {
+      "arms": "rest",
+      "tip": 1.2
+     }
+    }
+   },
+   "do": [
+    {
+     "who": "sori",
+     "do": "face",
+     "face": "happy",
+     "at": 0
+    },
+    {
+     "who": "pado",
+     "do": "face",
+     "face": "happy",
+     "at": 0
+    },
+    {
+     "who": "sori",
+     "do": "face",
+     "face": "wide",
+     "at": 0.22
+    },
+    {
+     "who": "pado",
+     "do": "face",
+     "face": "wide",
+     "at": 0.34
+    },
+    {
+     "who": "sori",
+     "do": "face",
+     "face": "surprise",
+     "at": 1.78
+    },
+    {
+     "who": "pado",
+     "do": "face",
+     "face": "surprise",
+     "at": 1.78
+    },
+    {
+     "who": "sori",
+     "do": "look_at",
+     "target": "camera",
+     "at": -0.05,
+     "until": 0.35
+    },
+    {
+     "who": "pado",
+     "do": "look_at",
+     "target": "camera",
+     "at": -0.05,
+     "until": 3.31
+    },
+    {
+     "who": "sori",
+     "do": "look_at",
+     "target": "prop:rock",
+     "at": 0.4,
+     "until": 0.85
+    },
+    {
+     "who": "sori",
+     "do": "look_at",
+     "target": "pado",
+     "at": 0.9,
+     "until": 3.31
+    },
+    {
+     "who": "pado",
+     "do": "eyes_open",
+     "at": 0,
+     "until": 3.3119999999999994
+    },
+    {
+     "who": "sori",
+     "do": "eyes_open",
+     "at": 0,
+     "until": 3.3119999999999994
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": {
+      "near": [
+       0.15,
+       0.0
+      ],
+      "z": -0.1
+     },
+     "world_az": true,
+     "cam": "hold",
+     "name": "S04",
+     "ko": "바위 옆면 · 땅 가까이",
+     "why": "흔들리는 바위와 풀, 같이 기우는 두 몸",
+     "face_y": 0.5,
+     "az": -24,
+     "el": -1,
+     "size": 0.4414,
+     "to_size": 0.4708
+    }
+   ]
+  },
+  {
+   "text": "\"Pado? Did you move?\" \"Me? Nope!\"",
+   "set": "kids_hill_rock",
+   "life": [
+    0,
+    0
+   ],
+   "ground": "hill",
+   "place": {},
+   "rock": {
+    "act": "sleep",
+    "riders": {
+     "sori": {
+      "arms": "rest"
+     },
+     "pado": {
+      "arms": "rest"
+     }
+    }
+   },
+   "do": [
+    {
+     "who": "sori",
+     "do": "face",
+     "face": "talk",
+     "at": 0.0
+    },
+    {
+     "who": "sori",
+     "do": "face",
+     "face": "wide",
+     "at": 1.47
+    },
+    {
+     "who": "pado",
+     "do": "face",
+     "face": "happy",
+     "at": 0
+    },
+    {
+     "who": "pado",
+     "do": "face",
+     "face": "talk",
+     "at": 1.673
+    },
+    {
+     "who": "pado",
+     "do": "face",
+     "face": "happy",
+     "at": 2.573
+    },
+    {
+     "who": "sori",
+     "do": "look_at",
+     "target": "pado",
+     "at": -0.05,
+     "until": 3.91
+    },
+    {
+     "who": "pado",
+     "do": "look_at",
+     "target": "sori",
+     "at": 0.25,
+     "until": 2.1029999999999998
+    },
+    {
+     "who": "pado",
+     "do": "look_at",
+     "target": "camera",
+     "at": 2.1229999999999998,
+     "until": 3.91
+    },
+    {
+     "who": "pado",
+     "do": "curve",
+     "at": -0.05,
+     "ch": {
+      "head.turn": [
+       [
+        0,
+        0
+       ],
+       [
+        2.223,
+        0
+       ],
+       [
+        2.373,
+        15
+       ],
+       [
+        2.553,
+        -15
+       ],
+       [
+        2.733,
+        11.25
+       ],
+       [
+        2.933,
+        0
+       ]
+      ]
+     }
+    },
+    {
+     "who": "pado",
+     "do": "eyes_open",
+     "at": 0,
+     "until": 3.907
+    },
+    {
+     "who": "sori",
+     "do": "eyes_open",
+     "at": 0,
+     "until": 3.907
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": {
+      "near": [
+       -1.42,
+       -0.5
+      ],
+      "z": 0.25
+     },
+     "world_az": true,
+     "cam": "zoom_in",
+     "name": "S05",
+     "ko": "소리 얼굴 가까이",
+     "why": "묻는 얼굴",
+     "face_y": 0.5,
+     "az": -6,
+     "el": 3,
+     "size": 0.8828,
+     "to_size": 0.9417
+    },
+    {
+     "at": 1.573,
+     "on": {
+      "near": [
+       1.55,
+       -0.3
+      ],
+      "z": -0.15
+     },
+     "world_az": true,
+     "cam": "zoom_in",
+     "name": "S06",
+     "ko": "파도 얼굴 가까이",
+     "why": "아니라고 고개를 젓는다",
+     "face_y": 0.5,
+     "az": 26,
+     "el": 9,
+     "size": 0.9113,
+     "to_size": 0.9741
+    }
+   ]
+  },
+  {
+   "text": "\"Drum time! Down we go!\"",
+   "set": "kids_hill_rock",
+   "life": [
+    0,
+    0
+   ],
+   "ground": "hill",
+   "place": {},
+   "rock": {
+    "act": "sleep",
+    "riders": {
+     "sori": {
+      "arms": "hold",
+      "taps": [
+       0.69,
+       1.07
+      ]
+     },
+     "pado": {
+      "arms": "hold",
+      "taps": [
+       0.69,
+       1.07
+      ]
+     }
+    }
+   },
+   "do": [
+    {
+     "who": "pado",
+     "do": "face",
+     "face": "talk",
+     "at": 0.0
+    },
+    {
+     "who": "pado",
+     "do": "face",
+     "face": "happy",
+     "at": 1.44
+    },
+    {
+     "who": "sori",
+     "do": "face",
+     "face": "happy",
+     "at": 0
+    },
+    {
+     "who": "sori",
+     "do": "look_at",
+     "target": "prop:drum",
+     "at": -0.05,
+     "until": 1.02,
+     "head": 0.12,
+     "body": 0.0
+    },
+    {
+     "who": "sori",
+     "do": "look_at",
+     "target": "camera",
+     "at": 1.07,
+     "until": 2.78
+    },
+    {
+     "who": "pado",
+     "do": "look_at",
+     "target": "camera",
+     "at": -0.05,
+     "until": 2.78
+    },
+    {
+     "who": "pado",
+     "do": "eyes_open",
+     "at": 0,
+     "until": 2.7810000000000006
+    },
+    {
+     "who": "sori",
+     "do": "eyes_open",
+     "at": 0,
+     "until": 2.7810000000000006
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": {
+      "near": [
+       -0.02,
+       0.2
+      ],
+      "z": 0.0
+     },
+     "world_az": true,
+     "cam": "zoom_in",
+     "name": "S07",
+     "ko": "위에서 · 네 손이 북을 두 번 톡톡 친다",
+     "why": "손과 북이 주인공",
+     "face_y": 0.5,
+     "az": 0,
+     "el": 17,
+     "size": 0.4788,
+     "to_size": 0.5045
+    }
+   ]
+  },
+  {
+   "text": "Wiggle, wiggle... boom!",
+   "set": "kids_hill_rock",
+   "life": [
+    0,
+    0
+   ],
+   "ground": "hill",
+   "place": {},
+   "rock": {
+    "act": "sleep",
+    "riders": {
+     "sori": {
+      "arms": "rest",
+      "tip": 0.8,
+      "back": 13,
+      "nod": 16,
+      "hops": [
+       [
+        0.96,
+        0.22,
+        0.24
+       ]
+      ]
+     },
+     "pado": {
+      "arms": "rest",
+      "tip": 0.8,
+      "back": 13,
+      "nod": 16,
+      "hops": [
+       [
+        1.0,
+        0.22,
+        0.24
+       ]
+      ]
+     }
+    }
+   },
+   "do": [
+    {
+     "who": "sori",
+     "do": "face",
+     "face": "happy",
+     "at": 0
+    },
+    {
+     "who": "pado",
+     "do": "face",
+     "face": "happy",
+     "at": 0
+    },
+    {
+     "who": "sori",
+     "do": "face",
+     "face": "wide",
+     "at": 0.16
+    },
+    {
+     "who": "pado",
+     "do": "face",
+     "face": "wide",
+     "at": 0.26
+    },
+    {
+     "who": "sori",
+     "do": "face",
+     "face": "surprise",
+     "at": 0.96
+    },
+    {
+     "who": "pado",
+     "do": "face",
+     "face": "surprise",
+     "at": 1.01
+    },
+    {
+     "who": "sori",
+     "do": "face",
+     "face": "wide",
+     "at": 1.38
+    },
+    {
+     "who": "pado",
+     "do": "face",
+     "face": "wide",
+     "at": 1.42
+    },
+    {
+     "who": "sori",
+     "do": "look_at",
+     "target": "prop:drum",
+     "at": 0.1,
+     "until": 1.3199999999999998,
+     "head": 1.0,
+     "body": 0.0
+    },
+    {
+     "who": "pado",
+     "do": "look_at",
+     "target": "prop:drum",
+     "at": 0.18,
+     "until": 1.4,
+     "head": 1.0,
+     "body": 0.0
+    },
+    {
+     "who": "sori",
+     "do": "look_at",
+     "target": "pado",
+     "at": 1.3599999999999999,
+     "head": 0.45,
+     "body": 0.2,
+     "until": 2.84
+    },
+    {
+     "who": "pado",
+     "do": "look_at",
+     "target": "sori",
+     "at": 1.42,
+     "head": 0.45,
+     "body": 0.2,
+     "until": 2.84
+    },
+    {
+     "who": "sori",
+     "do": "curve",
+     "at": -0.05,
+     "ch": {
+      "torso.pitch": [
+       [
+        0,
+        0
+       ],
+       [
+        0.42,
+        0
+       ],
+       [
+        0.67,
+        -9
+       ],
+       [
+        0.99,
+        -9
+       ],
+       [
+        1.07,
+        6
+       ],
+       [
+        1.25,
+        -6
+       ],
+       [
+        1.51,
+        0
+       ]
+      ]
+     }
+    },
+    {
+     "who": "pado",
+     "do": "curve",
+     "at": -0.05,
+     "ch": {
+      "torso.pitch": [
+       [
+        0,
+        0
+       ],
+       [
+        0.49,
+        0
+       ],
+       [
+        0.74,
+        -9
+       ],
+       [
+        0.99,
+        -9
+       ],
+       [
+        1.07,
+        6
+       ],
+       [
+        1.25,
+        -6
+       ],
+       [
+        1.51,
+        0
+       ]
+      ]
+     }
+    },
+    {
+     "who": "pado",
+     "do": "eyes_open",
+     "at": 0,
+     "until": 2.8390000000000004
+    },
+    {
+     "who": "sori",
+     "do": "eyes_open",
+     "at": 0,
+     "until": 2.8390000000000004
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": {
+      "near": [
+       -0.05,
+       0
+      ],
+      "z": -0.15
+     },
+     "world_az": true,
+     "cam": "zoom_in",
+     "name": "S08",
+     "ko": "두 얼굴과 북 · 북이 두 얼굴 사이로 튀어 오른다",
+     "why": "아무도 치지 않는데 북이 튄다: 두 눈이 북을 따라간다",
+     "face_y": 0.5,
+     "az": 2,
+     "el": 5,
+     "size": 0.4956,
+     "to_size": 0.5433
+    }
+   ]
+  },
+  {
+   "text": "\"Was that you?\" \"No! Not me!\" \"Shh...",
+   "set": "kids_hill_rock",
+   "life": [
+    0,
+    0
+   ],
+   "ground": "hill",
+   "place": {},
+   "rock": {
+    "act": "sleep",
+    "riders": {
+     "sori": {
+      "arms": "free",
+      "nod": 20
+     },
+     "pado": {
+      "arms": "rest",
+      "nod": 22
+     }
+    }
+   },
+   "do": [
+    {
+     "who": "pado",
+     "do": "face",
+     "face": "talk",
+     "at": 0.0
+    },
+    {
+     "who": "pado",
+     "do": "face",
+     "face": "wide",
+     "at": 0.61
+    },
+    {
+     "who": "sori",
+     "do": "face",
+     "face": "wide",
+     "at": 0
+    },
+    {
+     "who": "sori",
+     "do": "face",
+     "face": "talk",
+     "at": 0.762
+    },
+    {
+     "who": "sori",
+     "do": "face",
+     "face": "wide",
+     "at": 2.172
+    },
+    {
+     "who": "sori",
+     "do": "face",
+     "face": "wide",
+     "at": 2.926
+    },
+    {
+     "who": "sori",
+     "do": "face",
+     "face": "wide",
+     "at": 3.496
+    },
+    {
+     "who": "pado",
+     "do": "look_at",
+     "target": "sori",
+     "at": -0.05,
+     "until": 2.0020000000000002,
+     "head": 0.45,
+     "body": 0.2
+    },
+    {
+     "who": "sori",
+     "do": "look_at",
+     "target": "pado",
+     "at": 0.2,
+     "until": 2.0020000000000002,
+     "head": 0.45,
+     "body": 0.2
+    },
+    {
+     "who": "pado",
+     "do": "look_at",
+     "target": {
+      "near": [
+       -0.4,
+       1.8
+      ]
+     },
+     "at": 2.102,
+     "head": 0.6,
+     "body": 0.0,
+     "until": 4.86
+    },
+    {
+     "who": "sori",
+     "do": "look_at",
+     "target": {
+      "near": [
+       0.6,
+       1.8
+      ]
+     },
+     "at": 2.052,
+     "until": 2.7960000000000003,
+     "head": 0.6,
+     "body": 0.0
+    },
+    {
+     "who": "sori",
+     "do": "look_at",
+     "target": "camera",
+     "at": 2.801,
+     "speed": 60,
+     "until": 4.86
+    },
+    {
+     "who": "pado",
+     "do": "hide",
+     "at": 2.806
+    },
+    {
+     "who": "sori",
+     "do": "pose",
+     "pose": {
+      "arms.swing": [
+       20,
+       20
+      ],
+      "arms.raise": [
+       8,
+       8
+      ],
+      "arms.elbow": [
+       28,
+       28
+      ]
+     },
+     "at": -0.05,
+     "keep": true,
+     "dur": 0.22
+    },
+    {
+     "who": "sori",
+     "do": "pose",
+     "pose": {
+      "arms.swing": [
+       20,
+       30
+      ],
+      "arms.raise": [
+       8,
+       48
+      ],
+      "arms.twist": [
+       0,
+       0
+      ],
+      "arms.elbow": [
+       28,
+       40
+      ]
+     },
+     "at": 2.666,
+     "keep": true,
+     "dur": 0.28
+    },
+    {
+     "who": "sori",
+     "do": "curve",
+     "at": -0.05,
+     "ch": {
+      "head.turn": [
+       [
+        0,
+        0
+       ],
+       [
+        0.762,
+        0
+       ],
+       [
+        0.912,
+        14
+       ],
+       [
+        1.092,
+        -14
+       ],
+       [
+        1.272,
+        10.5
+       ],
+       [
+        1.472,
+        0
+       ]
+      ]
+     }
+    },
+    {
+     "who": "pado",
+     "do": "curve",
+     "at": -0.05,
+     "ch": {
+      "head.nod": [
+       [
+        0,
+        0
+       ],
+       [
+        2.152,
+        0
+       ],
+       [
+        2.462,
+        18
+       ]
+      ]
+     }
+    },
+    {
+     "who": "sori",
+     "do": "curve",
+     "at": -0.05,
+     "ch": {
+      "head.nod": [
+       [
+        0,
+        0
+       ],
+       [
+        2.102,
+        0
+       ],
+       [
+        2.402,
+        18
+       ],
+       [
+        2.804,
+        18
+       ],
+       [
+        2.806,
+        0
+       ]
+      ]
+     }
+    },
+    {
+     "who": "pado",
+     "do": "curve",
+     "at": -0.05,
+     "ch": {
+      "torso.pitch": [
+       [
+        0,
+        0
+       ],
+       [
+        0.15,
+        0
+       ],
+       [
+        0.47,
+        6
+       ],
+       [
+        1.01,
+        6
+       ],
+       [
+        1.46,
+        0
+       ]
+      ],
+      "torso.roll": [
+       [
+        0,
+        0
+       ],
+       [
+        0.15,
+        0
+       ],
+       [
+        0.47,
+        -5
+       ],
+       [
+        1.01,
+        -5
+       ],
+       [
+        1.46,
+        0
+       ]
+      ]
+     }
+    },
+    {
+     "who": "sori",
+     "do": "curve",
+     "at": -0.05,
+     "ch": {
+      "torso.roll": [
+       [
+        0,
+        0
+       ],
+       [
+        0.35,
+        0
+       ],
+       [
+        0.67,
+        -5
+       ],
+       [
+        0.692,
+        -5
+       ],
+       [
+        0.932,
+        3
+       ],
+       [
+        1.412,
+        0
+       ]
+      ],
+      "torso.pitch": [
+       [
+        0,
+        0
+       ],
+       [
+        0.35,
+        0
+       ],
+       [
+        0.67,
+        -4
+       ],
+       [
+        0.692,
+        -4
+       ],
+       [
+        0.912,
+        5
+       ],
+       [
+        1.412,
+        0
+       ]
+      ]
+     }
+    },
+    {
+     "who": "pado",
+     "do": "eyes_open",
+     "at": 0,
+     "until": 4.855999999999998
+    },
+    {
+     "who": "sori",
+     "do": "eyes_open",
+     "at": 0,
+     "until": 4.855999999999998
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": {
+      "near": [
+       -0.2,
+       0
+      ],
+      "z": -0.1
+     },
+     "world_az": true,
+     "cam": "zoom_in",
+     "name": "S09",
+     "ko": "둘 가까이 · 소리 쪽 앞, 눈높이",
+     "why": "이번에는 파도가 묻는다: 5줄의 거울",
+     "face_y": 0.5,
+     "az": 4,
+     "el": 3,
+     "size": 0.5045,
+     "to_size": 0.5433
+    },
+    {
+     "at": 2.806,
+     "on": {
+      "near": [
+       -1.75,
+       -0.4
+      ],
+      "z": 0.2
+     },
+     "world_az": true,
+     "cam": "zoom_in",
+     "name": "S10",
+     "ko": "소리 얼굴 아주 가까이 · 앞 옆 20도",
+     "why": "쉿! 손가락 하나, 우리에게",
+     "face_y": 0.5,
+     "az": 20,
+     "el": 2,
+     "size": 0.9417,
+     "to_size": 1.0273
+    }
+   ]
+  },
+  {
+   "text": "listen.\"",
+   "set": "kids_hill_rock",
+   "life": [
+    0,
+    0
+   ],
+   "ground": "hill",
+   "place": {},
+   "rock": {
+    "act": "sleep",
+    "on": {
+     "sori": [
+      -2.1,
+      -0.5,
+      0
+     ],
+     "pado": [
+      2.1,
+      -0.5,
+      0
+     ]
+    },
+    "jumps": [
+     {
+      "who": "sori",
+      "at": -0.786,
+      "to": {
+       "near": [
+        -3.5,
+        -2.2
+       ]
+      },
+      "height": 1.9
+     },
+     {
+      "who": "pado",
+      "at": -0.673,
+      "to": {
+       "near": [
+        2.85,
+        -2.3
+       ]
+      },
+      "height": 1.7
+     }
+    ],
+    "touch": [
+     "sori",
+     "pado"
+    ]
+   },
+   "do": [
+    {
+     "who": "sori",
+     "do": "face",
+     "face": "wide",
+     "at": 0.0
+    },
+    {
+     "who": "sori",
+     "do": "face",
+     "face": "wide",
+     "at": 0.42
+    },
+    {
+     "who": "pado",
+     "do": "face",
+     "face": "wide",
+     "at": 0
+    },
+    {
+     "who": "sori",
+     "do": "look_at",
+     "target": "camera",
+     "at": -0.05,
+     "until": 1.97
+    },
+    {
+     "who": "pado",
+     "do": "look_at",
+     "target": "camera",
+     "at": -0.05,
+     "until": 1.97
+    },
+    {
+     "who": "sori",
+     "do": "turn",
+     "yaw": 6,
+     "at": 0.0,
+     "dur": 0.2
+    },
+    {
+     "who": "pado",
+     "do": "turn",
+     "yaw": -6,
+     "at": 0.0,
+     "dur": 0.2
+    },
+    {
+     "who": "sori",
+     "do": "curve",
+     "at": -0.05,
+     "ch": {
+      "torso.roll": [
+       [
+        0,
+        0
+       ],
+       [
+        0.25,
+        0
+       ],
+       [
+        0.65,
+        26
+       ]
+      ],
+      "torso.pitch": [
+       [
+        0,
+        0
+       ],
+       [
+        0.25,
+        0
+       ],
+       [
+        0.65,
+        10
+       ]
+      ],
+      "head.tilt": [
+       [
+        0,
+        0
+       ],
+       [
+        0.25,
+        0
+       ],
+       [
+        0.65,
+        24
+       ]
+      ]
+     }
+    },
+    {
+     "who": "pado",
+     "do": "curve",
+     "at": -0.05,
+     "ch": {
+      "torso.roll": [
+       [
+        0,
+        0
+       ],
+       [
+        0.33,
+        0
+       ],
+       [
+        0.73,
+        -20.8
+       ]
+      ],
+      "torso.pitch": [
+       [
+        0,
+        0
+       ],
+       [
+        0.33,
+        0
+       ],
+       [
+        0.73,
+        10
+       ]
+      ],
+      "head.tilt": [
+       [
+        0,
+        0
+       ],
+       [
+        0.33,
+        0
+       ],
+       [
+        0.73,
+        -19.200000000000003
+       ]
+      ]
+     }
+    },
+    {
+     "who": "pado",
+     "do": "eyes_open",
+     "at": 0,
+     "until": 1.9720000000000013
+    },
+    {
+     "who": "sori",
+     "do": "eyes_open",
+     "at": 0,
+     "until": 1.9720000000000013
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": {
+      "near": [
+       -0.3,
+       -1.0
+      ],
+      "z": -1.3
+     },
+     "world_az": true,
+     "cam": "zoom_in",
+     "name": "S11",
+     "ko": "위에서 비스듬히 · 바위 뒤로 뛰어내려 바위에 귀를 댄다",
+     "why": "무엇을 듣는지 궁금하다",
+     "face_y": 0.5,
+     "az": 5,
+     "el": 36,
+     "size": 0.2374,
+     "to_size": 0.2457
+    }
+   ]
+  },
+  {
+   "text": "Snore... snore... \"Um... do rocks snore?\"",
+   "set": "kids_hill_rock",
+   "life": [
+    0,
+    0
+   ],
+   "ground": "hill",
+   "place": {},
+   "rock": {
+    "act": "sleep",
+    "near": {
+     "sori": [
+      -3.9,
+      -2.2,
+      18
+     ],
+     "pado": [
+      0.6,
+      -4.0,
+      2
+     ]
+    },
+    "touch": [
+     "sori",
+     "pado"
+    ]
+   },
+   "do": [
+    {
+     "who": "sori",
+     "do": "face",
+     "face": "wide",
+     "at": 0
+    },
+    {
+     "who": "pado",
+     "do": "face",
+     "face": "wide",
+     "at": 0
+    },
+    {
+     "who": "pado",
+     "do": "face",
+     "face": "worried_talk",
+     "at": 1.419
+    },
+    {
+     "who": "pado",
+     "do": "face",
+     "face": "wide",
+     "at": 3.379
+    },
+    {
+     "who": "sori",
+     "do": "curve",
+     "at": -0.05,
+     "ch": {
+      "torso.roll": [
+       [
+        0,
+        26
+       ],
+       [
+        0.86,
+        26
+       ],
+       [
+        1.16,
+        -7
+       ]
+      ],
+      "torso.pitch": [
+       [
+        0,
+        10
+       ],
+       [
+        0.86,
+        10
+       ],
+       [
+        1.16,
+        -4
+       ]
+      ],
+      "head.tilt": [
+       [
+        0,
+        24
+       ],
+       [
+        0.86,
+        24
+       ],
+       [
+        1.16,
+        0
+       ]
+      ]
+     }
+    },
+    {
+     "who": "pado",
+     "do": "curve",
+     "at": -0.05,
+     "ch": {
+      "torso.pitch": [
+       [
+        0,
+        16
+       ],
+       [
+        0.98,
+        16
+       ],
+       [
+        1.28,
+        -4
+       ]
+      ],
+      "head.nod": [
+       [
+        0,
+        -6
+       ],
+       [
+        0.98,
+        -6
+       ],
+       [
+        1.28,
+        0
+       ]
+      ],
+      "head.tilt": [
+       [
+        0,
+        -12
+       ],
+       [
+        0.98,
+        -12
+       ],
+       [
+        1.28,
+        0
+       ]
+      ]
+     }
+    },
+    {
+     "who": "sori",
+     "do": "look_at",
+     "target": "camera",
+     "at": -0.05,
+     "until": 4.67
+    },
+    {
+     "who": "pado",
+     "do": "look_at",
+     "target": "camera",
+     "at": -0.05,
+     "until": 3.359
+    },
+    {
+     "who": "pado",
+     "do": "look_at",
+     "target": "sori",
+     "at": 3.399,
+     "head": 0.4,
+     "body": 0.0,
+     "until": 4.67
+    },
+    {
+     "who": "pado",
+     "do": "eyes_open",
+     "at": 0,
+     "until": 4.666
+    },
+    {
+     "who": "sori",
+     "do": "eyes_open",
+     "at": 0,
+     "until": 4.666
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": {
+      "near": [
+       -2.8,
+       -2.0
+      ],
+      "z": -1.2
+     },
+     "world_az": true,
+     "cam": "zoom_in",
+     "name": "S12",
+     "ko": "바위 옆 가까이 · 거의 눈높이",
+     "why": "바위가 숨을 쉰다",
+     "face_y": 0.5,
+     "az": 22,
+     "el": 14,
+     "size": 0.5045,
+     "to_size": 0.533
+    },
+    {
+     "at": 1.319,
+     "on": {
+      "near": [
+       0.7,
+       -3.7
+      ],
+      "z": -0.6
+     },
+     "world_az": true,
+     "cam": "zoom_in",
+     "name": "S13",
+     "ko": "파도 얼굴 가까이",
+     "why": "바위가 코를 골아?",
+     "face_y": 0.5,
+     "az": -24,
+     "el": 4,
+     "size": 0.8828,
+     "to_size": 0.9417
+    }
+   ]
+  },
+  {
+   "text": "Wiggle, wiggle, wiggle! The rock stands up!",
+   "set": "kids_hill_rock",
+   "life": [
+    0,
+    0
+   ],
+   "ground": "hill",
+   "place": {},
+   "rock": {
+    "act": "sleep",
+    "near": {
+     "sori": [
+      -3.9,
+      -2.7,
+      -40
+     ],
+     "pado": [
+      4.3,
+      -1.2,
+      50
+     ]
+    }
+   },
+   "do": [
+    {
+     "who": "sori",
+     "do": "face",
+     "face": "wide",
+     "at": 0
+    },
+    {
+     "who": "pado",
+     "do": "face",
+     "face": "wide",
+     "at": 0
+    },
+    {
+     "who": "sori",
+     "do": "face",
+     "face": "surprise",
+     "at": 2.3699999999999997
+    },
+    {
+     "who": "pado",
+     "do": "face",
+     "face": "surprise",
+     "at": 2.3699999999999997
+    },
+    {
+     "who": "pado",
+     "do": "face",
+     "face": "wide",
+     "at": 2.57
+    },
+    {
+     "who": "sori",
+     "do": "look_at",
+     "target": "prop:rock",
+     "at": -0.05,
+     "until": 4.04
+    },
+    {
+     "who": "pado",
+     "do": "look_at",
+     "target": "prop:rock",
+     "at": -0.05,
+     "until": 4.04
+    },
+    {
+     "who": "sori",
+     "do": "hop",
+     "at": 0.5,
+     "soft": true,
+     "height": 0.4,
+     "hop_face": "wide"
+    },
+    {
+     "who": "sori",
+     "do": "curve",
+     "at": 0.5,
+     "ch": {
+      "root.x": [
+       [
+        0,
+        0
+       ],
+       [
+        0.08,
+        0
+       ],
+       [
+        0.38,
+        -0.62
+       ]
+      ],
+      "root.y": [
+       [
+        0,
+        0
+       ],
+       [
+        0.08,
+        0
+       ],
+       [
+        0.38,
+        -0.35
+       ]
+      ]
+     }
+    },
+    {
+     "who": "pado",
+     "do": "hop",
+     "at": 0.64,
+     "soft": true,
+     "height": 0.4,
+     "hop_face": "wide"
+    },
+    {
+     "who": "pado",
+     "do": "curve",
+     "at": 0.64,
+     "ch": {
+      "root.x": [
+       [
+        0,
+        0
+       ],
+       [
+        0.08,
+        0
+       ],
+       [
+        0.38,
+        0.62
+       ],
+       [
+        2.128,
+        0.62
+       ],
+       [
+        2.13,
+        2.75
+       ]
+      ],
+      "root.y": [
+       [
+        0,
+        0
+       ],
+       [
+        0.08,
+        0
+       ],
+       [
+        0.38,
+        -0.15
+       ],
+       [
+        2.128,
+        -0.15
+       ],
+       [
+        2.13,
+        0.44999999999999996
+       ]
+      ]
+     }
+    },
+    {
+     "who": "sori",
+     "do": "hide",
+     "at": 2.77
+    },
+    {
+     "who": "pado",
+     "do": "look_at",
+     "target": {
+      "near": [
+       1.0,
+       1.0
+      ]
+     },
+     "at": 2.765,
+     "head": 0.8,
+     "body": 0.0,
+     "speed": 60,
+     "until": 4.04
+    },
+    {
+     "who": "pado",
+     "do": "curve",
+     "at": -0.05,
+     "ch": {
+      "torso.pitch": [
+       [
+        0,
+        0
+       ],
+       [
+        2.818,
+        0
+       ],
+       [
+        2.82,
+        3
+       ]
+      ],
+      "torso.roll": [
+       [
+        0,
+        0
+       ],
+       [
+        2.818,
+        0
+       ],
+       [
+        2.82,
+        0
+       ]
+      ]
+     }
+    },
+    {
+     "who": "pado",
+     "do": "eyes_open",
+     "at": 0,
+     "until": 4.036000000000001
+    },
+    {
+     "who": "sori",
+     "do": "eyes_open",
+     "at": 0,
+     "until": 4.036000000000001
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": {
+      "near": [
+       -0.3,
+       -0.4
+      ],
+      "z": -1.5
+     },
+     "world_az": true,
+     "cam": "hold",
+     "name": "S14",
+     "ko": "넓게 · 땅 가까이",
+     "why": "바위 전체가 땅에서 일어난다. 발이 나온다",
+     "face_y": 0.5,
+     "az": 18,
+     "el": 1,
+     "size": 0.2216
+    },
+    {
+     "at": 2.77,
+     "on": {
+      "near": [
+       1.5,
+       1.35
+      ],
+      "z": -2.4
+     },
+     "world_az": true,
+     "cam": "hold",
+     "name": "S15",
+     "ko": "아주 가까이 · 땅 높이에서 네 발, 옆에서 파도가 들여다본다",
+     "why": "바위에 발이 있다! 끝에 한 걸음 나간다",
+     "face_y": 0.5,
+     "az": 42,
+     "el": 2,
+     "size": 0.4036
+    }
+   ]
+  },
+  {
+   "text": "\"It has feet!\"",
+   "set": "kids_hill_rock",
+   "life": [
+    0,
+    0
+   ],
+   "ground": "hill",
+   "place": {},
+   "rock": {
+    "act": "sleep",
+    "near": {
+     "pado": [
+      7.05,
+      -0.75,
+      58
+     ]
+    }
+   },
+   "do": [
+    {
+     "who": "pado",
+     "do": "face",
+     "face": "worried_talk",
+     "at": 0
+    },
+    {
+     "who": "pado",
+     "do": "face",
+     "face": "wide",
+     "at": 0.81
+    },
+    {
+     "who": "pado",
+     "do": "look_at",
+     "target": {
+      "near": [
+       1.0,
+       1.0
+      ]
+     },
+     "at": -0.05,
+     "head": 0.8,
+     "body": 0.0,
+     "until": 2.0
+    },
+    {
+     "who": "pado",
+     "do": "curve",
+     "at": -0.05,
+     "ch": {
+      "torso.pitch": [
+       [
+        0,
+        3
+       ]
+      ],
+      "torso.roll": [
+       [
+        0,
+        0
+       ]
+      ]
+     }
+    },
+    {
+     "who": "pado",
+     "do": "eyes_open",
+     "at": 0,
+     "until": 2.001999999999999
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": {
+      "near": [
+       1.5,
+       1.35
+      ],
+      "z": -2.4
+     },
+     "world_az": true,
+     "cam": "hold",
+     "name": "S15",
+     "ko": "아주 가까이 · 땅 높이에서 네 발, 옆에서 파도가 들여다본다",
+     "why": "바위에 발이 있다! 끝에 한 걸음 나간다",
+     "face_y": 0.5,
+     "az": 42,
+     "el": 2,
+     "size": 0.4036
+    }
+   ],
+   "still_ok": true
+  },
+  {
+   "text": "\"Wait! Come back!\" \"That's our drum!\"",
+   "set": "kids_hill_rock",
+   "life": [
+    0,
+    0
+   ],
+   "ground": "hill",
+   "place": {},
+   "rock": {
+    "act": "sleep",
+    "near": {
+     "sori": [
+      -6.2,
+      -13.0,
+      0
+     ],
+     "pado": [
+      -2.4,
+      -14.6,
+      0
+     ]
+    }
+   },
+   "do": [
+    {
+     "who": "sori",
+     "do": "face",
+     "face": "worried_talk",
+     "at": 0.0
+    },
+    {
+     "who": "sori",
+     "do": "face",
+     "face": "concern",
+     "at": 1.12
+    },
+    {
+     "who": "pado",
+     "do": "face",
+     "face": "concern",
+     "at": 0
+    },
+    {
+     "who": "pado",
+     "do": "face",
+     "face": "worried_talk",
+     "at": 1.12
+    },
+    {
+     "who": "pado",
+     "do": "face",
+     "face": "concern",
+     "at": 2.05
+    },
+    {
+     "who": "sori",
+     "do": "run",
+     "to": {
+      "near": [
+       -6.2,
+       2
+      ]
+     },
+     "at": -0.05,
+     "speed": 4.6,
+     "from": "moving",
+     "through": true
+    },
+    {
+     "who": "pado",
+     "do": "run",
+     "to": {
+      "near": [
+       -2.4,
+       2
+      ]
+     },
+     "at": -0.05,
+     "speed": 4.8,
+     "from": "moving",
+     "through": true
+    },
+    {
+     "who": "sori",
+     "do": "look_at",
+     "target": "prop:drum",
+     "at": -0.05,
+     "until": 3.33
+    },
+    {
+     "who": "pado",
+     "do": "look_at",
+     "target": "prop:drum",
+     "at": -0.05,
+     "until": 3.33
+    },
+    {
+     "who": "sori",
+     "do": "pose",
+     "pose": {
+      "arms.swing": [
+       36,
+       36
+      ],
+      "arms.raise": [
+       14,
+       14
+      ],
+      "arms.elbow": [
+       62,
+       62
+      ]
+     },
+     "at": -0.05,
+     "keep": true,
+     "dur": 0.26
+    },
+    {
+     "who": "sori",
+     "do": "pose",
+     "pose": {
+      "arms.swing": [
+       56,
+       56
+      ],
+      "arms.raise": [
+       5,
+       5
+      ],
+      "arms.elbow": [
+       8,
+       8
+      ]
+     },
+     "at": 0.24,
+     "keep": true,
+     "dur": 0.36
+    },
+    {
+     "who": "pado",
+     "do": "pose",
+     "pose": {
+      "arms.swing": [
+       36,
+       36
+      ],
+      "arms.raise": [
+       14,
+       14
+      ],
+      "arms.elbow": [
+       62,
+       62
+      ]
+     },
+     "at": 0.12,
+     "keep": true,
+     "dur": 0.26
+    },
+    {
+     "who": "pado",
+     "do": "pose",
+     "pose": {
+      "arms.swing": [
+       56,
+       56
+      ],
+      "arms.raise": [
+       5,
+       5
+      ],
+      "arms.elbow": [
+       8,
+       8
+      ]
+     },
+     "at": 0.36,
+     "keep": true,
+     "dur": 0.36
+    },
+    {
+     "who": "pado",
+     "do": "eyes_open",
+     "at": 0,
+     "until": 3.3299999999999983
+    },
+    {
+     "who": "sori",
+     "do": "eyes_open",
+     "at": 0,
+     "until": 3.3299999999999983
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": {
+      "near": [
+       -4.9,
+       -11.5
+      ],
+      "z": -1.3
+     },
+     "world_az": true,
+     "cam": "track",
+     "name": "S17",
+     "ko": "앞에서 낮게 · 두 친구가 팔을 뻗고 우리 쪽으로 달려온다",
+     "why": "부르는 두 얼굴, 발까지 다 보인다",
+     "face_y": 0.5,
+     "az": 15,
+     "el": 7,
+     "size": 0.3924,
+     "to_size": 0.3818,
+     "to_on": {
+      "near": [
+       -4.2,
+       -3.2
+      ]
+     },
+     "over": 2.129999999999998
+    }
+   ]
+  },
+  {
+   "text": "Stomp, stomp, stomp! And then...",
+   "set": "kids_hill_rock",
+   "life": [
+    0,
+    0
+   ],
+   "ground": "hill",
+   "place": {},
+   "rock": {
+    "act": "ridge",
+    "near": {
+     "sori": [
+      1.0,
+      -5.7,
+      0
+     ],
+     "pado": [
+      -1.2,
+      -8.1,
+      0
+     ]
+    }
+   },
+   "do": [
+    {
+     "who": "sori",
+     "do": "face",
+     "face": "concern",
+     "at": 0
+    },
+    {
+     "who": "pado",
+     "do": "face",
+     "face": "concern",
+     "at": 0
+    },
+    {
+     "who": "sori",
+     "do": "run",
+     "to": {
+      "near": [
+       1.0,
+       6
+      ]
+     },
+     "at": -0.05,
+     "speed": 2.2,
+     "from": "moving",
+     "through": true
+    },
+    {
+     "who": "pado",
+     "do": "run",
+     "to": {
+      "near": [
+       -1.2,
+       5
+      ]
+     },
+     "at": -0.05,
+     "speed": 2.2,
+     "from": "moving",
+     "through": true
+    },
+    {
+     "who": "sori",
+     "do": "look_at",
+     "target": "prop:drum",
+     "at": -0.05,
+     "until": 3.73
+    },
+    {
+     "who": "pado",
+     "do": "look_at",
+     "target": "prop:drum",
+     "at": -0.05,
+     "until": 3.73
+    },
+    {
+     "who": "sori",
+     "do": "hide",
+     "at": 1.72
+    },
+    {
+     "who": "pado",
+     "do": "hide",
+     "at": 1.72
+    },
+    {
+     "who": "pado",
+     "do": "eyes_open",
+     "at": 0,
+     "until": 3.728999999999999
+    },
+    {
+     "who": "sori",
+     "do": "eyes_open",
+     "at": 0,
+     "until": 3.728999999999999
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": {
+      "near": [
+       0,
+       -3.1
+      ],
+      "z": -0.9
+     },
+     "world_az": true,
+     "cam": "track",
+     "name": "S18",
+     "ko": "옆에서 넓게 · 바위를 따라간다",
+     "why": "쿵 쿵 쿵 걸어가는 바위, 튀는 북, 쫓아가는 둘",
+     "face_y": 0.5,
+     "az": -11,
+     "el": 6,
+     "size": 0.269,
+     "to_on": {
+      "near": [
+       0,
+       -1.0
+      ]
+     },
+     "over": 1.72
+    },
+    {
+     "at": 1.72,
+     "on": {
+      "near": [
+       0,
+       0.3
+      ],
+      "z": -2.3
+     },
+     "world_az": true,
+     "cam": "hold",
+     "name": "S19",
+     "ko": "바위만 · 낮게 가까이, 앞 옆 30도",
+     "why": "크게 부풀었다 꺼진다: 바위가 하품을 한다",
+     "face_y": 0.5,
+     "az": -71,
+     "el": 7,
+     "size": 0.4346
+    }
+   ]
+  },
+  {
+   "text": "Pop! A sleepy green head!",
+   "set": "kids_hill_rock",
+   "life": [
+    0,
+    0
+   ],
+   "ground": "hill",
+   "place": {},
+   "rock": {
+    "act": "wake",
+    "near": {
+     "sori": [
+      6.6,
+      -1.0,
+      0
+     ],
+     "pado": [
+      -1.9,
+      -5.5,
+      -10
+     ]
+    }
+   },
+   "do": [
+    {
+     "who": "sori",
+     "do": "face",
+     "face": "wide",
+     "at": 0
+    },
+    {
+     "who": "pado",
+     "do": "face",
+     "face": "wide",
+     "at": 0
+    },
+    {
+     "who": "sori",
+     "do": "face",
+     "face": "surprise",
+     "at": 0.1
+    },
+    {
+     "who": "pado",
+     "do": "face",
+     "face": "surprise",
+     "at": 0.2
+    },
+    {
+     "who": "sori",
+     "do": "face",
+     "face": "wide",
+     "at": 0.9
+    },
+    {
+     "who": "pado",
+     "do": "face",
+     "face": "wide",
+     "at": 1.0
+    },
+    {
+     "who": "sori",
+     "do": "look_at",
+     "target": "duru",
+     "at": -0.05,
+     "until": 3.11
+    },
+    {
+     "who": "pado",
+     "do": "look_at",
+     "target": "duru",
+     "at": -0.05,
+     "until": 3.11
+    },
+    {
+     "who": "duru",
+     "do": "look_at",
+     "target": "camera",
+     "at": 0.85,
+     "head": 0.6,
+     "until": 3.11
+    },
+    {
+     "who": "sori",
+     "do": "curve",
+     "at": -0.05,
+     "ch": {
+      "torso.pitch": [
+       [
+        0,
+        0
+       ],
+       [
+        0.17,
+        -9
+       ],
+       [
+        0.65,
+        -5
+       ],
+       [
+        1.45,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "who": "pado",
+     "do": "curve",
+     "at": -0.05,
+     "ch": {
+      "torso.pitch": [
+       [
+        0,
+        0
+       ],
+       [
+        0.25,
+        -9
+       ],
+       [
+        0.73,
+        -5
+       ],
+       [
+        1.45,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "who": "pado",
+     "do": "eyes_open",
+     "at": 0,
+     "until": 3.1129999999999995
+    },
+    {
+     "who": "sori",
+     "do": "eyes_open",
+     "at": 0,
+     "until": 3.1129999999999995
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": {
+      "near": [
+       1.2,
+       -0.5
+      ],
+      "z": -0.5
+     },
+     "world_az": true,
+     "cam": "zoom_in",
+     "name": "S20",
+     "ko": "앞 옆 37도 · 퐁! 먼지 속에서 졸린 머리가 나온다",
+     "why": "감은 눈, 그리고 하품: 바위가 친구였다",
+     "face_y": 0.5,
+     "az": -78,
+     "el": 8,
+     "size": 0.2912,
+     "to_size": 0.3174
+    }
+   ]
+  },
+  {
+   "text": "\"Good morning... Is it breakfast?\"",
+   "set": "kids_hill_rock",
+   "life": [
+    0,
+    0
+   ],
+   "ground": "hill",
+   "place": {},
+   "rock": {
+    "act": "wake",
+    "near": {
+     "sori": [
+      3.95,
+      3.2,
+      0
+     ],
+     "pado": [
+      6.25,
+      -4.3,
+      0
+     ]
+    },
+    "drum_out": [
+     [
+      0,
+      2.37
+     ]
+    ]
+   },
+   "do": [
+    {
+     "who": "duru",
+     "do": "look_at",
+     "target": "camera",
+     "at": -0.05,
+     "until": 3.87
+    },
+    {
+     "who": "sori",
+     "do": "face",
+     "face": "wide",
+     "at": 0
+    },
+    {
+     "who": "pado",
+     "do": "face",
+     "face": "wide",
+     "at": 0
+    },
+    {
+     "who": "sori",
+     "do": "hide",
+     "at": 0
+    },
+    {
+     "who": "sori",
+     "do": "show",
+     "at": 2.37
+    },
+    {
+     "who": "sori",
+     "do": "run",
+     "to": {
+      "near": [
+       4.1,
+       4.4
+      ]
+     },
+     "at": 2.3200000000000003,
+     "speed": 5.6,
+     "from": "moving",
+     "through": false
+    },
+    {
+     "who": "sori",
+     "do": "look_at",
+     "target": {
+      "near": [
+       2.4,
+       8.9
+      ]
+     },
+     "at": 2.3200000000000003,
+     "head": 0.3,
+     "body": 0.0,
+     "until": 3.87
+    },
+    {
+     "who": "pado",
+     "do": "hide",
+     "at": 0
+    },
+    {
+     "who": "pado",
+     "do": "show",
+     "at": 2.37
+    },
+    {
+     "who": "pado",
+     "do": "run",
+     "to": {
+      "near": [
+       6.2,
+       -2.9
+      ]
+     },
+     "at": 2.3200000000000003,
+     "speed": 5.6,
+     "from": "moving",
+     "through": false
+    },
+    {
+     "who": "pado",
+     "do": "look_at",
+     "target": "duru",
+     "at": 2.3200000000000003,
+     "head": 0.5,
+     "body": 0.0,
+     "until": 3.87
+    },
+    {
+     "who": "pado",
+     "do": "eyes_open",
+     "at": 0,
+     "until": 3.8659999999999997
+    },
+    {
+     "who": "sori",
+     "do": "eyes_open",
+     "at": 0,
+     "until": 3.8659999999999997
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": "duru",
+     "world_az": true,
+     "cam": "hold",
+     "name": "S21",
+     "ko": "두루 가까이 · 앞, 조금 낮게",
+     "why": "하품 끝, 졸린 눈, 말하는 입",
+     "az": -86,
+     "size": 0.78,
+     "height": "chest"
+    },
+    {
+     "at": 2.37,
+     "on": {
+      "near": [
+       4.6,
+       2.3
+      ],
+      "z": -1.0
+     },
+     "world_az": true,
+     "cam": "hold",
+     "name": "S22",
+     "ko": "소리와 파도 · 뛰어와서 멈춘다",
+     "why": "바위가 말을 했다! 두루잖아!",
+     "face_y": 0.5,
+     "az": -112,
+     "el": 5,
+     "size": 0.4788
+    }
+   ],
+   "not_shown": {
+    "breakfast": "he only asks for it, half asleep"
+   }
+  },
+  {
+   "text": "\"Duru! You're our rock!\"",
+   "set": "kids_hill_rock",
+   "life": [
+    0,
+    0
+   ],
+   "ground": "hill",
+   "place": {},
+   "rock": {
+    "act": "wake",
+    "near": {
+     "sori": [
+      4.1,
+      4.4,
+      25
+     ],
+     "pado": [
+      6.2,
+      -2.9,
+      25
+     ]
+    },
+    "more_faces": [
+     [
+      1.6300000000000001,
+      "joy_open"
+     ]
+    ]
+   },
+   "do": [
+    {
+     "who": "sori",
+     "do": "face",
+     "face": "surprise",
+     "at": 0
+    },
+    {
+     "who": "pado",
+     "do": "face",
+     "face": "wide",
+     "at": 0
+    },
+    {
+     "who": "sori",
+     "do": "face",
+     "face": "joy_open",
+     "at": 1.5000000000000002
+    },
+    {
+     "who": "pado",
+     "do": "face",
+     "face": "joy_open",
+     "at": 1.6
+    },
+    {
+     "who": "sori",
+     "do": "laugh",
+     "at": 1.6500000000000001,
+     "until": 3.478000000000003,
+     "amp": 1.0
+    },
+    {
+     "who": "pado",
+     "do": "laugh",
+     "at": 1.7500000000000002,
+     "until": 3.478000000000003,
+     "amp": 1.0
+    },
+    {
+     "who": "sori",
+     "do": "curve",
+     "at": -0.05,
+     "ch": {
+      "root.yaw": [
+       [
+        0,
+        -25
+       ],
+       [
+        0.598,
+        -25
+       ],
+       [
+        0.6,
+        0
+       ]
+      ]
+     }
+    },
+    {
+     "who": "pado",
+     "do": "curve",
+     "at": -0.05,
+     "ch": {
+      "root.yaw": [
+       [
+        0,
+        -25
+       ],
+       [
+        0.598,
+        -25
+       ],
+       [
+        0.6,
+        0
+       ]
+      ]
+     }
+    },
+    {
+     "who": "sori",
+     "do": "look_at",
+     "target": {
+      "near": [
+       2.4,
+       8.9
+      ]
+     },
+     "at": -0.05,
+     "until": 0.55,
+     "head": 0.3,
+     "body": 0.0
+    },
+    {
+     "who": "sori",
+     "do": "look_at",
+     "target": "duru",
+     "at": 0.6000000000000001,
+     "until": 1.6500000000000001,
+     "head": 0.5,
+     "body": 0.0
+    },
+    {
+     "who": "pado",
+     "do": "look_at",
+     "target": "duru",
+     "at": -0.05,
+     "until": 1.6500000000000001,
+     "head": 0.5,
+     "body": 0.0
+    },
+    {
+     "who": "sori",
+     "do": "look_at",
+     "target": "camera",
+     "at": 1.7000000000000002,
+     "until": 4.08
+    },
+    {
+     "who": "pado",
+     "do": "look_at",
+     "target": "camera",
+     "at": 1.7000000000000002,
+     "until": 4.08
+    },
+    {
+     "who": "duru",
+     "do": "look_at",
+     "target": "camera",
+     "at": 1.5000000000000002,
+     "head": 0.6,
+     "until": 4.08
+    },
+    {
+     "who": "pado",
+     "do": "curve",
+     "at": -0.05,
+     "ch": {
+      "root.x": [
+       [
+        0,
+        0
+       ],
+       [
+        0.598,
+        0
+       ],
+       [
+        0.6,
+        14
+       ],
+       [
+        1.648,
+        14
+       ],
+       [
+        1.65,
+        -0.4
+       ]
+      ]
+     }
+    },
+    {
+     "who": "pado",
+     "do": "eyes_open",
+     "at": 0,
+     "until": 4.078000000000003
+    },
+    {
+     "who": "sori",
+     "do": "eyes_open",
+     "at": 0,
+     "until": 4.078000000000003
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": {
+      "near": [
+       4.6,
+       2.3
+      ],
+      "z": -1.0
+     },
+     "world_az": true,
+     "cam": "hold",
+     "name": "S22",
+     "ko": "소리와 파도 · 뛰어와서 멈춘다",
+     "why": "바위가 말을 했다! 두루잖아!",
+     "face_y": 0.5,
+     "az": -112,
+     "el": 5,
+     "size": 0.4788
+    },
+    {
+     "at": 0.6000000000000001,
+     "on": {
+      "near": [
+       1.3,
+       2.3
+      ],
+      "z": -1.1
+     },
+     "world_az": true,
+     "cam": "hold",
+     "name": "S24",
+     "ko": "두루 전체 · 젖은 강아지처럼 부르르",
+     "why": "흙이 날아가고 꿀색 등딱지가 나온다",
+     "face_y": 0.5,
+     "az": -70,
+     "el": 7,
+     "size": 0.3229
+    },
+    {
+     "at": 1.6500000000000001,
+     "on": {
+      "near": [
+       1.8,
+       1.65
+      ],
+      "z": -1.0
+     },
+     "world_az": true,
+     "cam": "zoom_in",
+     "name": "S25",
+     "ko": "두루 앞 옆 45도에서 · 셋이 함께 웃는다",
+     "why": "우리 바위가 두루였다!",
+     "face_y": 0.5,
+     "az": -56,
+     "el": 21,
+     "size": 0.321,
+     "to_size": 0.3285
+    }
+   ]
+  },
+  {
+   "text": "\"Oops. Sorry we jumped on you.\" \"That's okay. Hop on!\"",
+   "set": "kids_hill_rock",
+   "life": [
+    0,
+    0
+   ],
+   "ground": "hill",
+   "place": {},
+   "rock": {
+    "act": "wake",
+    "near": {
+     "sori": [
+      4.7,
+      4.1,
+      -5
+     ],
+     "pado": [
+      7.05,
+      -1.9,
+      25
+     ]
+    },
+    "drum_out": [
+     [
+      2.094,
+      99
+     ]
+    ]
+   },
+   "do": [
+    {
+     "who": "sori",
+     "do": "face",
+     "face": "worried_talk",
+     "at": 0.0
+    },
+    {
+     "who": "sori",
+     "do": "face",
+     "face": "concern",
+     "at": 1.98
+    },
+    {
+     "who": "pado",
+     "do": "face",
+     "face": "concern",
+     "at": 0
+    },
+    {
+     "who": "sori",
+     "do": "face",
+     "face": "happy",
+     "at": 2.1439999999999997
+    },
+    {
+     "who": "pado",
+     "do": "face",
+     "face": "happy",
+     "at": 2.094
+    },
+    {
+     "who": "sori",
+     "do": "hide",
+     "at": 2.094
+    },
+    {
+     "who": "pado",
+     "do": "hide",
+     "at": 2.094
+    },
+    {
+     "who": "duru",
+     "do": "look_at",
+     "target": "camera",
+     "at": -0.05,
+     "head": 0.7,
+     "until": 5.84
+    },
+    {
+     "who": "pado",
+     "do": "look_at",
+     "target": "duru",
+     "at": -0.05,
+     "until": 5.84
+    },
+    {
+     "who": "sori",
+     "do": "look_at",
+     "target": {
+      "near": [
+       3.4,
+       9.0
+      ]
+     },
+     "at": -0.05,
+     "head": 0.5,
+     "body": 0.0,
+     "until": 5.84
+    },
+    {
+     "who": "sori",
+     "do": "curve",
+     "at": -0.05,
+     "ch": {
+      "head.nod": [
+       [
+        0,
+        -7
+       ],
+       [
+        4.889,
+        -7
+       ]
+      ]
+     }
+    },
+    {
+     "who": "sori",
+     "do": "hands_together",
+     "at": 0.0,
+     "z": 1.1
+    },
+    {
+     "who": "sori",
+     "do": "curve",
+     "at": -0.05,
+     "ch": {
+      "torso.pitch": [
+       [
+        0,
+        0
+       ],
+       [
+        0.65,
+        0
+       ],
+       [
+        0.98,
+        9
+       ],
+       [
+        1.45,
+        9
+       ],
+       [
+        1.85,
+        0
+       ]
+      ]
+     }
+    },
+    {
+     "who": "pado",
+     "do": "curve",
+     "at": -0.05,
+     "ch": {
+      "torso.pitch": [
+       [
+        0,
+        0
+       ],
+       [
+        0.77,
+        0
+       ],
+       [
+        1.1,
+        9
+       ],
+       [
+        1.57,
+        9
+       ],
+       [
+        1.97,
+        0
+       ]
+      ]
+     }
+    },
+    {
+     "who": "pado",
+     "do": "eyes_open",
+     "at": 0,
+     "until": 5.838999999999999
+    },
+    {
+     "who": "sori",
+     "do": "eyes_open",
+     "at": 0,
+     "until": 5.838999999999999
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": {
+      "near": [
+       5.5,
+       4.1
+      ],
+      "z": -1.1
+     },
+     "world_az": true,
+     "cam": "zoom_in",
+     "name": "S26",
+     "ko": "소리의 앞 옆 · 고개 숙여 사과한다",
+     "why": "진짜 미안한 얼굴",
+     "face_y": 0.5,
+     "az": -109,
+     "el": 4,
+     "size": 0.5947,
+     "to_size": 0.6348
+    },
+    {
+     "at": 2.094,
+     "on": "duru",
+     "world_az": true,
+     "cam": "hold",
+     "name": "S27",
+     "ko": "두루 가까이 · 다정한 눈",
+     "why": "괜찮아, 하고 웃는 두루",
+     "az": -84,
+     "size": 0.7,
+     "height": "chest"
+    }
+   ],
+   "not_shown": {
+    "jumped": "Sori says sorry for the jumps of lines 1 and 3"
+   }
+  },
+  {
+   "text": "Now Duru carries the band!",
+   "set": "kids_hill_rock",
+   "life": [
+    0,
+    0
+   ],
+   "ground": "hill",
+   "place": {},
+   "rock": {
+    "act": "band",
+    "riders": {
+     "sori": {
+      "arms": "drum",
+      "drop": [
+       0.22,
+       1.2
+      ]
+     },
+     "pado": {
+      "arms": "drum",
+      "drop": [
+       0.32,
+       1.2
+      ]
+     }
+    }
+   },
+   "do": [
+    {
+     "who": "sori",
+     "do": "face",
+     "face": "joy_open",
+     "at": 0
+    },
+    {
+     "who": "pado",
+     "do": "face",
+     "face": "happy",
+     "at": 0
+    },
+    {
+     "who": "pado",
+     "do": "face",
+     "face": "joy_open",
+     "at": 0.9
+    },
+    {
+     "who": "sori",
+     "do": "face",
+     "face": "happy",
+     "at": 1.2
+    },
+    {
+     "who": "sori",
+     "do": "look_at",
+     "target": "pado",
+     "at": -0.05,
+     "until": 0.75,
+     "head": 0.4,
+     "body": 0.0
+    },
+    {
+     "who": "sori",
+     "do": "look_at",
+     "target": "camera",
+     "at": 0.8,
+     "until": 2.72
+    },
+    {
+     "who": "pado",
+     "do": "eyes_open",
+     "at": 0,
+     "until": 2.7210000000000036
+    },
+    {
+     "who": "sori",
+     "do": "eyes_open",
+     "at": 0,
+     "until": 2.7210000000000036
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": [
+      "duru",
+      "sori",
+      "pado"
+     ],
+     "world_az": true,
+     "cam": "hold",
+     "name": "S28",
+     "ko": "넓게 따라감 · 앞, 소리 쪽 조금 위에서",
+     "why": "세 얼굴과 북, 꽃길과 버섯집: 행진",
+     "az": -78,
+     "el": 13,
+     "size": 0.53,
+     "follow": true,
+     "face_y": 0.36
+    }
+   ]
+  },
+  {
+   "text": "Always look before you jump!",
+   "set": "kids_hill_rock",
+   "life": [
+    0,
+    0
+   ],
+   "ground": "hill",
+   "place": {},
+   "rock": {
+    "act": "end",
+    "near": {
+     "sori": [
+      -3.3,
+      5.2,
+      -14
+     ],
+     "pado": [
+      2.95,
+      5.2,
+      8
+     ]
+    }
+   },
+   "do": [
+    {
+     "who": "sori",
+     "do": "face",
+     "face": "happy",
+     "at": 0
+    },
+    {
+     "who": "pado",
+     "do": "face",
+     "face": "happy",
+     "at": 0
+    },
+    {
+     "who": "sori",
+     "do": "face",
+     "face": "joy_open",
+     "at": 1.1300000000000001
+    },
+    {
+     "who": "pado",
+     "do": "face",
+     "face": "joy_open",
+     "at": 1.25
+    },
+    {
+     "who": "sori",
+     "do": "look_at",
+     "target": {
+      "near": [
+       -2.3,
+       8.5
+      ]
+     },
+     "at": -0.05,
+     "until": 0.8900000000000001,
+     "head": 0.05,
+     "body": 0.0
+    },
+    {
+     "who": "pado",
+     "do": "look_at",
+     "target": "sori",
+     "at": -0.05,
+     "until": 0.8800000000000001
+    },
+    {
+     "who": "sori",
+     "do": "look_at",
+     "target": "camera",
+     "at": 0.93,
+     "until": 2.96
+    },
+    {
+     "who": "pado",
+     "do": "look_at",
+     "target": "camera",
+     "at": 0.9800000000000001,
+     "until": 2.96
+    },
+    {
+     "who": "sori",
+     "do": "curve",
+     "at": -0.05,
+     "ch": {
+      "torso.pitch": [
+       [
+        0,
+        20
+       ],
+       [
+        0.78,
+        20
+       ],
+       [
+        1.13,
+        0
+       ]
+      ],
+      "head.nod": [
+       [
+        0,
+        -16
+       ],
+       [
+        0.78,
+        -16
+       ],
+       [
+        1.13,
+        0
+       ]
+      ]
+     }
+    },
+    {
+     "who": "sori",
+     "do": "laugh",
+     "at": 1.1300000000000001,
+     "until": 2.3600000000000008,
+     "amp": 0.9
+    },
+    {
+     "who": "pado",
+     "do": "laugh",
+     "at": 1.25,
+     "until": 2.3600000000000008,
+     "amp": 0.9
+    },
+    {
+     "who": "pado",
+     "do": "eyes_open",
+     "at": 0,
+     "until": 2.960000000000001
+    },
+    {
+     "who": "sori",
+     "do": "eyes_open",
+     "at": 0,
+     "until": 2.960000000000001
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": {
+      "near": [
+       -0.4,
+       4.6
+      ],
+      "z": -1.4
+     },
+     "world_az": true,
+     "cam": "zoom_in",
+     "name": "S29",
+     "ko": "낮은 정면 · 셋이 함께",
+     "why": "마지막 웃음",
+     "face_y": 0.5,
+     "az": -101,
+     "el": 14,
+     "size": 0.3174,
+     "to_size": 0.3247
+    }
+   ],
+   "not_shown": {
+    "jump": "the advice: Sori looks at the stone and does not jump"
+   },
+   "props": [
+    {
+     "prop": "small_stone",
+     "name": "small stone",
+     "pos": {
+      "near": [
+       -2.3,
+       8.5
+      ]
+     },
+     "yaw": 20,
+     "scale": 1.35
+    },
+    {
+     "prop": "path_flowers",
+     "name": "flowers 1",
+     "pos": {
+      "near": [
+       2.0,
+       12.6
+      ]
+     },
+     "yaw": -1,
+     "scale": 1.2
+    },
+    {
+     "prop": "path_flowers",
+     "name": "flowers 2",
+     "pos": {
+      "near": [
+       -2.3,
+       11.2
+      ]
+     },
+     "yaw": -31,
+     "scale": 1.2
+    }
+   ]
+  }
+ ]
+}

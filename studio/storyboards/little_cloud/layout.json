@@ -1,0 +1,2150 @@
+{
+ "film": "little_cloud",
+ "what": "block layouts of all shots, % of the picture from the top / left; a face is counted without ears; place = studs from the hilltop (180, -14)",
+ "shots": [
+  {
+   "shot": "1",
+   "line": "Narrator: Plop!",
+   "group": "A",
+   "picture_height": 9.4,
+   "camera": {
+    "dist": 17.54,
+    "az": -15,
+    "el": 0,
+    "fov": 30,
+    "tx": 3.2,
+    "ty": 3.6,
+    "tz": 2.07,
+    "height": 2.1
+   },
+   "friends": {
+    "pipo": {
+     "face": "in",
+     "face_seen": 100.0,
+     "size": 0.503,
+     "head_top": 29.7,
+     "chin": 59.3,
+     "feet": 80.0,
+     "left": 26.7,
+     "right": 73.3,
+     "left_with_ears": 26.8,
+     "right_with_ears": 73.2,
+     "place": [
+      3.2,
+      3.6
+     ],
+     "grass": -0.8
+    }
+   },
+   "caption": {
+    "word": "plop",
+    "top": 73.2,
+    "bottom": 78.1,
+    "left": 41.1,
+    "right": 58.9
+   },
+   "left_out": [
+    "bomi",
+    "miso",
+    "tali"
+   ],
+   "little_cloud": {
+    "kind": "cover",
+    "top": 29.1,
+    "bottom": 75.7
+   }
+  },
+  {
+   "shot": "2",
+   "line": "Tali: Pipo! That's a cloud!",
+   "group": "A",
+   "picture_height": 15.5,
+   "camera": {
+    "dist": 28.92,
+    "az": 12,
+    "el": 2,
+    "fov": 30,
+    "tx": 0.56,
+    "ty": 3.04,
+    "tz": 3.93,
+    "height": 4.9
+   },
+   "friends": {
+    "pipo": {
+     "face": "in",
+     "face_seen": 100.0,
+     "size": 0.303,
+     "head_top": 49.7,
+     "chin": 67.6,
+     "feet": 80.0,
+     "left": 5.0,
+     "right": 33.2,
+     "left_with_ears": 5.0,
+     "right_with_ears": 33.2,
+     "place": [
+      3.2,
+      3.6
+     ],
+     "grass": -0.8
+    },
+    "bomi": {
+     "face": "in",
+     "face_seen": 92.7,
+     "size": 0.283,
+     "head_top": 42.7,
+     "chin": 56.6,
+     "feet": 71.0,
+     "left": 31.5,
+     "right": 59.4,
+     "left_with_ears": 19.9,
+     "right_with_ears": 71.0,
+     "place": [
+      2.2,
+      -2.4
+     ],
+     "grass": -0.2
+    },
+    "tali": {
+     "face": "in",
+     "face_seen": 100.0,
+     "size": 0.372,
+     "head_top": 39.4,
+     "chin": 62.0,
+     "feet": 76.6,
+     "left": 67.2,
+     "right": 92.3,
+     "left_with_ears": 61.6,
+     "right_with_ears": 97.9,
+     "place": [
+      -1.8,
+      1.0
+     ],
+     "grass": -0.5
+    },
+    "miso": {
+     "face": "out",
+     "face_seen": 100.0,
+     "size": 0.332,
+     "head_top": 50.1,
+     "chin": 68.6,
+     "feet": 83.3,
+     "left": 100.7,
+     "right": 131.8,
+     "left_with_ears": 100.7,
+     "right_with_ears": 131.8,
+     "place": [
+      -5.1,
+      1.8
+     ],
+     "grass": -1.3
+    }
+   },
+   "caption": {
+    "word": "cloud",
+    "top": 73.2,
+    "bottom": 77.0,
+    "left": 38.7,
+    "right": 61.3
+   },
+   "little_cloud": {
+    "kind": "sit",
+    "top": 45.0,
+    "bottom": 55.4
+   }
+  },
+  {
+   "shot": "3",
+   "line": "Pipo: Oh... is that...",
+   "group": "A",
+   "picture_height": 8.6,
+   "camera": {
+    "dist": 16.05,
+    "az": -20,
+    "el": -10,
+    "fov": 30,
+    "tx": 3.43,
+    "ty": 3.51,
+    "tz": 2.61,
+    "height": -0.2
+   },
+   "friends": {
+    "pipo": {
+     "face": "in",
+     "face_seen": 100.0,
+     "size": 0.554,
+     "head_top": 34.6,
+     "chin": 66.5,
+     "feet": 90.0,
+     "left": 29.7,
+     "right": 80.7,
+     "left_with_ears": 29.7,
+     "right_with_ears": 80.7,
+     "place": [
+      3.2,
+      3.6
+     ],
+     "grass": -0.8
+    },
+    "miso": {
+     "face": "out",
+     "face_seen": 100.0,
+     "size": 0.479,
+     "head_top": 45.6,
+     "chin": 71.7,
+     "feet": 93.5,
+     "left": 148.5,
+     "right": 192.7,
+     "left_with_ears": 148.5,
+     "right_with_ears": 192.7,
+     "place": [
+      -5.1,
+      1.8
+     ],
+     "grass": -1.3
+    }
+   },
+   "caption": {
+    "word": "that",
+    "top": 73.2,
+    "bottom": 77.0,
+    "left": 41.0,
+    "right": 59.0
+   },
+   "left_out": [
+    "bomi",
+    "tali"
+   ],
+   "little_cloud": {
+    "kind": "sit",
+    "top": 26.3,
+    "bottom": 44.3
+   }
+  },
+  {
+   "shot": "4",
+   "line": "Tali: That's SO high!",
+   "group": "A",
+   "picture_height": 26.0,
+   "camera": {
+    "dist": 31.38,
+    "az": -38,
+    "el": -9,
+    "fov": 45,
+    "tx": 2.31,
+    "ty": 4.3,
+    "tz": 6.73,
+    "height": 1.8
+   },
+   "friends": {
+    "bomi": {
+     "face": "in",
+     "face_seen": 92.7,
+     "size": 0.178,
+     "head_top": 58.1,
+     "chin": 66.8,
+     "feet": 76.0,
+     "left": 17.5,
+     "right": 34.7,
+     "left_with_ears": 10.3,
+     "right_with_ears": 41.9,
+     "place": [
+      2.2,
+      -2.4
+     ],
+     "grass": -0.2
+    },
+    "pipo": {
+     "face": "in",
+     "face_seen": 100.0,
+     "size": 0.189,
+     "head_top": 60.6,
+     "chin": 71.6,
+     "feet": 79.5,
+     "left": 33.5,
+     "right": 50.7,
+     "left_with_ears": 33.5,
+     "right_with_ears": 50.7,
+     "place": [
+      3.2,
+      3.6
+     ],
+     "grass": -0.8
+    },
+    "tali": {
+     "face": "in",
+     "face_seen": 95.1,
+     "size": 0.207,
+     "head_top": 56.4,
+     "chin": 68.8,
+     "feet": 77.1,
+     "left": 50.4,
+     "right": 64.1,
+     "left_with_ears": 47.3,
+     "right_with_ears": 67.2,
+     "place": [
+      -1.8,
+      1.0
+     ],
+     "grass": -0.5
+    },
+    "miso": {
+     "face": "in",
+     "face_seen": 100.0,
+     "size": 0.172,
+     "head_top": 62.3,
+     "chin": 71.7,
+     "feet": 79.5,
+     "left": 67.0,
+     "right": 82.7,
+     "left_with_ears": 67.0,
+     "right_with_ears": 82.7,
+     "place": [
+      -5.1,
+      1.8
+     ],
+     "grass": -1.3
+    }
+   },
+   "caption": {
+    "word": "so",
+    "top": 74.4,
+    "bottom": 77.0,
+    "left": 45.4,
+    "right": 54.6
+   },
+   "little_cloud": {
+    "kind": "sit",
+    "top": 57.8,
+    "bottom": 64.0
+   },
+   "big_clouds_lower_edge": 22.8,
+   "gap_percent": 35.0
+  },
+  {
+   "shot": "5",
+   "line": "Bomi: Um... can we blow you home?",
+   "group": "A",
+   "picture_height": 14.0,
+   "camera": {
+    "dist": 26.12,
+    "az": 22,
+    "el": 2,
+    "fov": 30,
+    "tx": 0.67,
+    "ty": 2.58,
+    "tz": 3.48,
+    "height": 4.4
+   },
+   "friends": {
+    "pipo": {
+     "face": "in",
+     "face_seen": 100.0,
+     "size": 0.336,
+     "head_top": 46.4,
+     "chin": 66.2,
+     "feet": 80.0,
+     "left": -0.1,
+     "right": 31.1,
+     "left_with_ears": -0.1,
+     "right_with_ears": 31.0,
+     "place": [
+      3.2,
+      3.6
+     ],
+     "grass": -0.8
+    },
+    "bomi": {
+     "face": "in",
+     "face_seen": 100.0,
+     "size": 0.313,
+     "head_top": 39.3,
+     "chin": 54.7,
+     "feet": 70.6,
+     "left": 39.4,
+     "right": 70.1,
+     "left_with_ears": 26.5,
+     "right_with_ears": 83.1,
+     "place": [
+      2.2,
+      -2.4
+     ],
+     "grass": -0.2
+    },
+    "tali": {
+     "face": "in",
+     "face_seen": 100.0,
+     "size": 0.425,
+     "head_top": 35.0,
+     "chin": 60.8,
+     "feet": 77.4,
+     "left": 71.6,
+     "right": 100.2,
+     "left_with_ears": 65.2,
+     "right_with_ears": 106.6,
+     "place": [
+      -1.8,
+      1.0
+     ],
+     "grass": -0.5
+    }
+   },
+   "caption": {
+    "word": "home",
+    "top": 73.2,
+    "bottom": 77.0,
+    "left": 38.9,
+    "right": 61.1
+   },
+   "left_out": [
+    "miso"
+   ],
+   "little_cloud": {
+    "kind": "sit",
+    "top": 41.2,
+    "bottom": 52.7
+   }
+  },
+  {
+   "shot": "6",
+   "line": "Narrator: Up, up, up... plop!",
+   "group": "B",
+   "picture_height": 23.5,
+   "camera": {
+    "dist": 43.85,
+    "az": 60,
+    "el": -3,
+    "fov": 30,
+    "tx": -2.93,
+    "ty": 1.11,
+    "tz": 5.53,
+    "height": 3.2
+   },
+   "friends": {
+    "pipo": {
+     "face": "in",
+     "face_seen": 100.0,
+     "size": 0.179,
+     "head_top": 57.7,
+     "chin": 68.2,
+     "feet": 75.6,
+     "left": 5.2,
+     "right": 21.7,
+     "left_with_ears": 5.2,
+     "right_with_ears": 21.7,
+     "place": [
+      4.9,
+      2.9
+     ],
+     "grass": -0.9
+    },
+    "bomi": {
+     "face": "in",
+     "face_seen": 90.2,
+     "size": 0.208,
+     "head_top": 51.9,
+     "chin": 62.1,
+     "feet": 72.7,
+     "left": 29.2,
+     "right": 49.5,
+     "left_with_ears": 20.7,
+     "right_with_ears": 58.0,
+     "place": [
+      1.0,
+      0.6
+     ],
+     "grass": -0.0
+    },
+    "miso": {
+     "face": "in",
+     "face_seen": 100.0,
+     "size": 0.212,
+     "head_top": 53.2,
+     "chin": 64.9,
+     "feet": 74.4,
+     "left": 48.0,
+     "right": 67.6,
+     "left_with_ears": 48.0,
+     "right_with_ears": 67.6,
+     "place": [
+      -1.6,
+      -0.9
+     ],
+     "grass": -0.3
+    },
+    "tali": {
+     "face": "in",
+     "face_seen": 100.0,
+     "size": 0.261,
+     "head_top": 53.9,
+     "chin": 69.7,
+     "feet": 80.0,
+     "left": 77.3,
+     "right": 94.8,
+     "left_with_ears": 73.4,
+     "right_with_ears": 98.7,
+     "place": [
+      -5.3,
+      -3.0
+     ],
+     "grass": -1.5
+    }
+   },
+   "caption": {
+    "word": "up",
+    "top": 74.5,
+    "bottom": 78.1,
+    "left": 45.0,
+    "right": 55.0
+   },
+   "little_cloud": {
+    "kind": "normal",
+    "top": 27.5,
+    "bottom": 34.8,
+    "top at 7.5 studs": 43.0,
+    "top at 9.5 studs": 35.2
+   },
+   "big_clouds_lower_edge": 7.7,
+   "gap_percent": 19.8
+  },
+  {
+   "shot": "7",
+   "line": "Miso: Nice hat, Bomi. / Bomi: Oh... thank you.",
+   "group": "B",
+   "picture_height": 14.0,
+   "camera": {
+    "dist": 26.12,
+    "az": 35,
+    "el": 2,
+    "fov": 30,
+    "tx": -0.94,
+    "ty": -0.44,
+    "tz": 3.88,
+    "height": 4.8
+   },
+   "friends": {
+    "pipo": {
+     "face": "out",
+     "face_seen": 100.0,
+     "size": 0.328,
+     "head_top": 50.5,
+     "chin": 69.8,
+     "feet": 83.3,
+     "left": -48.2,
+     "right": -17.8,
+     "left_with_ears": -48.2,
+     "right_with_ears": -17.8,
+     "place": [
+      4.9,
+      2.9
+     ],
+     "grass": -0.9
+    },
+    "bomi": {
+     "face": "in",
+     "face_seen": 100.0,
+     "size": 0.371,
+     "head_top": 40.5,
+     "chin": 58.7,
+     "feet": 77.5,
+     "left": 4.2,
+     "right": 40.7,
+     "left_with_ears": -11.1,
+     "right_with_ears": 56.0,
+     "place": [
+      1.0,
+      0.6
+     ],
+     "grass": -0.0
+    },
+    "miso": {
+     "face": "in",
+     "face_seen": 100.0,
+     "size": 0.369,
+     "head_top": 43.1,
+     "chin": 63.7,
+     "feet": 80.0,
+     "left": 42.9,
+     "right": 77.4,
+     "left_with_ears": 42.9,
+     "right_with_ears": 77.4,
+     "place": [
+      -1.6,
+      -0.9
+     ],
+     "grass": -0.3
+    },
+    "tali": {
+     "face": "out",
+     "face_seen": 100.0,
+     "size": 0.438,
+     "head_top": 44.8,
+     "chin": 71.5,
+     "feet": 88.7,
+     "left": 100.0,
+     "right": 129.6,
+     "left_with_ears": 93.4,
+     "right_with_ears": 136.2,
+     "place": [
+      -5.3,
+      -3.0
+     ],
+     "grass": -1.5
+    }
+   },
+   "caption": {
+    "word": "hat",
+    "top": 73.2,
+    "bottom": 77.0,
+    "left": 43.0,
+    "right": 57.0
+   },
+   "little_cloud": {
+    "kind": "hat",
+    "top": 34.1,
+    "bottom": 43.4
+   }
+  },
+  {
+   "shot": "8",
+   "line": "Tali: My turn!",
+   "group": "B",
+   "picture_height": 10.0,
+   "camera": {
+    "dist": 18.66,
+    "az": 20,
+    "el": -10,
+    "fov": 30,
+    "tx": -5.3,
+    "ty": -3.0,
+    "tz": 1.49,
+    "height": -1.8
+   },
+   "friends": {
+    "pipo": {
+     "face": "out",
+     "face_seen": 100.0,
+     "size": 0.522,
+     "head_top": 21.2,
+     "chin": 51.3,
+     "feet": 73.4,
+     "left": -204.2,
+     "right": -155.5,
+     "left_with_ears": -204.2,
+     "right_with_ears": -155.5,
+     "place": [
+      4.9,
+      2.9
+     ],
+     "grass": -0.9
+    },
+    "bomi": {
+     "face": "out",
+     "face_seen": 100.0,
+     "size": 0.542,
+     "head_top": 9.9,
+     "chin": 35.8,
+     "feet": 64.0,
+     "left": -109.6,
+     "right": -55.8,
+     "left_with_ears": -132.2,
+     "right_with_ears": -33.2,
+     "place": [
+      1.0,
+      0.6
+     ],
+     "grass": -0.0
+    },
+    "miso": {
+     "face": "out",
+     "face_seen": 100.0,
+     "size": 0.523,
+     "head_top": 15.5,
+     "chin": 43.8,
+     "feet": 67.8,
+     "left": -50.9,
+     "right": -1.5,
+     "left_with_ears": -50.9,
+     "right_with_ears": -1.5,
+     "place": [
+      -1.6,
+      -0.9
+     ],
+     "grass": -0.3
+    },
+    "tali": {
+     "face": "in",
+     "face_seen": 100.0,
+     "size": 0.599,
+     "head_top": 20.1,
+     "chin": 55.6,
+     "feet": 80.0,
+     "left": 29.6,
+     "right": 70.4,
+     "left_with_ears": 20.5,
+     "right_with_ears": 79.5,
+     "place": [
+      -5.3,
+      -3.0
+     ],
+     "grass": -1.5
+    }
+   },
+   "caption": {
+    "word": "turn",
+    "top": 73.6,
+    "bottom": 77.0,
+    "left": 40.9,
+    "right": 59.1
+   },
+   "little_cloud": {
+    "kind": "normal",
+    "top": 2.2,
+    "bottom": 20.4
+   }
+  },
+  {
+   "shot": "9",
+   "line": "Tali: Look! I'm a grandpa!",
+   "group": "B",
+   "picture_height": 10.0,
+   "camera": {
+    "dist": 18.66,
+    "az": 35,
+    "el": 0,
+    "fov": 30,
+    "tx": -5.38,
+    "ty": -3.06,
+    "tz": 1.53,
+    "height": 1.5
+   },
+   "friends": {
+    "pipo": {
+     "face": "out",
+     "face_seen": 100.0,
+     "size": 0.449,
+     "head_top": 28.5,
+     "chin": 54.9,
+     "feet": 73.4,
+     "left": -170.3,
+     "right": -128.9,
+     "left_with_ears": -170.3,
+     "right_with_ears": -128.9,
+     "place": [
+      4.9,
+      2.9
+     ],
+     "grass": -0.9
+    },
+    "bomi": {
+     "face": "out",
+     "face_seen": 100.0,
+     "size": 0.508,
+     "head_top": 14.3,
+     "chin": 39.3,
+     "feet": 65.1,
+     "left": -100.6,
+     "right": -50.9,
+     "left_with_ears": -121.6,
+     "right_with_ears": -29.9,
+     "place": [
+      1.0,
+      0.6
+     ],
+     "grass": -0.0
+    },
+    "miso": {
+     "face": "out",
+     "face_seen": 100.0,
+     "size": 0.508,
+     "head_top": 17.5,
+     "chin": 45.7,
+     "feet": 68.3,
+     "left": -49.1,
+     "right": -1.8,
+     "left_with_ears": -49.1,
+     "right_with_ears": -1.8,
+     "place": [
+      -1.6,
+      -0.9
+     ],
+     "grass": -0.3
+    },
+    "tali": {
+     "face": "in",
+     "face_seen": 100.0,
+     "size": 0.608,
+     "head_top": 19.2,
+     "chin": 56.0,
+     "feet": 80.0,
+     "left": 27.8,
+     "right": 68.7,
+     "left_with_ears": 18.6,
+     "right_with_ears": 77.8,
+     "place": [
+      -5.3,
+      -3.0
+     ],
+     "grass": -1.5
+    }
+   },
+   "caption": {
+    "word": "grandpa",
+    "top": 73.2,
+    "bottom": 78.1,
+    "left": 33.1,
+    "right": 66.9
+   },
+   "little_cloud": {
+    "kind": "beard",
+    "top": 42.6,
+    "bottom": 57.4
+   }
+  },
+  {
+   "shot": "10",
+   "line": "Pipo: Hi, Grandpa Tali!",
+   "group": "B",
+   "picture_height": 15.0,
+   "camera": {
+    "dist": 27.99,
+    "az": 35,
+    "el": 2,
+    "fov": 30,
+    "tx": 3.26,
+    "ty": 1.75,
+    "tz": 3.59,
+    "height": 4.6
+   },
+   "friends": {
+    "pipo": {
+     "face": "in",
+     "face_seen": 100.0,
+     "size": 0.313,
+     "head_top": 48.7,
+     "chin": 67.1,
+     "feet": 80.0,
+     "left": 11.8,
+     "right": 40.9,
+     "left_with_ears": 11.8,
+     "right_with_ears": 40.9,
+     "place": [
+      4.9,
+      2.9
+     ],
+     "grass": -0.9
+    },
+    "bomi": {
+     "face": "in",
+     "face_seen": 100.0,
+     "size": 0.354,
+     "head_top": 39.0,
+     "chin": 56.5,
+     "feet": 74.5,
+     "left": 62.8,
+     "right": 97.6,
+     "left_with_ears": 48.1,
+     "right_with_ears": 112.2,
+     "place": [
+      1.0,
+      0.6
+     ],
+     "grass": -0.0
+    },
+    "miso": {
+     "face": "out",
+     "face_seen": 100.0,
+     "size": 0.352,
+     "head_top": 41.5,
+     "chin": 61.2,
+     "feet": 76.8,
+     "left": 100.2,
+     "right": 133.1,
+     "left_with_ears": 100.2,
+     "right_with_ears": 133.1,
+     "place": [
+      -1.6,
+      -0.9
+     ],
+     "grass": -0.3
+    },
+    "tali": {
+     "face": "out",
+     "face_seen": 100.0,
+     "size": 0.418,
+     "head_top": 43.2,
+     "chin": 68.6,
+     "feet": 85.0,
+     "left": 155.4,
+     "right": 183.6,
+     "left_with_ears": 149.1,
+     "right_with_ears": 190.0,
+     "place": [
+      -5.3,
+      -3.0
+     ],
+     "grass": -1.5
+    }
+   },
+   "caption": {
+    "word": "grandpa",
+    "top": 73.2,
+    "bottom": 78.1,
+    "left": 33.1,
+    "right": 66.9
+   }
+  },
+  {
+   "shot": "11",
+   "line": "Miso: Easy.",
+   "group": "C",
+   "picture_height": 15.0,
+   "camera": {
+    "dist": 27.99,
+    "az": 15,
+    "el": 45,
+    "fov": 30,
+    "tx": -0.01,
+    "ty": 2.9,
+    "tz": 7.06,
+    "height": 26.9
+   },
+   "friends": {
+    "bomi": {
+     "face": "in",
+     "face_seen": 100.0,
+     "size": 0.2,
+     "head_top": 38.7,
+     "chin": 49.1,
+     "feet": 58.7,
+     "left": 4.8,
+     "right": 33.0,
+     "left_with_ears": -7.1,
+     "right_with_ears": 44.8,
+     "place": [
+      4.4,
+      -1.2
+     ],
+     "grass": -0.5
+    },
+    "miso": {
+     "face": "in",
+     "face_seen": 100.0,
+     "size": 0.194,
+     "head_top": 60.6,
+     "chin": 71.9,
+     "feet": 80.0,
+     "left": 39.7,
+     "right": 68.9,
+     "left_with_ears": 39.7,
+     "right_with_ears": 68.9,
+     "place": [
+      -0.4,
+      2.8
+     ],
+     "grass": -0.5
+    },
+    "tali": {
+     "face": "in",
+     "face_seen": 100.0,
+     "size": 0.233,
+     "head_top": 41.6,
+     "chin": 56.4,
+     "feet": 64.9,
+     "left": 75.8,
+     "right": 98.5,
+     "left_with_ears": 70.7,
+     "right_with_ears": 103.6,
+     "place": [
+      -2.7,
+      -1.6
+     ],
+     "grass": -0.7
+    }
+   },
+   "caption": {
+    "word": "easy",
+    "top": 74.3,
+    "bottom": 78.3,
+    "left": 40.5,
+    "right": 59.5
+   },
+   "left_out": [
+    "pipo"
+   ],
+   "little_cloud": {
+    "kind": "beard",
+    "top": 55.2,
+    "bottom": 60.5
+   }
+  },
+  {
+   "shot": "12",
+   "line": "Miso: It's raining. Only on me.",
+   "group": "C",
+   "picture_height": 18.0,
+   "camera": {
+    "dist": 33.59,
+    "az": 22,
+    "el": 2,
+    "fov": 30,
+    "tx": -0.49,
+    "ty": 2.76,
+    "tz": 4.91,
+    "height": 6.1
+   },
+   "friends": {
+    "bomi": {
+     "face": "in",
+     "face_seen": 95.1,
+     "size": 0.25,
+     "head_top": 49.6,
+     "chin": 62.0,
+     "feet": 74.6,
+     "left": 11.8,
+     "right": 36.4,
+     "left_with_ears": 1.5,
+     "right_with_ears": 46.7,
+     "place": [
+      4.4,
+      -1.2
+     ],
+     "grass": -0.5
+    },
+    "miso": {
+     "face": "in",
+     "face_seen": 100.0,
+     "size": 0.287,
+     "head_top": 51.3,
+     "chin": 67.3,
+     "feet": 80.0,
+     "left": 35.6,
+     "right": 62.4,
+     "left_with_ears": 35.6,
+     "right_with_ears": 62.4,
+     "place": [
+      -0.4,
+      2.8
+     ],
+     "grass": -0.5
+    },
+    "tali": {
+     "face": "in",
+     "face_seen": 100.0,
+     "size": 0.307,
+     "head_top": 46.8,
+     "chin": 65.4,
+     "feet": 77.5,
+     "left": 72.8,
+     "right": 93.5,
+     "left_with_ears": 68.1,
+     "right_with_ears": 98.1,
+     "place": [
+      -2.7,
+      -1.6
+     ],
+     "grass": -0.7
+    }
+   },
+   "caption": {
+    "word": "me",
+    "top": 74.4,
+    "bottom": 77.0,
+    "left": 44.0,
+    "right": 56.0
+   },
+   "left_out": [
+    "pipo"
+   ],
+   "little_cloud": {
+    "kind": "normal",
+    "top": 32.2,
+    "bottom": 42.8
+   }
+  },
+  {
+   "shot": "13",
+   "line": "Miso: Too high, huh?",
+   "group": "C",
+   "picture_height": 10.2,
+   "camera": {
+    "dist": 19.03,
+    "az": -30,
+    "el": 0,
+    "fov": 30,
+    "tx": -0.4,
+    "ty": 2.8,
+    "tz": 3.56,
+    "height": 3.6
+   },
+   "friends": {
+    "bomi": {
+     "face": "out",
+     "face_seen": 100.0,
+     "size": 0.489,
+     "head_top": 38.5,
+     "chin": 62.6,
+     "feet": 87.4,
+     "left": -75.6,
+     "right": -27.7,
+     "left_with_ears": -95.7,
+     "right_with_ears": -7.6,
+     "place": [
+      4.4,
+      -1.2
+     ],
+     "grass": -0.5
+    },
+    "miso": {
+     "face": "in",
+     "face_seen": 100.0,
+     "size": 0.509,
+     "head_top": 39.1,
+     "chin": 67.4,
+     "feet": 90.0,
+     "left": 26.3,
+     "right": 73.7,
+     "left_with_ears": 26.3,
+     "right_with_ears": 73.7,
+     "place": [
+      -0.4,
+      2.8
+     ],
+     "grass": -0.5
+    }
+   },
+   "caption": {
+    "word": "high",
+    "top": 73.2,
+    "bottom": 78.1,
+    "left": 41.3,
+    "right": 58.7
+   },
+   "left_out": [
+    "tali",
+    "pipo"
+   ],
+   "little_cloud": {
+    "kind": "normal",
+    "top": 5.5,
+    "bottom": 24.1
+   }
+  },
+  {
+   "shot": "14",
+   "line": "Tali: Pipo?",
+   "group": "C",
+   "picture_height": 18.0,
+   "camera": {
+    "dist": 33.59,
+    "az": 8,
+    "el": 2,
+    "fov": 30,
+    "tx": 0.36,
+    "ty": 2.91,
+    "tz": 4.91,
+    "height": 6.1
+   },
+   "friends": {
+    "bomi": {
+     "face": "in",
+     "face_seen": 100.0,
+     "size": 0.256,
+     "head_top": 49.8,
+     "chin": 62.4,
+     "feet": 75.4,
+     "left": 7.7,
+     "right": 32.8,
+     "left_with_ears": -2.9,
+     "right_with_ears": 43.4,
+     "place": [
+      4.4,
+      -1.2
+     ],
+     "grass": -0.5
+    },
+    "miso": {
+     "face": "in",
+     "face_seen": 100.0,
+     "size": 0.287,
+     "head_top": 51.3,
+     "chin": 67.3,
+     "feet": 80.0,
+     "left": 44.1,
+     "right": 71.0,
+     "left_with_ears": 44.1,
+     "right_with_ears": 71.0,
+     "place": [
+      -0.4,
+      2.8
+     ],
+     "grass": -0.5
+    },
+    "tali": {
+     "face": "in",
+     "face_seen": 100.0,
+     "size": 0.3,
+     "head_top": 46.7,
+     "chin": 65.0,
+     "feet": 76.8,
+     "left": 72.0,
+     "right": 92.3,
+     "left_with_ears": 67.5,
+     "right_with_ears": 96.8,
+     "place": [
+      -2.7,
+      -1.6
+     ],
+     "grass": -0.7
+    }
+   },
+   "caption": {
+    "word": "pipo",
+    "top": 73.2,
+    "bottom": 78.1,
+    "left": 41.4,
+    "right": 58.6
+   },
+   "left_out": [
+    "pipo"
+   ],
+   "little_cloud": {
+    "kind": "normal",
+    "top": 32.2,
+    "bottom": 42.8
+   }
+  },
+  {
+   "shot": "15",
+   "line": "Pipo: My puff is too little.",
+   "group": "C",
+   "picture_height": 9.0,
+   "camera": {
+    "dist": 16.79,
+    "az": -20,
+    "el": 0,
+    "fov": 30,
+    "tx": 3.36,
+    "ty": 4.94,
+    "tz": 1.48,
+    "height": 1.5
+   },
+   "friends": {
+    "pipo": {
+     "face": "in",
+     "face_seen": 100.0,
+     "size": 0.526,
+     "head_top": 27.4,
+     "chin": 58.4,
+     "feet": 80.0,
+     "left": 6.0,
+     "right": 54.5,
+     "left_with_ears": 6.0,
+     "right_with_ears": 54.5,
+     "place": [
+      4.3,
+      4.6
+     ],
+     "grass": -1.2
+    }
+   },
+   "caption": {
+    "word": "little",
+    "top": 73.2,
+    "bottom": 77.1,
+    "left": 40.3,
+    "right": 59.7
+   },
+   "left_out": [
+    "bomi",
+    "miso",
+    "tali"
+   ]
+  },
+  {
+   "shot": "16",
+   "line": "Bomi: Maybe... all together?",
+   "group": "C",
+   "picture_height": 18.0,
+   "camera": {
+    "dist": 33.59,
+    "az": 15,
+    "el": 2,
+    "fov": 30,
+    "tx": -0.23,
+    "ty": 2.85,
+    "tz": 4.91,
+    "height": 6.1
+   },
+   "friends": {
+    "bomi": {
+     "face": "in",
+     "face_seen": 100.0,
+     "size": 0.253,
+     "head_top": 49.7,
+     "chin": 62.2,
+     "feet": 75.0,
+     "left": 8.3,
+     "right": 33.1,
+     "left_with_ears": -2.2,
+     "right_with_ears": 43.5,
+     "place": [
+      4.4,
+      -1.2
+     ],
+     "grass": -0.5
+    },
+    "miso": {
+     "face": "in",
+     "face_seen": 100.0,
+     "size": 0.287,
+     "head_top": 51.3,
+     "chin": 67.3,
+     "feet": 80.0,
+     "left": 38.4,
+     "right": 65.2,
+     "left_with_ears": 38.4,
+     "right_with_ears": 65.2,
+     "place": [
+      -0.4,
+      2.8
+     ],
+     "grass": -0.5
+    },
+    "tali": {
+     "face": "in",
+     "face_seen": 100.0,
+     "size": 0.303,
+     "head_top": 46.8,
+     "chin": 65.2,
+     "feet": 77.1,
+     "left": 71.2,
+     "right": 91.7,
+     "left_with_ears": 66.7,
+     "right_with_ears": 96.3,
+     "place": [
+      -2.7,
+      -1.6
+     ],
+     "grass": -0.7
+    }
+   },
+   "caption": {
+    "word": "together",
+    "top": 73.2,
+    "bottom": 78.1,
+    "left": 31.8,
+    "right": 68.2
+   },
+   "left_out": [
+    "pipo"
+   ],
+   "little_cloud": {
+    "kind": "normal",
+    "top": 32.2,
+    "bottom": 42.8
+   }
+  },
+  {
+   "shot": "17",
+   "line": "(three breaths, no words)",
+   "group": "D",
+   "picture_height": 23.5,
+   "camera": {
+    "dist": 43.85,
+    "az": 60,
+    "el": -3,
+    "fov": 30,
+    "tx": -2.39,
+    "ty": 1.98,
+    "tz": 6.09,
+    "height": 3.8
+   },
+   "friends": {
+    "pipo": {
+     "face": "in",
+     "face_seen": 100.0,
+     "size": 0.184,
+     "head_top": 60.9,
+     "chin": 71.7,
+     "feet": 79.3,
+     "left": 2.8,
+     "right": 19.8,
+     "left_with_ears": 2.8,
+     "right_with_ears": 19.8,
+     "place": [
+      4.3,
+      4.6
+     ],
+     "grass": -1.2
+    },
+    "tali": {
+     "face": "in",
+     "face_seen": 100.0,
+     "size": 0.261,
+     "head_top": 53.9,
+     "chin": 69.7,
+     "feet": 80.0,
+     "left": 26.2,
+     "right": 43.7,
+     "left_with_ears": 22.3,
+     "right_with_ears": 47.6,
+     "place": [
+      -1.4,
+      3.7
+     ],
+     "grass": -0.9
+    },
+    "bomi": {
+     "face": "in",
+     "face_seen": 100.0,
+     "size": 0.19,
+     "head_top": 56.8,
+     "chin": 66.2,
+     "feet": 75.9,
+     "left": 57.5,
+     "right": 76.1,
+     "left_with_ears": 49.8,
+     "right_with_ears": 83.9,
+     "place": [
+      3.4,
+      -4.4
+     ],
+     "grass": -0.7
+    },
+    "miso": {
+     "face": "in",
+     "face_seen": 100.0,
+     "size": 0.219,
+     "head_top": 58.7,
+     "chin": 70.8,
+     "feet": 80.6,
+     "left": 76.9,
+     "right": 97.2,
+     "left_with_ears": 76.9,
+     "right_with_ears": 97.2,
+     "place": [
+      -4.2,
+      -2.7
+     ],
+     "grass": -1.1
+    }
+   },
+   "little_cloud": {
+    "kind": "normal",
+    "top": 12.9,
+    "bottom": 20.3
+   },
+   "big_clouds_lower_edge": 9.8,
+   "gap_percent": 3.1
+  },
+  {
+   "shot": "18",
+   "line": "Tali: Almost...",
+   "group": "D",
+   "picture_height": 6.0,
+   "camera": {
+    "dist": 11.2,
+    "az": 20,
+    "el": 0,
+    "fov": 30,
+    "tx": -0.5,
+    "ty": -1.0,
+    "tz": 15.6,
+    "height": 15.6
+   },
+   "friends": {},
+   "caption": {
+    "word": "almost",
+    "top": 73.2,
+    "bottom": 77.0,
+    "left": 36.0,
+    "right": 64.0
+   },
+   "left_out": [
+    "pipo",
+    "bomi",
+    "miso",
+    "tali"
+   ],
+   "little_cloud": {
+    "kind": "normal",
+    "top": 48.3,
+    "bottom": 80.0
+   },
+   "big_clouds_lower_edge": 35.0,
+   "gap_percent": 13.3
+  },
+  {
+   "shot": "19",
+   "line": "Tali: ...one... tiny... puff!",
+   "group": "D",
+   "picture_height": 15.0,
+   "camera": {
+    "dist": 27.99,
+    "az": 6,
+    "el": 2,
+    "fov": 30,
+    "tx": -1.4,
+    "ty": 3.7,
+    "tz": 3.61,
+    "height": 4.6
+   },
+   "friends": {
+    "pipo": {
+     "face": "out",
+     "face_seen": 100.0,
+     "size": 0.317,
+     "head_top": 50.8,
+     "chin": 69.4,
+     "feet": 82.4,
+     "left": -33.6,
+     "right": -4.2,
+     "left_with_ears": -33.6,
+     "right_with_ears": -4.2,
+     "place": [
+      4.3,
+      4.6
+     ],
+     "grass": -1.2
+    },
+    "bomi": {
+     "face": "in",
+     "face_seen": 100.0,
+     "size": 0.268,
+     "head_top": 43.4,
+     "chin": 56.6,
+     "feet": 70.2,
+     "left": 1.2,
+     "right": 27.5,
+     "left_with_ears": -9.9,
+     "right_with_ears": 38.6,
+     "place": [
+      3.4,
+      -4.4
+     ],
+     "grass": -0.7
+    },
+    "tali": {
+     "face": "in",
+     "face_seen": 100.0,
+     "size": 0.404,
+     "head_top": 39.6,
+     "chin": 64.1,
+     "feet": 80.0,
+     "left": 36.4,
+     "right": 63.6,
+     "left_with_ears": 30.3,
+     "right_with_ears": 69.7,
+     "place": [
+      -1.4,
+      3.7
+     ],
+     "grass": -0.9
+    },
+    "miso": {
+     "face": "in",
+     "face_seen": 100.0,
+     "size": 0.283,
+     "head_top": 46.5,
+     "chin": 62.2,
+     "feet": 74.8,
+     "left": 70.4,
+     "right": 96.8,
+     "left_with_ears": 70.4,
+     "right_with_ears": 96.8,
+     "place": [
+      -4.2,
+      -2.7
+     ],
+     "grass": -1.1
+    }
+   },
+   "caption": {
+    "word": "tiny",
+    "top": 73.2,
+    "bottom": 78.3,
+    "left": 41.9,
+    "right": 58.1
+   }
+  },
+  {
+   "shot": "20",
+   "line": "Pipo: Tiny? I've got tiny!",
+   "group": "D",
+   "picture_height": 11.6,
+   "camera": {
+    "dist": 21.65,
+    "az": -15,
+    "el": 0,
+    "fov": 30,
+    "tx": 2.66,
+    "ty": 0.59,
+    "tz": 3.39,
+    "height": 3.4
+   },
+   "friends": {
+    "bomi": {
+     "face": "in",
+     "face_seen": 100.0,
+     "size": 0.374,
+     "head_top": 41.3,
+     "chin": 59.7,
+     "feet": 78.7,
+     "left": 6.4,
+     "right": 43.0,
+     "left_with_ears": -9.0,
+     "right_with_ears": 58.3,
+     "place": [
+      3.4,
+      -4.4
+     ],
+     "grass": -0.7
+    },
+    "pipo": {
+     "face": "in",
+     "face_seen": 100.0,
+     "size": 0.408,
+     "head_top": 39.2,
+     "chin": 63.2,
+     "feet": 80.0,
+     "left": 49.5,
+     "right": 87.2,
+     "left_with_ears": 49.6,
+     "right_with_ears": 87.2,
+     "place": [
+      1.5,
+      0.9
+     ],
+     "grass": -0.1
+    },
+    "miso": {
+     "face": "out",
+     "face_seen": 17.1,
+     "size": 0.364,
+     "head_top": 45.4,
+     "chin": 65.6,
+     "feet": 81.8,
+     "left": 105.1,
+     "right": 139.0,
+     "left_with_ears": 105.0,
+     "right_with_ears": 139.0,
+     "place": [
+      -4.2,
+      -2.7
+     ],
+     "grass": -1.1
+    },
+    "tali": {
+     "face": "out",
+     "face_seen": 100.0,
+     "size": 0.577,
+     "head_top": 33.1,
+     "chin": 68.0,
+     "feet": 90.7,
+     "left": 110.2,
+     "right": 149.0,
+     "left_with_ears": 101.6,
+     "right_with_ears": 157.7,
+     "place": [
+      -1.4,
+      3.7
+     ],
+     "grass": -0.9
+    }
+   },
+   "caption": {
+    "word": "tiny",
+    "top": 73.2,
+    "bottom": 78.3,
+    "left": 41.9,
+    "right": 58.1
+   }
+  },
+  {
+   "shot": "21",
+   "line": "Narrator: Up, up, up... home!",
+   "group": "D",
+   "picture_height": 6.0,
+   "camera": {
+    "dist": 11.2,
+    "az": 20,
+    "el": 0,
+    "fov": 30,
+    "tx": -0.5,
+    "ty": -1.0,
+    "tz": 15.6,
+    "height": 15.6
+   },
+   "friends": {},
+   "caption": {
+    "word": "home",
+    "top": 73.2,
+    "bottom": 77.0,
+    "left": 38.9,
+    "right": 61.1
+   },
+   "left_out": [
+    "pipo",
+    "bomi",
+    "miso",
+    "tali"
+   ],
+   "little_cloud": {
+    "kind": "normal",
+    "top": 33.7,
+    "bottom": 65.3
+   },
+   "big_clouds_lower_edge": 35.0,
+   "gap_percent": -1.3
+  },
+  {
+   "shot": "22",
+   "line": "Tali: Ooh! A rainbow!",
+   "group": "E",
+   "picture_height": 26.0,
+   "camera": {
+    "dist": 26.65,
+    "az": 10,
+    "el": 2,
+    "fov": 52,
+    "tx": -0.47,
+    "ty": 4.58,
+    "tz": 6.58,
+    "height": 7.5
+   },
+   "friends": {
+    "bomi": {
+     "face": "in",
+     "face_seen": 100.0,
+     "size": 0.179,
+     "head_top": 56.5,
+     "chin": 65.3,
+     "feet": 74.4,
+     "left": 14.5,
+     "right": 32.1,
+     "left_with_ears": 7.1,
+     "right_with_ears": 39.5,
+     "place": [
+      4.4,
+      2.2
+     ],
+     "grass": -0.7
+    },
+    "pipo": {
+     "face": "in",
+     "face_seen": 100.0,
+     "size": 0.179,
+     "head_top": 60.6,
+     "chin": 71.1,
+     "feet": 78.5,
+     "left": 32.8,
+     "right": 49.6,
+     "left_with_ears": 32.8,
+     "right_with_ears": 49.6,
+     "place": [
+      0.8,
+      4.8
+     ],
+     "grass": -0.9
+    },
+    "miso": {
+     "face": "in",
+     "face_seen": 100.0,
+     "size": 0.166,
+     "head_top": 55.2,
+     "chin": 64.5,
+     "feet": 71.8,
+     "left": 55.0,
+     "right": 70.6,
+     "left_with_ears": 55.0,
+     "right_with_ears": 70.6,
+     "place": [
+      -1.8,
+      -0.8
+     ],
+     "grass": -0.4
+    },
+    "tali": {
+     "face": "in",
+     "face_seen": 100.0,
+     "size": 0.186,
+     "head_top": 54.7,
+     "chin": 66.0,
+     "feet": 73.3,
+     "left": 72.9,
+     "right": 85.5,
+     "left_with_ears": 70.1,
+     "right_with_ears": 88.3,
+     "place": [
+      -4.6,
+      -2.8
+     ],
+     "grass": -1.3
+    }
+   },
+   "caption": {
+    "word": "rainbow",
+    "top": 73.2,
+    "bottom": 77.0,
+    "left": 33.6,
+    "right": 66.4
+   },
+   "little_cloud": {
+    "kind": "normal",
+    "top": 19.3,
+    "bottom": 24.9
+   },
+   "big_clouds_lower_edge": 24.8,
+   "gap_percent": -5.5,
+   "rainbow": {
+    "left_end": {
+     "x": 6.9,
+     "y": 51.6
+    },
+    "top": {
+     "x": 50.4,
+     "y": 29.1
+    },
+    "right_end": {
+     "x": 98.0,
+     "y": 52.1
+    }
+   }
+  },
+  {
+   "shot": "23",
+   "line": "Bomi: We needed you, Pipo.",
+   "group": "E",
+   "picture_height": 12.0,
+   "camera": {
+    "dist": 22.39,
+    "az": 12,
+    "el": 2,
+    "fov": 30,
+    "tx": 2.56,
+    "ty": 5.17,
+    "tz": 2.72,
+    "height": 3.5
+   },
+   "friends": {
+    "bomi": {
+     "face": "in",
+     "face_seen": 100.0,
+     "size": 0.382,
+     "head_top": 35.7,
+     "chin": 54.5,
+     "feet": 73.9,
+     "left": 16.0,
+     "right": 53.5,
+     "left_with_ears": 0.2,
+     "right_with_ears": 69.2,
+     "place": [
+      4.4,
+      2.2
+     ],
+     "grass": -0.7
+    },
+    "pipo": {
+     "face": "in",
+     "face_seen": 100.0,
+     "size": 0.392,
+     "head_top": 40.8,
+     "chin": 63.9,
+     "feet": 80.0,
+     "left": 58.4,
+     "right": 94.8,
+     "left_with_ears": 58.5,
+     "right_with_ears": 94.8,
+     "place": [
+      0.8,
+      4.8
+     ],
+     "grass": -0.9
+    },
+    "miso": {
+     "face": "out",
+     "face_seen": 100.0,
+     "size": 0.354,
+     "head_top": 34.7,
+     "chin": 54.4,
+     "feet": 70.1,
+     "left": 100.4,
+     "right": 133.4,
+     "left_with_ears": 100.4,
+     "right_with_ears": 133.4,
+     "place": [
+      -1.8,
+      -0.8
+     ],
+     "grass": -0.4
+    },
+    "tali": {
+     "face": "out",
+     "face_seen": 100.0,
+     "size": 0.395,
+     "head_top": 34.8,
+     "chin": 58.8,
+     "feet": 74.3,
+     "left": 136.8,
+     "right": 163.3,
+     "left_with_ears": 130.8,
+     "right_with_ears": 169.3,
+     "place": [
+      -4.6,
+      -2.8
+     ],
+     "grass": -1.3
+    }
+   },
+   "caption": {
+    "word": "needed",
+    "top": 73.2,
+    "bottom": 77.0,
+    "left": 35.1,
+    "right": 64.9
+   },
+   "rainbow": {
+    "left_end": {
+     "x": -15.8,
+     "y": 51.9
+    },
+    "top": {
+     "x": 63.5,
+     "y": 10.7
+    },
+    "right_end": {
+     "x": 151.5,
+     "y": 52.9
+    }
+   }
+  },
+  {
+   "shot": "24 start",
+   "line": "Pipo: So even a tiny puff helps!",
+   "group": "E",
+   "picture_height": 15.0,
+   "camera": {
+    "dist": 18.11,
+    "az": 10,
+    "el": -6,
+    "fov": 45,
+    "tx": 1.19,
+    "ty": 4.87,
+    "tz": 3.5,
+    "height": 1.6
+   },
+   "friends": {
+    "bomi": {
+     "face": "in",
+     "face_seen": 100.0,
+     "size": 0.302,
+     "head_top": 45.9,
+     "chin": 60.6,
+     "feet": 76.1,
+     "left": 8.2,
+     "right": 37.4,
+     "left_with_ears": -4.1,
+     "right_with_ears": 49.7,
+     "place": [
+      4.4,
+      2.2
+     ],
+     "grass": -0.7
+    },
+    "pipo": {
+     "face": "in",
+     "face_seen": 100.0,
+     "size": 0.321,
+     "head_top": 47.9,
+     "chin": 66.6,
+     "feet": 80.0,
+     "left": 40.1,
+     "right": 69.5,
+     "left_with_ears": 40.1,
+     "right_with_ears": 69.5,
+     "place": [
+      0.8,
+      4.8
+     ],
+     "grass": -0.9
+    },
+    "miso": {
+     "face": "in",
+     "face_seen": 100.0,
+     "size": 0.273,
+     "head_top": 46.1,
+     "chin": 61.1,
+     "feet": 73.5,
+     "left": 73.9,
+     "right": 99.2,
+     "left_with_ears": 73.9,
+     "right_with_ears": 99.2,
+     "place": [
+      -1.8,
+      -0.8
+     ],
+     "grass": -0.4
+    },
+    "tali": {
+     "face": "out",
+     "face_seen": 100.0,
+     "size": 0.302,
+     "head_top": 46.9,
+     "chin": 65.0,
+     "feet": 77.1,
+     "left": 101.6,
+     "right": 121.8,
+     "left_with_ears": 97.1,
+     "right_with_ears": 126.3,
+     "place": [
+      -4.6,
+      -2.8
+     ],
+     "grass": -1.3
+    }
+   },
+   "caption": {
+    "word": "tiny",
+    "top": 73.2,
+    "bottom": 78.3,
+    "left": 41.9,
+    "right": 58.1
+   },
+   "little_cloud": {
+    "kind": "normal",
+    "top": -2.4,
+    "bottom": 5.4
+   },
+   "big_clouds_lower_edge": 8.1,
+   "gap_percent": -10.5,
+   "rainbow": {
+    "left_end": {
+     "x": -1.4,
+     "y": 68.0
+    },
+    "top": {
+     "x": 51.0,
+     "y": 41.4
+    },
+    "right_end": {
+     "x": 108.4,
+     "y": 68.5
+    }
+   }
+  },
+  {
+   "shot": "24 end",
+   "line": "Pipo: Bye-bye!",
+   "group": "E",
+   "picture_height": 20.0,
+   "camera": {
+    "dist": 24.14,
+    "az": 10,
+    "el": -9,
+    "fov": 45,
+    "tx": -0.09,
+    "ty": 4.64,
+    "tz": 4.94,
+    "height": 1.2
+   },
+   "friends": {
+    "bomi": {
+     "face": "in",
+     "face_seen": 100.0,
+     "size": 0.239,
+     "head_top": 53.8,
+     "chin": 65.4,
+     "feet": 77.7,
+     "left": 6.8,
+     "right": 29.8,
+     "left_with_ears": -2.9,
+     "right_with_ears": 39.5,
+     "place": [
+      4.4,
+      2.2
+     ],
+     "grass": -0.7
+    },
+    "pipo": {
+     "face": "in",
+     "face_seen": 100.0,
+     "size": 0.245,
+     "head_top": 55.5,
+     "chin": 69.8,
+     "feet": 80.0,
+     "left": 30.7,
+     "right": 53.0,
+     "left_with_ears": 30.7,
+     "right_with_ears": 53.0,
+     "place": [
+      0.8,
+      4.8
+     ],
+     "grass": -0.9
+    },
+    "miso": {
+     "face": "in",
+     "face_seen": 100.0,
+     "size": 0.22,
+     "head_top": 53.9,
+     "chin": 66.0,
+     "feet": 75.9,
+     "left": 59.5,
+     "right": 79.7,
+     "left_with_ears": 59.5,
+     "right_with_ears": 79.7,
+     "place": [
+      -1.8,
+      -0.8
+     ],
+     "grass": -0.4
+    },
+    "tali": {
+     "face": "in",
+     "face_seen": 100.0,
+     "size": 0.246,
+     "head_top": 54.5,
+     "chin": 69.2,
+     "feet": 79.1,
+     "left": 82.6,
+     "right": 99.0,
+     "left_with_ears": 79.0,
+     "right_with_ears": 102.6,
+     "place": [
+      -4.6,
+      -2.8
+     ],
+     "grass": -1.3
+    }
+   },
+   "caption": {
+    "word": "bye-bye",
+    "top": 73.2,
+    "bottom": 78.3,
+    "left": 33.1,
+    "right": 66.9
+   },
+   "little_cloud": {
+    "kind": "normal",
+    "top": 14.2,
+    "bottom": 20.4
+   },
+   "big_clouds_lower_edge": 22.1,
+   "gap_percent": -7.9,
+   "rainbow": {
+    "left_end": {
+     "x": -1.9,
+     "y": 74.4
+    },
+    "top": {
+     "x": 50.6,
+     "y": 47.8
+    },
+    "right_end": {
+     "x": 108.0,
+     "y": 74.9
+    }
+   }
+  }
+ ]
+}

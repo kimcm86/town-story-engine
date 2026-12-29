@@ -175,3 +175,81 @@ One fact per line. Values are the ones that work today.
 - 검사 전에 KIDS_AVATARS를 꼭 준다: 빠지면 다른 몸으로 재서 걸음 수·발 미끄러짐이 틀리게 나온다.
 - 팔끼리 뚫는지는 장과 장 사이까지 잰다: `bounce/tools/arm_check.py <클립> <구간>` (장마다 16번, 모든 짝). 짧은 팔끼리는 때를 늦춰도 안 되고, 한 팔을 친구 등 뒤로 보낸다(`side_hug` `"arms": "back"`). (2026-12-24, 멜로 11차)
 - 그네 줄 사이로 뛰어들 때는 두 손을 가슴 앞에 모았다가 앉은 뒤 줄을 잡는다(`swing` `"tuck"`).
+- **Hill: plan `"ground": "hill"`** (moves/hillplay.py) reads the grass under each foot every frame. A foot high in the swing may leave the run pose only a little (else the leg solver flips over in one frame); a planted foot must be exact. Hips ride lower only when standing or walking (lower in the run = the swinging foot scrapes the hill and counts as extra steps). (2026-12-25, giant cookie)
+- **A contact on the first word of a line (Bonk!, CHOMP!)**: the last 0.3-0.5 s of the line before already shows the next picture with the thing arriving, same camera, no cut on the hit.
+- **Whole prop -> bitten prop at the cut**: roll a multiple of one turn (2 pi r) in the beat before, so chips and bite stand right at the swap.
+- **A ball hit by a wide wheel**: pop it up AND 1.5 studs toward the camera in 0.2 s, so it passes in front of the wheel, not through it.
+- **Wide on the hill from the foot side (az 70, fov 40, target x 10)**: resting friend near and right, runners far and left, whole slope behind. From az 45-60 with a long lens a camera-side tree covers the path.
+- **"over" in a plan shot is the END time of the camera move (from the shot's start), not its length**; smaller than `lead_in` = the move runs backwards (line 19 zoomed in instead of out).
+- **A bite that reads: whole prop's rim 0.4 stud inside the open mouth for the last 2-3 frames, bitten prop on the frame the mouth shuts**, camera 14.6 studs high from the side, then pull out to 18 so the whole thing is seen standing. Judge roll and bite height only in the grey video: look.py stills do not turn the wheel right.
+- **Runners from behind and the side: az -44 to -50, head turn -20 more and chest twist -12 toward the lens** = profile and calling mouth show, and what they chase stays in the picture.
+- **Group far away in a tall picture: high camera (el 25-28)** spreads friends who run behind each other, and drops a tree near the lens out of the bottom.
+- **The run's stop throws the left arm 30 degrees in one frame**: a `curve` of -34 on that one frame, gone after three, keeps it under 20.
+- **No blink within 0.27 s of a cut**: `eyes_open` round every cut (mkplan does it for all friends).
+- **A piece of food in the hand (film 3)**: solve its place once per friend from fist to lips (`reviews/giant_cookie/eat.py` SOLVE=1, stored as `grip_by` in propinfo) and lean its top 60 degrees to the viewer: edge-on it reads as a bun. When the hand lowers, straighten the elbow about 30 degrees over 2 frames FIRST, then swing down: straight down goes through the chin. "Nearest distance to the lips" hides that: measure the depth inside the head.
+- **Mouth against hand**: the mouth needs 3 frames to open, so open it 0.2 s before the bite touches and shut it as the hand leaves.
+- **`hold` starts at 0.017 s**: the hand was empty on frame 0. `"carried": true` now holds from before the beat.
+- **A prop with `show` = the cut time appears one frame before the cut**: round up to the first frame of the new shot (mkplan `SHOW`).
+- **Mellow's very big mouth** = face `"big_joy"` (opens 0.4 s, shuts in 2 frames, only film 3 line 13). Lean the body back 8 degrees and the head 5, not 16 and 14: further back the eyes look half shut.
+- **Same friends on both sides of a cut**: 30 degrees of camera turn, or a clearly other size or height; under 20 degrees at the same size it jumps.
+- **A `curve` that starts in the middle of a beat starts at 0**: a first key of [0, 20] throws the arm 20 degrees in one frame (Tori's square, line 19). First key [0, 0]. `studio/reviews/one_sled/jumps.py <clip>` finds it.
+- **A sit springs the body upright in one frame** (forward lean cut off by `soft`, then the rebound): head 8 % of the width. A `curve` on torso_pitch/head_nod with keys on whole frames (n/24) opens the bow over four frames; the bump after it stays (One Sled beat 15).
+- **Puffs of round balls**: `"quick": true` and `dur` 0.62 instead of 0.75, or the last lone balls hang in the air for 5 frames.
+- **A big disc that falls flat**: tip it over its lower rim away from the friends, 5 degrees of wobble first, power 1.8 so it starts slowly, one bounce of 5 degrees; puff only at the rim. The next shot must start from that very place (mkplan `tip(90)`).
+- **Danger reads by crossing the picture, not by speed on the ground**: rolling toward the lens it stands still on the screen. Turn the camera until it crosses a quarter of the picture in the line.
+- **Pushing in over a cut**: same framing at both ends of the two moves (out until f922, then in), else it reads as a second cut.
+- **Chewing without a cheek shape** (`chew`): closed, "o" and a small slit, nod, tilt and small squash, 3 times, then lids half, then eyes.
+- **A line about the heart of the story and a big prop action do not share one shot**: words close (the speaker a third of the picture), cut on the last word, two frames still, then the action wide.
+- **Places for friends round something that falls**: let a small search place them (distance to the landing disc, gap on the screen between friend and falling thing, nobody half cut in the close shot); by hand it took three grey rounds.
+- **Stills of rolling props**: `look.py` now rolls them over the whole beat ("rolled" in sets.py). Before 2026-12-26 it did not: chips and bites in older stills are turned wrong.
+- **`zoom_in` without `to_size` ends at "close"** (very near). Always write both sizes.
+- **Close smiles for a group in a tall picture**: glide sideways past two at a time (24 degrees of turn, 1.1 s), then the wide picture last.
+- **Two tools at once**: never write plan.json while a check is loading it.
+- **Foot shadows on a hill need two tilts**: ahead AND across. With only the first, a friend standing sideways on the slope got a disc cut off by the grass (hillplay `feet_across`, 7th value of the baked feet).
+- **A glide past faces ends on whole faces**: two complete and the third fully out; stopping "a bit earlier" left two half faces.
+- **The first frame of a line may lie up to 0.04 s BEFORE its start** (words are not on whole frames): anything `at: 0` (curve, look, pose) is missing on that one frame and the body pops. Begin at -0.05 (walking_rock mkplan `PRE`).
+- **The kids jump lets go of the arms 0.6 s after the landing with 14 degrees left**: a `curve` on arms_raise takes them over on that frame (the arms run 2 frames behind: put the keys 0.083 s earlier).
+- **A small second bounce = `hop` with `"soft": true`**, not a low jump: the jump tucks the legs in one frame, so under 1 stud high the body pops half a stud. Hop + `curve` on root_x/root_y = a startled little hop back (better than `backwards`, whose feet slide).
+- **On the ridge keep runners within 1.6 studs of its middle line**: beside it the ground falls away, the feet slide 10-20 % and the steps flutter.
+- **Two friends listening to a big thing: put them behind it, camera in front, 15-36 degrees up**: both faces look over it at us. At its sides one of them always leaves the tall picture or shows the back.
+- **Across the path from the camera**: friends who watch somebody on the path stand on the far side, bodies turned to the lens, and only the head turns to them.
+- **"Sorry" reads with the body to the one who is asked, the face three quarters to the camera, hands together, and no `look_at`** (it turns the face away). Then a cut to the kind face.
+- **An ear on something: bend SIDEWAYS** (torso_roll 26, torso_pitch 10, head_tilt 24, all to the side of the thing). A bend to the front is not seen from the front: 32 degrees looked like standing. For the close shot stand beside the thing, camera 22 degrees to that side; the second friend 3.5 studs further back.
+- **Two `face` verbs of one friend at the same moment: only one is seen**, the later name in the alphabet ("wide" beat "talk", so the asking friend kept the mouth still). `check` finds it now (motion_check `two_faces`).
+- **Something lands on a word: count back from the landing**, not forward from the throw (rock act `"throws": [["L7w5", high, air]]`): the top of the flight falls on the word before.
+- **Both arms reach forward while running**: arms_swing at most 56. Over 57 the engine turns the lift into arms out to the sides. Go there in two poses (first elbows bent 62 at swing 36, then straight), or the elbow snaps from the run to the reach in one frame.
+- **A friend jumps down beside another who sits: `"spread": 0.4`** in the rock's `jumps` keeps the arms narrow on landing.
+- **Speakers live in one table** (walking_rock mkplan `SPEAK`): mouths, nods and faces come from it; every other time hangs on a word or on the length of the line.
+- **A face name that the models do not have ("shout") is drawn as a shut smile, without a warning**: `check` lists it now (motion_check `no_such_face`). A worried call = `worried_talk`; worried and silent = `concern`.
+- **A friend who looks at somebody beside the path**: for the close shot put the camera near the line of that look (line 17: az -8), eyes and half the head turn (`head` 0.5); from 40 degrees further round it was a pure profile.
+- **A close shot of the second friend next to a tall prop** (line 10): turn the camera to the other side until the drum leaves the picture, not closer.
+
+## 친구가 직접 말하는 영상 (4편, 2026-12-28)
+- 대사는 `voice_lines.json` 표 하나가 전부다. 한 줄을 바꾸면 `audio_tools/dialogue.py`를 다시 돌리고 `mkplan.py`를 다시 돌린다. 목소리, 자막, 입, 동작이 모두 단어에 묶여 있어 따로 고칠 것이 없다.
+- 말이 끝나고 다음 말까지 0.1초인 대화에서는 점프할 시간이 없다. 점프는 컷 앞에서 이미 시작한다 (`jumps`의 `at`은 0보다 작아도 된다): "Coming!"에 이미 뛰고, 첫 "boing"에 떨어진다.
+- 말 한 줄 안에서 컷할 때는 `to_next`: 뒤쪽 단어 몇 개가 다음 장면으로 간다 ("Shh..." 얼굴, "listen." 귀 대기).
+- 짧은 팔은 얼굴 옆으로 들면 볼에 가려 안 보인다. 주먹 자리를 `gesture._fist`로 재고 몸 앞(y 1.1 이상)에 둔다.
+- 말하는 친구에게 `look_at`을 안 주면 엔진이 듣는 쪽으로 고개를 돌려 옆얼굴이 된다. 말하는 줄에는 늘 준다.
+- 긴 "shh"는 둥근 입이다 (이 앞에는 웃는 실눈 입이었다).
+
+## 4편 회색 4차에서 배운 것 (2026-12-28)
+- 컷의 첫 프레임과 끝 프레임은 `studio/reviews/walking_rock/ends.py`로 본다: 누가 컷 없이 사라지거나 나타나거나 튀면 말해 준다. 사라지기(`hide`)는 컷과 같은 시각에 둔다.
+- 사과하는 얼굴이 상대 볼에 붙어 보이면 몸을 옮기지 말고 보는 점을 옮긴다: 상대 코앞이 아니라 그 옆 1.5스터드, 카메라는 정면에서 8도. 두 눈이 다 보이고 틈이 생긴다.
+- 카메라를 돌리면 뒤 친구의 얼굴이 반만 남는지 다시 본다. 반 얼굴이면 그 친구를 옆으로 1.5스터드 옮긴다 (컷 뒤라 튀지 않는다).
+- 아래를 보는 눈은 고개까지 숙이면 화난 눈이 된다. 몸만 20도 숙이고 고개는 16도 들고, 눈만 아래를 본다 (`look_at` head 0.05).
+- 소리와 입: "Boing"처럼 막힌 소리로 시작하는 말은 `mouth_early` 0.12초로 입을 먼저 연다.
+
+## 4편 회색 5차에서 배운 것 (2026-12-28)
+- **컷에서 자세를 바꾸는 커브는 한 프레임 늦게 온다.** `at 0`으로 시작하는 커브의 단계 시각은 T가 아니라 `T − PRE`로 쓴다. 늦으면 새 컷 첫 프레임에 앞 자세가 남는다(고개, 사라져야 할 친구).
+- **컷과 함께 시선을 바꿀 때**는 `LOOK(..., 컷−0.005, speed=60)`. 빠르기 20 이상이면 머리와 몸도 늦지 않게 따라온다.
+- **한 친구만 잠깐 화면에서 뺄 때**는 hide/show 대신 자리를 화면 밖으로 옮긴다. 뒤에 show가 있으면 그 장면 처음부터 안 보인다.
+- **얼굴 겹침은 바뀐 컷의 모든 프레임을 보고 판단한다.** 스틸 두세 장에서는 첫 프레임의 겹침이 안 보였다.
+- **화면 가장자리는 색 그림으로 한 번 더 본다.** 회색에서는 눈이 가장자리에 붙은 것을 놓쳤다. 도구: `studio/reviews/walking_rock/still.py`.
+- **서 있는 발이 혼자 튀면** 멈춘 자리를 0.2쯤 옮겨 본다. 걸음의 끝과 자리가 안 맞을 때 생긴다.
+- **색 그림은 영화와 같은 설정으로 뽑는다.** `blender_render.py`의 기본은 움직임 흐림 0.5이고, 영화(`run.py`)는 0이다. 색 그림에서 두루만 흐려 보인 것은 초점이 아니라 고개를 돌리는 중의 움직임 흐림이었다. 이제 `still.py`는 `--blur 0`으로 뽑는다.
+- **가까운 얼굴 뒤로 물건이 삐져나오면** 그 장면에서만 뺀다: 바위 장면의 `"drum_out": [[시작, 끝]]`.
+
+## 5편 회색 1차에서 배운 것 (2026-12-29)
+- **걷기를 약 130도 도는 것으로 시작하면 두 발이 한 프레임에 서로 자리를 바꾼다** (5편 5번 장면 탈리: 한 프레임에 발 0.57스터드, 엉덩이 0.13 내려감). 엔진(`moves/flow.py`)이 발을 처음부터 새 방향의 자리에 놓기 때문이다. 엔진은 아직 고치지 않았으므로 **다른 편도 확인한다**: `python3 studio/reviews/little_cloud/pop.py <클립> [장면]` (블렌더 없이 된다). `feet`가 0.4를 넘으면 이 문제다. 0.1~0.2와 `hips z`만 나오면 보통 걸음의 튐이다.
+  피하는 법: 그 장면에서는 제자리에 두고 눈과 고개로 따라가게 하거나, 컷 뒤에 이미 걷고 있게 한다 (`"from": "moving"`).
+- **그리는 코드만 고치면 회색 그림이 다시 안 그려진다.** 자세(bake)가 같으면 옛 그림을 그대로 쓴다. `grey/segs/<번호>`를 지우고 다시 그린다.

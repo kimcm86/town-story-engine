@@ -1,0 +1,46 @@
+start_s	sound	gain	hangs on
+0.00	f5_breeze	0.08	bed, own wind
+0.21	f5_bump	0.62	line 1 Plop!
+2.96	f5_pop_eyes	0.22	line 2 'already?': the eyes pop out
+4.91	f5_eep	0.30	line 3 'cloud!': it jumps
+5.31	f5_bump_small	0.34	0.4 s later: it sits on Pipo's head
+5.63	f5_mm_ask	0.40	gap before line 4: it looks up
+9.31	bird	0.06	gap after line 5
+11.91	f5_breath_trunk	0.22	before line 7: Bomi breathes in
+12.28	f5_blow_bomi_a	0.30	BLOWS, shot 6: Bomi
+12.71	f5_blow_bomi_b	0.28	BLOWS, shot 6: Bomi
+12.98	f5_blow_bomi_c	0.31	BLOWS, shot 6: Bomi
+13.44	f5_fall	0.13	just before 'plop!': it falls
+13.72	f5_bump	0.55	line 7 'plop!': on Bomi's head
+16.92	bird	0.05	end of line 9
+17.00	f5_breeze	0.08	bed, own wind
+17.69	f5_blow_tali_in	0.39	BLOWS, shot 8: Tali
+17.98	f5_blow_tali_big	1.59	BLOWS, shot 8: Tali
+18.51	f5_bump_small	0.40	before line 11: on her nose
+18.75	f5_bump_small	0.14	then on her chin
+20.77	f5_hm_bomi	0.00	line 12, under Pipo's words: Bomi laughs with a closed mouth
+21.92	bird	0.05	gap after line 12
+22.77	f5_blow_miso	0.68	BLOWS, shot 11: Miso
+22.87	f5_bump_small	0.16	the beard comes off
+23.41	f5_sniff_a	0.34	before line 14: first sniffle
+23.48	f5_rain	0.17	0.43 s before line 14, until 'huh?'
+23.64	f5_sniff_b	0.28	second sniffle
+27.07	f5_drop	0.20	after line 15: the last drop
+27.17	f5_sniff_b	0.16	after 'huh?': one last sniff
+29.20	f5_blow_pipo_b	0.36	BLOWS, shot 15: Pipo
+29.34	f5_blow_pipo_c	0.52	BLOWS, shot 15: Pipo
+31.73	f5_breath_trunk	0.24	end of line 18: they breathe in
+32.20	f5_blow_all_bomi	0.54	BLOWS, shot 17: Bomi
+32.20	f5_blow_all_miso	0.34	BLOWS, shot 17: Miso
+32.20	f5_blow_all_tali	0.98	BLOWS, shot 17: Tali
+34.00	f5_breeze	0.08	bed, own wind
+34.87	f5_blow_tali_hh_a	0.51	BLOWS, shot 19: Tali
+35.66	f5_blow_tali_hh_b	0.56	BLOWS, shot 19: Tali
+37.99	f5_blow_pipo_in	0.46	BLOWS, shot 20: Pipo
+38.25	f5_blow_pipo_puff	2.34	BLOWS, shot 20: Pipo
+39.03	f5_blow_touch	0.22	BLOWS, shot 21: the puff touches the cloud
+40.20	f5_blow_burst	0.30	BLOWS, shot 21: the puff bursts on 'home'
+40.26	f5_bump	0.26	line 21 'home!': the clouds touch
+40.54	f5_mmm_home	0.30	after 'home!': happy clouds
+42.70	bird	0.07	gap after line 22
+47.72	f5_giggle_pipo	0.00	after the cloud's Pfff reaches her: Pipo giggles

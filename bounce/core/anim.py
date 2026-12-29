@@ -269,6 +269,15 @@ class Actor:
         self.face_keys.append((t, name))
         self.face_keys.sort()
 
+    def shape(self, t, name, value, dur=0.0):
+        """A shape of the model over time (shape key `name` of the body, e.g. Bomi's "blow": the trunk tip lifts and
+        straightens, 0 = curled at rest .. 1 = straight): from time t the value eases to `value` over `dur` seconds.
+        A model without that shape ignores it."""
+        if not hasattr(self, "shape_keys"):
+            self.shape_keys = {}
+        self.shape_keys.setdefault(name, []).append((t, float(value), max(0.0, dur)))
+        self.shape_keys[name].sort()
+
     def show(self, t, on=True):
         self.visible = [v for v in self.visible if abs(v[0] - t) > 1e-9] + [(t, on)]
         self.visible.sort()
@@ -1038,11 +1047,48 @@ class Scene:
                 if abs(fl_) > 1e-4:                                   # 5th value: the height of the surface they are on
                     for q_ in fr["actors"][a.name].get("feet", ()):
                         q_.append(round(fl_, 4))
+                for t0_, t1_ in getattr(a, "feet_off", ()):           # sits on a sled: no shadow of the feet on the snow
+                    if t0_ <= t <= t1_:
+                        fr["actors"][a.name].pop("feet", None)
+                        fr["actors"][a.name]["feet_off"] = True
+                if getattr(a, "foot_ground", None) and not fr["actors"][a.name].get("feet_off"):   # on a hill: over the snow that is under each foot
+                    ft_ = [(q_, a.foot_ground(q_[0], q_[1])) for q_ in stand_feet(w, a, -100.0) or ()]
+                    fr["actors"][a.name]["feet"] = [[q_[0], q_[1], round(max(0.0, q_[2] - 100.0 - g_), 4),
+                                                     1.0 if q_[2] - 100.0 - g_ < 0.05 else 0.0, round(g_, 4)] for q_, g_ in ft_]
+                if getattr(a, "feet_tilt", None):                     # 6th value: the slope under them (deg, up ahead)
+                    for q_ in fr["actors"][a.name].get("feet", ()):
+                        sl_ = a.feet_tilt(t)
+                        if getattr(a, "foot_ground", None):
+                            ux_, uy_ = -0.25 * math.sin(w["yaw"]), 0.25 * math.cos(w["yaw"])
+                            sl_ = math.degrees(math.atan2(a.foot_ground(q_[0] + ux_, q_[1] + uy_) - a.foot_ground(q_[0] - ux_, q_[1] - uy_), 0.5))
+                        q_ += [0.0] * (5 - len(q_)) + [round(sl_, 2)]
+                        if getattr(a, "feet_across", False):          # opt-in 7th value: the slope to their right (deg), see moves/hillplay.py
+                            ux_, uy_ = 0.4 * math.cos(w["yaw"]), 0.4 * math.sin(w["yaw"])
+                            q_.append(round(math.degrees(math.atan2(a.foot_ground(q_[0] + ux_, q_[1] + uy_) - a.foot_ground(q_[0] - ux_, q_[1] - uy_), 0.8)), 2))
+                if getattr(a, "seat_shadow", None):                   # on a hill: sits on the ground = a soft spot under the hips
+                    s_ = a.seat_shadow(w)
+                    if s_:
+                        fr["actors"][a.name]["seat"] = s_
                 if getattr(a, "act_fn", None):                        # acting kit (core/acting.py): face values + gaze
                     fr["actors"][a.name]["act"] = a.act_fn(t)
                 sq = w["pose"].get("root.squash", 0.0)                # opt-in squash and stretch (moves/flow.py)
                 if abs(sq) > 1e-4:
                     fr["actors"][a.name]["squash"] = round(max(-0.3, min(0.4, sq)), 4)
+                if getattr(a, "shape_keys", None):                    # model shapes over time (Actor.shape)
+                    sh_ = {}
+                    for kn_, ks_ in a.shape_keys.items():
+                        g = 0.0
+                        for (t0, val, dur) in ks_:
+                            if t >= t0 + dur:
+                                g = val
+                            elif t > t0:
+                                u_ = (t - t0) / dur
+                                g = g + (val - g) * u_ * u_ * (3 - 2 * u_)
+                                break
+                            else:
+                                break
+                        sh_[kn_] = round(g, 4)
+                    fr["actors"][a.name]["shapes"] = sh_
                 if getattr(a, "girth_keys", None):                    # belly size 0..1 (plan_story sink/girth)
                     g = 0.0
                     for (t0, val, dur) in sorted(a.girth_keys):

@@ -33,10 +33,12 @@ if any(f.get("cloud") for f in _lc):
             for dp in ("location", "rotation_euler", "scale"):
                 _lit.keyframe_insert(dp, frame=i + 1)
         CM.pose(_lit, i + 1, (c or {}).get("w"))
+        _f = (c or {}).get("face")
+        CM.face(_lit, i + 1, on=_f is not None, **(_f or {}))
 
 # ---- the family of big clouds: "big" = where their lowest point (the low lobe) is
 if any(f.get("big") for f in _lc):
-    _bigs = CM.big()
+    _bigs = CM.big(faces=any(f.get("big_faces") for f in _lc))
     for i, f in enumerate(_lc):
         for b in _bigs:
             b.hide_render = not f.get("big")

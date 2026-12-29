@@ -42,8 +42,48 @@ def opted_in(plan, beat):
     return beat.get("motion", plan.get("motion")) == "smooth"
 
 
+def two_faces(beat):
+    """Two "face" verbs of one friend at the same moment: only one is ever seen (the later name in the alphabet), and a "talk" that loses means
+    that the friend who speaks keeps the mouth still (film 4, lines 5 and 8)."""
+    seen, out = {}, []
+    for d in beat.get("do", []):
+        if d.get("do") == "face" and "who" in d and d.get("face"):
+            at = d.get("at", 0.0)
+            k = (d["who"], round(at, 2) if isinstance(at, (int, float)) else 0.0 if at == "w0" else str(at).replace(" ", ""))
+            if seen.setdefault(k, d["face"]) != d["face"]:
+                out.append("%s has two faces at %s: %s and %s (only one is seen; leave one out)" % (k[0], at, seen[k], d["face"]))
+    return out
+
+
+def _known_faces():
+    """names of the faces in blender/kids3d.py (read as text: that file needs Blender to run)"""
+    global _FACES
+    if _FACES is None:
+        import ast
+        _FACES = set()
+        fn = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "blender", "kids3d.py")
+        for n in ast.parse(open(fn, encoding="utf8").read()).body:
+            v = n.value if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", "") == "EXPR" else None
+            if isinstance(n, ast.Expr) and isinstance(n.value, ast.Call) and getattr(getattr(n.value.func, "value", None), "id", "") == "EXPR":
+                v = n.value.args[0]
+            if isinstance(v, ast.Dict):
+                _FACES |= {k.value for k in v.keys if k is not None}
+    return _FACES
+
+
+_FACES = None
+
+
+def no_such_face(beat):
+    """A face name that the models do not have is drawn as "neutral", a shut smile, without a word (film 4, line 13: "shout")."""
+    if not str(beat.get("set", "")).startswith("kids"):
+        return []
+    return ["%s: no face %r, a shut smile is drawn instead" % (d.get("who"), d[k]) for d in beat.get("do", []) for k in ("face", "hop_face")
+            if d.get(k) and d[k] not in _known_faces()]
+
+
 def check(S, beat, fps=24):
-    out = []
+    out = two_faces(beat) + no_such_face(beat)
     data = S.bake(fps)
     fr = data["frames"]
     if len(fr) < 3:

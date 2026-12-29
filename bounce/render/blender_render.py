@@ -183,15 +183,17 @@ def _hand_item(kind, arm, who=None):
         import proplib
         sys.path.insert(0, os.path.join(os.path.dirname(HERE), "core"))
         import propinfo
-        loc, rot = propinfo.grip(kind)
+        loc, rot = propinfo.grip(kind, who)
+        own = who in propinfo.PROPS.get(kind, {}).get("grip_by", {})      # measured on this very friend
         zmin = min(c[2] for c in arm.bound_box)          # fist end along the arm (-z); Roblox arms: -1.0
-        if zmin > -0.9:                                  # short (kids) arms: keep the item at the fist
+        if zmin > -0.9 and not own:                                  # short (kids) arms: keep the item at the fist
             loc = (loc[0], loc[1], zmin + (loc[2] + 1.0) * 0.55)
         print("[hand]", arm.name, kind, "zmin %.2f" % zmin, "loc", tuple(round(v, 2) for v in loc))
         root = proplib.build(kind, parent=arm)
         k_ = SIZES.get(who, 1.0)
         if k_ != 1.0:                                    # a bigger / smaller friend ("heights"): the item keeps
-            loc = (loc[0] / k_, loc[1] / k_, zmin + (loc[2] - zmin) / k_)    # its own size, on the fist
+            if not own:
+                loc = (loc[0] / k_, loc[1] / k_, zmin + (loc[2] - zmin) / k_)    # its own size, on the fist
             root.scale = (1.0 / k_,) * 3
         root.location = loc
         root.rotation_euler = tuple(math.radians(a) for a in rot)
@@ -470,6 +472,12 @@ def _ground_z(x, y):
 FOOT_SH = {}
 
 
+def _slope_euler(ft_, yaw):
+    """Rotation that lays a flat disc on ground rising ft_[5] degrees ahead and ft_[6] degrees to the right."""
+    q_ = math.tan(math.radians(ft_[6]))
+    return (math.atan(math.tan(math.radians(ft_[5])) / math.sqrt(1.0 + q_ * q_)), -math.atan(q_), yaw)
+
+
 def _foot_shadow_mat():
     m = bpy.data.materials.get("foot_contact")
     if m:
@@ -530,6 +538,18 @@ if os.environ.get("KIDS_FOOT_SHADOW") != "0":
     for aname in rigs:
         if any("feet" in fr["actors"].get(aname, {}) for fr in frames):
             _foot_shadows(aname)
+SEAT_SH = {}                               # a sitting friend's own soft spot under the hips (bake "seat")
+if os.environ.get("KIDS_FOOT_SHADOW") != "0":
+    for aname in rigs:
+        if any("seat" in fr["actors"].get(aname, {}) for fr in frames):
+            keep_ = FOOT_SH.get(aname)
+            _foot_shadows(aname)
+            SEAT_SH[aname] = FOOT_SH[aname][0]
+            bpy.data.objects.remove(FOOT_SH[aname][1])
+            if keep_ is None:
+                FOOT_SH.pop(aname)
+            else:
+                FOOT_SH[aname] = keep_
 
 # face swaps: one image node per head material, swapped by a frame handler
 face_nodes = {}
@@ -712,6 +732,15 @@ for i, fr in enumerate(frames):
             j.keyframe_insert("rotation_euler", frame=f)
         if rig.get("bend"):
             _kids_joints.key_bends(rig, st.get("bend"), f)
+        if name in SEAT_SH:
+            ob_, s_ = SEAT_SH[name], st.get("seat")
+            on_ = bool(s_) and st.get("vis", True)
+            ob_.location = (s_[0], s_[1], s_[2] + 0.014) if on_ else (0, 0, -50)
+            ob_.scale = (s_[3] * 1.12, s_[3], 1.0) if on_ else (0.001, 0.001, 1.0)
+            ob_.rotation_euler = (0, 0, st["yaw"])
+            ob_.color = (1, 1, 1, (s_[4] if len(s_) > 4 else 0.95) if on_ else 0.0)      # 5th value: softer
+            for dp_ in ("location", "scale", "rotation_euler", "color"):
+                ob_.keyframe_insert(dp_, frame=f)
         if name in FOOT_SH:
             k_ = rig["data"].get("render_scale", 1.0)
             for ob_, ft_ in zip(FOOT_SH[name], st.get("feet") or [None, None]):
@@ -726,7 +755,10 @@ for i, fr in enumerate(frames):
                     if zf_ is None:
                         zf_ = max(_ground_z(ft_[0], ft_[1]), z0_)
                     ob_.location = (ft_[0], ft_[1], zf_ + 0.012)
-                    ob_.rotation_euler = (0, 0, st["yaw"])
+                    ob_.rotation_euler = (math.radians(ft_[5]) if len(ft_) > 5 else 0, 0, st["yaw"])      # 6th value: lies on the slope
+                    if len(ft_) > 6:                                    # 7th: also across it (else the disc's uphill side sinks in)
+                        ob_.rotation_euler = _slope_euler(ft_, st["yaw"])
+                        ob_.location[2] += 0.010 * min(1.0, math.hypot(ft_[5], ft_[6]) / 3.0)      # (nothing on flat ground)
                     ob_.scale = (0.56 * k_ * (0.75 + 0.25 * near), 0.80 * k_ * (0.75 + 0.25 * near), 1.0)
                     ob_.color = (1, 1, 1, 0.95 * near ** 3)             # darkest at contact, a little wider than the
                                                                         # foot, gone a hand's breadth above the ground
@@ -737,6 +769,7 @@ for name, rig in rigs.items():           # kids3d: expressions drive eyelids/bro
         _act = [fr["actors"].get(name, {}).get("act") for fr in frames]      # acting kit (core/acting.py), opt-in
         rig["face_ctl"].prepare([fr["actors"].get(name, {}).get("face") for fr in frames], data["fps"],
                                 **({"act": _act} if any(_act) else {}))
+        rig["face_ctl"].shapes = [fr["actors"].get(name, {}).get("shapes") for fr in frames]      # Actor.shape (Bomi's "blow")
 for name, rig in rigs.items():           # soft parts (ears, tail, gills) follow a beat late
     if rig.get("flop"):
         _kids_joints.flop_keys(rig, frames, name, data["fps"], JOINT_ORDER, rig["data"].get("render_scale", 1.0))
@@ -787,6 +820,12 @@ def _apply_frame(scn, *_):
     bsets.apply_shot_hides(fr.get("cut", 0), (scn.frame_current - 1) / data["fps"])   # per shot, never mid-shot
 
 
+if data.get("rock4"):               # film 4: Duru as the rock, his cover, drum and dust (render/rockfx.py)
+    import rockfx
+    rockfx.apply(data, rigs)
+if data.get("cloud5"):              # film 5: the little cloud and all that belongs to it (render/cloudfx.py)
+    import cloudfx
+    cloudfx.apply(data, rigs)
 bsets.build_effects(data)
 if LOOK.get("toon"):                # cartoon looks (render/toonlib.py): surfaces, eyes, outlines; opt-in only
     import toonlib
@@ -830,7 +869,8 @@ def _grey_setup():
     friends keep their own colour so they can be told apart, the set goes pale so the friends and the ground lines
     read; Workbench adds a soft shadow and cavity lines, so feet on the ground are easy to judge."""
     FRIEND = dict(nubi=(0.93, 0.85, 0.62), moko=(0.35, 0.80, 0.66), lolo=(0.96, 0.56, 0.72), mellow=(0.70, 0.46, 0.24),
-                  tali=(0.97, 0.78, 0.25))                  # used when a friend's material gives no plain colour
+                  tali=(0.97, 0.78, 0.25), tavi=(0.95, 0.52, 0.22), pipo=(0.98, 0.84, 0.30), miso=(0.55, 0.58, 0.68),
+                  tori=(0.62, 0.47, 0.36), somi=(0.80, 0.70, 0.93))                  # used when a friend's material gives no plain colour
     mat_owner = {}
     for n_, rig in rigs.items():
         for ob in rig["collection"].objects:
@@ -974,8 +1014,9 @@ def _foot_spots():
         fr = frames[max(0, min(len(frames) - 1, scn.frame_current - 1))]
         for (n_, leg), ob in spots.items():
             st = fr["actors"].get(n_)
-            if not st or not st.get("vis", True) or leg not in st["joints"]:
+            if not st or not st.get("vis", True) or leg not in st["joints"] or st.get("feet_off"):
                 ob.hide_render = True
+                ob.location = (0.0, 0.0, -60.0)                   # hide_render alone is not seen in the middle of a render
                 continue
             parts, th, sz = shapes[n_]
             q_ = 1.0 - st.get("squash", 0.0)
@@ -998,11 +1039,18 @@ def _foot_spots():
             ob.location = (x, y, max(0.0, gz) + 0.035)
             ob.scale = (r_, r_ * 1.25, 1.0)
             ob.rotation_euler = (0.0, 0.0, st["yaw"])
+            ft_ = st.get("feet")
+            if ft_ and len(ft_[0]) > 5:                       # on a hill (sledplay "feet_tilt"): under the baked sole
+                q = ft_[0 if leg[0] == "L" else 1]
+                ob.location = (q[0], q[1], q[4] + 0.04)
+                ob.rotation_euler = _slope_euler(q, st["yaw"]) if len(q) > 6 else (math.radians(q[5]), 0.0, st["yaw"])
     bpy.app.handlers.frame_change_pre.append(_spots)
 
 
 if GREY:
     _grey_setup()
+    if data.get("cloud5"):
+        cloudfx.grey()
 os.makedirs(outdir, exist_ok=True)
 scene.render.filepath = os.path.join(outdir, "")
 scene.render.use_file_extension = True
