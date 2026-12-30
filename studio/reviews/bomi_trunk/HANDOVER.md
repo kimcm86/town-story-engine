@@ -65,6 +65,31 @@ None of the four new models has been seen by the VP or the CEO yet, and none was
   brownish rim is still there.
 - **All**: at half blink a faint arc of the upper lid's edge shows above the eye. Fainter than before, not a shadow.
 
+## Update, second round (film5b, 2026-12-30): the open points above
+
+Scripts in `film5b/` (they carry my scratch paths). Blender's own Python has no scipy: tools marked "scipy" run outside on a dump
+(`dump.py`), the result is written in with `apply.py`. Last step of all four: `film5b/build_all.sh`.
+
+| Point | Cause | What worked |
+|---|---|---|
+| Pipo, beak nick | the cut of the mouth runs further back than the shut-mouth patch; skin under the patch was pushed down and left a step | `pipo_fix.py` (patch longer), then `pipo3.py`: a small smooth skin piece over each corner, made for still, smiling, sad and round mouth, its border under the skin. It belongs to `mouthcap`, so it is gone when the mouth opens |
+| Bomi, blink sliver | faces of the eye ring seen from BEHIND through a fold of its lip, always the same six spokes | `tools/rim_corner.py` takes those 18 faces a side out |
+| Bomi, trunk crease | normals turn 20 to 70 degrees at the joint | `tools/soft_trunk_root.py` (normals only, shape untouched) |
+| Bomi, tongue band | skin blue mixed into the tongue's paint | `tools/plain_tongue.py` |
+| Tali, brown rim | the lip's rolled edge carried half skin, half mouth paint | `tools/lip_line.py` after `lip_edge.py` and `lip_even.py` |
+| Miso, fur edge | face patch three times coarser than the face | `tools/fine_face_patch.py` |
+| Miso, muzzle scallops | jagged step where the eye's dish cuts the muzzle, beside the patch | `tools/smooth_step.py` before `fine_face_patch.py` |
+| Pipo and Miso, ragged lower eye edge with raised brows (found when looking at all states; came with the clean under-eyes) | teeth of the face patch's coarse inner edge over the white of the eye | `tools/clear_lid_line.py`, last step, with the line from `film5b/lid_line.py` |
+| Miso, Tali: border of the face patch seen on the muzzle with a round or sad mouth | those mouth shapes pull the cheek in under the still patch | `film5b/keep_cheek.py`: the face keeps its height under the patch |
+| Lips of Pipo, Miso, Tali | as Duru | `lip_edge.py`, `lip_even.py`; Pipo with `lip_beak.py`, KEYS=150 REST=90 SKIN=20 TONGUE=soft; Miso KEYS=100 REST=60 SKIN=0 TONGUE=soft; Tali with the defaults |
+
+Failed: laying Pipo's skin and patch on one fitted surface (the lining came out as folds); painting the end of his cut like the beak
+(orange teeth in the open mouth's corners); `lip_even.py` with its defaults on Pipo (spikes, where the few tongue points at the lip were
+held still) and on Miso (a crease on the lower lip); lifting Miso's dish or the patch's border rows (the step only moved).
+
+Useful: `ring.py` runs the film's own eye-ring code without Blender, `ids.py` draws which part is in front and whether it is seen from
+behind. A border set per picture has no effect in an animation render: one border per run (`bin2/blender`).
+
 ## Must not change
 
 Eye size, colour and place; upper lid line and lashes; Bomi's trunk B; brows 100-110 % of the present width with

@@ -6,7 +6,8 @@ Now a point near the line is either skin or mouth: which one is evened out along
 and only the last step between the two is mixed (EDGE passes). Skin and mouth colours come from the nearest points that are clearly one of the two.
 Only paint changes, only near the line. A friend whose skin is as red as the mouth (Pipo's beak) needs `inside` of lip_beak.py.
     blender -b --python tools/lip_line.py -- <character.blend in> <character.blend out>          WIDE=8 EDGE=1 AT=0.5
-The middle part (line) needs numpy and scipy only."""
+The middle part (line) needs numpy and scipy only; Blender's own Python has no scipy here, so it was run outside on a dump
+(studio/reviews/bomi_trunk/film5b/tali_line.py) and the result written in with apply.py. The same goes for tools/soft_trunk_root.py."""
 import os
 import sys
 
