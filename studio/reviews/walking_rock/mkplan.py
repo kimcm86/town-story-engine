@@ -348,6 +348,8 @@ B(20, {"act": "end", "near": {"sori": [-3.3, 5.2, -14], "pado": [2.95, 5.2, 8]}}
 for n_ in (15, 16, 17, 18):                          # on the slope: legs by one direct rule, no flips between two knee poses (moves/hillplay.py)
     beats[n_ - 1]["hill_legs"] = "calm"
 beats[13 - 1].setdefault("speech", {})["rest_smile"] = 0.35      # S17: they run and call, but a shut mouth smiles a little
+for n_ in (15, 16, 18):                              # Duru: the nearly shut mouth is drawn shut (line 17, S24 and S25, was finished and passed before)
+    beats[n_ - 1]["lips_clean"] = {"shut": ["sori", "pado", "duru"], "half": ["sori"]}
 
 plan = {"title": "The Walking Rock", "avatars": "assets/avatars_film4", "cast": {"sori": "sori", "pado": "pado", "duru": "duru_rock"}, "heights": True, "acting": True,
         "motion": "smooth", "lips": "lips.json", "lips_clean": {"shut": ["sori", "pado"], "half": ["sori"]}, "kids_look": "toon3d", "look": "toon3d", "arm_table": True, "rocks": rocks, "beats": beats}

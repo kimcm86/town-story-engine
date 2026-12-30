@@ -263,7 +263,7 @@ def after(plan, b, S, actors, T0):
                     return v
                 a.act_fn = rest
     _speak(plan, b, S, actors, T0)
-    c = plan.p.get("lips_clean")
+    c = b.get("lips_clean") or plan.p.get("lips_clean")           # a beat may have a rule of its own
     for w, a in actors.items() if c else ():
         d = w in c.get("shut", ()), w in c.get("half", ())
         if any(d) and getattr(a, "act_fn", None):

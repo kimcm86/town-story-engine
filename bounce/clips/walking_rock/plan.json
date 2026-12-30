@@ -3251,7 +3251,17 @@
      "to_size": 0.3174
     }
    ],
-   "hill_legs": "calm"
+   "hill_legs": "calm",
+   "lips_clean": {
+    "shut": [
+     "sori",
+     "pado",
+     "duru"
+    ],
+    "half": [
+     "sori"
+    ]
+   }
   },
   {
    "text": "\"Good morning... Is it breakfast?\"",
@@ -3423,7 +3433,17 @@
    "not_shown": {
     "breakfast": "he only asks for it, half asleep"
    },
-   "hill_legs": "calm"
+   "hill_legs": "calm",
+   "lips_clean": {
+    "shut": [
+     "sori",
+     "pado",
+     "duru"
+    ],
+    "half": [
+     "sori"
+    ]
+   }
   },
   {
    "text": "\"Duru! You're our rock!\"",
@@ -3925,7 +3945,17 @@
    "not_shown": {
     "jumped": "Sori says sorry for the jumps of lines 1 and 3"
    },
-   "hill_legs": "calm"
+   "hill_legs": "calm",
+   "lips_clean": {
+    "shut": [
+     "sori",
+     "pado",
+     "duru"
+    ],
+    "half": [
+     "sori"
+    ]
+   }
   },
   {
    "text": "Now Duru carries the band!",
