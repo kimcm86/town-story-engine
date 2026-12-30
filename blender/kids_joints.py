@@ -89,7 +89,7 @@ def add(rig, obs, col, name, data, flops=True):
         for s in FLOPS.get(data.get("name"), []) + (TUFTS.get(data.get("name"), []) if os.environ.get("KIDS_TUFT") == "1" else []):
             if s[0] not in taken:
                 s = list(s)
-                if body and body["own"]:                              # an own body type: the capsule moves with the
+                if body and body["own"] and s[0] != "Tuft":         # an own body type (not the tuft, measured on her own): the capsule moves with the
                     dz = body["head_z"] - J.FRAME0["head_z"] if s[1] == "Head" else body["hip_z"] - J.FRAME0["hip_z"]
                     s[2], s[3] = (s[2][0], s[2][1], s[2][2] + dz), (s[3][0], s[3][1], s[3][2] + dz)   # head / the hips
                 soft.append(s + [False])

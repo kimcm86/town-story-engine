@@ -1,13 +1,17 @@
 # final-quality stills for the vice-president, one line = one turn of the drawing lock (under 5 minutes): name, bake (shot number or a test bake), pictures counted from 1
 S15        15          16,17,38
-S02        02          13,21
-S13        13          7,28
-S23        23          31,35
-S03        03          22
 S20        20          25,55
+S02        02          13,21
 S17        17          20
-S22        22          46
+S01        01          40,85
 S11        11          24
+S23        23          31,35
+S22        22          4
+blink      blink       20,22
+S19        19          7
+side       trunk_side  7
+S22b       22          46
+S13        13          7,28
+S03        03          22
 S07        07          41
 S09        09          24
-S01        01          40

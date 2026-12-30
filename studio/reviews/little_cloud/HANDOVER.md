@@ -5,6 +5,15 @@ First repeat the open points in your own words, then compare one still with the 
 Read: `studio/savings-trial.md`, `studio/ceo-taste.md` (29 and 30 Dec), `studio/reviews/vp/2026-12-29-little-cloud-grey3.md` with its addendum
 (all in the main repo), `studio/know-how/little-cloud-shapes.md` (branch `little_cloud_props`).
 
+## 0. Colour: what changed after this note (30 Dec, same day)
+- **One branch now:** `little_cloud_layout` holds the props (`kids_hill_cloud`, real cloud face, rainbow, tulips) and all models in `assets/avatars_film5`. Points 4.1, 4.2 and 4.5 below are done; every camera is inside the set's free lanes (`lanes_film.py`).
+- **Body motion, cameras and cloud paths are unchanged.** `fingerprint.py bake <folder>` / `compare <before> <after>` shows it: only face values and the eye holes in the cloud cover (`peep`, S01 and S02) differ.
+- **New plan keys** (film or beat): `lips_clean` (no torn, nearly shut mouth), `lids_low` (`{who: degrees}` or `[from second, degrees]`: the lower lid opens no further, or the eye's lower edge looks pointed), `small.oh` (round mouth of the cloud, S02 only; an error if breath is in the shot), `tuft` (gusts for Pipo's head feather),
+  `peep.z` and `peep.lids` (height of the eye holes, and the lower lid behind them: S01 needs its own, or a yellow line shows under the eye).
+- **Lines under the eyes** were shadows of the thin eye parts. A bake with the cloud sets `TOON_NOSHADOW` for them.
+- **Pipo's head feather** is soft only in this film (`TUFTS` in `blender/kids_joints.py`). Its place is measured on Pipo's model: never shift it with the head height, or the crown moves too.
+- **Stills:** `stills.sh <bakes> <test bakes> <out> [names]` draws the list `stills.txt`. `blink` and `trunk_side` are test bakes, not shots: S07 with Bomi's lids at 25, 50 and 75 %, S19 with the camera at Bomi's side.
+
 ## 1. What the CEO said and approved
 | What | Words | Picture or file |
 |---|---|---|

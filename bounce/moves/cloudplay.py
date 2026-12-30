@@ -25,7 +25,8 @@ All places are studs from the hilltop (scenes/little_cloud_layout.py): x, y, and
            "under": true                      studs from the little cloud's underside (it goes along with the cloud);  "line": true = straight between the keys
   "fluff": [[t, n], ...]                    soft bits fly from the little cloud's sides
   "rain": {"at": [x, y], "from": 6.2, "amount": [[t, 0..1], ...]},
-  "peep": {"who": "pipo", "keys": [[t, open, right], ...]},   two eyes in the fluff (shots 1, 2)
+  "peep": {"who": "pipo", "keys": [[t, open, right], ...]},   two eyes in the fluff (shots 1, 2);
+           "z": height of the holes (3.17), "lids": the lower lid's angle behind them, so that no yellow shows under the eye
   "shade": [[t, x, y, r], ...],             a soft shadow on the grass
   "tuft": [[t, amount], ...]                a breath of air on Pipo's head feather: it leans back and swings out (it follows her head by itself)
   "tulips": [0, 1, 2], "bow": true, "sky": true (only the sky behind the clouds: the hill and the sea are away)}"""
@@ -329,13 +330,18 @@ def stage(cfg, S, actors, at):
                 v = peep_way(t)
                 a = actors[peep["who"]]
                 q, w = head(a, t)
-                f["peep"] = [r4(w((ex, AT["cover"][1], AT["cover"][0] + ez))) for ex, ez in CS.EYES] + [r4(quat(q)), round(v[0], 3), round(v[1], 3)]
+                act = data["frames"][len(out)]["actors"][peep["who"]].get("act")
+                if act and "lids" in peep and v[0] >= 0.5 and act[1] <= -39:      # not in a blink
+                    act[1] = peep["lids"]
+                f["peep"] = [r4(w((ex, AT["cover"][1], AT["cover"][0] + peep.get("z", ez)))) for ex, ez in CS.EYES] + [r4(quat(q)), round(v[0], 3), round(v[1], 3)]
             if shade:
                 x, y, rr = shade(t)
                 f["shade"] = r4([x, y, L.ground(x, y), rr])
             out.append(f)
         st = {k: cfg[k] for k in ("tulips", "bow", "sky") if k in cfg}
         st.update(az=az, bump=bool(big and big.get("bump")), rain=dict(at=rain["at"], top=rain["from"]) if rain else None)
+        if peep and "z" in peep:
+            st["eye_z"] = peep["z"]
         data["cloud5"] = dict(st, frames=out)
         if "pipo" in data["actors"]:                       # her head feather is soft (blender/kids_joints.py TUFTS)
             data["soft_tuft"] = True

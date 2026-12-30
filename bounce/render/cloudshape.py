@@ -70,7 +70,7 @@ SHAPES = {
     "cover": ((0, 0.1, 2.3), [(0, 0.1, 1.36, 1.20), (0, 0.1, 3.03, 1.40), (0, 0.95, 2.42, 1.02)] + _ring(6, 1.24, 1.00, 0.82, 0.9, 0.3, (1.0, 0.9, 1.05, 0.92, 1.0, 0.88))
               + _ring(5, 0.95, 3.15, 0.85, 0.9, 0.9) + [(0.08, 0.1, 3.90, 0.62), (0.16, 0.1, 4.33, 0.30)], 0.42),
 }
-EYES = ((-0.58, 3.13), (0.58, 3.13))     # pipo's eyes in the cover (x, z), seen from the front (+y), the cover hanging 0.15 up
+EYES = ((-0.58, 3.17), (0.58, 3.17))     # pipo's eyes in the cover (x, z), seen from the front (+y), the cover hanging 0.15 up
 EYE_R = 0.29                             # only her eyes: no brow, no cheek, no lower lid
 
 

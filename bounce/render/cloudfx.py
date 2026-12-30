@@ -166,6 +166,8 @@ def _straight(ob):
 
 def apply(data, rigs):
     c, fr = data["cloud5"], data["cloud5"]["frames"]
+    if "eye_z" in c:                                             # this shot's own height of the eye holes
+        CS.EYES = tuple((x, c["eye_z"]) for x, _ in CS.EYES)
     root = bpy.data.objects.new("lc5_top", None)                 # the hilltop is 0
     bpy.context.scene.collection.objects.link(root)
     root.location = (*L.TOP, L.TOP_Z)
