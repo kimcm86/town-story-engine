@@ -700,10 +700,20 @@ def friend(rig, name, avatar, mode, opts):
     rig["joints"]["Head"].scale = (sp["head"],) * 3
     _grow_eyes(obs, sp["eye"])       # also at 1.0 (Duru): the ring is laid flat on the face and prepared for the lip
     _test_hide(obs)
+    if os.environ.get("TOON_EYE_SHADOW", "1" if sp.get("eye_shadow", True) else "0") == "0":
+        for nm, ob in obs.items():          # "eye_shadow": false (Pado): the eyeball throws no shadow. On his eye mounds
+            if nm.startswith("eye_"):       # it drew a thin dark arc on the skin below the outer side of the eye.
+                ob.visible_shadow = False
     for sd in "LR":
         b = obs.get("brow_" + sd)
         if b is not None:
-            b.scale = tuple(sp["brow"])
+            b.scale = tuple(float(x) for x in os.environ["TOON_BROW"].split(",")) if os.environ.get("TOON_BROW") else tuple(sp["brow"])
+            up = float(os.environ.get("TOON_BROW_UP", sp.get("brow_up", 0.0)))
+            if up and b.type == "MESH" and "base" in b.keys():        # "brow_up": the brow rests higher, in heights of its own
+                if "base0" not in b.keys():                           # unscaled shape (a brow made smaller shrinks about
+                    b["base0"] = tuple(b["base"])                     # its middle; film 4's look has it higher). "base" is
+                zs = [v.co.z for v in b.data.vertices]                # where blender/kids3d.py rests the brow.
+                b["base"] = (b["base0"][0], b["base0"][1], b["base0"][2] + up * (max(zs) - min(zs)))
             cut = float(os.environ.get("TOON_BROW_CUT", sp.get("brow_cut", 0.0)))
             if cut > 0 and b.type == "MESH" and not b.data.get("cut"):
                 # Until 2026-12-29 the ring round the eye, scaled off the face, hid the lower part of the brows of the
