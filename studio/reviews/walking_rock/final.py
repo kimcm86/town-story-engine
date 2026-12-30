@@ -3,7 +3,7 @@
     BLENDER_LOCK=<file> NICE=5 python3 studio/reviews/walking_rock/final.py out.mp4
 
 It goes on where it stopped when it is started again. The shots of FIRST are drawn first and joined as out_first.mp4 (with sound) while the rest goes on.
-The lock is taken for under 5 minutes at a time and given back.
+The lock is taken for about LOCKED seconds (12 minutes) at a time and given back.
 
 Which finished frames stay valid. Every shot of a line has a folder of its own in bounce/clips/walking_rock/final/<size>/ and a fingerprint of all it uses:
     motion    what happens in its line, frame by frame (plan, lips, motion code: whatever they do to the picture is in here), and its own camera
@@ -46,7 +46,8 @@ FINAL = os.path.join(CLIP, "final")
 FIRST = ("S24", "S25")                                   # the VP wants to see these before the rest is finished
 CLOSE = ("S02", "S05", "S06", "S10", "S13", "S21", "S26", "S27")
 FINE = ("S28",)                                          # grey grain under Sori's hanging ear with 8
-LOCKED = 280                                             # seconds a job may hold the lock
+LOCKED = int(os.environ.get("LOCKED", "720"))            # seconds a job may hold the lock
+SETUP = 110                                              # seconds Blender needs before its first frame: counted apart, else slow jobs get ever smaller
 MIX = os.environ.get("MIX", os.path.join(HERE, "sound2", "full_mix_yawn.wav"))                # with Duru's own yawn (35.84 to 36.46 s)
 WORDS = os.environ.get("WORDS", os.path.join(HERE, "colour1", "caption_words.json"))
 RENDER = os.path.join(W, "bounce", "render", "blender_render.py")
@@ -361,7 +362,7 @@ if A.out:
     A.out = os.path.abspath(A.out)
 early = None
 size = eval(RES.replace("x", "*")) / (720 * 1280)
-low = {8: 13 + 25 * size, 16: 18 + 30 * size}
+low = {8: 25 * size, 16: 50 * size}
 cost = dict(low)                                         # seconds a frame; grows with slow frames, never under what a wide shot took: the next shot may be a slow one
 
 
@@ -384,7 +385,7 @@ while todo:
         log("STOP: changed during the run: %s. Start again: shots that do not use it stay." % ", ".join(ch))
         sys.exit(3)
     s = todo[0][0]
-    part = [k for q, k in todo if q is s][:max(1, int((LOCKED - 25) / cost[s.samples]))]
+    part = [k for q, k in todo if q is s][:max(1, int((LOCKED - SETUP) / cost[s.samples]))]
     os.makedirs(s.dir, exist_ok=True)
     bk = os.path.join(s.dir, "bake.json")
     json.dump(s.B, open(bk, "w"))
@@ -404,7 +405,7 @@ while todo:
         refresh()
         todo = left()
         continue
-    c = sec / len(part)
+    c = max(10.0, sec - SETUP) / len(part)
     cost[s.samples] = max(low[s.samples], c, 0.5 * (cost[s.samples] + c))
     todo = todo[len(part):]
     print("%s %s frames %d-%d  %d samples  %.1f s per frame, %.0f s in the lock   %d to go   disk %.2f GB" % (time.strftime("%H:%M"), s.id, part[0], part[-1], s.samples, c, sec, len(todo), st.f_bavail * st.f_frsize / 1e9), flush=True)
