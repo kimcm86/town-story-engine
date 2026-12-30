@@ -8,7 +8,9 @@ plan.json, in a beat:   "speech": {"hands": [{"who", "at", "until", "right": [sw
 plan.json, top level:   "lips_clean": {"shut": [who, ...], "half": [who, ...]}      lips that tear in a close-up, see clean()
 plan.json, top level:   "lids_low": {who: degrees | [from second, degrees]}      a wide open eye opens no further down than this (opened further, the lower edge of
                         Pipo's and Miso's eyes gets a corner); a beat may have a rule of its own
-plan.json, in a beat:   "speech": {"rest_smile": 0.35}     a shut mouth of this beat smiles a little, whatever his face says (eyes and brows stay)
+plan.json, in a beat:   "speech": {"mouth": {who: {"shut": 0.9, "open": 0.9, "swap": {"OO": "EE"}}}}      he speaks with a smile: at least so much smile while the lips are
+                        shut / open, never a sad corner; "swap": one mouth shape (SHAPES) drawn in place of another
+                        "speech": {"rest_smile": 0.35}     a shut mouth of this beat smiles a little, whatever his face says (eyes and brows stay)
 
 What it does, for every friend who speaks in the beat (all friends need "acting": true):
   * mouth: 8 shapes (SHAPES) chosen from the sounds, LEAD seconds early, eased over 2-3 frames, no shape under 2 frames, at most
@@ -309,22 +311,31 @@ def _speak(plan, b, S, actors, T0):
 
         glad = (b.get("speech") or {}).get("smile", {}).get(w, 1.0)        # beat key "speech": {"smile": {who: 0..1}}: less smile in the open sounds (out of breath)
 
-        def act(t, old=a.act_fn, tr=tr, ask=ask, say=say, glad=glad):
+        warm = (b.get("speech") or {}).get("mouth", {}).get(w)
+        if warm:
+            tr = [(warm.get("swap", {}).get(k, k), g) for k, g in tr]
+
+        def smiling(m):
+            if not warm:
+                return m
+            return [m[0], m[1], max(m[2], warm.get("shut" if m[0] >= 0.97 else "open", 0.0)), 0.0, m[4]]
+
+        def act(t, old=a.act_fn, tr=tr, ask=ask, say=say, glad=glad, smiling=smiling):
             v = old(t)
             x = t * FPS
 
             def val(i):
                 k, g = tr[max(0, min(len(tr) - 1, i))]
                 if k == "rest":                                   # a pause in the line: shut, also when the plan gave him a talking face
-                    return [1.0, 0.0, v[7], v[8], 0.0] if any(p <= t <= q for p, q in say) else v[5:10]
+                    return smiling([1.0, 0.0, v[7], v[8], 0.0]) if any(p <= t <= q for p, q in say) else v[5:10]
                 c, wd, sm, sd, o = SHAPES[k]
-                return [1 - (1 - c) * g, wd * g, sm * glad, sd, o]
+                return smiling([1 - (1 - c) * g, wd * g, sm * glad, sd, o])
             i = int(math.floor(x + 1e-6))
             m = [0.0] * 5
             for j, q in ((-1, 0.22), (0, 0.56), (1, 0.22)):       # eased: a change is spread over 2-3 frames
                 m = [p + q * r for p, r in zip(m, val(i + j))]
             if tr[max(0, min(len(tr) - 1, i))][0] == "M":            # the lips really meet
-                m = list(SHAPES["M"])
+                m = smiling(list(SHAPES["M"]))
             v[5:10] = [round(q, 3) for q in m]
             # how much of each small shape, what is left for the face keys, how much of it is the resting face, teeth
             own, left, rest, teeth = [0.0] * 5, [0.0] * 5, 0.0, 0.0

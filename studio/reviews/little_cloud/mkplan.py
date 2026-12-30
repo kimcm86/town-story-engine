@@ -256,11 +256,11 @@ shot(1, [(1, 0, 0), (2, 0, 5), (3, 0, 0)], [(0, c1), (s.len, closer(c1, 0.95))],
                rleg_swing=[[0, 0], [wob[1], 0], [wob[1] + 0.13, 20], [wob[1] + 0.3, 0]], rleg_knee=[[0, 0], [wob[1], 0], [wob[1] + 0.13, 38], [wob[1] + 0.3, 0]],
                arms_raise=[[0, 0], [tip, 0], [tip + 0.16, 82], [tip + 0.40, 70], [tip + 0.62, 84], [tip + 0.84, 70], [tip + 1.06, 82], [out1 - 0.25, 78], [out1 - 0.02, 78], [out1 + 0.12, 90], [out1 + 0.4, 80], [9, 80]],
                arms_swing=[[0, 0], [tip, 0], [tip + 0.3, 14], [tip + 0.52, -12], [tip + 0.74, 14], [tip + 0.96, -10], [out1, 0]]),
-          EYES("pipo", 0, -10, 0, out1), EYES("pipo", -16, 0, out1 + 0.02, out1 + 0.38), EYES("pipo", 16, 0, out1 + 0.42)], P,
+          EYES("pipo", 0, -10, 0, out1), EYES("pipo", -16, 0, out1 + 0.02, out1 + 0.38), EYES("pipo", 16, 3, out1 + 0.42)], P,
      {"az": -15, "tulips": [1, 2], "small": {"keys": [{"t": 0, "on": "pipo", "kind": "normal", "d": [0, 0, 1.35]}, {"t": land, "on": "pipo", "kind": "normal", "d": [0, 0, 0.1], "ease": "fall"},
                                                        {"t": land + 0.17, "on": "pipo", "kind": "cover", "ease": "line"}], "lag": 0.0,
                                                "sq": [[land + 0.13, 0.12]], "look": [[0, 0, 0], [land, 0, 0], [land + 0.12, 0, 2.2]], "lids": [[0, 0.12], [out1 - 0.02, 0.12], [out1, 0]]},
-      "peep": {"who": "pipo", "z": 3.13, "lids": -80, "keys": [[0, 0, 0], [out1, 0, 0], [out1 + 0.07, 1, 0], [out1 + 0.10, 1, -1], [out1 + 0.24, 1, -1], [out1 + 0.32, 1, 1], [9, 1, 1]]}},
+      "peep": {"who": "pipo", "z": 3.10, "lids": -80, "keys": [[0, 0, 0], [out1, 0, 0], [out1 + 0.07, 1, 0], [out1 + 0.10, 1, -1], [out1 + 0.24, 1, -1], [out1 + 0.32, 1, 1], [9, 1, 1]]}},
      "가슴 높이, 조금 왼쪽 · 아주 천천히 다가간다", "하늘에서 쏙: 주황 발만 보인다. 누구지?")
 
 # ================================================================== 2  "That's a cloud!"
@@ -421,7 +421,9 @@ done, tb = s.e(13), s.e(13) + 0.03                            # she blows right 
 D = [d for d in D if d["who"] not in ("miso", "tali")]
 over = {"at": [mx, my], "low": 6.2}
 P["miso"][2], P["tali"][2] = SIDE + 48, SIDE - 46
-shot(11, [(13, 0, 0)], [(0, cam(dict(BY["11"], az=SIDE, el=2, hp=11.6, mid=1.55, feet=0.80)))],
+aside(P["miso"], SIDE, -0.24)                                 # the gap between the two faces: over 4 % of the picture's width all through (VP, colour stills; gap.py)
+aside(P["tali"], SIDE, 0.16)
+shot(11, [(13, 0, 0)], [(0, cam(dict(BY["11"], az=SIDE, el=2, hp=12.0, mid=1.55, feet=0.80)))],
      D + [MOVE("tali", torso_pitch=[[0, 5], [tb + 0.08, 5], [tb + 0.35, -3]], head_nod=[[0, 6], [tb + 0.06, 6], [tb + 0.36, -16]]),
           MOVE("miso", head_nod=[[0, -8], [done - 0.12, -8], [tb - 0.03, -12], [tb + 0.06, -4], [tb + 0.24, -6], [tb + 0.5, -22]], head_turn=[[0, -30], [done - 0.16, -30], [tb - 0.02, 6], [9, 6]],
                torso_pitch=[[0, 0], [tb - 0.18, 0], [tb - 0.03, -5], [tb + 0.07, 6], [tb + 0.34, 0]], root_squash=[[0, 0], [tb - 0.16, 0], [tb - 0.03, -0.04], [tb + 0.08, 0.04], [tb + 0.34, 0]]),
@@ -553,7 +555,7 @@ shot(19, [(19, 1, 3)], [(0, cam("19"))],
      + trunk((0, 1.0), (out19, 1.0), (out19 + 0.45, 0.62), (out19 + 0.95, 0.12), (out19 + 1.15, 0.0), puff=((0, 1.0), (out19, 0.8), (out19 + 0.2, 0.0))), P,
      {"az": A19, "breaths": [{"who": "bomi", "kind": "wide", "at": 0, "until": round(out19 - 0.04, 3), "to": [-0.5, -1.0, 14], "reach": 0.8}]},
      "앞 가까이 · 가만히", "탈리는 숨이 다 찼다. 한 번만 더, 아주 작은 바람이면 된다", faces={"tali": [(0, "puffed_talk"), (s.e(19, 1) + 0.02, "puffed_shut"), (gasp[0], "puffed_talk"), (s.e(19, 2) + 0.02, "puffed_shut"), (gasp[1], "puffed_talk"), (s.e(19) + 0.02, "puffed")]},
-     blow=[blow("miso", -0.1, out19 - 0.02), blow("tali", gasp[0], ti - 0.07, "o"), blow("tali", gasp[1], pu - 0.07, "o")], speech={"smile": {"tali": 0.2}})
+     blow=[blow("miso", -0.1, out19 - 0.02), blow("tali", gasp[0], ti - 0.07, "o"), blow("tali", gasp[1], pu - 0.07, "o")], speech={"smile": {"tali": 0.2}, "mouth": {"tali": {"shut": 0.9, "swap": {"S": "rest"}}}}, lips_clean={"shut": ["pipo", "bomi", "tali"]})      # out of breath, but her shut mouth smiles (VP)
 
 # ================================================================== 20  "Tiny? I've got tiny!" ... Pfff!
 s = Shot(20)
@@ -578,7 +580,7 @@ shot(20, [(20, 0, 3)], [(0, c20a), (run0, c20a), (arr + 0.12, c20b)],
           hop_to("pipo", run0, arr - run0, x0 - x1, y0 - y1),
           LOOK("pipo", "camera", 0, said + 0.06, head=0.7, body=0), LOOK("pipo", {"right": 20, "up": 0}, said + 0.1, head=0.9, body=0),
           LOOK("bomi", "pipo", 0, head=0.6, body=0), MOVE("bomi", head_nod=[[0, 4], [pfff, 4], [pfff + 0.35, -10]])], P,
-     {"az": -15, "tulips": [0, 1, 2], "tuft": [[pfff + 0.02, 0.8]], "balls": tiny(pfff, lambda u: (0.22 + 0.66 * (1 - (1 - u) ** 6), 0.35 + 0.2 * u, -0.16 + 2.95 * u ** 1.6), s.len - pfff + 0.04, 1.0, az=-15, beak=0.07)},
+     {"az": -15, "tulips": [0, 1, 2], "tuft": [[pfff + 0.02, 0.8]], "balls": tiny(pfff, lambda u: (1.05 + 0.15 * (1 - (1 - u) ** 6), 0.35 + 0.2 * u, -0.16 + 2.95 * u ** 1.6), s.len - pfff + 0.04, 1.0, az=-15, tail=False, beak=0.07)},
      "피포에게서 시작해 조금 따라간다", "가슴을 펴고 우리에게 말한다: 작은 바람이라면 나한테 있어!", faces={"pipo": [(0, "wide"), (s.w(20, 0) + 0.02, "talk"), (s.e(20, 0) + 0.04, "happy"), (ive - 0.04, "talk"), (s.e(20), "happy")], "bomi": [(0, "happy")]},
      blow=[blow("pipo", pfff - 0.26, pfff - 0.05, "ʌ"), blow("pipo", pfff, pfff + 0.30)])
 
@@ -641,7 +643,8 @@ shot(23, [(23, 0, 3)], [(0, c23), (s.len, closer(c23, 0.98))],
           MOVE("pipo", head_nod=[[0, 0], [sh_ - 0.1, 0], [sh_ + 0.15, 10], [nm, 10], [nm + 0.22, -4], [9, -3]], root_squash=[[0, 0], [nm - 0.05, 0.02], [nm + 0.16, -0.05], [nm + 0.32, 0.03], [nm + 0.48, -0.04], [9, -0.03]], arms_raise=[[0, 0], [nm, 0], [nm + 0.2, 34], [nm + 0.34, 20], [nm + 0.48, 34], [9, 28]], head_tilt=[[0, 0], [sh_ - 0.1, 0], [sh_ + 0.25, -4], [s.e(23), -2]], torso_roll=[[0, 0], [sh_, 0], [sh_ + 0.4, 2]]),
           LOOK("bomi", "pipo", 0, head=0.35, body=0), LOOK("pipo", "bomi", 0, head=0.35, body=0), EYES("pipo", 0, -11, sh_ - 0.05, nm - 0.02), OPEN("pipo")], P,
      {"az": 12, "bow": True},
-     "가까이 · 둘 · 아주 천천히 다가간다", "보미가 눈높이를 맞추고 말한다", faces={"bomi": [(0, "happy"), (s.w(23, 0), "talk"), (s.e(23), "happy")], "pipo": [(0, "happy"), (nm + 0.04, "delight")]})
+     "가까이 · 둘 · 아주 천천히 다가간다", "보미가 눈높이를 맞추고 말한다", faces={"bomi": [(0, "happy"), (s.w(23, 0), "talk"), (s.e(23), "happy")], "pipo": [(0, "happy"), (nm + 0.04, "delight")]},
+     speech={"mouth": {"bomi": {"shut": 1.0, "open": 1.0, "swap": {"OO": "EE", "OH": "EH", "S": "EE"}}}})      # warm, not worried (VP): corners up all through
 
 # ================================================================== 24  "So even a tiny puff helps! Bye-bye!"
 s = Shot(24)

@@ -124,6 +124,7 @@ def _lane(x, y, pad=2.5):
 # tree, sapling, bush, clump, fern or rock stands; in a bare place (x, y, radius) no flower either. Empty: nothing changes.
 FILM_LANES = []
 FILM_BARE = []
+FILM_NO_FLOWER = ()      # kinds of flowers left out ("clover": from far a white ball without a stem)
 
 
 def _film(x, y, pad=2.5):
@@ -570,8 +571,8 @@ def build(rng, lk, sea=None):
                 continue
             low = _low(x, y)
             Gk, G = G, (VOID if (where != "path" and H.spine_d(x, y) < 14.0 and _lane(x, y)) or _bare(x, y) else G)
-            G.dz = H.ground_z(x, y) - 0.02
-            KM._flower(G, rng, x, y, kind, c1 if j % 3 else c2, centre if c1 is not petals[1] else petals[2], stem_g,
+            G.dz = VOID.dz = H.ground_z(x, y) - 0.02
+            KM._flower(VOID if kind in FILM_NO_FLOWER else G, rng, x, y, kind, c1 if j % 3 else c2, centre if c1 is not petals[1] else petals[2], stem_g,
                        rng.uniform(0.42, 0.52) if where == "clump" else (rng.uniform(0.26, 0.34) if low else rng.uniform(0.34, 0.46)),
                        rng.uniform(0.6, 0.85) if where == "clump" else ((0.5 if where == "path" else 0.38) if low else rng.uniform(0.5, 0.8)))
             if where == "path" and j % 2 == 0:

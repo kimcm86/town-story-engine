@@ -58,8 +58,8 @@ def ground_kind(x, y):
 
 def build(rng, lk):
     h = _hill()
-    h.FILM_LANES, h.FILM_BARE = list(LANES), list(BARE)
+    h.FILM_LANES, h.FILM_BARE, h.FILM_NO_FLOWER = list(LANES), list(BARE), ("clover",)
     try:
         h.build(rng, lk, sea=True)
     finally:
-        h.FILM_LANES, h.FILM_BARE = [], []
+        h.FILM_LANES, h.FILM_BARE, h.FILM_NO_FLOWER = [], [], ()

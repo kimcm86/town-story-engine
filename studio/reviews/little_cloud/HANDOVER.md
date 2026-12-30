@@ -13,6 +13,9 @@ Read: `studio/savings-trial.md`, `studio/ceo-taste.md` (29 and 30 Dec), `studio/
 - **Lines under the eyes** were shadows of the thin eye parts. A bake with the cloud sets `TOON_NOSHADOW` for them.
 - **Pipo's head feather** is soft only in this film (`TUFTS` in `blender/kids_joints.py`). Its place is measured on Pipo's model: never shift it with the head height, or the crown moves too.
 - **Stills:** `stills.sh <bakes> <test bakes> <out> [names]` draws the list `stills.txt`. `blink` and `trunk_side` are test bakes, not shots: S07 with Bomi's lids at 25, 50 and 75 %, S19 with the camera at Bomi's side.
+- **After the vice-president's 90 points:** S23 Bomi and S19 Tali speak with a smile (`speech.mouth`), S11 wider between the faces (`gap.py` measures it from the real models), no stemless clover in this set, no small balls after the puff in S20, rounder eyes in S01.
+- **Colour preview:** `setsid nohup python3 studio/reviews/little_cloud/preview.py --join > <log> 2>&1 &` draws 540x960 with 12 samples, S21, S23, S11, S19 first. Turns of 280 s on the shared lock; stop it at any time and start it again, whole pictures stay; a shot whose plan changed is drawn anew. After a change of drawing code or models delete `segs/<shot - 1>`. `--dry` says what is missing.
+- **Checks on the colour wiring:** `ends` 0, `twitch` the 4 known ones, cameras 100 % in their lanes, `make_video.py check` 8 known points (S11's is gone).
 
 ## 1. What the CEO said and approved
 | What | Words | Picture or file |
