@@ -83,6 +83,11 @@ Scripts in `film5b/` (they carry my scratch paths). Blender's own Python has no 
 | Miso, Tali: border of the face patch seen on the muzzle with a round or sad mouth | those mouth shapes pull the cheek in under the still patch | `film5b/keep_cheek.py`: the face keeps its height under the patch |
 | Lips of Pipo, Miso, Tali | as Duru | `lip_edge.py`, `lip_even.py`; Pipo with `lip_beak.py`, KEYS=150 REST=90 SKIN=20 TONGUE=soft; Miso KEYS=100 REST=60 SKIN=0 TONGUE=soft; Tali with the defaults |
 
+Looked at for all four final models: rest front and three-quarter, half shut, shut, brows raised, wide open, laughing, eyes far to both
+sides (480 px pictures; sheets by `film5b/sheet3.py`). Small rests, seen only enlarged 3 times or more: a 1 to 2 px mark under Bomi's inner
+eye corner at the trunk; pale tips at the sides of Bomi's tongue (older than this work); a tiny hook at the end of Pipo's beak line. Not
+done: a moving test, the step number of Bomi's trunk joint (`stepm.py`), blinks at 25 and 75 % drawn (Bomi: checked on the mesh only).
+
 Failed: laying Pipo's skin and patch on one fitted surface (the lining came out as folds); painting the end of his cut like the beak
 (orange teeth in the open mouth's corners); `lip_even.py` with its defaults on Pipo (spikes, where the few tongue points at the lip were
 held still) and on Miso (a crease on the lower lip); lifting Miso's dish or the patch's border rows (the step only moved).

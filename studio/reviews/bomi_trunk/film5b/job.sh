@@ -6,6 +6,6 @@ exec 9>>$S/asset_blender.lock; t0=$(date +%s); flock 9; t1=$(date +%s); export F
 [ "$2" != - ] && bash $2 9>&- 2>&1 | grep -v "^Blender\|^$\|^Read\|^Info\|^Saved\|^Fra" ; echo "built $(( $(date +%s)-t1 ))s"
 k=0; for l in "${R[@]}"; do IFS='|' read av vw bo gz res env <<< "$l"; k=$((k+1)); rm -rf r_$N$k
   n=$(echo $vw | wc -w); b=$(echo $bo | tr ' ' ';')
-  ( cd $S/bomi_wt; env $env KIDS_AVATARS=$W/$av F5_VIEWS="$vw" F5_BORDER="$b" F5_GAZE="$gz" python3 bounce/run.py $W/multi.py --sheet-only --out $W/r_$N$k --frames 1-$n --res ${res:-720x720} --samples ${SAMPLES:-20} --quality final > $W/render_$N$k.log 2>&1 9>&- )
+  ( cd $S/bomi_wt; env $env KIDS_AVATARS=$W/$av F5_VIEWS="$vw" F5_BORDER="$b" F5_GAZE="$gz" python3 bounce/run.py $W/multi.py --sheet-only --out $W/r_$N$k --frames 1-$n --res ${res:-720x720} --samples ${SAMPLES:-16} --quality final > $W/render_$N$k.log 2>&1 9>&- )
   echo "$N$k $(ls r_$N$k/frames | wc -l)/$n pictures, $(( $(date +%s)-t1 ))s"; done
 flock -u 9; echo "waited $((t1-t0))s held $(( $(date +%s)-t1 ))s"; df -h /tmp | tail -1
