@@ -1052,14 +1052,17 @@ def build(name):
     if hm:                                        # inside = the points that are not on the shut head's skin
         f0_ = chunked(shut_f, Vs)
         tg_a = smoothstep(0.02, 0.0, tg_d) * low_
-        a = smoothstep(0.012, 0.03, -f0_) * (1 - tg_a)
+        mound_ = bool(mo["hinge"].get("mound"))   # tali (VP 2026-12-29): a full tongue with no pale rim, see below
+        a = smoothstep(0.012, 0.03, -f0_) * (1 - (0.0 if mound_ else tg_a))
         near_ = np.abs(Vs[:, 0]) < hm.hi[0]
         a, tg_a = a * near_, tg_a * near_
         for _ in range(2):                        # a soft edge: the colour steps along the lip rim were saw teeth
             a = 0.5 * a + 0.5 * nb_mean(a[:, None], E, len(V))[:, 0]
             tg_a = 0.5 * tg_a + 0.5 * nb_mean(tg_a[:, None], E, len(V))[:, 0]
-        a = a * (1 - tg_a)
-        C = C * (1 - tg_a[:, None]) + lin("#FF8FA3") * tg_a[:, None]
+        a = a * (1 - tg_a)                        # (without "mound" the lining was thinned twice round the tongue, before and
+        #                                           after the softening, and the skin's own colour showed there as a pale rim)
+        pink_ = lin("#FF8FA3") * (1.0 - (0.2 * smoothstep(-0.035, 0.0, tg_d))[:, None] * mound_)    # a little darker at its foot
+        C = C * (1 - tg_a[:, None]) + pink_ * tg_a[:, None]
         dt = np.where(low_, tg_d, 1.0)
     else:
         dc = cav(V)
@@ -2154,7 +2157,8 @@ BODY = {
 # The hinged mouth (K3D_HINGE, tools/k3d_hinge.py) of the friends whose spec does not carry the numbers itself
 # (nubi's are in its spec). hinge = (y, z) of the jaw's axis in design units, under the ear: as far above the lip
 # line as 0.27 x the distance from the axis to the lips, like nubi's. Everything else is nubi's (build 2).
-HINGE = dict(tali=dict(hinge=(0.0, 4.0)), moko=dict(hinge=(0.0, 3.32)), mellow=dict(hinge=(0.0, 3.24)),
+HINGE = dict(tali=dict(hinge=(0.0, 4.0), tongue=(0.52, 0.17, 0.085), mound=True),      # (her tongue was a flat disc: 0.15, 0.05)
+             moko=dict(hinge=(0.0, 3.32)), mellow=dict(hinge=(0.0, 3.24)),
              lolo=dict(hinge=(0.0, 3.33)),
              tavi=dict(hinge=(0.0, 3.37)), miso=dict(hinge=(0.0, 3.28)),    # film 2 (pipo: in its spec)
              tori=dict(hinge=(0.0, 3.41)), somi=dict(hinge=(0.0, 3.28)))   # film 3
