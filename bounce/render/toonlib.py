@@ -38,6 +38,7 @@ import numpy as np
 import sets as S
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+BROW_IN = float(os.environ.get("TOON_BROW_IN", 1.0))   # which way is "into the face" along the brow's own y
 ROOT = os.path.dirname(os.path.dirname(HERE))
 
 DEFAULT = {
@@ -533,7 +534,7 @@ def _grow_rim(ob, c, k, lf=None, NR=96, rows=11):
     off0 = P[0] - R0[0]
     for j, g in enumerate((1.0, 0.6, 0.25)):
         P2[j] += off0 * (g * deep)
-    _flat_rim(P, R0, N, P2, N2, C2)
+    _flat_rim(P, R0, N, P2, N2, C2, foot=-0.4 if me.get("skin_patch") else 1.0)
     me.vertices.foreach_set("co", P2.ravel())
     if C2 is not None:
         ca.data.foreach_set("color", C2.ravel())
@@ -549,7 +550,7 @@ def _grow_rim(ob, c, k, lf=None, NR=96, rows=11):
     return True
 
 
-def _flat_rim(P, R0, N, P2, N2, C2, low=0.006, lip=0.010):
+def _flat_rim(P, R0, N, P2, N2, C2, low=0.006, lip=0.010, foot=1.0):
     """No edge and no shade of its own from the eye white to the cheek (VP 2026-12-29: "faint still fails").
     What still showed under the eyes was the ring's own shape: the lip that rolls from the face down into the socket
     was lit as a lip (its directions turn up to 130 degrees away from the face's), and the band beyond it stood up to
@@ -558,9 +559,11 @@ def _flat_rim(P, R0, N, P2, N2, C2, low=0.006, lip=0.010):
     than `lip`. TOON_RIM_FLAT=0 leaves the ring as built (tests)."""
     if os.environ.get("TOON_RIM_FLAT", "1") == "0":
         return
+    # (`foot` under 0: a friend with face patches round the eyes, tools/soft_lower_lid.py skin_patches; the ring's
+    # last row on the face ends a little under the patch, so the ring has no outer edge at all)
     h = ((P - R0) * N).sum(2)
     low = float(os.environ.get("TOON_RIM_LOW", low))
-    for j, lw in ((6, low), (7, low), (8, low * float(os.environ.get("TOON_RIM_FOOT", 1.0)))):
+    for j, lw in ((6, low), (7, low), (8, low * float(os.environ.get("TOON_RIM_FOOT", foot)))):
         P2[j] -= N2[j] * np.maximum(0.0, h[j] - lw)[:, None]
     over = np.maximum(0.0, h[5] - lip)
     P2[5] -= N2[5] * over[:, None]
@@ -701,6 +704,22 @@ def friend(rig, name, avatar, mode, opts):
         b = obs.get("brow_" + sd)
         if b is not None:
             b.scale = tuple(sp["brow"])
+            cut = float(os.environ.get("TOON_BROW_CUT", sp.get("brow_cut", 0.0)))
+            if cut > 0 and b.type == "MESH" and not b.data.get("cut"):
+                # Until 2026-12-29 the ring round the eye, scaled off the face, hid the lower part of the brows of the
+                # friends with enlarged eyes: smaller brows, flat underneath. That is the look film 4 was approved
+                # with (VP: "bring film 4's size and shape back"), so a friend can ask for it: the lowest `brow_cut`
+                # of the brow's height is taken off (it leans back under the skin).
+                q = np.zeros(len(b.data.vertices) * 3)
+                b.data.vertices.foreach_get("co", q)
+                q = q.reshape(-1, 3)
+                z0, z1 = q[:, 2].min(), q[:, 2].max()
+                zc = z0 + cut * (z1 - z0)                          # below this line the brow leans back into the face,
+                low = q[:, 2] < zc                                 # so the skin itself cuts it off along a clean edge
+                q[low, 1] -= (zc - q[low, 2]) * float(os.environ.get("TOON_BROW_LEAN", 4.0)) * BROW_IN
+                b.data.vertices.foreach_set("co", q.ravel())
+                b.data["cut"] = 1
+                b.data.update()
     # ---- surfaces
     eye_m = set()
     for sd in "LR":
