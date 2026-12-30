@@ -15,6 +15,7 @@ All places are studs from the hilltop (scenes/little_cloud_layout.py): x, y, and
      "swell": [[t, amount], ...]            one soft swell and back
      "shake": [[t0, t1, amount], ...]       trembles;  "bob": 0.06  hangs softly in the air
      "look": [[t, right, up], ...]          where its two dots look, -1..1 (stand-in for the face);  "lids": [[t, 0..1], ...]  1 = open, 0 = no eyes at all
+     "oh": [[t0, t1]]                       a short surprise: the small round mouth. ONLY without any breath in the shot (it stops otherwise)
      "lag": 0.08}                           follows the head so much later
   "big": {"at": [x, y], "low": 16.5, "bump": false, "move": [[t, dx, dy, dz], ...]},
   "breaths": [{"who" | "from": [x, y, z], "kind": "wide" | "huge" | "thin" | "round", "at", "until", "to": [x, y, z] (else: the cloud),
@@ -26,6 +27,7 @@ All places are studs from the hilltop (scenes/little_cloud_layout.py): x, y, and
   "rain": {"at": [x, y], "from": 6.2, "amount": [[t, 0..1], ...]},
   "peep": {"who": "pipo", "keys": [[t, open, right], ...]},   two eyes in the fluff (shots 1, 2)
   "shade": [[t, x, y, r], ...],             a soft shadow on the grass
+  "tuft": [[t, amount], ...]                a breath of air on Pipo's head feather: it leans back and swings out (it follows her head by itself)
   "tulips": [0, 1, 2], "bow": true, "sky": true (only the sky behind the clouds: the hill and the sea are away)}"""
 import math
 import os
@@ -166,6 +168,7 @@ class Small:
         self.look, self.lids = tr("look", [0, 0]), tr("lids", [1])
         self.sq = [(at(q[0]), q[1], len(q) > 2) for q in cfg.get("sq", [])]
         self.swell = [(at(t), a) for t, a in cfg.get("swell", [])]
+        self.oh = [(at(a), at(b)) for a, b in cfg.get("oh", [])]
         self.shake = [(at(a), at(b), v) for a, b, v in cfg.get("shake", [])]
 
     def state(self, k, t):
@@ -234,6 +237,9 @@ def stage(cfg, S, actors, at):
     """called by tools/plan_story.build_beat: wraps the scene's bake"""
     az = cfg.get("az", 0)
     small = Small(cfg["small"], az, actors, at) if cfg.get("small") else None
+    if small and small.oh and (cfg.get("breaths") or cfg.get("balls") or cfg.get("sky")):
+        raise ValueError("the cloud's round surprised mouth never with a breath in the shot, and not high up (it would look as if it blew)")
+    gust = [(at(t), v) for t, v in cfg.get("tuft", [])]
     big = cfg.get("big")
     big_way = track(big.get("move") or [[0, 0, 0, 0]], at) if big else None
     rain = cfg.get("rain")
@@ -294,6 +300,8 @@ def stage(cfg, S, actors, at):
             if small:
                 c_, _s2, q, p, sc, w_ = small(t)
                 f["small"] = dict(at=r4(p), q=r4(q), sc=r4(sc), w=r4(w_), look=r4(small.look(t)), lid=round(small.lids(t)[0], 4), mid=r4(c_))
+                if small.oh:
+                    f["small"]["oh"] = round(max(_s((t - a_) / 0.05 + 1) * _s((b_ - t) / 0.05 + 1) for a_, b_ in small.oh), 3)
             if big:
                 f["big"] = r4([big["at"][0] + big_way(t)[0], big["at"][1] + big_way(t)[1], big["low"] + big_way(t)[2]])
             f["puffs"] = []
@@ -329,5 +337,11 @@ def stage(cfg, S, actors, at):
         st = {k: cfg[k] for k in ("tulips", "bow", "sky") if k in cfg}
         st.update(az=az, bump=bool(big and big.get("bump")), rain=dict(at=rain["at"], top=rain["from"]) if rain else None)
         data["cloud5"] = dict(st, frames=out)
+        if "pipo" in data["actors"]:                       # her head feather is soft (blender/kids_joints.py TUFTS)
+            data["soft_tuft"] = True
+            for i, fr in enumerate(data["frames"]):
+                g = sum(v * _s((i / fps - t0) / 0.06) * math.exp(-7.0 * max(0.0, i / fps - t0)) for t0, v in gust if i / fps > t0)
+                if g > 0.005 and "pipo" in fr["actors"]:
+                    fr["actors"]["pipo"]["gust"] = [round(0.1 * g, 4), round(-0.32 * g, 4), 0.0]
         return data
     S.bake = bake

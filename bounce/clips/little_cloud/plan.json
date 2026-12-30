@@ -1,5 +1,6 @@
 {
  "title": "Pipo's Tiny Puff",
+ "avatars": "assets/avatars_film5",
  "cast": {
   "pipo": "pipo",
   "bomi": "bomi",
@@ -19,7 +20,7 @@
   {
    "text": "Plop! \"W-what happened? Is it night already?\" \"Pipo!",
    "start": "w0-0.1500",
-   "set": "kids_hill_sea",
+   "set": "kids_hill_cloud",
    "life": [
     0,
     0
@@ -625,7 +626,7 @@
   {
    "text": "That's a cloud!\"",
    "start": "w0-0.2910",
-   "set": "kids_hill_sea",
+   "set": "kids_hill_cloud",
    "life": [
     0,
     0
@@ -1107,6 +1108,12 @@
        0.25
       ]
      ],
+     "oh": [
+      [
+       0.661,
+       1.141
+      ]
+     ],
      "lids": [
       [
        0,
@@ -1178,7 +1185,7 @@
   {
    "text": "\"Oh... is that your",
    "start": "w0-0.4060",
-   "set": "kids_hill_sea",
+   "set": "kids_hill_cloud",
    "life": [
     0,
     0
@@ -1410,7 +1417,7 @@
   {
    "text": "family?\" \"That's SO high!\"",
    "start": "w0-0.0793",
-   "set": "kids_hill_sea",
+   "set": "kids_hill_cloud",
    "life": [
     0,
     0
@@ -2002,7 +2009,7 @@
   {
    "text": "\"Um... can we blow you home?\"",
    "start": "w0-0.3367",
-   "set": "kids_hill_sea",
+   "set": "kids_hill_cloud",
    "life": [
     0,
     0
@@ -2537,7 +2544,7 @@
   {
    "text": "Up, up, up... plop!",
    "start": "w0-0.4150",
-   "set": "kids_hill_sea",
+   "set": "kids_hill_cloud",
    "life": [
     0,
     0
@@ -3415,7 +3422,7 @@
   {
    "text": "\"Nice hat, Bomi.\" \"Oh... thank you.\"",
    "start": "w0-0.1820",
-   "set": "kids_hill_sea",
+   "set": "kids_hill_cloud",
    "life": [
     0,
     0
@@ -3806,7 +3813,7 @@
   {
    "text": "\"My turn!\"",
    "start": "w0-0.0290",
-   "set": "kids_hill_sea",
+   "set": "kids_hill_cloud",
    "life": [
     0,
     0
@@ -4329,7 +4336,7 @@
   {
    "text": "\"Look! I'm a grandpa!\"",
    "start": "w0-0.4130",
-   "set": "kids_hill_sea",
+   "set": "kids_hill_cloud",
    "life": [
     0,
     0
@@ -4757,7 +4764,7 @@
   {
    "text": "\"Hi, Grandpa Tali!\"",
    "start": "w0-0.0073",
-   "set": "kids_hill_sea",
+   "set": "kids_hill_cloud",
    "life": [
     0,
     0
@@ -5040,7 +5047,7 @@
   {
    "text": "\"Easy.\"",
    "start": "w0-0.2963",
-   "set": "kids_hill_sea",
+   "set": "kids_hill_cloud",
    "life": [
     0,
     0
@@ -5532,7 +5539,7 @@
   {
    "text": "\"It's raining. Only on me.\"",
    "start": "w0-0.5360",
-   "set": "kids_hill_sea",
+   "set": "kids_hill_cloud",
    "life": [
     0,
     0
@@ -5957,7 +5964,7 @@
   {
    "text": "\"Too high, huh?\"",
    "start": "w0-0.3043",
-   "set": "kids_hill_sea",
+   "set": "kids_hill_cloud",
    "life": [
     0,
     0
@@ -6360,7 +6367,7 @@
   {
    "text": "\"Pipo?\"",
    "start": "w0-0.2077",
-   "set": "kids_hill_sea",
+   "set": "kids_hill_cloud",
    "life": [
     0,
     0
@@ -6714,7 +6721,7 @@
   {
    "text": "\"My puff is too little.\"",
    "start": "w0-0.2393",
-   "set": "kids_hill_sea",
+   "set": "kids_hill_cloud",
    "life": [
     0,
     0
@@ -8156,7 +8163,7 @@
   {
    "text": "\"Maybe... all together?\"",
    "start": "w0-0.2017",
-   "set": "kids_hill_sea",
+   "set": "kids_hill_cloud",
    "life": [
     0,
     0
@@ -9046,7 +9053,7 @@
   {
    "text": "",
    "start": "prev+0.1217",
-   "set": "kids_hill_sea",
+   "set": "kids_hill_cloud",
    "life": [
     0,
     0
@@ -12258,6 +12265,16 @@
      1,
      2
     ],
+    "tuft": [
+     [
+      0.4,
+      0.6
+     ],
+     [
+      0.72,
+      0.45
+     ]
+    ],
     "big": {
      "at": [
       -0.5,
@@ -12390,7 +12407,7 @@
   {
    "text": "\"Almost...",
    "start": "w0-0.4157",
-   "set": "kids_hill_sea",
+   "set": "kids_hill_cloud",
    "life": [
     0,
     0
@@ -12531,7 +12548,7 @@
   {
    "text": "one... tiny... puff!\"",
    "start": "w0+0.0577",
-   "set": "kids_hill_sea",
+   "set": "kids_hill_cloud",
    "life": [
     0,
     0
@@ -13324,7 +13341,7 @@
   {
    "text": "\"Tiny? I've got tiny!\"",
    "start": "w0-0.0123",
-   "set": "kids_hill_sea",
+   "set": "kids_hill_cloud",
    "life": [
     0,
     0
@@ -14118,6 +14135,12 @@
      1,
      2
     ],
+    "tuft": [
+     [
+      2.103,
+      0.8
+     ]
+    ],
     "balls": [
      {
       "r": 0.28,
@@ -14442,7 +14465,7 @@
   {
    "text": "Up, up, up... home!",
    "start": "w0-0.1977",
-   "set": "kids_hill_sea",
+   "set": "kids_hill_cloud",
    "life": [
     0,
     0
@@ -15305,7 +15328,7 @@
   {
    "text": "\"Ooh! A rainbow!\"",
    "start": "w0-0.2090",
-   "set": "kids_hill_sea",
+   "set": "kids_hill_cloud",
    "life": [
     0,
     0
@@ -15726,7 +15749,7 @@
   {
    "text": "\"We needed you, Pipo.\"",
    "start": "w0-0.2537",
-   "set": "kids_hill_sea",
+   "set": "kids_hill_cloud",
    "life": [
     0,
     0
@@ -16199,7 +16222,7 @@
   {
    "text": "\"So even a tiny puff helps! Bye-bye!\"",
    "start": "w0-0.1487",
-   "set": "kids_hill_sea",
+   "set": "kids_hill_cloud",
    "life": [
     0,
     0

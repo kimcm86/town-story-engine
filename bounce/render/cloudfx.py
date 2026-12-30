@@ -25,6 +25,7 @@ FACE = dict(x=0.12, z=0.57, look=(0.05, 0.03), mouth=0.17, eye=(0.12, 0.17), smi
 ALPHA = dict(breath=0.42, breath2=0.33, breath3=0.23, breath4=0.13, shade=0.35)      # in the grey film
 SOFT = dict(puff=(0.88, 1.0), breath=(0.50, 0.9), breath2=(0.40, 0.9), breath3=(0.28, 0.9), breath4=(0.16, 0.9))      # in colour: how thick in the middle, how much of the ball its soft rim is
 GREY = "--grey" in sys.argv         # the grey film keeps the stand-in faces (its renderer shows no drawn surface)
+TULIP = 0.77                    # the real tulips (cloudbits, 2.3 to 2.6 high) at the height of the approved grey film: 1.8 to 2.0
 MAT = {}
 
 
@@ -180,7 +181,7 @@ def apply(data, rigs):
             if not GREY:                                       # the colour film: the real face, drawn in the cloud's own surface (cloudmesh.py)
                 for o in (e, h):
                     if o:
-                        CM.face(o, i + 1, look=(-ls, lu), lid=1.0 if open_ else 0.0, on=f["lid"] > 0.01 and f["w"][-1] < 0.5)
+                        CM.face(o, i + 1, look=(-ls, lu), lid=1.0 if open_ else 0.0, oh=f.get("oh", 0.0), on=f["lid"] > 0.01 and f["w"][-1] < 0.5)
                 for o in dots + shut + [mouth]:
                     _key(o, i + 1, f["at"], none, q)
                 continue
@@ -240,7 +241,11 @@ def apply(data, rigs):
     for o in keyed:
         if o.animation_data:
             _straight(o)
-    for n in c.get("tulips", []):
+    if c.get("tulips") and not GREY:                                 # colour: the real tulips, as high as the stand-ins: below Pipo's chin
+        import cloudbits
+        for o in cloudbits.tulips(root, L.TULIPS, L.ground, c["tulips"])["tulips"]:
+            o.scale = (TULIP,) * 3
+    for n in c.get("tulips", []) if GREY else ():
         dx, dy, h = ((-0.9, 0.1, 1.8), (0.0, -0.3, 1.95), (0.8, 0.2, 1.7))[n]         # below Pipo's chin
         x, y = L.TULIPS[0] + dx, L.TULIPS[1] + dy
         z = L.ground(x, y)

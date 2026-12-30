@@ -43,6 +43,7 @@ FLOPS = {
             + [("Tail", "Torso", (0, -0.5, 1.08), (0, -1.5, 1.25), 0.55, 2.4, 0.35, 24)],
     "tali": _sides("Ear", "Head", (1.0, -0.12, 3.6), (1.75, -0.12, 3.5), 0.85, 3.0, 0.35, 22),
 }
+TUFTS = {"pipo": [("Tuft", "Head", (0.03, -0.06, 4.24), (0.26, -0.12, 4.78), 0.42, 4.0, 0.20, 20)]}      # head feathers: only with KIDS_TUFT=1 (bake key "soft_tuft")
 ONLY = {"Scarf": "scarf"}      # soft part -> only meshes whose name has this word (a garment's loose end)
 GROUP_FLOPS = (("Left Ear", "Head", 2.1, 0.28, 42), ("Right Ear", "Head", 2.1, 0.28, 42), ("Tail", "Torso", 2.8, 0.26, 36))
 # "Preserve volume" (dual quaternion skinning) is OFF since 2026-12-23: with an arm raised above about 112 degrees
@@ -85,7 +86,7 @@ def add(rig, obs, col, name, data, flops=True):
             if nm in have:
                 soft.append([nm, parent, None, None, 0.0, hz, zeta, mx, True])
         taken = {s[0] for s in soft}
-        for s in FLOPS.get(data.get("name"), []):
+        for s in FLOPS.get(data.get("name"), []) + (TUFTS.get(data.get("name"), []) if os.environ.get("KIDS_TUFT") == "1" else []):
             if s[0] not in taken:
                 s = list(s)
                 if body and body["own"]:                              # an own body type: the capsule moves with the
@@ -315,6 +316,8 @@ def flop_keys(rig, frames, name, fps, order, scale=1.0, sub=4):
             up_ = st.get("tail", 0.0) if fl["name"] == "Tail" else 0.0     # a tail held up (seated on a swing board)
             if up_:
                 tgt = M @ (fl["root"] + Matrix.Rotation(-math.radians(up_), 3, "X") @ fl["arm"])
+            if fl["name"] == "Tuft" and st.get("gust"):               # a breath of air on it: studs, in the head's own space
+                tgt = tgt + M.to_3x3() @ Vector(st["gust"])
             # running bob: when the body drops the flap stays up (swings outward), when it rises the flap hangs in
             nb = frames[min(len(frames) - 1, i + 1)]["actors"].get(name) or st
             pv = frames[max(0, i - 1)]["actors"].get(name) or st

@@ -225,7 +225,7 @@ def shot(n, words, view, do, place, cloud, ko, why, faces=None, quiet=(), **kw):
     lim = {"name": "S%02d" % n, "ko": ko, "why": why, "at": 0, "view": [[round(t, 3), c] for t, c in view], "on": list(place)[:1] if n not in (18, 21) else [], "ok": ["BACK", "EDGE", "TINY", "BLOCK", "CLOSE", "HEAD"]}
     first_w = "w0" if words else "prev"
     ref = w(words[0][0], words[0][1]) if words else e(18)
-    b = {"text": text, "start": "%s%+.4f" % (first_w, s.t0 - ref), "set": "kids_hill_sea", "life": [0, 0], "ground": "hill", "hill_legs": "calm", "place": place, "do": do, "shots": [lim], "cloud": cloud}
+    b = {"text": text, "start": "%s%+.4f" % (first_w, s.t0 - ref), "set": "kids_hill_cloud", "life": [0, 0], "ground": "hill", "hill_legs": "calm", "place": place, "do": do, "shots": [lim], "cloud": cloud}
     b.update(kw)
     if "home" in text:
         b["not_shown"] = {"home": "the big clouds are the home"}
@@ -275,7 +275,7 @@ shot(2, [(3, 1, 3)], [(0, cam("2"))],
           LOOK("tali", "pipo", 0, head=0.3, body=0), EYES("pipo", 14, 0, 0, hop + 0.1), EYES("pipo", 0, 22, hop + 0.14)], P,
      {"az": 12, "tulips": [0, 1, 2], "small": {"lag": 0.0, "keys": [{"t": 0, "on": "pipo", "kind": "cover"}, {"t": hop, "on": "pipo", "kind": "cover"}, {"t": hop + 0.20, "on": "pipo", "kind": "normal", "d": [0, 0, 3.0], "ease": "rise"},
                                                          {"t": sat, "on": "pipo", "kind": "sit", "ease": "fall"}],
-                                                "swell": [[hop - 0.12, -0.05]], "sq": [[sat - 0.02, 0.25]], "lids": [[0, 0], [hop + 0.02, 0], [hop + 0.05, 1.2], [sat + 0.3, 1]], "look": [[0, 0, 0.6], [hop, 0, 0.6], [hop + 0.2, 0, 0.3], [sat + 0.1, 0, 0], [sat + 0.25, 0, -1]]},
+                                                "swell": [[hop - 0.12, -0.05]], "sq": [[sat - 0.02, 0.25]], "oh": [[hop, sat + 0.06]], "lids": [[0, 0], [hop + 0.02, 0], [hop + 0.05, 1.2], [sat + 0.3, 1]], "look": [[0, 0, 0.6], [hop, 0, 0.6], [hop + 0.2, 0, 0.3], [sat + 0.1, 0, 0], [sat + 0.25, 0, -1]]},
       "peep": {"who": "pipo", "keys": [[0, 1, 1], [hop + 0.03, 1, 1], [hop + 0.05, 0, 1]]}},
      "앞 · 둘 · 가만히", "탈리가 알려 주고, 구름이 놀라 머리 위로 올라앉는다", faces={"pipo": [(0, "wide"), (sat + 0.45, "happy")], "tali": [(0, "happy"), (s.w(3, 1), "talk"), (s.e(3), "happy")]})
 
@@ -519,7 +519,7 @@ FAINT = {"pale": True, "under": 1.8, "spread": 0.6}          # smaller and paler
 shot(17, [], [(0, cam("17"))],
      D + D17 + [MOVE("pipo", head_nod=[[0, 14], [0.12, 14], [0.45, 4], [0.62, 26], [0.86, 26], [1.1, 2]]), EYES("pipo", 0, -20, 0.52, 0.92)] + [LOOK(n, "ahead", 0) for n in ("bomi", "miso", "tali")] + [LOOK("pipo", "ahead", 0, 0.5)]
      + trunk((0, 0.86), (0.15, 0.70), (tw - 0.06, 0.70), *kick(tw), puff=((0, 0.3), (tw - 0.04, 0.3), (tw + 0.08, 1.0))), P,
-     {"az": 60, "tulips": [0, 1, 2], "big": BIG, "breaths": [dict(FAINT, who="bomi", kind="wide", at=tw, until=round(s.len, 3), size=[1.0, 0.42]), {**FAINT, "who": "tali", "kind": "huge", "at": tw, "until": round(s.len, 3), "seen": 0.0, "by": [pic(60, -1.15, 0.3, -0.35), pic(60, -1.55, 0.0, 1.3), pic(60, -2.0, -0.5, 3.6)], "size": [0.9, 0.30]}, dict(FAINT, who="miso", kind="thin", at=tw, until=round(s.len, 3), size=[1.0, 0.8])],
+     {"az": 60, "tulips": [0, 1, 2], "tuft": [[tw + 0.10, 0.6], [tw + 0.42, 0.45]], "big": BIG, "breaths": [dict(FAINT, who="bomi", kind="wide", at=tw, until=round(s.len, 3), size=[1.0, 0.42]), {**FAINT, "who": "tali", "kind": "huge", "at": tw, "until": round(s.len, 3), "seen": 0.0, "by": [pic(60, -1.15, 0.3, -0.35), pic(60, -1.55, 0.0, 1.3), pic(60, -2.0, -0.5, 3.6)], "size": [0.9, 0.30]}, dict(FAINT, who="miso", kind="thin", at=tw, until=round(s.len, 3), size=[1.0, 0.8])],
       "small": {"keys": [{"t": 0, "at": list(MID), "low": 6.4}, {"t": tw - 0.02, "at": list(MID), "low": 6.3}, {"t": round(s.len - 0.08, 3), "at": list(MID), "top": top17, "ease": "rise"}], "look": [[0, 0, -0.5], [tw, 0, 1]], "lids": [[0, 1]]}},
      "옆 아래에서 · 6번과 똑같은 그림", "셋이 함께 불면 거의 다 올라간다", blow=[blow(n, tw - 0.02, s.len + 0.1) for n in ("miso", "tali")])
 
@@ -578,7 +578,7 @@ shot(20, [(20, 0, 3)], [(0, c20a), (run0, c20a), (arr + 0.12, c20b)],
           hop_to("pipo", run0, arr - run0, x0 - x1, y0 - y1),
           LOOK("pipo", "camera", 0, said + 0.06, head=0.7, body=0), LOOK("pipo", {"right": 20, "up": 0}, said + 0.1, head=0.9, body=0),
           LOOK("bomi", "pipo", 0, head=0.6, body=0), MOVE("bomi", head_nod=[[0, 4], [pfff, 4], [pfff + 0.35, -10]])], P,
-     {"az": -15, "tulips": [0, 1, 2], "balls": tiny(pfff, lambda u: (0.22 + 0.66 * (1 - (1 - u) ** 6), 0.35 + 0.2 * u, -0.16 + 2.95 * u ** 1.6), s.len - pfff + 0.04, 1.0, az=-15, beak=0.07)},
+     {"az": -15, "tulips": [0, 1, 2], "tuft": [[pfff + 0.02, 0.8]], "balls": tiny(pfff, lambda u: (0.22 + 0.66 * (1 - (1 - u) ** 6), 0.35 + 0.2 * u, -0.16 + 2.95 * u ** 1.6), s.len - pfff + 0.04, 1.0, az=-15, beak=0.07)},
      "피포에게서 시작해 조금 따라간다", "가슴을 펴고 우리에게 말한다: 작은 바람이라면 나한테 있어!", faces={"pipo": [(0, "wide"), (s.w(20, 0) + 0.02, "talk"), (s.e(20, 0) + 0.04, "happy"), (ive - 0.04, "talk"), (s.e(20), "happy")], "bomi": [(0, "happy")]},
      blow=[blow("pipo", pfff - 0.26, pfff - 0.05, "ʌ"), blow("pipo", pfff, pfff + 0.30)])
 
@@ -669,7 +669,7 @@ shot(24, [(24, 0, 6)], [(0, a24), (0.30, a24), (bye + 0.1, b24)],
       "small": {"keys": [{"t": 0, "at": [1.0, -4.2], "low": 13.3}, {"t": s.len, "at": [1.0, -4.2], "low": 13.3, "d": [0, -0.3, 0]}], "bob": 0.08, "look": [[0, 0, -1], [9, 0, -1]]}},
      "피포에서 시작해 넷과 바다와 무지개까지 멀어진다", "작은 바람도 도움이 된다. 안녕!", faces={"pipo": [(0, "talk"), (s.e(24), "beam")], "bomi": [(0, "happy"), (s.e(24) + 0.3, "joy_open")], "miso": [(0, "happy"), (s.e(24) + 0.4, "joy_open")], "tali": [(0, "happy"), (s.e(24) + 0.2, "joy_open")]})
 
-plan = {"title": "Pipo's Tiny Puff", "cast": {n: n for n in NAMES}, "heights": True, "acting": {"listen": False}, "motion": "smooth", "lips": "lips.json", "kids_look": "toon3d", "look": "toon3d", "arm_table": True, "beats": beats}
+plan = {"title": "Pipo's Tiny Puff", "avatars": "assets/avatars_film5", "cast": {n: n for n in NAMES}, "heights": True, "acting": {"listen": False}, "motion": "smooth", "lips": "lips.json", "kids_look": "toon3d", "look": "toon3d", "arm_table": True, "beats": beats}
 assert " ".join(b["text"] for b in beats).split() == WORDS, "every word in one shot"
 json.dump(plan, open(os.path.join(CLIP, "plan.json"), "w", encoding="utf8"), ensure_ascii=False, indent=1)
 # captions: a word goes with its shot (VP): an empty word from the cut on, when the next one is still to come

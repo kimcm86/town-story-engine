@@ -138,6 +138,8 @@ if BENDY:
     _kids3d.JOINTS = "noflop" if os.environ.get("KIDS_FLOP") == "0" else True
 if data.get("skirt_legs") is not None and "KIDS_SKIRT_LEGS" not in os.environ:    # plan "skirt_legs" (kids_joints.add)
     os.environ["KIDS_SKIRT_LEGS"] = str(data["skirt_legs"])
+if data.get("soft_tuft"):                                                            # film 5: Pipo's head feather swings a little (kids_joints.TUFTS)
+    os.environ.setdefault("KIDS_TUFT", "1")
 rigs = {}
 for name, avatar in data["actors"].items():
     cdir = os.path.join(ROOT, "assets", "avatars_classic", avatar)      # real catalogue shirts/pants
