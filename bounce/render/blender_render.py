@@ -140,6 +140,9 @@ if data.get("skirt_legs") is not None and "KIDS_SKIRT_LEGS" not in os.environ:  
     os.environ["KIDS_SKIRT_LEGS"] = str(data["skirt_legs"])
 if data.get("soft_tuft"):                                                            # film 5: Pipo's head feather swings a little (kids_joints.TUFTS)
     os.environ.setdefault("KIDS_TUFT", "1")
+if data.get("cloud5"):
+    os.environ.setdefault("TOON_NOSHADOW", "cap,lid,rim,eye,brow")                   # film 5: the thin parts round the eyes throw no shadow on the face:
+#                                                                                      it came out as faint dotted lines under the eyes (S15, S23)
 rigs = {}
 for name, avatar in data["actors"].items():
     cdir = os.path.join(ROOT, "assets", "avatars_classic", avatar)      # real catalogue shirts/pants

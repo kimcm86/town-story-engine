@@ -13,6 +13,16 @@
  },
  "motion": "smooth",
  "lips": "lips.json",
+ "lips_clean": {
+  "shut": [
+   "pipo",
+   "bomi"
+  ]
+ },
+ "lids_low": {
+  "pipo": -52,
+  "miso": -42
+ },
  "kids_look": "toon3d",
  "look": "toon3d",
  "arm_table": true,
@@ -1180,6 +1190,12 @@
       ]
      ]
     }
+   },
+   "lids_low": {
+    "pipo": [
+     0.711,
+     -52
+    ]
    }
   },
   {

@@ -6,6 +6,8 @@ plan.json, in a beat:   "speech": {"hands": [{"who", "at", "until", "right": [sw
                                    "lean": [{"who", "at", "until", "pitch"}]}     all optional (at / until: like in "do")
 
 plan.json, top level:   "lips_clean": {"shut": [who, ...], "half": [who, ...]}      lips that tear in a close-up, see clean()
+plan.json, top level:   "lids_low": {who: degrees | [from second, degrees]}      a wide open eye opens no further down than this (opened further, the lower edge of
+                        Pipo's and Miso's eyes gets a corner); a beat may have a rule of its own
 plan.json, in a beat:   "speech": {"rest_smile": 0.35}     a shut mouth of this beat smiles a little, whatever his face says (eyes and brows stay)
 
 What it does, for every friend who speaks in the beat (all friends need "acting": true):
@@ -267,6 +269,11 @@ def after(plan, b, S, actors, T0):
                     return v
                 a.act_fn = rest
     _speak(plan, b, S, actors, T0)
+    for w, low in (b.get("lids_low") or plan.p.get("lids_low") or {}).items():
+        a = actors.get(w)
+        t0, low = low if isinstance(low, list) else (-1.0, low)
+        if a is not None and getattr(a, "act_fn", None):
+            a.act_fn = lambda t, old=a.act_fn, low=low, t0=t0: (lambda v: v if v is None or v[1] >= low or t < t0 else [v[0], low, *v[2:]])(old(t))
     c = b.get("lips_clean") or plan.p.get("lips_clean")           # a beat may have a rule of its own
     for w, a in actors.items() if c else ():
         d = w in c.get("shut", ()), w in c.get("half", ())

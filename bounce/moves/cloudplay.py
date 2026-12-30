@@ -341,6 +341,9 @@ def stage(cfg, S, actors, at):
             data["soft_tuft"] = True
             for i, fr in enumerate(data["frames"]):
                 g = sum(v * _s((i / fps - t0) / 0.06) * math.exp(-7.0 * max(0.0, i / fps - t0)) for t0, v in gust if i / fps > t0)
+                w_ = out[i]["small"]["w"][KINDS.index("cover")] if small else 0.0
+                if w_ > 0.005 and "pipo" in fr["actors"]:      # the cloud lies on it: small under the cover, up again as the cloud hops off
+                    fr["actors"]["pipo"]["tuft_press"] = w_
                 if g > 0.005 and "pipo" in fr["actors"]:
                     fr["actors"]["pipo"]["gust"] = [round(0.1 * g, 4), round(-0.32 * g, 4), 0.0]
         return data

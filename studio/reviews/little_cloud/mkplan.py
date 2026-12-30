@@ -277,7 +277,7 @@ shot(2, [(3, 1, 3)], [(0, cam("2"))],
                                                          {"t": sat, "on": "pipo", "kind": "sit", "ease": "fall"}],
                                                 "swell": [[hop - 0.12, -0.05]], "sq": [[sat - 0.02, 0.25]], "oh": [[hop, sat + 0.06]], "lids": [[0, 0], [hop + 0.02, 0], [hop + 0.05, 1.2], [sat + 0.3, 1]], "look": [[0, 0, 0.6], [hop, 0, 0.6], [hop + 0.2, 0, 0.3], [sat + 0.1, 0, 0], [sat + 0.25, 0, -1]]},
       "peep": {"who": "pipo", "keys": [[0, 1, 1], [hop + 0.03, 1, 1], [hop + 0.05, 0, 1]]}},
-     "앞 · 둘 · 가만히", "탈리가 알려 주고, 구름이 놀라 머리 위로 올라앉는다", faces={"pipo": [(0, "wide"), (sat + 0.45, "happy")], "tali": [(0, "happy"), (s.w(3, 1), "talk"), (s.e(3), "happy")]})
+     "앞 · 둘 · 가만히", "탈리가 알려 주고, 구름이 놀라 머리 위로 올라앉는다", lids_low={"pipo": [round(hop + 0.05, 3), -52]}, faces={"pipo": [(0, "wide"), (sat + 0.45, "happy")], "tali": [(0, "happy"), (s.w(3, 1), "talk"), (s.e(3), "happy")]})
 
 # ================================================================== 3  "Oh... is that your"
 s = Shot(3)
@@ -669,7 +669,7 @@ shot(24, [(24, 0, 6)], [(0, a24), (0.30, a24), (bye + 0.1, b24)],
       "small": {"keys": [{"t": 0, "at": [1.0, -4.2], "low": 13.3}, {"t": s.len, "at": [1.0, -4.2], "low": 13.3, "d": [0, -0.3, 0]}], "bob": 0.08, "look": [[0, 0, -1], [9, 0, -1]]}},
      "피포에서 시작해 넷과 바다와 무지개까지 멀어진다", "작은 바람도 도움이 된다. 안녕!", faces={"pipo": [(0, "talk"), (s.e(24), "beam")], "bomi": [(0, "happy"), (s.e(24) + 0.3, "joy_open")], "miso": [(0, "happy"), (s.e(24) + 0.4, "joy_open")], "tali": [(0, "happy"), (s.e(24) + 0.2, "joy_open")]})
 
-plan = {"title": "Pipo's Tiny Puff", "avatars": "assets/avatars_film5", "cast": {n: n for n in NAMES}, "heights": True, "acting": {"listen": False}, "motion": "smooth", "lips": "lips.json", "kids_look": "toon3d", "look": "toon3d", "arm_table": True, "beats": beats}
+plan = {"title": "Pipo's Tiny Puff", "avatars": "assets/avatars_film5", "cast": {n: n for n in NAMES}, "heights": True, "acting": {"listen": False}, "motion": "smooth", "lips": "lips.json", "lips_clean": {"shut": ["pipo", "bomi"]}, "lids_low": {"pipo": -52, "miso": -42}, "kids_look": "toon3d", "look": "toon3d", "arm_table": True, "beats": beats}
 assert " ".join(b["text"] for b in beats).split() == WORDS, "every word in one shot"
 json.dump(plan, open(os.path.join(CLIP, "plan.json"), "w", encoding="utf8"), ensure_ascii=False, indent=1)
 # captions: a word goes with its shot (VP): an empty word from the cut on, when the next one is still to come

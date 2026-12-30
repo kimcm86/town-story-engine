@@ -1,10 +1,10 @@
 """fingerprint.py bake <folder> [shots]      writes the motion of every shot (<folder>/01.json ...), no Blender
 fingerprint.py compare <before> <after>       says shot by shot whether the motion is the same to the last digit, and names what differs
-Left out of the comparison, because they are pictures and not approved motion: the set's name, the cloud's surprise ("oh"), the soft head feather ("soft_tuft", "gust")."""
+Left out of the comparison, because they are pictures and not approved motion: the set's name, the cloud's surprise ("oh"), the soft head feather ("soft_tuft", "gust", "tuft_press")."""
 import hashlib, json, os, sys
 
 W = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-SKIP = {"set", "oh", "soft_tuft", "gust"}
+SKIP = {"set", "oh", "soft_tuft", "gust", "tuft_press"}
 
 
 def bake(out, shots):

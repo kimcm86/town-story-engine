@@ -43,7 +43,7 @@ FLOPS = {
             + [("Tail", "Torso", (0, -0.5, 1.08), (0, -1.5, 1.25), 0.55, 2.4, 0.35, 24)],
     "tali": _sides("Ear", "Head", (1.0, -0.12, 3.6), (1.75, -0.12, 3.5), 0.85, 3.0, 0.35, 22),
 }
-TUFTS = {"pipo": [("Tuft", "Head", (0.03, -0.06, 4.24), (0.26, -0.12, 4.78), 0.42, 4.0, 0.20, 20)]}      # head feathers: only with KIDS_TUFT=1 (bake key "soft_tuft")
+TUFTS = {"pipo": [("Tuft", "Head", (0.03, -0.06, 4.24), (0.26, -0.12, 4.78), 0.62, 4.0, 0.20, 20)]}      # head feathers: only with KIDS_TUFT=1 (bake key "soft_tuft")
 ONLY = {"Scarf": "scarf"}      # soft part -> only meshes whose name has this word (a garment's loose end)
 GROUP_FLOPS = (("Left Ear", "Head", 2.1, 0.28, 42), ("Right Ear", "Head", 2.1, 0.28, 42), ("Tail", "Torso", 2.8, 0.26, 36))
 # "Preserve volume" (dual quaternion skinning) is OFF since 2026-12-23: with an arm raised above about 112 degrees
@@ -381,3 +381,6 @@ def flop_keys(rig, frames, name, fps, order, scale=1.0, sub=4):
                         v = v * 0.5                                  # it meets the head: no bounce back off it
                 j.rotation_quaternion = q
             j.keyframe_insert("rotation_quaternion", frame=i + 1)
+            if fl["name"] == "Tuft":
+                j.scale = (1.0 - 0.5 * st.get("tuft_press", 0.0),) * 3
+                j.keyframe_insert("scale", frame=i + 1)
