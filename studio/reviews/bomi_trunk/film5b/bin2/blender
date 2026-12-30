@@ -1,0 +1,47 @@
+#!/bin/bash
+# shared lock, low priority; F5_BORDER="x0,x1,y0,y1" (0..1, y from the bottom) draws only that part of the picture (tests)
+L=/tmp/claude-0/s/391583893702/scratchpad/asset_blender.lock; W=/tmp/claude-0/s/391583893702/scratchpad/f5b
+if [ -n "$F5_BORDER$F5_GAZE$F5_DUMP" ]; then
+  nice -n 19 /usr/local/bin/blender --python-expr "
+import bpy,os
+from bpy.app.handlers import persistent
+@persistent
+def _b(sc,*a):
+    import time
+    if time.time()>float(os.environ.get('F5_END','1e12')): print('OUT OF TIME',flush=True); os._exit(3)
+    m=os.environ.get('F5_BORDER','')
+    if not m: sc.render.use_border=False; return
+    x0,x1,y0,y1=[float(v) for v in m.split(',')]
+    r=sc.render; r.use_border=True; r.use_crop_to_border=False; r.border_min_x=x0; r.border_max_x=x1; r.border_min_y=y0; r.border_max_y=y1
+@persistent
+def _g(sc,*a):
+    g=dict(x.split(':') for x in os.environ.get('F5_GAZE','').split(';') if x)
+    v=g.get(str(sc.frame_current))
+    if v: os.environ['KIDS_GAZE']=v
+    elif g: os.environ.pop('KIDS_GAZE',None)
+@persistent
+def _d(sc,*a):
+    spec=os.environ.get('F5_DUMP')                      # 'file.npz:obj1,obj2': the posed meshes as drawn (world), once
+    if not spec or getattr(_d,'done',0): return
+    import numpy as np
+    f,names=spec.split(':'); dg=bpy.context.evaluated_depsgraph_get(); out={}
+    for nm in names.split(','):
+        for ob in sc.objects:
+            if ob.name==nm or ob.name.endswith('.'+nm) or ob.name.endswith('_'+nm) or ob.name.endswith(':'+nm):
+                e=ob.evaluated_get(dg); me=e.to_mesh(); n=len(me.vertices)
+                co=np.zeros(n*3,np.float32); me.vertices.foreach_get('co',co); vn=np.zeros(n*3,np.float32); me.vertices.foreach_get('normal',vn)
+                M=np.array(e.matrix_world); out[ob.name+'/co']=co.reshape(-1,3)@M[:3,:3].T+M[:3,3]; out[ob.name+'/vn']=vn.reshape(-1,3)@np.linalg.inv(M[:3,:3])
+                ln=np.zeros(len(me.loops)*3,np.float32); me.corner_normals.foreach_get('vector',ln); li=np.zeros(len(me.loops),np.int32); me.loops.foreach_get('vertex_index',li)
+                cn=np.zeros((n,3)); np.add.at(cn,li,ln.reshape(-1,3)); out[ob.name+'/cn']=cn@np.linalg.inv(M[:3,:3])
+                e.to_mesh_clear()
+    cam=sc.camera
+    if cam: out['cam']=np.array(cam.matrix_world); out['lens']=np.array([cam.data.lens,cam.data.sensor_width])
+    out['names']=np.array([o.name for o in sc.objects]); np.savez(f,**out); _d.done=1
+bpy.app.handlers.render_pre.append(_d)
+bpy.app.handlers.frame_change_pre.insert(0,_g); bpy.app.handlers.render_init.append(_b)
+bpy.app.handlers.render_pre.append(_b)
+" "$@"
+else
+  nice -n 19 /usr/local/bin/blender "$@"
+fi
+
