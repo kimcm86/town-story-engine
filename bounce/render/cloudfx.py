@@ -261,6 +261,9 @@ def apply(data, rigs):
         for o in bpy.data.objects:
             if o not in ours and o.type not in ("LIGHT", "CAMERA"):
                 o.hide_render = True
+        if not GREY and os.environ.get("LC_SKY", "1") != "0":        # S18, S21: a clearer, deeper blue behind the white cloud and puff
+            import cloudbits
+            cloudbits.day_sky(root)
     for o in bpy.data.objects:                                       # the set's own clouds: away while ours are looked at
         if o.name.startswith(("kid_cloudpuff", "kid_cloudbank")):
             o.hide_render = True

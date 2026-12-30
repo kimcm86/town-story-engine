@@ -225,8 +225,9 @@ def rainbow(parent=None, x=0.0, y=0.0, r=188.0, w=20.0, up=0.87, z0=0.0, strengt
         mu.operation = "MULTIPLY"
         nt.links.new(at.outputs["Alpha"], mu.inputs[0])
         nt.links.new(oi.outputs["Alpha"], mu.inputs[1])
-        for k in ("Base Color", "Emission Color"):
-            nt.links.new(at.outputs["Color"], b.inputs[k])
+        nt.links.new(at.outputs["Color"], b.inputs["Emission Color"])      # its own light only: lit as well, it bleaches to white
+        b.inputs["Base Color"].default_value = (0, 0, 0, 1)
+        b.inputs["Emission Strength"].default_value = 0.85
         nt.links.new(mu.outputs[0], b.inputs["Alpha"])
         m.surface_render_method = "BLENDED"
         m["plain"] = [0.80, 0.62, 0.72, 0.5]
@@ -252,4 +253,35 @@ def rainbow(parent=None, x=0.0, y=0.0, r=188.0, w=20.0, up=0.87, z0=0.0, strengt
     ob.data.attributes.new("bow", "FLOAT_COLOR", "POINT").data.foreach_set("color", np.array(C, dtype=np.float32).ravel())
     ob.color = (1, 1, 1, strength)
     ob.visible_shadow = False
+    return ob
+
+
+SKY = ((0.26, 0.53, 0.95), (0.15, 0.42, 0.90))      # the day sky high up, behind the clouds: soft clear blue low, deeper above
+
+
+def day_sky(parent=None, r=900.0, low=SKY[0], high=SKY[1]):
+    """for the shots high up among the clouds (S18, S21), where nothing but sky is seen: a clear, somewhat deeper soft blue all
+    round, so that the white cloud, its underside and the white puff stand out. (The set's own sky is almost white in its lower
+    half: fine over the sea, too pale behind white.) A big ball round `parent`, lit by nothing, the same from every side."""
+    m = bpy.data.materials.new("lc_day_sky")
+    m.use_nodes = True
+    m["toon"], m["no_haze"] = True, True
+    m["plain"] = [0.42, 0.62, 0.84, 1.0]
+    nt = m.node_tree
+    nt.nodes.clear()
+    out, em, ramp = nt.nodes.new("ShaderNodeOutputMaterial"), nt.nodes.new("ShaderNodeEmission"), nt.nodes.new("ShaderNodeValToRGB")
+    tc, xyz, mp = nt.nodes.new("ShaderNodeTexCoord"), nt.nodes.new("ShaderNodeSeparateXYZ"), nt.nodes.new("ShaderNodeMapRange")
+    nt.links.new(tc.outputs["Object"], xyz.inputs[0])
+    nt.links.new(xyz.outputs[2], mp.inputs[0])
+    mp.inputs[1].default_value, mp.inputs[2].default_value = -0.35 * r, 0.9 * r
+    nt.links.new(mp.outputs[0], ramp.inputs[0])
+    ramp.color_ramp.elements[0].color, ramp.color_ramp.elements[1].color = tuple(low) + (1.0,), tuple(high) + (1.0,)
+    nt.links.new(ramp.outputs[0], em.inputs[0])
+    nt.links.new(em.outputs[0], out.inputs[0])
+    m.use_backface_culling = False
+    d, F = CM.CS.ball(12)
+    ob = CM.mesh("lc_day_sky", np.array(d) * r, F, [m], parent)
+    ob.visible_shadow = False
+    for k in ("visible_diffuse", "visible_glossy"):
+        setattr(ob, k, False)
     return ob
