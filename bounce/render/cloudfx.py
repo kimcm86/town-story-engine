@@ -16,14 +16,15 @@ import little_cloud_layout as L  # noqa: E402
 import cloudmesh as CM  # noqa: E402
 import cloudshape as CS  # noqa: E402
 
-COL = dict(cloud=(1.0, 1.0, 1.0), big=(0.88, 0.91, 0.96), breath=(1.0, 1.0, 1.0), rain=(0.35, 0.52, 0.80), bow=(0.80, 0.62, 0.72),
+COL = dict(cloud=(1.0, 1.0, 1.0), big=(0.88, 0.91, 0.96), breath=(1.0, 1.0, 1.0), rain=(0.35, 0.52, 0.80), bow=(0.80, 0.62, 0.72), deep=(0.07, 0.20, 0.55),
            tulip=(0.85, 0.45, 0.55), stem=(0.45, 0.62, 0.45), dot=(0.10, 0.12, 0.18), white=(0.97, 0.97, 0.95), shade=(0.15, 0.22, 0.20), drop=(0.35, 0.52, 0.80), petal=(0.85, 0.45, 0.55),
            puff=(1.0, 1.0, 1.0), breath2=(1.0, 1.0, 1.0), breath3=(1.0, 1.0, 1.0), breath4=(1.0, 1.0, 1.0))
-# THE CLOUDS' FACES ARE STAND-INS for the grey film only; the real face waits for the copyright check. Everything about them is in this table and in _smile(), _little_face(), _big_face().
+# THE CLOUDS' FACES IN THIS FILE ARE STAND-INS for the grey film only. The real face (colour film) is cloudmesh.face(), final since 29 Dec (kind 2). The stand-ins are in this table and in _smile(), _big_face().
 # parts of the cloud's width (x) and height (z): eyes apart, eyes high, how far a look moves them, mouth under the eyes; then studs: eye (wide, high), smile (wide)
 FACE = dict(x=0.12, z=0.57, look=(0.05, 0.03), mouth=0.17, eye=(0.12, 0.17), smile=0.42, shut=0.32, big=dict(x=0.12, z=0.56, mouth=0.15, eye=0.13, smile=0.13))
 ALPHA = dict(breath=0.42, breath2=0.33, breath3=0.23, breath4=0.13, shade=0.35)      # in the grey film
 SOFT = dict(puff=(0.88, 1.0), breath=(0.50, 0.9), breath2=(0.40, 0.9), breath3=(0.28, 0.9), breath4=(0.16, 0.9))      # in colour: how thick in the middle, how much of the ball its soft rim is
+GREY = "--grey" in sys.argv         # the grey film keeps the stand-in faces (its renderer shows no drawn surface)
 MAT = {}
 
 
@@ -176,6 +177,13 @@ def apply(data, rigs):
             wd = np.ptp(P[:, 0])
             put = lambda x, z, more: q @ Vector((x * sc[0], (_front(P, x, z) + more) * sc[1], z * sc[2])) + Vector(f["at"])      # noqa: E731
             none, open_ = (0.001,) * 3, f["lid"] >= 0.3
+            if not GREY:                                       # the colour film: the real face, drawn in the cloud's own surface (cloudmesh.py)
+                for o in (e, h):
+                    if o:
+                        CM.face(o, i + 1, look=(-ls, lu), lid=1.0 if open_ else 0.0, on=f["lid"] > 0.01 and f["w"][-1] < 0.5)
+                for o in dots + shut + [mouth]:
+                    _key(o, i + 1, f["at"], none, q)
+                continue
             ez = z0 + (FACE["z"] + FACE["look"][1] * lu) * (z1 - z0)
             for sd, o, c_ in zip((-1, 1), dots, shut):          # round dots on its front, not stretched with it; closed: two happy lines
                 x = (FACE["x"] * sd - FACE["look"][0] * ls) * wd
@@ -188,8 +196,9 @@ def apply(data, rigs):
         bpy.context.scene.collection.objects.link(e)
         e.parent = root
         e.rotation_euler = (0, 0, a)
-        for o in CM.big(e):
-            _big_face(o)
+        for o in CM.big(e, faces=not GREY):
+            if GREY:
+                _big_face(o)
             o.location = (-CS.LOW[0], -CS.LOW[1], 0) if c["bump"] else (0, 0, 0)      # shots 18 and 21: the low lobe hangs over the little one
         for i, f in enumerate(fr):
             _key(e, i + 1, f["big"])
@@ -241,13 +250,20 @@ def apply(data, rigs):
         o.location, o.scale = (x, y, z + h - 0.35), (0.31, 0.31, 0.4)
     if c.get("bow"):
         R, w, n, z0 = L.BOW["r"], L.BOW["w"], 60, -L.TOP_Z - 0.3
-        v = [(L.BOW["x"] - rr * math.cos(math.pi * q / n), L.BOW["y"], z0 + L.BOW["up"] * rr * math.sin(math.pi * q / n)) for rr in (R - w, R) for q in range(n + 1)]
-        _mesh("lc5_bow", v, [(q, q + 1, n + 2 + q, n + 1 + q) for q in range(n)], "bow", root, smooth=False)
+        if not GREY:                                                 # colour: the soft, wide rainbow in our set's colours (cloudbits.py)
+            import cloudbits
+            cloudbits.rainbow(root, L.BOW["x"], L.BOW["y"], R, w, L.BOW["up"], z0)
+        else:
+            v = [(L.BOW["x"] - rr * math.cos(math.pi * q / n), L.BOW["y"], z0 + L.BOW["up"] * rr * math.sin(math.pi * q / n)) for rr in (R - w, R) for q in range(n + 1)]
+            _mesh("lc5_bow", v, [(q, q + 1, n + 2 + q, n + 1 + q) for q in range(n)], "bow", root, smooth=False)
     if c.get("sky"):                                                 # high up: the same day sky as in the other shots and nothing else
         ours = {root, *root.children_recursive}
         for o in bpy.data.objects:
             if o not in ours and o.type not in ("LIGHT", "CAMERA"):
                 o.hide_render = True
+        if not GREY and os.environ.get("LC_SKY", "1") != "0":        # S18, S21: a clearer, deeper blue behind the white cloud and puff
+            import cloudbits
+            cloudbits.day_sky(root)
     for o in bpy.data.objects:                                       # the set's own clouds: away while ours are looked at
         if o.name.startswith(("kid_cloudpuff", "kid_cloudbank")):
             o.hide_render = True
