@@ -9,7 +9,7 @@ crosses such faces comes out as streaks and steps. The present model shows the f
     2. their paint is the face's own where the face lies right under the patch (nearer than NEAR), further in over the socket the
        patch's old paint, evened out; the two patches get the same paint at the same place;
     3. the ring's rows on the face and the lower lid take their paint from the finer patch (as soft_lower_lid.py did from the coarse one).
-Eyes, lids, ring and patch keep their shape and place.
+Eyes, lids and ring keep their shape and place; the patch too, but for its border (step 0).
     blender -b <character.blend> --python tools/fine_face_patch.py -- <out.blend>          CUTS=2 NEAR=0.03 FAR=0.07"""
 import os
 import sys
@@ -75,6 +75,22 @@ def mean(X, E):
     return s / np.maximum(n, 1.0)[:, None]
 
 
+def border_way(me, V, E):
+    """way along the patch from its border to each point"""
+    n = np.zeros(len(me.edges), int)
+    np.add.at(n, get(me.loops, "edge_index", 1, np.int32), 1)
+    d = np.full(len(V), 9.0)
+    d[E[n == 1].ravel()] = 0.0
+    L = np.linalg.norm(V[E[:, 0]] - V[E[:, 1]], axis=1)
+    for _ in range(400):
+        o = d.copy()
+        np.minimum.at(d, E[:, 0], o[E[:, 1]] + L)
+        np.minimum.at(d, E[:, 1], o[E[:, 0]] + L)
+        if np.array_equal(o, d):
+            break
+    return d
+
+
 def main():
     out = sys.argv[sys.argv.index("--") + 1]
     body = bpy.data.objects["body"]
@@ -90,7 +106,24 @@ def main():
         V, N, E = finer(cap)
         M = np.array(cap.matrix_world)
         Vw = V @ M[:3, :3].T + M[:3, 3]
+        V0w = Vw.copy()
         box = ((Bw > Vw.min(0) - 0.15) & (Bw < Vw.max(0) + 0.15)).all(1)
+        # 0. the patch bridged the hollow above the muzzle: its border hung up to 0.04 over the face and showed as scallops.
+        #    Near the border it is laid down on the face, the border itself a little under it (the open socket: no change)
+        Bn = (vnormals(body.data) @ np.linalg.inv(Mb[:3, :3]))[box]
+        db = border_way(cap.data, Vw, E)
+        for _ in range(3):
+            i, w, d = near3(Bw[box], Vw, 6)
+            nb = (Bn[i] * w[:, :, None]).sum(1)
+            nb /= np.linalg.norm(nb, axis=1, keepdims=True) + 1e-12
+            h = (((Vw[:, None] - Bw[box][i]) * Bn[i]).sum(2) * w).sum(1)
+            low = np.maximum(0.0, h - (0.003 - 0.013 * (1 - ss(0.0, 0.035, db)))) * (1 - ss(0.05, 0.10, db)) * (1 - ss(0.05, 0.08, d))
+            for _ in range(3):
+                low = 0.5 * low + 0.5 * mean(low[:, None], E)[:, 0]
+            Vw = Vw - nb * low[:, None]
+        print("[fine_face_patch] %s: %d points laid down on the face, by up to %.3f" % (cap.name, int((np.linalg.norm(Vw - V0w, axis=1) > 0.002).sum()), np.linalg.norm(Vw - V0w, axis=1).max()))
+        V = (Vw - M[:3, 3]) @ np.linalg.inv(M[:3, :3]).T
+        cap.data.vertices.foreach_set("co", V.ravel())
         i, w, d = near3(Bw[box], Vw)
         face = (Bc[box][i] * w[:, :, None]).sum(1)
         ca = cap.data.color_attributes["Col"]
@@ -101,17 +134,28 @@ def main():
         C = own.copy()
         C[:, :3] = face[:, :3] * (1 - f) + own[:, :3] * f
         ca.data.foreach_set("color", C.ravel())
+        # near its border the patch sinks into the face: lit there as the face too, or its border shows as small scallops
+        nb = (Bn[i] * w[:, :, None]).sum(1)
+        nb /= np.linalg.norm(nb, axis=1, keepdims=True) + 1e-12
+        h = np.abs(((Vw - (Bw[box][i] * w[:, :, None]).sum(1)) * nb).sum(1))
+        g = (1 - ss(0.003, 0.012, h)) * (1 - ss(NEAR, FAR, d))
+        for _ in range(4):
+            g = 0.5 * g + 0.5 * mean(g[:, None], E)[:, 0]
+        N = N * (1 - g[:, None]) + (nb @ M[:3, :3]) * g[:, None]
+        N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-12
         cap.data.normals_split_custom_set_from_vertices(N.tolist())
         cap.data.update()
         # the part that stays on the open face: the same points, paint and directions
         Vs, Ns, Es = finer(skin)
         Ms = np.array(skin.matrix_world)
-        j, wj, dj = near3(Vw, Vs @ Ms[:3, :3].T + Ms[:3, 3], 1)
+        j, wj, dj = near3(V0w, Vs @ Ms[:3, :3].T + Ms[:3, 3], 1)
         cs = skin.data.color_attributes["Col"]
         Cs = get(cs.data, "color", 4)
         same = dj < 1e-4
         Cs[same] = C[j[same, 0]]
         Ns[same] = N[j[same, 0]]
+        Vs[same] = (Vw[j[same, 0]] - Ms[:3, 3]) @ np.linalg.inv(Ms[:3, :3]).T
+        skin.data.vertices.foreach_set("co", Vs.ravel())
         cs.data.foreach_set("color", Cs.ravel())
         skin.data.normals_split_custom_set_from_vertices(Ns.tolist())
         skin.data.update()

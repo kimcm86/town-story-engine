@@ -73,7 +73,8 @@ def even(K, E, c, say=print):
     f = ss(0.0, FADE, rim) * (1 - ss(IN * 0.5, IN, u)) * band
     tongue = (c[:, 0] > 0.6) & (a > 0.99)
     say("KK band %d points, %d on the line, %d change, tongue points among them %d (left alone)" % (band.sum(), x.sum(), (f > 0).sum(), (tongue & (f > 0)).sum()))
-    f[tongue] = 0.0
+    if os.environ.get("TONGUE", "keep") != "soft":                               # soft (Pipo): the few tongue points at the lip go along with it;
+        f[tongue] = 0.0                                                          # held still they stood out of the evened lip as spikes
     on = f > 0
     ef = on[E[:, 0]] | on[E[:, 1]]
     i, j = np.r_[E[ef, 0], E[ef, 1]], np.r_[E[ef, 1], E[ef, 0]]
