@@ -628,6 +628,10 @@ def _test_hide(obs):
                 c[6 * 96:, :3] = (0.0, 0.0, 0.9)
             ca.data.foreach_set("color", c.ravel())
             ob.data.update()
+    for pre in [x for x in os.environ.get("TOON_NOSHADOW", "").split(",") if x]:      # (tests: these parts throw no shadow)
+        for nm, ob in obs.items():
+            if nm.startswith(pre):
+                ob.visible_shadow = False
     for pre in [x for x in os.environ.get("TOON_HIDE", "").split(",") if x]:
         for nm, ob in obs.items():
             if nm.startswith(pre):
@@ -708,7 +712,9 @@ def friend(rig, name, avatar, mode, opts):
         b = obs.get("brow_" + sd)
         if b is not None:
             b.scale = tuple(float(x) for x in os.environ["TOON_BROW"].split(",")) if os.environ.get("TOON_BROW") else tuple(sp["brow"])
-            up = float(os.environ.get("TOON_BROW_UP", sp.get("brow_up", 0.0)))
+            if os.environ.get("TOON_BROW_SHADOW", "1" if sp.get("brow_shadow", True) else "0") == "0":
+                b.visible_shadow = False                              # "brow_shadow": false (Sori, Pado): a raised brow
+            up = float(os.environ.get("TOON_BROW_UP", sp.get("brow_up", 0.0)))    # threw a grey grainy shade on the skin
             if up and b.type == "MESH" and "base" in b.keys():        # "brow_up": the brow rests higher, in heights of its own
                 if "base0" not in b.keys():                           # unscaled shape (a brow made smaller shrinks about
                     b["base0"] = tuple(b["base"])                     # its middle; film 4's look has it higher). "base" is

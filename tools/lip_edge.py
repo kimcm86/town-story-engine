@@ -1,4 +1,4 @@
-"""A clean lip edge for sori and pado (a proposal for the character team, 2026-12-29: tried on copies, no model in assets was changed). Cause of the torn red edge: skin and the inside of the mouth meet inside ONE triangle of a coarse
+"""A clean lip edge for sori, pado and duru (a proposal for the character team, 2026-12-29: tried on copies, no model in assets was changed). Cause of the torn red edge: skin and the inside of the mouth meet inside ONE triangle of a coarse
 mesh, coloured point by point. In the key "close" these triangles are pulled 7 to 10 times longer, so every one of them becomes a red spike on the lip.
   1. the faces round that edge are cut finer (every edge in 3), all face keys go along;
   2. "how far inside" is evened out over the mesh; skin and inside are laid on anew along its smooth middle line; the border of the tongue is softened;
@@ -47,6 +47,13 @@ def state():
     E = get(me.edges, "vertices", 2, np.int32)
     V = K["Basis"]
     t = np.clip((V[:, 1] - K["tuck"][:, 1]) / 0.4, 0, 1)             # 1 on tongue and lining, 0 on the skin
+    if not (t > 0.75).any():
+        # a friend whose shut mouth does not draw the lining back (Duru: "tuck" is empty): tongue and lining are the
+        # inside-coloured points where the mouth is, and the mouth is where the key "close" moves the face
+        mv = np.linalg.norm(K["close"] - V, axis=1) > 0.02
+        l0, h0 = V[mv].min(0) - 0.05, V[mv].max(0) + 0.05
+        l0[1] -= 1.0                                                 # (the lining lies deeper than the lips, along y)
+        t = inside(c) * ((V > l0) & (V < h0)).all(1)
     m = t > 0.75
     lo, hi = V[m].min(0) - 0.10, V[m].max(0) + 0.10
     box = ((V > lo) & (V < hi)).all(1)
