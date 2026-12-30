@@ -97,3 +97,5 @@
 - 2026-12-30 "토끼 앞니.두개 나온게 귀엽다.좀더 자연스러우면 좋겟다 지금은 바둑알 2개같다" → 소리의 앞니 두 개는 그대로 두되 바둑알처럼 동그랗게 떠 있지 않고 윗입술에서 자연스럽게 나온 토끼 앞니로. 4편부터 반영.
 - 2026-12-30 소리의 새 앞니: "B" (조금 길고 토끼다운 앞니, 윗입술 밑에서 나옴; 그림 `scratchpad/teeth/first_look.png`). 아래 모서리만 조금 더 둥글게. 4편부터.
 - 2026-12-30 "가장효뉼 적인.순서로 빨리빨리 좀 하자", "지금대로해라"(컴퓨터를 늘리지 않는다), "일의 순서를 효율적이게 해라" → 순서 규칙은 `studio/work-order.md`.
+
+- 2026-12-30: **"고화질 이번편까지만 해보고 시간이 넘 오래 걸리면 고화질 보다 한단계 밑으러 헤야겟다"** → film 4 stays at the final quality (720x1280, 16 samples). When it is finished, report how long the drawing took. If it was too long, film 5 onward is drawn one step lower. Before film 5's final: same few frames at the final quality and one step lower, with measured time for each, so the CEO can choose by looking. 8 samples was grainy on film 4, so look at grain first.
