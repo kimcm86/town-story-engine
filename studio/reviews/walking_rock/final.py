@@ -17,7 +17,7 @@ That is written into final/log.txt and shown at every start; the list of all sho
 A file that changes during a run stops it.
 
     --dry             only say which shots are finished and why the others are not
-    --close 16|8      samples of the close shots CLOSE (S28 has 16 always); the rest has 8
+    --close 16|8      samples of the close shots CLOSE (S28 has 16 always); the rest: --wide 16|8
     --res 720x1280    --only S24:3,S19      only these shots (:3 = their first 3 frames), no join (a shot that runs over two lines: 10_S15 = one part)
     --still 17:90     one picture at 1080x1920 (or --res) of a beat (from 0) and frame, into final/stills
     --clean           delete folders of shots that this film no longer uses
@@ -54,6 +54,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument("out", nargs="?")
 ap.add_argument("--res")
 ap.add_argument("--close", type=int, default=16)
+ap.add_argument("--wide", type=int, default=16)            # 8 left grain on sleeves and arms (seen in S01)
 ap.add_argument("--dry", action="store_true")
 ap.add_argument("--only")
 ap.add_argument("--still")
@@ -168,7 +169,7 @@ class Shot:
     def __init__(self, i, cut, shot, B, frames, f0):
         self.i, self.name, self.B, self.frames, self.f0 = i, shot, B, frames, f0
         self.id = "%02d_%s" % (i, shot)
-        self.samples = 16 if shot in FINE else A.close if shot in CLOSE else 8
+        self.samples = 16 if shot in FINE else A.close if shot in CLOSE else A.wide
         self.motion = short([{k: v for k, v in B.items() if k != "frames"}, [f if f.get("cut", 0) == cut else {k: v for k, v in f.items() if k != "cam"} for f in B["frames"]]])
         self.models = sorted(set(B["actors"].values()))
 
