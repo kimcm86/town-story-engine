@@ -47,6 +47,7 @@ FIRST = ("S24", "S25")                                   # the VP wants to see t
 CLOSE = ("S02", "S05", "S06", "S10", "S13", "S21", "S26", "S27")
 FINE = ("S28",)                                          # grey grain under Sori's hanging ear with 8
 LOCKED = int(os.environ.get("LOCKED", "720"))            # seconds a job may hold the lock
+AT_ONCE = int(os.environ.get("AT_ONCE", "2"))             # drawings at the same time
 SETUP = 110                                              # seconds Blender needs before its first frame: counted apart, else slow jobs get ever smaller
 MIX = os.environ.get("MIX", os.path.join(HERE, "sound2", "full_mix_yawn.wav"))                # with Duru's own yawn (35.84 to 36.46 s)
 WORDS = os.environ.get("WORDS", os.path.join(HERE, "colour1", "caption_words.json"))
@@ -217,18 +218,24 @@ def draw(bk, out, res, samples, sel):
     if lk:
         fcntl.flock(lk, fcntl.LOCK_EX)
     t = time.time()
-    rd = os.path.join(FINAL, "opened.txt")
-    if os.path.exists(rd):
-        os.remove(rd)
-    r = subprocess.run(["nice", "-n", os.environ.get("NICE", "5"), exe, "-b", "--python-expr", HOOK, "--python", RENDER, "--", bk, out,
-                        "--res", res, "--samples", str(samples), "--blur", "0", "--dof", "0", "--pick", ",".join(map(str, sel))], capture_output=True, text=True, env=dict(os.environ, FINAL_READS=rd))
+    # one Blender leaves about half of the four cores idle (vertex work is one thread), so AT_ONCE of them share the frames
+    jobs = []
+    for n, mine in enumerate(m for m in (sel[j::AT_ONCE] for j in range(AT_ONCE)) if m):
+        rd = os.path.join(FINAL, "opened%d.txt" % n)
+        if os.path.exists(rd):
+            os.remove(rd)
+        tx = open(os.path.join(FINAL, "blender%d.txt" % n), "w+")
+        jobs.append((rd, tx, subprocess.Popen(["nice", "-n", os.environ.get("NICE", "5"), exe, "-b", "--python-expr", HOOK, "--python", RENDER, "--", bk, out,
+                     "--res", res, "--samples", str(samples), "--blur", "0", "--dof", "0", "--pick", ",".join(map(str, mine))], stdout=tx, stderr=subprocess.STDOUT, env=dict(os.environ, FINAL_READS=rd))))
+    for j in jobs:
+        j[2].wait()
     s = time.time() - t
     if lk:
         lk.close()
-    if not all(whole(os.path.join(out, "%04d.png" % k)) for k in sel) or not os.path.exists(rd):
-        sys.exit("FAILED\n" + r.stdout[-2500:] + r.stderr[-2500:])
+    if not all(whole(os.path.join(out, "%04d.png" % k)) for k in sel) or not all(os.path.exists(j[0]) for j in jobs):
+        sys.exit("FAILED\n" + "\n".join(open(j[1].name).read()[-2500:] for j in jobs))
     new = set()
-    for p in open(rd).read().split("\n"):
+    for p in "\n".join(open(j[0]).read() for j in jobs).split("\n"):
         if p.endswith(".pyc"):
             try:
                 p = importlib.util.source_from_cache(p)
@@ -362,7 +369,7 @@ if A.out:
     A.out = os.path.abspath(A.out)
 early = None
 size = eval(RES.replace("x", "*")) / (720 * 1280)
-low = {8: 25 * size, 16: 50 * size}
+low = {8: 25 * size / AT_ONCE, 16: 50 * size / AT_ONCE}
 cost = dict(low)                                         # seconds a frame; grows with slow frames, never under what a wide shot took: the next shot may be a slow one
 
 
