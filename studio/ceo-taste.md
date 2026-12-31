@@ -100,3 +100,4 @@
 
 - 2026-12-30: **"고화질 이번편까지만 해보고 시간이 넘 오래 걸리면 고화질 보다 한단계 밑으러 헤야겟다"** → film 4 stays at the final quality (720x1280, 16 samples). When it is finished, report how long the drawing took. If it was too long, film 5 onward is drawn one step lower. Before film 5's final: same few frames at the final quality and one step lower, with measured time for each, so the CEO can choose by looking. 8 samples was grainy on film 4, so look at grain first.
 - 2026-12-31: asked whether one step lower would be faster now; "아니다 비교그림 없어도된다" → no comparison picture. Measured: a smaller size is not faster, so film 4 stays at the final quality and is drawn two frames at a time (see `studio/work-order.md`). This replaces the plan above to compare qualities before film 5.
+- 2026-12-31 "아 그러면 차라리 고화질 계속 가고 효율적이게 그리는게 낫겟다" → 4편과 다음 편들도 최종 영상은 고화질(720x1280, 16) 그대로, 두 장씩 효율적으로 그린다. 한 단계 낮추는 안은 접는다.
