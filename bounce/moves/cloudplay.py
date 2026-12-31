@@ -29,6 +29,8 @@ All places are studs from the hilltop (scenes/little_cloud_layout.py): x, y, and
            "z": height of the holes (3.17), "lids": the lower lid's angle behind them, so that no yellow shows under the eye
   "shade": [[t, x, y, r], ...],             a soft shadow on the grass
   "tuft": [[t, amount], ...]                a breath of air on Pipo's head feather: it leans back and swings out (it follows her head by itself)
+  "petal": [[t, 0..1], ...]                 the middle tulip's loose petal lifts (1 = 18 degrees) and falls back
+  "slim": "pipo:0.05"                       KIDS_SLIM_SHADOW for this shot: no dotted lines above the lids
   "tulips": [0, 1, 2], "bow": true, "sky": true (only the sky behind the clouds: the hill and the sea are away)}"""
 import math
 import os
@@ -248,6 +250,7 @@ def stage(cfg, S, actors, at):
     balls = [(b.get("mat", "puff"), b["r"], track(b["keys"], at, b.get("line")), at(b["keys"][0][0]), at(b["keys"][-1][0]), b) for b in cfg.get("balls", [])]
     peep = cfg.get("peep")
     peep_way = track(peep["keys"], at) if peep else None
+    leaf = track(cfg["petal"], at) if cfg.get("petal") else None
     shade = track(cfg["shade"], at) if cfg.get("shade") else None
     up = np.array([0, 0, 1.0])
 
@@ -334,6 +337,8 @@ def stage(cfg, S, actors, at):
                 if act and "lids" in peep and v[0] >= 0.5 and act[1] <= -39:      # not in a blink
                     act[1] = peep["lids"]
                 f["peep"] = [r4(w((ex, AT["cover"][1], AT["cover"][0] + peep.get("z", ez)))) for ex, ez in CS.EYES] + [r4(quat(q)), round(v[0], 3), round(v[1], 3)]
+            if leaf:
+                f["petal"] = round(leaf(t)[0], 3)
             if shade:
                 x, y, rr = shade(t)
                 f["shade"] = r4([x, y, L.ground(x, y), rr])
@@ -343,6 +348,8 @@ def stage(cfg, S, actors, at):
         if peep and "z" in peep:
             st["eye_z"] = peep["z"]
         data["cloud5"] = dict(st, frames=out)
+        if cfg.get("slim"):
+            data["slim_shadow"] = cfg["slim"]
         if "pipo" in data["actors"]:                       # her head feather is soft (blender/kids_joints.py TUFTS)
             data["soft_tuft"] = True
             for i, fr in enumerate(data["frames"]):

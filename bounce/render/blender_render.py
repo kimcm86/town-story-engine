@@ -166,6 +166,8 @@ for name, avatar in data["actors"].items():
 
 # KIDS_SLIM_SHADOW=pipo:0.05  a friend's own skin throws faint dotted lines on itself (above Pipo's upper lids, film 5 S15): instead of the skin
 # an unseen copy, slimmer by so many studs, throws the shadow. 0.05 is clean; 0.10 dirties the beak. Off: nothing changes.
+if data.get("slim_shadow"):
+    os.environ.setdefault("KIDS_SLIM_SHADOW", data["slim_shadow"])
 for part_ in [x for x in os.environ.get("KIDS_SLIM_SHADOW", "").split(",") if x]:
     who_, slim_ = part_.split(":")
     if who_ in rigs:

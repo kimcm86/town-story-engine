@@ -102,7 +102,7 @@ SHOTS = [
 ]
 
 
-BOW = dict(x=122.0, y=-700.0, r=188.0, up=0.87, w=20.0)      # the rainbow: one place far out on the sea for 22 to 24
+BOW = dict(x=122.0, y=-700.0, r=188.0, up=0.73, w=32.0)      # (0.73: the little cloud's underside stays clear of it) the rainbow: one place far out on the sea for 22 to 24
 
 
 SIZE = dict(normal=(2.8, 1.9), cover=(4.0, 4.3), sit=(2.8, 1.6), hat=(3.2, 1.3), beard=(2.2, 1.4))      # wide, high

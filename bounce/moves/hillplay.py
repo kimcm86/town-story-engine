@@ -140,7 +140,8 @@ def feet_on(a, calm=False):
         v_ = math.hypot(a.value("root.x", t + dt) - a.value("root.x", t - dt),
                         a.value("root.y", t + dt) - a.value("root.y", t - dt)) / (2 * dt)
         back = BACK * _s((v_ - 0.4) / 1.8) * 0.8 * k * up            # > 0 uphill: feet a bit ahead ... downhill behind
-        dz = -(DROP * (1.0 - _s((v_ - 2.0) / 3.0)) * min(1.0, abs(up) / 0.3) + (0.04 if calm else 0.11) * min(1.2, abs(side) / 0.3)) * k
+        hips, press = getattr(a, "hill_sink", None) or (0.0, 0.0)      # beat key "hill_sink": {who: [hips lower, soles deeper]}: round soles stand IN the grass
+        dz = -(DROP * (1.0 - _s((v_ - 2.0) / 3.0)) * min(1.0, abs(up) / 0.3) + (0.04 if calm else 0.11) * min(1.2, abs(side) / 0.3) + hips) * k
         p["root.z"] += dz
         for name, leg in LEGS:
             f = f0[name]
@@ -151,7 +152,7 @@ def feet_on(a, calm=False):
                 X, Y = world(f[q][0], f[q][1])
                 X, Y = X - s * back, Y + c * back
                 d_ = (ground(X, Y) - fl - dz) / k
-                hh[q] = f[q][2] + d_
+                hh[q] = f[q][2] + d_ - press
                 top = max(top, d_)
             near += (1.0 - near) * _s(top / 0.12)                    # (higher grass is always cleared)
             goal = (f["toe"][1] + back / k, hh["heel"], hh["toe"], f["toe"][0])

@@ -207,10 +207,12 @@ def rain(get, n=90, speed=7.5, seed=7):
     return ob
 
 
-BOW = ((0.97, 0.63, 0.71), (0.98, 0.77, 0.56), (0.99, 0.91, 0.62), (0.68, 0.90, 0.72), (0.62, 0.83, 0.97), (0.77, 0.70, 0.94))     # outside to inside
+BOW = tuple(tuple((v / 255.0) ** 2.2 for v in c) for c in ((255, 150, 190), (255, 196, 146), (255, 232, 116), (160, 230, 168), (116, 176, 255), (184, 158, 246)))
+#     outside to inside: pastel but clear, pink, yellow and blue must be named at phone size (VP). Colours as seen (0..255), turned into light
+BOW_AT = (0.14, 0.32, 0.47, 0.62, 0.80, 0.97)              # where each is purest across the band: the soft rim must not eat the pink
 
 
-def rainbow(parent=None, x=0.0, y=0.0, r=188.0, w=20.0, up=0.87, z0=0.0, strength=0.7, n=96, bands=24):
+def rainbow(parent=None, x=0.0, y=0.0, r=188.0, w=20.0, up=0.87, z0=0.0, strength=0.95, n=96, bands=24):
     """a soft, wide rainbow far out over the sea: half a ring standing at (x, y), outer radius r, band w wide, `up` = how much
     flatter than a circle, its feet at z0 (the water). The set's own soft colours melt into each other, the band fades at both rims
     and toward its feet, so it never looks like a solid arch and never comes down to a friend. ob.color[3] = how strong (key 0 to 1)."""
@@ -236,10 +238,10 @@ def rainbow(parent=None, x=0.0, y=0.0, r=188.0, w=20.0, up=0.87, z0=0.0, strengt
     for j in range(bands + 1):
         t = j / bands                                       # 0 outside, 1 inside
         rr = r - w * t
-        k = t * (len(BOW) - 1)
+        k = float(np.interp(t, BOW_AT, range(len(BOW))))
         i0 = min(int(k), len(BOW) - 2)
         c = [BOW[i0][q] + (BOW[i0 + 1][q] - BOW[i0][q]) * (k - i0) for q in range(3)]
-        edge = math.sin(math.pi * t) ** 0.7                 # soft at both rims
+        edge = min(1.0, math.sin(math.pi * t) / 0.38) ** 0.8                 # soft at both rims
         for i in range(n + 1):
             a = math.pi * i / n
             V.append((x - rr * math.cos(a), y, z0 + up * rr * math.sin(a)))

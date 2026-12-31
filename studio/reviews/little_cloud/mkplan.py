@@ -180,6 +180,9 @@ def tiny(who_at, way, life, size=1.0, az=0, tail=True, beak=0.0):
     return out
 
 
+SINK = {"bomi": [0.12, 0.04]}                                # his round soles stood on their middle and the lower leg did not reach: hips lower, soles a little in the grass
+
+
 def L_s(u):
     u = max(0.0, min(1.0, u))
     return u * u * (3 - 2 * u)
@@ -226,6 +229,8 @@ def shot(n, words, view, do, place, cloud, ko, why, faces=None, quiet=(), **kw):
     first_w = "w0" if words else "prev"
     ref = w(words[0][0], words[0][1]) if words else e(18)
     b = {"text": text, "start": "%s%+.4f" % (first_w, s.t0 - ref), "set": "kids_hill_cloud", "life": [0, 0], "ground": "hill", "hill_legs": "calm", "place": place, "do": do, "shots": [lim], "cloud": cloud}
+    if n in (5, 12, 14, 16, 22, 23, 24):                      # the shots with a gap over 0.05 stud under a sole (meshfeet.py)
+        b["hill_sink"] = {k: v for k, v in SINK.items() if k in place}
     b.update(kw)
     if "home" in text:
         b["not_shown"] = {"home": "the big clouds are the home"}
@@ -381,7 +386,7 @@ shot(8, [(10, 0, 1)], [(0, cam("8")), (br, cam("8")), (bl, closer(cam("8"), 1.03
                                    {"t": bl - 0.06, "at": front, "low": 3.95, "ease": "fall"}, {"t": bl + 0.05, "at": front, "low": 3.95},      # it hops over from Bomi's head
                                    {"t": bl + 0.26, "at": front, "low": 15.0, "ease": "fall"}], "sq": [[bl - 0.07, 0.14]],
                           "look": [[0, 1, 0], [bl, 0, -1]], "lids": [[0, 1], [bl - 0.1, 1.3]], "swell": [[bl + 0.02, -0.25]]},
-      "breaths": [{"who": "tali", "kind": "huge", "at": round(bl, 3), "until": round(s.len, 3), "to": [-5.0, -2.5, 9.0], "seen": 0.0, "by": [pic(20, -0.25, 0.3, -0.50), pic(20, -1.25, 0.3, -0.75), pic(20, -2.1, 0.0, 0.2)], "size": [0.4, 0.9]}]},
+      "breaths": [{"who": "tali", "kind": "huge", "at": round(bl, 3), "until": round(s.len, 3), "to": [-5.0, -2.5, 9.0], "seen": 0.42, "by": [pic(20, -0.25, 0.3, -0.50), pic(20, -1.25, 0.3, -0.75), pic(20, -2.1, 0.0, 0.2)], "size": [0.4, 0.9]}]},
      "아래에서 · 크게", "탈리의 바람은 아주 세다: 구름이 화면 밖으로 날아간다", faces={"tali": [(0, "talk"), (s.e(10), "happy")]}, blow=[blow("tali", br + 0.02, bl - 0.08, "ʌ"), blow("tali", bl, s.len - 0.06)])
 
 # ================================================================== 9  "Look! I'm a grandpa!"
@@ -461,7 +466,8 @@ shot(13, [(15, 0, 2)], [(0, cam("13")), (s.len, closer(cam("13"), 0.95))],
                            "look": [[0, 0, -0.4], [0.3, 0, -0.4], [0.5, 0, 1], [huh - 0.15, 0, 1], [huh, 0, -1]], "lids": [[0, 0.7], [0.5, 1]]},
       "rain": {"at": [mx, my], "from": 6.3, "amount": [[0, 1], [0.3, 0.8], [huh, 0.12], [huh + 0.12, 0]]},
       "balls": [{"r": 0.10, "mat": "drop", "keys": [[s.len - 0.52, mx + 0.55, my + 1.35, 6.2], [s.len - 0.30, mx + 0.62, my + 1.42, 4.4]]}]},
-     "볼 옆 가까이 · 천천히 다가간다", "미소가 알아준다: 너무 높지?", faces={"miso": [(0, "happy"), (s.w(15, 0), "talk"), (s.e(15), "happy")]})
+     "볼 옆 가까이 · 천천히 다가간다", "미소가 알아준다: 너무 높지?", faces={"miso": [(0, "happy"), (s.w(15, 0), "talk"), (s.e(15), "happy")]},
+     speech={"smile": {"miso": 0.3}, "ask": 0.5, "mouth": {"miso": {"shut": 0.5, "swap": {"AH": "OH", "EH": "S"}}}})      # she comforts: a small soft mouth, no grin
 
 # ================================================================== 14  "Pipo?"
 s = Shot(14)
@@ -470,7 +476,7 @@ shot(14, [(16, 0, 0)], [(0, closer(cam("14"), 1.08))],
      D + [MOVE(n, head_turn=[[0, 24], [t, 24], [t + 0.24, -2], [t + 0.36, 0]], torso_twist=[[0, 6], [t + 0.05, 6], [t + 0.35, 0]]) for n, t in (("tali", 0.0), ("bomi", 0.15), ("miso", 0.30))]
      + [EYES(n, 0, 0, 0, t) for n, t in (("bomi", 0.12), ("miso", 0.27))] + [LOOK(n, {"right": -20, "up": 0}, t, head=0.15, body=0) for n, t in (("tali", 0.0), ("bomi", 0.13), ("miso", 0.28))], P,
      {"az": 8, "small": {"keys": [dict(t=0, **over)], "bob": 0.08, "look": [[0, 0, -0.3], [0.25, 0, -0.3], [0.45, -1, 0]]}},
-     "앞 · 셋 · 가만히", "셋이 피포를 찾아 본다", faces={"tali": [(0, "talk"), (s.e(16), "happy")]})
+     "앞 · 셋 · 가만히", "셋이 피포를 찾아 본다", faces={"tali": [(0, "happy"), (s.w(16, 0), "talk"), (s.e(16), "happy")]})
 
 # ================================================================== 15  "My puff is too little."
 s = Shot(15)
@@ -478,13 +484,14 @@ P, D = first("15")
 px, py = L.GROUPS["C"]["pipo"]
 pf, too = s.w(17, 1), s.w(17, 3)
 yaw = P["pipo"][2]
-puffs15 = [s.e(17, 1) - 0.02 + q for q in (0.0, 0.15, 0.29)]       # three small round ones, forward and a little up; gone at once
+puffs15 = [s.e(17, 1) - 0.02 + q for q in (0.0, 0.15, 0.29)]       # three small round ones, from the beak down to the middle tulip: one petal barely moves (VP)
 shot(15, [(17, 0, 4)], [(0, cam("15")), (s.len, closer(cam("15"), 1.05))],
      D + [steps("pipo", 0.0, 0.34, 0.35 * -math.sin(math.radians(yaw)), 0.35 * math.cos(math.radians(yaw)), yaw),
-          MOVE("pipo", head_nod=[[0, -8], [pf, -8], [pf + 0.12, -12], [too - 0.05, -10], [too + 0.35, 10], [9, 10]], head_turn=[[0, 0], [pf - 0.1, 0], [pf + 0.10, 30], [too - 0.1, 28], [too + 0.3, -4]], arms_swing=[[0, 0], [too - 0.1, 0], [too + 0.35, -30]], arms_raise=[[0, 0], [too + 0.35, 5]],
+          MOVE("pipo", head_nod=[[0, -8], [pf - 0.12, -8], [pf + 0.12, 1], [too - 0.05, 2], [too + 0.35, 10], [9, 10]], head_turn=[[0, 0], [pf - 0.1, 0], [pf + 0.10, 8], [too - 0.1, 8], [too + 0.3, -4]], arms_swing=[[0, 0], [too - 0.1, 0], [too + 0.35, -30]], arms_raise=[[0, 0], [too + 0.35, 5]],
                torso_roll=[[0, 0], [too, 0], [too + 0.5, 3]]),
-          LOOK("pipo", "ahead", 0, pf - 0.12), EYES("pipo", 10, 6, pf - 0.1, too - 0.05), EYES("pipo", 0, -22, too, s.len - 0.16), EYES("pipo", 16, 4, s.len - 0.14)], P,
-     {"az": -20, "tulips": [0, 1, 2], "balls": [b for i, t in enumerate(puffs15) for b in tiny(t, lambda u, i=i: (0.12 + 1.9 * u, 0.5, 0.06 + (0.35 + 0.12 * i) * u), 0.40, (0.7, 0.85, 0.65)[i], az=-20, tail=False)]},
+          LOOK("pipo", "ahead", 0, pf - 0.12), EYES("pipo", -12, -20, pf - 0.1, too - 0.05), EYES("pipo", 0, -22, too, s.len - 0.16), EYES("pipo", 16, 4, s.len - 0.14)], P,
+     {"az": -20, "tulips": [0, 1, 2], "balls": [b for i, t in enumerate(puffs15) for b in tiny(t, lambda u, i=i: (-0.03 - 0.34 * u, 0.30, -0.10 - (0.92 + 0.05 * i) * u), 0.40, (0.55, 0.70, 0.5)[i], az=-20, tail=False)],
+      "petal": [[puffs15[0] + 0.28, 0], [puffs15[0] + 0.40, 1], [puffs15[0] + 0.56, 0.35], [puffs15[0] + 0.68, 0.8], [puffs15[0] + 0.95, 0]], "slim": "pipo:0.05"},
      "눈높이 · 천천히 멀어진다", "혼자 있는 피포: 내 바람은 너무 작아", faces={"pipo": [(0, "concern"), (s.w(17, 0), "worried_talk"), (s.e(17), "concern")]}, blow=[blow("pipo", s.e(17, 1) - 0.02, s.w(17, 2) - 0.10)])
 
 # ================================================================== 16  "Maybe... all together?"
@@ -594,6 +601,7 @@ s = Shot(21)
 u = [s.w(21, k) for k in range(4)]
 low = lambda t, gap, ease="rise", h=2.0: {"t": round(t, 3), "at": list(MID), "top": round(L.BIG_LOW - gap, 3), "size": [2.6, h], "ease": ease}      # noqa: E731
 home = u[3] + 0.06                                            # the puff bursts here
+back = 960 / FPS - s.t0                                      # the two clouds meet: the camera draws back at once, so the family's faces are seen for over half a second (VP)
 touch = u[0]                                                 # the boing sounds here
 
 # Our cloud never blows (rule of film 5): Pipo's puff comes up from the picture's lower edge, touches once, spreads to the sides and is gone; nothing stays under the cloud.
@@ -612,11 +620,11 @@ for q in range(25):
     k = low(touch + (home + 0.10 - touch) * v, 1.05 - 0.85 * (1 - (1 - v) ** 2.3))
     k["at"] = [round(float(m + d), 3) for m, d in zip(MID, pic(20, 0.13 * math.sin(math.pi * 1.6 * v) * (1 - v), 0, 0))]
     climb.append(dict(k, ease="line"))
-shot(21, [(21, 0, 3)], [(0, c18), (u[3] + 0.25, c18), (s.len, closer(c18, 1.3, tz=0.5))], [], {},
-     {"az": 20, "sky": True, "big": dict(BIG, bump=True, move=[[0, 0, 0, 0], [home - 0.55, 0, 0, 0], [home + 0.05, 0, 0, -0.30], [s.len - 0.02, *pic(20, 0, -1.3, -1.25)], [s.len + 0.3, *pic(20, 0, -1.3, -1.25)]]),
+shot(21, [(21, 0, 3)], [(0, c18), (back, c18), (back + 0.375, closer(c18, 1.34, tz=0.55)), (s.len, closer(c18, 1.38, tz=0.6))], [], {},
+     {"az": 20, "sky": True, "big": dict(BIG, bump=True, move=[[0, 0, 0, 0], [home - 0.55, 0, 0, 0], [back, 0, 0, -0.17], [back + 0.29, *pic(20, 0, -1.3, -1.25)], [s.len + 0.3, *pic(20, 0, -1.3, -1.25)]]),
       "small": {"keys": [low(0, 1.05)] + climb + [low(home + 0.36, 0.24, "smooth"), low(s.len, 0.23, "smooth")],
                 "sq": [[touch + 0.01, 0.20, "soft"], [home + 0.04, 0.05, "soft"]], "look": [[0, 0, -1], [touch + 0.10, 0, -1], [touch + 0.40, 0, 1]],
-                "lids": [[0, 1], [touch, 1], [touch + 0.09, 1.3], [touch + 0.6, 1.3], [touch + 0.85, 1.05], [home + 0.05, 1.05], [home + 0.15, 0.12], [9, 0.12]]},
+                "lids": [[0, 1], [touch, 1], [touch + 0.09, 1.3], [touch + 0.6, 1.3], [touch + 0.85, 1.05], [back + 0.09, 1.05], [back + 0.19, 0.12], [9, 0.12]]},
       "balls": puff21},
      "18번과 똑같은 그림에서 천천히 멀어진다", "작은 바람이 톡! 그 힘으로 집까지 올라간다")
 
@@ -624,17 +632,18 @@ shot(21, [(21, 0, 3)], [(0, c18), (u[3] + 0.25, c18), (s.len, closer(c18, 1.3, t
 s = Shot(22)
 over22 = dict(BY["22"])
 P, D = first("22", start={"tali": (-5.2, -2.8)})
+P["tali"][2] -= 45                                            # with her back half to us like the others, her cheek still seen
 c22 = cam("22")
 D22 = []
 for n, t in (("tali", 0.0), ("miso", 0.34), ("bomi", 0.46), ("pipo", 0.26)):
     end = P[n][2]
     P[n][2] = 10 + {"tali": -40, "miso": -8, "bomi": 14, "pipo": 4}[n]
-    D22 += [{"who": n, "do": "turn", "yaw": end, "at": round(t + 0.02, 3), "dur": 0.42 if n == "tali" else 0.62, "steps": 2 if n == "tali" else 4, "lead": 0.06, **({"side": "r"} if n in ("miso",) else {})},
+    D22 += [{"who": n, "do": "turn", "yaw": end, "at": round(t + 0.02, 3), "dur": 0.62, "steps": 4, "lead": 0.06, **({"side": "r"} if n in ("miso",) else {})},
             MOVE(n, head_nod=[[0, -26], [t, -26], [t + 0.35, -4], [9, -6]])]
 D22 += [MOVE("tali", arms_raise=[[0, 0], [s.w(22, 1) - 0.1, 0], [s.w(22, 1) + 0.2, 52], [9, 48]], root_squash=[[0, 0], [s.w(22, 2) - 0.1, 0], [s.w(22, 2), 0.04], [s.w(22, 2) + 0.18, -0.05], [s.w(22, 2) + 0.4, 0]])]
 drift = [[0, 0, 0, 0], [s.len, 0, -0.5, 0]]
 shot(22, [(22, 0, 2)], [(0, c22), (s.len, closer(c22, 1.05))], D22 + [LOOK(n, "ahead", 0) for n in NAMES], P,
-     {"az": 10, "tulips": [0, 1, 2], "bow": True, "big": dict(SKY, move=drift), "small": {"keys": [{"t": 0, "at": [1.0, -4.2], "low": 13.3}, {"t": s.len, "at": [1.0, -4.3], "low": 13.3, "d": [0, -0.3, 0]}], "look": [[0, 0, -1], [0.6, 0, -1], [0.9, 1, 0]], "bob": 0.08}},
+     {"az": 10, "tulips": [0, 1, 2], "bow": True, "big": dict(SKY, move=drift), "small": {"keys": [{"t": 0, "at": [1.0, -4.2], "low": 13.3}, {"t": s.len, "at": [1.0, -4.3], "low": 13.3, "d": [0, -0.3, 0]}], "lids": [[0, 0.12], [0.75, 0.12], [0.88, 1]], "look": [[0, 0, -1], [0.6, 0, -1], [0.9, 1, 0]], "bob": 0.08}},
      "앞에서 넓게 · 천천히 멀어진다", "바다 위의 무지개: 넷이 돌아본다", faces={"tali": [(0, "happy"), (s.w(22, 0), "talk"), (s.e(22), "joy_open")]})
 
 # ================================================================== 23  "We needed you, Pipo."

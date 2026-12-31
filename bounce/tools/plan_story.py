@@ -1449,7 +1449,8 @@ def build_beat(plan, i, flow=True):
         else:
             raise ValueError("unknown verb %r in beat %d" % (verb, i))
     if on_hill:
-        for a in actors.values():
+        for n_, a in actors.items():
+            a.hill_sink = b.get("hill_sink", {}).get(n_)
             HP.feet_on(a, calm=b.get("hill_legs", plan.p.get("hill_legs")) == "calm")
         HP.lift_effects(S)
     for d in b.get("do", []):

@@ -236,13 +236,13 @@ def apply(data, rigs):
         for mt, x, y, z, r in f["puffs"]:
             k = n[mt] = n.get(mt, 0) + 1
             if (mt, k) not in pool:
-                o = pool[mt, k] = _ball("lc5_puff_" + mt, mt, root, *((24, 14) if mt in SOFT else (14, 8)))
+                o = pool[mt, k] = _drop(root) if mt == "drop" and not GREY else _ball("lc5_puff_" + mt, mt, root, *((24, 14) if mt in SOFT else (14, 8)))
                 o.visible_shadow = mt not in SOFT
                 _key(o, 1, (0, 0, -40), (0.001,) * 3)
                 if i > 0:
                     _key(o, i, (0, 0, -40), (0.001,) * 3)          # still away in the frame before
                 keyed.append(o)
-            _key(pool[mt, k], i + 1, (x, y, z), (max(r * (WIDE if mt.startswith("breath") and not GREY else 1.0), 0.001),) * 3)
+            _key(pool[mt, k], i + 1, (x, y, z), (1.0,) * 3 if mt == "drop" and not GREY else (max(r * (WIDE if mt.startswith("breath") and not GREY else 1.0), 0.001),) * 3)
         for (mt, k), o in pool.items():
             if k > n.get(mt, 0):
                 _key(o, i + 1, (0, 0, -40), (0.001,) * 3)
@@ -269,8 +269,11 @@ def apply(data, rigs):
             _straight(o)
     if c.get("tulips") and not GREY:                                 # colour: the real tulips, as high as the stand-ins: below Pipo's chin
         import cloudbits
-        for o in cloudbits.tulips(root, L.TULIPS, L.ground, c["tulips"])["tulips"]:
+        got = cloudbits.tulips(root, L.TULIPS, L.ground, c["tulips"])
+        for o in got["tulips"]:
             o.scale = (TULIP,) * 3
+        for i, f in enumerate(fr) if fr and "petal" in fr[0] else ():
+            cloudbits.petal(got, i + 1, f["petal"])
     for n in c.get("tulips", []) if GREY else ():
         dx, dy, h = ((-0.9, 0.1, 1.8), (0.0, -0.3, 1.95), (0.8, 0.2, 1.7))[n]         # below Pipo's chin
         x, y = L.TULIPS[0] + dx, L.TULIPS[1] + dy
