@@ -5,6 +5,14 @@ First repeat the open points in your own words, then compare one still with the 
 Read: `studio/savings-trial.md`, `studio/ceo-taste.md` (29 and 30 Dec), `studio/reviews/vp/2026-12-29-little-cloud-grey3.md` with its addendum
 (all in the main repo), `studio/know-how/little-cloud-shapes.md` (branch `little_cloud_props`).
 
+## 00. After the vice-president's 88 points (31 Dec, evening)
+- Fixed and redrawn in the preview: S05, S12, S13, S14, S15, S16, S21, S22, S23, S24. The other shots were not drawn again: a picture of S18 and S20 with the new code is equal to the old one, point for point.
+- **S08 is fixed in the plan only** (`"seen": 0.42`: Tali's breath shows from beside the muzzle on; proved with stills). `preview.py` without `--shots` would redraw it (33 pictures).
+- **Feet:** `meshfeet.py` (inside Blender, nothing drawn) measures the real skin over the grass; the old `feet.py` does not see gaps. Beat key `hill_sink` {who: [hips lower, soles deeper]}: Bomi's round soles need it; his lower leg did not reach the slope. Listed in `mkplan.py` (`SINK`).
+- **Rainbow:** colours in `cloudbits.BOW` are now written as seen (0..255) and turned into light; before, they were read as light and came out nearly white. Place and height: `BOW` in `little_cloud_layout.py`.
+- **S15:** cloud keys `petal` (the middle tulip's loose petal) and `slim` (KIDS_SLIM_SHADOW for this shot only). The final uses it for all shots, see below.
+- **S21:** all hangs on `back` (picture 960). S22 starts with the little cloud's eyes still happily closed.
+
 ## 0. Colour: what changed after this note (30 Dec, same day)
 - **One branch now:** `little_cloud_layout` holds the props (`kids_hill_cloud`, real cloud face, rainbow, tulips) and all models in `assets/avatars_film5`. Points 4.1, 4.2 and 4.5 below are done; every camera is inside the set's free lanes (`lanes_film.py`).
 - **Body motion, cameras and cloud paths are unchanged.** `fingerprint.py bake <folder>` / `compare <before> <after>` shows it: only face values and the eye holes in the cloud cover (`peep`, S01 and S02) differ.
