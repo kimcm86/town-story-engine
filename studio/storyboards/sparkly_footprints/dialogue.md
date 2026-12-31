@@ -14,7 +14,7 @@ VP: 91, PASS on 2026-12-29, with all the VP's line and picture changes put in (`
 | Moko the baby dinosaur (he) | Loud, giggly, says exactly what he sees |
 | Lolo the axolotl (she) | Slow and dreamy, few words, and she is always the one who is right |
 | Wobi the owl (he) | A tiny professor: "Oh dear", "Ah". When he is moved, the professor disappears |
-| Narrator | Only bells and feet |
+| Narrator | Only line 19 (the bells of line 1 are real sounds now) |
 
 # 1. The script
 
@@ -22,7 +22,7 @@ The Korean was written as a Korean child would say it, not translated word for w
 
 | # | Speaker | English words | Korean | Delivery | What is seen | Start (s) |
 |---|---|---|---|---|---|---|
-| 1 | Narrator | Ting! Ting! Ting! | 팅! 팅! 팅! | Light and secret, like tiny bells. Each one a little higher, with a small wait between. Pause before: 0.30 s. | Untouched snow in the forest, nobody there. Three footprints light up one by one, coming toward us. Each has **three toes**. | 0.3 |
+| 1 | (nobody speaks) | *three real bells* | (진짜 종소리 세 번) | **Changed 2027-01-01 (CEO: narration must not stand in for sound effects):** no voice and no caption. Three clear little bells, each a little higher, with a small wait between, loud enough on a phone to open the film alone. Pause before: 0.30 s. | Untouched snow in the forest, nobody there. Three footprints light up one by one, coming toward us. Each has **three toes**. | 0.3 |
 | 2 | Tavi | Ooh! Sparkly footprints! | 우아! 발자국이 반짝거려! | Fast, cheeky, thrilled. A big breath in on "Ooh!". Stress **sparkly**. Pause before: 0.25 s. | His whole fox face pops into the picture from the side, nose almost on the third print. | 2.2 |
 | 3 | Tavi | Moko! Lolo! Look! | 모코! 로로! 이거 봐! | Called over his shoulder, excited and happy, he can't wait to share it. Pause before: 0.10 s. | He waves both arms. Behind him Moko comes stomping and Lolo comes drifting, looking at the snowflakes. | 3.6 |
 | 4 | Moko | Me? Haha! Too big! | 내 건가? 하하! 내 발이 더 크네! | In the gap: stomp, stomp. Rough, giggly. He hopes it is his, then laughs at himself. Stress **big**. Pause before: 0.90 s. | Close on feet. Moko puts his foot on a print. It covers the whole thing. | 5.8 |
@@ -74,7 +74,7 @@ Not in the captions. If a voice sound comes out odd, keep the face and drop the 
 
 | Time (s) | Who | Sound |
 |---|---|---|
-| 0.3 | footprints | three soft bells, each a little higher, under the narrator |
+| 0.3 | footprints | three clear bells, each a little higher, alone (nobody says "ting") |
 | 2.1 | Tavi | quick breath in as he pops up |
 | 5.0 | Moko, Lolo | heavy happy crunch, and light slow crunch |
 | 5.7 | Moko | one big stomp into the snow |

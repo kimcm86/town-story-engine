@@ -299,6 +299,9 @@ actor and the distance to the camera.
   Before using any other catalogue model, check it with `tools/model_preview.py`.
 - **Signs:** keep window sills, trims and other boxes out of the area in front of text.
 - **Dark scenes:** night looks must keep faces readable (hall_night: ambient 0.9, lights 0.4).
+- **Kids films, from film 5 (CEO, 2027-01-01): real effects, clearly heard on a phone.** Nobody says a sound word (plop, boing, stomp,
+  ting) in place of the sound. Measured above 400 Hz against the voice: story-carrying effects about -3 to +2 dB, supporting ones
+  -10 to -5. The old levels below left film 4's effects 7 to 23 dB under the voice, which nobody notices.
 - **Sound balance:** effects calibrated to peak about 5 dB over the voice RMS. Footsteps are light (walk 0.14), the
   music bed is 21 dB under the voice, ambience 26-34 dB under. Effects support the voice and never compete with it.
 
