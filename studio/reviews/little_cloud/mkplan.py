@@ -258,7 +258,10 @@ shot(1, [(1, 0, 0), (2, 0, 5), (3, 0, 0)], [(0, c1), (s.len, closer(c1, 0.95))],
                arms_swing=[[0, 0], [tip, 0], [tip + 0.3, 14], [tip + 0.52, -12], [tip + 0.74, 14], [tip + 0.96, -10], [out1, 0]]),
           EYES("pipo", 0, -10, 0, out1), EYES("pipo", -16, 0, out1 + 0.02, out1 + 0.38), EYES("pipo", 16, 3, out1 + 0.42)], P,
      {"az": -15, "tulips": [1, 2], "small": {"keys": [{"t": 0, "on": "pipo", "kind": "normal", "d": [0, 0, 1.35]}, {"t": land, "on": "pipo", "kind": "normal", "d": [0, 0, 0.1], "ease": "fall"},
-                                                       {"t": land + 0.17, "on": "pipo", "kind": "cover", "ease": "line"}], "lag": 0.0,
+                                                       {"t": land + 0.17, "on": "pipo", "kind": "cover", "ease": "line"},
+                                                       # a hair up while the eyes look to the side: no lower lid in the holes
+                                                       {"t": out1 - 0.02, "on": "pipo", "kind": "cover"}, {"t": out1 + 0.13, "on": "pipo", "kind": "cover", "d": [0, 0, 0.05]},
+                                                       {"t": out1 + 0.28, "on": "pipo", "kind": "cover", "d": [0, 0, 0.05]}, {"t": out1 + 0.48, "on": "pipo", "kind": "cover"}], "lag": 0.0,
                                                "sq": [[land + 0.13, 0.12]], "look": [[0, 0, 0], [land, 0, 0], [land + 0.12, 0, 2.2]], "lids": [[0, 0.12], [out1 - 0.02, 0.12], [out1, 0]]},
       "peep": {"who": "pipo", "z": 3.10, "lids": -80, "keys": [[0, 0, 0], [out1, 0, 0], [out1 + 0.07, 1, 0], [out1 + 0.10, 1, -1], [out1 + 0.24, 1, -1], [out1 + 0.32, 1, 1], [9, 1, 1]]}},
      "가슴 높이, 조금 왼쪽 · 아주 천천히 다가간다", "하늘에서 쏙: 주황 발만 보인다. 누구지?")

@@ -550,6 +550,36 @@
        "on": "pipo",
        "kind": "cover",
        "ease": "line"
+      },
+      {
+       "t": 2.921,
+       "on": "pipo",
+       "kind": "cover"
+      },
+      {
+       "t": 3.0709999999999997,
+       "on": "pipo",
+       "kind": "cover",
+       "d": [
+        0,
+        0,
+        0.05
+       ]
+      },
+      {
+       "t": 3.221,
+       "on": "pipo",
+       "kind": "cover",
+       "d": [
+        0,
+        0,
+        0.05
+       ]
+      },
+      {
+       "t": 3.421,
+       "on": "pipo",
+       "kind": "cover"
       }
      ],
      "lag": 0.0,
