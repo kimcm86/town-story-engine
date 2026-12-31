@@ -164,6 +164,19 @@ for name, avatar in data["actors"].items():
         if ob.type == "MESH":
             ob.visible_shadow = True
 
+# KIDS_SLIM_SHADOW=pipo:0.05  a friend's own skin throws faint dotted lines on itself (above Pipo's upper lids, film 5 S15): instead of the skin
+# an unseen copy, slimmer by so many studs, throws the shadow. 0.05 is clean; 0.10 dirties the beak. Off: nothing changes.
+for part_ in [x for x in os.environ.get("KIDS_SLIM_SHADOW", "").split(",") if x]:
+    who_, slim_ = part_.split(":")
+    if who_ in rigs:
+        skin_ = next(o for o in rigs[who_]["collection"].objects if o.name.split(".")[0].endswith("_body"))
+        copy_ = skin_.copy()                                  # (the same mesh and shape keys: it follows the face)
+        skin_.users_collection[0].objects.link(copy_)
+        copy_.name = who_ + "_shadow"
+        m_ = copy_.modifiers.new("slim", "DISPLACE")
+        m_.strength, m_.mid_level = -float(slim_), 0.0
+        copy_.visible_camera, skin_.visible_shadow = False, False
+
 # hand props (phone / camera) on the right hand, shown in their windows; belly shell for heavy characters
 HELD = {}
 BELLY = {}

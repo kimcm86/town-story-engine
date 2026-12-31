@@ -16,6 +16,7 @@ Read: `studio/savings-trial.md`, `studio/ceo-taste.md` (29 and 30 Dec), `studio/
 - **After the vice-president's 90 points:** S23 Bomi and S19 Tali speak with a smile (`speech.mouth`), S11 wider between the faces (`gap.py` measures it from the real models), no stemless clover in this set, no small balls after the puff in S20, rounder eyes in S01.
 - **Colour preview:** `setsid nohup python3 studio/reviews/little_cloud/preview.py --join > <log> 2>&1 &` draws 540x960 with 4 samples (a draft: a little grain on sleeves), two Blenders at once, S21, S23, S11, S19 first. Turns of 280 s on the shared lock; stop it at any time and start it again, whole pictures stay; a shot whose plan changed is drawn anew. After a change of drawing code or models delete `segs/<shot - 1>`. `--dry` says what is missing.
 - **Checks on the colour wiring:** `ends` 0, `twitch` the 4 known ones, cameras 100 % in their lanes, `make_video.py check` 8 known points (S11's is gone).
+- **For the final:** draw with `KIDS_SLIM_SHADOW=pipo:0.05`: it takes away the dotted lines above Pipo's upper lids (S15). The preview was drawn without it.
 
 ## 1. What the CEO said and approved
 | What | Words | Picture or file |
