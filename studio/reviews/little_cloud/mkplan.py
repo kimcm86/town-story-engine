@@ -469,7 +469,7 @@ shot(13, [(15, 0, 2)], [(0, cam("13")), (s.len, closer(cam("13"), 0.95))],
      {"az": -30, "small": {"keys": [dict(t=0, **over), dict(t=huh + 0.06, **over), dict(t=huh + 0.2, d=[0, 0, -0.3], **over), dict(t=huh + 0.36, **over), dict(t=huh + 0.5, d=[0, 0, -0.25], **over), dict(t=huh + 0.66, **over)], "bob": 0.04,
                            "look": [[0, 0, -0.4], [0.3, 0, -0.4], [0.5, 0, 1], [huh - 0.15, 0, 1], [huh, 0, -1]], "lids": [[0, 0.7], [0.5, 1]]},
       "rain": {"at": [mx, my], "from": 6.3, "amount": [[0, 1], [0.3, 0.8], [huh, 0.12], [huh + 0.12, 0]]},
-      "balls": [{"r": 0.10, "mat": "drop", "keys": [[s.len - 0.52, mx + 0.55, my + 1.35, 6.2], [s.len - 0.30, mx + 0.62, my + 1.42, 4.4]]}]},
+      "balls": [{"r": 0.10, "mat": "drop", "keys": [[s.len - 0.47, mx + 0.55, my + 1.35, 5.45], [s.len - 0.30, mx + 0.62, my + 1.42, 4.4]]}]},
      "볼 옆 가까이 · 천천히 다가간다", "미소가 알아준다: 너무 높지?", faces={"miso": [(0, "happy"), (s.w(15, 0), "talk"), (s.e(15), "happy")]},
      speech={"smile": {"miso": 0.3}, "ask": 0.5, "mouth": {"miso": {"shut": 0.5, "swap": {"AH": "OH", "EH": "EE"}}}})      # she comforts: a small soft mouth, no grin
 

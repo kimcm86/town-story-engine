@@ -521,7 +521,7 @@ def effects():
     at(36.86, "picture: Pipo hops up, 'I can!'", "f5_spring", 0)
     at(37.15, "picture: she lands", "f5_bump_small", -8)
     at(39.08, "picture: the climb home, it arrives with the touch", "f5_climb_home", -2)
-    at(HOME_T + .56, "picture: the big clouds bounce", "f5_spring_big", -3)
+    at(HOME_T + .27, "picture: the big clouds have come down round it (picture 967)", "f5_spring_big", -3)
     at(HOME + .40, "after 'home!': happy clouds", "f5_mmm_home", -7)
     at(40.75, "picture: the rainbow", "f5_glitter", -6, room=-8)
     at(46.07, "Pipo hops", "f5_spring_small", -7)

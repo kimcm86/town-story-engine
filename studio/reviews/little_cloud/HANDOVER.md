@@ -12,6 +12,8 @@ Read: `studio/savings-trial.md`, `studio/ceo-taste.md` (29 and 30 Dec), `studio/
 - **Rainbow:** colours in `cloudbits.BOW` are now written as seen (0..255) and turned into light; before, they were read as light and came out nearly white. Place and height: `BOW` in `little_cloud_layout.py`.
 - **S15:** cloud keys `petal` (the middle tulip's loose petal) and `slim` (KIDS_SLIM_SHADOW for this shot only). The final uses it for all shots, see below.
 - **S21:** all hangs on `back` (picture 960). S22 starts with the little cloud's eyes still happily closed.
+- **`preview.py`** keeps a drawn shot when the plan differs only by rounding (0.0011, `near()`); before, a merge marked four shots as changed.
+- **Joined with the new sound** (`little_cloud_sound`), music 18 dB under the voice. The bounce sound `f5_spring_big` moved from 40.58 to 40.29 s, because the family now arrives earlier (picture 967). Join: `SFX_PHONE=1 python3 bounce/tools/story_render.py bounce/clips/little_cloud --only-post --music-db 18`.
 
 ## 0. Colour: what changed after this note (30 Dec, same day)
 - **One branch now:** `little_cloud_layout` holds the props (`kids_hill_cloud`, real cloud face, rainbow, tulips) and all models in `assets/avatars_film5`. Points 4.1, 4.2 and 4.5 below are done; every camera is inside the set's free lanes (`lanes_film.py`).

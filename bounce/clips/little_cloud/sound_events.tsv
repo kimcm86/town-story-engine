@@ -47,8 +47,8 @@ start_s	sound	phone_level_db	hangs on
 39.03	f5_blow_touch	-4	BLOWS, shot 21: the puff touches the cloud
 39.08	f5_climb_home	-2	picture: the climb home, it arrives with the touch
 40.20	f5_home_settle	-5	BLOWS, shot 21: 'home!': the big clouds fold round the little one
+40.29	f5_spring_big	-3	picture: the big clouds have come down round it (picture 967)
 40.54	f5_mmm_home	-7	after 'home!': happy clouds
-40.58	f5_spring_big	-3	picture: the big clouds bounce
 40.75	f5_glitter	-6	picture: the rainbow
 42.70	bird	background	gap after line 22
 46.07	f5_spring_small	-7	Pipo hops

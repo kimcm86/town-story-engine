@@ -55,6 +55,17 @@ def missing(d, n):
     return [k for k in range(1, n + 1) if not whole(os.path.join(d, "frames", "%04d.png" % k))]
 
 
+def near(a, b, tol=0.0011):
+    """equal but for the last digit of a rounded number: the time of a word written another way moves it, nobody sees it"""
+    if isinstance(a, dict) and isinstance(b, dict):
+        return a.keys() == b.keys() and all(near(a[k], b[k], tol) for k in a)
+    if isinstance(a, list) and isinstance(b, list):
+        return len(a) == len(b) and all(near(x, y, tol) for x, y in zip(a, b))
+    if type(a) in (int, float) and type(b) in (int, float):
+        return abs(a - b) <= tol
+    return a == b
+
+
 for n in order:
     d = os.path.join(CLIP, "segs", str(n - 1))
     data = plan_story.build_beat(P, n - 1).bake(24)
@@ -65,6 +76,9 @@ for n in order:
     key = hashlib.sha256((text + a.res + a.samples).encode()).hexdigest()
     kf = os.path.join(d, "key")
     same = os.path.exists(kf) and open(kf).read() == key
+    if not same and os.path.exists(kf):                                      # the drawn bake is kept when the new one is the same to the eye
+        old = open(os.path.join(d, "bake.json")).read()
+        same = open(kf).read() == hashlib.sha256((old + a.res + a.samples).encode()).hexdigest() and near(json.loads(old), json.loads(text))
     if a.dry:
         say("shot", n, "missing", len(missing(d, count)) if same else count, "of", count)
         continue
