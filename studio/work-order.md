@@ -23,3 +23,4 @@
 - One Blender uses under half of the computer. Seconds a frame: one alone 74, **two at once 45**, three at once 51, four at once ran out of memory (about 3.5 GB each). The pictures are pixel-identical.
 - So: finals always two at once in one hold of the lock (`AT_ONCE=2` in film 4's `final.py`); previews two at once with few samples.
 - We drew one at a time until film 4 because nobody measured. Measure the computer's load before the first final of a new kind.
+- After a container restart, Blender may die within 20 s with no message (dmesg: "trap invalid opcode"): the machine has another processor and Mesa's stored shaders are for the old one. Move `~/.cache/mesa_shader_cache` aside and start again. Drawn pictures are safe.
