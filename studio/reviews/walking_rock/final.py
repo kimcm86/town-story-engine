@@ -410,7 +410,9 @@ while todo:
         json.dump(sorted(reads), open(READS, "w"), indent=1)
         log("the drawing opened %d files that were not in the fingerprint yet: added, %d frames are drawn again" % (len(new), len(part)))
         refresh()
-        todo = left()
+        was, todo = len(todo), left()
+        if len(todo) > was + 60:                         # finished shots never opened this file: keep them, do not draw the film again
+            sys.exit("STOP: %d finished frames would be drawn again because of new files: %s. Look, then keep the shots that did not open them." % (len(todo) - was, ", ".join(sorted(new))))
         continue
     c = max(10.0, sec - SETUP) / len(part)
     cost[s.samples] = max(low[s.samples], c, 0.5 * (cost[s.samples] + c))
