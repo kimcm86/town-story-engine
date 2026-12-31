@@ -1,12 +1,11 @@
 id	who	start_s	length_s	end_s	pause_before_s	dB	take	words
-01	narrator	0.15	0.49	0.64	0.15	-19	nar/01.wav	Plop!
-02	pipo	0.89	3.00	3.89	0.25	-20	warm/02_pipo_12.wav	W-what happened? Is it night already?
+02	pipo	0.89	3.00	3.89	0.89	-20	warm/02_pipo_12.wav	W-what happened? Is it night already?
 03	tali	3.79	1.63	5.42	-0.10	-16	warm/03_tali_41.wav	Pipo! That's a cloud!
 04	pipo	6.02	1.61	7.63	0.60	-24	mix/04_pipo_43.wav	Oh... is that your family?
 05	tali	7.78	1.61	9.39	0.15	-20	mix/05_tali_21.wav	That's SO high!
 06	bomi	9.69	2.06	11.75	0.30	-23	mix/06_bomi_21.wav	Um... can we blow you home?
-07	narrator	12.40	1.72	14.12	0.65	-20	nar/07.wav	Up, up, up... plop!
-08	miso	14.42	1.22	15.64	0.30	-22	warm/08_miso_22.wav	Nice hat, Bomi.
+07	narrator	12.41	0.64	13.05	0.66	-20	nar/07_up_it_goes.wav	Up it goes...
+08	miso	14.42	1.22	15.64	1.37	-22	warm/08_miso_22.wav	Nice hat, Bomi.
 09	bomi	15.89	1.14	17.03	0.25	-26	mix/09_bomi_21.wav	Oh... thank you.
 10	tali	17.03	0.78	17.81	0.00	-17	warm/10_tali_21.wav	My turn!
 11	tali	18.76	1.61	20.37	0.95	-16	mix/11_tali_12.wav	Look! I'm a grandpa!
@@ -16,11 +15,11 @@ id	who	start_s	length_s	end_s	pause_before_s	dB	take	words
 15	miso	26.18	0.95	27.13	0.40	-24	warm/15_miso_31.wav	Too high, huh?
 16	tali	27.48	0.65	28.13	0.35	-22	mix/16_tali_11.wav	Pipo?
 17	pipo	28.53	1.65	30.18	0.40	-25	mix/17_pipo_62.wav	My puff is too little.
-18	bomi	30.53	1.34	31.88	0.35	-22	mix/18_bomi_32.wav	Maybe... all together?
+18	bomi	30.53	1.35	31.88	0.35	-22	mix/18_bomi_32.wav	Maybe... all together?
 19	tali	33.48	2.73	36.21	1.60	-22	mix/19_tali_32.wav	Almost... one... tiny... puff!
 20	pipo	36.16	1.71	37.87	-0.05	-18	warm/20_pipo_31.wav	Tiny? I've got tiny!
-21	narrator	39.02	1.56	40.58	1.15	-22	nar/21.wav	Up, up, up... home!
-22	tali	40.93	1.84	42.77	0.35	-16	mix/22_tali_31.wav	Ooh! A rainbow!
+21	narrator	39.03	1.56	40.59	1.16	-21	nar/21_up_it_goes_home.wav	Up it goes... home!
+22	tali	40.93	1.84	42.77	0.34	-16	mix/22_tali_31.wav	Ooh! A rainbow!
 23	bomi	43.07	1.27	44.34	0.30	-23	mix/23_bomi_22.wav	We needed you, Pipo.
-24	pipo	44.54	2.68	47.21	0.20	-19	mix/24_pipo_62.wav	So even a tiny puff helps! Bye-bye!
+24	pipo	44.54	2.67	47.21	0.20	-19	mix/24_pipo_62.wav	So even a tiny puff helps! Bye-bye!
 whole track		0.00	48.51

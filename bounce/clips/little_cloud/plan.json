@@ -28,8 +28,8 @@
  "arm_table": true,
  "beats": [
   {
-   "text": "Plop! \"W-what happened? Is it night already?\" \"Pipo!",
-   "start": "w0-0.1500",
+   "text": "\"W-what happened? Is it night already?\" \"Pipo!",
+   "start": "w0-1.3910",
    "set": "kids_hill_cloud",
    "life": [
     0,
@@ -2611,8 +2611,8 @@
    }
   },
   {
-   "text": "Up, up, up... plop!",
-   "start": "w0-0.4150",
+   "text": "Up it goes...",
+   "start": "w0-0.4200",
    "set": "kids_hill_cloud",
    "life": [
     0,
@@ -14417,8 +14417,8 @@
    ]
   },
   {
-   "text": "Up, up, up... home!",
-   "start": "w0-0.1977",
+   "text": "Up it goes... home!",
+   "start": "w0-0.2067",
    "set": "kids_hill_cloud",
    "life": [
     0,

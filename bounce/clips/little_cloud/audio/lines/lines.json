@@ -1,10 +1,5 @@
 [
  {
-  "who": "narrator",
-  "take": "01.wav",
-  "text": "Plop!"
- },
- {
   "who": "pipo",
   "take": "02.wav",
   "text": "W-what happened? Is it night already?"
@@ -32,7 +27,7 @@
  {
   "who": "narrator",
   "take": "07.wav",
-  "text": "Up, up, up... plop!"
+  "text": "Up it goes..."
  },
  {
   "who": "miso",
@@ -102,7 +97,7 @@
  {
   "who": "narrator",
   "take": "21.wav",
-  "text": "Up, up, up... home!"
+  "text": "Up it goes... home!"
  },
  {
   "who": "tali",

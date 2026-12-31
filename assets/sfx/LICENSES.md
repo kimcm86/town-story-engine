@@ -19,3 +19,8 @@ Rebuild with `python bounce/tools/build_sfx_lib.py <kenney_extract_dir> <bigsoun
   - Exception: `f5_giggle_pipo` and `f5_hm_bomi` (switched off, not heard) are the friends' own voices (Qwen3-TTS, Apache 2.0; takes in
     `bounce/clips/little_cloud/takes/snd`; rights check still to do).
   - Film 5 also uses `bird_0..3` (CC0, page read 2026-12-29, listed on branch rock). The tune is our own (`tune()` in the same file).
+- `f5_*`, second set (film 5, 2027-01-01): made by us in `phone_sounds()` of `bounce/clips/little_cloud/sound.py`, sine tones and noise from numbers only. No
+  recording, no outside sound, nothing downloaded.
+  - The cloud lands: `f5_plop` (on Pipo), `f5_plop_hat` (on Bomi), `f5_plop_small`. It climbs or falls: `f5_climb_a`, `f5_climb_home`, `f5_down`, `f5_down_quick`, `f5_sink`.
+  - A hop or a bounce: `f5_spring`, `f5_spring_small`, `f5_spring_big`. Air: `f5_bomi_long`, `f5_petal`, `f5_wings`. The rainbow: `f5_glitter`. The cloud squeaks as it jumps: `f5_eep_high`.
+  - No longer used in the film: `f5_bump`, `f5_fall`, `f5_eep`, `f5_blow_bomi_a/b/c`.

@@ -1,6 +1,7 @@
 # python audio_tools/mix.py [total_seconds]   run inside the clip folder   (reads audio/vo.wav, sfx.json, optional audio/music.(wav|mp3)) -> audio/final_audio.wav
 # numpy only. Builds a quiet upbeat bed if no music file exists, places sound effects, ducks the bed under the voice,
 # then masters to the reference loudness (-14 LUFS, true peak -1 dB).
+# SFX_PHONE=1: effects are set to levels that a phone speaker really plays (method, row format and check: sfx_phone.py). Off = as always, sample for sample.
 import json, os, sys, wave, subprocess, glob
 import numpy as np
 SR = 48000
@@ -65,7 +66,10 @@ def sample(name, t):
 vr = rms(vo[np.abs(vo) > 0.01]) if np.any(np.abs(vo) > 0.01) else -20.0      # no voice (a silent scene): a usual voice level as the reference
 K = 10 ** ((vr + 5) / 20) / 0.9           # a gain-1.0 effect peaks ~5 dB over the voice RMS (v2: was +11, too loud)
 sfx = np.zeros(n)
-for ev in (json.load(open('sfx.json')) if os.path.exists('sfx.json') else []):
+phone, stems = None, {} if os.environ.get('SFX_STEMS') else None      # SFX_STEMS=<file.npz>: every effect alone, for the check; writes no mix
+if os.environ.get('SFX_PHONE', '0') not in ('', '0'):
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import sfx_phone; phone = sfx_phone.Phone(vo)
+for k_, ev in enumerate(json.load(open('sfx.json')) if os.path.exists('sfx.json') else []):
     t, name, gain = ev[:3]
     x = sample(name, t)
     if x is None and name in SFX:
@@ -78,7 +82,10 @@ for ev in (json.load(open('sfx.json')) if os.path.exists('sfx.json') else []):
             x = x[:L].copy(); f = min(L // 2, int(0.25 * SR)); x[-f:] *= np.linspace(1, 0, f)
     i = int(max(0, t) * SR); m = min(len(x), n - i)
     if m > 0:
-        sfx[i:i + m] += x[:m] * gain * K
+        y = x[:m] * gain * K
+        if phone: y = phone.fit(y, ev)
+        if stems is not None: stems['e%d' % k_] = y
+        sfx[i:i + m] += y
 # ---- ambience beds: amb.json [[t0, t1, name, db_under_voice], ...], looped, 0.15 s fades at the cuts
 amb = np.zeros(n)
 for t0, t1, name, db in (json.load(open('amb.json')) if os.path.exists('amb.json') else []):
@@ -97,6 +104,8 @@ for t0, t1, name, db in (json.load(open('amb.json')) if os.path.exists('amb.json
 # duck the music under the voice; level relative to the voice (MUSIC_DB under, default 22)
 e = smooth(np.abs(vo), int(0.12 * SR)); duck = 1 - 0.45 * np.clip(e / (e.max() * 0.25 + 1e-9), 0, 1)
 music *= 10 ** ((vr - float(os.environ.get("MUSIC_DB", 22)) - rms(music)) / 20); music *= duck
+if stems is not None:
+    np.savez(os.environ['SFX_STEMS'], vo=vo, music=music, amb=amb, **stems); os.remove('audio/_t.wav'); sys.exit()
 mix = vo + music + sfx + amb; fade = int(0.25 * SR); mix[-fade:] *= np.linspace(1, 0, fade)
 save('audio/mix.wav', mix * 0.8)
 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', 'audio/mix.wav', '-af', 'acompressor=threshold=-18dB:ratio=3:attack=5:release=80,loudnorm=I=-14:TP=-1:LRA=5', '-ar', '48000', '-ac', '2', 'audio/final_audio.wav'], check=True)

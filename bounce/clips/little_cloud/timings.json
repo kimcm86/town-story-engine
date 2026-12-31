@@ -1,6 +1,5 @@
 {
 "words": [
-"Plop!",
 "\"W-what",
 "happened?",
 "Is",
@@ -25,10 +24,9 @@
 "blow",
 "you",
 "home?\"",
-"Up,",
-"up,",
-"up...",
-"plop!",
+"Up",
+"it",
+"goes...",
 "\"Nice",
 "hat,",
 "Bomi.\"",
@@ -70,9 +68,9 @@
 "I've",
 "got",
 "tiny!\"",
-"Up,",
-"up,",
-"up...",
+"Up",
+"it",
+"goes...",
 "home!",
 "\"Ooh!",
 "A",
@@ -90,10 +88,6 @@
 "Bye-bye!\""
 ],
 "times": [
-[
-0.15,
-0.61
-],
 [
 1.391,
 1.711
@@ -191,20 +185,16 @@
 11.75
 ],
 [
-12.415,
-12.655
+12.42,
+12.54
 ],
 [
-12.835,
-12.995
+12.55,
+12.63
 ],
 [
-13.115,
-13.275
-],
-[
-13.695,
-14.115
+12.7,
+13.05
 ],
 [
 14.432,
@@ -371,20 +361,20 @@
 37.799
 ],
 [
-39.031,
-39.271
+39.04,
+39.16
 ],
 [
-39.471,
-39.621
+39.17,
+39.25
 ],
 [
-39.771,
-39.931
+39.32,
+39.67
 ],
 [
-40.141,
-40.571
+40.14,
+40.58
 ],
 [
 40.959,
@@ -445,13 +435,12 @@
 ],
 "duration": 48.514,
 "lines": [
-"Plop!",
 "\"W-what happened? Is it night already?\"",
 "\"Pipo! That's a cloud!\"",
 "\"Oh... is that your family?\"",
 "\"That's SO high!\"",
 "\"Um... can we blow you home?\"",
-"Up, up, up... plop!",
+"Up it goes...",
 "\"Nice hat, Bomi.\"",
 "\"Oh... thank you.\"",
 "\"My turn!\"",
@@ -465,7 +454,7 @@
 "\"Maybe... all together?\"",
 "\"Almost... one... tiny... puff!\"",
 "\"Tiny? I've got tiny!\"",
-"Up, up, up... home!",
+"Up it goes... home!",
 "\"Ooh! A rainbow!\"",
 "\"We needed you, Pipo.\"",
 "\"So even a tiny puff helps! Bye-bye!\""
