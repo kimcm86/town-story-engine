@@ -32,7 +32,7 @@ def flat(P):
 def face(who):
     dg, out = bpy.context.evaluated_depsgraph_get(), []
     for ob in rigs[who]["collection"].objects:
-        if ob.type != "MESH" or ob.name.split(".")[0] != "body" and "whisk" not in ob.name:
+        if ob.type != "MESH" or not ob.name.split(".")[0].endswith("_body"):
             continue
         e = ob.evaluated_get(dg)
         me = e.to_mesh()
@@ -68,8 +68,9 @@ for f in range(1, len(data["frames"]) + 1):
     else:
         row = []
         for q in data["cloud5"]["frames"][f - 1].get("puffs", []):
-            c = flat([q[1:4]])[0]
-            r = q[4] / (sc.camera.matrix_world.inverted() @ Vector(q[1:4])).length * (sc.render.resolution_y / sc.render.resolution_x) * 100 / (2 * np.tan(sc.camera.data.angle_y / 2))
+            at = Vector(q[1:4]) + bpy.data.objects["lc5_top"].location
+            c = flat([at])[0]
+            r = q[4] / (sc.camera.matrix_world.inverted() @ at).length * (sc.render.resolution_y / sc.render.resolution_x) * 100 / (2 * np.tan(sc.camera.data.angle_y / 2))
             row.append("%s at %.0f,%.0f r %.1f edge to face %.1f" % (q[0], c[0], c[1], r, k.find(c)[2] - r))
         if row:
             print("PUFF %3d  %s | face x %.1f-%.1f" % (f, "; ".join(row), A[:, 0].min(), A[:, 0].max()))

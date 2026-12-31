@@ -421,9 +421,9 @@ done, tb = s.e(13), s.e(13) + 0.03                            # she blows right 
 D = [d for d in D if d["who"] not in ("miso", "tali")]
 over = {"at": [mx, my], "low": 6.2}
 P["miso"][2], P["tali"][2] = SIDE + 48, SIDE - 46
-aside(P["miso"], SIDE, -0.24)                                 # the gap between the two faces: over 4 % of the picture's width all through (VP, colour stills; gap.py)
-aside(P["tali"], SIDE, 0.16)
-shot(11, [(13, 0, 0)], [(0, cam(dict(BY["11"], az=SIDE, el=2, hp=12.0, mid=1.55, feet=0.80)))],
+aside(P["miso"], SIDE, -0.18)                                 # the gap between the two faces: over 4 % of the picture's width all through (VP, colour stills; gap.py)
+aside(P["tali"], SIDE, 0.10)
+shot(11, [(13, 0, 0)], [(0, cam(dict(BY["11"], az=SIDE, el=2, hp=12.4, mid=1.55, feet=0.80)))],
      D + [MOVE("tali", torso_pitch=[[0, 5], [tb + 0.08, 5], [tb + 0.35, -3]], head_nod=[[0, 6], [tb + 0.06, 6], [tb + 0.36, -16]]),
           MOVE("miso", head_nod=[[0, -8], [done - 0.12, -8], [tb - 0.03, -12], [tb + 0.06, -4], [tb + 0.24, -6], [tb + 0.5, -22]], head_turn=[[0, -30], [done - 0.16, -30], [tb - 0.02, 6], [9, 6]],
                torso_pitch=[[0, 0], [tb - 0.18, 0], [tb - 0.03, -5], [tb + 0.07, 6], [tb + 0.34, 0]], root_squash=[[0, 0], [tb - 0.16, 0], [tb - 0.03, -0.04], [tb + 0.08, 0.04], [tb + 0.34, 0]]),
@@ -580,7 +580,7 @@ shot(20, [(20, 0, 3)], [(0, c20a), (run0, c20a), (arr + 0.12, c20b)],
           hop_to("pipo", run0, arr - run0, x0 - x1, y0 - y1),
           LOOK("pipo", "camera", 0, said + 0.06, head=0.7, body=0), LOOK("pipo", {"right": 20, "up": 0}, said + 0.1, head=0.9, body=0),
           LOOK("bomi", "pipo", 0, head=0.6, body=0), MOVE("bomi", head_nod=[[0, 4], [pfff, 4], [pfff + 0.35, -10]])], P,
-     {"az": -15, "tulips": [0, 1, 2], "tuft": [[pfff + 0.02, 0.8]], "balls": tiny(pfff, lambda u: (1.05 + 0.15 * (1 - (1 - u) ** 6), 0.35 + 0.2 * u, -0.16 + 2.95 * u ** 1.6), s.len - pfff + 0.04, 1.0, az=-15, tail=False, beak=0.07)},
+     {"az": -15, "tulips": [0, 1, 2], "tuft": [[pfff + 0.02, 0.8]], "balls": tiny(pfff, lambda u: (0.81 + 0.15 * (1 - (1 - u) ** 6), 0.35 + 0.2 * u, -0.16 + 2.95 * u ** 1.6), s.len - pfff + 0.04, 1.0, az=-15, tail=False, beak=0.07)},
      "피포에게서 시작해 조금 따라간다", "가슴을 펴고 우리에게 말한다: 작은 바람이라면 나한테 있어!", faces={"pipo": [(0, "wide"), (s.w(20, 0) + 0.02, "talk"), (s.e(20, 0) + 0.04, "happy"), (ive - 0.04, "talk"), (s.e(20), "happy")], "bomi": [(0, "happy")]},
      blow=[blow("pipo", pfff - 0.26, pfff - 0.05, "ʌ"), blow("pipo", pfff, pfff + 0.30)])
 

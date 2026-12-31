@@ -2,11 +2,13 @@
   python3 studio/reviews/little_cloud/preview.py [--res 540x960] [--samples 12] [--turn 280] [--shots 18,15,...] [--join] [--dry]
 
 Shots count from 1. Every picture lands in bounce/clips/little_cloud/segs/<shot - 1>/frames, where story_render.py --only-post looks for it.
-A turn draws the missing pictures of one shot and is stopped after --turn seconds; whole pictures stay, a torn one is drawn again.
+A turn draws the missing pictures of one shot with TWO Blenders at once (one leaves half of the computer idle, three are slower, four fill
+the memory; the size of the picture hardly matters, the samples do) and is stopped after --turn seconds; whole pictures stay, a torn one is drawn again.
 A shot whose bake, size or samples changed is drawn anew, the others stay. A change of the drawing code or a model is NOT noticed: delete
 that shot's folder. Stops by itself under 3 GB of free disk, or when a shot gets no further in two turns. --join: sound, captions, out.mp4
 at the end (no Blender). --dry: bakes in memory and says what is missing; nothing is written."""
 import argparse
+import fcntl
 import hashlib
 import json
 import os
@@ -22,7 +24,7 @@ from PIL import Image  # noqa: E402
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--res", default="540x960")
-ap.add_argument("--samples", default="12")
+ap.add_argument("--samples", default="4")
 ap.add_argument("--turn", type=int, default=280)
 ap.add_argument("--shots", default="21,23,11,19,20,1")              # what the vice-president asked for first, then film order
 ap.add_argument("--join", action="store_true")
@@ -75,16 +77,23 @@ for n in order:
     while todo:
         if shutil.disk_usage(CLIP).free < 3e9:
             sys.exit("under 3 GB of free disk: stopped, everything drawn is kept")
-        cmd = ["flock", LOCK, "bash", "-c", 'date +%s > "$0/t0"; exec nice -n 10 timeout -k 5 "$@"', d, str(a.turn), "blender", "-b", "--python",
-               os.path.join(W, "bounce", "render", "blender_render.py"), "--", os.path.join(d, "bake.json"), os.path.join(d, "frames"),
-               "--res", a.res, "--samples", a.samples, "--blur", "0", "--dof", "0", "--quality", "preview", "--pick", ",".join(map(str, todo))]
-        with open(os.path.join(d, "log"), "w") as log:
-            subprocess.run(cmd, stdout=log, stderr=log, stdin=subprocess.DEVNULL, env=dict(os.environ, OMP_NUM_THREADS="2", PYTHONDONTWRITEBYTECODE="1"))
+        with open(LOCK, "a") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)                                 # one hold for both Blenders; the lock goes when they are done
+            t = time.time()
+            jobs = [subprocess.Popen(["nice", "-n", "10", "timeout", "-k", "5", str(a.turn), "blender", "-b", "--python", os.path.join(W, "bounce", "render", "blender_render.py"),
+                                      "--", os.path.join(d, "bake.json"), os.path.join(d, "frames"), "--res", a.res, "--samples", a.samples, "--blur", "0", "--dof", "0",
+                                      "--quality", "preview", "--pick", ",".join(map(str, part))],
+                                     stdout=open(os.path.join(d, "log%d" % k), "w"), stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, pass_fds=(lock.fileno(),),
+                                     env=dict(os.environ, OMP_NUM_THREADS="2", PYTHONDONTWRITEBYTECODE="1"))
+                    for k, part in enumerate(p for p in (todo[0::2], todo[1::2]) if p)]
+            for q in jobs:
+                q.wait()
+            took = time.time() - t
         left = missing(d, count)
-        say("shot", n, "drew", len(todo) - len(left), "left", len(left), "in %d s" % (time.time() - int(open(os.path.join(d, "t0")).read())))
+        say("shot", n, "drew", len(todo) - len(left), "left", len(left), "in %d s" % took)
         stuck = stuck + 1 if len(left) == len(todo) else 0
         if stuck == 2:
-            sys.exit("shot %d gets no further: see %s/log" % (n, d))
+            sys.exit("shot %d gets no further: see %s/log0" % (n, d))
         todo = left
         time.sleep(3)                                                        # the others in the queue get their turn
     say("shot", n, "whole") if not a.dry else None
