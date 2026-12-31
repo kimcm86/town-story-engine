@@ -342,7 +342,7 @@ shot(6, [(7, 0, 3)], [(0, cam("6"))],
              puff=((0, 0), (out6[0] - 0.05, 0.2), (out6[0] + 0.06, 1.0), (end6 - 0.05, 0.8), (end6 + 0.15, 0.0))), P,
      {"az": 60, "tulips": [0, 1, 2], "big": BIG, "breaths": [{"who": "bomi", "kind": "wide", "at": round(q, 3), "until": round(z, 3)} for q, z in zip(out6, (out6[0] + 0.28, out6[1] + 0.22, end6 - 0.06))],
       "small": {"keys": [{"t": 0, "on": "pipo", "kind": "sit"}, {"t": round(out6[0] + 0.04, 3), "on": "pipo", "kind": "sit"}, {"t": round(out6[0] + 0.25, 3), "at": [gx + 2.0, gy + 1.2], "top": 7.7, "ease": "fall", "kind": "normal"}, air(u1 + 0.29, 8.3), air(out6[1] + 0.06, 8.2), air(u2 + 0.2, 9.9), air(out6[2] + 0.06, 9.85), air(u3 + 0.22, 11.5), air(drop, 11.4),
-                         {"t": plop, "on": "bomi", "kind": "hat", "ease": "fall"}],
+                         {"t": plop, "on": "bomi", "kind": "hat", "ease": "fall", "off": [0, 0, 0.28]}],
                 "sq": [[plop - 0.02, 0.38]], "look": [[0, 0, 0], [u1, 0, 1], [drop - 0.16, 0, 1], [drop - 0.06, 0, -1], [plop, 0, -1], [plop + 0.3, 0, 0]], "lids": [[0, 1], [drop - 0.1, 1], [drop, 1.3], [plop, 0.2], [plop + 0.3, 1]]},
       },
      "옆 아래에서 · 가만히 · 큰 구름 밑까지 다 보인다", "세 번 올라가지만 아직 한참 멀다")
@@ -359,7 +359,8 @@ shot(7, [(8, 0, 2), (9, 0, 2)], [(0, cam("7"))],
           MOVE("bomi", head_nod=[[0, 0], [oh - 0.1, 0], [oh + 0.15, -5], [oh + 0.45, -4], [ty, 8], [ty + 0.6, 6]], head_tilt=[[0, 0], [ty, 0], [ty + 0.32, 10], [9, 10]], torso_roll=[[0, 0], [ty, 0], [ty + 0.4, 3]]),
           LOOK("bomi", "miso", 0.1, oh - 0.12, only="eyes"), EYES("bomi", 0, 24, oh - 0.08, ty), EYES("bomi", 6, -14, ty + 0.04, s.e(9) + 0.05),
           {"who": "bomi", "do": "hands_together", "at": round(ty + 0.02, 3), "z": 1.7}], P,
-     {"az": 35, "small": {"keys": [{"t": 0, "on": "bomi", "kind": "hat"}], "lag": 0.17, "look": [[0, 0, 0], [0.4, 0.8, -0.2], [oh, 0, -0.8], [ty + 0.3, 0, 0]], "swell": [[ty + 0.42, 0.06]]}},
+     {"az": 35, "small": {"keys": [{"t": 0, "on": "bomi", "kind": "hat", "off": [0, 0, 0.28]}], "lag": 0.17,      # (0.28 up: clear of lifted eyes)
+       "look": [[0, 0, 0], [0.4, 0.8, -0.2], [oh, 0, -0.8], [ty + 0.3, 0, 0]], "swell": [[ty + 0.42, 0.06]]}},
      "앞 · 둘 · 가만히", "미소의 진심 어린 칭찬: 모자가 되었다", quiet=("miso",),
      faces={"miso": [(0, "happy"), (s.w(8, 0), "talk"), (s.e(8), "happy")], "bomi": [(0, "wide"), (oh, "talk"), (s.e(9), "shy")]})
 
