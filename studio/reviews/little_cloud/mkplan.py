@@ -271,12 +271,13 @@ aside(P["tali"], 12, 0.55)      # clear of Bomi's cheek
 sat = hop + 0.42
 shot(2, [(3, 1, 3)], [(0, cam("2"))],
      D + [MOVE("tali", torso_pitch=[[0, -6], [0.32, 1], [0.5, 0]], head_nod=[[0, -12], [0.36, 2], [0.55, 0]], torso_roll=[[0, -3], [0.36, 1], [0.55, 0]]),
-          MOVE("pipo", head_nod=[[0, 1], [hop, 1], [hop + 0.16, 0], [sat, 0], [sat + 0.08, 5], [sat + 0.3, 0]]),
+          MOVE("pipo", head_nod=[[0, 1], [hop, 1], [hop + 0.16, 0], [sat, 0], [sat + 0.08, 5], [sat + 0.3, 0]],
+               root_squash=[[0, 0], [hop - 0.01, 0], [hop + 0.09, 0.04], [hop + 0.26, 0]]),
           LOOK("tali", "pipo", 0, head=0.3, body=0), EYES("pipo", 14, 0, 0, hop + 0.1), EYES("pipo", 0, 22, hop + 0.14)], P,
      {"az": 12, "tulips": [0, 1, 2], "small": {"lag": 0.0, "keys": [{"t": 0, "on": "pipo", "kind": "cover"}, {"t": hop, "on": "pipo", "kind": "cover"}, {"t": hop + 0.20, "on": "pipo", "kind": "normal", "d": [0, 0, 3.0], "ease": "rise"},
                                                          {"t": sat, "on": "pipo", "kind": "sit", "ease": "fall"}],
-                                                "swell": [[hop - 0.12, -0.05]], "sq": [[sat - 0.02, 0.25]], "oh": [[hop, sat + 0.06]], "lids": [[0, 0], [hop + 0.02, 0], [hop + 0.05, 1.2], [sat + 0.3, 1]], "look": [[0, 0, 0.6], [hop, 0, 0.6], [hop + 0.2, 0, 0.3], [sat + 0.1, 0, 0], [sat + 0.25, 0, -1]]},
-      "peep": {"who": "pipo", "keys": [[0, 1, 1], [hop + 0.03, 1, 1], [hop + 0.05, 0, 1]]}},
+                                                "sq": [[sat - 0.02, 0.25]], "oh": [[hop, sat + 0.06]], "lids": [[0, 0], [hop + 0.02, 0], [hop + 0.05, 1.2], [sat + 0.3, 1]], "look": [[0, 0, 0.6], [hop, 0, 0.6], [hop + 0.2, 0, 0.3], [sat + 0.1, 0, 0], [sat + 0.25, 0, -1]]},
+      "peep": {"who": "pipo", "keys": [[0, 1, 1], [hop - 0.012, 1, 1], [hop + 0.004, 0, 1]]}},
      "앞 · 둘 · 가만히", "탈리가 알려 주고, 구름이 놀라 머리 위로 올라앉는다", lids_low={"pipo": [round(hop + 0.05, 3), -52]}, faces={"pipo": [(0, "wide"), (sat + 0.45, "happy")], "tali": [(0, "happy"), (s.w(3, 1), "talk"), (s.e(3), "happy")]})
 
 # ================================================================== 3  "Oh... is that your"
@@ -287,7 +288,7 @@ shot(3, [(4, 0, 3)], [(0, cam("3")), (s.len, closer(cam("3"), 0.97))],
      D + [MOVE("pipo", head_nod=[[0, 4], [up - 0.05, 4], [up + 0.4, 0]], head_turn=[[0, -6], [up, -6], [up + 0.4, 0]], arms_raise=[[0, 0], [up, 0], [up + 0.35, 14]]),
           EYES("pipo", 0, 24, 0, up), EYES("pipo", 14, 12, up + 0.02)], P,
      {"az": -20, "tulips": [1, 2], "small": {"keys": [{"t": 0, "on": "pipo", "kind": "sit"}], "look": [[0, 0, -0.6], [0.12, 0, -0.6], [0.36, 0.7, 1], [9, 0.7, 1]], "swell": [[0.10, 0.10], [s.w(4, 2), 0.05]]}},
-     "가까이, 아래에서 위로", "구름이 올려다보고, 피포도 따라 올려다본다", faces={"pipo": [(0, "happy"), (s.w(4, 0), "talk")]})
+     "가까이, 아래에서 위로", "구름이 올려다보고, 피포도 따라 올려다본다", faces={"pipo": [(0, "happy"), (s.w(4, 0), "talk")]}, speech={"ask": 0})      # raised brows came through the hat
 
 # ================================================================== 4  "family?" "That's SO high!"
 s = Shot(4)

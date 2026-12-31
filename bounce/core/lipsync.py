@@ -350,6 +350,7 @@ def _speak(plan, b, S, actors, T0):
                 teeth += q * TEETH.get(k, 0.0)
             v += [0.0] * (14 - len(v)) + [round(q, 3) for q in own + left + [rest, teeth]]
             up = max([_bump(t, p, q, 0.18, 0.3) for p, q in ask] or [0.0])
+            up *= (b.get("speech") or {}).get("ask", 1.0)          # beat key "speech": {"ask": 0}: no raised brows over a question (a hat sits on them)
             v[3] += 0.055 * up
             v[4] += -5.0 * up
             return v
