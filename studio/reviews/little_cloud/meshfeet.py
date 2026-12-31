@@ -39,8 +39,14 @@ def measure(**_k):
         ok = fw > -0.45                                                       # (his tail hangs behind him)
         V, gap, rt, fw = V[ok], gap[ok], rt[ok], fw[ok]
         if os.environ.get("FEET_ROWS"):
-            hit = bpy.context.scene.ray_cast(dg, (x + 3, y + 3, z + 0.5), (0, 0, -1))
-            print("   drawn ground there", hit[4].name if hit[4] else None, round(hit[1][2], 3), "map", round(H.ground_z(x + 3, y + 3), 3), "loc", st["loc"], "map", round(H.ground_z(x, y), 3))
+            for px, py in ((x, y), (x + 1, y + 1), (x - 1, y + 1)):
+                o, seen = (px, py, z + 1.5), []
+                for _ in range(12):
+                    hit = bpy.context.scene.ray_cast(dg, o, (0, 0, -1))
+                    if not hit[0] or hit[4].name.startswith("kids_meadow"):
+                        break
+                    o = (px, py, hit[1][2] - 0.001)
+                print("   drawn", hit[4] and hit[4].name, round(hit[1][2], 3), "map", round(H.ground_z(px, py), 3))
             for sd, side in zip("LR", (rt < 0, rt >= 0)):
                 print("   ", sd, " ".join("%.1f:%.2f" % (q, gap[side & (fw >= q) & (fw < q + 0.1)].min()) for q in np.arange(-0.4, 1.0, 0.1) if (side & (fw >= q) & (fw < q + 0.1)).any()))
         out = []

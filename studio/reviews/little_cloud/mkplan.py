@@ -180,7 +180,7 @@ def tiny(who_at, way, life, size=1.0, az=0, tail=True, beak=0.0):
     return out
 
 
-SINK = {"bomi": [0.12, 0.04]}                                # his round soles stood on their middle and the lower leg did not reach: hips lower, soles a little in the grass
+SINK = {"bomi": [0.15, 0.08]}                                # his round soles stood on their middle and the lower leg did not reach: hips lower, soles a little in the grass
 
 
 def L_s(u):
@@ -230,7 +230,7 @@ def shot(n, words, view, do, place, cloud, ko, why, faces=None, quiet=(), **kw):
     ref = w(words[0][0], words[0][1]) if words else e(18)
     b = {"text": text, "start": "%s%+.4f" % (first_w, s.t0 - ref), "set": "kids_hill_cloud", "life": [0, 0], "ground": "hill", "hill_legs": "calm", "place": place, "do": do, "shots": [lim], "cloud": cloud}
     if n in (5, 12, 14, 16, 22, 23, 24):                      # the shots with a gap over 0.05 stud under a sole (meshfeet.py)
-        b["hill_sink"] = {k: v for k, v in SINK.items() if k in place}
+        b["hill_sink"] = {k: [0.20, 0.13] if n == 5 else v for k, v in SINK.items() if k in place}
     b.update(kw)
     if "home" in text:
         b["not_shown"] = {"home": "the big clouds are the home"}
@@ -467,7 +467,7 @@ shot(13, [(15, 0, 2)], [(0, cam("13")), (s.len, closer(cam("13"), 0.95))],
       "rain": {"at": [mx, my], "from": 6.3, "amount": [[0, 1], [0.3, 0.8], [huh, 0.12], [huh + 0.12, 0]]},
       "balls": [{"r": 0.10, "mat": "drop", "keys": [[s.len - 0.52, mx + 0.55, my + 1.35, 6.2], [s.len - 0.30, mx + 0.62, my + 1.42, 4.4]]}]},
      "볼 옆 가까이 · 천천히 다가간다", "미소가 알아준다: 너무 높지?", faces={"miso": [(0, "happy"), (s.w(15, 0), "talk"), (s.e(15), "happy")]},
-     speech={"smile": {"miso": 0.3}, "ask": 0.5, "mouth": {"miso": {"shut": 0.5, "swap": {"AH": "OH", "EH": "S"}}}})      # she comforts: a small soft mouth, no grin
+     speech={"smile": {"miso": 0.3}, "ask": 0.5, "mouth": {"miso": {"shut": 0.5, "swap": {"AH": "OH", "EH": "EE"}}}})      # she comforts: a small soft mouth, no grin
 
 # ================================================================== 14  "Pipo?"
 s = Shot(14)
