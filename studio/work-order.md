@@ -16,3 +16,10 @@
 - 대표님이 기다리시는 그림이 있으면 고화질을 바로 멈추고 먼저 그린다.
 - 고화질은 한 번에 12분씩, 시험 그림은 한 번에 5분까지 모아서.
 - 고화질을 그리는 동안 다음 편은 그림이 필요 없는 일(대본, 콘티, 움직임 계산, 소리, 합치기)을 한다.
+
+## Drawing speed (measured 2026-12-31, film 4 close shot, 16 samples, this 4-core computer)
+- Picture size does not matter: 4 frames took 295 s at 720x1280, 286 s at 608x1080, 299 s at 540x960. Never lower the size to save time.
+- Time goes with samples (8 samples: about half of 16) and with how much is in the shot.
+- One Blender uses under half of the computer. Seconds a frame: one alone 74, **two at once 45**, three at once 51, four at once ran out of memory (about 3.5 GB each). The pictures are pixel-identical.
+- So: finals always two at once in one hold of the lock (`AT_ONCE=2` in film 4's `final.py`); previews two at once with few samples.
+- We drew one at a time until film 4 because nobody measured. Measure the computer's load before the first final of a new kind.

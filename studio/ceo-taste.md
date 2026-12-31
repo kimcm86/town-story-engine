@@ -99,3 +99,4 @@
 - 2026-12-30 "가장효뉼 적인.순서로 빨리빨리 좀 하자", "지금대로해라"(컴퓨터를 늘리지 않는다), "일의 순서를 효율적이게 해라" → 순서 규칙은 `studio/work-order.md`.
 
 - 2026-12-30: **"고화질 이번편까지만 해보고 시간이 넘 오래 걸리면 고화질 보다 한단계 밑으러 헤야겟다"** → film 4 stays at the final quality (720x1280, 16 samples). When it is finished, report how long the drawing took. If it was too long, film 5 onward is drawn one step lower. Before film 5's final: same few frames at the final quality and one step lower, with measured time for each, so the CEO can choose by looking. 8 samples was grainy on film 4, so look at grain first.
+- 2026-12-31: asked whether one step lower would be faster now; "아니다 비교그림 없어도된다" → no comparison picture. Measured: a smaller size is not faster, so film 4 stays at the final quality and is drawn two frames at a time (see `studio/work-order.md`). This replaces the plan above to compare qualities before film 5.
