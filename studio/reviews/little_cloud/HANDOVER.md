@@ -83,3 +83,9 @@ flock $S/asset_blender.lock env KIDS_AVATARS=<models> nice -n 19 python3 bounce/
 - Raised arms and Bomi's trunk stay clear of faces; half-closed eyes only during a blink; mouths closed at rest; no whisker dots.
 
 Proof pictures of the final motion: `studio/reviews/img/little_cloud-grey4-s21.jpg` (before the last speed fix), `-grey4-fixes.jpg`, `-grey5-last.jpg`, `-colour-puff.jpg`, `-colour-s15-s16.jpg` (before the soft puff).
+
+## Sound since 2027-01-01 (branch little_cloud_sound)
+- CEO: narration never stands in for an effect (no spoken "plop"), nothing is said three times ("Up, up, up" is now "Up it goes..."). `voice_lines.json` holds the reasons.
+- `mkplan.py`: the picture keeps the old word times (`PIC`); beat starts and captions take the new words. Every shot, move and cut is the same as before.
+- Join: run the render's last step with `SFX_PHONE=1` in the environment and `--music-db 18`. Without `SFX_PHONE=1` the effects fall back to one wrong flat level.
+- Check: `MUSIC_DB=18 python3 audio_tools/sfx_phone.py bounce/clips/little_cloud` prints every effect's level on a phone and names those nobody would hear.

@@ -16,14 +16,18 @@ import little_cloud_layout as L  # noqa: E402
 CLIP = os.path.join(W, "bounce", "clips", "little_cloud")
 FPS, PRE = 24, 0.05
 TM = json.load(open(os.path.join(CLIP, "timings.json"), encoding="utf8"))
-WORDS, TIMES, LINES = TM["words"], TM["times"], [ln["text"] for ln in json.load(open(os.path.join(CLIP, "voice_lines.json"), encoding="utf8"))["lines"]]
+WORDS, TIMES, LINES = TM["words"], TM["times"], ["" if ln.get("off") else ln["text"] for ln in json.load(open(os.path.join(CLIP, "voice_lines.json"), encoding="utf8"))["lines"]]
 WHO = [ln["who"] for ln in json.load(open(os.path.join(CLIP, "voice_lines.json"), encoding="utf8"))["lines"]]
 W0, _k = [], 0
 for _l in LINES:
     W0.append(_k)
     _k += len(_l.split())
 assert _k == len(WORDS), "script words"
-w = lambda n, k: TIMES[W0[n - 1] + k][0]                    # noqa: E731
+# The CEO took the narrator's "Plop!" and "Up, up, up" out (2027-01-01: a real sound, and nothing said three times). The picture was drawn to these old
+# word times and keeps them; captions and beat starts take the words as spoken now.
+PIC = {(1, 0): 0.15, (7, 0): 12.415, (7, 1): 12.835, (7, 2): 13.115, (7, 3): 13.695, (21, 0): 39.031, (21, 1): 39.471, (21, 2): 39.771, (21, 3): 40.141}
+spoken = lambda n, k: TIMES[W0[n - 1] + k][0]                 # noqa: E731
+w = lambda n, k: PIC.get((n, k)) or spoken(n, k)              # noqa: E731
 e = lambda n, k=-1: TIMES[(W0[n - 1] + k) if k >= 0 else W0[n - 1] + len(LINES[n - 1].split()) - 1][1]      # noqa: E731
 BY = {s["shot"]: s for s in L.SHOTS}
 
@@ -227,7 +231,7 @@ def shot(n, words, view, do, place, cloud, ko, why, faces=None, quiet=(), **kw):
                 do = do + [{"who": d["who"], "do": "curve", "at": d["at"], "ch": ch}]
     lim = {"name": "S%02d" % n, "ko": ko, "why": why, "at": 0, "view": [[round(t, 3), c] for t, c in view], "on": list(place)[:1] if n not in (18, 21) else [], "ok": ["BACK", "EDGE", "TINY", "BLOCK", "CLOSE", "HEAD"]}
     first_w = "w0" if words else "prev"
-    ref = w(words[0][0], words[0][1]) if words else e(18)
+    ref = spoken(words[0][0], words[0][1]) if words else e(18)
     b = {"text": text, "start": "%s%+.4f" % (first_w, s.t0 - ref), "set": "kids_hill_cloud", "life": [0, 0], "ground": "hill", "hill_legs": "calm", "place": place, "do": do, "shots": [lim], "cloud": cloud}
     if n in (5, 12, 14, 16, 22, 23, 24):                      # the shots with a gap over 0.05 stud under a sole (meshfeet.py)
         b["hill_sink"] = {k: [0.20, 0.13] if n == 5 else v for k, v in SINK.items() if k in place}
@@ -245,7 +249,7 @@ BIG = {"at": list(L.OVER["at"]), "low": L.BIG_LOW}
 SKY = {"at": list(L.SKY["at"]), "low": L.SKY["low"]}
 GB, GC, GD, GE = (L.GROUPS[k] for k in "BCDE")
 
-# ================================================================== 1  Plop! ... Is it night already?
+# ================================================================== 1  (plop: a real sound) ... Is it night already?
 s = Shot(1)
 P, D = first("1")
 c1 = closer(cam("1"), 1.0, tz=-0.85)
@@ -253,7 +257,7 @@ land = s.w(1, 0)
 wob = [s.w(2, 1), s.w(2, 3), s.w(2, 5)]
 out1 = s.w(2, 5) + 0.04                                       # "already?": the eyes pop out (VP: not sooner, or the joke breaks)
 tip = s.w(2, 0) - 0.15                                        # "W-what happened?": both wing tips feel their way out of the fluff
-shot(1, [(1, 0, 0), (2, 0, 5), (3, 0, 0)], [(0, c1), (s.len, closer(c1, 0.95))],
+shot(1, [(2, 0, 5), (3, 0, 0)], [(0, c1), (s.len, closer(c1, 0.95))],
      D + [MOVE("pipo", head_nod=[[0, 13], [land, 13], [land + 0.12, 22], [land + 0.5, 0]], root_squash=[[0, 0], [land, 0], [land + 0.08, 0.10], [land + 0.30, -0.02], [land + 0.46, 0]],
                torso_roll=[[0, 0], [wob[0] - 0.12, 0], [wob[0] + 0.18, -8], [wob[1] - 0.05, -7], [wob[1] + 0.35, 8], [wob[2] - 0.05, 7], [wob[2] + 0.35, -4], [wob[2] + 0.75, 0]],
                lleg_swing=[[0, 0], [wob[0], 0], [wob[0] + 0.13, 20], [wob[0] + 0.3, 0], [wob[2], 0], [wob[2] + 0.13, 18], [wob[2] + 0.3, 0]],
@@ -330,7 +334,7 @@ shot(5, [(6, 0, 5)], [(0, cam("5"))],
      {"az": 22, "tulips": [0, 1, 2], "small": {"keys": [{"t": 0, "on": "pipo", "kind": "sit"}], "look": [[0, 0.8, 0], [home + 0.25, 0.8, 0], [home + 0.4, 1, 0.5]], "swell": [[home + 0.30, 0.22]]}},
      "앞 · 가만히", "보미의 수줍은 생각. 끝에 보미가 앞으로 걷기 시작하고 탈리가 눈으로 따라간다", faces={"bomi": [(0, "happy"), (um, "talk"), (done, "happy")]})
 
-# ================================================================== 6  Up, up, up... plop!
+# ================================================================== 6  Up it goes... (plop: a real sound)
 s = Shot(6)
 P, D = first("6")
 P["bomi"][2] += -16                                           # over 30 degrees to the side, toward the cloud: from the front the lifted trunk is a horn (VP)
@@ -341,7 +345,7 @@ end6 = u3 + 0.20
 gx, gy = GB["bomi"]
 air = lambda t, top, ease="rise", kind="normal": {"t": round(t, 3), "at": [gx, gy], "top": top, "ease": ease, "kind": kind}      # noqa: E731
 nod3 = lambda q: [[0, 14 * q], [u1 - 0.05, 14 * q], [u1 + 0.22, 9 * q], [u2, 9 * q], [u2 + 0.2, 4 * q], [u3, 4 * q], [u3 + 0.2, 0], [drop + 0.03, 0], [plop + 0.06, 20 * q], [plop + 0.3, 17 * q]]      # noqa: E731
-shot(6, [(7, 0, 3)], [(0, cam("6"))],
+shot(6, [(7, 0, 2)], [(0, cam("6"))],
      D + [MOVE("pipo", head_nod=nod3(1.0)), MOVE("miso", head_nod=nod3(0.9)), MOVE("tali", head_nod=nod3(1.0)),
           MOVE("bomi", torso_pitch=[[0, 0], [out6[0] - 0.06, -6], [out6[0] + 0.12, 3], [out6[1] - 0.05, 0], [out6[1] + 0.1, 3], [out6[2] - 0.03, 1], [out6[2] + 0.1, 3], [drop - 0.05, 2], [drop + 0.15, 0]], head_nod=[[0, 12], [0.25, 0], [plop - 0.04, -2], [plop + 0.07, 26], [plop + 0.4, 18]],
                root_squash=[[0, 0], [out6[0] - 0.06, -0.05], [out6[0] + 0.14, 0.02], [plop - 0.02, 0.0], [plop + 0.07, 0.09], [plop + 0.26, -0.02], [plop + 0.42, 0]])]
@@ -596,7 +600,7 @@ shot(20, [(20, 0, 3)], [(0, c20a), (run0, c20a), (arr + 0.12, c20b)],
      "피포에게서 시작해 조금 따라간다", "가슴을 펴고 우리에게 말한다: 작은 바람이라면 나한테 있어!", faces={"pipo": [(0, "wide"), (s.w(20, 0) + 0.02, "talk"), (s.e(20, 0) + 0.04, "happy"), (ive - 0.04, "talk"), (s.e(20), "happy")], "bomi": [(0, "happy")]},
      blow=[blow("pipo", pfff - 0.26, pfff - 0.05, "ʌ"), blow("pipo", pfff, pfff + 0.30)])
 
-# ================================================================== 21  Up, up, up... home!
+# ================================================================== 21  Up it goes... home!
 s = Shot(21)
 u = [s.w(21, k) for k in range(4)]
 low = lambda t, gap, ease="rise", h=2.0: {"t": round(t, 3), "at": list(MID), "top": round(L.BIG_LOW - gap, 3), "size": [2.6, h], "ease": ease}      # noqa: E731
@@ -696,6 +700,9 @@ for q, (wd_, t_) in enumerate(zip(WORDS, TIMES)):
     ct.append(t_)
     nxt = TIMES[q + 1][0] if q + 1 < len(TIMES) else TM["duration"] + 9
     c_ = [t for t in CUT.values() if t_[0] + 0.25 < t < nxt - 0.02 and t < TM["duration"]]
+    if q == W0[6] + 2:                                       # "goes..." is gone before the real plop comes
+        cw.append("")
+        ct.append([round(t_[1] + 0.30, 3), nxt])
     if c_:
         cw.append("")
         ct.append([round(c_[0] - 0.01, 4), nxt])
