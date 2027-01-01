@@ -345,7 +345,7 @@ def join(png, out):
         save(os.path.dirname(d) + "/bake.json", s.B)
         for k in s.frames:
             os.symlink(os.path.abspath(png(s, k)), "%s/%04d.png" % (d, k))
-    r = subprocess.run([sys.executable, os.path.join(W, "bounce", "tools", "story_render.py"), JOIN, "--only-post", "--music-db", "18"], env=dict(os.environ, SFX_PHONE="1"), capture_output=True, text=True)
+    r = subprocess.run([sys.executable, os.path.join(W, "bounce", "tools", "story_render.py"), JOIN, "--only-post", "--music-db", "15"], env=dict(os.environ, SFX_PHONE="1"), capture_output=True, text=True)
     if r.returncode:
         log("the join FAILED: " + (r.stdout + r.stderr)[-2500:])
         return 1
