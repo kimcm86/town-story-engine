@@ -56,3 +56,28 @@ Could not check: movement, and the same limits as in part 1.
 - **Licence rows:** `studio/assets/licenses.md` was not edited here. The three rows exist only on the film 6 branch, and their new text went to the coordinator.
 
 Could not check: sound cannot be heard here, so a chance likeness to a real person's voice is not ruled out.
+
+---
+
+# Part 4: sounds and tune (2027-01-01, branch sparkly_sound)
+
+**CLEAR. No sound or note has to change.** One wrong line in `assets/sfx/LICENSES.md` was corrected: the wing cloth is not pure synthesis.
+
+**earshot (MIT, Leon Lin).** Its README says that what it renders belongs to whoever rendered it, commercial use too, without credit. We keep only rendered sounds, no earshot code, so its MIT notice does not have to be copied. Name, licence and link are in our list anyway. In its code, `step/snow` is pure synthesis, but `whoosh/cloth` is learned from a recording: BigSoundBank "Flag #4", CC0 in earshot's credits. Free to use.
+
+**Notes in order** (`sound.py`)
+- Opening bells: G5 B5 D6. Tree: G5 B5 D6 G6. Last print: G6 with G5.
+- Waltz "First Snow", G major, 3/4, one bar between lines: G4 B4 D5 | B4 G4 | E4 G4 C5 | A4 | G4 B4 E5 | D5 F#4 | E5 D5 G4 | A4 B4 A4 | G4 B4 D5 | E5 | A4 D5 | B4 D5 G5 | E5 D5 B4 | C5 E5 G5 | F#5 D5 | B4 G4 | E4 G4 | G4 B4 D5 G5 | E5 G5 B5 | G5 E5 C5 | (only chords, the tree bells play) | D5 B4 D5 G5 | E5 G5 A5.
+
+**Near matches**
+
+| Known tune | Shared | Verdict |
+|---|---|---|
+| "Morning Has Broken" (old Gaelic melody "Bunessan") | The four tree bells are its first four notes, also in three-time. Then ours stops or goes elsewhere | Just a G chord going up. The melody is traditional; only newer arrangements are protected. Do not continue the bells with A F# E D |
+| "The Blue Danube" (1866) | G B D going up, in a waltz. Its repeated high notes are missing in ours | Old tune, free, and ours goes on differently |
+| NBC chimes (sound trademark) | Three bells from one major chord, but in the order G E C | Different order |
+| "Hedwig's Theme" (Harry Potter: owl, celesta, three-time) | Kind of instrument and beat only. Ours is in major with another melody | Fine. Do not turn it into a minor-key mystery tune |
+
+The waltz was also compared by its note steps with about 30 children's songs, carols, waltzes and film tunes written down from memory. The longest run in common was five notes: simple scale steps, as in "Santoki".
+
+**Could not check:** listening, melody search services (nothing was uploaded), sound trademark registers, the "Flag #4" page itself, and songs outside that list.
