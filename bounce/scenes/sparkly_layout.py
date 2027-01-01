@@ -33,9 +33,9 @@ BAG = dict(hip=(0.74, 0.50, 1.25), shoulder=(-0.62, -0.05, 2.34), off=0.34)     
 # half a face without ears, and with ears / gills (studs, film size, the look's 1.07 head); height of chin and of the face's top
 FACE = dict(wobi=(1.42, 2.02, 2.45, 4.85), moko=(1.41, 1.50, 2.30, 4.90), lolo=(1.40, 2.82, 2.35, 4.95), tavi=(1.50, 1.88, 2.75, 5.10))
 EVE = dict(exposure=-0.1,
-           sky=[(0.0, "#ffe3d2"), (0.06, "#ffcbd0"), (0.25, "#f7aecb"), (1.0, "#c79be0")], clouds=[(0.5, "#ffd9dd"), (0.75, "#fff0ea")],
-           sun=dict(energy=2.35, elev=30.0, az=-38.0, color="#ffd2ae", angle=5.0, filter=4.0), fill=dict(energy=0.45, elev=26.0, az=50.0, color="#ffe6ee", angle=40.0),
-           ambient=dict(color="#e6d2f6", strength=0.64), haze=dict(color="#ffd9d8", start=60.0, scale=190.0, max=0.30),
+           sky=[(0.0, "#ffe9d0"), (0.06, "#ffd6bd"), (0.25, "#fbb9ae"), (0.6, "#dba3d3"), (1.0, "#b394de")], clouds=[(0.5, "#ffe2d2"), (0.75, "#fff3e6")],
+           sun=dict(energy=2.45, elev=30.0, az=-38.0, color="#ffdcb8", angle=5.0, filter=4.0), fill=dict(energy=0.45, elev=26.0, az=50.0, color="#ffe6ee", angle=40.0),
+           ambient=dict(color="#dccdf6", strength=0.66), haze=dict(color="#ffdcc8", start=60.0, scale=190.0, max=0.30),
            cam_rim=dict(energy=4.2, color="#ffc58a"), bloom=0.22, bloom_threshold=0.95, toon=dict(set_sat=1.0, set_val=1.0))
 
 
