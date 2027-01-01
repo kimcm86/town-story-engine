@@ -636,15 +636,15 @@ shot(21, [(21, 0, 3)], [(0, c18), (back, c18), (back + 0.375, closer(c18, 1.34, 
 s = Shot(22)
 over22 = dict(BY["22"])
 P, D = first("22", start={"tali": (-5.2, -2.8)})
-P["tali"][2] -= 45                                            # with her back half to us like the others, her cheek still seen
+P["tali"][2] -= 18                                            # sideways: the eye and the mouth that says "Ooh! A rainbow!" are seen (VP), the head a little back to us
 c22 = cam("22")
 D22 = []
 for n, t in (("tali", 0.0), ("miso", 0.34), ("bomi", 0.46), ("pipo", 0.26)):
     end = P[n][2]
     P[n][2] = 10 + {"tali": -40, "miso": -8, "bomi": 14, "pipo": 4}[n]
     D22 += [{"who": n, "do": "turn", "yaw": end, "at": round(t + 0.02, 3), "dur": 0.62, "steps": 4, "lead": 0.06, **({"side": "r"} if n in ("miso",) else {})},
-            MOVE(n, head_nod=[[0, -26], [t, -26], [t + 0.35, -4], [9, -6]])]
-D22 += [MOVE("tali", arms_raise=[[0, 0], [s.w(22, 1) - 0.1, 0], [s.w(22, 1) + 0.2, 52], [9, 48]], root_squash=[[0, 0], [s.w(22, 2) - 0.1, 0], [s.w(22, 2), 0.04], [s.w(22, 2) + 0.18, -0.05], [s.w(22, 2) + 0.4, 0]])]
+            MOVE(n, head_nod=[[0, -26], [t, -26], [t + 0.35, -10 if n == "tali" else -4], [9, -10 if n == "tali" else -6]])]
+D22 += [MOVE("tali", head_turn=[[0, 0], [0.1, 0], [0.55, 26], [9, 26]]), MOVE("tali", arms_raise=[[0, 0], [s.w(22, 1) - 0.1, 0], [s.w(22, 1) + 0.2, 52], [9, 48]], root_squash=[[0, 0], [s.w(22, 2) - 0.1, 0], [s.w(22, 2), 0.04], [s.w(22, 2) + 0.18, -0.05], [s.w(22, 2) + 0.4, 0]])]
 drift = [[0, 0, 0, 0], [s.len, 0, -0.5, 0]]
 shot(22, [(22, 0, 2)], [(0, c22), (s.len, closer(c22, 1.05))], D22 + [LOOK(n, "ahead", 0) for n in NAMES], P,
      {"az": 10, "tulips": [0, 1, 2], "bow": True, "big": dict(SKY, move=drift), "small": {"keys": [{"t": 0, "at": [1.0, -4.2], "low": 13.3}, {"t": s.len, "at": [1.0, -4.3], "low": 13.3, "d": [0, -0.3, 0]}], "lids": [[0, 0.12], [0.75, 0.12], [0.88, 1]], "look": [[0, 0, -1], [0.6, 0, -1], [0.9, 1, 0]], "bob": 0.08}},
@@ -697,7 +697,7 @@ json.dump(plan, open(os.path.join(CLIP, "plan.json"), "w", encoding="utf8"), ens
 cw, ct = [], []
 for q, (wd_, t_) in enumerate(zip(WORDS, TIMES)):
     cw.append(wd_)
-    ct.append(t_)
+    ct.append([0.92, t_[1]] if q == W0[1] else t_)                 # Pipo's stuttered "W-" is heard 0.47 s before the word's own time
     nxt = TIMES[q + 1][0] if q + 1 < len(TIMES) else TM["duration"] + 9
     c_ = [t for t in CUT.values() if t_[0] + 0.25 < t < nxt - 0.02 and t < TM["duration"]]
     if q == W0[6] + 2:                                       # "goes..." is gone before the real plop comes
