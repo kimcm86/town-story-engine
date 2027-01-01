@@ -100,6 +100,9 @@ if args.grade != "none":
 else:
     for s, d in pairs:
         shutil.copyfile(s, d)
+so = os.path.join(clip, "sound_options.json")   # {"foley": false}: every step stands in sfx_extra.json, no automatic ones. Without this file nothing changes
+if os.path.exists(so) and json.load(open(so)).get("foley") is False:
+    sfx = []
 xp = os.path.join(clip, "sfx_extra.json")      # hand-placed sounds [[t, name, gain, dur?], ...]: slides, bumps, wind-ups
 if os.path.exists(xp):
     sfx += json.load(open(xp))
