@@ -12,7 +12,11 @@ A beat with the key "sparkly" gets data["sparkly"] in its bake; render/setlib/sp
   burst     [[t, x, y, z, n, width], ...]   a pinch of glitter thrown up;  rain [[from, until, n], ...]  slow warm rain in front of the tree
   patch     {"at": [x, y], "keys": [[t, radius], ...]}   a flat pool of light on the snow
   cloth     {...}   the bag's cloth right before the lens, with its hole (shot 16)
-  brows     [[t, 0..1], ...]   Tavi's curious brow"""
+  brows     [[t, 0..1], ...]   Tavi's curious brow
+  soft      {friend: [[t, 0..1], ...]}   brows up, inner ends highest: open and curious also when the head is low
+  flow      {"at": [x, y, z], "keys": [[from, until], ...]}   a dense stream from the hole onto one place
+  glitter   [{"at": [x, y], "r": [rx, ry], "az": deg, "n": 60, "keys": [[t, 0..1], ...]}]   many separate points lying on the snow, they come one by one ("in": 0.5 leaves the middle free)
+  branch_side -1: the branch grows to the other side;  tree_shift [x, y]: the whole tree moved a little (24, seen from above: its uneven crown sits in the middle of the petals);  hole_r: radius of the bag's hole;  hide_tail true: Wobi's tail tucked in (seen from below it hung between his legs)"""
 import math
 import random
 
@@ -55,9 +59,23 @@ def _rain(cfg, T, t, out):
                     out.append([x + 0.25 * math.sin(3 * t + i), y, z, r])
 
 
+def _glitter(g, t):
+    """separate points on the snow, thick in the middle and thin outside, without an edge"""
+    rnd, out, n = random.Random(g.get("seed", 3)), [], int(g.get("n", 60))
+    a0 = math.radians(g.get("az", 0))
+    have = _at(g["keys"], t)[0] * n
+    for i in range(n):
+        a, r, s = rnd.uniform(0, 6.283), g.get("in", 0.0) + (1 - g.get("in", 0.0)) * rnd.uniform(0.12, 1.0) ** 0.8, rnd.uniform(0.028, 0.062)
+        u, v = g["r"][0] * r * math.cos(a), g["r"][1] * r * math.sin(a)
+        k = min(1.0, max(0.0, have - i))
+        if k > 0:
+            out.append([g["at"][0] - math.cos(a0) * u - math.sin(a0) * v, g["at"][1] - math.sin(a0) * u + math.cos(a0) * v, 0.03, s * k * (0.8 + 0.2 * math.sin(9 * t + i))])
+    return out
+
+
 def stage(cfg, S, actors, at):
     old, T0 = S.bake, S.abs0
-    const = {k: cfg[k] for k in ("evening", "prints", "tree", "branch", "wood", "heaps", "org", "az", "cloth", "sky", "no_spots") if k in cfg}
+    const = {k: cfg[k] for k in ("evening", "prints", "tree", "branch", "wood", "heaps", "org", "az", "cloth", "sky", "no_spots", "branch_side", "hole_r", "hide_tail", "tree_shift") if k in cfg}
 
     def bake(fps=30):
         data, frames = old(fps), []
@@ -88,6 +106,12 @@ def stage(cfg, S, actors, at):
             f["bits"] = [r4(q) for q in out]
             f["drip"] = next(([round(t - a, 4), round(t - e, 4)] for a, e in cfg.get("drip", []) if a <= t <= e + 0.6), None)
             f["nose"] = any(a <= t <= e for a, e in cfg.get("nose", []))
+            if "soft" in cfg:
+                f["soft"] = {n: round(_at(k, t)[0], 3) for n, k in cfg["soft"].items()}
+            if "flow" in cfg:
+                f["flow"] = next(([round(t - a, 4), round(t - e, 4), *cfg["flow"]["at"]] for a, e in cfg["flow"]["keys"] if a <= t <= e + 0.8), None)
+            if "glitter" in cfg:
+                f["glit"] = [r4(q) for g in cfg["glitter"] for q in _glitter(g, t)]
             if "patch" in cfg:
                 f["patch"] = r4([*cfg["patch"]["at"], _at(cfg["patch"]["keys"], t)[0]])
             f["brow"] = round(_at(cfg.get("brows", [[0, 0]]), t)[0], 3)

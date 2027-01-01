@@ -1,5 +1,46 @@
 # Film 6, "The Sparkly Footprints"
 
+## Round four (2027-01-01): the vice-president's "must" list (BACK, 75) in grey
+**State: new grey film done; not yet seen by a stranger or the vice-president. No colour started.** Accepted shots 5, 6, 7, 10, 12, 16, 22 (and 1): 0 pictures of their bakes changed, picture difference is compression only.
+
+| Must | Result | How known |
+|---|---|---|
+| 13 feet | both whole, three toes, 0.75 s, bag nearly out, no tail | seen at 12/s |
+| 13 "don't look" | hops and leans on the crown, wings wide, held about 0.65 s | seen |
+| 14 | all three look and Tavi points at Wobi up right; faces 4 % apart; Moko's outline 1 % from the left edge | seen, `checks.py` (estimate) |
+| 15 | stream without a gap for the whole shot, hole to foot, ends about 72 %; the print under the foot lights from about 1.4 s; loose glitter reaches 74.5 % | `pixels.py` colours, seen |
+| 4 | foot rises 9.80 to 10.18, body leaves after; Lolo's foot stands about 0.65 s | seen |
+| 19 | stream, then separate points, no patch | seen; nobody asked yet |
+| 24 | crown 0.5 % off centre. **Gaps to the petals 0.2 to 1.4 %: spread 1.2, wanted 1** | `pixels.py` |
+| 26 | nobody cut; last print 4.4 % wide, lowest at 70 %; Tavi's "oh" 48.32 to 48.79 | `pixels.py`, seen |
+| 20 | clean snow before the first landing; each foot in view | `pixels.py`, seen |
+| 17, 18, 11 | big tree on "tree"; no loose lights, Wobi lifts his head, Lolo's round mouth; six prints and more, Moko kind | seen |
+| 3 | nose to face 14.4 % at the nearest | `pixels.py` |
+| 8 | arm down at the print about 0.8 s | seen |
+
+Numbers again: `python3 studio/reviews/sparkly/pixels.py` (reads the grey pictures), `checks.py` (no Blender). `grey/changed.jpg` = only the changed shots.
+
+**New keys of `sparkly`** (head of `sparklyplay.py`): `soft` (brows up, inner ends highest), `flow` (dense stream), `glitter`, `branch_side`, `hole_r`, `hide_tail`, `tree_shift` (24 only). All only in film 6's own module and set.
+
+**Know this**
+- Wobi's branch grows to the other side in 2, 9, 13, 14 and 19 (`branch_side`), so it stays on screen right. The accepted shots keep the old side: look whether a stranger notices.
+- 12 and 16 are frozen on purpose (`W11`, `AZ16`); changing 11 or 15 must not move them.
+- 24: the whole tree is moved about a stud (`tree_shift`) because its crown is uneven; 26 uses the real place.
+- 18: Lolo's mouth is round through the key `speech.mouth.swap`, for this shot only.
+- Times in `picture_events.tsv` changed: sound must use the new file.
+
+**Still weak**
+- 11: Lolo's foot slides 0.77 studs at 0.33 s, and a gill is cut at the right edge. 2 and 3: 0.3 to 0.4 on walking feet.
+- 19: heads only about 3 % apart. 15: Moko and Wobi stand shoulder to shoulder, his right ear touches the edge. 26: heads of Lolo and Tavi touch.
+- 20: Wobi's and Tavi's faces come partly into the picture, cut by the top edge. 14: friends are small.
+- 26 and 8: a small hatched triangle on the ground at the edge, cause not found; check it in colour. 26 has an empty lower third.
+- `make_video.py check` lists 11, mostly light body overlaps of 0.5 to 1.65 studs (14, 15, 20, 23).
+- In colour check: stream and glitter, the tucked tail (13), the sun angle of 26.
+
+**Next:** show the silent film once to a stranger (whose prints, where from, what did they make?; puddle in 19?), then the vice-president.
+
+---
+
 ## Round three (2027-01-01): the whole film in grey motion
 **State: the grey film with voice is done and waits for the vice-president. No coloured preview has been started.** Prints, bag, tree, flower and evening are decided (stranger and copyright team, 2027-01-01): do not reopen.
 

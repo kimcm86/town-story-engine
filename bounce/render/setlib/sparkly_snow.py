@@ -43,6 +43,7 @@ if FILM:
     L.light = lambda sh, grp, i, t: sh["lit"][grp][i]
     L.swing = lambda sh, t: sh.get("swing", (0.0, 0.0))
 
+FILM_KEYS = {k for f in (FILM or {}).get("frames", ())[:1] for k in f}
 RIM, DEEP = 0.05, 0.085                # how far the cut reaches round a small (petal) print; the depth of a hollow (studs)
 SOFT = L.SOLE_SOFT                           # how softly the toes grow onto the sole
 RIM_BIG = 0.15                         # the same round a print of the trail: room for the pushed-up snow
@@ -320,7 +321,7 @@ def _key(p):
     return (p["who"], p["left"], p["scale"], "room" if p.get("dent") else None)
 
 
-def _snow(prints, shapes, m):
+def _snow(prints, shapes, m, name="snow_ground_fine"):
     """the ground: a fine disc with a hole for every print, and a flat ring out to the hills"""
     pts, edges, loops = [], [], []
     nb = 160
@@ -355,7 +356,9 @@ def _snow(prints, shapes, m):
     big = [(900 * math.cos(2 * math.pi * i / nb), 900 * math.sin(2 * math.pi * i / nb), 0) for i in range(nb)]
     me.from_pydata([(x, y, 0) for x, y in V] + big, [], [tuple(f) for f in F] + [(i, (i + 1) % nb, n + (i + 1) % nb, n + i)[::-1] for i in range(nb)])
     me.materials.append(m)
-    bpy.context.scene.collection.objects.link(bpy.data.objects.new("snow_ground_fine", me))
+    if name:
+        bpy.context.scene.collection.objects.link(bpy.data.objects.new(name, me))
+    return me
 
 
 # ------------------------------------------------------------------ blocks
@@ -424,9 +427,11 @@ def _big_tree(mod, m):
     leaf = lf.build()
     obs += leaf
     # the side branch: out of the trunk, up through the crown, thinner toward its end, with a twig, leaves and snow
-    bra = [limb(L.BRANCH_LINE, "sp_branch"), limb([(3.2, 0.5, 10.55, 0.15), (3.7, 0.2, 11.2, 0.11), (3.9, 0.0, 11.75, 0.07)], "sp_branch")]
+    sd_ = (FILM or {}).get("branch_side", 1)                         # -1: it grows to the other side (shots 13, 14, 19: the friends look up to the right)
+    bra = [limb([(sd_ * v[0], *v[1:]) for v in q_], "sp_branch") for q_ in (L.BRANCH_LINE, [(3.2, 0.5, 10.55, 0.15), (3.7, 0.2, 11.2, 0.11), (3.9, 0.0, 11.75, 0.07)])]
     tu = mod.Blobs("sp_branch")
     for (x, y, z), r in (((5.95, 1.0, 11.35), 0.56), ((6.35, 0.85, 11.0), 0.40), ((5.6, 0.75, 11.5), 0.36), ((3.95, -0.05, 11.95), 0.46), ((3.65, 0.1, 11.8), 0.34), ((4.2, -0.2, 11.7), 0.32)):
+        x *= sd_
         tu.add((x, y, z), (r, r, r * 0.9), m["teal"], segs=18, rings=10)
         tu.add((x, y, z + 0.3 * r), (r * 0.88, r * 0.88, r * 0.68), m["cap"], segs=18, rings=10)
     bra += tu.build()
@@ -574,7 +579,7 @@ class Bag:
         nr = nr if nr.y > 0 else -nr
         ex = Vector((1, 0, 0)).cross(nr).normalized()
         ey = nr.cross(ex).normalized()
-        rh = 0.085
+        rh = (FILM or {}).get("hole_r", 0.085)
         D = [hit + nr * 0.008] + [bv.find_nearest(hit + (ex * math.cos(t) + ey * math.sin(t)) * rh)[0] + nr * 0.010 for t in np.linspace(0, 2 * np.pi, 40, endpoint=False)]
         self.hole = [obj("sp_bag_hole", D, [(0, 1 + i, 1 + (i + 1) % 40) for i in range(40)], m["hole"]),
                      ring("sp_bag_hem", hit + nr * 0.006, ex, ey, rh + 0.008, 0.017, m["bag"])]
@@ -680,7 +685,7 @@ def _film(shapes, lamps, m):
             me.materials.append(steps[0])
             for pl in me.polygons:
                 pl.material_index = int(np.mean([sd[v] for v in pl.vertices]) < 0.0)
-    N = 90
+    N = max([90] + [len(f.get("bits", ())) + 150 for f in FILM["frames"] if "flow" in f or "glit" in f])
     V, F = [], []
     for j in range(7):
         for i in range(10):
@@ -765,6 +770,21 @@ def _film(shapes, lamps, m):
                 z = o.z - 4.2 * age * age
                 if z > 0.03:
                     bits.append([o.x + f.x * age, o.y + f.y * age, z, 0.065 * rnd.uniform(0.7, 1.15)])
+        if sh.get("flow") and sh.get("bag"):                     # a clear stream: out of the hole, down onto one place (his foot), no gap in it
+            since, over, tx, ty, tz = sh["flow"]
+            M = bag.root.matrix_world
+            o = M @ Vector((0.06, 0.36, -0.80))
+            T_ = math.sqrt(max(0.05, o.z - tz) / 5.0)
+            n_ = 34
+            for i in range(n_):
+                age = (since - i * T_ / n_) % T_ if since >= i * T_ / n_ else -1.0
+                if age < 0 or (over > 0 and age < over):
+                    continue
+                rnd = random.Random(i * 7 + 1)
+                u = age / T_
+                j = 0.055 * (0.35 + u)
+                bits.append([o.x + (tx - o.x) * u + rnd.uniform(-j, j), o.y + (ty - o.y) * u + rnd.uniform(-j, j), o.z + (tz - o.z) * u * u, 0.075 * rnd.uniform(0.65, 1.2)])
+        bits += [list(b) for b in sh.get("glit", ())]
         if sh.get("nose") and "lolo" in rigs:
             bpy.context.view_layer.update()
             bits.append([*nose_at(rigs), 0.085])
@@ -821,6 +841,9 @@ def build(rng, lk):
         _tree(W, x, y, s, leaf[k % 3], m["cap"], m["bark"], k)
     wood = W.build()
     tree, dots, branch = _big_tree(mod, m)
+    if FILM and FILM.get("tree_shift"):
+        for o in list(tree) + [q[0] for q in dots]:
+            o.location = o.location + Vector((*FILM["tree_shift"], 0.0))
 
     sets_ = L.PRINTS
     prints = [p for k in sets_ for p in sets_[k]]
@@ -845,6 +868,17 @@ def build(rng, lk):
             bpy.context.scene.collection.objects.link(ob)
             lamps.append((ob, grp, i, p))
     more = _film(shapes, lamps, m) if FILM else None
+    grounds = {}                                                 # shot 20: for every moment a snow in which only the prints made so far are cut
+
+    def pressed(sh):
+        """prints marked "new" come one by one: clean, whole snow until the foot has been there"""
+        on_ = tuple(k for k, (ob, grp, i, p) in enumerate(lamps) if not p.get("new") or L.light(sh, grp, i, 0) >= 0)
+        if on_ not in grounds:
+            grounds[on_] = _snow([lamps[k][3] for k in on_], shapes, bpy.data.objects["snow_ground_fine"].data.materials[0], None)
+        bpy.data.objects["snow_ground_fine"].data = grounds[on_]
+        for k, q in enumerate(lamps):
+            q[0].hide_render = k not in on_
+    some_new = any(p.get("new") for p in prints)
     cr, rc = plain("sp_crumbs"), random.Random(3)              # crumbs of snow thrown out by the steps of the trail
     for p in sets_.get("trail", ()):
         a = math.radians(p["yaw"])
@@ -872,11 +906,12 @@ def build(rng, lk):
                 ob.data = shapes[sh.get("dent") or _key(p)].me
             v = L.light(sh, grp, i, t)
             ob.color = (max(v, 0.0),) * 3 + (1.0,)
-            if p.get("new"):                                 # a print made in this shot: clean snow until the foot has been there
-                ob.scale = (1, 1, 1 if v >= 0 else 1e-4)
-                sl = ob.material_slots[0]
-                sl.link = "OBJECT"
-                sl.material = pm if v >= 0 and not GREY else bpy.data.objects["snow_ground_fine"].data.materials[0]
+        if some_new:
+            pressed(sh)
+        if FILM and FILM.get("no_spots"):                        # feet beside shining prints: no disc under the sole that covers the print while it lifts
+            for o in scn.objects:
+                if "_footsh_" in o.name:
+                    o.hide_render = True
         for o in tree:
             o.hide_render = not sh.get("tree", True)
         for o, q in dots:
@@ -903,6 +938,33 @@ def build(rng, lk):
         if fc is not None:
             k_ = sh.get("brow", 0.0)
             fc._quirk = sh.get("brows") or ({q: (v[0] * k_, v[1] * k_) for q, v in L.CURIOUS.items()} if k_ else None)
+        if FILM and FILM.get("hide_tail") and "wobi" in rigs and not rigs["wobi"].get("_tucked"):
+            rigs["wobi"]["_tucked"] = True
+            for o in rigs["wobi"]["collection"].objects:
+                if o.type == "MESH" and o.name.split(".")[0].endswith("_body"):
+                    sets = [o.data.vertices] + ([k.data for k in o.data.shape_keys.key_blocks] if o.data.shape_keys else [])
+                    tor_ = {g.index for g in o.vertex_groups if g.name == "Torso"}
+                    rest = [tuple(v.co) if sum(e.weight for e in v.groups if e.group in tor_) > 0.5 else (0.0, 0.0, 9.0) for v in o.data.vertices]      # never the legs
+                    for vs in sets:
+                        for (x, y, z), v in zip(rest, vs):
+                            if y < -0.10 and z < 1.25 and abs(x) < 0.6:
+                                u = float(_sm(0.10, 0.45, np.array(-y)))
+                                v.co = Vector((x * (1 - 0.3 * u), y, z)).lerp(Vector((x * 0.7, -0.35, 1.25)), u)
+                    o.data.update()
+        for n_, rg in rigs.items():                                 # "soft": a friend's brows up, their inner ends highest: curious, never stern from above
+            fs = rg.get("face_ctl")
+            if fs is None or "soft" not in FILM_KEYS:
+                continue
+            if not hasattr(fs, "_soft"):
+                fs._soft, under = 0.0, fs.apply_values
+
+                def softer(v, fs=fs, under=under):
+                    if fs._soft:
+                        v = list(v)
+                        v[3], v[4] = v[3] + 0.07 * fs._soft, min(v[4], 0.0) - 17.0 * fs._soft
+                    under(v)
+                fs.apply_values = softer
+            fs._soft = sh.get("soft", {}).get(n_, 0.0)
         on = "wobi" in sh.get("who", {}) and sh.get("bag", False) and "wobi" in rigs
         for o in bag.obs + [bag.strap]:
             o.hide_render = not on
