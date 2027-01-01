@@ -1,5 +1,31 @@
 # Film 6, "The Sparkly Footprints"
 
+## Round six (2027-01-01): last motion fixes and the finished look
+**State: every shot has one finished still (720x1280, 16 samples, real light, kids grade). The full coloured preview has NOT been started.** The film is now **49.592 s** (shot 26 runs 0.8 s longer, `timings.json` "duration"); words, voices and cuts are unchanged. Where this differs from older rounds, this counts.
+
+Sheets in `colour/`: `0-grey-26-20.jpg` (26 at 12 per second, then 20, last cells 24 and the lamps of 23), `1-` to `3-` all shots, `4-phone-size.jpg`.
+
+| Shot | Now |
+|---|---|
+| 26 | Last print at **48.00** (was 48.30: the last bell moves with it, see `picture_events.tsv`). Tavi looks down at it, then head up, open mouth, open eyes ("beam") to the end. Afterwards only breathing, a little swaying, blinks |
+| 20 | Picture height 4.5 instead of 6.6; every friend lands on the same line; Moko looks away so that no mouth or eye is in the picture |
+| 13 | `sole_gold` = a thin gold skin over his real soles, toes too, soft edge, 8 tiny stars. No beads |
+| 15, 19 | grains of mixed size, every fourth a pale star; grains on the snow keep a distance |
+| 23 | lamps grow from a point over 0.36 s, each ring starts with its bell |
+| 24 | petals moved by up to 0.65 % for this shot only (`P24`) |
+| 16 | the cloth has folds and throws no shadow on the eye; no jagged line |
+| 1, 3, 11, 14, 18 | eyes below the edge; no stern squat; Lolo's short steps; free edges |
+
+**Colour:** day as tested. Evening: peach sky, snow between peach and pink, gold that stays gold (stronger light burns it to lemon yellow). Moko and Tavi use the slim shadow switch of film 5 (set in `sparklyplay.py`): no dotted lines under the eyes. Only files of film 6 were changed, so older films cannot change.
+
+**Tools:** `look.py --final sheet.jpg 26:3.1` finished still (`13!:0.5` = small colour picture, no mark = grey). `colour_sheets.py` makes the sheets. `preview.py` draws the whole film in short turns of the lock and goes on where it stopped.
+
+**Preview:** `python3 studio/reviews/sparkly/preview.py --res 540x960 --samples 8 --join` (merge `sparkly_sound` first). `preview.py` does not notice a change of drawing code: delete `bounce/clips/sparkly_footprints/segs/<place - 1>` then.
+
+**Weak:** Moko's cheek is greyish in the blue shade (his model). Lolo is pink on pink in 24. 13: the leaves behind the soles are flat. 20 and 26 keep a free lower third for the caption. Walking feet drift 0.2 to 0.47 in 2, 3, 7, 10. In 14 the friends are small and Tavi's pointing hand lies over the trunk. Only single moments were seen in colour, no moving colour yet.
+
+---
+
 ## Round five (2027-01-01): after the first stranger (whose prints were they?)
 **State: new grey film; the second stranger and the vice-president have not seen it.** Where this differs from round four below, this counts.
 

@@ -8,7 +8,7 @@ A beat with the key "sparkly" gets data["sparkly"] in its bake; render/setlib/sp
   rings     [keys x 4]  the tree's lights from the lowest ring up; tree, branch, wood: false hides them
   bag       {"swing": [[t, forward, sideways], ...], "turn": [[t, degrees], ...], "lift": [[t, studs], ...]}  (only when Wobi is there)
   drip      [[from, until], ...]   sparkles run out of the hole  star      [{"from", "until", "at": [x, y, z], "land": t}]   the one sparkle on Lolo's forehead, a twinkling star with four points; "at": it falls from there and lands at t
-  sole_gold true: gold glitter sticks to Wobi's soles (13);  leaves {"balls": [[x, y, z, r], ...], "until": picture}: the tree's leaves before him, only his feet stick out (13)
+  sole_gold true: a soft gold shimmer with a few twinkling stars on Wobi's soles, toes too (13);  leaves {"balls": [[x, y, z, r], ...], "until": picture}: the tree's leaves before him, only his feet stick out (13)
   fall      [{"keys": [[t, x, y, z, r], ...]}]   single sparkles on their way
   burst     [[t, x, y, z, n, width], ...]   a pinch of glitter thrown up;  rain [[from, until, n], ...]  slow warm rain in front of the tree
   patch     {"at": [x, y], "keys": [[t, radius], ...]}   a flat pool of light on the snow
@@ -40,7 +40,7 @@ def _bursts(cfg, t, out):
     for j, (t0, x, y, z, n, w) in enumerate(cfg.get("burst", [])):
         rnd = random.Random(1000 * j + 7)
         for _ in range(int(n)):
-            a, v, up, life, late, r = rnd.uniform(0, 6.283), rnd.uniform(0.3, 1.0), rnd.uniform(1.6, 3.4), rnd.uniform(0.42, 0.75), rnd.uniform(0, 0.05), rnd.uniform(0.028, 0.055)
+            a, v, up, life, late, r = rnd.uniform(0, 6.283), rnd.uniform(0.3, 1.0), rnd.uniform(1.6, 3.4), rnd.uniform(0.42, 0.75), rnd.uniform(0, 0.05), rnd.uniform(0.022, 0.042)
             u = (t - t0 - late) / life
             if 0 <= u <= 1:
                 s = u * life
@@ -64,10 +64,14 @@ def _glitter(g, t):
     """separate points on the snow, thick in the middle and thin outside, without an edge"""
     rnd, out, n = random.Random(g.get("seed", 3)), [], int(g.get("n", 60))
     a0 = math.radians(g.get("az", 0))
-    have = _at(g["keys"], t)[0] * n
+    have, lain = _at(g["keys"], t)[0] * n, []
     for i in range(n):
-        a, r, s = rnd.uniform(0, 6.283), g.get("in", 0.0) + (1 - g.get("in", 0.0)) * rnd.uniform(0.12, 1.0) ** 0.8, rnd.uniform(0.028, 0.062)
-        u, v = g["r"][0] * r * math.cos(a), g["r"][1] * r * math.sin(a)
+        for _ in range(40):                                  # never so near that two points melt into one
+            a, r, s = rnd.uniform(0, 6.283), g.get("in", 0.0) + (1 - g.get("in", 0.0)) * rnd.uniform(0.12, 1.0) ** 0.8, rnd.uniform(0.022, 0.052)
+            u, v = g["r"][0] * r * math.cos(a), g["r"][1] * r * math.sin(a)
+            if all(math.hypot(u - p, v - q) > 0.05 + s + z for p, q, z in lain):
+                break
+        lain.append((u, v, s))
         k = min(1.0, max(0.0, have - i))
         if k > 0:
             out.append([g["at"][0] - math.cos(a0) * u - math.sin(a0) * v, g["at"][1] - math.sin(a0) * u + math.cos(a0) * v, 0.03, s * k * (0.8 + 0.2 * math.sin(9 * t + i))])
@@ -125,5 +129,6 @@ def stage(cfg, S, actors, at):
             f["brow"] = round(_at(cfg.get("brows", [[0, 0]]), t)[0], 3)
             frames.append(f)
         data["sparkly"] = dict(const, frames=frames)
+        data["slim_shadow"] = "moko:0.05,tavi:0.05"          # no faint dotted lines under Moko's eyes and round Tavi's lids (the switch film 5 made)
         return data
     S.bake = bake

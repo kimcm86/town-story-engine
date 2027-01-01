@@ -52,10 +52,10 @@ R_IN = 25.0                            # the fine snow with the hollows; outside
 WOOD = [(16.5, -4.0, 1.0), (20.5, -1.5, 0.95), (25.0, 1.5, 1.1), (30.0, 4.0, 1.0), (17.0, -11.0, 1.15), (23.5, -7.0, 1.2),
         (29.5, -3.5, 1.1), (35.5, 1.0, 1.15), (27.5, 21.5, 1.0), (34.0, 16.0, 1.1)]
 SHADE = ((26.0, 11.6), (2.5, 1.35))    # the line the wood's shade lies along
-COL = dict(snow="#BFD2E8", shade="#8DAEDD", deep="#8580C6", wall="#5F58A8", lip="#E3EBFC", gold="#FFC24A", teal="#8FC4C0", cap="#D3E1F1", bark="#C8946A",
+COL = dict(snow="#BFD2E8", shade="#8DAEDD", deep="#8580C6", wall="#5F58A8", lip="#E3EBFC", gold="#FFC24A" if not L.EVENING else "#FFBC3C", teal="#8FC4C0", cap="#D3E1F1", bark="#C8946A",
            bag="#F8E08A", strap="#E3BE62", dot="#FFE9D2")
 if L.EVENING:                          # peach-pink where the sun reaches, a fresher tree
-    COL.update(snow="#F5E0D9", teal="#6FCFC4", cap="#FCEAE6", bark="#CF8E66")
+    COL.update(snow="#F6E7E0", teal="#6FCFC4", cap="#FFF1E6", bark="#CF8E66")
 
 
 def _base():
@@ -212,7 +212,7 @@ def _print_mat(name, day):
         flat = ma("MULTIPLY", step(sd, 0.012, -0.03), step(lit, 0.2, 0.8))
         col = mix(ma("MULTIPLY", flat, 0.9), col, hexcol(COL["gold"]))
         nt.links.new(col, b.inputs["Base Color"])
-        power = ma("ADD", power, ma("MULTIPLY", flat, 0.38))
+        power = ma("ADD", ma("MULTIPLY", power, 0.55), ma("MULTIPLY", flat, 0.34))
     nt.links.new(ma("ADD", power, ma("MULTIPLY", glint, 0.9)), b.inputs["Emission Strength"])
     m["toon"] = "3d"                                          # toonlib leaves it alone: the light keeps its strength
     return m
@@ -522,6 +522,30 @@ def _halo(name, colour, k):
     return m
 
 
+def _dim(m):
+    """a lamp's strength hangs on the red of its object's colour: the tree's lights grow softly instead of jumping on"""
+    nt = m.node_tree
+    info = nt.nodes.new("ShaderNodeObjectInfo")
+    sc = nt.nodes.new("ShaderNodeSeparateColor")
+    nt.links.new(info.outputs["Color"], sc.inputs[0])
+
+    def times(sock):
+        mu = nt.nodes.new("ShaderNodeMath")
+        mu.operation = "MULTIPLY"
+        nt.links.new(sc.outputs[0], mu.inputs[0])
+        if sock.is_linked:
+            nt.links.new(sock.links[0].from_socket, mu.inputs[1])
+        else:
+            mu.inputs[1].default_value = sock.default_value
+        nt.links.new(mu.outputs[0], sock)
+    mix = next((n for n in nt.nodes if n.type == "MIX_SHADER"), None)
+    if mix:
+        times(mix.inputs[0])
+    else:
+        times(next(n for n in nt.nodes if n.type == "EMISSION").inputs["Strength"])
+    return m
+
+
 # ------------------------------------------------------------------ the bag
 class Bag:
     """a plain soft yellow cloth bag at Wobi's side on a thin strap: gathered at the neck, one round hole low down. It hangs from a point on the strap and swings by shot["swing"]
@@ -664,7 +688,7 @@ STAR_Z, STAR_R = 4.15, 0.26                                  # Lolo's twinkle: h
 
 def _film(shapes, lamps, m):
     """what only moving shots need -> fn(state, t, bag, rigs), called every frame"""
-    gold = S.emit_mat("sp_bit", "#FFD56A", 1.6)
+    gold = S.emit_mat("sp_bit", "#FFC044", 1.0)                # stronger, and it burns out to lemon yellow
     gold["plain"] = (1.0, 0.70, 0.12, 1.0)
     m["bag"]["plain"], m["strap"]["plain"], m["hole"]["plain"] = (0.97, 0.84, 0.42, 1), (0.80, 0.62, 0.24, 1), (0.35, 0.24, 0.12, 1)
     for k in ("dot_w", "dot_p"):
@@ -686,7 +710,7 @@ def _film(shapes, lamps, m):
             me.materials.append(steps[0])
             for pl in me.polygons:
                 pl.material_index = int(np.mean([sd[v] for v in pl.vertices]) < 0.0)
-    N = max([640 if FILM.get("sole_gold") else 90] + [len(f.get("bits", ())) + 150 for f in FILM["frames"] if "flow" in f or "glit" in f])
+    N = max([90] + [len(f.get("bits", ())) + 150 for f in FILM["frames"] if "flow" in f or "glit" in f])
     V, F = [], []
     for j in range(7):
         for i in range(10):
@@ -698,9 +722,21 @@ def _film(shapes, lamps, m):
     me.from_pydata(V, [], F)
     me.polygons.foreach_set("use_smooth", [True] * len(me.polygons))
     me.materials.append(gold)
+    TV, TF = [(0, 0, 0.3), (0, 0, -0.3)], []
+    for i in range(8):
+        a, r_ = math.pi * i / 4, 1.0 if i % 2 == 0 else 0.24
+        TV.append((r_ * math.cos(a), r_ * math.sin(a), 0))
+    for i in range(8):
+        TF += [(0, 2 + i, 2 + (i + 1) % 8), (1, 2 + (i + 1) % 8, 2 + i)]
+    tw = bpy.data.meshes.new("sp_twinkle")
+    tw.from_pydata(TV, [], TF)
+    pale = S.emit_mat("sp_twinkle", "#FFEFC0", 1.25)
+    pale["plain"] = (1.0, 0.86, 0.45, 1.0)
+    tw.materials.append(pale)
     pool = []
     for i in range(N):
-        o = bpy.data.objects.new("sp_bit_%02d" % i, me)
+        o = bpy.data.objects.new("sp_bit_%02d" % i, tw if i % 4 == 1 else me)       # every fourth grain is a tiny pale star that twinkles
+        o.rotation_mode = "QUATERNION"
         bpy.context.scene.collection.objects.link(o)
         o.visible_shadow = False
         pool.append(o)
@@ -717,14 +753,14 @@ def _film(shapes, lamps, m):
     c = FILM.get("cloth")
     if c:                                                        # cloth right before the lens: a sheet with a round hole, a hem and soft folds
         rh, half = c["hole"], c["half"]
-        rs, n = [rh, rh * 1.04, rh * 1.5, rh * 2.2, half * 0.5, half * 0.6, half * 0.7, half * 0.85, half, half * 1.25, half * 1.5], 72
+        rs, n = [rh, rh * 1.04] + [float(v) for v in np.linspace(rh * 1.12, half * 1.5, 44)], 144
         ex, ez, nr = Vector(c["right"]), Vector(c["up"]), Vector(c["toward"])
         P, Q = [], []
         for r in rs:
             for i in range(n):
                 a = 2 * math.pi * i / n
                 x, z = r * math.cos(a), r * math.sin(a)
-                fold = 0.022 * math.sin(2.1 * x + 0.5 * z) * min(1.0, max(0.0, r - rh) / 0.5)
+                fold = (0.060 * math.sin(2.6 * x + 1.1 * z + 0.8 * math.sin(1.7 * z)) + 0.030 * math.sin(4.3 * x - 1.9 * z)) * min(1.0, max(0.0, r - rh) / 0.9) + 0.016 * math.sin(11 * a + 1.3 * math.sin(3 * a)) * max(0.0, 1 - abs(r - rh * 1.5) / (rh * 0.9))
                 P.append(Vector(c["at"]) + ex * x + ez * z + nr * fold)
         for j in range(len(rs) - 1):
             Q += [(j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i) for i in range(n)]
@@ -744,7 +780,9 @@ def _film(shapes, lamps, m):
         hm.polygons.foreach_set("use_smooth", [True] * len(hm.polygons))
         hm.materials.append(m["strap"])
         for q in (cm, hm):
-            bpy.context.scene.collection.objects.link(bpy.data.objects.new(q.name, q))
+            o = bpy.data.objects.new(q.name, q)
+            o.visible_shadow = False                         # daylight falls through the thin cloth onto his eye
+            bpy.context.scene.collection.objects.link(o)
     star = None
     if any(f.get("star") for f in FILM["frames"]):               # four long thin points, a little thick in the middle: a twinkle, no bead
         V, F = [(0, 0, 0.22), (0, 0, -0.22)], []
@@ -783,41 +821,90 @@ def _film(shapes, lamps, m):
             brow_["p"] = best + Vector((0, 0.10, 0.06))
             print("STAR sits at", tuple(round(v, 2) for v in brow_["p"]))
         return rig["joints"]["Head"].matrix_world @ Matrix.Translation(-Vector(rig["data"]["pivots"]["Head"])) @ brow_["p"]
-    soles = []
+    soles = {}
 
-    def sole_bits(rigs):
-        """glitter that sticks under his feet: fixed places on the soles, thick in the middle, they move with the skin"""
-        dg = bpy.context.evaluated_depsgraph_get()
+    def sole_skin(rigs):
+        """gold light on his soles, toes too: a thin skin over the soles themselves with a soft edge, and a few tiny stars that twinkle. It moves with the feet"""
         ob = next(o for o in rigs["wobi"]["collection"].objects if o.type == "MESH" and o.name.split(".")[0].endswith("_body"))
         if not soles:
-            me_, rnd = ob.data, random.Random(12)
+            me_ = ob.data
             co = np.array([tuple(v.co) for v in me_.vertices])
-            me_.calc_loop_triangles()
-            tr_ = np.array([tuple(t.vertices) for t in me_.loop_triangles])
-            P_ = co[tr_]
-            nr_ = np.cross(P_[:, 1] - P_[:, 0], P_[:, 2] - P_[:, 0])
-            ar = np.linalg.norm(nr_, axis=1) / 2
-            for sg in (-1, 1):
-                ok = np.where((P_[:, :, 2].max(1) < 0.16) & (nr_[:, 2] < -0.75 * 2 * ar) & (P_[:, :, 0].mean(1) * sg > 0))[0]
-                cen = P_[ok].mean(1)
-                mid = (cen.min(0) + cen.max(0)) / 2
-                half = (cen.max(0) - cen.min(0)) / 2
-                for _ in range(330):
-                    k = rnd.choices(range(len(ok)), weights=ar[ok].tolist())[0]
-                    a_, b_ = sorted((rnd.random(), rnd.random()))
-                    w_ = (a_, b_ - a_, 1 - b_)
-                    far = math.hypot(*((cen[k] - mid) / half)[:2])
-                    if (cen[k] - mid)[1] > 0.42 * half[1] and rnd.random() < 0.75:      # the three toes stay white enough to be counted
-                        continue
-                    if rnd.random() < (far - 0.58) * 2.2:
-                        continue
-                    soles.append((tr_[ok[k]].tolist(), w_, rnd.uniform(0.013, 0.030)))
-            print("SOLES", len(soles))
-        ev = ob.evaluated_get(dg)
+            no = np.array([tuple(v.normal) for v in me_.vertices])
+            arm = {g.index for g in ob.vertex_groups if "Leg" in g.name or "Foot" in g.name}
+            leg = np.array([sum(e.weight for e in v.groups if e.group in arm) > 0.5 for v in me_.vertices]) if arm else np.ones(len(co), bool)
+            ok = (co[:, 2] < 0.30) & (no[:, 2] < -0.05) & leg
+            F = [tuple(p.vertices) for p in me_.polygons if all(ok[i] for i in p.vertices)]
+            used = sorted({i for p in F for i in p})
+            new = {i: k for k, i in enumerate(used)}
+            sm = bpy.data.meshes.new("sp_sole")
+            sm.from_pydata([tuple(co[i]) for i in used], [], [tuple(new[i] for i in p) for p in F])
+            sm.polygons.foreach_set("use_smooth", [True] * len(sm.polygons))
+            for n, val in (("down", -no[used, 2]), ("rx", co[used, 0]), ("ry", co[used, 1])):
+                sm.attributes.new(n, "FLOAT", "POINT").data.foreach_set("value", val.astype(np.float32))
+            gm = S.emit_mat("sp_sole", "#FFC24A", 1.0, alpha=0.5)
+            gm["plain"] = (1.0, 0.78, 0.30, 1.0)
+            nt, ma, step, mix = _nodes(gm)
+
+            def attr(n):
+                at = nt.nodes.new("ShaderNodeAttribute")
+                at.attribute_name = n
+                return at.outputs["Fac"]
+            xyz = nt.nodes.new("ShaderNodeCombineXYZ")
+            nt.links.new(attr("rx"), xyz.inputs[0]), nt.links.new(attr("ry"), xyz.inputs[1])
+
+            def noise(scale):
+                nz = nt.nodes.new("ShaderNodeTexNoise")
+                nz.inputs["Scale"].default_value, nz.inputs["Detail"].default_value = scale, 0.0
+                nt.links.new(xyz.outputs[0], nz.inputs["Vector"])
+                return nz.outputs[0]
+            pool = ma("MULTIPLY", step(attr("down"), 0.30, 0.95), ma("ADD", 0.62, ma("MULTIPLY", noise(5.0), 0.55)), clamp=True)
+            mx = next(n for n in nt.nodes if n.type == "MIX_SHADER")
+            nt.links.new(ma("MULTIPLY", pool, 0.86), mx.inputs[0])
+            em = next(n for n in nt.nodes if n.type == "EMISSION")
+            nt.links.new(mix(step(noise(3.0), 0.40, 0.70), hexcol("#FFB93C"), hexcol("#FFD978")), em.inputs["Color"])
+            sm.materials.append(gm)
+            o = bpy.data.objects.new("sp_sole", sm)
+            o.visible_shadow = False
+            bpy.context.scene.collection.objects.link(o)
+            V, Q = [(0, 0, 0.18), (0, 0, -0.18)], []
+            for i in range(8):
+                a_, r_ = math.pi * i / 4, 1.0 if i % 2 == 0 else 0.17
+                V.append((r_ * math.cos(a_), r_ * math.sin(a_), 0))
+            for i in range(8):
+                Q += [(0, 2 + i, 2 + (i + 1) % 8), (1, 2 + (i + 1) % 8, 2 + i)]
+            st = bpy.data.meshes.new("sp_glint")
+            st.from_pydata(V, [], Q)
+            st.materials.append(S.emit_mat("sp_glint", "#FFF6DC", 1.9))
+            rnd, stars = random.Random(5), []
+            flat = [k for k, i in enumerate(used) if no[i, 2] < -0.9]
+            for k in range(8):
+                best = max((rnd.choice(flat) for _ in range(40)), key=lambda c: min([math.dist(co[used[c]], co[used[q[1]]]) for q in stars] or [9]))
+                g = bpy.data.objects.new("sp_glint_%d" % k, st)
+                g.rotation_mode, g.visible_shadow = "QUATERNION", False
+                bpy.context.scene.collection.objects.link(g)
+                stars.append((g, best, rnd.uniform(0.05, 0.085), rnd.uniform(0, 6.28)))
+            soles.update(ob=o, used=used, stars=stars)
+            print("SPARKLY soles", len(used), "points")
+        return ob
+
+    def sole_move(rigs, t):
+        ob = sole_skin(rigs)
+        bpy.context.view_layer.update()
+        ev = ob.evaluated_get(bpy.context.evaluated_depsgraph_get())
         em, M = ev.to_mesh(), ob.matrix_world
-        out = [[*(M @ sum((em.vertices[i].co * w_ for i, w_ in zip(t_, ws)), Vector())), r] for t_, ws, r in soles]
+        R = M.to_3x3().normalized()
+        P = [M @ em.vertices[i].co + (R @ em.vertices[i].normal) * 0.007 for i in soles["used"]]
+        N_ = [R @ em.vertices[i].normal for i in soles["used"]]
         ev.to_mesh_clear()
-        return out
+        soles["ob"].data.vertices.foreach_set("co", [c for p in P for c in p])
+        soles["ob"].data.update()
+        rot = bpy.context.scene.camera.matrix_world.to_quaternion()
+        for g, k, r, ph in soles["stars"]:
+            g.location = P[k] + N_[k] * 0.03
+            g.scale = (r * (0.25 + 0.75 * max(0.0, math.sin(5.5 * t + ph)) ** 2),) * 3
+            g.rotation_quaternion = rot
+        for o in [soles["ob"]] + [q[0] for q in soles["stars"]]:
+            o.hide_render = t > FILM["leaves"]["until"]
 
     def frame(sh, t, bag, rigs):
         if GREY:
@@ -845,15 +932,15 @@ def _film(shapes, lamps, m):
             M = bag.root.matrix_world
             o = M @ Vector((0.06, 0.36, -0.80))
             T_ = math.sqrt(max(0.05, o.z - tz) / 5.0)
-            n_ = 34
+            n_ = 30                                          # mixed sizes, a little scattered: glitter, no string of beads
             for i in range(n_):
                 age = (since - i * T_ / n_) % T_ if since >= i * T_ / n_ else -1.0
                 if age < 0 or (over > 0 and age < over):
                     continue
                 rnd = random.Random(i * 7 + 1)
                 u = age / T_
-                j = 0.055 * (0.35 + u)
-                bits.append([o.x + (tx - o.x) * u + rnd.uniform(-j, j), o.y + (ty - o.y) * u + rnd.uniform(-j, j), o.z + (tz - o.z) * u * u, 0.075 * rnd.uniform(0.65, 1.2)])
+                j = 0.115 * (0.30 + u)
+                bits.append([o.x + (tx - o.x) * u + rnd.uniform(-j, j), o.y + (ty - o.y) * u + rnd.uniform(-j, j), o.z + (tz - o.z) * u * u, rnd.uniform(0.022, 0.034) if i % 3 else rnd.uniform(0.038, 0.050)])
         bits += [list(b) for b in sh.get("glit", ())]
         for o in curtain:
             o.hide_render = t > FILM["leaves"]["until"]
@@ -867,12 +954,15 @@ def _film(shapes, lamps, m):
                 star.scale = (STAR_R * s_[4],) * 3
                 star.rotation_quaternion = bpy.context.scene.camera.matrix_world.to_quaternion() @ Matrix.Rotation(math.radians(90 + s_[5]), 4, "Z").to_quaternion()
         if FILM.get("sole_gold") and "wobi" in rigs:
-            bpy.context.view_layer.update()
-            bits += sole_bits(rigs)
+            sole_move(rigs, t)
+        eye_ = bpy.context.scene.camera.matrix_world.to_quaternion()
         for i, o in enumerate(pool):
             o.hide_render = i >= len(bits)
             if i < len(bits):
                 x, y, z, r = bits[i]
+                if i % 4 == 1:
+                    r *= 1.9 + 0.5 * math.sin(13 * t + i)
+                    o.rotation_quaternion = eye_
                 o.location, o.scale = (x, y, z), (r, r, r)
         if disc:
             x, y, r = sh.get("patch", (0, 0, 0))
@@ -897,6 +987,8 @@ def build(rng, lk):
             if n.startswith("snow_yard") or (n.startswith("snow_shade") and abs(radii[2] - 0.008) < 1e-6):
                 return                                        # the bluish oval, the old trail
             if n.startswith(("snow_drift", "snow_pebble", "snow_ice")) and center[1] > -14 and math.hypot(center[0], center[1]) < 26:
+                return
+            if not day and n.startswith(("snow_pebble", "snow_ice")):
                 return                                        # no heap where the trail, the flower and the cameras are
             super().add(center, radii, material, **kw)
         def strip(self, xy, t0, t1, d0, d1, nt, nd, zfn, material):
@@ -922,6 +1014,9 @@ def build(rng, lk):
             if c[2] >= c[0] and min(c[:3]) > 0.35:
                 k = hexcol(COL["snow"])
                 bs.inputs["Base Color"].default_value = tuple(0.35 * a_ + 0.65 * b_ for a_, b_ in zip(c[:3], k[:3])) + (1,)
+    if FILM:
+        for k in ("dot_w", "dot_p", "halo_w", "halo_p"):
+            _dim(m[k])
     W = plain("sp_wood")
     leaf = [mat("snow_leaf_w%d" % i, c, 0.8) for i, c in enumerate(("#9CCFC4", "#A9D8CB", "#8FC4C0"))]
     for k, (x, y, s) in enumerate(WOOD):
@@ -1003,6 +1098,15 @@ def build(rng, lk):
             o.hide_render = not sh.get("tree", True)
         for o, q in dots:
             o.hide_render = q not in sh.get("lights", ()) or (GREY and o.type == "MESH" and o.data.materials[0].name.startswith("sp_halo"))
+            if FILM and sh.get("ring"):
+                u = min(1.0, max(0.0, sh["ring"][q] if q < len(sh["ring"]) else 0.0))
+                if o.type == "MESH":
+                    glow_ = o.data.materials[0].name.startswith("sp_halo")
+                    k_ = u if glow_ else 1.0                     # the lamp itself grows from a point (a weak lamp would be a dark ball), its halo fades up
+                    o.color = (k_, k_, k_, 1.0)
+                    o.scale = (1.0 if glow_ else max(0.02, u) ** 0.6,) * 3
+                else:
+                    o.data.energy = L.TREE_LIGHT * (sum(sh["ring"]) / len(sh["ring"]) if L.EVENING else u)
         for o in branch:
             o.hide_render = not (sh.get("tree", True) and sh.get("branch", True))
         if FILM and FILM.get("leaves") and t <= FILM["leaves"]["until"]:      # he is in the leaves: they stand for the whole crown
