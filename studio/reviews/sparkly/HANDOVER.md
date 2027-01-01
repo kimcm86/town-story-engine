@@ -1,5 +1,32 @@
 # Film 6, "The Sparkly Footprints"
 
+## Round seven (2027-01-01): the vice-president's fourteen fixes before the preview
+**State: every shot on the list has a new finished still. The preview has NOT been started; 13 first needs two new strangers.** Times of words, cuts and film, and `picture_events.tsv`, are unchanged. Where this differs from older rounds, this counts.
+
+Sheets in `colour2/`, old beside new, with small moments before and after: `1-shot-13`, `2-shots-11-25`, `3-shots-3-9-15`, `4-shots-23-26`, `5-shots-5-12-14-18`, `6-shots-20-22-24`, `7-phone-size`. Made by `colour2_sheets.py <folder with the old stills>`.
+
+| Shot | Now |
+|---|---|
+| 13 | Seen from below and behind him (camera az 145, no roll): legs come out of snowy leaves, toes down. Gold lies in pads inside heel and toes (`SOLE_PADS`). `leaves.light` = a light of its own from below, only while the leaves stand. Bag hidden until the face |
+| 11 | Head up 12 to 22 degrees, face "puffed" (small round mouth), no `brows` key |
+| 25 | Looks down 0.66 to 0.73 s, head up from 0.87 s, smiling to the end (1.25 s) |
+| 3, 9 | Eyes less low, inner brow ends up, a smile also while Moko speaks (`speech.mouth`) |
+| 15 | `soft` 1.9 for Wobi as in 17; lowest lamps on |
+| 14 | Lowest lamps on; star on Lolo; picture 34 instead of 33 wide, Moko and Lolo farther apart |
+| 20 | Wing out and back |
+| 22 | Arms reach forward (`swing`), only 42 to 52 up: at the armpits a small smooth tip of skin is left |
+| 23, 26, 25 | `brow_z` moves brows for a whole shot; Moko turned 18 degrees in 23 |
+| 12, 14, 18 | Star smaller, pale, over one eye, with a soft glow |
+| 5, 12, 18 | `clean_eyes` 0.014: the skin ring round the eyes lies a hair higher, so the face does not poke through it as pale arcs. The slim shadow switch did nothing here. Price: at 3 times size the edge of the freckle next to the eye is a little ragged |
+| 22 to 26 | Six crossing prints left out (`LEAVE_OUT`), the others moved apart a little (`spread`): nearest two now 0.11 studs apart, rims need 0.10 |
+| 24 | Petals move as a whole; before, four pairs of Lolo's prints were pushed into each other |
+
+13 also shows the lowest lamps once the face is seen, so they do not appear from nowhere in 14. Two very small red specks are left in 13 where the legs meet the leaves. The log line "print edges cross" still comes for 9 and 20, where rims of the accepted rows touch; 24, 25 and 26 have none. Accepted shots 1, 2, 4, 6, 7, 8, 10, 16, 17 and 19 were not touched; 5 was drawn again. `render/blender_render.py` got one new switch (`rim_low`), which does nothing for a film that does not ask for it.
+
+**Look at in motion:** the jump in 13 from soles to face; the short look down in 25; the two grains that stick together in 20; the star falling in 12.
+
+---
+
 ## Round six (2027-01-01): last motion fixes and the finished look
 **State: every shot has one finished still (720x1280, 16 samples, real light, kids grade). The full coloured preview has NOT been started.** The film is now **49.592 s** (shot 26 runs 0.8 s longer, `timings.json` "duration"); words, voices and cuts are unchanged. Where this differs from older rounds, this counts.
 

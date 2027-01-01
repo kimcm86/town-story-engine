@@ -7,7 +7,7 @@ A beat with the key "sparkly" gets data["sparkly"] in its bake; render/setlib/sp
   dent      [[t, "flat" | "dent" | ""], ...]   what the print marked "dent" looks like from t on
   rings     [keys x 4]  the tree's lights from the lowest ring up; tree, branch, wood: false hides them
   bag       {"swing": [[t, forward, sideways], ...], "turn": [[t, degrees], ...], "lift": [[t, studs], ...]}  (only when Wobi is there)
-  drip      [[from, until], ...]   sparkles run out of the hole  star      [{"from", "until", "at": [x, y, z], "land": t}]   the one sparkle on Lolo's forehead, a twinkling star with four points; "at": it falls from there and lands at t
+  drip      [[from, until], ...]   sparkles run out of the hole  star      [{"from", "until", "at": [x, y, z], "land": t}]   the one sparkle on Lolo's forehead, a twinkling star with four points; "at": it falls from there and lands at t; "size": bigger (wide shots)
   sole_gold true: a soft gold shimmer with a few twinkling stars on Wobi's soles, toes too (13);  leaves {"balls": [[x, y, z, r], ...], "until": picture}: the tree's leaves before him, only his feet stick out (13)
   fall      [{"keys": [[t, x, y, z, r], ...]}]   single sparkles on their way
   burst     [[t, x, y, z, n, width], ...]   a pinch of glitter thrown up;  rain [[from, until, n], ...]  slow warm rain in front of the tree
@@ -15,6 +15,7 @@ A beat with the key "sparkly" gets data["sparkly"] in its bake; render/setlib/sp
   cloth     {...}   the bag's cloth right before the lens, with its hole (shot 16)
   brows     [[t, 0..1], ...]   Tavi's curious brow
   soft      {friend: [[t, 0..1], ...]}   brows up, inner ends highest: open and curious also when the head is low
+  brow_z    {friend: studs}   brows higher (+) or lower (-) for the whole shot (23: nothing sticks out over heads seen from behind);  clean_eyes 0.014: the skin ring round the eyes lies that many studs over the face (else 0.006): the face no longer pokes through it as thin pale arcs under Lolo's eyes (her near shots)
   flow      {"at": [x, y, z], "keys": [[from, until], ...]}   a dense stream from the hole onto one place
   glitter   [{"at": [x, y], "r": [rx, ry], "az": deg, "n": 60, "keys": [[t, 0..1], ...]}]   many separate points lying on the snow, they come one by one ("in": 0.5 leaves the middle free)
   branch_side -1: the branch grows to the other side;  tree_shift [x, y]: the whole tree moved a little (24, seen from above: its uneven crown sits in the middle of the petals);  hole_r: radius of the bag's hole;  hide_tail true: Wobi's tail tucked in (seen from below it hung between his legs)"""
@@ -80,7 +81,7 @@ def _glitter(g, t):
 
 def stage(cfg, S, actors, at):
     old, T0 = S.bake, S.abs0
-    const = {k: cfg[k] for k in ("evening", "prints", "tree", "branch", "wood", "heaps", "org", "az", "cloth", "sky", "no_spots", "branch_side", "hole_r", "hide_tail", "tree_shift", "sole_gold", "leaves") if k in cfg}
+    const = {k: cfg[k] for k in ("evening", "prints", "tree", "branch", "wood", "heaps", "org", "az", "cloth", "sky", "no_spots", "branch_side", "hole_r", "hide_tail", "tree_shift", "sole_gold", "leaves", "brow_z") if k in cfg}
 
     def bake(fps=30):
         data, frames = old(fps), []
@@ -117,7 +118,7 @@ def stage(cfg, S, actors, at):
                     if c["from"] <= t <= c["until"]:
                         u = min(1.0, max(0.0, (t - c["from"]) / max(1e-6, c.get("land", c["from"]) - c["from"]))) if c.get("at") else 1.0
                         pop = 1.0 + 0.9 * math.exp(-((t - c.get("land", -9)) / 0.07) ** 2)
-                        f["star"] = r4([u, *(c.get("at") or (0, 0, 0)), pop * (0.80 + 0.20 * math.sin(11 * t)), 14 * math.sin(3.5 * t) + 160 * (1 - u)])
+                        f["star"] = r4([u, *(c.get("at") or (0, 0, 0)), c.get("size", 1.0) * pop * (0.80 + 0.20 * math.sin(11 * t)), 9 * math.sin(3.5 * t) + 160 * (1 - u)])
             if "soft" in cfg:
                 f["soft"] = {n: round(_at(k, t)[0], 3) for n, k in cfg["soft"].items()}
             if "flow" in cfg:
@@ -130,5 +131,7 @@ def stage(cfg, S, actors, at):
             frames.append(f)
         data["sparkly"] = dict(const, frames=frames)
         data["slim_shadow"] = "moko:0.05,tavi:0.05"          # no faint dotted lines under Moko's eyes and round Tavi's lids (the switch film 5 made)
+        if cfg.get("clean_eyes"):
+            data["rim_low"] = cfg["clean_eyes"]
         return data
     S.bake = bake

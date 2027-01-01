@@ -143,6 +143,8 @@ if data.get("soft_tuft"):                                                       
 if data.get("cloud5"):
     os.environ.setdefault("TOON_NOSHADOW", "cap,lid,rim,eye,brow")                   # film 5: the thin parts round the eyes throw no shadow on the face:
 #                                                                                      it came out as faint dotted lines under the eyes (S15, S23)
+if data.get("rim_low"):                                                              # film 6, Lolo seen near: the ring round the eyes a hair higher (render/toonlib.py _flat_rim)
+    os.environ.setdefault("TOON_RIM_LOW", str(data["rim_low"]))
 rigs = {}
 for name, avatar in data["actors"].items():
     cdir = os.path.join(ROOT, "assets", "avatars_classic", avatar)      # real catalogue shirts/pants
