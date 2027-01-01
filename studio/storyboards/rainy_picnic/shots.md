@@ -2,6 +2,8 @@
 
 Follows `dialogue.md`, approved by the CEO on 2027-01-02 (20 lines, 79 words). **No word is changed.** **28 shots, 50.7 s.** Written for the people who make voices, props, set and staging.
 
+VP: 92, PASS on 2027-01-02 after repairs made in this file (`studio/reviews/vp/2027-01-02-rainy-picnic-shots.md`).
+
 Nothing is drawn yet. The places of the heads, baskets and boats below were calculated with the engine's own camera formula and the friends' measured sizes, so they are good starting values, not proof. The times are arithmetic (2.3 words a second) until the voices exist. After that every cut hangs on a spoken word, as in film 6.
 
 # 1. Fixed for the whole film
@@ -33,7 +35,7 @@ Nothing is drawn yet. The places of the heads, baskets and boats below were calc
                                             |  (-4.9,-9)
                  Nubi(1.7,-2.4)             |
                                             /  (-4.3,-4.5)
-   Tori(4.9,1)  [BASKET (1.8,0.4)]  Pado(-1,-0.5)
+   Tori(4.9,2.6)[BASKET (1.8,0.4)]  Pado(-1,-0.5)
                                         __ bend (-3,1)
           ________(4,4)_________________/
   rise __/ (8.5,6.2)
@@ -49,10 +51,10 @@ Nothing is drawn yet. The places of the heads, baskets and boats below were calc
 | Porch floor | x -15 to -3, y -22.3 to -13.7, top at z 0.35 | 12 x 8.6 |
 | Porch roof | front edge y -13.5 at z 6.6, rising back into the house cap | posts (-3.4, -14.1) and (-14.6, -14.1) |
 
-- Nubi stands by the door from 9 to 15. He is seen only in 10 and 14; in 9, 11, 12 and 15 he would be a cut or covered face, so he is switched off.
+- Nubi stands by the door from 9 to 15. He is **never switched off**: a friend who is there in 10 and gone in 12 looks like a mistake. In 9, 11, 12 and 15 he may be half covered or cut by the edge, that is natural (CEO, 2026-12-22). Only if his face touches another face, he stands up to 1.5 studs further to the side, and then in all shots from 9 to 15.
 - Nobody stands deeper than y -19.6 on the porch: behind that the house cap hangs too low for a head.
-- **Needed in the set:** the sand disc of the clearing becomes grass (rain on sand looks like mud), the front garden fence goes, because the porch stands there, and the front steps disappear under the porch floor.
-- The script said a stream about 1.5 wide. A leaf with fruit needs 2.2.
+- **Needed in the set:** the sand disc of the clearing becomes grass (rain on sand looks like mud), the front garden fence goes, because the porch stands there, and the front steps disappear under the porch floor. VP: **all as a switch for this film only**, the approved meadow stays as it is. The **whole** fence goes, so that no cut ends stand about, and so does every garden flower, bush and toy inside the porch floor or the stream. `ground_kind` must say grass for the clearing too, or the feet throw up sand. The sand path behind the porch stays.
+- The script said a stream about 1.5 wide. A leaf with fruit needs 2.2 (VP: yes, and never wider).
 
 ## Three states of the water (a continuity trap)
 
@@ -127,7 +129,7 @@ The blanket: flies and lies down (1, 2), bundle in Nubi's arms (3 to 7), lies on
 | 19 | 30.2 | 1.8 | 13 | boat bumps his foot | low, close, 8.5 |
 | 20 | 32.0 | 2.7 | 14 | **boats sail home** | glide, 9.5 to 21 |
 | 21 | 34.7 | 0.8 | "Wait..." | empty basket | straight down, 7 |
-| 22 | 35.5 | 1.8 | rest of 15 | three faces | from inside the basket |
+| 22 | 35.5 | 1.8 | rest of 15 | three faces | low front, over the basket's rim |
 | 23 | 37.3 | 1.7 | 16 | they run | front, moving back, 18.5 |
 | 24 | 39.0 | 2.2 | 17 | **four plates** | from behind, rising, 21 to 17 |
 | 25 | 41.2 | 2.5 | 18 | Tori and Mellow | two faces, 12.5 |
@@ -154,7 +156,7 @@ Ends at **50.7 s**. Limit 55 s.
 
 ## Shot 3 · 3.9 to 5.6 · line 3, "Rain! Under the..." (4.2)
 - **Camera:** slanting, az 14, 14 degrees down. Picture 18. Slow push in.
-- **Where:** Tori left of the basket at (4.2, -0.2). Nubi right (-1.3, -2.6). Pado small behind (3.6, -8.8). Mellow half behind Nubi (0.9, -7.2), already turning to the right.
+- **Where:** Tori left of the basket at (4.2, -0.2). Nubi right (-1.3, -2.6). Pado small behind, he comes forward from (3.6, -8.8) to (3.6, -5.5), so that he does not jump to his place in 4. Mellow half behind Nubi (0.9, -7.2), already turning to the right.
 - **During:** at 4.0 the lid swings shut under her hand (short, 0.25 s). Head up: "Rain!", open, excited eyes. On "under" her arm goes out to the right, toward the house. Nubi has the blanket in both arms, one corner trailing.
 - **Looks:** Tori to us, then right. Nubi at the blanket. **Pado up at the sky, already smiling.**
 - **Contact:** 3.9 light rain starts and stays to the end. 4.0 basket lid, soft creak. 4.4 cloth rustle.
@@ -162,7 +164,7 @@ Ends at **50.7 s**. Limit 55 s.
 
 ## Shot 4 · 5.6 to 6.8 · "...roof!", line 4, "Hooray!" (6.1)
 - **Camera:** from above, 36 degrees down, az -8. Picture 16.5, moving in to 12 on Pado. Shut basket in front.
-- **Where:** Pado left at (3.6, -3). Mellow (-0.2, -7.4) and Nubi (-3, -7.8) leaving to the right, Tori already half outside.
+- **Where:** Pado left, his last steps from (3.6, -5.5) to (3.6, -3) in the first 0.4 s. Mellow (-0.2, -7.4) and Nubi (-3, -7.8) leaving to the right, Tori already half outside.
 - **During:** the three run out on the **right**. Pado does not. He opens his arms wide (not up), turns his face to the sky and bounces on his toes.
 - **Contact:** running steps in wet grass, getting quieter. Two tiny drops hop off his hands.
 - **Join:** "Rain!" is heard over the wide picture.
@@ -194,9 +196,10 @@ Ends at **50.7 s**. Limit 55 s.
 ## Shot 8 · 12.6 to 14.2 · no words · **why the food will sail**
 - **Camera:** whole figure, az 10, 14 degrees down. Picture 12.5. Still, so the basket can be seen *not* to move.
 - **Where:** basket left. Pado right of it at (-1.3, -0.3), both hands on its side loop, leaning back to the right. The stream runs between them and us.
-- **During:** already pulling in the first frame. 12.7 first pull, heels slide 0.3 stud, **basket tilts a hair and sinks back**. 13.0 second pull, his bottom low. 13.3 a green leaf sails in from the left past his toes (13.3 to 13.9). He lets go, eyes on the leaf. 13.9 eyes to the basket, brows up: an idea.
+- **During:** **one** long pull, one thought after the other. In the first frame he is already leaning back. To 13.1 the basket tilts a hair and sinks back, his heels slide 0.3 stud. 13.0 a green leaf sails in from the left past his toes (13.0 to 13.7). He lets go, eyes on the leaf. 13.8 eyes to the basket, brows up: an idea.
+- **Time:** this picture carries the reason for the whole film. **When the voices come out shorter than counted, the first spare time goes here, up to 2.0 s.**
 - **Face:** round cheeks, playful effort, never angry. No groan.
-- **Contact:** 12.7 and 13.0 willow creak. 12.75 heels in wet grass. 13.3 small trickle as the leaf passes.
+- **Contact:** 12.7 willow creak. 12.75 heels in wet grass. 13.0 small trickle as the leaf passes.
 - **Join:** the leaf leaves on the right, toward the house.
 
 ## Shot 9 · 14.2 to 15.9 · line 7, "No picnic today..." (14.3)
@@ -262,7 +265,7 @@ Ends at **50.7 s**. Limit 55 s.
 
 ## Shot 17 · 27.7 to 29.2 · no words · her first boat
 - **Camera:** az 8, 20 degrees down. Picture 11. Still.
-- **Where:** Tori left at the bank (4.9, 1). Water and leaf in front of her at 69 %. Basket at the right edge. Strawberry 3 leaving on the right.
+- **Where:** Tori left, toes at the bank (4.9, 2.6). At (4.9, 1) the water was 2 studs away, too far for her arms. Water and leaf in front of her at 69 %. Basket at the right edge. Strawberry 3 leaving on the right.
 - **During:** the orange slice is already on the leaf in the first frame, her hand on the leaf. She sets it straight, lets go at 28.2, and it sails off. Hands to her chest, she beams, mouth closed.
 - **Looks:** boat, then along with it to the right.
 - **Contact:** 28.2 soft slide.
@@ -295,13 +298,13 @@ Ends at **50.7 s**. Limit 55 s.
 - **Camera:** straight down into the basket, 62 to 75 degrees. Picture 7, basket 69 % of the width. Still.
 - **During:** **empty.** Willow floor, sage cloth rim, one tiny green leaf. Six little hands come onto the rim.
 - **Contact:** 34.75 basket creak. Music silent for 0.8 s, rain stays.
-- **Join:** now the basket's own view.
+- **Join:** now the three faces over the rim.
 
 ## Shot 22 · 35.5 to 37.3 · "who has the food?"
-- **Camera:** from inside, looking up. Rim as a round frame, three faces above it, pale sky. Lens 65 to 72 degrees. Still.
+- **Camera:** front, low, just over the basket's rim, looking up a little. The rim runs across the bottom of the picture, three faces above it. Normal lens. Still.
 - **Where:** Tori left, Nubi middle, Pado right, as they stand in 17, 23 and 24. Chins above 72 %.
 - **During:** Nubi thinks with his whole face. On "who" his eyes get big. Tori looks at Pado, Pado at Nubi. At 37.0 all eyes go **right**, along the stream.
-- **How:** the three heads are about 10 studs wide together, so a real basket is too small. Build it as a separate picture: only the rim ring in front of the lens, friends 6 to 7 studs away, ground hidden.
+- **How (VP):** not from inside. That would need a separate build, and a wide lens bends the faces. Shot 21 has just shown that the basket is empty. Nubi in the middle stands a little nearer than the other two; their ears and spikes may overlap, the faces may not.
 - **Join:** three noses to the right.
 
 ## Shot 23 · 37.3 to 39.0 · line 16, "Mellow!" (37.4)
@@ -364,7 +367,7 @@ Sizes in studs. A friend is 4.5 to 4.9 high, a foot about 0.9 to 1.2 long. "Seen
 | **Orange slice** | 1, 17, 20, 24, 28 | 0.95 across, 0.22 thick | one round slice | rind, white ring, eight juicy segments | "orange" | - | " |
 | **Banana** | 1, 20, 24, 28 | 1.7 long | whole, in its skin | plump curve, two brown tips | "banana" | - | " |
 | **Strawberry top** | 26 | 0.55 | one | five green points and a tiny red rest | "strawberry" or "the green bit" | - | no |
-| **Basket** | 1, 3, 4, 8, 13, 14, 17, 21, 22 | 2.6 x 2.0 x 1.7 | open, shut, empty (fruit is one group switched off), rim ring for 22 | honey-brown willow in wide, fat strands, sage-green cloth edge, **two side loops to pull, no high handle**. Flat lid, hinge on the left. Fruit heaped over the rim | "basket", open "a basket with fruit" | yellow basket with a round lid, red and white check, honey pot | yes |
+| **Basket** | 1, 3, 4, 8, 13, 14, 17, 21, 22 | 2.6 x 2.0 x 1.7 | open, shut, empty (fruit is one group switched off) | honey-brown willow in wide, fat strands, sage-green cloth edge, **two side loops to pull, no high handle**. Flat lid, hinge on the left. Fruit heaped over the rim | "basket", open "a basket with fruit" | yellow basket with a round lid, red and white check, honey pot | yes |
 | **Blanket** | 1, 3 to 7, 9, 16, 24 to 28 | 6 x 4.4 | arch in the air, half down, flat; bundle in the arms (2.6 x 1.8 x 1.6); bundle on the floor is the same | plain peach, a slightly deeper stitched edge, soft folds | "blanket" | check, stripes | bundle yes |
 | **Porch** | 5, 6, 7, 9 to 12, 14, 15, 16, 19, 20, 24 to 28 | floor 12 x 8.6, roof edge 6.6 high | one | plain warm boards, two round posts, a simple shingle roof in the house's cream and honey | "little house", "roof" | paper flowers or birds, clocks, trolley, mushroom or leaf as shelter | no, but the house keeps it |
 | **Dry box for rain** | same | the porch plus 0.5 | - | rain and rings switched off inside | it is dry there | - | yes, for any roof |
@@ -386,10 +389,10 @@ All at 180x320, without caption, shown to someone who does not know the film. **
 |---|---|---|---|
 | **1** | **Strawberry on its leaf on the stream:** one still of 10, one of 20 at the end, real colours and rain. First because 15 shots need it | within 1 s "water" and "strawberry"; nobody says road, mud or dirty; asked "would you eat it?" yes; the fruit is clear of the water by 0.1 | deeper blue with a white edge of light; camera lower so that sky shows in it; then only the bend and the pool are water close up, and a pale shining ribbon in the wide pictures |
 | **2** | **Porch:** stills of 6, 24 at the end, and 28, with rain | no streak and no ring under the roof, rain clearly in front of it; four faces 4 % apart and above 72 %; "how many plates?" gets "four" | banana off the blanket; plates 1.2 times larger; rain only in front of the roof (one layer near the camera) in all porch pictures |
-| **3** | **Heavy basket:** three stills of 8 (12.7, 13.1, 13.9), then the moving 1.6 s in grey | "it's too heavy" from the stills alone; he looks playful; in motion the leaf is noticed | basket 1.2 times larger and the fruit showing under a lid that will not close; then shot 8 takes 0.3 s from shot 7 |
+| **3** | **Heavy basket:** three stills of 8 (12.7, 13.3, 13.9), then the moving 1.6 s in grey | "it's too heavy" from the stills alone; he looks playful; in motion the leaf is noticed | basket 1.2 times larger and the fruit showing under a lid that will not close; then shot 8 takes 0.3 s from shot 7 |
 | **4** | **Blanket, first second:** frames 0, 4, 8, 12 and the moving 0.8 s | "blanket" and "picnic"; the basket with fruit is seen in frame 0; no corner goes through a friend; no jump between the shapes | **one try only.** Then the script's other opening: Tori and Nubi set the big open basket down in front of the camera at 0.3 s, the blanket already lies there |
 
-Along with these, in simple blocks and captions in: 1, 3, 4, 14, 22, 23, 25. For 22 the fallback is a low front view over the basket's rim.
+Along with these, in simple blocks and captions in: 1, 3, 4, 14, 22, 23, 25.
 
 The copyright team looks once at basket, blanket, leaf boat and porch when they are finished, and at the thumbnail. **Thumbnail:** strawberry on its leaf, big, Tori's amazed face behind it (near shot 12).
 
@@ -467,11 +470,12 @@ Voices and tests 1 and 3 decide the most. Nothing waits for the blanket.
 | Check | Result |
 |---|---|
 | Every line placed | all 20. Lines 3, 4, 8, 10, 11, 15 and 20 run across a cut, each at a pause or on a word named above |
+| Calm | 28 cuts in 50.7 s, 1.8 s each (film 6: 25 in 51). **If the grey film feels busy, join 18 into 17**: she lifts her head and calls in the same picture. Then 21 into 22 |
 | Time | the 28 lengths add up to 50.7 s. Longest 2.8 (28) and 2.7 (20), shortest 0.8 (16, 21). Nothing over 3 s |
 | Things named in the words are seen | picnic 1, nose 2, roof 5 and 6 (named at 3, pointed at), basket 3, 4, 8, blanket 7, strawberry and boat 10, 11, heavy 8 then 13, rain 3 to 28, boats and home 20, food gone 21, plates 24, "one" 26 |
 | Looks fit the map | to the porch = right: 3, 13, 14, 18, 22, 23. To the picnic spot = left: 12, 15, 19. Tori looks right in 9 and 10 on purpose: the leaf comes behind her back |
 | Same side from shot to shot | Tori left, Nubi middle, Pado right in 22, 23, 24 and again in 28, with Mellow left of Tori from 24 on. On the porch Mellow is always left and Tori right of him, from 10 to the end. Between 25 and 27 she walks round to the back of the blanket, unseen during 26 |
-| Cameras | from above 4, 12, 17, 21; from behind 14, 24; from inside 22; from the house side 13, 18, 23; feet 16; along the water 10, 20; real moves 20, 23, 24, 28. 25, 26 and 27 are three quiet faces in a row, on purpose, and differ in size and side |
+| Cameras | from above 4, 12, 17, 21; from behind 14, 24; over the rim 22; from the house side 13, 18, 23; feet 16; along the water 10, 20; real moves 20, 23, 24, 28. 25, 26 and 27 are three quiet faces in a row, on purpose, and differ in size and side |
 | Seen without sound | rain 2, 3; forgotten basket 6, 8; idea 8; answer 10, 13, 14; Tori's turn 15, 16; everything gone 21; surprise 24 |
 | Avoid list | no umbrella, sail, bridge, race, check pattern, rainbow, sun, coat or boots |
 
@@ -483,7 +487,7 @@ Voices and tests 1 and 3 decide the most. Nothing waits for the blanket.
 | 4 | the three run out on the **right** | the house is on the right in the whole film |
 | 9 | from above at 28 degrees, not straight down | straight down we would see the back of her head |
 | 12 | we see Tori's face, not Mellow over her shoulder | the speaker's mouth is visible; small, dry Mellow is seen in 14 and 20 |
-| 15 | first one short look into the empty basket | from inside one cannot see that it is empty |
+| 15 | first one short look into the empty basket, then the faces over its rim | from inside one cannot see that it is empty, and it costs a separate build |
 | 20 | in two pictures, Tori near, then all four | no shot over 3 s |
 
 **Not checked:** no picture, no sound. Water and cloth have never been drawn by us. Head places are calculated for standing figures, leaning and running move them.
