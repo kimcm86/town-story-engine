@@ -17,10 +17,16 @@ Rebuild with `python bounce/tools/build_sfx_lib.py <kenney_extract_dir> <bigsoun
     `f5_blow_tali_hh_a/b`, `f5_blow_pipo_in`, `f5_blow_pipo_puff`, `f5_blow_touch`, `f5_breath_trunk`. "Home": `f5_home_settle` (bells and a soft cushion).
   - The cloud: `f5_eep`, `f5_mm_ask`, `f5_mmm_home`, `f5_sniff_a/b`, `f5_pop_eyes`, `f5_rain`, `f5_drop`, `f5_fall`, `f5_bump`, `f5_bump_small`. Wind: `f5_breeze`.
   - Exception: `f5_giggle_pipo` and `f5_hm_bomi` (switched off, not heard) are the friends' own voices (Qwen3-TTS, Apache 2.0; takes in
-    `bounce/clips/little_cloud/takes/snd`; rights check still to do).
+    `bounce/clips/little_cloud/takes/snd`). Rights cleared 2026-12-29; still switched off in the final film.
   - Film 5 also uses `bird_0..3` (CC0, page read 2026-12-29, listed on branch rock). The tune is our own (`tune()` in the same file).
 - `f5_*`, second set (film 5, 2027-01-01): made by us in `phone_sounds()` of `bounce/clips/little_cloud/sound.py`, sine tones and noise from numbers only. No
   recording, no outside sound, nothing downloaded.
   - The cloud lands: `f5_plop` (on Pipo), `f5_plop_hat` (on Bomi), `f5_plop_small`. It climbs or falls: `f5_climb_a`, `f5_climb_home`, `f5_down`, `f5_down_quick`, `f5_sink`.
   - A hop or a bounce: `f5_spring`, `f5_spring_small`, `f5_spring_big`. Air: `f5_bomi_long`, `f5_petal`, `f5_wings`. The rainbow: `f5_glitter`. The cloud squeaks as it jumps: `f5_eep_high`.
   - No longer used in the film: `f5_bump`, `f5_fall`, `f5_eep`, `f5_blow_bomi_a/b/c`.
+  - Rights of both `f5_*` sets, `f5_home_settle` included: CLEARED 2027-01-02 (copyright team). `sound.py` read; all 48 files and `music.flac` rebuilt from it at
+    2f8e25c, byte for byte the same. The tune's notes are unchanged since its clearance of 2026-12-29.
+- Film 5's final also uses `step_grass`, `cloth`, `hit_soft_light` (Kenney, CC0, cleared 2026-12-26) and `bird_0..3` (CC0, cleared 2026-12-29). Nothing else from outside.
+- Film 5, narrator, `bounce/clips/little_cloud/takes/nar/07_up_it_goes.wav` and `21_up_it_goes_home.wav` (2212129): recorded as our narrator (Kokoro af_heart, Apache 2.0),
+  no outside recording known. Cleared 2027-01-02. "home" is the cleared old recording, sample for sample. The text and speed used for "Up it goes" are not
+  written down anywhere, and the copyright team could not make the same file again: the sound team should add them here.
