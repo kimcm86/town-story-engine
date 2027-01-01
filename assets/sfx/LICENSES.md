@@ -24,11 +24,13 @@ Rebuild with `python bounce/tools/build_sfx_lib.py <kenney_extract_dir> <bigsoun
   - The cloud lands: `f5_plop` (on Pipo), `f5_plop_hat` (on Bomi), `f5_plop_small`. It climbs or falls: `f5_climb_a`, `f5_climb_home`, `f5_down`, `f5_down_quick`, `f5_sink`.
   - A hop or a bounce: `f5_spring`, `f5_spring_small`, `f5_spring_big`. Air: `f5_bomi_long`, `f5_petal`, `f5_wings`. The rainbow: `f5_glitter`. The cloud squeaks as it jumps: `f5_eep_high`.
   - No longer used in the film: `f5_bump`, `f5_fall`, `f5_eep`, `f5_blow_bomi_a/b/c`.
-- `f6_*` (film 6, 2027-01-01), **not checked yet** (rights) and not heard by the CEO yet: made in `bounce/clips/sparkly_footprints/sound.py`. Nothing was downloaded.
+- `f6_*` (film 6, 2027-01-01), **rights CLEAR 2027-01-01** (copyright team, `studio/reviews/copyright-2027-01-01-sparkly-blocks.md` part 4 on the main line), not heard by the CEO yet: made in `bounce/clips/sparkly_footprints/sound.py`. Nothing was downloaded.
   - Worked out from numbers, all ours: every bell (`f6_bell_*`), `f6_ting_*`, `f6_star_*`, glitter (`f6_glitter_*`, `f6_trickle_*`, `f6_bag_shakes`), `f6_shimmer`, `f6_leaves_*`,
     `f6_glide`, `f6_away`, the powder in `f6_snow_*`. The tune `audio/music.flac` ("First Snow", a slow waltz in G) is ours too: `tune()` in the same file.
   - Snow steps, stomp, landing (`f6_snow_*`) and wing beats (`f6_flap_*`, `f6_wings_open`) contain sounds made by earshot 1.0.0 (MIT, Leon Lin, https://github.com/Leonxlnx/earshot,
-    installed with the CEO's yes of 2026-12-25): designs `step/snow` and `whoosh/cloth`, which are pure synthesis and not in its list of learned recordings. Raw files:
+    installed with the CEO's yes of 2026-12-25). `step/snow` is pure synthesis. `whoosh/cloth` is **learned from a recording**: "Flag #4", BigSoundBank (Joseph Sardin),
+    https://bigsoundbank.com/flag-4-s1790.html, CC0 1.0 as listed in earshot's CREDITS.md (corrected by the copyright team 2027-01-01, still free to use). earshot's README: what it
+    renders belongs to whoever rendered it, commercial use too, no credit needed. Its code is not in our repository, so no copy of its MIT notice is needed here. Raw files:
     `bounce/clips/sparkly_footprints/sfx_src/`. Made with `earshot make --sound step/snow --mono --n 4` and `--size 0.5 --seed 11` (big), `--size -0.5 --seed 21` (small), `--seed 6` (mid);
     `earshot make --sound whoosh/cloth --n 2 --seed 3 --mono`. Its `step/powder`, `step/leaves` and `wings/flap` are NOT used: they are modelled on BigSoundBank recordings.
   - Under the snow steps `step_carpet_*`, in the wing beats `cloth_1`, `cloth_2` of this library (Kenney, CC0). Also heard in film 6: `f5_pop_eyes` (ours, film 5).
