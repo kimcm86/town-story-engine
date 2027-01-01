@@ -21,6 +21,10 @@ CC0가 아닌 것(CC-BY, 비상업, 출처 불명)은 쓰지 않는다. 저작�
 | bounce/clips/little_cloud/audio/music.flac (little_cloud 가지, 11612f9, 6b83dcd에서 소리 크기만 바뀜) | 우리가 만듦: 같은 `sound.py`의 새 곡(라장조, 100 bpm), 악기는 `kids_tune.py` | 우리 것. 바깥 음원 없음 | 2026-12-29 | 소리팀 | 통과 2026-12-29: 악보를 알려진 곡 51개와 비교, 겹치는 긴 가락 없음. 소리로 하는 검색은 안 함 |
 | bounce/clips/little_cloud/takes/warm/*.wav (little_cloud 가지, 9db7e91, 5편 따뜻한 대사 8줄) | 우리가 만듦: `studio/audio/tools/lc_warm.py`. Qwen3-TTS + 확정 목소리 pipo, tali, miso | Apache 2.0 도구 (아래 목소리 표), 바깥 녹음 없음 | 2026-12-29 | 소리팀 | 통과 2026-12-29: 위 5편 대사와 같은 방법. 실제 사람과 닮았는지는 확인 못 함 |
 | bounce/clips/walking_rock/takes/warm/*.wav (little_cloud 가지, fcc3c42, 4편 따뜻한 대사 5줄) | 우리가 만듦: 같은 `lc_warm.py`. Qwen3-TTS + 확정 목소리 sori13, pado10 | Apache 2.0 도구 (아래 목소리 표), 바깥 녹음 없음 | 2026-12-29 | 소리팀 | 통과 2026-12-29: 위와 같음 |
+<<<<<<< HEAD
+=======
+| bounce/clips/walking_rock/takes/f4, mix, mixp/*.wav (rock 가지, e13725c, 4편 친구 대사) | 우리가 만듦: studio/audio/tools/act.py, act_d.py, mix.py, mix_p.py. Qwen3-TTS + 확정 목소리 sori13, pado10, duru | Apache 2.0 도구 (아래 목소리 표), 바깥 녹음 없음 | 2026-12-28 | 소리팀 | 통과 2026-12-31: 5편 대사와 같은 방법. 실제 사람과 닮았는지는 확인 못 함 |
+>>>>>>> claude/edge-tts-proxy
 
 목소리 (CC0 아님, 따로 승인): Kokoro-82M, https://huggingface.co/hexgrad/Kokoro-82M , Apache 2.0, 목소리 af_heart, 대표님 결정 2026-12-24.
 

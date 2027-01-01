@@ -53,6 +53,8 @@ Friends walk **beside** the trail, never on it. They leave small snow puffs but 
 
 **Ears and ear tufts do not act.** They only swing along with the body. Surprise and disappointment come from the head, the shoulders and the eyelids.
 
+**Mood in every shot** (CEO, 2026-12-29): we make animation for toddlers, and no friend ever looks or sounds annoyed. May a 3-year-old copy this face? No sneering, no sulking, no cold stare, no sigh.
+
 **Mouths** open only for the speaker's words, a gasp or the laughs named. Eyes stay open.
 
 # 2. The shots
@@ -68,7 +70,7 @@ Friends walk **beside** the trail, never on it. They leave small snow puffs but 
 ## Shot 2 · 3.5 to 5.0 s · line 3 · **scenic wide 1**
 - **Camera:** front, az -20, chest height. Picture 16, Tavi 0.36. Slow push in.
 - **Where:** Tavi near, in the middle. Moko and Lolo small in the wood on the left, coming nearer. Snow trees, blue shadows, the lit trail between them.
-- **During:** he waves with one arm, away from his face. Moko stomps, straight toward him. Lolo drifts along gazing up **at the tree tops**. It is a quiet hint: she always looks up.
+- **During:** he waves with one arm, away from his face, beaming: he can't wait to share it. Moko stomps, straight toward him. Lolo drifts along gazing up **at the tree tops**. It is a quiet hint: she always looks up.
 - **Listening:** Moko speeds up on his name.
 - **Contact:** a snow puff at each of Moko's steps.
 - **Join:** Moko keeps coming and fills the next shot.
@@ -88,7 +90,7 @@ Friends walk **beside** the trail, never on it. They leave small snow puffs but 
 
 ## Shot 5 · 8.7 to 9.7 s · line 5, "no toes."
 - **Camera:** front, az -10, Lolo 0.42, all her gills in the picture. Picture 12. Still.
-- **During:** she looks from her foot to us, utterly serious. One slow blink after the last word.
+- **During:** she looks from her foot to us, eyebrows up, full of wonder, as if she sees her own foot for the first time. A small smile after the last word.
 - **Listening:** Moko behind her in the gap at the right looks at his own toes.
 - **Join:** she looks at Tavi.
 
@@ -119,13 +121,13 @@ Friends walk **beside** the trail, never on it. They leave small snow puffs but 
 ## Shot 9 · 14.5 to 16.6 s · line 8
 - **Camera:** front, az -15, Moko 0.38. Picture 13. Still.
 - **Where:** Moko in front, right of the middle. Lolo behind on the left, half hidden, her face clear.
-- **During:** Moko looks at the print, at the foot, at Tavi. He holds the giggle in, cheeks round. It comes out on "foot".
+- **During:** Moko looks at the print, at the foot, at Tavi. He leans a little closer and tells him like a secret, with a friendly closed smile. He does not laugh.
 - **Listening:** Lolo nods slowly, one time.
 - **Join:** both look at Tavi.
 
 ## Shot 10 · 16.6 to 18.3 s · line 9
 - **Camera:** front, az 10, Tavi 0.46. Picture 12. Still.
-- **During:** he lifts his foot and looks at the shining sole. "Oh." His shoulders and eyelids drop. Then head up, chest out, "This way!", he turns on his heel and marches off to the right, far too sure.
+- **During:** he lifts his foot and looks at the shining sole. "Oh." A small, sheepish laugh at himself, shoulders up. **Only then** Moko and Lolo laugh with him, off screen. Head up, chest out, "This way!", he turns on his heel and marches off to the right, cheerful and brave.
 - **Contact:** a last sprinkle from his sole.
 - **Join:** he leaves on the right. It is one quick laugh and never comes back.
 
@@ -148,7 +150,7 @@ Friends walk **beside** the trail, never on it. They leave small snow puffs but 
 - **Camera:** from below, up the tree, az 35, the sun at **our** back. Picture 7 on the feet, sliding up to 13 on Wobi (0.36).
 - **Where:** a strong **side branch just below the tree top**, sticking out to the left. Blue sky behind.
 - **Before:** for **0.6 s only two orange feet with three toes**, dangling. A toe wiggles.
-- **During:** Wobi leans over the edge. He spreads his wings to hide the whole tree, crooked, one higher than the other, eyelids wide, the bag swinging on its strap.
+- **During:** Wobi leans over the edge. He spreads his wings to hide the whole tree, crooked, one higher than the other, the bag swinging on its strap. Bashful, eyes wide, half laughing. He never scolds.
 - **Never:** in the middle of the top, wings even, a round light behind him, or the tree top lit. He must not look like an angel on a Christmas tree.
 - **Contact:** the branch nods. A lump of snow and a few sparkles fall, not onto his face.
 - **Join:** a happy shout from below makes him look down.
@@ -165,13 +167,13 @@ Friends walk **beside** the trail, never on it. They leave small snow puffs but 
 ## Shot 15 · 26.6 to 28.9 s · line 14
 - **Camera:** front, az 20. Picture 13, Wobi 0.36, Moko 0.38. Slow push toward the bag.
 - **Where:** Wobi left, Moko right and half a step behind. The bag hangs between them, its hole at 60% height.
-- **During:** Moko points on "hole", giggling. A thin line of sparkles runs from the bag onto Wobi's **three-toed feet**, and they begin to shine.
+- **During:** Moko points on "hole", bright and glad to have found it. He does not laugh. A thin line of sparkles runs from the bag onto Wobi's **three-toed feet**, and they begin to shine.
 - **Listening:** Wobi looks at Moko, at the bag, at his feet.
 - **Join:** he lifts the bag by its strap toward his face.
 
 ## Shot 16 · 28.9 to 30.6 s · line 15
 - **Camera:** very close, straight on. Picture 3.5. Still.
-- **During:** soft yellow cloth fills the picture. The hole is in the middle. **0.5 s of nothing, then one huge golden eye.** It blinks, looks left, looks right. "Ah. That's why." comes from behind the bag.
+- **During:** soft yellow cloth fills the picture. The hole is in the middle. **0.5 s of nothing, then one huge golden eye.** It blinks, looks left, looks right, and opens wide on a happy "Ah!". "That's why." comes from behind the bag with a smile.
 - **Contact:** two or three sparkles trickle past the eye, not over it.
 - **Join:** the bag sinks out of the picture.
 
@@ -179,13 +181,13 @@ Friends walk **beside** the trail, never on it. They leave small snow puffs but 
 - **Camera:** front, az -20, Wobi 0.46. Picture 10. Very slow push in.
 - **Where:** Wobi in front of the big teal tree, never the lilac hills. Behind him only the lowest branch glitters.
 - **During:** he looks at the tree on "tree", at his feet on "surprise". Head low, shoulders and eyelids down, wings hanging.
-- **After:** a sigh. Hold 0.4 s.
+- **After:** a small, soft "oh...". Hold 0.4 s.
 - **Contact:** the empty bag settles against his side.
 - **Join:** the next picture answers his look.
 
 ## Shot 18 · 33.5 to 35.4 s · line 17
 - **Camera:** over Wobi's shoulder, az 25, Lolo 0.40. Picture 12. **Completely still.**
-- **During:** Lolo, perfectly calm, the sparkle still on her nose. Only her mouth moves. After the line the sparkle goes "ting" and drops off.
+- **During:** Lolo with big, wide eyes and a kind face, the sparkle still on her nose. She means it and wants to cheer him up. Only her head tips a little toward him on "very". After the line the sparkle goes "ting" and drops off.
 - **Listening:** we see the side of Wobi's face at the left edge. A blink, his head comes up, a small smile, "hoo!".
 - **Join:** Tavi leans in from the right.
 
@@ -238,7 +240,7 @@ Friends walk **beside** the trail, never on it. They leave small snow puffs but 
 - **Camera:** front, az 0. Starts on Wobi 0.34 (picture 14), pulls back to all four, 0.24 (picture 20, feet at 80%), and stops at 49.8 s.
 - **Where:** they stand **in front of** the glowing tree. Wobi and Tavi in front, Lolo behind on the left, Moko behind on the right, all faces apart. The near petals shine on the snow before them. The tree top is in the picture, with nobody on it.
 - **During:** Wobi says it to his friends, not to us, wings a little open. On "prettier" the others look at him.
-- **After:** one happy sigh. Tavi looks down at last, sees the petal, and his mouth makes a small "oh". One last print lights up: "ting". Hold 0.8 s.
+- **After:** one happy "ahh!" together. Tavi looks down at last, sees the petal, and his mouth makes a small "oh". One last print lights up: "ting". Hold 0.8 s.
 - **End:** no ring round the tree, no holding hands, no song.
 
 # 3. Checks
