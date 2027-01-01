@@ -43,3 +43,16 @@ Sources (search summaries only, pages not opened): https://bluesclues.fandom.com
 | **Flower, evening** (24) | **CLEAR** | Same open petals and plain stem as before | No leaves or heart shapes |
 
 Could not check: movement, and the same limits as in part 1.
+
+---
+
+# Part 3: voices (2027-01-01, commit 54b29ee on the film 6 branch)
+
+**CLEAR. Nothing to change.** Read `sf_act.py`, `sf_narrator.py`, `sf_sounds.py`, the 23 script lines and the three licence rows.
+
+- **Descriptions:** only age, accent, mood and manner ("quick British rascal boy, Cockney accent", "little old British professor"). No real person, character, film or show is named or imitated. Same for the 11 wordless sounds.
+- **Voices:** tavi, moko, lolo and wobi are the same files as the cleared ones on the main line (checksums match). The narrator is Kokoro af_heart, already approved. The tools load no outside recording.
+- **Words:** everyday lines, script cleared on 2026-12-29.
+- **Licence rows:** `studio/assets/licenses.md` was not edited here. The three rows exist only on the film 6 branch, and their new text went to the coordinator.
+
+Could not check: sound cannot be heard here, so a chance likeness to a real person's voice is not ruled out.
