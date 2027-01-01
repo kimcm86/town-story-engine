@@ -1,4 +1,42 @@
-# Film 6, "The Sparkly Footprints": first picture tests
+# Film 6, "The Sparkly Footprints": picture tests
+
+## Round two (2027-01-01), after the vice-president's and the copyright team's reviews
+Sheets: `tests/7-round2-prints.jpg`, `tests/8-round2-tree-bag-evening.jpg`. Everything below "Round one" is the older state and is kept for its measurements.
+**Waiting for: a stranger's answer on the prints, and the copyright team on the print colour, bag and tree. The finished prints have not been started.**
+
+### Prints
+One sole with three toes grown onto it, pressed 0.085 deep into the snow. The hollow is the snow's own shade turned soft violet (no blue), its far wall dark, a few crumbs round it. Gold is light lying in the bottom, strongest in the middle, no line round the edge. Same material for all four friends.
+
+| Pass line | Measured |
+|---|---|
+| 1: nearest print at least 22 % of the width | 22.3 % |
+| 1: toes countable at 180x320, both eyes whole | yes by my eye, in the 2.1 s picture; **his forehead and brows are cut by the top edge, so the whole face does not fit at this closeness** |
+| 1: shadow not on the nearest print | clear of it |
+| 4: no gold with the foot down | none |
+| 4: dent at least 1.25 times the print | 1.5 times |
+| 4: no mouth, nose or eye in the picture | none |
+| 4: both above 72 % | print 70 %, the soft edge of the dent 74 % |
+| 6: nearest print at least 18 % | 18.2 %, its toes end at 73.5 % |
+| 6: faces 4 % from the edge and each other | Moko 4, Lolo 3; gaps 3 and 8 |
+| 6: no Moko toe | hidden by a low heap of snow |
+| 4: three toes, "too big", "footprint" first, "curious" for Tavi | **needs a stranger** |
+
+- My worry: a round heel with three toes toward us can still be read as a small animal (turtle). Three shapes are kept in `SOLES` (`SOLE=a|b|c`, c is used). b has the toes apart: the clearest paw, but that is the shape the copyright team warned about in blue.
+- The dents are there from the first frame. The times of the three lights are not built yet: these are stills.
+- The wood's sun now stands beside the camera (`SUN`), only for the shots looking back along the trail.
+
+### Tree, bag, evening
+- **Tree:** 23 uneven heaps, limbs forking from the trunk, the branch grows out of the trunk and ends in leaves. 44 lights thrown over the crown, none on the top. From above the branch still shows in 24; it can be hidden (`branch=False`).
+- **Bag:** yellow cloth, gathered neck with a cord, folds, one round hole low in front, no letter or badge. Turned round in 13, so the hole does not show. Inside Wobi: 0 in 13, 14, 26 and the 14 flying frames measured; 0.03 (0.3 % of it) at rest after landing.
+- **Evening:** peach-pink snow, lilac shadows, fresher teal, lights with a soft halo that warm the snow. Faces in 26: Wobi 60, Lolo 75, Tavi 53, Moko 66 (before: 59, 71, 52, 64). Lolo is still pink on pink, the weakest outline of the four.
+- 26: every face at least 4 % from the edge; gaps 3, 4 and 2 % (wanted: 4).
+
+### Not done yet from the review
+Petals at even quarter turns and their glow (24), faces in 14 away from the edge (Moko is at 1 %), wider wings in the glide, Tavi's brows in 11, feet planted in every first frame, storyboard text changes, `sfx_phone.py`.
+
+---
+
+# Round one
 
 Block pictures only. No finished tree and no finished bag exists. Sheets are in `tests/`. Red ticks on a sheet = the 72 % line.
 
@@ -75,7 +113,7 @@ Blocks of 13 (one side branch, wings uneven, nothing round behind him), 23 (sepa
 
 ## For whoever builds the film
 - New files: `bounce/core/sparkly.py`, `sparkly_feet.json`, `bounce/render/setlib/sparkly_snow.py/.json`, `bounce/scenes/sparkly_layout.py`, `bounce/tools/sparkly_sheet.py`, `studio/know-how/props-tools/sparkly/`. No existing file was changed.
-- Run from the repo root: `OUT=<dir> LOCK=<lock> studio/know-how/props-tools/sparkly/go.sh <group> 360x640 12`, then `SPARK=<group> python3 bounce/tools/sparkly_sheet.py <dir>/<group> sheet.jpg`. Groups: prints1, prints4, flower, blocks, glide, evening. Always set `SPARK`.
+- Run from the repo root: `OUT=<dir> LOCK=<lock> studio/know-how/props-tools/sparkly/go.sh <group> 360x640 12`, then `SPARK=<group> python3 bounce/tools/sparkly_sheet.py <dir>/<group> sheet.jpg`. Groups: prints1, prints4, six, flower, blocks, glide, day, evening. Always set `SPARK`.
 - `feet.py`, `slice.py` and `mkfeet.py` are the record of how the soles were measured. They were moved here after use and not run again from this folder.
 - Prints are real cuts in the snow, fixed per render. The film needs separate grounds before and after the petals appear (shot 20 on).
 - The flower build reports 36 crossing print edges. Nothing shows in the picture.

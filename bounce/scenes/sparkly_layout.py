@@ -21,14 +21,22 @@ FPS = 24
 CROWN = dict(mid=9.3, up=3.7, down=3.5, r=3.5)                    # the block tree: 13 high, 7 wide
 BRANCH = ((1.6, 0.2, 10.6), (5.3, 0.9, 10.9))                    # one side branch just below the top, to screen left at az 0
 SEAT = (4.3, 0.75)                                              # where Wobi sits on it
-RINGS = ((6.7, 9), (8.6, 12), (10.6, 10), (12.3, 5))
+BRANCH_LINE = ((0.0, 0.0, 8.3, 0.42), (1.3, 0.2, 9.9, 0.36), (3.0, 0.5, 10.75, 0.30), (4.3, 0.75, 10.84, 0.25), (5.2, 0.9, 10.95, 0.19), (6.0, 1.0, 11.3, 0.12))     # x, y, z, radius
+N_LIGHTS, TREE_LIGHT = 44, 90.0
+# Wobi's print: one sole and three toes grown onto it (middle x, y, half width, half length, turn), inside his real foot 0.598 x 0.845
+SOLES = dict(a=(((-0.005, -0.112, 0.206, 0.311, -3), (0.005, 0.262, 0.092, 0.158, 0), (-0.190, 0.185, 0.090, 0.155, 22), (0.196, 0.185, 0.090, 0.155, -22)), 0.045, 0.15),
+             b=(((0.0, -0.120, 0.212, 0.302, -2), (0.004, 0.318, 0.094, 0.104, 0), (-0.196, 0.262, 0.088, 0.104, 14), (0.202, 0.262, 0.088, 0.104, -14)), 0.020, 0.30),
+             c=(((0.0, -0.115, 0.214, 0.307, -2), (0.004, 0.290, 0.094, 0.132, 0), (-0.190, 0.222, 0.089, 0.134, 20), (0.196, 0.222, 0.089, 0.134, -20)), 0.034, 0.26))
+SOLE, SOLE_SOFT, SOLE_TAPER = SOLES[os.environ.get("SOLE", "c")]
+CURIOUS = {"R": (0.20, -18), "L": (0.08, -14)}                     # Tavi's brows: one up
 BAG = dict(hip=(0.74, 0.50, 1.25), shoulder=(-0.62, -0.05, 2.34), off=0.34)      # in front of the wing, which hangs out to 1.39
 # half a face without ears, and with ears / gills (studs, film size, the look's 1.07 head); height of chin and of the face's top
 FACE = dict(wobi=(1.42, 2.02, 2.45, 4.85), moko=(1.41, 1.50, 2.30, 4.90), lolo=(1.40, 2.82, 2.35, 4.95), tavi=(1.50, 1.88, 2.75, 5.10))
 EVE = dict(exposure=-0.1,
            sky=[(0.0, "#ffe3d2"), (0.06, "#ffcbd0"), (0.25, "#f7aecb"), (1.0, "#c79be0")], clouds=[(0.5, "#ffd9dd"), (0.75, "#fff0ea")],
-           sun=dict(energy=2.1, elev=30.0, az=-38.0, color="#ffd3bd", angle=5.0, filter=4.0), fill=dict(energy=0.45, elev=26.0, az=50.0, color="#ffe6ee", angle=40.0),
-           ambient=dict(color="#f2d3ea", strength=0.62), haze=dict(color="#ffd6df", start=55.0, scale=170.0, max=0.38))
+           sun=dict(energy=2.35, elev=30.0, az=-38.0, color="#ffd2ae", angle=5.0, filter=4.0), fill=dict(energy=0.45, elev=26.0, az=50.0, color="#ffe6ee", angle=40.0),
+           ambient=dict(color="#e6d2f6", strength=0.64), haze=dict(color="#ffd9d8", start=60.0, scale=190.0, max=0.30),
+           cam_rim=dict(energy=4.2, color="#ffc58a"), bloom=0.22, bloom_threshold=0.95, toon=dict(set_sat=1.0, set_val=1.0))
 
 
 def size_of(n):
@@ -38,15 +46,23 @@ def size_of(n):
 
 TR = SP.trail()
 PRINTS = dict(prints1=dict(trail=TR[5:8]), flower=dict(trail=TR, petals=SP.petals()), evening=dict(petals=SP.petals())).get(GROUP, dict(trail=TR))
+if GROUP == "prints4":
+    TR[8]["dent"] = True                                          # the print Moko steps on
+WOODS = GROUP in ("prints1", "prints4", "six")                     # looking back along the trail: the sun stands over the camera's right shoulder
+SUN = 178.0 if WOODS else -38.0
+SKY = 113.6 + 205.0                                              # in the wood's shade the light comes from the open sky at the trail's far end: a hollow's far wall is dark
 OWN = SP._put("tavi", 0, 0, 0, 1, True)
 P9 = TR[8]                                                       # the print they try
 SHOTS = {
-    "prints1": [dict(shot="1 " + tag, word="", org=(TR[7]["x"], TR[7]["y"]), az=113.6, el=el, fov=30, hp=hp, feet=feet, mid=mid, who=who, tree=False)
-                for tag, el, hp, feet, mid, who in (("as written", 25, 7.0, 0.60, 0.35, {}), ("42 down", 42, 5.4, 0.64, 0.25, {}),
-                                                    ("42 down, Tavi", 42, 5.4, 0.64, 0.25, dict(tavi=(-1.75, -2.5, 14, {"torso.pitch": 38, "head.nod": -4}, "wide"))),
-                                                    ("35 down, Tavi", 35, 7.0, 0.66, 0.0, dict(tavi=(-1.75, -2.5, 18, {"torso.pitch": 34, "head.nod": 0}, "wide"))))],
-    "prints4": [dict(shot="4" + tag, word=word, org=(P9["x"], P9["y"]), az=113.6, el=el, fov=20, hp=hp, feet=0.60, mid=mid, who=who, tree=False)
-                for tag, word, el, hp, mid, who in (("a", "big", 42, 3.6, 0.0, dict(moko="on")), ("b", "", 42, 3.6, 0.0, {}), ("c", "toes", 42, 3.6, -0.40, dict(lolo="beside")))],
+    "prints1": [dict(shot=tag, word="", org=(TR[7]["x"], TR[7]["y"]), az=113.6, el=35, fov=30, hp=4.58, feet=0.70, mid=-0.42, who=who, tree=False, lit=lit, brows=CURIOUS)
+                for tag, lit, who in (("1 gold off (first frame)", 0.0, {}), ("1 third bell", 1.0, dict(tavi=(-3.15, -1.5, 58, {"torso.pitch": 52, "head.nod": -8}, "wide"))),
+                                      ("1 at 2.1 s", 1.0, dict(tavi=(-0.86, -3.2, 14, {"torso.pitch": 50, "head.nod": -14, "head.tilt": 9}, "wide"))))]
+    + [dict(shot="one print", word="", org=(TR[7]["x"], TR[7]["y"]), az=113.6, el=42, fov=20, hp=2.6, feet=0.50, mid=0.0, who={}, tree=False, lit=1.0)],
+    "prints4": [dict(shot="4 " + tag, word=word, org=(P9["x"], P9["y"]), az=113.6, el=35, fov=20, hp=hp, feet=0.60, mid=mid, who=who, tree=False, lit=1.0, dent=dent)
+                for tag, word, hp, mid, who, dent in (("foot down", "big", 2.7, 0.1, dict(moko="on"), "flat"), ("foot up", "", 2.7, 0.0, {}, "dent"), ("Lolo", "toes", 3.1, -0.30, dict(lolo="beside"), "dent"))],
+    "six": [dict(shot="6", word="toes", org=(TR[11]["x"], TR[11]["y"]), az=108, el=19, fov=56, hp=5.72, feet=0.695, mid=-0.25, tree=False, lit=1.0, brows=CURIOUS,
+                 heaps=((-4.5, -14.6, 1.9, 0.9, 0.75),),
+                 who=dict(tavi=(-0.4, -11.5, 0, {"torso.pitch": 24, "head.nod": 4}, "talk"), moko=(-4.3, -16.0, 12, {"head.nod": 6}, "wide"), lolo=(3.85, -16.0, -12, {"head.nod": 6}, "happy")))],
     "flower": [dict(shot="24" + tag, word="flower", org=(3.2 * math.cos(math.radians(SP.STEM)), 3.2 * math.sin(math.radians(SP.STEM))), az=SP.STEM - 90.0, el=89.9, fov=30, hp=42.0, tz=0.0, wood=wood,
                      lights=(0, 1, 2, 3), lit=1.0, who=who)
                for tag, wood, who in (("", False, {}), (" friends", False, {n: (*(9.3 * v for v in (sx * math.sin(math.radians(45)), sy * math.cos(math.radians(45)) - 3.2 / 9.3)), 0, {"head.nod": -24}, "happy")
@@ -68,10 +84,16 @@ SHOTS = {
                       moko=(4.75, -2.2, -14, {}, "happy"))),
         dict(shot="13", word="look", org=(4.3, 0.75), az=35, el=-24, fov=30, hp=13.0, tz=12.3, mid=-0.4, bag=True,
              who=dict(wobi=(0.0, 0.45, 6, {"torso.pitch": 24, "head.nod": 12, "head.tilt": 6, "larm.raise": 88, "larm.elbow": 30, "larm.twist": -90, "rarm.raise": 52, "lleg.swing": 34, "rleg.swing": 16, "root.ground": 0.0}, "wide", 10.35)))],
+    "day": [
+        dict(shot="14", word="you", org=(0.0, 0.0), az=-5, el=4, fov=30, hp=25.5, feet=0.77, mid=-2.1, bag=True, who={}),
+        dict(shot="bag, day", word="", org=(-3.0, 9.0), az=0, el=6, fov=30, hp=6.2, feet=0.90, mid=-0.3, bag=True,
+             who=dict(wobi=(0, 0, -18, {"larm.raise": 40, "rarm.raise": 30}, "happy")))],
     "evening": [
         dict(shot="26", word="prettier", org=(0.0, 9.0), az=0, el=6, fov=30, hp=23.0, feet=0.80, mid=-0.12, bag=True, lights=(0, 1, 2, 3), lit=1.0,
-             who=dict(wobi=(-4.5, 1.0, 12, {"larm.raise": 30, "rarm.raise": 30}, "talk"), lolo=(-1.6, -2.4, -4, {"head.turn": 14}, "happy"), tavi=(1.45, 1.0, -8, {"head.turn": 18}, "happy"),
-                      moko=(4.75, -2.2, -10, {"head.turn": 18}, "happy"))),
+             who=dict(wobi=(-4.8, -1.0, 12, {"larm.raise": 30, "rarm.raise": 30}, "talk"), lolo=(-1.85, -6.4, -4, {"head.turn": 14}, "happy"), tavi=(1.6, -1.6, -8, {"head.turn": 18}, "happy"),
+                      moko=(5.2, -6.0, -10, {"head.turn": 18}, "happy"))),
+        dict(shot="bag, evening", word="", org=(-3.0, 9.0), az=0, el=6, fov=30, hp=6.2, feet=0.90, mid=-0.3, bag=True, lights=(0, 1, 2, 3), lit=1.0,
+             who=dict(wobi=(0, 0, -18, {"larm.raise": 40, "rarm.raise": 30}, "happy"))),
         dict(shot="23", word="here", org=(0.0, 0.0), az=0, el=2, fov=30, hp=22.0, feet=0.77, mid=0.0, lights=(0, 1, 2, 3), lit=0.8,
              who=dict(moko=(3.5, 4.5, 170, {"head.nod": -30}, "happy"), lolo=(0.1, 4.0, 180, {"head.nod": -30}, "happy"), tavi=(-3.4, 4.5, 190, {"head.nod": -30}, "happy")))],
 }
@@ -116,6 +138,7 @@ def _bag_swing():
     return out
 
 
+SHOTS["day"] = [dict(SHOTS["blocks"][3])] + SHOTS["day"][1:] + [dict(SHOTS["blocks"][5], bagturn=180.0)]
 if GROUP == "glide":
     _SW = _bag_swing()
     SHOTS["glide"] = [dict(SHOTS["blocks"][3], shot="14", swing=lambda t: _SW[max(0, min(len(_SW) - 1, int(t * 240)))])]
@@ -134,8 +157,8 @@ def people(sh):
     out = {}
     for n, w in sh["who"].items():
         if w == "on":
-            x, y, yaw = foot_spot(n, P9, P9["left"], ds=0.02, dd=0.11)
-            out[n] = (x, y, yaw, {}, "happy", 0.0)
+            x, y, yaw = foot_spot(n, P9, P9["left"], ds=0.0, dd=0.05)
+            out[n] = (x, y, yaw, {"head.nod": -34}, "happy", -0.035)
         elif w == "beside":
             x, y, yaw = foot_spot(n, P9, P9["left"], ds=0.80 if P9["left"] else -0.80, dd=-0.02)
             out[n] = (x, y, yaw, {}, "happy", 0.0)
@@ -267,6 +290,8 @@ def build():
     S.look = EVE if EVENING else {}
     S.dof = -1.0
     S.abs0 = 12.0
+    if WOODS:
+        S.sun_az = SUN
     for n in ("tavi", "moko", "lolo", "wobi"):
         if not any(n in sh["who"] for sh in LIST):
             continue
@@ -279,7 +304,7 @@ def build():
             x, y, yaw, joints, face, z = P[n]
             k = {c: 1.0 if c == "root.ground" else 0.0 for c in CH}
             k.update({"root.x": x, "root.y": y, "root.z": z, "root.yaw": yaw}, **joints)
-            if k["root.ground"] and sh["shot"] != "4a":
+            if k["root.ground"] and sh["shot"] != "4 foot down":
                 lift = 0.0
                 for c in ("lleg.swing", "rleg.swing"):                    # a bow turns the legs too: turned back, so the soles stay flat
                     k[c] += k["torso.pitch"]

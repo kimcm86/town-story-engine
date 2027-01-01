@@ -30,13 +30,18 @@ sys.path[:0] = [os.path.join(B_, "core"), os.path.join(B_, "scenes")]
 import sparkly as SP  # noqa: E402
 import sparkly_layout as L  # noqa: E402
 
-RIM, DEEP = 0.05, 0.05                 # the raised rim round a print, the depth of its bottom (studs)
+RIM, DEEP = 0.05, 0.085                # how far the cut reaches round a small (petal) print; the depth of a hollow (studs)
+SOFT = L.SOLE_SOFT                           # how softly the toes grow onto the sole
+RIM_BIG = 0.15                         # the same round a print of the trail: room for the pushed-up snow
+DENT = (0.47, 0.61, 0.062)             # the wide soft dent Moko's foot leaves round the print: half width, half length, depth
 R_IN = 25.0                            # the fine snow with the hollows; outside it one big flat ring
 WOOD = [(16.5, -4.0, 1.0), (20.5, -1.5, 0.95), (25.0, 1.5, 1.1), (30.0, 4.0, 1.0), (17.0, -11.0, 1.15), (23.5, -7.0, 1.2),
         (29.5, -3.5, 1.1), (35.5, 1.0, 1.15), (27.5, 21.5, 1.0), (34.0, 16.0, 1.1)]
 SHADE = ((26.0, 11.6), (2.5, 1.35))    # the line the wood's shade lies along
-COL = dict(snow="#BFD2E8", shade="#8DAEDD", deep="#1E3C93", gold="#FFC545", teal="#8FC4C0", cap="#D3E1F1", bark="#C8946A",
-           bag="#F6DE8C", strap="#E8C46A", dot="#FFE9D2")
+COL = dict(snow="#BFD2E8", shade="#8DAEDD", deep="#8580C6", wall="#5F58A8", lip="#E3EBFC", gold="#FFC24A", teal="#8FC4C0", cap="#D3E1F1", bark="#C8946A",
+           bag="#F8E08A", strap="#E3BE62", dot="#FFE9D2")
+if L.EVENING:                          # peach-pink where the sun reaches, a fresher tree
+    COL.update(snow="#F5E0D9", teal="#6FCFC4", cap="#FCEAE6", bark="#CF8E66")
 
 
 def _base():
@@ -143,37 +148,59 @@ def _snow_mat(name, day):
 
 
 def _print_mat(name, day):
-    """a print: the snow outside, a gold line at the edge, deep blue inside, gold dust at the bottom; light = object colour"""
-    m = mat(name, COL["snow"], 0.9, spec=0.1)
+    """a footprint pressed into snow: the hollow is the snow's own shade turned violet, its wall near the sun in shadow, a
+    bright lip on the far side; light lies in the bottom (object colour = how much), strongest in the middle, never a line"""
+    m = mat(name, COL["snow"], 0.9, spec=0.05)
     nt, ma, step, mix = _nodes(m)
     b = nt.nodes["Principled BSDF"]
-    at = nt.nodes.new("ShaderNodeAttribute")
-    at.attribute_name = "sd"                                  # signed distance to the outline, + outside
-    sd = at.outputs["Fac"]
+
+    def attr(n):
+        at = nt.nodes.new("ShaderNodeAttribute")
+        at.attribute_name = n
+        return at.outputs["Fac"]
+    sd, dn = attr("sd"), attr("dn")                           # signed distance to the sole's edge (+ outside); 1 in the wide dent
     info = nt.nodes.new("ShaderNodeObjectInfo")
     sc = nt.nodes.new("ShaderNodeSeparateColor")
     nt.links.new(info.outputs["Color"], sc.inputs[0])
     lit = sc.outputs[0]
-    inside = step(sd, 0.008, -0.012)
-    k = ma("MULTIPLY", lit, lit)
-    # the gold line: from just outside the edge to 0.05 inside by day; at full light it runs all over the bottom
-    low = ma("SUBTRACT", -0.016, ma("MULTIPLY", step(lit, 0.6, 1.0), 0.45))
-    line = ma("MULTIPLY", step(sd, 0.030, 0.016), step(sd, ma("SUBTRACT", low, 0.014), low))
-    nz = nt.nodes.new("ShaderNodeTexNoise")                   # the dust
-    nz.inputs["Scale"].default_value, nz.inputs["Detail"].default_value = 26.0, 0.0
+    geo = nt.nodes.new("ShaderNodeNewGeometry")
+    dot = nt.nodes.new("ShaderNodeVectorMath")
+    dot.operation = "DOT_PRODUCT"
+    a = math.radians(L.SKY)
+    nt.links.new(geo.outputs["Normal"], dot.inputs[0])
+    dot.inputs[1].default_value = (-math.sin(a), math.cos(a), 0.0)
+    side = dot.outputs["Value"]                               # + the slope looks at the sun, - away from it
+    hollow = step(sd, 0.005, -0.05)
+    hs = nt.nodes.new("ShaderNodeHueSaturation")              # the same step the film look gives the snow beside it
+    hs.inputs["Saturation"].default_value, hs.inputs["Value"].default_value = (0.88, 0.97) if day else (1.0, 1.0)
+    nt.links.new(_snow_colour(m, day), hs.inputs["Color"])
+    col = mix(ma("MULTIPLY", dn, 0.42), hs.outputs[0], hexcol(COL["deep"]))
+    col = mix(ma("MULTIPLY", hollow, 0.92), col, hexcol(COL["deep"]))
+    deep_ = ma("ADD", 0.35, ma("MULTIPLY", hollow, 0.65))
+    col = mix(ma("MULTIPLY", step(side, -0.06, -0.60), ma("MULTIPLY", deep_, 0.90)), col, hexcol(COL["wall"]))
+    col = mix(ma("MULTIPLY", step(side, 0.06, 0.60), ma("MULTIPLY", deep_, 0.60)), col, hexcol(COL["lip"]))
     tc = nt.nodes.new("ShaderNodeTexCoord")
-    nt.links.new(tc.outputs["Object"], nz.inputs["Vector"])
-    dust = ma("MULTIPLY", step(nz.outputs[0], 0.72, 0.78), step(sd, -0.09, -0.14))
-    gold = ma("MULTIPLY", ma("MAXIMUM", line, ma("MULTIPLY", dust, 0.8)), step(lit, 0.0, 0.25))
-    col = mix(inside, _snow_colour(m, day), hexcol(COL["deep"]))
-    col = mix(gold, col, hexcol(COL["gold"]))
+
+    def noise(scale):
+        nz = nt.nodes.new("ShaderNodeTexNoise")
+        nz.inputs["Scale"].default_value, nz.inputs["Detail"].default_value = scale, 0.0
+        nt.links.new(tc.outputs["Object"], nz.inputs["Vector"])
+        return nz.outputs[0]
+    pool = ma("MULTIPLY", ma("ADD", ma("MULTIPLY", step(sd, -0.004, -0.055), 0.66), ma("MULTIPLY", step(sd, -0.05, -0.20), 0.34)), ma("ADD", 0.55, ma("MULTIPLY", noise(6.0), 0.75)), clamp=True)
+    glow = ma("MULTIPLY", pool, step(lit, 0.0, 0.7))
+    glint = ma("MULTIPLY", ma("MULTIPLY", step(noise(24.0), 0.73, 0.78), step(sd, -0.04, -0.08)), step(lit, 0.1, 0.5))
+    col = mix(ma("MULTIPLY", glow, 0.80), col, hexcol(COL["gold"]))
     nt.links.new(col, b.inputs["Base Color"])
-    b.inputs["Emission Color"].default_value = (1, 1, 1, 1)
-    warm = ma("MULTIPLY", step(sd, 0.10, 0.0), ma("MULTIPLY", k, 0.10))         # a breath of gold on the rim
-    em = mix(gold, mix(inside, mix(warm, (0, 0, 0, 1), hexcol(COL["gold"])), tuple(0.22 * v for v in hexcol(COL["deep"])[:3]) + (1,)), hexcol(COL["gold"]))
-    nt.links.new(em, b.inputs["Emission Color"])
-    nt.links.new(ma("ADD", ma("MULTIPLY", gold, ma("MULTIPLY", lit, 0.75)), ma("SUBTRACT", 1.0, gold)), b.inputs["Emission Strength"])
-    m["toon"] = "3d"                                          # toonlib leaves it alone: the gold keeps its strength
+    warm = ma("MULTIPLY", step(sd, 0.12, -0.02), ma("MULTIPLY", lit, 0.07))           # a breath of warmth on the walls and the rim
+    power = ma("ADD", ma("MULTIPLY", glow, ma("ADD", 0.16, ma("MULTIPLY", lit, 0.34))), warm)
+    nt.links.new(mix(glint, hexcol(COL["gold"]), hexcol("#FFF6D8")), b.inputs["Emission Color"])
+    if L.EVENING:                                            # the friends' own prints, seen small and low: lit up to the edge
+        flat = ma("MULTIPLY", step(sd, 0.012, -0.03), step(lit, 0.2, 0.8))
+        col = mix(ma("MULTIPLY", flat, 0.9), col, hexcol(COL["gold"]))
+        nt.links.new(col, b.inputs["Base Color"])
+        power = ma("ADD", power, ma("MULTIPLY", flat, 0.38))
+    nt.links.new(ma("ADD", power, ma("MULTIPLY", glint, 0.9)), b.inputs["Emission Strength"])
+    m["toon"] = "3d"                                          # toonlib leaves it alone: the light keeps its strength
     return m
 
 
@@ -189,43 +216,95 @@ def _sd(P, Q):
     return np.where(c.sum(1) % 2 == 1, -d, d)
 
 
-def _height(sd):
-    sm = lambda a, b: (lambda t: t * t * (3 - 2 * t))(np.clip((sd - a) / (b - a), 0, 1))      # noqa: E731
-    bowl = -DEEP * (1 - sm(-0.035, 0.0))
-    rim = 0.012 * np.clip(1 - np.abs(sd - 0.03) / 0.04, 0, 1)
-    return bowl + rim
+def _sm(a, b, x):
+    t = np.clip((x - a) / (b - a), 0, 1)
+    return t * t * (3 - 2 * t)
+
+
+def _wobble(P, seed):
+    """-1..1, slow and uneven, so that no edge is a clean line"""
+    r = np.random.default_rng(seed)
+    return sum(np.sin(P @ r.normal(0, f, 2) + r.uniform(0, 6.28)) for f in (6, 9, 13, 18)) / 4
+
+
+def sole(who, P, scale, left):
+    """signed distance to a friend's sole. Wobi's: ONE sole, longer than wide, with three toes grown onto it"""
+    mir = np.array((-1, 1) if left else (1, 1))
+    if "parts" not in SP.FEET[who]:
+        return _sd(P, np.array(SP.FEET[who]["outline"]) * scale * mir)
+    q, out = P * mir / scale, None
+    for k, part in enumerate(L.SOLE):
+        t = np.linspace(0, 2 * np.pi, 72, endpoint=False)
+        cx, cy, a, b, rot = part
+        c, s_ = math.cos(math.radians(rot)), math.sin(math.radians(rot))
+        x, y = a * np.cos(t), b * np.sin(t)
+        x = x * (1 + (L.SOLE_TAPER if k == 0 else 0.06) * np.sin(t))       # the heel is narrower than the ball of the foot
+        d = _sd(q, np.c_[cx + x * c - y * s_, cy + x * s_ + y * c])
+        if out is None:
+            out = d
+        else:
+            h = np.clip(0.5 + 0.5 * (out - d) / SOFT, 0, 1)
+            out = out * (1 - h) + d * h - SOFT * h * (1 - h)
+    return out * scale
 
 
 class Shape:
-    """one foot: the bowl mesh and the loop that is cut out of the snow"""
-    N = 180
+    """one foot: the bowl mesh and the loop that is cut out of the snow. big = a print of the trail (room for its rim);
+    dent = None, or room for Moko's wide dent ("room"), or the dent itself ("dent")"""
+    N = 240
 
-    def __init__(self, who, left, scale):
-        loops = [np.array(o) * scale * ((-1, 1) if left else (1, 1)) for o in SP.FEET[who].get("parts") or [SP.FEET[who]["outline"]]]
-        whole = np.array(SP.FEET[who]["outline"]) * scale * ((-1, 1) if left else (1, 1))
+    def __init__(self, who, left, scale, dent=None):
+        big = scale > 1.0
+        rim = RIM_BIG if big else RIM
+
+        def far(P):
+            d = sole(who, P, scale, left)
+            if dent:
+                d = np.minimum(d, (np.hypot(P[:, 0] / DENT[0], P[:, 1] / DENT[1]) - 1) * DENT[0])
+            return d
         th = np.linspace(0, 2 * np.pi, self.N, endpoint=False)
         D = np.c_[np.cos(th), np.sin(th)]
-        lo, hi = np.zeros(self.N), np.full(self.N, 1.2)           # the loop: RIM outside the outline
+        lo, hi = np.zeros(self.N), np.full(self.N, 1.3)           # the loop: rim outside the outline
         for _ in range(24):
             mid = (lo + hi) / 2
-            out = _sd(D * mid[:, None], whole) > RIM
+            out = far(D * mid[:, None]) > rim
             lo, hi = np.where(out, lo, mid), np.where(out, mid, hi)
+        k = np.ones(9) / 9                                        # no corner between the toes
+        lo = np.convolve(np.r_[lo[-4:], lo, lo[:4]], k, "valid")
         self.loop = D * lo[:, None]
-        f = np.r_[np.linspace(0.08, 0.5, 6), np.linspace(0.53, 1.0, 40)]
+        f = np.r_[np.linspace(0.06, 0.4, 7), np.linspace(0.42, 1.0, 54 if big else 36)]
         V = [(0.0, 0.0)] + [tuple(p) for r in f for p in self.loop * r]
         F = [(0, 1 + i, 1 + (i + 1) % self.N) for i in range(self.N)]
         for k in range(len(f) - 1):
             a, b = 1 + k * self.N, 1 + (k + 1) * self.N
             F += [(a + i, b + i, b + (i + 1) % self.N, a + (i + 1) % self.N) for i in range(self.N)]
         V = np.array(V)
-        sd = np.min([_sd(V, q) for q in loops], 0)               # the toes may be pads of their own
-        z = _height(sd)
+        sd = sole(who, V, scale, left)
+        seed = 5 if left else 11
+        w = _wobble(V, seed)
+        z = -(DEEP if big else 0.035) * (1 - _sm(-0.060, 0.006, sd)) + 0.005 * w * (sd < 0)
+        dn = np.zeros(len(V))
+        if big and dent not in ("dent", "flat"):                                 # snow pushed up round the foot: small and uneven
+            z += (0.011 + 0.015 * w) * np.exp(-((sd - 0.045 - 0.02 * w) / 0.050) ** 2)
+        if dent == "flat":                                         # while the big foot stands in it nothing of the print shows
+            z, sd = 0.0 * z, 0.0 * sd + 1.0
+        if dent in ("dent", "flat"):                                         # pressed flat and wide by a bigger foot, its own soft rim outside
+            e = (np.hypot(V[:, 0] / DENT[0], V[:, 1] / DENT[1]) - 1) * DENT[0]
+            dn = 1 - _sm(-0.16, 0.01, e + 0.012 * w)
+            z = z - DENT[2] * dn + (0.007 + 0.012 * w) * np.exp(-((e - 0.045 - 0.02 * w) / 0.045) ** 2)
+        edge = np.repeat(np.r_[0, f], [1] + [self.N] * len(f))
+        z = z * (1 - _sm(0.90, 1.0, edge))
         z[-self.N:] = 0.0
         self.me = bpy.data.meshes.new("print_%s_%s" % (who, "l" if left else "r"))
         self.me.from_pydata([(x, y, h) for (x, y), h in zip(V, z)], [], F)
-        a = self.me.attributes.new("sd", "FLOAT", "POINT")
-        a.data.foreach_set("value", sd.astype(np.float32))
+        for n, val in (("sd", sd), ("dn", dn)):
+            a = self.me.attributes.new(n, "FLOAT", "POINT")
+            a.data.foreach_set("value", val.astype(np.float32))
         self.me.polygons.foreach_set("use_smooth", [True] * len(self.me.polygons))
+
+
+def _key(p):
+    return (p["who"], p["left"], p["scale"], "room" if p.get("dent") else None)
 
 
 def _snow(prints, shapes, m):
@@ -237,7 +316,7 @@ def _snow(prints, shapes, m):
     for p in prints:
         a = math.radians(p["yaw"])
         R = np.array([[math.cos(a), -math.sin(a)], [math.sin(a), math.cos(a)]])
-        q = shapes[(p["who"], p["left"], p["scale"])].loop @ R.T + (p["x"], p["y"])
+        q = shapes[_key(p)].loop @ R.T + (p["x"], p["y"])
         loops.append(q)
         k = len(pts)
         pts += [Vector(v) for v in q]
@@ -246,7 +325,7 @@ def _snow(prints, shapes, m):
     for i in range(-25, 26):
         for j in range(-25, 26):
             x, y = i * 1.0 + 0.013 * (j % 7), j * 1.0 + 0.011 * (i % 5)
-            if math.hypot(x, y) < R_IN - 0.5 and (len(cen) == 0 or np.hypot(*(cen - (x, y)).T).min() > 0.85):
+            if math.hypot(x, y) < R_IN - 0.5 and (len(cen) == 0 or np.hypot(*(cen - (x, y)).T).min() > 0.95):
                 pts.append(Vector((x, y)))
     V, _, F, ov, _, _ = delaunay_2d_cdt(pts, edges, [], 0, 1e-5)
     if len(V) != len(pts):
@@ -255,7 +334,7 @@ def _snow(prints, shapes, m):
     C = np.array([V[list(f)].mean(0) for f in F])
     keep = np.ones(len(F), bool)
     for q in loops:
-        near = np.where(np.hypot(*(C - q.mean(0)).T) < 0.9)[0]
+        near = np.where(np.hypot(*(C - q.mean(0)).T) < 1.1)[0]
         keep[near[_sd(C[near], q) < 0]] = False
     F = [f for f, k in zip(F, keep) if k]
     me = bpy.data.meshes.new("snow_ground_fine")
@@ -284,62 +363,210 @@ def _tree(B, x, y, s, lf, cap, trunk, k):
     B.add((x, y, 0.0), (1.7 * s, 1.7 * s, 0.5 * s), cap, segs=14, rings=8)
 
 
-def crown(z):
-    """half the width of the big tree's crown at a height (the block: an egg, 13 high, 7 wide)"""
-    u = (z - L.CROWN["mid"]) / L.CROWN["up" if z > L.CROWN["mid"] else "down"]
-    return L.CROWN["r"] * math.sqrt(max(0.0, 1 - u * u))
-
-
 def _big_tree(mod, m):
-    """BLOCK: round crown, trunk, one branch; nothing finished"""
-    B = mod.Blobs("sp_tree")
-    B.taper((0, 0, -0.1), [(0.0, 1.35), (0.35, 1.1), (0.9, 0.9), (1.7, 0.78), (3.0, 0.7), (6.5, 0.6)], m["bark"])
-    C = L.CROWN
-    B.add((0, 0, C["mid"]), (C["r"] * 0.93, C["r"] * 0.93, C["up"]), m["teal"], segs=40, rings=20)
-    B.add((0, 0, C["mid"]), (C["r"] * 0.93, C["r"] * 0.93, C["down"]), m["teal"], segs=40, rings=20)
-    for k in range(6):
-        a = 2 * math.pi * k / 6 + 0.35
-        B.add((math.cos(a) * C["r"] * 0.52, math.sin(a) * C["r"] * 0.52, C["mid"] - 0.7), (1.68, 1.68, 1.6), m["teal"], segs=24, rings=12)
-    B.add((0, 0, C["mid"] + C["up"] * 0.36), (C["r"] * 0.80, C["r"] * 0.80, C["up"] * 0.68), m["cap"], segs=40, rings=20)
-    B.add((0, 0, 0.0), (2.1, 2.1, 0.5), m["cap"], segs=20, rings=8)
-    obs = B.build()
-    B = mod.Blobs("sp_branch")
-    (x0, y0, z0), (x1, y1, z1) = L.BRANCH
-    B.bar((x0, y0, z0), (x1, y1, z1), 0.26, m["bark"], segs=12)
-    B.add((x1, y1, z1), (0.3, 0.3, 0.3), m["bark"], segs=12, rings=8)
-    obs += B.build()
-    # lights: four rings, white and peach by turns; the top is several separate dots, never one
-    rings = []
-    me = bpy.data.meshes.new("sp_dot")
+    """the big round tree: a crown of many uneven leafy heaps with snow on the upper ones, limbs that fork from the trunk, and
+    one side branch that grows out of it; lights scattered over the crown, none on the top"""
+    from mathutils.bvhtree import BVHTree
+    C, rr = L.CROWN, random.Random(61)
+    T = mod.Blobs("sp_tree")
+    T.taper((0, 0, -0.1), [(0.0, 1.45), (0.3, 1.12), (0.9, 0.9), (1.8, 0.78), (3.2, 0.72), (5.2, 0.74), (7.5, 0.5)], m["bark"])
+    for a, q in ((0.5, 0.42), (2.5, 0.36), (3.9, 0.40), (5.5, 0.34)):      # roots
+        T.bar((0.7 * math.cos(a), 0.7 * math.sin(a), 0.55), (1.75 * math.cos(a), 1.75 * math.sin(a), 0.0), q, m["bark"], segs=12)
+    obs = T.build()
+
+    def limb(pts, name="sp_tree_limb"):
+        cu = bpy.data.curves.new(name, "CURVE")
+        cu.dimensions, cu.bevel_depth, cu.bevel_resolution, cu.resolution_u = "3D", 1.0, 5, 10
+        sp = cu.splines.new("NURBS")
+        sp.points.add(len(pts) - 1)
+        sp.order_u, sp.use_endpoint_u = 3, True
+        for p, (x, y, z, r) in zip(sp.points, pts):
+            p.co, p.radius = (x, y, z, 1.0), r
+        cu.use_fill_caps = True
+        cu.materials.append(m["bark"])
+        ob = bpy.data.objects.new(name, cu)
+        bpy.context.scene.collection.objects.link(ob)
+        obs.append(ob)
+        return ob
+    limb([(0, 0, 3.2, 0.5), (0.7, 0.3, 4.6, 0.42), (1.5, 0.6, 6.0, 0.34), (2.0, 0.8, 7.2, 0.28)])
+    limb([(0, 0, 3.9, 0.45), (-0.6, 0.3, 5.0, 0.38), (-1.5, 0.5, 6.1, 0.30), (-2.0, 0.6, 7.2, 0.24)])
+    heaps = []                                                     # centre, radius
+    lf = mod.Blobs("sp_tree_leaf")
+    lf.add((0, 0, C["mid"] - 0.1), (C["r"] * 0.78, C["r"] * 0.78, C["up"] * 0.80), m["teal"], segs=40, rings=20)
+    n = 23
+    for k in range(n):
+        uz = 1 - 2 * (k + 0.5) / n
+        a = k * 2.39996 + rr.uniform(-0.35, 0.35)
+        h = math.sqrt(1 - uz * uz)
+        r = rr.uniform(1.15, 2.05) * (0.85 if uz > 0.75 else 1.0)
+        out = rr.uniform(0.92, 1.04)
+        hz = C["up"] if uz > 0 else C["down"]
+        c = ((C["r"] * out - r) * h * math.cos(a), (C["r"] * out - r) * h * math.sin(a), C["mid"] + (hz * out - r) * uz)
+        heaps.append((c, r, uz))
+        lf.add(c, (r, r, r * 0.93), m["teal"], segs=28, rings=14)
+        if uz > 0.12:
+            lf.add((c[0], c[1], c[2] + 0.30 * r), (r * 0.90, r * 0.90, r * 0.70), m["cap"], segs=28, rings=14)
+    lf.add((0.2, -0.1, C["mid"] + C["up"] * 0.42), (2.3, 2.2, 1.95), m["cap"], segs=36, rings=18)
+    lf.add((0, 0, 0.0), (2.3, 2.1, 0.42), m["cap"], segs=24, rings=8)
+    leaf = lf.build()
+    obs += leaf
+    # the side branch: out of the trunk, up through the crown, thinner toward its end, with a twig, leaves and snow
+    bra = [limb(L.BRANCH_LINE, "sp_branch"), limb([(3.2, 0.5, 10.55, 0.15), (3.7, 0.2, 11.2, 0.11), (3.9, 0.0, 11.75, 0.07)], "sp_branch")]
+    tu = mod.Blobs("sp_branch")
+    for (x, y, z), r in (((5.95, 1.0, 11.35), 0.56), ((6.35, 0.85, 11.0), 0.40), ((5.6, 0.75, 11.5), 0.36), ((3.95, -0.05, 11.95), 0.46), ((3.65, 0.1, 11.8), 0.34), ((4.2, -0.2, 11.7), 0.32)):
+        tu.add((x, y, z), (r, r, r * 0.9), m["teal"], segs=18, rings=10)
+        tu.add((x, y, z + 0.3 * r), (r * 0.88, r * 0.88, r * 0.68), m["cap"], segs=18, rings=10)
+    bra += tu.build()
+    for o in bra:
+        if o not in obs:
+            obs.append(o)
+    # lights: thrown over the crown, apart from each other, no rows; the rings of the bells go upward by height
+    bvh = []
+    for o in leaf:
+        o.data.calc_loop_triangles()
+        bvh.append(BVHTree.FromPolygons([tuple(v.co) for v in o.data.vertices], [tuple(t.vertices) for t in o.data.loop_triangles]))
+
+    def skin(a, z):
+        d = Vector((-math.cos(a), -math.sin(a), 0))
+        o = Vector((0, 0, z)) - d * 9
+        hit = [h for h in (b.ray_cast(o, d) for b in bvh) if h[0] is not None]
+        if not hit:
+            return None
+        h = min(hit, key=lambda q: q[3])
+        return h[0], (h[1] if h[1].dot(d) < 0 else -h[1])
+    pts = []
+    while len(pts) < L.N_LIGHTS:
+        best = None
+        for _ in range(7):
+            h = skin(rr.uniform(0, 6.283), C["mid"] + rr.uniform(-0.80 * C["down"], 0.66 * C["up"]))
+            if h is None or math.hypot(h[0].x, h[0].y) < 1.3:
+                continue
+            g = min([(h[0] - q[0]).length for q in pts] or [9.0])
+            if best is None or g > best[0]:
+                best = (g, h)
+        if best:
+            pts.append(best[1])
     import bmesh
-    bm = bmesh.new()
-    bmesh.ops.create_icosphere(bm, subdivisions=2, radius=0.17)
-    bm.to_mesh(me)
-    bm.free()
-    for q, (z, n) in enumerate(L.RINGS):
-        for k in range(n):
-            a = 2 * math.pi * (k + 0.5 * (q % 2)) / n
-            r = crown(z) * 0.99 + (0.1 if z < 10 else 0.0)
-            ob = bpy.data.objects.new("sp_dot_%d_%02d" % (q, k), me.copy())
-            ob.data.materials.append(m["dot_w"] if k % 2 else m["dot_p"])
-            ob.location = (r * math.cos(a), r * math.sin(a), z + 0.18 * math.sin(k * 2.4))
+
+    def ball(r, mt):
+        me = bpy.data.meshes.new("sp_dot")
+        bm = bmesh.new()
+        bmesh.ops.create_icosphere(bm, subdivisions=3, radius=r)
+        bm.to_mesh(me)
+        bm.free()
+        me.polygons.foreach_set("use_smooth", [True] * len(me.polygons))
+        me.materials.append(mt)
+        return me
+    core = [ball(0.15, m["dot_w"]), ball(0.15, m["dot_p"])]
+    halo = [ball(0.50, m["halo_w"]), ball(0.50, m["halo_p"])]
+    dots = []
+    order = sorted(range(len(pts)), key=lambda i: pts[i][0].z)
+    for rank, i in enumerate(order):
+        p, nr = pts[i]
+        for me, off in ((core[i % 2], 0.07), (halo[i % 2], 0.10)):
+            ob = bpy.data.objects.new("sp_dot_%02d" % i, me)
+            ob.location = p + nr * off
             bpy.context.scene.collection.objects.link(ob)
             ob.visible_shadow = False
-            rings.append((ob, q))
-    return obs, rings
+            dots.append((ob, 4 * rank // len(order)))
+    # what they throw on the snow round the trunk
+    for k in range(5):
+        a = 2 * math.pi * k / 5 + 0.4
+        la = bpy.data.lights.new("sp_tree_light", "POINT")
+        la.energy, la.color, la.shadow_soft_size, la.use_shadow = L.TREE_LIGHT, hexcol("#FFB877")[:3], 1.2, False
+        ob = bpy.data.objects.new("sp_tree_light", la)
+        ob.location = (3.3 * math.cos(a), 3.3 * math.sin(a), 3.4)
+        bpy.context.scene.collection.objects.link(ob)
+        dots.append((ob, 0))
+    return obs, dots, bra
 
 
-# ------------------------------------------------------------------ the bag (BLOCK)
+def _halo(name, colour, k):
+    """a soft ball of light round a lamp: clear at its edge"""
+    m = S.emit_mat(name, colour, 1.0, alpha=0.5)
+    nt = m.node_tree
+    lw = nt.nodes.new("ShaderNodeLayerWeight")
+    lw.inputs[0].default_value = 0.5
+    ma = nt.nodes.new("ShaderNodeMath")
+    ma.operation = "POWER"
+    inv = nt.nodes.new("ShaderNodeMath")
+    inv.operation = "SUBTRACT"
+    inv.inputs[0].default_value = 1.0
+    nt.links.new(lw.outputs["Facing"], inv.inputs[1])
+    nt.links.new(inv.outputs[0], ma.inputs[0])
+    ma.inputs[1].default_value = 2.6
+    mu = nt.nodes.new("ShaderNodeMath")
+    mu.operation = "MULTIPLY"
+    mu.inputs[1].default_value = k
+    nt.links.new(ma.outputs[0], mu.inputs[0])
+    mix = next(n for n in nt.nodes if n.type == "MIX_SHADER")
+    nt.links.new(mu.outputs[0], mix.inputs[0])
+    return m
+
+
+# ------------------------------------------------------------------ the bag
 class Bag:
-    """a soft yellow block at Wobi's side on a thin strap. It hangs from a point on the strap and swings by shot["swing"]
+    """a plain soft yellow cloth bag at Wobi's side on a thin strap: gathered at the neck, one round hole low down. It hangs from a point on the strap and swings by shot["swing"]
     (degrees: forward, sideways); the strap is a ring laid round his body, a little off it, the head left out."""
 
     def __init__(self, mod, m):
-        B = mod.Blobs("sp_bag")
-        B.add((0, 0, -0.42), (0.40, 0.25, 0.46), m["bag"], segs=24, rings=14)
-        B.add((0, 0.01, 0.0), (0.27, 0.17, 0.12), m["strap"], segs=18, rings=8)
-        B.add((0.05, 0.20, -0.62), (0.085, 0.06, 0.085), m["hole"], segs=14, rings=8)
-        self.obs = B.build()
+        # half width and height, from the sagging bottom to the ruffle above the cord
+        prof = [(0.0, -0.95), (0.13, -0.945), (0.26, -0.91), (0.37, -0.83), (0.43, -0.71), (0.435, -0.58), (0.39, -0.44), (0.31, -0.31), (0.225, -0.20),
+                (0.155, -0.12), (0.125, -0.07), (0.13, -0.03), (0.175, 0.03), (0.235, 0.10), (0.265, 0.155), (0.245, 0.165), (0.17, 0.09), (0.09, 0.0), (0.0, -0.04)]
+        u = np.linspace(0, len(prof) - 1, 73)
+        Q = np.array([prof[0]] + prof + [prof[-1]])
+        k_ = np.minimum(u.astype(int), len(prof) - 2)
+        w_ = (u - k_)[:, None]
+        c0, c1, c2, c3 = Q[k_], Q[k_ + 1], Q[k_ + 2], Q[k_ + 3]         # a smooth line through the points
+        pr, pz = (0.5 * (2 * c1 + (c2 - c0) * w_ + (2 * c0 - 5 * c1 + 4 * c2 - c3) * w_ ** 2 + (3 * c1 - c0 - 3 * c2 + c3) * w_ ** 3)).T
+        pr = np.maximum(pr, 0.0)
+        n = 96
+        ph = 2 * np.pi * np.arange(n) / n
+        fold = 0.55 * np.cos(9 * ph + 0.6 * np.sin(2 * ph)) + 0.45 * np.cos(5 * ph + 1.3 + 0.8 * np.sin(ph))
+        V, F = [], []
+        for r, z, q in zip(pr, pz, u):
+            amp = 0.16 * float(_sm(4.0, 9.0, np.array(q))) + 0.07 * float(_sm(10.5, 13.5, np.array(q))) + 0.012
+            rr = r * (1 + amp * fold)
+            sag = 0.03 * math.sin(3.1 * max(0.0, -z))                 # a full bag leans a little
+            V += [(a_ + sag, b_, z + 0.03 * f * (z > 0.05)) for a_, b_, f in zip(rr * np.cos(ph), rr * np.sin(ph) * 0.74, fold)]
+        for i in range(len(u) - 1):
+            F += [(i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j) for j in range(n)]
+
+        def obj(name, V, F, mt):
+            me = bpy.data.meshes.new(name)
+            me.from_pydata([tuple(map(float, v)) for v in V], [], F)
+            me.polygons.foreach_set("use_smooth", [True] * len(me.polygons))
+            me.materials.append(mt)
+            ob = bpy.data.objects.new(name, me)
+            bpy.context.scene.collection.objects.link(ob)
+            return ob
+
+        def ring(name, at, ex, ey, r, thick, mt, wob=0.0):
+            V, F = [], []
+            for i in range(48):
+                a_ = 2 * math.pi * i / 48
+                d = ex * math.cos(a_) + ey * math.sin(a_)
+                nn = ex.cross(ey)
+                for j in range(10):
+                    c_ = 2 * math.pi * j / 10
+                    V.append(at + d * (r + thick * math.cos(c_)) + nn * thick * math.sin(c_) + nn * wob * math.cos(2 * a_))
+            for i in range(48):
+                F += [(i * 10 + j, ((i + 1) % 48) * 10 + j, ((i + 1) % 48) * 10 + (j + 1) % 10, i * 10 + (j + 1) % 10) for j in range(10)]
+            return obj(name, V, F, mt)
+        self.obs = [obj("sp_bag", V, F, m["bag"])]
+        from mathutils.bvhtree import BVHTree
+        bv = BVHTree.FromPolygons(V, F)
+        o_ = Vector((0.06, 3.0, -0.78))
+        hit, nr, _, _ = bv.ray_cast(o_, Vector((0, -1, 0)))
+        nr = nr if nr.y > 0 else -nr
+        ex = Vector((1, 0, 0)).cross(nr).normalized()
+        ey = nr.cross(ex).normalized()
+        rh = 0.085
+        D = [hit + nr * 0.008] + [bv.find_nearest(hit + (ex * math.cos(t) + ey * math.sin(t)) * rh)[0] + nr * 0.010 for t in np.linspace(0, 2 * np.pi, 40, endpoint=False)]
+        self.hole = [obj("sp_bag_hole", D, [(0, 1 + i, 1 + (i + 1) % 40) for i in range(40)], m["hole"]),
+                     ring("sp_bag_hem", hit + nr * 0.006, ex, ey, rh + 0.008, 0.017, m["bag"])]
+        X, Y = Vector((1, 0, 0)), Vector((0, 0.74, 0))
+        self.obs += self.hole + [ring("sp_bag_cord", Vector((0, 0, -0.06)), X, Y, 0.135, 0.034, m["strap"]), ring("sp_bag_cord", Vector((0, 0, -0.10)), X, Y, 0.142, 0.030, m["strap"])]
         self.root = bpy.data.objects.new("sp_bag_root", None)
         bpy.context.scene.collection.objects.link(self.root)
         for o in self.obs:
@@ -387,6 +614,13 @@ class Bag:
         out = Vector((hang.x, hang.y, 0)).normalized()
         self.at = hang + out * L.BAG["off"]
         print("BAG hangs at", tuple(round(v, 2) for v in self.at))
+        h = self.ring.index(hang)                                 # the strap leaves the body there and runs through the bag's cord
+        n_ = len(self.ring)
+        for sg in (-1, 1):
+            far = self.ring[(h + 5 * sg) % n_]
+            for q in range(5):
+                w_ = 1 - q / 5
+                self.ring[(h + sg * q) % n_] = far.lerp(self.at + Vector((0, 0, 0.02)), w_)
         sp = self.cu.splines.new("POLY")
         sp.use_cyclic_u = True
         sp.points.add(len(self.ring) - 1)
@@ -394,7 +628,7 @@ class Bag:
             q.co = (*p, 1.0)
         self.ready = True
 
-    def place(self, rig, swing, size):
+    def place(self, rig, swing, size, turn=0.0):
         T = rig["joints"]["Torso"]
         rest = Matrix.Translation(-Vector(rig["data"]["pivots"]["Torso"]))
         M = T.matrix_world @ rest
@@ -402,7 +636,7 @@ class Bag:
         p = M @ self.at
         yaw = rig["root"].matrix_world.to_euler("XYZ").z
         # it hangs straight down by its own weight; the swing is added
-        self.root.matrix_world = Matrix.Translation(p) @ Matrix.Rotation(yaw, 4, "Z") @ Matrix.Rotation(math.radians(-swing[0]), 4, "X") @ Matrix.Rotation(math.radians(swing[1]), 4, "Y") @ Matrix.Scale(size, 4)
+        self.root.matrix_world = Matrix.Translation(p) @ Matrix.Rotation(yaw, 4, "Z") @ Matrix.Rotation(math.radians(-swing[0]), 4, "X") @ Matrix.Rotation(math.radians(swing[1]), 4, "Y") @ Matrix.Rotation(math.radians(turn), 4, "Z") @ Matrix.Scale(size, 4)
 
 
 # ------------------------------------------------------------------ build
@@ -428,47 +662,99 @@ def build(rng, lk):
     mod.build(rng, lk)
     mod.Blobs = plain
     m = dict(teal=mat("snow_leaf_teal2", COL["teal"], 0.8), cap=mat("snow_cap2", COL["cap"], 0.9), bark=mat("snow_bark2", COL["bark"], 0.8),
-             bag=mat("sp_bag", COL["bag"], 0.8), strap=mat("sp_strap", COL["strap"], 0.8), hole=mat("sp_hole", "#7A5A2C", 0.9),
-             dot_w=S.emit_mat("sp_dot_w", "#FFF6E8", 1.0), dot_p=S.emit_mat("sp_dot_p", "#FFC9A0", 1.0))
+             crumb=mat("snow_crumb", "#9DBBE6" if day else COL["cap"], 0.92), heap=mat("snow_heap", "#A9C3E6" if day else COL["cap"], 0.92), bag=mat("sp_bag", COL["bag"], 0.8), strap=mat("sp_strap", COL["strap"], 0.8), hole=mat("sp_hole", "#7A5A2C", 0.9),
+             dot_w=S.emit_mat("sp_dot_w", "#FFFBF0", 1.7), dot_p=S.emit_mat("sp_dot_p", "#FFD9B4", 1.5),
+             halo_w=_halo("sp_halo_w", "#FFF3D2", 0.62), halo_p=_halo("sp_halo_p", "#FFC48E", 0.62))
+    if not day:                                                # the far snow and the hills: warm where the sun reaches them
+        for q in bpy.data.materials:
+            bs = q.node_tree.nodes.get("Principled BSDF") if q.use_nodes and q.name.startswith("snow_") else None
+            if bs is None or q in m.values() or bs.inputs["Base Color"].is_linked:
+                continue
+            c = bs.inputs["Base Color"].default_value
+            if c[2] >= c[0] and min(c[:3]) > 0.35:
+                k = hexcol(COL["snow"])
+                bs.inputs["Base Color"].default_value = tuple(0.35 * a_ + 0.65 * b_ for a_, b_ in zip(c[:3], k[:3])) + (1,)
     W = plain("sp_wood")
     leaf = [mat("snow_leaf_w%d" % i, c, 0.8) for i, c in enumerate(("#9CCFC4", "#A9D8CB", "#8FC4C0"))]
     for k, (x, y, s) in enumerate(WOOD):
         _tree(W, x, y, s, leaf[k % 3], m["cap"], m["bark"], k)
     wood = W.build()
-    tree, dots = _big_tree(mod, m)
+    tree, dots, branch = _big_tree(mod, m)
 
     sets_ = L.PRINTS
     prints = [p for k in sets_ for p in sets_[k]]
     shapes = {}
     pm = _print_mat("print_gold", day)
     for p in prints:
-        key = (p["who"], p["left"], p["scale"])
+        key = _key(p)
         if key not in shapes:
             shapes[key] = Shape(*key)
             shapes[key].me.materials.append(pm)
+        if p.get("dent") and "dent" not in shapes:
+            for q in ("dent", "flat"):
+                shapes[q] = Shape(*key[:3], q)
+                shapes[q].me.materials.append(pm)
     _snow(prints, shapes, _snow_mat("snow_ground", day))
     lamps = []
     for grp, ps in sets_.items():
         for i, p in enumerate(ps):
-            ob = bpy.data.objects.new("print_%s_%02d" % (grp, i), shapes[(p["who"], p["left"], p["scale"])].me)
+            ob = bpy.data.objects.new("print_%s_%02d" % (grp, i), shapes[_key(p)].me)
             ob.location = (p["x"], p["y"], 0.0)
             ob.rotation_euler = (0, 0, math.radians(p["yaw"]))
             bpy.context.scene.collection.objects.link(ob)
-            lamps.append((ob, grp, i))
+            lamps.append((ob, grp, i, p))
+    cr, rc = plain("sp_crumbs"), random.Random(3)              # crumbs of snow thrown out by the steps of the trail
+    for p in sets_.get("trail", ()):
+        a = math.radians(p["yaw"])
+        for _ in range(13):
+            t, d = rc.uniform(0, 6.283), rc.uniform(1.13, 1.55) * (1.25 if p.get("dent") else 1.0)
+            u, v, r = 0.36 * d * math.cos(t), 0.49 * d * math.sin(t), rc.uniform(0.008, 0.026)
+            cr.add((p["x"] + u * math.cos(a) - v * math.sin(a), p["y"] + u * math.sin(a) + v * math.cos(a), r * 0.45), (r * rc.uniform(1, 1.5), r, r * 0.8), m["crumb"], segs=10, rings=6)
+    cr.build()
     bag = Bag(mod, m)
+    heaps = []
+    for sh in L.LIST:                                              # a low heap of snow that hides something (a friend's feet)
+        for s_, d, rx, ry, rz in sh.get("heaps", ()):
+            H = plain("sp_heap")
+            x, y = L.place(sh, s_, d)
+            a = math.radians(sh["az"])
+            ax = ((-math.cos(a), -math.sin(a), 0), (-math.sin(a), math.cos(a), 0), (0, 0, 1))
+            for q, (ds, k) in enumerate(((0, 1.0), (0.62 * rx, 0.66), (-0.66 * rx, 0.58))):
+                H.add((x - math.cos(a) * ds, y - math.sin(a) * ds, -0.05), (rx * k, ry * k, rz * k), m["heap"], segs=36, rings=18, axes=ax)
+            heaps.append((H.build(), sh["shot"]))
 
     def now(scn, *_):
         sh, t = L.shot_at(scn.frame_current)
-        for ob, grp, i in lamps:
+        for ob, grp, i, p in lamps:
+            if p.get("dent"):
+                ob.data = shapes[sh.get("dent") or _key(p)].me
             v = L.light(sh, grp, i, t)
             ob.color = (v, v, v, 1.0)
         for o in tree:
             o.hide_render = not sh.get("tree", True)
         for o, q in dots:
             o.hide_render = q not in sh.get("lights", ())
+        for o in branch:
+            o.hide_render = not (sh.get("tree", True) and sh.get("branch", True))
+        for obs, tag in heaps:
+            for o in obs:
+                o.hide_render = tag != sh["shot"]
         for o in wood:
             o.hide_render = not sh.get("wood", True)
         rigs = getattr(sys.modules["__main__"], "rigs", {})
+        fc = rigs.get("tavi", {}).get("face_ctl")
+        if fc is not None and not hasattr(fc, "_quirk"):            # one brow up: curious, never cross
+            fc._quirk, plain_ = None, fc.apply_values
+
+            def values(v, fc=fc, plain_=plain_):
+                plain_(v)
+                for sd, q in (fc._quirk or {}).items():
+                    b = fc.obs["brow_" + sd]
+                    b.location[2] += q[0]
+                    b.rotation_euler = (0, math.radians(-(1 if sd == "R" else -1) * q[1]), 0)
+            fc.apply_values = values
+        if fc is not None:
+            fc._quirk = sh.get("brows")
         on = "wobi" in sh.get("who", {}) and sh.get("bag", False) and "wobi" in rigs
         for o in bag.obs + [bag.strap]:
             o.hide_render = not on
@@ -477,5 +763,5 @@ def build(rng, lk):
             sz = L.size_of("wobi")
             if not bag.ready:
                 bag.fit(rigs["wobi"], sz)
-            bag.place(rigs["wobi"], L.swing(sh, t), sz)
+            bag.place(rigs["wobi"], L.swing(sh, t), sz, sh.get("bagturn", 0.0))
     bpy.app.handlers.frame_change_post.append(now)
