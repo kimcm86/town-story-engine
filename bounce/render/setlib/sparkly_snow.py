@@ -659,6 +659,7 @@ class Bag:
 
 # ------------------------------------------------------------------ the film: sparkles, pool of light, cloth; prints in grey video
 LEVELS = 9
+STAR_Z, STAR_R = 4.15, 0.26                                  # Lolo's twinkle: height on her resting head, length of a point
 
 
 def _film(shapes, lamps, m):
@@ -685,7 +686,7 @@ def _film(shapes, lamps, m):
             me.materials.append(steps[0])
             for pl in me.polygons:
                 pl.material_index = int(np.mean([sd[v] for v in pl.vertices]) < 0.0)
-    N = max([90] + [len(f.get("bits", ())) + 150 for f in FILM["frames"] if "flow" in f or "glit" in f])
+    N = max([640 if FILM.get("sole_gold") else 90] + [len(f.get("bits", ())) + 150 for f in FILM["frames"] if "flow" in f or "glit" in f])
     V, F = [], []
     for j in range(7):
         for i in range(10):
@@ -744,10 +745,79 @@ def _film(shapes, lamps, m):
         hm.materials.append(m["strap"])
         for q in (cm, hm):
             bpy.context.scene.collection.objects.link(bpy.data.objects.new(q.name, q))
-    def nose_at(rigs):
-        H = rigs["lolo"]["joints"]["Head"]
-        W = H.matrix_world @ Matrix.Translation(-Vector(rigs["lolo"]["data"]["pivots"]["Head"]))
-        return W @ Vector((0, 1.34, 3.62))               # the front of her face, a little over the mouth (measured with a ray)
+    star = None
+    if any(f.get("star") for f in FILM["frames"]):               # four long thin points, a little thick in the middle: a twinkle, no bead
+        V, F = [(0, 0, 0.22), (0, 0, -0.22)], []
+        for i in range(8):
+            a, r = math.pi * i / 4, 1.0 if i % 2 == 0 else 0.20
+            V.append((r * math.cos(a), r * math.sin(a), 0))
+        for i in range(8):
+            F += [(0, 2 + i, 2 + (i + 1) % 8), (1, 2 + (i + 1) % 8, 2 + i)]
+        sm = bpy.data.meshes.new("sp_star")
+        sm.from_pydata(V, [], F)
+        sm.materials.append(gold)
+        star = bpy.data.objects.new("sp_star", sm)
+        star.rotation_mode = "QUATERNION"
+        star.visible_shadow = False
+        bpy.context.scene.collection.objects.link(star)
+    curtain = []
+    if FILM.get("leaves"):
+        lv = sys.modules["snow_hill_quick"].Blobs("sp_leaves") if "snow_hill_quick" in sys.modules else None
+        for x, y, z, r in FILM["leaves"]["balls"]:
+            lv.add((x, y, z), (r, r, r * 0.95), m["teal"], segs=32, rings=16)
+        curtain += lv.build()
+    brow_ = {}
+
+    def brow_at(rigs):
+        """a place on Lolo's forehead, over and between her eyes, found once with a ray on the resting head"""
+        rig = rigs["lolo"]
+        if "p" not in brow_:
+            from mathutils.bvhtree import BVHTree
+            best = None
+            for o in rig["collection"].objects:
+                if o.type == "MESH" and o.name.split(".")[0].endswith("_body"):
+                    o.data.calc_loop_triangles()
+                    h = BVHTree.FromPolygons([tuple(v.co) for v in o.data.vertices], [tuple(t.vertices) for t in o.data.loop_triangles]).ray_cast(Vector((0, 6, STAR_Z)), Vector((0, -1, 0)))
+                    if h[0] is not None and (best is None or h[0].y > best.y):
+                        best = h[0]
+            brow_["p"] = best + Vector((0, 0.10, 0.06))
+            print("STAR sits at", tuple(round(v, 2) for v in brow_["p"]))
+        return rig["joints"]["Head"].matrix_world @ Matrix.Translation(-Vector(rig["data"]["pivots"]["Head"])) @ brow_["p"]
+    soles = []
+
+    def sole_bits(rigs):
+        """glitter that sticks under his feet: fixed places on the soles, thick in the middle, they move with the skin"""
+        dg = bpy.context.evaluated_depsgraph_get()
+        ob = next(o for o in rigs["wobi"]["collection"].objects if o.type == "MESH" and o.name.split(".")[0].endswith("_body"))
+        if not soles:
+            me_, rnd = ob.data, random.Random(12)
+            co = np.array([tuple(v.co) for v in me_.vertices])
+            me_.calc_loop_triangles()
+            tr_ = np.array([tuple(t.vertices) for t in me_.loop_triangles])
+            P_ = co[tr_]
+            nr_ = np.cross(P_[:, 1] - P_[:, 0], P_[:, 2] - P_[:, 0])
+            ar = np.linalg.norm(nr_, axis=1) / 2
+            for sg in (-1, 1):
+                ok = np.where((P_[:, :, 2].max(1) < 0.16) & (nr_[:, 2] < -0.75 * 2 * ar) & (P_[:, :, 0].mean(1) * sg > 0))[0]
+                cen = P_[ok].mean(1)
+                mid = (cen.min(0) + cen.max(0)) / 2
+                half = (cen.max(0) - cen.min(0)) / 2
+                for _ in range(330):
+                    k = rnd.choices(range(len(ok)), weights=ar[ok].tolist())[0]
+                    a_, b_ = sorted((rnd.random(), rnd.random()))
+                    w_ = (a_, b_ - a_, 1 - b_)
+                    far = math.hypot(*((cen[k] - mid) / half)[:2])
+                    if (cen[k] - mid)[1] > 0.42 * half[1] and rnd.random() < 0.75:      # the three toes stay white enough to be counted
+                        continue
+                    if rnd.random() < (far - 0.58) * 2.2:
+                        continue
+                    soles.append((tr_[ok[k]].tolist(), w_, rnd.uniform(0.013, 0.030)))
+            print("SOLES", len(soles))
+        ev = ob.evaluated_get(dg)
+        em, M = ev.to_mesh(), ob.matrix_world
+        out = [[*(M @ sum((em.vertices[i].co * w_ for i, w_ in zip(t_, ws)), Vector())), r] for t_, ws, r in soles]
+        ev.to_mesh_clear()
+        return out
 
     def frame(sh, t, bag, rigs):
         if GREY:
@@ -785,9 +855,20 @@ def _film(shapes, lamps, m):
                 j = 0.055 * (0.35 + u)
                 bits.append([o.x + (tx - o.x) * u + rnd.uniform(-j, j), o.y + (ty - o.y) * u + rnd.uniform(-j, j), o.z + (tz - o.z) * u * u, 0.075 * rnd.uniform(0.65, 1.2)])
         bits += [list(b) for b in sh.get("glit", ())]
-        if sh.get("nose") and "lolo" in rigs:
+        for o in curtain:
+            o.hide_render = t > FILM["leaves"]["until"]
+        if star:
+            s_ = sh.get("star")
+            star.hide_render = not s_
+            if s_:
+                bpy.context.view_layer.update()
+                u = s_[0]
+                star.location = Vector(s_[1:4]).lerp(brow_at(rigs), u)
+                star.scale = (STAR_R * s_[4],) * 3
+                star.rotation_quaternion = bpy.context.scene.camera.matrix_world.to_quaternion() @ Matrix.Rotation(math.radians(90 + s_[5]), 4, "Z").to_quaternion()
+        if FILM.get("sole_gold") and "wobi" in rigs:
             bpy.context.view_layer.update()
-            bits.append([*nose_at(rigs), 0.085])
+            bits += sole_bits(rigs)
         for i, o in enumerate(pool):
             o.hide_render = i >= len(bits)
             if i < len(bits):
@@ -818,10 +899,16 @@ def build(rng, lk):
             if n.startswith(("snow_drift", "snow_pebble", "snow_ice")) and center[1] > -14 and math.hypot(center[0], center[1]) < 26:
                 return                                        # no heap where the trail, the flower and the cameras are
             super().add(center, radii, material, **kw)
+        def strip(self, xy, t0, t1, d0, d1, nt, nd, zfn, material):
+            """the sled track: its run-out of 22 stripes lay on the snow as a hatched triangle (26, 8); the track now sinks into the snow at the foot of the hill"""
+            if material.name.startswith("snow_runout"):
+                return
+            super().strip(xy, t0, t1, d0, d1, nt, nd, lambda x, y: zfn(x, y) - 0.14 * float(_sm(0.80, 0.98, np.array(mod._slope_td(x, y)[0]))), material)
     plain = mod.Blobs
     mod.Blobs, mod.plane = Blobs, lambda *a, **k: None
     mod.build(rng, lk)
     mod.Blobs = plain
+    sys.modules["snow_hill_quick"] = mod
     m = dict(teal=mat("snow_leaf_teal2", COL["teal"], 0.8), cap=mat("snow_cap2", COL["cap"], 0.9), bark=mat("snow_bark2", COL["bark"], 0.8),
              crumb=mat("snow_crumb", "#9DBBE6" if day else COL["cap"], 0.92), heap=mat("snow_heap", "#A9C3E6" if day else COL["cap"], 0.92), bag=mat("sp_bag", COL["bag"], 0.8), strap=mat("sp_strap", COL["strap"], 0.8), hole=mat("sp_hole", "#7A5A2C", 0.9),
              dot_w=S.emit_mat("sp_dot_w", "#FFFBF0", 1.7), dot_p=S.emit_mat("sp_dot_p", "#FFD9B4", 1.5),
@@ -918,6 +1005,9 @@ def build(rng, lk):
             o.hide_render = q not in sh.get("lights", ()) or (GREY and o.type == "MESH" and o.data.materials[0].name.startswith("sp_halo"))
         for o in branch:
             o.hide_render = not (sh.get("tree", True) and sh.get("branch", True))
+        if FILM and FILM.get("leaves") and t <= FILM["leaves"]["until"]:      # he is in the leaves: they stand for the whole crown
+            for o in list(tree) + list(branch) + [q[0] for q in dots]:
+                o.hide_render = True
         for obs, tag in heaps:
             for o in obs:
                 o.hide_render = tag != sh["shot"]

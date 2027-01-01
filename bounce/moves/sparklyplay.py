@@ -7,7 +7,8 @@ A beat with the key "sparkly" gets data["sparkly"] in its bake; render/setlib/sp
   dent      [[t, "flat" | "dent" | ""], ...]   what the print marked "dent" looks like from t on
   rings     [keys x 4]  the tree's lights from the lowest ring up; tree, branch, wood: false hides them
   bag       {"swing": [[t, forward, sideways], ...], "turn": [[t, degrees], ...], "lift": [[t, studs], ...]}  (only when Wobi is there)
-  drip      [[from, until], ...]   sparkles run out of the hole;  nose [[from, until]]  the one sparkle on Lolo's nose
+  drip      [[from, until], ...]   sparkles run out of the hole  star      [{"from", "until", "at": [x, y, z], "land": t}]   the one sparkle on Lolo's forehead, a twinkling star with four points; "at": it falls from there and lands at t
+  sole_gold true: gold glitter sticks to Wobi's soles (13);  leaves {"balls": [[x, y, z, r], ...], "until": picture}: the tree's leaves before him, only his feet stick out (13)
   fall      [{"keys": [[t, x, y, z, r], ...]}]   single sparkles on their way
   burst     [[t, x, y, z, n, width], ...]   a pinch of glitter thrown up;  rain [[from, until, n], ...]  slow warm rain in front of the tree
   patch     {"at": [x, y], "keys": [[t, radius], ...]}   a flat pool of light on the snow
@@ -75,7 +76,7 @@ def _glitter(g, t):
 
 def stage(cfg, S, actors, at):
     old, T0 = S.bake, S.abs0
-    const = {k: cfg[k] for k in ("evening", "prints", "tree", "branch", "wood", "heaps", "org", "az", "cloth", "sky", "no_spots", "branch_side", "hole_r", "hide_tail", "tree_shift") if k in cfg}
+    const = {k: cfg[k] for k in ("evening", "prints", "tree", "branch", "wood", "heaps", "org", "az", "cloth", "sky", "no_spots", "branch_side", "hole_r", "hide_tail", "tree_shift", "sole_gold", "leaves") if k in cfg}
 
     def bake(fps=30):
         data, frames = old(fps), []
@@ -106,6 +107,13 @@ def stage(cfg, S, actors, at):
             f["bits"] = [r4(q) for q in out]
             f["drip"] = next(([round(t - a, 4), round(t - e, 4)] for a, e in cfg.get("drip", []) if a <= t <= e + 0.6), None)
             f["nose"] = any(a <= t <= e for a, e in cfg.get("nose", []))
+            if "star" in cfg:
+                f["star"] = None
+                for c in cfg["star"]:
+                    if c["from"] <= t <= c["until"]:
+                        u = min(1.0, max(0.0, (t - c["from"]) / max(1e-6, c.get("land", c["from"]) - c["from"]))) if c.get("at") else 1.0
+                        pop = 1.0 + 0.9 * math.exp(-((t - c.get("land", -9)) / 0.07) ** 2)
+                        f["star"] = r4([u, *(c.get("at") or (0, 0, 0)), pop * (0.80 + 0.20 * math.sin(11 * t)), 14 * math.sin(3.5 * t) + 160 * (1 - u)])
             if "soft" in cfg:
                 f["soft"] = {n: round(_at(k, t)[0], 3) for n, k in cfg["soft"].items()}
             if "flow" in cfg:

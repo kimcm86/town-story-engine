@@ -1,5 +1,24 @@
 # Film 6, "The Sparkly Footprints"
 
+## Round five (2027-01-01): after the first stranger (whose prints were they?)
+**State: new grey film; the second stranger and the vice-president have not seen it.** Where this differs from round four below, this counts.
+
+| Shot | Now |
+|---|---|
+| 13 | Opens 0.75 s on his two soles sticking out of the leaves, toes down as in the prints, gold glitter on them; no belly, no seat. Then a **jump inside the shot** to his face: a move would have turned the picture upside down (camera has roll 180). The crown is hidden while the leaves (`leaves`) stand |
+| 17 | sad-kind: `soft` 1.9 (inner brows up), head tilted 13, looks less far down |
+| 12, 18 | the sparkle is a small four-point star on Lolo's forehead (`star`); the old bead key `nose` is gone |
+| 1 | Tavi crouches, comes in over 0.8 s, upright, farther back; picture height 4.62 instead of 4.75, so the prints are a little larger than before |
+| 16 | the eye drifts in over about 0.5 s with the lower lid raised (`lids_low` -40 degrees), blinks at 1.0 s |
+| 20 | Moko is in the picture from the first frame; the camera follows the feet down; no eye in the picture |
+| 8, 26 | the triangle was the base set's sled track: 22 stripes lying on the snow. Left out in film 6's set; the track sinks into the snow at the foot of the hill. Shots 2, 9, 10, 14, 19 see that hill and were drawn again: only the hill changed |
+
+**Weak:** the lower half of 20 is empty (caption place). In 13 a piece of the yellow bag stands at the right edge. In 16 the raised lid has a thin jagged line in grey: look in colour. In 1 both eyes fit, the top of the head does not. Glitter stays on the soles in 13 only, not in the glide (14). `make_video.py check` lists 13.
+
+`$SCRATCH/blind3/soles.png` and `print.png` are for the next stranger.
+
+---
+
 ## Round four (2027-01-01): the vice-president's "must" list (BACK, 75) in grey
 **State: new grey film done; not yet seen by a stranger or the vice-president. No colour started.** Accepted shots 5, 6, 7, 10, 12, 16, 22 (and 1): 0 pictures of their bakes changed, picture difference is compression only.
 
