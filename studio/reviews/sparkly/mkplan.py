@@ -727,14 +727,20 @@ laugh = lambda t: [[t - 0.05, 0], [t + 0.12, -10], [t + 0.5, -8], [t + 0.8, 0]] 
 shot(26, [(23, 0, 3)], sh,
      [MOVE("wobi", arms_raise=[[0, 14], [s.w(23, 0), 20], [s.w(23, 0) + 0.2, 46], [pr, 40], [pr + 0.18, 62], [ahh, 44], [s.len, 34]], head_turn=[[0, 20], [s.w(23, 1) + 0.1, 30], [pr + 0.1, 22], [s.len, 10]], head_nod=[[0, 0], [s.w(23, 0) + 0.1, 5], [s.w(23, 1) + 0.15, 0], [pr, 5], [pr + 0.2, -3]] + [[t, v] for t, v in laugh(ahh + 0.1)]),
       MOVE("tavi", head_turn=[[0, -8], [pr, -12], [ahh + 0.02, -6], [ahh + 0.20, 20], [ting + 0.06, 22], [ting + 0.24, 2], [s.len, 0]], head_nod=[[0, 0], [ahh + 0.02, 0], [ahh + 0.20, 14], [ting + 0.06, 15], [ting + 0.21, -13], [ting + 0.42, -9], [ting + 0.58, -12], [s.len, -10]],
-           torso_pitch=[[0, 0], [ahh + 0.02, 0], [ahh + 0.20, 6], [ting + 0.06, 6], [ting + 0.24, -2]], arms_raise=[[0, 12], [ahh + 0.1, 16], [ting + 0.04, 20], [ting + 0.24, 66], [s.len, 56]], root_squash=[[0, 0], [ting + 0.02, 0.03], [ting + 0.18, -0.05], [ting + 0.36, 0]]),
+           torso_pitch=[[0, 0], [ahh + 0.02, 0], [ahh + 0.20, 6], [ting + 0.06, 6], [ting + 0.24, -2]], arms_raise=[[0, 12], [ahh + 0.1, 16], [ting + 0.04, 20], [ting + 0.24, 66], [s.len, 56]], root_squash=[[0, 0], [ting + 0.02, 0.03], [ting + 0.18, -0.05], [ting + 0.36, 0], [s.len, 0]]),
       MOVE("lolo", head_nod=[[0, 0]] + laugh(ahh + 0.06), arms_raise=[[0, 12], [ahh + 0.05, 14], [ahh + 0.26, 48], [s.len, 36]]), MOVE("moko", head_nod=[[0, 0]] + laugh(ahh + 0.02), arms_raise=[[0, 12], [ahh + 0.02, 14], [ahh + 0.2, 62], [s.len, 44]],
                                                                                                                               root_squash=[[0, 0], [ahh, 0.05], [ahh + 0.14, -0.05], [ahh + 0.34, 0]])]
+     # the film's last 1.3 s (0.8 s longer since 2027-01-01: room for the last bell): all happy, breathing, swaying a little, one blink each
+     + [MOVE(n, head_tilt=[[0, 0], [ting + 0.35, 0], [ting + 0.35 + 0.55 * q, 3.5 * q], [s.len, -3.0 * q]], root_squash=[[ting + 0.45, 0], [ting + 0.80, 0.018], [ting + 1.15, -0.008], [s.len, 0.012]], torso_roll=[[0, 0], [ting + 0.4, 0], [ting + 0.95, 1.6 * q], [s.len, -0.8 * q]]) for n, q in (("wobi", 0.9), ("moko", 1.0), ("lolo", 0.75), ("tavi", 0.8))]
      + [LOOK(n, "wobi", pr - 0.3, ahh + 0.1, head=0.3, body=0) for n in ("tavi", "moko", "lolo")] + [EYES("tavi", 8, -14, ahh + 0.12, ting + 0.10), LOOK("tavi", "camera", ting + 0.14, only="eyes")],
      EVEN(rings=[ring] * 4, bag={"swing": [[0, 0, 0]]}, prints=fin()["prints"], lit={"trail": {"all": [[0, 0.8]]}, "petals": {"all": [[0, 1.0]], str(LAST): ON(ting)}}, **SOFT("moko", tavi=[[0, 1.0], [ting + 0.06, 1.0], [ting + 0.2, 1.0]]), burst=[[round(ting, 3), PETALS[LAST]["x"], PETALS[LAST]["y"], 0.05, 10, 0.9]], **CUR),
      "앞 · 워비에서 넷으로 물러난다", "너희랑 같이 해서 더 예쁘다", view=[(0, cam(sh, 0.965)), (0.4, cam(sh, 0.965)), (ahh + 0.25, cam(sh))],
      faces={"wobi": [(0, "talk"), (s.e(23), "happy"), (ahh, "joy_open"), (s.f(48.5), "happy")], "tavi": [(0, "happy"), (ahh + 0.12, "wide"), (ting + 0.06, "beam")],
             "moko": [(0, "happy"), (ahh + 0.02, "joy_open"), (s.f(48.5), "happy")], "lolo": [(0, "happy"), (ahh + 0.04, "happy_open"), (s.f(48.6), "happy")]}, sun_az=-111.4 - 38)
+for d_ in beats[-1]["do"]:
+    if d_["do"] == "eyes_open" and d_["who"] != "tavi":      # the others blink once, one after the other; his eyes stay open
+        d_["until"] = round(ting + 0.3, 3)
+beats[-1]["do"] += [{"who": n, "do": "blink", "at": round(ting + q, 3)} for n, q in (("lolo", 0.55), ("wobi", 0.8), ("moko", 1.05))]
 s.ev(ahh, "all four are happy together", "ahh!")
 s.ev(ting, "the last print lights up", "last single bell (main)")
 
@@ -762,6 +768,8 @@ if __name__ == "__main__":
         cw.append(wd_), ct.append(t_)
         nxt = TIMES[q + 1][0] if q + 1 < len(TIMES) else TM["duration"] + 9
         c_ = [t for t in CUT.values() if t_[0] + 0.25 < t < nxt - 0.02 and t < TM["duration"]]
+        if q + 1 == len(TIMES):
+            c_ = [t_[1] + 0.7]                                # the last word does not stand under the long ending
         if c_:
             cw.append(""), ct.append([round(c_[0] - 0.01, 4), nxt])
     json.dump({"about": "timings.json with empty words: no caption stays over a cut", "words": cw, "times": ct}, open(os.path.join(CLIP, "captions.json"), "w"), indent=0)
