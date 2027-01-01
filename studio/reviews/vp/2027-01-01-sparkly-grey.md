@@ -88,3 +88,62 @@ Redraw only the shots named above. Before I see it, show a stranger the silent f
 **If I am wrong:** the whole already runs well, and a CEO who looks at the rhythm first may accept it as it is. I still send it back, because 13 and 19 can be misread by parents and 14 looks the wrong way.
 
 **Not checked:** sound, a real phone, a real child, a second stranger.
+
+---
+
+# Second look (2027-01-01, new grey film, 48.79 s)
+
+Seen: the whole film at 2 per second, then 12 per second in 1, 4, 8, 13, 14, 15, 16, 19, 20 and 26, 4 to 8 per second in 2, 3, 9, 10, 11, 17, 18 and 22 to 25. Shots 5, 6, 7 and 12 only at 2 per second. Colour and light not judged. **Not heard.** The gold beads on the soles are already decided and not counted.
+
+## Decision: GO WITH CHANGES, 93 of 100 (79 of 85)
+Colour may start. The riddle is now answered in pictures: prints, soles, bag, flower. **Two shots, 26 and 20, are corrected in grey first and shown to me as a few stills before their colour frames are drawn.** Every other shot can go ahead now.
+
+**The added cut in 13 stays.** The soles stand still for 0.75 s, three toes each, toes down like the prints. That picture is the answer, and the jump to his startled face works like a small joke. When the beads become a shimmer, let the gold reach the **toes** too: the toes shine in the prints but are nearly white on the soles.
+
+## The former musts
+| # | Shot | Result | What I saw |
+|---|---|---|---|
+| 1 | 13 feet | **met** | Both whole, near the middle, 23.33 to 24.0. No tail tip between the legs. A corner of the bag at the right edge does no harm |
+| 2 | 13 "don't look" | **met** | Hop, lean, wings wide from 25.2 to the cut. Shy, not scolding |
+| 3 | 14 | **met** | All look up at Wobi, Tavi points at him, the heads follow him down |
+| 4 | 15 | **met** | Unbroken from hole to foot, above 72 %. Foot lifts, print shines from about 28.85 |
+| 5 | 4 | **met** | Foot rises before the body leaves, clean print about 0.3 s, Lolo's foot about 0.6 s, discs gone |
+| 6 | 19 | **met in grey** | Separate points, no patch. Look again in colour: no point may melt into its neighbour |
+| 7 | 24 | **met, one small rest** | Crown in the middle, friendly faces, a flower. Gaps to the petals still uneven (maker: 1.2 % spread, wanted 1) |
+| 8 | 26 | **half met** | Nobody is cut and the last print is in the open. But Tavi's happy "oh" is not visible: see below |
+| 9 | 20 | **met** | Clean snow first, each friend's foot lands in view and lights its print |
+| 10 | 17 | **met** | Beak and eyes to the big tree on "tree" |
+| 11 | 18 | **met** | No loose lights, Wobi lifts his head, Lolo's mouth is round |
+| 12 | 11, 9, 15 | **met** | More than four prints beside Tavi, then clean snow. Moko looks kind |
+| 13 | 3 | **met** | Wide gap between nose and face |
+| 14 | 8 | **met** | Arm down at the toeless print from about 14.9 to 15.7, foot beside it |
+
+## Asked in particular
+- **1, entrance:** friendly and curious, not frightening. The upper eye touches or crosses the top edge at 2.3 to 2.6, 3.0 and 3.5 to 3.9. Small loss.
+- **15, the stream:** harmless. It starts at a visible hole in the bag, outside the leg, and is made of separate balls. In grey it looks like a string of beads. In colour it must stay separate glitter, never one smooth yellow line.
+- **16:** the eye drifts in and reads as curious. The jagged line on the lower lid must go.
+- **20:** everything happens in the top 43 %. The rest is bare snow for 2.5 s, far more than the caption needs.
+- **26:** at 48.12 Tavi laughs with an open mouth. When the last print lights (about 48.37) his head dips, the mouth disappears under the snout and he looks merely thoughtful, until the end. The film's last feeling is lost.
+
+## Lost points
+| Part | Points | Lost: what (cause -> fix) | When |
+|---|---|---|---|
+| Acting | 19 / 20 | Tavi's joy missing in 26 **-1** (head dips too low, mouth hidden under the snout -> short look at the print, then head up with open mouth and raised brows) | **Grey stills first** |
+| Camera | 13 / 15 | Empty lower part of 20 **-1** (feet too high and too small -> closer and lower) | **Grey stills first** |
+| | | Eye at the top edge in 1 **-0.5** (head bobs up against the edge -> less bob or a little lower) | With colour |
+| | | Uneven gaps in 24 **-0.5** (crown uneven -> upper petals out a little) | With colour |
+| Picture | 9 / 10 | Jagged line on the lid in 16 **-0.5** (raised lower lid cuts the eyeball -> smooth it) | With colour |
+| | | Heads touch or nearly touch: 14 Moko and Lolo's gill, 15 Moko and Wobi, 26 Lolo and Tavi **-0.5** (-> a little room) | 26 with its grey fix, 14 and 15 with colour |
+| Small details | 4.5 / 5 | Stream in 15 looks like a bead string **-0.5** (equal balls in one line -> mixed sizes, a little scattered) | With colour, same work as the soles |
+| Continuity | 19 / 20 | Lolo slides in 11 **-0.5** (foot moves 0.77 studs while down, maker's number -> plant it) | With colour |
+| | | Walking feet drift in 2, 3, 10 **-0.5** (up to 0.47, maker's number -> plant them) | Only if the shot is opened anyway |
+| Faces | 9.5 / 10 | Moko looks cross at 6.8 to 6.95 in 3 (narrow eyes, low brows in the squat) **-0.5** (-> keep brows and lids up) | With colour |
+| Story | 5 / 5 | | |
+
+## Pass lines for the two grey fixes
+- **26:** after the last print lights, Tavi's open, happy mouth and both eyes are visible at 180x320 and held at least 0.4 s to the last frame. The print lights as early as that needs (from about 48.0; the last bell moves with it). Lolo's and Tavi's heads at least 2 % apart. Someone who does not know the film says "happy".
+- **20:** the landing feet and their prints are between 45 and 70 % of the height, at least 1.25 times as large as now, caption free. No face cut through an eye. Everything of must 9 still holds.
+
+**If I am wrong:** the CEO may first ask about the two soles without a body. I keep them because nothing else told a stranger whose prints these are. My guess: accepted, 75 % sure, first remark about the soles or about the ending.
+
+**Not checked:** sound, a real phone, a real child, the finished look of soles, stream and lid.
