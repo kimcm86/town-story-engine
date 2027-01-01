@@ -10,6 +10,7 @@
 | Motion of prints, lights, bag, sparkles | beat key `sparkly`, explained at the head of `bounce/moves/sparklyplay.py`; drawn by `_film()` in `bounce/render/setlib/sparkly_snow.py` |
 | Numbers without Blender | `python3 studio/reviews/sparkly/checks.py [shots]` and `python3 make_video.py check sparkly_footprints` |
 | A few grey pictures (or `--full` look) on one sheet | `python3 studio/reviews/sparkly/look.py sheet.jpg 4:0.1,0.7 20` |
+| Contact sheets | `python3 studio/reviews/sparkly/sheet.py` -> `grey/vp_sheet_1.jpg`, `_2.jpg` |
 | Grey film | `KIDS_AVATARS=$PWD/assets/avatars_film6 BLENDER_LOCK=<lock> python3 make_video.py grey sparkly_footprints`, draws only changed shots -> `bounce/clips/sparkly_footprints/grey.mp4` (not in git) |
 | Times for the sound team | `bounce/clips/sparkly_footprints/picture_events.tsv`: every picture event and the sound it wants. The three bells are at 0.25, 0.917 and 1.583 s, the tree's at 41.75, 42.083, 42.417 and 42.75 |
 
@@ -22,6 +23,19 @@
 - The print Moko steps on is marked `dent`: `"" -> flat -> dent`.
 - A short `walk` (under about 2 studs) has no room to stop, sinks into a deep squat and pops when it lets go. Shots 3 and 11 use `legs_to()` instead; `mkplan.py` bakes them and puts the lower sole on the snow.
 - A friend who walks gets no lean correction from `mkplan.py`: the walk plants the feet itself.
+
+### Traps met
+- `make_video.py grey` redraws a shot only when its **bake** changed. After a change in `setlib/sparkly_snow.py`, delete `grey/segs/<index>/done` for the shots concerned (index = place in the list of 25 shots, from 0).
+- Never leave a second `make_video.py board` or `grey` running on this clip: both write the same `grey/segs/*/bake.json`, and a shot is then drawn from the wrong one.
+- Blender hides errors in per-frame handlers. This set now stops the drawing (exit 4) when its handler fails.
+- `grey/frames` (320 MB) is rebuilt every time and can be deleted.
+
+### Weak points seen in the grey film
+- `make_video.py check` still lists 10: shot 1 is 3.9 s long and has no big movement in its first second (both wanted: bells and lights), and 8 light body overlaps of 0.5 to 1.0 studs (shots 4, 14, 15, 20, 23).
+- Walking feet drift up to 0.47 studs (Tavi turning away in 10), 0.35 in 2, 3 and 7. Standing feet 0.10 at most.
+- Shot 2: Tavi covers 30 % of Lolo and 16 % of Moko for a moment. Shot 25: a snowy tree stands at the left edge beside Moko.
+- Shot 20: thin outlines and a few specks on prints that are not pressed yet. Seen in grey; check it in colour.
+- Shot 13 shows the bag beside the orange feet before the face.
 
 ### Open before colour
 - The finished look of: cloth in front of the lens (16), pool of light (19), glitter, prints that appear (20), lights that come on ring by ring (they switch, they do not fade in yet: `ring` in the bake holds the strength), a real warm light on the faces from the tree. Only grey was drawn.
