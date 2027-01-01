@@ -22,7 +22,7 @@ CROWN = dict(mid=9.3, up=3.7, down=3.5, r=3.5)                    # the block tr
 BRANCH = ((1.6, 0.2, 10.6), (5.3, 0.9, 10.9))                    # one side branch just below the top, to screen left at az 0
 SEAT = (4.3, 0.75)                                              # where Wobi sits on it
 RINGS = ((6.7, 9), (8.6, 12), (10.6, 10), (12.3, 5))
-BAG = dict(hip=(0.98, 0.10, 1.25), shoulder=(-0.62, 0.0, 2.34), at=(1.06, 0.16, 1.22))
+BAG = dict(hip=(0.74, 0.50, 1.25), shoulder=(-0.62, -0.05, 2.34), off=0.34)      # in front of the wing, which hangs out to 1.39
 # half a face without ears, and with ears / gills (studs, film size, the look's 1.07 head); height of chin and of the face's top
 FACE = dict(wobi=(1.42, 2.02, 2.45, 4.85), moko=(1.41, 1.50, 2.30, 4.90), lolo=(1.40, 2.82, 2.35, 4.95), tavi=(1.50, 1.88, 2.75, 5.10))
 EVE = dict(exposure=-0.1,
@@ -49,8 +49,31 @@ SHOTS = {
                 for tag, word, el, hp, mid, who in (("a", "big", 42, 3.6, 0.0, dict(moko="on")), ("b", "", 42, 3.6, 0.0, {}), ("c", "toes", 42, 3.6, -0.40, dict(lolo="beside")))],
     "flower": [dict(shot="24" + tag, word="flower", org=(3.2 * math.cos(math.radians(SP.STEM)), 3.2 * math.sin(math.radians(SP.STEM))), az=SP.STEM - 90.0, el=89.9, fov=30, hp=42.0, tz=0.0, wood=wood,
                      lights=(0, 1, 2, 3), lit=1.0, who=who)
-               for tag, wood, who in (("", False, {}), (" friends", False, {n: (*(3.2 * 0 + 8.6 * v for v in (sx * math.sin(math.radians(45)), sy * math.cos(math.radians(45)))), 0, {"head.nod": -24}, "happy")
+               for tag, wood, who in (("", False, {}), (" friends", False, {n: (*(9.3 * v for v in (sx * math.sin(math.radians(45)), sy * math.cos(math.radians(45)) - 3.2 / 9.3)), 0, {"head.nod": -24}, "happy")
                                                                             for n, sx, sy in (("moko", 1, -1), ("lolo", 1, 1), ("tavi", -1, 1))}))],
+    "blocks": [
+        dict(shot="6", word="toes", org=(TR[11]["x"], TR[11]["y"]), az=97, el=20, fov=50, hp=10.0, feet=0.665, mid=-0.95, tree=False,
+             who=dict(tavi=(-1.1, -6.3, 0, {"torso.pitch": 24, "head.nod": 4}, "talk"), moko=(-4.45, -9.4, 12, {"head.nod": 6}, "wide"), lolo=(2.45, -10.2, -12, {"head.nod": 6}, "happy"))),
+        dict(shot="7", word="", org=(TR[5]["x"], TR[5]["y"]), az=0, el=6, fov=30, hp=22.5, feet=0.83, mid=0.1,
+             who=dict(tavi=(3.9, -1.6, 62, {"torso.pitch": 20, "head.nod": 4, "lleg.swing": 26, "rleg.swing": -26}, "happy"),
+                      moko=(0.2, -1.6, 62, {"torso.pitch": 6, "lleg.swing": -24, "rleg.swing": 24}, "happy"), lolo=(-3.6, -1.6, 62, {"lleg.swing": 22, "rleg.swing": -22}, "happy"))),
+        dict(shot="11", word="go", at=0.3, org=(TR[-1]["x"], TR[-1]["y"]), az=113.6, el=24, fov=30, hp=18.5, feet=0.70, mid=0.35, tree=False,
+             who=dict(tavi=(0.35, -5.0, 0, {"torso.pitch": 24, "head.nod": 4}, "talk"), moko=(-2.9, -7.4, 8, {"torso.pitch": 10, "head.nod": 5, "head.turn": 14}, "wide"),
+                      lolo=(3.5, -7.6, -8, {"torso.pitch": 8, "head.nod": 8, "head.turn": -14}, "happy"))),
+        dict(shot="14", word="you", org=(0.0, 0.0), az=-5, el=4, fov=30, hp=25.5, feet=0.77, mid=-2.1, bag=True,
+             who=dict(tavi=(-1.0, 4.6, 30, {"larm.raise": 118, "rarm.raise": 118, "head.nod": -14}, "talk"), lolo=(-4.5, 1.6, 30, {"head.nod": -20}, "happy"),
+                      moko=(-7.25, 3.0, 35, {"head.nod": -18}, "happy"), wobi=(2.3, 4.6, -35, {"larm.raise": 62, "rarm.raise": 62}, "happy"))),
+        dict(shot="19", word="help", org=(0.0, 7.0), az=0, el=12, fov=30, hp=23.0, feet=0.80, mid=-0.12, bag=True,
+             who=dict(wobi=(-4.5, 1.0, 32, {"head.nod": -2}, "happy"), lolo=(-1.6, -2.4, 0, {}, "happy"), tavi=(1.45, 1.0, -32, {"larm.swing": 45, "rarm.swing": 45}, "talk"),
+                      moko=(4.75, -2.2, -14, {}, "happy"))),
+        dict(shot="13", word="look", org=(4.3, 0.75), az=35, el=-24, fov=30, hp=13.0, tz=12.3, mid=-0.4, bag=True,
+             who=dict(wobi=(0.0, 0.45, 6, {"torso.pitch": 24, "head.nod": 12, "head.tilt": 6, "larm.raise": 88, "larm.elbow": 30, "larm.twist": -90, "rarm.raise": 52, "lleg.swing": 34, "rleg.swing": 16, "root.ground": 0.0}, "wide", 10.35)))],
+    "evening": [
+        dict(shot="26", word="prettier", org=(0.0, 9.0), az=0, el=6, fov=30, hp=23.0, feet=0.80, mid=-0.12, bag=True, lights=(0, 1, 2, 3), lit=1.0,
+             who=dict(wobi=(-4.5, 1.0, 12, {"larm.raise": 30, "rarm.raise": 30}, "talk"), lolo=(-1.6, -2.4, -4, {"head.turn": 14}, "happy"), tavi=(1.45, 1.0, -8, {"head.turn": 18}, "happy"),
+                      moko=(4.75, -2.2, -10, {"head.turn": 18}, "happy"))),
+        dict(shot="23", word="here", org=(0.0, 0.0), az=0, el=2, fov=30, hp=22.0, feet=0.77, mid=0.0, lights=(0, 1, 2, 3), lit=0.8,
+             who=dict(moko=(3.5, 4.5, 170, {"head.nod": -30}, "happy"), lolo=(0.1, 4.0, 180, {"head.nod": -30}, "happy"), tavi=(-3.4, 4.5, 190, {"head.nod": -30}, "happy")))],
 }
 
 
@@ -62,6 +85,40 @@ def foot_spot(who, pr, left, ds=0.0, dd=0.0):
     return pr["x"] + lx * math.cos(a) - ly * math.sin(a), pr["y"] + lx * math.sin(a) + ly * math.cos(a), pr["yaw"]
 
 
+# ------------------------------------------------------------------ the one glide (shot 14)
+G0, G1, G_END = 0.45, 1.25, 2.1                     # off the branch, down, end
+PATH = ((4.3, 1.0, 10.45), (4.6, 6.0, 11.4), (-2.9, 7.0, 7.4), (-1.9, 4.7, -0.10))      # a curve out in front of the crown and down
+
+
+def fly(t):
+    """where his feet are at t"""
+    u = max(0.0, min(1.0, (t - G0) / (G1 - G0)))
+    u = u * u * (2.6 - 1.6 * u) if u < 1 else 1.0            # leaves slowly, comes down with some speed left
+    a, b, c, d = PATH
+    return tuple((1 - u) ** 3 * p + 3 * (1 - u) ** 2 * u * q + 3 * (1 - u) * u * u * r + u ** 3 * s_ for p, q, r, s_ in zip(a, b, c, d))
+
+
+def _bag_swing():
+    """the bag as a weight on a short strap, pulled by his own flight: [(forward, sideways) deg] every 1/240 s"""
+    dt, out, th, om = 1 / 240.0, [], [0.0, 0.0], [0.0, 0.0]
+    n = int(G_END * 240) + 1
+    P = [fly(k * dt) for k in range(-2, n + 2)]
+    acc = [[(P[k + 2][i] - 2 * P[k + 1][i] + P[k][i]) / dt / dt for i in range(3)] for k in range(n)]
+    for k in range(n):
+        lo, hi = max(0, k - 12), min(n, k + 12)
+        a = [max(-90, min(90, sum(q[i] for q in acc[lo:hi]) / (hi - lo))) for i in range(3)]
+        g = max(18.0, 62.0 + a[2])
+        for i, pull in ((0, a[1]), (1, -a[0])):
+            om[i] += dt * (-g / 0.9 * math.sin(th[i]) - 3.0 * om[i] - pull / 0.9 * 0.34)
+            th[i] += dt * om[i]
+            th[i] = max(-0.7, min(0.7 if i == 0 else 0.03, th[i]))
+        out.append((math.degrees(th[0]), math.degrees(th[1])))
+    return out
+
+
+if GROUP == "glide":
+    _SW = _bag_swing()
+    SHOTS["glide"] = [dict(SHOTS["blocks"][3], shot="14", swing=lambda t: _SW[max(0, min(len(_SW) - 1, int(t * 240)))])]
 LIST = SHOTS.get(GROUP, [])
 HOLD = 1.0
 
@@ -105,7 +162,8 @@ def shot_at(frame):
 
 
 def frame_of(i):
-    return int((i + 0.8) * HOLD * FPS)
+    """the picture of shot i in the bake (1 = first)"""
+    return int((i + LIST[i].get("at", 0.8)) * HOLD * FPS)
 
 
 def cam_dict(c):
@@ -163,11 +221,48 @@ def measure(sh):
     return out
 
 
-CH = ("head.nod", "head.turn", "head.tilt", "torso.pitch", "torso.roll", "larm.raise", "rarm.raise", "larm.swing", "rarm.swing", "lleg.swing", "rleg.swing", "root.ground")
+CH = ("head.nod", "head.turn", "head.tilt", "torso.pitch", "torso.roll", "larm.raise", "rarm.raise", "larm.swing", "rarm.swing", "lleg.swing", "rleg.swing", "root.ground", "larm.elbow", "rarm.elbow", "larm.twist", "rarm.twist")
+
+
+def build_glide():
+    import anim
+    S = anim.Scene("sparkly_glide", duration=G_END, set_name="sparkly_snow")
+    S.look, S.dof, S.abs0 = {}, -1.0, 12.0
+    sh = LIST[0]
+    for n in ("tavi", "moko", "lolo"):
+        x, y, yaw, joints, face, z = people(sh)[n]
+        a = S.actor(n, avatar=anim.sized(n, size_of(n)), x=x, y=y, yaw=yaw)
+        k = {c: 1.0 if c == "root.ground" else 0.0 for c in CH}
+        a.key(0.0, dict(k, **dict(joints, **{"head.nod": -30})))
+        a.key(G0 + 0.15, dict(k, **dict(joints, **{"head.nod": -30})))
+        a.key(G1 + 0.05, dict(k, **dict(joints, **{"head.nod": -2})))             # three heads follow him down
+        a.face(0.0, face)
+    w = S.actor("wobi", avatar=anim.sized("wobi", size_of("wobi")))
+    for c in ("root", "root.z", "root.yaw", "torso", "lleg", "rleg", "larm", "rarm", "head"):
+        w.spring[c] = None
+    w.lag = {k: 0.0 for k in w.lag}
+    for q in range(int(G_END * 48) + 1):
+        t = q / 48
+        x, y, z = fly(t)
+        w.key(t, {"root.x": x, "root.y": y, "root.z": z, "root.ground": 0.0}, "linear")
+    sit = {"torso.pitch": 14, "head.nod": 14, "larm.raise": 30, "rarm.raise": 30, "lleg.swing": 62, "rleg.swing": 56, "root.yaw": 12}
+    for t, p in ((0.0, sit), (0.18, sit), (G0 - 0.05, dict(sit, **{"torso.pitch": 30, "head.nod": 4, "larm.raise": 74, "rarm.raise": 74, "lleg.swing": 30, "rleg.swing": 26})),
+                 (G0 + 0.22, {"torso.pitch": 40, "head.nod": -18, "larm.raise": 74, "rarm.raise": 74, "lleg.swing": -18, "rleg.swing": -24, "root.yaw": 26}),
+                 (G1 - 0.20, {"torso.pitch": 20, "head.nod": -8, "larm.raise": 74, "rarm.raise": 74, "lleg.swing": 6, "rleg.swing": 0, "root.yaw": 6}),
+                 (G1, {"torso.pitch": -6, "head.nod": 4, "larm.raise": 66, "rarm.raise": 66, "lleg.swing": 14, "rleg.swing": 8, "root.yaw": -18}),
+                 (G1 + 0.10, {"torso.pitch": 14, "head.nod": 8, "larm.raise": 50, "rarm.raise": 50, "lleg.swing": 14, "rleg.swing": 14, "root.yaw": -26}),
+                 (G1 + 0.32, {"torso.pitch": -2, "head.nod": -2, "larm.raise": 24, "rarm.raise": 24, "lleg.swing": -2, "rleg.swing": -2, "root.yaw": -30}),
+                 (G1 + 0.55, {"torso.pitch": 0, "head.nod": 0, "larm.raise": 16, "rarm.raise": 16, "lleg.swing": 0, "rleg.swing": 0, "root.yaw": -32})):
+        w.key(t, p)
+    w.face(0.0, "happy")
+    S.cut(0.0, **camera(sh))
+    return S
 
 
 def build():
     import anim
+    if GROUP == "glide":
+        return build_glide()
     S = anim.Scene("sparkly_" + GROUP, duration=len(LIST) * HOLD, set_name="sparkly_snow")
     S.look = EVE if EVENING else {}
     S.dof = -1.0
@@ -184,6 +279,12 @@ def build():
             x, y, yaw, joints, face, z = P[n]
             k = {c: 1.0 if c == "root.ground" else 0.0 for c in CH}
             k.update({"root.x": x, "root.y": y, "root.z": z, "root.yaw": yaw}, **joints)
+            if k["root.ground"] and sh["shot"] != "4a":
+                lift = 0.0
+                for c in ("lleg.swing", "rleg.swing"):                    # a bow turns the legs too: turned back, so the soles stay flat
+                    k[c] += k["torso.pitch"]
+                    lift = max(lift, abs(k[c] - k["torso.pitch"]))
+                k["root.z"] -= 0.0034 * lift                              # the foot is round, the engine counts a box (measured: 0.09 at 26 deg)
             a.key(i * HOLD, k)
             a.key((i + 0.97) * HOLD, k)
             a.face(i * HOLD, face)

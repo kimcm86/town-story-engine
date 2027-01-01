@@ -371,7 +371,7 @@ class Bag:
         mid = (hip + top) / 2
         mid.y = 0.0
         e1 = (top - hip).normalized()
-        e2 = Vector((0, 1, 0))
+        e2 = (Vector((0, 1, 0)) - e1 * e1.y).normalized()
         pts = []
         for k in range(48):
             a = 2 * math.pi * k / 48
@@ -383,7 +383,10 @@ class Bag:
         for _ in range(3):
             r = np.maximum(r, (np.roll(r, 1) + r + np.roll(r, -1)) / 3)
         self.ring = [mid + p[2] * float(q + 0.06) for p, q in zip(pts, r)]
-        self.hang = max(self.ring, key=lambda p: -p.z + 0.6 * p.y)
+        hang = max(self.ring, key=lambda p: -p.z + 0.5 * p.y + 0.6 * p.x)
+        out = Vector((hang.x, hang.y, 0)).normalized()
+        self.at = hang + out * L.BAG["off"]
+        print("BAG hangs at", tuple(round(v, 2) for v in self.at))
         sp = self.cu.splines.new("POLY")
         sp.use_cyclic_u = True
         sp.points.add(len(self.ring) - 1)
@@ -394,9 +397,9 @@ class Bag:
     def place(self, rig, swing, size):
         T = rig["joints"]["Torso"]
         rest = Matrix.Translation(-Vector(rig["data"]["pivots"]["Torso"]))
-        M = T.matrix_world @ rest if L.BAG.get("frame", "joint") == "joint" else T.matrix_world
+        M = T.matrix_world @ rest
         self.strap.matrix_world = M
-        p = M @ Vector(L.BAG["at"])
+        p = M @ self.at
         yaw = rig["root"].matrix_world.to_euler("XYZ").z
         # it hangs straight down by its own weight; the swing is added
         self.root.matrix_world = Matrix.Translation(p) @ Matrix.Rotation(yaw, 4, "Z") @ Matrix.Rotation(math.radians(-swing[0]), 4, "X") @ Matrix.Rotation(math.radians(swing[1]), 4, "Y") @ Matrix.Scale(size, 4)
