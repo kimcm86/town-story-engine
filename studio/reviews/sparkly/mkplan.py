@@ -333,7 +333,7 @@ shot(6, [(6, 0, 4)], sh,
 # ================================================================== 7  the walk
 s = Shot(7)
 HEAD = 113.6                                                 # the way the trail runs
-sh = on((TR[5]["x"], TR[5]["y"]), HEAD - 66, 7, 21.0, 0.82, 0.55, {})
+sh = on((TR[5]["x"], TR[5]["y"]), HEAD - 66, 7, 22.4, 0.82, 0.55, {})
 go = 2.1 * s.len
 sh["who"] = {n: (k - go / 2 * 0.91, -1.7 + (k - go / 2 * 0.91) * 0.445, 66, j, f) for n, k, j, f in (("tavi", 3.5, {}, "happy"), ("moko", -0.35, {}, "happy"), ("lolo", -4.25, {}, "happy"))}
 go_s, go_d = go * 0.9135, go * 0.4067
@@ -432,7 +432,7 @@ sh = base("blocks", 5)
 ow, dn = s.w(12, 0), s.w(12, 2)
 v = sh["who"]["wobi"]
 sh["who"] = dict(wobi=(v[0], v[1], v[2], {"root.ground": 0.0, "lleg.swing": 55, "rleg.swing": 47}, "wide", v[5] - 0.45))
-feetcam = cam(dict(sh, hp=6.2, tz=9.35))
+feetcam = cam(dict(sh, hp=4.4, tz=10.65))
 shot(13, [(12, 0, 3)], sh,
      [MOVE("wobi", lleg_foot=[[0, 0], [0.12, 0], [0.22, -22], [0.34, 10], [0.46, 0]], lleg_swing=[[0, 0], [0.15, 8], [0.4, -6], [ow, 4], [dn, 0], [dn + 0.3, 6]], rleg_swing=[[0, 0], [0.25, -7], [0.5, 6], [ow + 0.2, 0], [dn + 0.1, -6]],
            torso_pitch=[[0, -12], [ow - 0.16, -12], [ow + 0.14, 18], [dn, 16], [dn + 0.2, 21], [s.len, 18]], head_nod=[[0, -10], [ow - 0.16, -10], [ow + 0.14, 8], [dn, 10], [dn + 0.2, 4], [s.len, 7]],
@@ -559,7 +559,7 @@ ORG20 = (-3.0, 15.0)
 sh = on(ORG20, AZ20, 30, 4.8, 0.44, 0.0, {}, fov=20, tree=False, wood=False)
 LT20 = {"moko": [s.w(19, 1) - 0.02, s.w(19, 1) + 0.36, s.w(19, 1) + 0.72], "lolo": [s.w(19, 2) + 0.02, s.w(19, 3) + 0.0, s.w(19, 3) + 0.30, s.w(19, 3) + 0.60],
         "tavi": [s.w(19, 3) + 0.14, s.w(19, 3) + 0.44, s.w(19, 3) + 0.74, s.w(19, 3) + 1.04], "wobi": [s.w(19, 3) + 0.40, s.w(19, 3) + 0.68, s.w(19, 3) + 0.96, s.w(19, 3) + 1.24]}
-LANE = dict(moko=(0.35, -0.3, 1.35), lolo=(-0.75, -3.1, 1.30), tavi=(-1.75, -4.5, 1.45), wobi=(-2.75, -5.1, 1.42))      # depth, first foot place, length of a hop
+LANE = dict(moko=(0.50, -0.3, 1.35), lolo=(-1.17, -3.1, 1.30), tavi=(-2.67, -4.5, 1.45), wobi=(-4.35, -5.1, 1.42))      # depth, first foot place, length of a hop
 PS, LI, DO = [], {}, []
 for n, (d, s0, hop) in LANE.items():
     spots = [(s0 + hop * k, d - 0.030 * (s0 + hop * k) ** 2 * 0.5) for k in range(len(LT20[n]) + 1)]
@@ -634,7 +634,13 @@ s.ev(fl_, "all petals glow stronger", "soft shimmer")
 # ================================================================== 25  "Where?"
 s = Shot(25)
 TP = (9.0 * math.cos(math.radians(SP.STEM - 45)), 9.0 * math.sin(math.radians(SP.STEM - 45)))
-sh = on(TP, -60, 27, 14.4, 0.72, -0.1, dict(tavi=(0.0, 0.0, 0, {}, "talk"), moko=(-2.75, -7.0, 14, {}, "happy"), lolo=(2.5, -8.2, -12, {}, "happy")), branch=False)
+AZ25 = -56                                                    # round the tree that stood before Moko at -60; the two behind stay in their petals
+def _turned(s_, d):
+    x, y = L.place(dict(org=TP, az=-60), s_, d)
+    o = L.place(dict(org=TP, az=AZ25), 0, 0)
+    a, b = L.place(dict(org=TP, az=AZ25), 1, 0), L.place(dict(org=TP, az=AZ25), 0, 1)
+    return tuple(round(sum((q[i] - o[i]) * ((x, y)[i] - o[i]) for i in (0, 1)), 3) for q in (a, b))
+sh = on(TP, AZ25, 27, 14.4, 0.72, -0.1, dict(tavi=(0.0, 0.0, 0, {}, "talk"), moko=(*_turned(-2.75, -7.0), 14, {}, "happy"), lolo=(*_turned(2.5, -8.2), -12, {}, "happy")), branch=False)
 wr, lf = s.w(22, 2), s.e(22) - 0.10
 shot(25, [(22, 2, 2)], sh,
      [MOVE("tavi", head_turn=[[0, -6], [0.14, -38], [0.32, -38], [0.52, 36], [lf - 0.02, 34], [lf + 0.14, 4]], torso_yaw=[[0, 0], [0.14, -12], [0.32, -12], [0.52, 12], [lf, 10], [lf + 0.14, 0]], head_nod=[[0, 2], [lf, 4], [lf + 0.16, 24], [s.len, 22]],

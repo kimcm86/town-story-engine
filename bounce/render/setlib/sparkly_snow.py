@@ -664,7 +664,7 @@ def _film(shapes, lamps, m):
     for k in ("dot_w", "dot_p"):
         m[k]["plain"] = (1.0, 0.93, 0.70, 1) if k == "dot_w" else (1.0, 0.74, 0.50, 1)
     if GREY:                                                     # Workbench knows no shader: the hollow's faces get a colour for how much they shine
-        snow = bpy.data.materials["snow_ground"]
+        snow = bpy.data.objects["snow_ground_fine"].data.materials[0]      # (the base set has a "snow_ground" of its own)
         steps = []
         for q in range(LEVELS):
             u, a = q / (LEVELS - 1), (0.50, 0.46, 0.74)
@@ -876,11 +876,11 @@ def build(rng, lk):
                 ob.scale = (1, 1, 1 if v >= 0 else 1e-4)
                 sl = ob.material_slots[0]
                 sl.link = "OBJECT"
-                sl.material = pm if v >= 0 and not GREY else bpy.data.materials["snow_ground"]
+                sl.material = pm if v >= 0 and not GREY else bpy.data.objects["snow_ground_fine"].data.materials[0]
         for o in tree:
             o.hide_render = not sh.get("tree", True)
         for o, q in dots:
-            o.hide_render = q not in sh.get("lights", ()) or (GREY and o.data.materials[0].name.startswith("sp_halo"))
+            o.hide_render = q not in sh.get("lights", ()) or (GREY and o.type == "MESH" and o.data.materials[0].name.startswith("sp_halo"))
         for o in branch:
             o.hide_render = not (sh.get("tree", True) and sh.get("branch", True))
         for obs, tag in heaps:
@@ -916,4 +916,14 @@ def build(rng, lk):
                 bag.root.matrix_world = Matrix.Translation((0, 0, sh["baglift"])) @ bag.root.matrix_world
         if more:
             more(sh, t, bag, rigs)
-    bpy.app.handlers.frame_change_post.append(now)
+
+    def safe(scn, *a):                                       # Blender swallows errors in handlers: the pictures would freeze half-way, unnoticed
+        try:
+            now(scn, *a)
+        except Exception:
+            import os
+            import traceback
+            traceback.print_exc()
+            sys.stderr.flush()
+            os._exit(4)
+    bpy.app.handlers.frame_change_post.append(safe if FILM else now)

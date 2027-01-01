@@ -1,8 +1,41 @@
-# Film 6, "The Sparkly Footprints": picture tests
+# Film 6, "The Sparkly Footprints"
+
+## Round three (2027-01-01): the whole film in grey motion
+**State: the grey film with voice is done and waits for the vice-president. No coloured preview has been started.** Prints, bag, tree, flower and evening are decided (stranger and copyright team, 2027-01-01): do not reopen.
+
+### Where things are
+| What | File |
+|---|---|
+| The film: staging, cameras, actions, faces, lights, sparkles | `studio/reviews/sparkly/mkplan.py`. **Change only this**, then run it: it writes `plan.json`, `captions.json`, `picture_events.tsv` |
+| Motion of prints, lights, bag, sparkles | beat key `sparkly`, explained at the head of `bounce/moves/sparklyplay.py`; drawn by `_film()` in `bounce/render/setlib/sparkly_snow.py` |
+| Numbers without Blender | `python3 studio/reviews/sparkly/checks.py [shots]` and `python3 make_video.py check sparkly_footprints` |
+| A few grey pictures (or `--full` look) on one sheet | `python3 studio/reviews/sparkly/look.py sheet.jpg 4:0.1,0.7 20` |
+| Grey film | `KIDS_AVATARS=$PWD/assets/avatars_film6 BLENDER_LOCK=<lock> python3 make_video.py grey sparkly_footprints`, draws only changed shots -> `bounce/clips/sparkly_footprints/grey.mp4` (not in git) |
+| Times for the sound team | `bounce/clips/sparkly_footprints/picture_events.tsv`: every picture event and the sound it wants. The three bells are at 0.25, 0.917 and 1.583 s, the tree's at 41.75, 42.083, 42.417 and 42.75 |
+
+`bounce/clips/sparkly_footprints/story.py` is not in git: copy it from any other clip of this kind.
+
+### How it is built
+- One beat = one shot, 25 shots, 48.79 s. Cuts and actions hang on spoken words (`w(line, word)`).
+- Film 5's engine improvements were already in this branch. Only its last commit (music level) is not.
+- A print is a real cut in the snow. `lit` runs from 0 to 1; **-1 = not pressed yet** (flat clean snow), for prints marked `new` (shot 20).
+- The print Moko steps on is marked `dent`: `"" -> flat -> dent`.
+- A short `walk` (under about 2 studs) has no room to stop, sinks into a deep squat and pops when it lets go. Shots 3 and 11 use `legs_to()` instead; `mkplan.py` bakes them and puts the lower sole on the snow.
+- A friend who walks gets no lean correction from `mkplan.py`: the walk plants the feet itself.
+
+### Open before colour
+- The finished look of: cloth in front of the lens (16), pool of light (19), glitter, prints that appear (20), lights that come on ring by ring (they switch, they do not fade in yet: `ring` in the bake holds the strength), a real warm light on the faces from the tree. Only grey was drawn.
+- On "flower" the petals go from 0.72 to 1.0; a stronger glow needs the shader.
+- No sound effects or music yet. `sfx_phone.py` has not been run.
+- Tavi, Moko and Lolo are the older models; film 5 cleaned lips and lids only for its own friends.
+
+---
+
+# Picture tests (older)
 
 ## Round two (2027-01-01), after the vice-president's and the copyright team's reviews
 Sheets: `tests/7-round2-prints.jpg`, `tests/8-round2-tree-bag-evening.jpg`. Everything below "Round one" is the older state and is kept for its measurements.
-**Waiting for: a stranger's answer on the prints, and the copyright team on the print colour, bag and tree. The finished prints have not been started.**
+**Answered since: a stranger said "paw prints" first and counted three toes; the copyright team cleared prints, bag and tree.**
 
 ### Prints
 One sole with three toes grown onto it, pressed 0.085 deep into the snow. The hollow is the snow's own shade turned soft violet (no blue), its far wall dark, a few crumbs round it. Gold is light lying in the bottom, strongest in the middle, no line round the edge. Same material for all four friends.
@@ -31,8 +64,8 @@ One sole with three toes grown onto it, pressed 0.085 deep into the snow. The ho
 - **Evening:** peach-pink snow, lilac shadows, fresher teal, lights with a soft halo that warm the snow. Faces in 26: Wobi 60, Lolo 75, Tavi 53, Moko 66 (before: 59, 71, 52, 64). Lolo is still pink on pink, the weakest outline of the four.
 - 26: every face at least 4 % from the edge; gaps 3, 4 and 2 % (wanted: 4).
 
-### Not done yet from the review
-Petals at even quarter turns and their glow (24), faces in 14 away from the edge (Moko is at 1 %), wider wings in the glide, Tavi's brows in 11, feet planted in every first frame, storyboard text changes, `sfx_phone.py`.
+### Not done then, done in round three
+Petals at even quarter turns (they are 90 degrees apart), faces in 14 away from the edge (at least 4 %), wider wings, Tavi's brows in 11, feet planted in every first frame, storyboard text.
 
 ---
 
