@@ -46,7 +46,7 @@ def model():
 
 def speak(k, ln):
     """-> sound, [(phoneme, start, end)] in seconds of that sound"""
-    ph = " ".join(k.tokenizer.phonemize(ln["text"], "en-us").split())
+    ph = " ".join(k.tokenizer.phonemize(ln["text"], "en-us").split()).replace("wʌzɐ", "wʌz ɐ").replace("aɪɐm ", "aɪ ɐm ")      # it writes "was a" and "I am" as one word
     ph = "".join(c for c in ph if c in k.tokenizer.vocab)
     tok = k.tokenizer.tokenize(ph)
     st = k.get_voice_style(ln["voice"])
