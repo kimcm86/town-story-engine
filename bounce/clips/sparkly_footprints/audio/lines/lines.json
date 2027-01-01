@@ -1,0 +1,112 @@
+[
+ {
+  "who": "tavi",
+  "take": "02.wav",
+  "text": "Ooh! Sparkly footprints!"
+ },
+ {
+  "who": "tavi",
+  "take": "03.wav",
+  "text": "Moko! Lolo! Look!"
+ },
+ {
+  "who": "moko",
+  "take": "04.wav",
+  "text": "Me? Haha! Too big!"
+ },
+ {
+  "who": "lolo",
+  "take": "05.wav",
+  "text": "Mine has no toes."
+ },
+ {
+  "who": "tavi",
+  "take": "06.wav",
+  "text": "Three toes... who is it?"
+ },
+ {
+  "who": "tavi",
+  "take": "07.wav",
+  "text": "I found it!"
+ },
+ {
+  "who": "moko",
+  "take": "08.wav",
+  "text": "Tavi... that's your foot."
+ },
+ {
+  "who": "tavi",
+  "take": "09.wav",
+  "text": "Oh. This way!"
+ },
+ {
+  "who": "tavi",
+  "take": "10.wav",
+  "text": "Where did it go?"
+ },
+ {
+  "who": "lolo",
+  "take": "11.wav",
+  "text": "Maybe... up?"
+ },
+ {
+  "who": "wobi",
+  "take": "12.wav",
+  "text": "Oh dear! Don't look!"
+ },
+ {
+  "who": "tavi",
+  "take": "13.wav",
+  "text": "Wobi! It's you!"
+ },
+ {
+  "who": "moko",
+  "take": "14.wav",
+  "text": "The bag has a hole!"
+ },
+ {
+  "who": "wobi",
+  "take": "15.wav",
+  "text": "Ah. That's why."
+ },
+ {
+  "who": "wobi",
+  "take": "16.wav",
+  "text": "The tree was a surprise..."
+ },
+ {
+  "who": "lolo",
+  "take": "17.wav",
+  "text": "I am VERY surprised."
+ },
+ {
+  "who": "tavi",
+  "take": "18.wav",
+  "text": "Can we help?"
+ },
+ {
+  "who": "narrator",
+  "take": "19.wav",
+  "text": "Big feet! Little feet!"
+ },
+ {
+  "who": "moko",
+  "take": "20.wav",
+  "text": "Wobi! Light it up!"
+ },
+ {
+  "who": "wobi",
+  "take": "21.wav",
+  "text": "From up here... it's a flower!"
+ },
+ {
+  "who": "tavi",
+  "take": "22.wav",
+  "text": "A flower? Where?"
+ },
+ {
+  "who": "wobi",
+  "take": "23.wav",
+  "text": "You made it prettier!"
+ }
+]

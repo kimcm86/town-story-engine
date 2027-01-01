@@ -1,0 +1,24 @@
+id	who	start_s	length_s	end_s	pause_before_s	dB	take	words
+02	tavi	2.15	1.73	3.88	2.15	-19	mix/02_tavi_21.wav	Ooh! Sparkly footprints!
+03	tavi	3.98	2.01	5.99	0.10	-18	mix/03_tavi_22.wav	Moko! Lolo! Look!
+04	moko	6.89	3.13	10.02	0.90	-19	mix/04_moko_31.wav	Me? Haha! Too big!
+05	lolo	10.32	1.43	11.75	0.30	-22	mix/05_lolo_52.wav	Mine has no toes.
+06	tavi	12.00	1.44	13.44	0.25	-22	mix/06_tavi_13.wav	Three toes... who is it?
+07	tavi	14.44	1.01	15.45	1.00	-18	mix/07_tavi_11.wav	I found it!
+08	moko	15.95	1.76	17.71	0.50	-23	mix/08_moko_32.wav	Tavi... that's your foot.
+09	tavi	18.06	1.16	19.23	0.35	-20	mix/09_tavi_13.wav	Oh. This way!
+10	tavi	20.43	0.86	21.29	1.20	-24	mix/10_tavi_22.wav	Where did it go?
+11	lolo	21.89	1.30	23.19	0.60	-23	mix/11_lolo_22.wav	Maybe... up?
+12	wobi	23.89	2.04	25.93	0.70	-20	mix/12_wobi_11.wav	Oh dear! Don't look!
+13	tavi	25.88	1.22	27.10	-0.05	-18	mix/13_tavi_21.wav	Wobi! It's you!
+14	moko	27.35	1.97	29.32	0.25	-19	mix/14_moko_53.wav	The bag has a hole!
+15	wobi	29.82	1.29	31.11	0.50	-21	mix/15_wobi_41.wav	Ah. That's why.
+16	wobi	31.51	1.57	33.08	0.40	-24	mix/16_wobi_11.wav	The tree was a surprise...
+17	lolo	33.58	1.56	35.14	0.50	-22	mix/17_lolo_52.wav	I am VERY surprised.
+18	tavi	35.34	0.55	35.89	0.20	-21	mix/18_tavi_43.wav	Can we help?
+19	narrator	36.49	1.55	38.04	0.60	-20	nar/19.wav	Big feet! Little feet!
+20	moko	39.04	1.97	41.01	1.00	-17	mix/20_moko_13.wav	Wobi! Light it up!
+21	wobi	42.41	1.94	44.35	1.40	-19	mix/21_wobi_12.wav	From up here... it's a flower!
+22	tavi	44.45	1.39	45.84	0.10	-19	mix/22_tavi_21.wav	A flower? Where?
+23	wobi	46.24	1.15	47.39	0.40	-19	mix/23_wobi_13.wav	You made it prettier!
+whole track		0.00	48.79
