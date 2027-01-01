@@ -183,6 +183,9 @@ def _ground_hi_lo(x, y):
     return max(a, b, c), min(a, b, c)
 
 
+PATH_EDGE = False                                    # film 5's set turns it on; older films keep their picture
+
+
 def _ridge_path(G, sand, rim):
     """The sandy path on the crest: it lies on the grass (every point clears the drawn ground, _ground_hi_lo).
     A fine strip (a point every third of a stud, 13 across): with the walking line's own 1-stud points and 7 across,
@@ -197,6 +200,8 @@ def _ridge_path(G, sand, rim):
                                  (lambda u: 1.8 + 0.16 * math.sin(u * 31.0) + 0.09 * math.sin(u * 77.0), 0.045, rim)):
         v, q = [], []
         cols = [float(c) for c in np.linspace(-1.0, 1.0, 13)]
+        if PATH_EDGE:                                # the strip goes down into the grass in its last 1.5 %: its seen edge is its own smooth
+            cols = [-1.0, -0.985] + cols[1:-1] + [0.985, 1.0]      # line, not the line where a long slope meets the grass's triangles (notches)
         nc = len(cols)
         for i in range(n):
             u = i / (n - 1)
@@ -214,7 +219,8 @@ def _ridge_path(G, sand, rim):
             cx, cy = pts[i]
             v, t = [(float(cx), float(cy), _ground_hi_lo(cx, cy)[0] + lift)], []
             NA = 14
-            for ring, (rr, dz) in enumerate(((0.45, lift), (0.8, lift), (1.0, -0.03))):
+            rings = ((0.45, lift), (0.8, lift)) + (((0.985, lift),) if PATH_EDGE else ()) + ((1.0, -0.03),)
+            for ring, (rr, dz) in enumerate(rings):
                 for j in range(NA + 1):
                     a = math.pi * j / NA - math.pi / 2
                     dx = (tan[i, 0] * math.cos(a) * sg + side[i, 0] * math.sin(a)) * w * rr
@@ -224,7 +230,7 @@ def _ridge_path(G, sand, rim):
             qd = []
             for j in range(NA):
                 t.append((0, 1 + j, 2 + j) if sg > 0 else (0, 2 + j, 1 + j))
-                for ring in range(2):
+                for ring in range(len(rings) - 1):
                     b0, b1 = 1 + ring * (NA + 1) + j, 1 + (ring + 1) * (NA + 1) + j
                     qd.append((b0, b1, b1 + 1, b0 + 1) if sg > 0 else (b0, b0 + 1, b1 + 1, b1))
             G.raw(v, qd, t, material, shadow=False)

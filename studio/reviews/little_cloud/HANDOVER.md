@@ -5,6 +5,15 @@ First repeat the open points in your own words, then compare one still with the 
 Read: `studio/savings-trial.md`, `studio/ceo-taste.md` (29 and 30 Dec), `studio/reviews/vp/2026-12-29-little-cloud-grey3.md` with its addendum
 (all in the main repo), `studio/know-how/little-cloud-shapes.md` (branch `little_cloud_props`).
 
+## 000. The final (1 Jan 2027)
+- **Start, only after the CEO's yes:** `cd <worktree> && python3 studio/reviews/little_cloud/final.py --start`. The log with frames done, speed and estimated end: `bounce/clips/little_cloud/final/log.txt`. `--stop` ends it, the same command goes on. Result: `bounce/clips/little_cloud/final/film5_final.mp4`. The head of the script explains the rest. About 13 hours (12 to 15), 1.1 GB of disk.
+- Every shot keeps its own list of files: a file first opened by a later shot redraws nothing. Proved: killed with -9 and resumed (S18); a set file changed during a run stopped it and cost only the turn.
+- The last step was proved with the preview's pictures: its sound is the preview's, sample for sample.
+- **Changed after the preview:** S22 Tali stays sideways, eye and mouth seen; the first caption starts at 0.92 s; the sandy path's rim has no notches (`PATH_EDGE` in `kids_hill.py`, on for this set only). S08's breath is clear of the muzzle.
+- **Seconds a picture, two at once:** S18 21, S03 30, S22 68.
+- **Left as it is:** S07 at 15.2 s, a dark dot of about 4 points where Bomi's brow shows between two balls of the cloud hat; S03, the brow ends lie over the hat's edge (the VP found it natural).
+- Do not run `story_render.py` or `preview.py` here while the CEO judges `out.mp4`; a copy is `preview_for_ceo_f745c605.mp4`.
+
 ## 00. After the vice-president's 88 points (31 Dec, evening)
 - Fixed and redrawn in the preview: S05, S12, S13, S14, S15, S16, S21, S22, S23, S24. The other shots were not drawn again: a picture of S18 and S20 with the new code is equal to the old one, point for point.
 - **S08 is fixed in the plan only** (`"seen": 0.42`: Tali's breath shows from beside the muzzle on; proved with stills). `preview.py` without `--shots` would redraw it (33 pictures).

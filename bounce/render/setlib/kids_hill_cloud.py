@@ -59,7 +59,9 @@ def ground_kind(x, y):
 def build(rng, lk):
     h = _hill()
     h.FILM_LANES, h.FILM_BARE, h.FILM_NO_FLOWER = list(LANES), list(BARE), ("clover",)
+    h.PATH_EDGE = True                                     # no notches in the path's rim (S11, S19 at full size)
     try:
         h.build(rng, lk, sea=True)
     finally:
         h.FILM_LANES, h.FILM_BARE, h.FILM_NO_FLOWER = [], [], ()
+        h.PATH_EDGE = False
