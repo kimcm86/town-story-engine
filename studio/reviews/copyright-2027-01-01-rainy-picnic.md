@@ -65,3 +65,20 @@ A title alone is usually not protected by copyright. The reason to change is con
 If a line, a prop or the ending changes, send it back to the copyright team.
 
 Sources (✓ page opened, the others are search summaries): ✓ https://thetvdb.com/series/sesame-street/episodes/9036145 , ✓ https://www.neighborhoodarchive.com/dtn/episodes/101b/index.html , ✓ https://ibookpark.com/products/%EB%B9%84-%EC%98%A4%EB%8A%94-%EB%82%A0%EC%9D%98-%EC%86%8C%ED%92%8D , ✓ https://www.tvmaze.com/shows/65210/happy-the-hoglet/episodeguide , https://blackwells.co.uk/bookshop/product/Rainy-Day-Picnic-by-Jay-Dale-author-Nadia-Ronquillo-illustrator/9781474783842 , https://librarymice.com/ernest-celestine-the-picnic/ , https://dlp.lib.miamioh.edu/picturebook/items/show/8480 , https://www.goodreads.com/book/show/370253.Weather_or_Not , https://americanliterature.com/author/aa-milne/book/winnie-the-pooh/chapter-ix-in-which-piglet-is-entirely-surrounded-by-water/summary , https://cmreviews.ca/node/2519 , https://lovereading4kids.co.uk/book/5645/The-Bear%27s-Water-Picnic.html , https://parentingpatch.com/tv-shows/buddi/season-2/episode-9/stream/ , https://www.kirkusreviews.com/book-reviews/mika-song/picnic-with-oliver , https://www.tvmaze.com/episodes/415943/tweenies-1x35-rainy-day , https://www.tvmaze.com/episodes/312657/peppa-pig-1x15-picnic , https://www.nowtv.com/watch/peppa-pig/iYEQZ1ozCjtuo66fcVrspb/seasons/8/episodes/duck-race-episode-20/A5EK52ZzND7Ln2v2b6GNL , https://parentingpatch.com/tv-shows/bluey/season-3/episode-18/rain/ , https://parentingpatch.com/tv-shows/the-new-adventures-of-oggy/season-3/episode-2/the-picnic/ , https://en.wikipedia.org/wiki/List_of_Pororo_the_Little_Penguin_episodes , https://getnavi.jp/book/841686
+
+---
+
+# Second look: the vice-president's changes (2027-01-01, commit 26400da)
+
+**CLEAR. Nothing to change.** Only the differences were read. The new title is the one advised above, in English and Korean. Line numbers below are the new ones (20 lines).
+
+| Changed | Result |
+|---|---|
+| 10 "Me! The basket's too heavy. The rain helps!", 15 "Wait... who has the food?", 17 "The picnic is ready.", 18 "You saved some for us!" | **CLEAR.** Short everyday speech |
+| 14 "Sail home, little boats!" | **CLEAR** as a spoken line. No song, book or lullaby with this exact phrase found in one search. Little boats sailing is common in old children's songs, and there is a protected song "Little Boat" (Malvina Reynolds, 1961), so the narrator **says** it and does not sing it, and the music under it is our own |
+| Pictures: open basket in the first shot, Pado tugging the basket while a leaf floats by, Tori's first boat, boats sailing to the house, leaf with a raised edge | **CLEAR.** No work with this chain found. The tug makes our reason, a basket too heavy to carry, clearer and more our own |
+| Nubi standing on a leaf: cut | No question left |
+
+The avoid list above still holds. **Could not check:** the same limits as above. The new Korean lines were read but not searched.
+
+Sources (search summaries only): https://people.wku.edu/charles.smith/MALVINA/mr093.htm , https://hymnary.org/text/little_boat_little_boat_sail_away , https://www.theportobellobookshop.com/9782898023187
