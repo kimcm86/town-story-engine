@@ -711,14 +711,14 @@ def _film(shapes, lamps, m):
     c = FILM.get("cloth")
     if c:                                                        # cloth right before the lens: a sheet with a round hole, a hem and soft folds
         rh, half = c["hole"], c["half"]
-        rs, n = [rh, rh * 1.04, rh * 1.5, rh * 2.2, half * 0.5, half * 0.7, half, half * 1.5], 72
+        rs, n = [rh, rh * 1.04, rh * 1.5, rh * 2.2, half * 0.5, half * 0.6, half * 0.7, half * 0.85, half, half * 1.25, half * 1.5], 72
         ex, ez, nr = Vector(c["right"]), Vector(c["up"]), Vector(c["toward"])
         P, Q = [], []
         for r in rs:
             for i in range(n):
                 a = 2 * math.pi * i / n
                 x, z = r * math.cos(a), r * math.sin(a)
-                fold = 0.06 * math.sin(2.1 * x + 0.5 * z) * min(1.0, max(0.0, r - rh) / 0.5)
+                fold = 0.022 * math.sin(2.1 * x + 0.5 * z) * min(1.0, max(0.0, r - rh) / 0.5)
                 P.append(Vector(c["at"]) + ex * x + ez * z + nr * fold)
         for j in range(len(rs) - 1):
             Q += [(j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i) for i in range(n)]
@@ -739,24 +739,17 @@ def _film(shapes, lamps, m):
         hm.materials.append(m["strap"])
         for q in (cm, hm):
             bpy.context.scene.collection.objects.link(bpy.data.objects.new(q.name, q))
-    nose = {}
-
     def nose_at(rigs):
         H = rigs["lolo"]["joints"]["Head"]
         W = H.matrix_world @ Matrix.Translation(-Vector(rigs["lolo"]["data"]["pivots"]["Head"]))
-        if "p" not in nose:                                      # once: the front of her face, a little over the mouth
-            o, d = W @ Vector((0, 5.0, 3.62)), (W.to_3x3() @ Vector((0, -1, 0))).normalized()
-            ok, hit, *_ = bpy.context.scene.ray_cast(bpy.context.evaluated_depsgraph_get(), o, d)
-            nose["p"] = W.inverted() @ (hit - d * 0.05) if ok else Vector((0, 1.3, 3.62))
-            print("NOSE at", tuple(round(v, 3) for v in nose["p"]))
-        return W @ nose["p"]
+        return W @ Vector((0, 1.34, 3.62))               # the front of her face, a little over the mouth (measured with a ray)
 
     def frame(sh, t, bag, rigs):
         if GREY:
             for ob, grp, i, p in lamps:
                 sl = ob.material_slots[1]
                 sl.link = "OBJECT"
-                sl.material = steps[int(round(min(1.0, L.light(sh, grp, i, t)) * (LEVELS - 1)))]
+                sl.material = snow if L.light(sh, grp, i, t) < 0 else steps[int(round(min(1.0, L.light(sh, grp, i, t)) * (LEVELS - 1)))]
         bits = [list(b) for b in sh.get("bits", ())]
         if sh.get("drip") and sh.get("bag"):                     # a thin line out of the hole, down to the snow
             since, over = sh["drip"]
@@ -771,7 +764,7 @@ def _film(shapes, lamps, m):
                 f = M.to_3x3().normalized() @ Vector((rnd.uniform(-0.14, 0.14), 0.28 + rnd.uniform(-0.06, 0.10), 0))
                 z = o.z - 4.2 * age * age
                 if z > 0.03:
-                    bits.append([o.x + f.x * age, o.y + f.y * age, z, 0.045 * rnd.uniform(0.7, 1.15)])
+                    bits.append([o.x + f.x * age, o.y + f.y * age, z, 0.065 * rnd.uniform(0.7, 1.15)])
         if sh.get("nose") and "lolo" in rigs:
             bpy.context.view_layer.update()
             bits.append([*nose_at(rigs), 0.085])
@@ -878,11 +871,16 @@ def build(rng, lk):
             if p.get("dent"):
                 ob.data = shapes[sh.get("dent") or _key(p)].me
             v = L.light(sh, grp, i, t)
-            ob.color = (v, v, v, 1.0)
+            ob.color = (max(v, 0.0),) * 3 + (1.0,)
+            if p.get("new"):                                 # a print made in this shot: clean snow until the foot has been there
+                ob.scale = (1, 1, 1 if v >= 0 else 1e-4)
+                sl = ob.material_slots[0]
+                sl.link = "OBJECT"
+                sl.material = pm if v >= 0 and not GREY else bpy.data.materials["snow_ground"]
         for o in tree:
             o.hide_render = not sh.get("tree", True)
         for o, q in dots:
-            o.hide_render = q not in sh.get("lights", ())
+            o.hide_render = q not in sh.get("lights", ()) or (GREY and o.data.materials[0].name.startswith("sp_halo"))
         for o in branch:
             o.hide_render = not (sh.get("tree", True) and sh.get("branch", True))
         for obs, tag in heaps:

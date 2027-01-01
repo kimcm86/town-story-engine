@@ -3,7 +3,7 @@ A beat with the key "sparkly" gets data["sparkly"] in its bake; render/setlib/sp
 
 "sparkly": times are seconds of the shot; every "keys" list is [[t, value ...], ...], straight between the keys.
   evening   true = pink evening (the beat needs the look too)
-  prints    {group: [print, ...]} as made by core/sparkly.py; lit {group: {"all": keys, "3": keys}} 0..1, one print's own keys win
+  prints    {group: [print, ...]} as made by core/sparkly.py; lit {group: {"all": keys, "3": keys}} 0..1 (-1 = not pressed yet: clean snow), one print's own keys win
   dent      [[t, "flat" | "dent" | ""], ...]   what the print marked "dent" looks like from t on
   rings     [keys x 4]  the tree's lights from the lowest ring up; tree, branch, wood: false hides them
   bag       {"swing": [[t, forward, sideways], ...], "turn": [[t, degrees], ...], "lift": [[t, studs], ...]}  (only when Wobi is there)
@@ -57,7 +57,7 @@ def _rain(cfg, T, t, out):
 
 def stage(cfg, S, actors, at):
     old, T0 = S.bake, S.abs0
-    const = {k: cfg[k] for k in ("evening", "prints", "tree", "branch", "wood", "heaps", "org", "az", "cloth", "sky") if k in cfg}
+    const = {k: cfg[k] for k in ("evening", "prints", "tree", "branch", "wood", "heaps", "org", "az", "cloth", "sky", "no_spots") if k in cfg}
 
     def bake(fps=30):
         data, frames = old(fps), []

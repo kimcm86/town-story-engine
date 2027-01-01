@@ -984,7 +984,8 @@ def _grey_setup():
     # contact spot under every foot instead (it shrinks and fades as the foot leaves the ground).
     sh.show_shadows = False
     scene.display.render_aa = os.environ.get("GREY_AA", "FXAA")
-    _foot_spots()
+    if not (data.get("sparkly") or {}).get("no_spots"):       # film 6: shots of feet beside shining prints
+        _foot_spots()
     w_ = scene.world or bpy.data.worlds.new("w")
     scene.world = w_
     w_.use_nodes = False

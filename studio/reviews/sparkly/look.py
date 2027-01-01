@@ -58,7 +58,7 @@ while k < len(jobs):                                         # one hold of the l
             open(o + "/log.txt", "w").write(log)
             print(n, "%.0f s" % (time.time() - t0), flush=True)
             for ln in log.splitlines():
-                if any(w_ in ln for w_ in ("Error", "SPARKLY", "NOSE", "BAG", "  File")):
+                if "EGL" not in ln and any(w_ in ln for w_ in ("Error", "SPARKLY", "NOSE", "BAG", "  File")):
                     print("  ", ln[:200], flush=True)
     sheet()
     time.sleep(2)
