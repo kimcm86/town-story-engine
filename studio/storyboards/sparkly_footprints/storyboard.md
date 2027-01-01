@@ -1,8 +1,38 @@
 # Film 6, "The Sparkly Footprints": storyboard in words
 
-VP: 92, PASS on 2026-12-29, with all the VP's fixes and simplifications put in (`studio/reviews/vp/2026-12-29-sparkly-footprints-storyboard.md`). Follows `dialogue.md`, approved by the CEO (23 lines), no word changed. **25 shots**, about 51 s. The VP took out shot 21. The other shots keep their numbers, so the review still matches. Films 4 and 5 come first.
+VP: 92, PASS on 2026-12-29, with all the VP's fixes and simplifications put in (`studio/reviews/vp/2026-12-29-sparkly-footprints-storyboard.md`). Follows `dialogue.md`, approved by the CEO (23 lines), no word changed. **25 shots**, 48.8 s. The VP took out shot 21. The other shots keep their numbers, so the review still matches. Films 4 and 5 come first.
 
-**All times are estimates and get replaced.** They come from the word count. Tie every action to its **word** when voices exist. The CEO's approval covers the script. No voices are ordered here.
+**Brought up to date on 2027-01-01** after the picture tests, the vice-president's changes (`studio/reviews/vp/2027-01-01-sparkly-tests.md`) and the voices. What a shot says under "2. The shots" holds unless this table says otherwise. The film is built by `studio/reviews/sparkly/mkplan.py`; every time there hangs on a spoken word.
+
+| Shot | Real time (s) | Changed against the text below |
+|---|---|---|
+| 1 | 0.00 to 3.92 | 35 degrees down, picture 4.6, Tavi's whole face comes in at 2.0. Three unlit dents from the first frame. Real bells at 0.25, 0.92 and 1.58: each lights one print within one frame. Nobody says "Ting" |
+| 2 | 3.92 to 6.04 | Moko comes on the left, Lolo behind on the right, looking at the tree tops |
+| 3 | 6.04 to 8.83 | picture 13, Tavi's whole face beside him |
+| 4 | 8.83 to 11.08 | 35 degrees down, picture 2.95: legs and bellies, no mouth, nose or eye. Opens on the clean print. Moko's foot covers it, leaves a wide dent, and the small print shines in it |
+| 5 | 11.08 to 11.96 | only "toes." Moko is not in the picture and does not look at his own toes |
+| 6 | 11.96 to 13.50 | 19 degrees from above, print 18 % of the width. Moko's feet are hidden by a heap of snow. Tavi curious, one brow up. He does not set off here, 7 does that |
+| 7 | 13.50 to 14.42 | picture 21, seen from the tree's side, camera goes along |
+| 8 | 14.42 to 15.83 | 33 degrees down |
+| 9 | 15.83 to 17.79 | as written |
+| 10 | 17.79 to 19.58 | as written |
+| 11 | 19.58 to 21.38 | picture 18.5, last print at 70 %. Curious brows |
+| 12 | 21.38 to 23.33 | the sparkle lands at 21.65. Tavi and Moko are not in the picture |
+| 13 | 23.33 to 25.92 | feet alone until 23.8. The bag is turned: its hole is not shown |
+| 14 | 25.92 to 27.50 | picture 25.5. Opens with Wobi sitting on the branch. Off at 26.37, down at 27.17, wings wide |
+| 15 | 27.50 to 29.46 | Moko left, Wobi right, the bag between them |
+| 16 | 29.46 to 31.21 | empty hole for 0.2 s, then the eye |
+| 17 | 31.21 to 33.54 | as written |
+| 18 | 33.54 to 35.25 | as written |
+| 19 | 35.25 to 36.42 | picture 23 |
+| 20 | 36.42 to 38.96 | opens with both of Moko's feet planted, then hops. 30 degrees from above; the prints join into curved lines |
+| 22 | 38.96 to 41.54 | real prints in curved lines behind them |
+| 23 | 41.54 to 43.42 | picture 22. Rings 1, 2, 3, 4 at 41.75, 42.08, 42.42 and 42.75, one bell each |
+| 24 | 43.42 to 44.96 | branch hidden, petals at even quarter turns, glow stronger on "flower". "A flower?" is heard over this view |
+| 25 | 44.96 to 46.21 | "Where?" only |
+| 26 | 46.21 to 48.79 | picture 23. Opens with Wobi already standing |
+
+**Sounds need a cause one can see:** `bounce/clips/sparkly_footprints/picture_events.tsv` lists every picture event with its time and the sound it wants.
 
 # 1. Fixed for the whole film
 
@@ -12,7 +42,7 @@ VP: 92, PASS on 2026-12-29, with all the VP's fixes and simplifications put in (
 | Thing | Where | Why |
 |---|---|---|
 | **The big tree** (new) | trunk at (0, 0) | room for the flower and for cameras on every side |
-| **The shining trail** | one straight line from (20, 9) to (4, 2), about 16 prints, toes toward the tree | from the front camera it runs from left to right |
+| **The shining trail** | one straight line from (20, 9) to (4, 2), 12 prints, toes toward the tree | from the front camera it runs from left to right |
 | **The wood** | 8 to 10 of the set's own round trees moved along the far side of the trail, 6 or more studs from it, two or three on the near side | makes a path without hiding feet or faces |
 | Snow house, sled slope | stay far behind | known landmarks |
 | **Take out** | the set's old footprint trail to the snow house, the bluish oval of the yard | old prints would give a false clue, and the oval would cut through the flower |
@@ -40,14 +70,14 @@ The caption sits at about 76% from the top. In **every** shot faces stay above 7
 
 | Print or foot | Looks like |
 |---|---|
-| The riddle, Wobi | **three toes**, 0.88 long, drawn at most 1.05 times bigger |
-| Moko | much bigger, 1.19, covers it all |
-| Lolo | nearly the same length, smooth and round, **no toes** |
-| Tavi | smooth, long, **no toes** |
+| The riddle, Wobi | **three toes**, 0.845 long, drawn at most 1.05 times bigger |
+| Moko | much bigger, 1.087 (he has three toes too: size rules him out), covers it all |
+| Lolo | 0.737, nearly the same length, smooth and round, **no toes** |
+| Tavi | 0.876, smooth, long, **no toes** |
 
 Friends walk **beside** the trail, never on it. They leave small snow puffs but no plain prints, so only the shining ones count. Tavi's own shining prints are only three, near shot 8. **They are switched off and gone after shot 17**, or they would look like stains beside the stem in shot 24.
 
-**How a print is seen by day:** by its **shape**, not by its light. The inside is a deep blue hollow. A warm gold line runs round the edge and a little gold lies at the bottom. The sky is clear day, but **the trail lies in the blue shade of the wood** in shots 1 to 11.
+**How a print is seen by day:** by its **shape**, not by its light. The inside is a hollow in the snow's own shade turned **soft violet** (no blue). Gold is **light lying in the bottom**, strongest in the middle, no line round the edge. The unlit violet moment stays short (copyright team). The sky is clear day, but **the trail lies in the blue shade of the wood** in shots 1 to 11.
 
 **Light:** clear day until shot 16, a little lower and warmer in 17 to 19, pink evening from 20. The evening is our own `toon3d` look with only the sky and the sun turned pink. Pink is saved for that change and not used earlier. Faces are bright all the time.
 
@@ -62,9 +92,9 @@ Friends walk **beside** the trail, never on it. They leave small snow puffs but 
 ## Shot 1 · 0.0 to 3.5 s · lines 1, 2
 - **Camera:** low over the trail, on the tree side, looking back along it and 25 degrees down. Picture 7. Still.
 - **Where:** empty, smooth snow. The wood soft behind.
-- **During:** at each "Ting!" one print lights up, the third the nearest and largest, at 60% height, its three toes toward us: deep blue hollow, gold edge, in the blue shade of the trees. Each glows, then stays lit. At 2.1 s Tavi's face pops in from the left, nose almost on the third print, and looks along the trail with big eyes.
+- **During:** at each bell one print lights up, the third the nearest and largest, at 60% height, its three toes toward us: soft violet hollow, then gold light inside it. Each glows, then stays lit. At 2.1 s Tavi's face pops in from the left, nose almost on the third print, and looks along the trail with big eyes.
 - **After:** his head comes up, eyelids wide.
-- **Contact:** a pinch of glitter at each "Ting!". A small snow puff where his hands land.
+- **Contact:** a pinch of glitter at each bell. A small snow puff where his hands land.
 - **Join:** he whips his head round to the left.
 
 ## Shot 2 · 3.5 to 5.0 s · line 3 · **scenic wide 1**
@@ -141,7 +171,7 @@ Friends walk **beside** the trail, never on it. They leave small snow puffs but 
 
 ## Shot 12 · 21.2 to 22.7 s · line 11
 - **Camera:** front, a little from above, az -10, Lolo 0.44. Picture 11. Still.
-- **During:** the sparkle lands on her nose at 21.2 s. "Ting." **She freezes.** Her head dips a little toward her nose, then rises **slowly** until she looks straight up. "Maybe... up?" No crossed eyes: they cannot be seen in her small bead eyes.
+- **During:** the sparkle lands on her nose at 21.65 s (one tiny bell). **She freezes.** Her head dips a little toward her nose, then rises **slowly** until she looks straight up. "Maybe... up?" No crossed eyes: they cannot be seen in her small bead eyes.
 - **Listening:** Tavi and Moko are behind her, only partly seen, still searching the ground. On "up?" both freeze.
 - **Contact:** one tiny flash on the nose. It stays there until line 17.
 - **Join:** we look where she looks.
@@ -282,7 +312,7 @@ Friends walk **beside** the trail, never on it. They leave small snow puffs but 
 
 | # | What | For | Details |
 |---|---|---|---|
-| 1 | **Shining footprints** | almost all | four shapes from the friends' real feet. Deep blue hollow, warm gold edge and bottom. No separate states: one light strength from 0 to 1. The petals lie there from the start and are only switched on |
+| 1 | **Shining footprints** | almost all | four shapes from the friends' real feet. Soft violet hollow, gold light in the bottom. No separate states: one light strength from 0 to 1. The petals lie there from the start and are only switched on |
 | 2 | **The set, changed** | all | path of trees with blue shade on the trail, old trail and blue oval taken out, large clean snow without mist from high above |
 | 3 | **Pink evening** | 20 to 26 | `toon3d` with only sky and sun changed to pink. Not the `dusk` look, which belongs to another style |
 | 4 | **Wobi's moves** | 13, 14, 22 | all short: sit and lean over with crooked wings, one glide, and the jump we have plus two flaps, finished outside the picture. Not the engine's buzzing hover |

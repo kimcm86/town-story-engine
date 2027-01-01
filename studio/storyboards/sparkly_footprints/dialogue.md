@@ -20,6 +20,8 @@ VP: 91, PASS on 2026-12-29, with all the VP's line and picture changes put in (`
 
 The Korean was written as a Korean child would say it, not translated word for word. Where the two differ, the feeling is the same.
 
+**Real times (voices of 2027-01-01, 48.8 s):** `bounce/clips/sparkly_footprints/line_times.tsv`. The column "Start (s)" below is the old estimate.
+
 | # | Speaker | English words | Korean | Delivery | What is seen | Start (s) |
 |---|---|---|---|---|---|---|
 | 1 | (nobody speaks) | *three real bells* | (진짜 종소리 세 번) | **Changed 2027-01-01 (CEO: narration must not stand in for sound effects):** no voice and no caption. Three clear little bells, each a little higher, with a small wait between, loud enough on a phone to open the film alone. Pause before: 0.30 s. | Untouched snow in the forest, nobody there. Three footprints light up one by one, coming toward us. Each has **three toes**. | 0.3 |
@@ -167,6 +169,6 @@ Not in the captions. If a voice sound comes out odd, keep the face and drop the 
 3. **Evening light.** Are all four faces bright? Keep Wobi away from purple trees and the lilac hill.
 4. **Widths and captions.** Measure how wide the friends are in group shots. Lolo is the widest, 5.4 studs with her gills. Leave the caption space free from the start.
 
-**Footprint size:** Wobi's real foot (0.88 studs long), at most 1.05 times bigger. Moko's foot is 1.19, so "too big" is true. Lolo's is 0.86, so only the toes tell them apart.
+**Footprint size:** Wobi's real foot (0.845 studs long), at most 1.05 times bigger. Moko's foot is 1.087, so "too big" is true. Lolo's is 0.737, so only the toes tell them apart.
 
 **Not checked:** I have heard none of this. Times are arithmetic. I did not search for similar films; the copyright team did.
