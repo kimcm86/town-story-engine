@@ -40,7 +40,7 @@ def _bursts(cfg, t, out):
     for j, (t0, x, y, z, n, w) in enumerate(cfg.get("burst", [])):
         rnd = random.Random(1000 * j + 7)
         for _ in range(int(n)):
-            a, v, up, life, late, r = rnd.uniform(0, 6.283), rnd.uniform(0.3, 1.0), rnd.uniform(1.6, 3.4), rnd.uniform(0.42, 0.75), rnd.uniform(0, 0.05), rnd.uniform(0.028, 0.055)
+            a, v, up, life, late, r = rnd.uniform(0, 6.283), rnd.uniform(0.3, 1.0), rnd.uniform(1.6, 3.4), rnd.uniform(0.42, 0.75), rnd.uniform(0, 0.05), rnd.uniform(0.022, 0.042)
             u = (t - t0 - late) / life
             if 0 <= u <= 1:
                 s = u * life
@@ -129,5 +129,6 @@ def stage(cfg, S, actors, at):
             f["brow"] = round(_at(cfg.get("brows", [[0, 0]]), t)[0], 3)
             frames.append(f)
         data["sparkly"] = dict(const, frames=frames)
+        data["slim_shadow"] = "moko:0.05,tavi:0.05"          # no faint dotted lines under Moko's eyes and round Tavi's lids (the switch film 5 made)
         return data
     S.bake = bake

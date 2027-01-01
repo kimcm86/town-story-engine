@@ -411,7 +411,7 @@ s = Shot(11)
 sh = base("blocks", 2)
 LT = (TR[-1]["x"], TR[-1]["y"])
 W11 = dict(lolo=(3.3, -8.4))                                 # where shot 12 finds her (accepted shot: do not move)
-sh.update(hp=21.0, feet=0.71, mid=1.05, el=25)
+sh.update(hp=21.0, feet=0.71, mid=1.3, el=25)
 sh["who"] = dict(tavi=(1.9, -3.3, 0, {}, "talk"), moko=(-2.35, -4.9, 0, {}, "wide"), lolo=(5.35, -6.0, 0, {}, "happy"))      # beside the trail: it runs between Moko and Tavi and ends before them
 back = dict(tavi=1.5, moko=1.7, lolo=0.75)                    # Lolo has short legs: small steps, or her foot slips
 arr = dict(tavi=0.62, moko=0.78, lolo=0.90)
@@ -483,7 +483,7 @@ s = Shot(14)
 sh = base("blocks", 3)
 G0, G1 = 0.45, 1.25
 sh["who"] = dict(tavi=(-2.15, 2.3, 38, {}, "talk"), lolo=(-5.65, 0.2, 34, {}, "happy"), moko=(-9.4, 1.4, 40, {}, "happy"), wobi=(2.3, 4.6, -35, {"root.ground": 0.0}, "happy"))
-sh.update(mid=-2.3, hp=33.0, feet=0.735)
+sh.update(mid=-2.4, hp=33.0, feet=0.735)
 L.PATH = ((-3.8, 1.0, 10.45), (-4.0, 6.0, 11.3), (-3.1, 7.0, 6.6), (-1.9, 4.7, -0.10))      # from the branch on the right, out before the crown, down in front of the friends
 end14 = L.people(sh)["wobi"]
 fl = [(q / 48, L.fly(q / 48)) for q in range(int(s.len * 48) + 3)]
@@ -517,7 +517,7 @@ WB = (end14[0], end14[1])
 
 # ================================================================== 15  "bag has a hole!"
 s = Shot(15)
-sh = on(WB, 12, 17, 12.7, 0.70, -0.08, dict(wobi=(1.62, 0.0, -8, {}, "happy"), moko=(-2.1, -0.9, 22, {}, "talk")))
+sh = on(WB, 12, 17, 12.7, 0.70, 0.03, dict(wobi=(1.62, 0.0, -8, {}, "happy"), moko=(-2.1, -0.9, 22, {}, "talk")))
 WB15 = L.place(sh, 1.62, 0.0)
 sh["org"] = (2 * WB[0] - WB15[0], 2 * WB[1] - WB15[1])            # Wobi stands where he landed
 hole = s.w(14, 4)
@@ -582,7 +582,7 @@ rel = (WB[0] - sh["org"][0], WB[1] - sh["org"][1])
 sh["org"] = L.place(dict(org=WB, az=128), 3.0, -3.6)
 sh["who"]["wobi"] = (-2.5, 1.5, 62, {}, "concern")          # from the side: eye, beak and smile are seen
 sh["who"]["lolo"] = (1.95, -0.4, -4, {}, "wide")
-sh.update(hp=14.0, mid=0.0)
+sh.update(hp=14.4, mid=0.12)
 ve, hoo = s.w(17, 2), s.f(35.19)
 shot(18, [(17, 0, 3)], sh,
      [MOVE("lolo", head_tilt=[[0, 0], [ve - 0.08, 0], [ve + 0.25, -8], [s.len, -6]], head_nod=[[0, 0], [s.w(17, 0), -2], [ve, 3], [ve + 0.25, 0], [s.w(17, 3) + 0.1, 5], [s.w(17, 3) + 0.35, 0]], arms_raise=[[0, 12], [ve - 0.1, 14], [ve + 0.15, 30], [s.len, 26]]),
@@ -711,14 +711,14 @@ shot(25, [(22, 2, 2)], sh,
       MOVE("moko", head_nod=[[0, 2], [s.f(45.54), 2], [s.f(45.64), -9], [s.f(45.76), 0], [s.f(45.88), -8], [s.f(46.0), 0], [s.f(46.12), -6]], root_squash=[[0, 0], [s.f(45.54), 0], [s.f(45.66), 0.05], [s.f(45.78), 0], [s.f(45.9), 0.05], [s.f(46.02), 0]]),
       MOVE("lolo", rarm_swing=[[0, 0], [s.f(45.6), 0], [s.f(45.8), 40]], rarm_raise=[[0, 10], [s.f(45.8), 22]])]
      + [LOOK(n, "tavi", 0, head=0.3, body=0) for n in ("moko", "lolo")],
-     EVEN(rings=[ring] * 4, burst=[[round(lf + 0.08, 3), *L.place(sh, -0.45, 0.4), 0.4, 8, 0.7]], **fin(), **CUR), "위에서 27도 · 가만히", "어디? 자기 꽃잎 한가운데 서 있다",
+     EVEN(rings=[ring] * 4, burst=[[round(lf + 0.08, 3), *L.place(sh, -0.45, 0.4), 0.4, 8, 0.7]], **fin(), **CUR, **SOFT("tavi")), "위에서 27도 · 가만히", "어디? 자기 꽃잎 한가운데 서 있다",
      faces={"tavi": [(0, "talk"), (s.e(22), "wide")], "moko": [(0, "happy"), (s.f(45.54), "joy_open")], "lolo": [(0, "happy"), (s.f(45.87), "happy_open")]})
 s.ev(lf + 0.08, "sparkles under his foot", "tiny tings")
 
 # ================================================================== 26  "You made it prettier!"
 s = Shot(26)
-sh = dict(base("evening", 0), branch=False, wood=False, org=TP, az=-111.4, el=13, fov=58, hp=24.2, feet=0.68, mid=0.25)      # Tavi's own petal lies before them
-sh["who"] = dict(wobi=(-4.85, -1.0, 16, {}, "talk"), lolo=(-2.5, -8.4, -4, {}, "happy"), tavi=(2.05, -1.4, -10, {}, "happy"), moko=(6.3, -5.9, -14, {}, "happy"))
+sh = dict(base("evening", 0), branch=False, wood=False, org=TP, az=-111.4, el=13, fov=58, hp=24.2, feet=0.68, mid=-0.05)      # Tavi's own petal lies before them
+sh["who"] = dict(wobi=(-4.85, -1.0, 16, {}, "talk"), lolo=(-2.2, -8.4, -4, {}, "happy"), tavi=(2.05, -1.4, -10, {}, "happy"), moko=(6.3, -5.9, -14, {}, "happy"))
 pr, ahh = s.w(23, 3), s.f(47.57)
 LAST = min(range(len(PETALS)), key=lambda i: (PETALS[i]["x"] - L.place(sh, 2.9, 0.6)[0]) ** 2 + (PETALS[i]["y"] - L.place(sh, 2.9, 0.6)[1]) ** 2)
 LP = (PETALS[LAST]["x"], PETALS[LAST]["y"])
@@ -733,7 +733,7 @@ shot(26, [(23, 0, 3)], sh,
      # the film's last 1.3 s (0.8 s longer since 2027-01-01: room for the last bell): all happy, breathing, swaying a little, one blink each
      + [MOVE(n, head_tilt=[[0, 0], [ting + 0.35, 0], [ting + 0.35 + 0.55 * q, 3.5 * q], [s.len, -3.0 * q]], root_squash=[[ting + 0.45, 0], [ting + 0.80, 0.018], [ting + 1.15, -0.008], [s.len, 0.012]], torso_roll=[[0, 0], [ting + 0.4, 0], [ting + 0.95, 1.6 * q], [s.len, -0.8 * q]]) for n, q in (("wobi", 0.9), ("moko", 1.0), ("lolo", 0.75), ("tavi", 0.8))]
      + [LOOK(n, "wobi", pr - 0.3, ahh + 0.1, head=0.3, body=0) for n in ("tavi", "moko", "lolo")] + [EYES("tavi", 8, -14, ahh + 0.12, ting + 0.10), LOOK("tavi", "camera", ting + 0.14, only="eyes")],
-     EVEN(rings=[ring] * 4, bag={"swing": [[0, 0, 0]]}, prints=fin()["prints"], lit={"trail": {"all": [[0, 0.8]]}, "petals": {"all": [[0, 1.0]], str(LAST): ON(ting)}}, **SOFT("moko", tavi=[[0, 1.0], [ting + 0.06, 1.0], [ting + 0.2, 1.0]]), burst=[[round(ting, 3), PETALS[LAST]["x"], PETALS[LAST]["y"], 0.05, 10, 0.9]], **CUR),
+     EVEN(rings=[ring] * 4, bag={"swing": [[0, 0, 0]]}, prints=fin()["prints"], lit={"trail": {"all": [[0, 0.8]]}, "petals": {"all": [[0, 1.0]], str(LAST): ON(ting)}}, **SOFT("moko", "tavi", "wobi"), burst=[[round(ting, 3), PETALS[LAST]["x"], PETALS[LAST]["y"], 0.05, 10, 0.9]], **CUR),
      "앞 · 워비에서 넷으로 물러난다", "너희랑 같이 해서 더 예쁘다", view=[(0, cam(sh, 0.965)), (0.4, cam(sh, 0.965)), (ahh + 0.25, cam(sh))],
      faces={"wobi": [(0, "talk"), (s.e(23), "happy"), (ahh, "joy_open"), (s.f(48.5), "happy")], "tavi": [(0, "happy"), (ahh + 0.12, "wide"), (ting + 0.06, "beam")],
             "moko": [(0, "happy"), (ahh + 0.02, "joy_open"), (s.f(48.5), "happy")], "lolo": [(0, "happy"), (ahh + 0.04, "happy_open"), (s.f(48.6), "happy")]}, sun_az=-111.4 - 38)

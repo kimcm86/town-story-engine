@@ -52,10 +52,10 @@ R_IN = 25.0                            # the fine snow with the hollows; outside
 WOOD = [(16.5, -4.0, 1.0), (20.5, -1.5, 0.95), (25.0, 1.5, 1.1), (30.0, 4.0, 1.0), (17.0, -11.0, 1.15), (23.5, -7.0, 1.2),
         (29.5, -3.5, 1.1), (35.5, 1.0, 1.15), (27.5, 21.5, 1.0), (34.0, 16.0, 1.1)]
 SHADE = ((26.0, 11.6), (2.5, 1.35))    # the line the wood's shade lies along
-COL = dict(snow="#BFD2E8", shade="#8DAEDD", deep="#8580C6", wall="#5F58A8", lip="#E3EBFC", gold="#FFC24A", teal="#8FC4C0", cap="#D3E1F1", bark="#C8946A",
+COL = dict(snow="#BFD2E8", shade="#8DAEDD", deep="#8580C6", wall="#5F58A8", lip="#E3EBFC", gold="#FFC24A" if not L.EVENING else "#FFB638", teal="#8FC4C0", cap="#D3E1F1", bark="#C8946A",
            bag="#F8E08A", strap="#E3BE62", dot="#FFE9D2")
 if L.EVENING:                          # peach-pink where the sun reaches, a fresher tree
-    COL.update(snow="#FAEADB", teal="#6FCFC4", cap="#FFF1E6", bark="#CF8E66")
+    COL.update(snow="#FBEBD3", teal="#6FCFC4", cap="#FFF1E6", bark="#CF8E66")
 
 
 def _base():
@@ -212,7 +212,7 @@ def _print_mat(name, day):
         flat = ma("MULTIPLY", step(sd, 0.012, -0.03), step(lit, 0.2, 0.8))
         col = mix(ma("MULTIPLY", flat, 0.9), col, hexcol(COL["gold"]))
         nt.links.new(col, b.inputs["Base Color"])
-        power = ma("ADD", power, ma("MULTIPLY", flat, 0.38))
+        power = ma("ADD", ma("MULTIPLY", power, 0.55), ma("MULTIPLY", flat, 0.27))
     nt.links.new(ma("ADD", power, ma("MULTIPLY", glint, 0.9)), b.inputs["Emission Strength"])
     m["toon"] = "3d"                                          # toonlib leaves it alone: the light keeps its strength
     return m
@@ -688,7 +688,7 @@ STAR_Z, STAR_R = 4.15, 0.26                                  # Lolo's twinkle: h
 
 def _film(shapes, lamps, m):
     """what only moving shots need -> fn(state, t, bag, rigs), called every frame"""
-    gold = S.emit_mat("sp_bit", "#FFD56A", 1.6)
+    gold = S.emit_mat("sp_bit", "#FFC044", 1.0)                # stronger, and it burns out to lemon yellow
     gold["plain"] = (1.0, 0.70, 0.12, 1.0)
     m["bag"]["plain"], m["strap"]["plain"], m["hole"]["plain"] = (0.97, 0.84, 0.42, 1), (0.80, 0.62, 0.24, 1), (0.35, 0.24, 0.12, 1)
     for k in ("dot_w", "dot_p"):
@@ -722,9 +722,21 @@ def _film(shapes, lamps, m):
     me.from_pydata(V, [], F)
     me.polygons.foreach_set("use_smooth", [True] * len(me.polygons))
     me.materials.append(gold)
+    TV, TF = [(0, 0, 0.3), (0, 0, -0.3)], []
+    for i in range(8):
+        a, r_ = math.pi * i / 4, 1.0 if i % 2 == 0 else 0.24
+        TV.append((r_ * math.cos(a), r_ * math.sin(a), 0))
+    for i in range(8):
+        TF += [(0, 2 + i, 2 + (i + 1) % 8), (1, 2 + (i + 1) % 8, 2 + i)]
+    tw = bpy.data.meshes.new("sp_twinkle")
+    tw.from_pydata(TV, [], TF)
+    pale = S.emit_mat("sp_twinkle", "#FFEFC0", 1.25)
+    pale["plain"] = (1.0, 0.86, 0.45, 1.0)
+    tw.materials.append(pale)
     pool = []
     for i in range(N):
-        o = bpy.data.objects.new("sp_bit_%02d" % i, me)
+        o = bpy.data.objects.new("sp_bit_%02d" % i, tw if i % 4 == 1 else me)       # every fourth grain is a tiny pale star that twinkles
+        o.rotation_mode = "QUATERNION"
         bpy.context.scene.collection.objects.link(o)
         o.visible_shadow = False
         pool.append(o)
@@ -741,14 +753,14 @@ def _film(shapes, lamps, m):
     c = FILM.get("cloth")
     if c:                                                        # cloth right before the lens: a sheet with a round hole, a hem and soft folds
         rh, half = c["hole"], c["half"]
-        rs, n = [rh, rh * 1.04, rh * 1.5, rh * 2.2, half * 0.5, half * 0.6, half * 0.7, half * 0.85, half, half * 1.25, half * 1.5], 72
+        rs, n = [rh, rh * 1.04] + [float(v) for v in np.linspace(rh * 1.12, half * 1.5, 44)], 144
         ex, ez, nr = Vector(c["right"]), Vector(c["up"]), Vector(c["toward"])
         P, Q = [], []
         for r in rs:
             for i in range(n):
                 a = 2 * math.pi * i / n
                 x, z = r * math.cos(a), r * math.sin(a)
-                fold = 0.022 * math.sin(2.1 * x + 0.5 * z) * min(1.0, max(0.0, r - rh) / 0.5)
+                fold = (0.060 * math.sin(2.6 * x + 1.1 * z + 0.8 * math.sin(1.7 * z)) + 0.030 * math.sin(4.3 * x - 1.9 * z)) * min(1.0, max(0.0, r - rh) / 0.9) + 0.016 * math.sin(11 * a + 1.3 * math.sin(3 * a)) * max(0.0, 1 - abs(r - rh * 1.5) / (rh * 0.9))
                 P.append(Vector(c["at"]) + ex * x + ez * z + nr * fold)
         for j in range(len(rs) - 1):
             Q += [(j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i) for i in range(n)]
@@ -768,7 +780,9 @@ def _film(shapes, lamps, m):
         hm.polygons.foreach_set("use_smooth", [True] * len(hm.polygons))
         hm.materials.append(m["strap"])
         for q in (cm, hm):
-            bpy.context.scene.collection.objects.link(bpy.data.objects.new(q.name, q))
+            o = bpy.data.objects.new(q.name, q)
+            o.visible_shadow = False                         # daylight falls through the thin cloth onto his eye
+            bpy.context.scene.collection.objects.link(o)
     star = None
     if any(f.get("star") for f in FILM["frames"]):               # four long thin points, a little thick in the middle: a twinkle, no bead
         V, F = [(0, 0, 0.22), (0, 0, -0.22)], []
@@ -918,7 +932,7 @@ def _film(shapes, lamps, m):
             M = bag.root.matrix_world
             o = M @ Vector((0.06, 0.36, -0.80))
             T_ = math.sqrt(max(0.05, o.z - tz) / 5.0)
-            n_ = 64                                          # mixed sizes, a little scattered: glitter, no string of beads
+            n_ = 30                                          # mixed sizes, a little scattered: glitter, no string of beads
             for i in range(n_):
                 age = (since - i * T_ / n_) % T_ if since >= i * T_ / n_ else -1.0
                 if age < 0 or (over > 0 and age < over):
@@ -926,7 +940,7 @@ def _film(shapes, lamps, m):
                 rnd = random.Random(i * 7 + 1)
                 u = age / T_
                 j = 0.115 * (0.30 + u)
-                bits.append([o.x + (tx - o.x) * u + rnd.uniform(-j, j), o.y + (ty - o.y) * u + rnd.uniform(-j, j), o.z + (tz - o.z) * u * u, rnd.uniform(0.020, 0.040) if i % 3 else rnd.uniform(0.050, 0.078)])
+                bits.append([o.x + (tx - o.x) * u + rnd.uniform(-j, j), o.y + (ty - o.y) * u + rnd.uniform(-j, j), o.z + (tz - o.z) * u * u, rnd.uniform(0.022, 0.034) if i % 3 else rnd.uniform(0.038, 0.050)])
         bits += [list(b) for b in sh.get("glit", ())]
         for o in curtain:
             o.hide_render = t > FILM["leaves"]["until"]
@@ -941,10 +955,14 @@ def _film(shapes, lamps, m):
                 star.rotation_quaternion = bpy.context.scene.camera.matrix_world.to_quaternion() @ Matrix.Rotation(math.radians(90 + s_[5]), 4, "Z").to_quaternion()
         if FILM.get("sole_gold") and "wobi" in rigs:
             sole_move(rigs, t)
+        eye_ = bpy.context.scene.camera.matrix_world.to_quaternion()
         for i, o in enumerate(pool):
             o.hide_render = i >= len(bits)
             if i < len(bits):
                 x, y, z, r = bits[i]
+                if i % 4 == 1:
+                    r *= 1.9 + 0.5 * math.sin(13 * t + i)
+                    o.rotation_quaternion = eye_
                 o.location, o.scale = (x, y, z), (r, r, r)
         if disc:
             x, y, r = sh.get("patch", (0, 0, 0))
@@ -969,6 +987,8 @@ def build(rng, lk):
             if n.startswith("snow_yard") or (n.startswith("snow_shade") and abs(radii[2] - 0.008) < 1e-6):
                 return                                        # the bluish oval, the old trail
             if n.startswith(("snow_drift", "snow_pebble", "snow_ice")) and center[1] > -14 and math.hypot(center[0], center[1]) < 26:
+                return
+            if not day and n.startswith(("snow_pebble", "snow_ice")):
                 return                                        # no heap where the trail, the flower and the cameras are
             super().add(center, radii, material, **kw)
         def strip(self, xy, t0, t1, d0, d1, nt, nd, zfn, material):
