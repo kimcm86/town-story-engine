@@ -52,10 +52,10 @@ R_IN = 25.0                            # the fine snow with the hollows; outside
 WOOD = [(16.5, -4.0, 1.0), (20.5, -1.5, 0.95), (25.0, 1.5, 1.1), (30.0, 4.0, 1.0), (17.0, -11.0, 1.15), (23.5, -7.0, 1.2),
         (29.5, -3.5, 1.1), (35.5, 1.0, 1.15), (27.5, 21.5, 1.0), (34.0, 16.0, 1.1)]
 SHADE = ((26.0, 11.6), (2.5, 1.35))    # the line the wood's shade lies along
-COL = dict(snow="#BFD2E8", shade="#8DAEDD", deep="#8580C6", wall="#5F58A8", lip="#E3EBFC", gold="#FFC24A" if not L.EVENING else "#FFB638", teal="#8FC4C0", cap="#D3E1F1", bark="#C8946A",
+COL = dict(snow="#BFD2E8", shade="#8DAEDD", deep="#8580C6", wall="#5F58A8", lip="#E3EBFC", gold="#FFC24A" if not L.EVENING else "#FFBC3C", teal="#8FC4C0", cap="#D3E1F1", bark="#C8946A",
            bag="#F8E08A", strap="#E3BE62", dot="#FFE9D2")
 if L.EVENING:                          # peach-pink where the sun reaches, a fresher tree
-    COL.update(snow="#FBEBD3", teal="#6FCFC4", cap="#FFF1E6", bark="#CF8E66")
+    COL.update(snow="#F6E7E0", teal="#6FCFC4", cap="#FFF1E6", bark="#CF8E66")
 
 
 def _base():
@@ -212,7 +212,7 @@ def _print_mat(name, day):
         flat = ma("MULTIPLY", step(sd, 0.012, -0.03), step(lit, 0.2, 0.8))
         col = mix(ma("MULTIPLY", flat, 0.9), col, hexcol(COL["gold"]))
         nt.links.new(col, b.inputs["Base Color"])
-        power = ma("ADD", ma("MULTIPLY", power, 0.55), ma("MULTIPLY", flat, 0.27))
+        power = ma("ADD", ma("MULTIPLY", power, 0.55), ma("MULTIPLY", flat, 0.34))
     nt.links.new(ma("ADD", power, ma("MULTIPLY", glint, 0.9)), b.inputs["Emission Strength"])
     m["toon"] = "3d"                                          # toonlib leaves it alone: the light keeps its strength
     return m
@@ -1101,7 +1101,10 @@ def build(rng, lk):
             if FILM and sh.get("ring"):
                 u = min(1.0, max(0.0, sh["ring"][q] if q < len(sh["ring"]) else 0.0))
                 if o.type == "MESH":
-                    o.color = (u, u, u, 1.0)
+                    glow_ = o.data.materials[0].name.startswith("sp_halo")
+                    k_ = u if glow_ else 1.0                     # the lamp itself grows from a point (a weak lamp would be a dark ball), its halo fades up
+                    o.color = (k_, k_, k_, 1.0)
+                    o.scale = (1.0 if glow_ else max(0.02, u) ** 0.6,) * 3
                 else:
                     o.data.energy = L.TREE_LIGHT * (sum(sh["ring"]) / len(sh["ring"]) if L.EVENING else u)
         for o in branch:

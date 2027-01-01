@@ -613,7 +613,7 @@ s.ev(nod + 0.1, "Wobi nods, sparkles run into a pool of light", "trickle and a f
 s = Shot(20)
 AZ20 = 0
 ORG20 = (-3.0, 15.0)
-sh = on(ORG20, AZ20, 32, 4.5, 0.58, 0.0, {}, fov=20, tree=False, wood=False)      # 1.47 times nearer than the first grey film
+sh = on(ORG20, AZ20, 32, 4.5, 0.55, 0.0, {}, fov=20, tree=False, wood=False)      # 1.47 times nearer than the first grey film
 A20, HOP20 = -0.60, 1.18                                     # first landing (left of the middle), then one more at the right, then out
 T20 = dict(moko=(s.w(19, 0) + 0.02, s.w(19, 1) - 0.02), lolo=(s.w(19, 2) - 0.02, s.w(19, 2) + 0.30), tavi=(s.w(19, 3) + 0.06, s.w(19, 3) + 0.36), wobi=(s.w(19, 3) + 0.62, s.w(19, 3) + 0.92))
 LANE = dict(moko=-4.45, lolo=-2.95, tavi=-1.45, wobi=0.05)     # depth: one after the other, each nearer to us, so nobody's body or tail hides a foot that lands
@@ -685,7 +685,7 @@ P24 = []                                                     # the same free sno
 for p_ in PETALS:
     q_ = L.project(L.cam_dict(cam(sh)), (p_["x"], p_["y"], 0.0))
     h_ = math.hypot(p_["x"], p_["y"])
-    o_ = {(0, 0): 0.40, (1, 0): 0.50, (0, 1): 0.20, (1, 1): -0.65}[(int(q_[0] > 0.5), int(q_[1] > 0.5))] / 100 * sh["hp"]
+    o_ = {(0, 0): 0.40, (1, 0): 0.10, (0, 1): 0.20, (1, 1): -0.65}[(int(q_[0] > 0.5), int(q_[1] > 0.5))] / 100 * sh["hp"]
     PETAL_C = math.radians(45) + math.radians(90) * math.floor(math.atan2(p_["y"], p_["x"]) / math.radians(90))
     P24.append(dict(p_, x=round(p_["x"] + o_ * math.cos(PETAL_C), 4), y=round(p_["y"] + o_ * math.sin(PETAL_C), 4)))
 ring = [[0, 1]]
@@ -711,7 +711,7 @@ shot(25, [(22, 2, 2)], sh,
       MOVE("moko", head_nod=[[0, 2], [s.f(45.54), 2], [s.f(45.64), -9], [s.f(45.76), 0], [s.f(45.88), -8], [s.f(46.0), 0], [s.f(46.12), -6]], root_squash=[[0, 0], [s.f(45.54), 0], [s.f(45.66), 0.05], [s.f(45.78), 0], [s.f(45.9), 0.05], [s.f(46.02), 0]]),
       MOVE("lolo", rarm_swing=[[0, 0], [s.f(45.6), 0], [s.f(45.8), 40]], rarm_raise=[[0, 10], [s.f(45.8), 22]])]
      + [LOOK(n, "tavi", 0, head=0.3, body=0) for n in ("moko", "lolo")],
-     EVEN(rings=[ring] * 4, burst=[[round(lf + 0.08, 3), *L.place(sh, -0.45, 0.4), 0.4, 8, 0.7]], **fin(), **CUR, **SOFT("tavi")), "위에서 27도 · 가만히", "어디? 자기 꽃잎 한가운데 서 있다",
+     EVEN(rings=[ring] * 4, burst=[[round(lf + 0.08, 3), *L.place(sh, -0.45, 0.4), 0.4, 8, 0.7]], **fin(), **CUR, soft={"tavi": [[0, 1.9]]}), "위에서 27도 · 가만히", "어디? 자기 꽃잎 한가운데 서 있다",
      faces={"tavi": [(0, "talk"), (s.e(22), "wide")], "moko": [(0, "happy"), (s.f(45.54), "joy_open")], "lolo": [(0, "happy"), (s.f(45.87), "happy_open")]})
 s.ev(lf + 0.08, "sparkles under his foot", "tiny tings")
 
