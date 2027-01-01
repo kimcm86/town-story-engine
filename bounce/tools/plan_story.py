@@ -1590,6 +1590,9 @@ def build_beat(plan, i, flow=True):
     if b.get("cloud"):                               # film 5: the little cloud, breaths, rain, rainbow (moves/cloudplay.py)
         import cloudplay
         cloudplay.stage(b["cloud"], S, actors, at)
+    if b.get("sparkly"):                             # film 6: shining prints, tree lights, bag, sparkles (moves/sparklyplay.py)
+        import sparklyplay
+        sparklyplay.stage(b["sparkly"], S, actors, at)
     if b.get("rock"):                                # film 4: Duru as the rock, his cover, drum and riders (moves/rockplay.py)
         rockplay.stage(plan, b, i, S, actors, at, T0)
     # shots

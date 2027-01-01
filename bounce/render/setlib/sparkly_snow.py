@@ -30,6 +30,19 @@ sys.path[:0] = [os.path.join(B_, "core"), os.path.join(B_, "scenes")]
 import sparkly as SP  # noqa: E402
 import sparkly_layout as L  # noqa: E402
 
+FILM = (getattr(sys.modules.get("__main__"), "data", None) or {}).get("sparkly")      # a shot of the film: moves/sparklyplay.py put its state there
+GREY = bool(getattr(sys.modules.get("__main__"), "GREY", None))
+if FILM:
+    import types
+    L = types.SimpleNamespace(**vars(L))
+    L.EVENING, L.PRINTS, L.SKY = bool(FILM.get("evening")), FILM.get("prints", {}), FILM.get("sky", L.SKY)
+    _sh = dict(shot="film", org=FILM.get("org", (0, 0)), az=FILM.get("az", 0), heaps=FILM.get("heaps", ()), tree=FILM.get("tree", True),
+               branch=FILM.get("branch", True), wood=FILM.get("wood", True), who={"wobi": 1})
+    L.LIST = [_sh]
+    L.shot_at = lambda fr: (dict(_sh, **FILM["frames"][max(0, min(len(FILM["frames"]) - 1, fr - 1))]), (fr - 1) / 24)
+    L.light = lambda sh, grp, i, t: sh["lit"][grp][i]
+    L.swing = lambda sh, t: sh.get("swing", (0.0, 0.0))
+
 RIM, DEEP = 0.05, 0.085                # how far the cut reaches round a small (petal) print; the depth of a hollow (studs)
 SOFT = L.SOLE_SOFT                           # how softly the toes grow onto the sole
 RIM_BIG = 0.15                         # the same round a print of the trail: room for the pushed-up snow
@@ -639,6 +652,141 @@ class Bag:
         self.root.matrix_world = Matrix.Translation(p) @ Matrix.Rotation(yaw, 4, "Z") @ Matrix.Rotation(math.radians(-swing[0]), 4, "X") @ Matrix.Rotation(math.radians(swing[1]), 4, "Y") @ Matrix.Rotation(math.radians(turn), 4, "Z") @ Matrix.Scale(size, 4)
 
 
+# ------------------------------------------------------------------ the film: sparkles, pool of light, cloth; prints in grey video
+LEVELS = 9
+
+
+def _film(shapes, lamps, m):
+    """what only moving shots need -> fn(state, t, bag, rigs), called every frame"""
+    gold = S.emit_mat("sp_bit", "#FFD56A", 1.6)
+    gold["plain"] = (1.0, 0.70, 0.12, 1.0)
+    m["bag"]["plain"], m["strap"]["plain"], m["hole"]["plain"] = (0.97, 0.84, 0.42, 1), (0.80, 0.62, 0.24, 1), (0.35, 0.24, 0.12, 1)
+    for k in ("dot_w", "dot_p"):
+        m[k]["plain"] = (1.0, 0.93, 0.70, 1) if k == "dot_w" else (1.0, 0.74, 0.50, 1)
+    if GREY:                                                     # Workbench knows no shader: the hollow's faces get a colour for how much they shine
+        snow = bpy.data.materials["snow_ground"]
+        steps = []
+        for q in range(LEVELS):
+            u, a = q / (LEVELS - 1), (0.50, 0.46, 0.74)
+            g = bpy.data.materials.new("sp_level_%d" % q)
+            g["plain"] = tuple(a_ + (b_ - a_) * u for a_, b_ in zip(a, (1.0, 0.70, 0.14))) + (1.0,)
+            steps.append(g)
+        for sp in shapes.values():
+            me = sp.me
+            sd = np.empty(len(me.vertices), np.float32)
+            me.attributes["sd"].data.foreach_get("value", sd)
+            me.materials.clear()
+            me.materials.append(snow)
+            me.materials.append(steps[0])
+            for pl in me.polygons:
+                pl.material_index = int(np.mean([sd[v] for v in pl.vertices]) < 0.0)
+    N = 90
+    V, F = [], []
+    for j in range(7):
+        for i in range(10):
+            a, b = 2 * math.pi * i / 10, math.pi * j / 6
+            V.append((math.sin(b) * math.cos(a), math.sin(b) * math.sin(a), math.cos(b)))
+    for j in range(6):
+        F += [(j * 10 + i, (j + 1) * 10 + i, (j + 1) * 10 + (i + 1) % 10, j * 10 + (i + 1) % 10) for i in range(10)]
+    me = bpy.data.meshes.new("sp_bit")
+    me.from_pydata(V, [], F)
+    me.polygons.foreach_set("use_smooth", [True] * len(me.polygons))
+    me.materials.append(gold)
+    pool = []
+    for i in range(N):
+        o = bpy.data.objects.new("sp_bit_%02d" % i, me)
+        bpy.context.scene.collection.objects.link(o)
+        o.visible_shadow = False
+        pool.append(o)
+    disc = None
+    if any("patch" in f for f in FILM["frames"]):
+        pm = bpy.data.meshes.new("sp_patch")
+        rnd = random.Random(4)
+        ph = [rnd.uniform(0, 6.283) for _ in range(3)]
+        ring = [(math.cos(a) * (1 + 0.07 * math.sin(3 * a + ph[0]) + 0.05 * math.sin(5 * a + ph[1])), 0.72 * math.sin(a) * (1 + 0.06 * math.sin(4 * a + ph[2])), 0.0) for a in np.linspace(0, 2 * np.pi, 64, endpoint=False)]
+        pm.from_pydata(ring, [], [tuple(range(64))])
+        pm.materials.append(gold)
+        disc = bpy.data.objects.new("sp_patch", pm)
+        bpy.context.scene.collection.objects.link(disc)
+    c = FILM.get("cloth")
+    if c:                                                        # cloth right before the lens: a sheet with a round hole, a hem and soft folds
+        rh, half = c["hole"], c["half"]
+        rs, n = [rh, rh * 1.04, rh * 1.5, rh * 2.2, half * 0.5, half * 0.7, half, half * 1.5], 72
+        ex, ez, nr = Vector(c["right"]), Vector(c["up"]), Vector(c["toward"])
+        P, Q = [], []
+        for r in rs:
+            for i in range(n):
+                a = 2 * math.pi * i / n
+                x, z = r * math.cos(a), r * math.sin(a)
+                fold = 0.06 * math.sin(2.1 * x + 0.5 * z) * min(1.0, max(0.0, r - rh) / 0.5)
+                P.append(Vector(c["at"]) + ex * x + ez * z + nr * fold)
+        for j in range(len(rs) - 1):
+            Q += [(j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i) for i in range(n)]
+        cm = bpy.data.meshes.new("sp_cloth")
+        cm.from_pydata([tuple(p) for p in P], [], Q)
+        cm.polygons.foreach_set("use_smooth", [True] * len(cm.polygons))
+        cm.materials.append(m["bag"])
+        hm_v, hm_f = [], []
+        for i in range(n):
+            a = 2 * math.pi * i / n
+            for j in range(8):
+                b = 2 * math.pi * j / 8
+                hm_v.append(tuple(Vector(c["at"]) + (ex * math.cos(a) + ez * math.sin(a)) * (rh + 0.035 * math.cos(b)) + nr * 0.045 * math.sin(b)))
+            hm_f += [(i * 8 + j, ((i + 1) % n) * 8 + j, ((i + 1) % n) * 8 + (j + 1) % 8, i * 8 + (j + 1) % 8) for j in range(8)]
+        hm = bpy.data.meshes.new("sp_hem")
+        hm.from_pydata(hm_v, [], hm_f)
+        hm.polygons.foreach_set("use_smooth", [True] * len(hm.polygons))
+        hm.materials.append(m["strap"])
+        for q in (cm, hm):
+            bpy.context.scene.collection.objects.link(bpy.data.objects.new(q.name, q))
+    nose = {}
+
+    def nose_at(rigs):
+        H = rigs["lolo"]["joints"]["Head"]
+        W = H.matrix_world @ Matrix.Translation(-Vector(rigs["lolo"]["data"]["pivots"]["Head"]))
+        if "p" not in nose:                                      # once: the front of her face, a little over the mouth
+            o, d = W @ Vector((0, 5.0, 3.62)), (W.to_3x3() @ Vector((0, -1, 0))).normalized()
+            ok, hit, *_ = bpy.context.scene.ray_cast(bpy.context.evaluated_depsgraph_get(), o, d)
+            nose["p"] = W.inverted() @ (hit - d * 0.05) if ok else Vector((0, 1.3, 3.62))
+            print("NOSE at", tuple(round(v, 3) for v in nose["p"]))
+        return W @ nose["p"]
+
+    def frame(sh, t, bag, rigs):
+        if GREY:
+            for ob, grp, i, p in lamps:
+                sl = ob.material_slots[1]
+                sl.link = "OBJECT"
+                sl.material = steps[int(round(min(1.0, L.light(sh, grp, i, t)) * (LEVELS - 1)))]
+        bits = [list(b) for b in sh.get("bits", ())]
+        if sh.get("drip") and sh.get("bag"):                     # a thin line out of the hole, down to the snow
+            since, over = sh["drip"]
+            M = bag.root.matrix_world
+            o = M @ Vector((0.06, 0.34, -0.86))
+            for i in range(16):
+                late = i * 0.055
+                age = (since - late) % 0.88
+                if since < late or (over > 0 and age < over):
+                    continue
+                rnd = random.Random(i * 3 + int((since - late) / 0.88))
+                f = M.to_3x3().normalized() @ Vector((rnd.uniform(-0.14, 0.14), 0.28 + rnd.uniform(-0.06, 0.10), 0))
+                z = o.z - 4.2 * age * age
+                if z > 0.03:
+                    bits.append([o.x + f.x * age, o.y + f.y * age, z, 0.045 * rnd.uniform(0.7, 1.15)])
+        if sh.get("nose") and "lolo" in rigs:
+            bpy.context.view_layer.update()
+            bits.append([*nose_at(rigs), 0.085])
+        for i, o in enumerate(pool):
+            o.hide_render = i >= len(bits)
+            if i < len(bits):
+                x, y, z, r = bits[i]
+                o.location, o.scale = (x, y, z), (r, r, r)
+        if disc:
+            x, y, r = sh.get("patch", (0, 0, 0))
+            disc.hide_render = r < 0.02
+            disc.location, disc.scale = (x, y, 0.02), (max(r, 0.01), max(r, 0.01), 1)
+    return frame
+
+
 # ------------------------------------------------------------------ build
 def ground_kind(x, y):
     return "snow"
@@ -703,6 +851,7 @@ def build(rng, lk):
             ob.rotation_euler = (0, 0, math.radians(p["yaw"]))
             bpy.context.scene.collection.objects.link(ob)
             lamps.append((ob, grp, i, p))
+    more = _film(shapes, lamps, m) if FILM else None
     cr, rc = plain("sp_crumbs"), random.Random(3)              # crumbs of snow thrown out by the steps of the trail
     for p in sets_.get("trail", ()):
         a = math.radians(p["yaw"])
@@ -754,7 +903,8 @@ def build(rng, lk):
                     b.rotation_euler = (0, math.radians(-(1 if sd == "R" else -1) * q[1]), 0)
             fc.apply_values = values
         if fc is not None:
-            fc._quirk = sh.get("brows")
+            k_ = sh.get("brow", 0.0)
+            fc._quirk = sh.get("brows") or ({q: (v[0] * k_, v[1] * k_) for q, v in L.CURIOUS.items()} if k_ else None)
         on = "wobi" in sh.get("who", {}) and sh.get("bag", False) and "wobi" in rigs
         for o in bag.obs + [bag.strap]:
             o.hide_render = not on
@@ -764,4 +914,8 @@ def build(rng, lk):
             if not bag.ready:
                 bag.fit(rigs["wobi"], sz)
             bag.place(rigs["wobi"], L.swing(sh, t), sz, sh.get("bagturn", 0.0))
+            if sh.get("baglift"):
+                bag.root.matrix_world = Matrix.Translation((0, 0, sh["baglift"])) @ bag.root.matrix_world
+        if more:
+            more(sh, t, bag, rigs)
     bpy.app.handlers.frame_change_post.append(now)

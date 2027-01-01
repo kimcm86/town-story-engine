@@ -1071,6 +1071,10 @@ if GREY:
     _grey_setup()
     if data.get("cloud5"):
         cloudfx.grey()
+    if data.get("sparkly"):                # film 6: light and snow keep plain colours of their own (setlib/sparkly_snow.py "plain")
+        for m_ in bpy.data.materials:
+            if m_.get("plain"):
+                m_.diffuse_color = tuple(m_["plain"])
 os.makedirs(outdir, exist_ok=True)
 scene.render.filepath = os.path.join(outdir, "")
 scene.render.use_file_extension = True
