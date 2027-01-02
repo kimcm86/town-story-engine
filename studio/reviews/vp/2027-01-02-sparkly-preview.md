@@ -60,4 +60,28 @@ Feelings read right in 3, 5, 8, 10, 11, 13, 14, 15, 17, 18, 19, 22 and 26. The f
 | Story and sound | 4/5 | bells over the voice -1 |
 | **Together** | **87** | with (a) repaired I expect 91 or more |
 
-It does not pass, so there is no line for the gate.
+Preview 1 does not pass, so there is no gate line for that file.
+
+---
+
+# Second look: preview 2 (fingerprint 0a535bfa920e453b)
+
+## 91, PASS. The CEO may see it.
+
+CEO-OK 0a535bfa920e453b sparkly_footprints preview 2
+
+Compared with preview 1 by numbers: pictures changed only in 255 to 323, 939 to 1041 and 1170 to 1189. I looked at shots 5, 6, 22, 23 and 26 only. Sound by numbers; I cannot hear.
+
+| Repair | Result |
+|---|---|
+| 6 blur | **Good.** All three faces are sharp, and Tavi's thinking face reads |
+| 5 and 22 captions | **Good.** Clear of every mouth and chin |
+| 23 gill | **Better, not clean. My own test, "no pink on green in any picture", is not met.** The second time is gone. The first is left in pictures 1021 to 1025 (0.2 s): the gill tip sinks into the edge of Moko's crest as he turns. Before, it came out of the middle of his head. I let the preview go because it is short, at the edge, and the tree is lighting up at that moment. **It must be repaired in the final** |
+| 26 mouth | **Good.** Shut smile from picture 1170 |
+| 21 bells | "From up here": effects were level with the voice, now 3 dB under it. "Flower" stays clear |
+| 19 effects | From 1 dB to about 3 dB under the narrator |
+| Whole film | -13.9 LUFS, peak -4.0 dB, no clipped sample |
+
+**Final, first of all:** 23, Moko and Lolo another 0.3 studs apart, or Moko turns away from her later. No pink on green in any picture from 1019 to 1041. Then the rest of list (b) above, without the sound rows and 26.
+
+**Score:** 87, plus faces 2, camera 1, last mouth 1 = 91. The gill keeps its point off; the caption point is kept off until the final shows the same height.
