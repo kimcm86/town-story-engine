@@ -73,6 +73,7 @@ import gesture as GS  # noqa: E402
 import carry as CY  # noqa: E402
 import sledplay as SLP  # noqa: E402
 import hillplay as HP  # noqa: E402
+import nyplay as NYP  # noqa: E402
 
 F = anim.F30
 FPS = 24
@@ -1442,6 +1443,8 @@ def build_beat(plan, i, flow=True):
             S.effect(t, "sfx", name="ui_pop", gain=0.5)
         elif verb == "show":
             a.visible = [(0.0, False), (t, True)]
+        elif verb in NYP.VERBS:                      # New Year special (moves/nyplay.py): planted feet, hands on the clock, neck, wink
+            NYP.verb(S, b, a, d, t, at, actors, dur)
         elif verb == "set" or verb in SLP.VERBS:                      # sled play (moves/sledplay.py): hold_on, tug, plop, scoot ...
             _sled_play(S, b, a, d, t, at, actors, dur)
             if verb in ("tug", "plop"):

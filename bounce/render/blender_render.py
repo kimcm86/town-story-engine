@@ -786,6 +786,9 @@ for i, fr in enumerate(frames):
                                                                         # foot, gone a hand's breadth above the ground
                 for dp_ in ("location", "rotation_euler", "scale", "color"):
                     ob_.keyframe_insert(dp_, frame=f)
+if any("neck" in (st.get("shapes") or {}) for fr in frames for st in fr["actors"].values()):      # a neck that grows (moves/nyplay.py)
+    import kids_neck
+    kids_neck.key(rigs, frames)
 for name, rig in rigs.items():           # kids3d: expressions drive eyelids/brows/mouth shape keys (blender/kids3d.py)
     if rig.get("face_ctl"):
         _act = [fr["actors"].get(name, {}).get("act") for fr in frames]      # acting kit (core/acting.py), opt-in
