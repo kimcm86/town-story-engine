@@ -196,7 +196,7 @@ s.ev(oof, "he pulls with all his strength", "wood creak, flaps")
 # ================================================================== 6 · It's stuck! and down he slides
 s = Shot(6)
 k0, k1 = s.w(6, "stuck"), s.e(6)
-q6 = max(0.0, min(1.0, (s.len - 1.05) / 0.55))                   # a short shot slides sooner and faster
+q6 = max(0.0, min(1.0, (s.len - 1.05) / 1.10))                   # a short shot slides sooner and faster
 sl = max(k0 + 0.16 + q6 * (k1 - k0 - 0.10), 0.50 + 0.12 * q6)
 ld = sl + 0.34 + 0.18 * q6
 WD = (-1.20, 2.55)
