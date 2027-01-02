@@ -121,6 +121,7 @@ caps = []
 for k, w in enumerate(words):
     t0 = times[k][0]
     t1 = times[k + 1][0] if k + 1 < len(words) else tm["duration"]
+    t1 = min(t1, max(times[k][1], t0) + 0.6)            # a word goes 0.6 s after it was said, it does not wait for the next one
     text = w.strip('".,!?;:¿¡').lower()
     if text:
         caps.append([t0, t1, text, "word"])

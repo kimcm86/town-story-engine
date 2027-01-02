@@ -341,7 +341,7 @@ if __name__ == "__main__":
     # the word captions: as spoken (captions.json of the voices), but none in the last shot: the big letters say it there
     cp = os.path.join(CLIP, "captions.json")
     cap = json.load(open(cp, encoding="utf8")) if os.path.exists(cp) else {}
-    if TM.get("provisional") or len(cap.get("words", [])) != len(WORDS):
+    if True:                                                                        # always from timings.json: an old captions.json once left the words at estimated times
         cap = {"words": WORDS, "times": TIMES}
     cap = dict(cap, words=[v if k < W0[15][0] else "" for k, v in enumerate(cap["words"])])
     json.dump(cap, open(cp, "w", encoding="utf8"), ensure_ascii=False, indent=0)
