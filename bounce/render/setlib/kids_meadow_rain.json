@@ -1,0 +1,43 @@
+{
+  "use": "kids style: the meadow in the rain, with a clear little rain stream and a wooden porch at the house (film 7, The Picnic Came by Boat!)",
+  "look": "kids",
+  "surface": "grass",
+  "ambience": null,
+  "stage": [
+    -10,
+    -6,
+    10,
+    6
+  ],
+  "lanes": [],
+  "spots": [],
+  "motion": "sway, clouds, butterflies, chimney smoke; off: plan \"set_motion\": false or SET_MOTION=0; running water, rain rings on the stream, drops from the roof edge",
+  "places": {
+    "house_door": [
+      -8.8,
+      -21.5,
+      0
+    ],
+    "porch": [
+      -9.0,
+      -18.0,
+      0.35
+    ],
+    "basket": [
+      1.8,
+      0.4,
+      0.0
+    ],
+    "stream_bend": [
+      -3.0,
+      1.0,
+      0.1
+    ],
+    "pool": [
+      -5.9,
+      -12.8,
+      0.1
+    ]
+  },
+  "notes": "numbers of the stream and the porch: bounce/core/rainstream.py. Water states: RP_STATE=dry|wet|running. The porch floor is 0.35 high: a friend stands there with \"climb\" {\"to\": 0.35, \"dur\": 0}. Rain effect: give it \"ripples\": false, the stream draws its own rings."
+}

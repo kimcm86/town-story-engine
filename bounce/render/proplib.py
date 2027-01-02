@@ -1885,6 +1885,9 @@ for _cn, _cc in (("red", "#ef6a5e"), ("blue", "#4f9df0")):
 
 
 def build(name, parent=None):
+    if name not in BUILDERS:                              # film 7: leaf boats, fruit, blanket (render/rainbits.py)
+        import rainbits
+        BUILDERS.update(rainbits.BUILDERS)
     k = Kit("prop_" + name)
     BUILDERS[name](k)
     if parent is not None:

@@ -219,6 +219,12 @@ def build(data):
     return len(_FX)
 
 
+def _dry_boxes():
+    """Boxes (x0, y0, z0, x1, y1, z1) where no snow or rain is drawn: a saved set may have DRY = [...] (kids_meadow_rain: the porch)."""
+    import sets
+    return getattr(sets._SET_MOD, "DRY", None) or ()
+
+
 def _gain(e, t, dur_all):
     """0..1 size factor: grows in / shrinks out over FADE when the effect starts or stops inside the beat."""
     t0 = float(e.get("t", 0.0))
@@ -300,6 +306,8 @@ def update(frame, data, fr):
                 rho = np.hypot(xs - hx, ys - hy)
                 clear = _smooth(hr, hr * 1.7, rho)
                 s = s * np.where(z < hz + 1.0, clear, 1.0)
+            for x0, y0, z0, x1, y1, z1 in _dry_boxes():                          # a set with a roof: nothing falls under it
+                s = np.where((p[:, 0] > x0) & (p[:, 0] < x1) & (p[:, 1] > y0) & (p[:, 1] < y1) & (p[:, 2] > z0) & (p[:, 2] < z1), 0.0, s)
             if fx["kind"] == "snow":
                 a = right[None, :] * (ly["r"] * s)[:, None]
                 b = up[None, :] * (ly["r"] * s)[:, None]
