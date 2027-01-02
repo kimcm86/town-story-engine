@@ -24,3 +24,5 @@ Sounds are real effects (tick-tock, ice, soft snow flop, chimes, fireworks); nob
 Keep away from: real brand or famous clocks and towers, the reference photo's clock, a clock with a face that talks, Cinderella, Oggy's blow-the-cloud idea.
 
 CEO (2027-01-02, second look): Mellow's "Is it New Year yet?" is out; show time really moving (tick) and the New Year arriving because of it; open with a countdown that breaks off, "Three~ Two~ Whoaaa? What?". The unfinished "One!" comes at the end.
+
+CEO (2027-01-02, third look): "마지막에 인사하며 화려한 폭죽과 Happy new year 글자 꼭 오랫동안 남겨주고". The last shot holds at least 5 seconds: everybody greets and waves, rich fireworks go on all the time, and big letters HAPPY NEW YEAR with 2027 stay readable from the greeting to the very last frame. They cover no face, and the running caption is off there (same words). He asked for no other change to the words: they are taken as settled, recording starts; he was told so and can still change a line.
