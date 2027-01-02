@@ -30,3 +30,5 @@ CEO (2027-01-02, third look): "마지막에 인사하며 화려한 폭죽과 Hap
 CEO (2027-01-02, fourth look): "다양한 모션으로 누군가는 윙크, 누군가는 점프, 누군가는 손으로 뽀뽀 날리는거 등등". In the last greeting every friend has an own motion, at different moments, the eye led from one to the next:
 Miso winks · Lolo blows a kiss with the hand (a small heart flies off) · Pado jumps high · Somi makes a heart with both arms over the head · Moko does his dance turn · Nubi waves both paws, tail wagging · Wobi flaps and hovers · Bomi lifts the trunk · Sori hops on the spot · Tori claps · Tavi spins once and points to the viewer · Pipo jumps on Bomi's side, smallest and proudest · Tali bends the long neck to the viewer · Duru waves slowly and beams · Mellow raises one calm hand, then yawns and smiles.
 Raised arms stay clear of faces. Mouths say the greeting together first, then the motions begin.
+
+**Words approved by the CEO in the chat, 2027-01-02 ("대사는 오키").** Never change a line without asking.
