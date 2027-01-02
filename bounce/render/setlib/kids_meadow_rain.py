@@ -165,6 +165,7 @@ def build(rng, lk):
     B.porch()
     on = os.environ.get("RP_RINGS", "1") != "0" and STATE == "running"
     rings, drops = (B.Rings(), B.RoofDrops()) if on else (None, None)
+    single = B.Drops()
     w1 = 2 * math.pi / m.SWAY_T
     fly = bpy.data.objects.get("kid_bfly0")                   # the yellow butterfly flew about on the porch like a paper ornament: now over the grass right of it
 
@@ -188,6 +189,7 @@ def build(rng, lk):
                         fb.obs["brow_" + ("L" if hi == "R" else "R")].location[2] -= 0.035 * k
                 fb.apply_values = asking
             fb._one = asks.get(who, 0.0)
+        single.update(((fr or {}).get("rp") or {}).get("drops", ()))
         if flow:
             flow(t)
         if rings:

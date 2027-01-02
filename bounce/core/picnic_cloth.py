@@ -13,8 +13,8 @@ import math
 
 import numpy as np
 
-X, Y = 6.0, 4.4
-N, M = 61, 45                     # points along x and y
+X, Y = 6.8, 4.4                  # wider than the one on the porch: it must be seen beside the basket
+N, M = 69, 45                     # points along x and y
 FPS = 24
 PRE = 0.30                        # the shake before the first picture
 RELEASE = 0.26

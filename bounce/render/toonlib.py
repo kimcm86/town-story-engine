@@ -551,6 +551,8 @@ def _grow_rim(ob, c, k, lf=None, NR=96, rows=11, reach=0.0):
         if C2 is not None:
             at_ = me.attributes.get("col0") or me.attributes.new("col0", "FLOAT_COLOR", "POINT")
             at_.data.foreach_set("color", np.ascontiguousarray(C2, np.float32).ravel())
+        if reach:
+            ob.data["lip_full"] = 1                                    # blender/kids3d.py lid_lip: the lip keeps clear of the round lid
         for nm_, A in (("lip0", P2), ("nrm0", N2)):                   # frame it draws the ring's lip up over the lower lid
             at_ = me.attributes.get(nm_) or me.attributes.new(nm_, "FLOAT_VECTOR", "POINT")     # (blender/kids3d.py: lid_lip)
             at_.data.foreach_set("vector", np.ascontiguousarray(A, np.float32).ravel())

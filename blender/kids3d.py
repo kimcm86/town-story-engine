@@ -111,7 +111,7 @@ EXPR.update({       # film 4 (sleepy friends, 2026-12-26): final numbers, nothin
     "shy_smile": (46, -34, -28, 0.08, -46, 1.0, 0.0, 1.3, 0.0, 0.0),                    # shy_talk with a shut, wide smile
     # film 7
     "feel_with": (60, -56, -12, 0.13, -30, 1.0, 0.0, 0.10, 0.18, 0.0),                  # beside a sad friend: inner brow ends up, a small quiet mouth, eyes open and warm
-    "heave": (64, -36, 0, 0.15, -5, 1.0, 0.0, 0.25, 0.0, 0.0),                          # a playful big effort: eyes wide open, brows up, lips pressed (the cheeks: shape "cheeks")
+    "heave": (54, -28, 0, 0.09, -3, 1.0, 0.0, 0.0, 0.0, 0.45),                          # a playful big effort: eyes wide open, brows up, lips pressed (the cheeks: shape "cheeks")
     "phew": (64, -50, -2, 0.12, -8, 0.15, 0.0, 0.1, 0.0, 0.55),                         # lets the air out: a small round mouth
     "idea_open": (88, -70, 0, 0.19, -4, 0.0, 0.25, 0.75, 0.0, 0.25),                    # "aha!": the biggest eyes, brows right up, mouth open in a smile
     "laugh_open": (64, -26, 0, 0.11, -6, 0.0, 0.55, 1.2, 0.0, 0.0),                     # a small laugh with open eyes, cheeks up
@@ -295,6 +295,8 @@ class FaceCtl:
                 d = (np.sin((1 - u) * ang) / sn)[:, None] * d5 + (np.sin(u * ang) / sn)[:, None] * dT
                 d = np.where((ang < 1e-4)[:, None], d5, d)
                 rj = (rad5 + (top - rad5) * min(1.0, u * 2.5)) if j > 1 else rad
+                if j in (2, 3) and me.get("lip_full"):             # a lid raised far (Mellow): the straight faces between two rows cut through the round
+                    rj = np.maximum(rj, np.minimum(top / np.cos(0.34 * np.minimum(ang, 1.5)), rad5))      # lid, and it looked out as a jagged yellow line under the eye
                 pl = (d * np.asarray(rj).reshape(-1, 1)) @ Mf[:3, :3].T + Mf[:3, 3] - np.array(rim.location)
                 P[j] += (pl - P0[j]) * w
             W = W + w

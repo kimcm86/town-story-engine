@@ -79,12 +79,12 @@ SHOTS = {
              who=dict(tori=(-5.75, -1.9, 0, to(-5.75, -1.9, -8.6, -17), dict(CALM, **{"head.nod": 4}), "surprise"), nubi=(-7.95, -6.7, 0, to(-7.95, -6.7, -9, -17), dict(CALM, **{"head.nod": 4}), "surprise"),
                       pado=(-9.3, -1.9, 0, to(-9.3, -1.9, -9.2, -17), dict(CALM, **{"larm.raise": 24, "rarm.raise": 24, "head.nod": 4}), "delight"),
                       mellow=(-5.0, *MEL[1:], 28, dict(MSIT, **{"larm.raise": 24, "larm.swing": 66, "larm.twist": -20, "head.nod": -4, "head.turn": -14}), "gentle_talk", (-8.2, -5, 3.5)))),
-        dict(shot="28", cam=(-9.05, -14.6, 4.35, 0, 11, 20.6, 44), clear=[(-8.0, -16.0, 0.8), (-10.2, -16.4, 0.8), (-6.3, -12.3, 0.4)], props=laid(("leaf_plate_slice_xl", "leaf_plate_slice_xl", "leaf_plate_berry_xl", "leaf_plate_full_xl")) + [at_xy("strawberry", -6.3, -12.3, 24)],
-             who=dict(mellow=(-5.35, *MEL[1:], 30, dict(MSIT, **{"head.nod": 6, "head.turn": -22}), "touched", (-6.3, -12.3, 0.5)),
-                      tori=(-7.35, -19.2, D, -6, dict(CALM, **{"larm.swing": 84, "larm.raise": 2, "larm.twist": 14, "larm.elbow": 34, "head.turn": 8}), "proud_talk", (-9, 0, 4)),
-                      nubi=(-10.3, -19.2, D, 6, dict(CALM, **{"rarm.swing": 80, "rarm.raise": 2, "rarm.twist": 14, "rarm.elbow": 34, "head.tilt": -5}), "laugh_open", (-9, 0, 4)),
-                      pado=(-12.75, MEL[1], D, -18, dict(SIT, **{"rarm.raise": 30, "larm.swing": 72, "larm.raise": 6, "larm.twist": 10, "larm.elbow": 40, "head.turn": -6, "head.nod": 2}), "amused", (-7.4, -18, 3.5))),
-             hold=[("tori", -1, "strawberry"), ("nubi", 1, "orange_slice"), ("pado", -1, "strawberry")]),
+        dict(shot="28", cam=(-9.05, -14.6, 5.1, 0, 11, 21.0, 44), clear=[(-8.0, -16.0, 0.8), (-10.2, -16.4, 0.8), (-6.3, -12.3, 0.4)], props=laid(("leaf_plate_slice_xl", "leaf_plate_slice_xl", "leaf_plate_berry_xl", "leaf_plate_full_xl")) + [at_xy("strawberry", -6.3, -12.3, 24)],
+             who=dict(mellow=(-5.05, *MEL[1:], 30, dict(MSIT, **{"head.nod": 6, "head.turn": -22}), "touched", (-6.3, -12.3, 0.5)),
+                      tori=(-7.5, -19.2, D, -6, dict(CALM, **{"larm.swing": 84, "larm.raise": 2, "larm.twist": 14, "larm.elbow": 34, "head.turn": 8}), "proud_talk", (-9, 0, 4)),
+                      nubi=(-10.25, -19.2, D, 6, dict(CALM, **{"rarm.swing": 80, "rarm.raise": 2, "rarm.twist": 14, "rarm.elbow": 34, "head.tilt": -5}), "laugh_open", (-9, 0, 4)),
+                      pado=(-13.05, MEL[1], D, -18, dict(SIT, **{"rarm.raise": 30, "larm.swing": 72, "larm.raise": 6, "larm.twist": 10, "larm.elbow": 40, "head.turn": -6, "head.nod": 2}), "amused", (-7.4, -18, 3.5))),
+             hold=[("tori", -1, "strawberry_held"), ("nubi", 1, "orange_slice_held"), ("pado", -1, "strawberry_held")]),
     ],
 }
 
@@ -185,10 +185,8 @@ def lens(c):
 
 def in_hand(a, side, t, lift=0.05, ahead=0.22):
     """where a fruit sits that the friend holds up (side 1 = right hand)"""
-    import acting
-    w = a.world(t)
-    x, y, z = acting._hand_point(a, (w["loc"], w["yaw"], 0, 0, w["eul"]), side)
-    return x - ahead * math.sin(w["yaw"]), y + ahead * math.cos(w["yaw"]), z + lift
+    import rainyplay
+    return rainyplay.hand_place(a, side, t, 0.10)
 
 
 def seat(a, z):

@@ -504,7 +504,7 @@ def strawberry_top(k):
 
 # ------------------------------------------------------------------ cheeks full of air
 
-CHEEK = {"pado": ((0.98, 0.98, 3.08), 0.66, 0.40)}             # friend: (middle of his right cheek in the model, how wide, how far out)
+CHEEK = {"pado": ((0.98, 0.98, 3.08), 0.74, 0.56)}             # friend: (middle of his right cheek in the model, how wide, how far out)
 
 
 def cheeks(rig, v):
@@ -654,7 +654,7 @@ def basket(k, lid=142.0, full=True):
 
 # ------------------------------------------------------------------ the blanket in the air (first second of the film)
 
-def blanket_fly(k, X=6.0, Y=4.4):
+def blanket_fly(k, X=6.8, Y=4.4):
     """The same cloth as picnic_blanket_flat, in motion (core/picnic_cloth.py: a calculated cloth). T0 = the second in the film at which it starts."""
     import picnic_cloth as C
     import sets
@@ -683,6 +683,38 @@ def blanket_fly(k, X=6.0, Y=4.4):
 T0 = [0.0]
 
 
+def _bigger(_, k, v):
+    for o in k.root.children:
+        o.location, o.scale = o.location * v, o.scale * v
+
+
+class Drops:
+    """A few single drops with a place of their own (film 7: one on Mellow's nose, two in Tori's palm): fr["rp"]["drops"] = [[x, y, z, radius, height : width], ...]"""
+    N = 3
+
+    def __init__(self):
+        import bmesh
+        self.obs = []
+        m = painted("rp_one_drop", rough=0.08, spec=0.8, glow=0.35)
+        m["no_haze"] = True
+        for i in range(self.N):
+            bm = bmesh.new()
+            bmesh.ops.create_uvsphere(bm, u_segments=20, v_segments=12, radius=1.0)
+            me = bpy.data.meshes.new("rp_one_drop%d" % i)
+            bm.to_mesh(me)
+            bm.free()
+            co = np.empty(len(me.vertices) * 3)
+            me.vertices.foreach_get("co", co)
+            co = co.reshape(-1, 3)
+            me2 = mesh("rp_one_drop%d" % i, co, [tuple(p.vertices) for p in me.polygons if len(p.vertices) == 4], [tuple(p.vertices) for p in me.polygons if len(p.vertices) == 3], m, np.broadcast_to(lin("#bfe6ff"), co.shape).copy())
+            self.obs.append(obj("rp_one_drop%d" % i, me2, shadow=False))
+
+    def update(self, items):
+        for i, o in enumerate(self.obs):
+            x, y, z, r, k = items[i] if i < len(items) else (0, 0, -50, 1e-3, 1)
+            o.location, o.scale = (x, y, z), (r, r, r * k)
+
+
 BUILDERS = {
     "leaf_boat": lambda k: leaf_boat(k), "leaf_boat_strawberry": lambda k: leaf_boat(k, "strawberry"), "leaf_boat_slice": lambda k: leaf_boat(k, "slice"),
     "leaf_boat_banana": lambda k: leaf_boat(k, "banana"), "leaf_plate": lambda k: leaf_plate(k, False), "leaf_plate_full": lambda k: leaf_plate(k),
@@ -692,6 +724,9 @@ BUILDERS = {
     "picnic_blanket_flat": blanket_flat, "picnic_blanket_fly": blanket_fly,
     "picnic_basket_open": lambda k: basket(k), "picnic_basket": lambda k: basket(k, lid=15.0), "picnic_basket_empty": lambda k: basket(k, full=False),
     "picnic_basket_lid95": lambda k: basket(k, lid=95.0), "picnic_basket_lid50": lambda k: basket(k, lid=50.0),      # the lid swings shut in shot 3
+    "strawberry_held": lambda k: strawberry(k.root, lean=14.0, scale=1.12),                 # standing in a fist, the star up
+    "orange_slice_held": lambda k: obj("prop_rp_slice", slice_mesh(), k.root, loc=(0, -0.11, 0.50), rot=(math.radians(-90), 0, 0), scale=1.06),      # standing on its rim, its face to the front
+    "leaf_boat_strawberry_big": lambda k: _bigger(leaf_boat(k, "strawberry"), k, 1.3),       # shot 10: the child must see it first
     "picnic_blanket_bundle": blanket_bundle, "strawberry_top": strawberry_top}
 
 
@@ -760,8 +795,8 @@ def water_material():
     run = M("SUBTRACT", s, M("MULTIPLY", t, 2.0))
     wob = noise(vec(M("SUBTRACT", s, M("MULTIPLY", t, 0.9)), M("MULTIPLY", side, 1.1), M("MULTIPLY", t, 0.25)), 1.1)
     # glints: long thin light strokes, in the direction of the flow
-    g = noise(vec(M("MULTIPLY", run, 0.62), M("ADD", M("MULTIPLY", side, 3.4), M("MULTIPLY", wob, 1.6)), M("MULTIPLY", t, 0.35)), 1.0, 1.0)
-    glint = step(g, 0.625, 0.685)
+    g = noise(vec(M("MULTIPLY", run, 0.62), M("ADD", M("MULTIPLY", side, 6.2), M("MULTIPLY", wob, 1.6)), M("MULTIPLY", t, 0.35)), 1.0, 1.0)
+    glint = step(g, 0.655, 0.72)                          # (wide white patches looked like ice: thinner, and the water shows through)
     # net of light
     vo = N("TexVoronoi")
     vo.feature = "DISTANCE_TO_EDGE"
@@ -790,7 +825,7 @@ def water_material():
     L(alpha, mx.inputs[0])
     L(tr.outputs[0], mx.inputs[1])
     L(a1.outputs[0], mx.inputs[2])
-    white = M("MAXIMUM", M("MAXIMUM", M("MULTIPLY", glint, 0.85), M("MULTIPLY", net, M("SUBTRACT", 0.40, M("MULTIPLY", flat, 0.16)))), shore, clamp=True)
+    white = M("MAXIMUM", M("MAXIMUM", M("MULTIPLY", glint, 0.62), M("MULTIPLY", net, M("SUBTRACT", 0.40, M("MULTIPLY", flat, 0.16)))), shore, clamp=True)
     L(white, mw.inputs[0])
     L(mx.outputs[0], mw.inputs[1])
     L(wh.outputs[0], mw.inputs[2])
