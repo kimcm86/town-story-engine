@@ -20,7 +20,7 @@ import anim  # noqa: E402
 import heights  # noqa: E402
 import newyear as N  # noqa: E402
 
-CLIP = os.path.join(W, "bounce", "clips", "new_year")
+CLIP = os.environ.get("NY_CLIP") or os.path.join(W, "bounce", "clips", "new_year")
 CLOUD = np.load(os.environ.get("NY_CLOUD", os.path.join(os.path.dirname(W), "nya", "cloud.npz")))
 PW, PH = 216, 384
 NAMES = sorted({k[:-2] for k in CLOUD.files})

@@ -220,18 +220,18 @@ SHOTS = {
         tali=dict(at=(-3.5, -1.2), yaw=5, pose={"torso.pitch": 8, "head.nod": 6}, face="kind"),
         bomi=dict(at=(3.73, -1.2), yaw=-5, pose={"head.nod": -12}, shape=dict(blow=0.0), face="delight"),
         tavi=dict(at=(-7.99, -0.90), yaw=10, pose={"rarm.swing": 84, "rarm.raise": 8}, face="bright"),
-        wobi=dict(at=(7.65, -0.88), yaw=-10, z=1.2, air=1, pose=both("wobi", 0.8, **{"lleg.swing": -20, "rleg.swing": -30}), face="delight"),
+        wobi=dict(at=(7.85, -1.6), yaw=-10, z=1.2, air=1, pose=both("wobi", 0.8, **{"lleg.swing": -20, "rleg.swing": -30}), face="delight"),
         sori=dict(at=(1.92, 8.58), yaw=-2, z=0.5, air=1, pose=both("sori", **{"lleg.swing": 12, "rleg.swing": 12}), face="joy_open"),
-        somi=dict(at=(-3.37, 5.24), yaw=4, pose=both("somi"), face="happy"),
-        pado=dict(at=(5.35, 3.99), yaw=-7, z=1.1, air=1, pose=both("pado", **{"lleg.raise": 22, "rleg.raise": 22}), face="big_joy"),
-        moko=dict(at=(-6.2, 4.3), yaw=9, pose={"larm.raise": 60, "rarm.raise": 40, "torso.roll": 8, "lleg.swing": 20}, face="delight"),
+        somi=dict(at=(5.05, 15.7), yaw=-6, pose=both("somi"), face="happy"),
+        pado=dict(at=(5.25, 5.0), yaw=-7, z=1.1, air=1, pose=both("pado", **{"lleg.raise": 22, "rleg.raise": 22}), face="big_joy"),
+        moko=dict(at=(-6.75, 4.6), yaw=9, pose={"larm.raise": 60, "rarm.raise": 40, "torso.roll": 8, "lleg.swing": 20}, face="delight"),
         duru=dict(at=(7.11, 7.07), yaw=-9, pose=wave("duru"), face="beam"),
-        tori=dict(at=(-1.48, 10.79), yaw=2, pose={}, l=("at", -1.43, 12.14, 2.3), r=("at", -1.43, 12.14, 2.3), face="bright"),
-        nubi=dict(at=(-5.45, 10.20), yaw=7, pose=both("nubi"), face="beam"),
-        mellow=dict(at=(4.97, 11.03), yaw=-6, pose=wave("mellow", "l", 0.8), face="happy"),
-        lolo=dict(at=(-2.3, 15.0), yaw=2, pose={"rarm.swing": 60, "rarm.raise": 30, "rarm.elbow": 40}, face="kind"),
+        tori=dict(at=(-0.95, 9.6), yaw=2, pose={}, l=("at", -1.10, 10.65, 2.3), r=("at", -1.10, 10.65, 2.3), face="bright"),
+        nubi=dict(at=(-5.55, 9.9), yaw=7, pose=both("nubi"), face="beam"),
+        mellow=dict(at=(4.35, 9.9), yaw=-6, pose=wave("mellow", "l", 0.8), face="happy"),
+        lolo=dict(at=(-2.75, 15.5), yaw=2, pose={"rarm.swing": 60, "rarm.raise": 30, "rarm.elbow": 40}, face="kind"),
         miso=dict(at=(1.79, 15.15), yaw=-2, pose={"head.tilt": 9}, wink=1.0, face="happy"),
-        pipo=dict(at=(5.84, 15.96), yaw=-8, z=0.5, air=1, pose=both("pipo"), face="big_joy"))),
+        pipo=dict(at=(-3.0, 3.7), yaw=4, z=0.5, air=1, pose=both("pipo"), face="big_joy"))),
 }
 
 # where the bursts of the last greeting stand in the picture: behind the letters and round them, none nearer than the letters, none over a face; near the letters only green, blue and lilac (yellow and pink ran into them)
@@ -259,24 +259,35 @@ def side(s, d, yaw, turn, face="happy", tilt=8, lean=8, **more):
     return dict(dict(at=(s, d), yaw=yaw, face=face, pose={"torso.pitch": lean, "head.turn": sg * turn, "head.tilt": sg * tilt, "head.nod": -lean * 0.5}), **more)
 
 
+def hugger(s, d, yaw, turn, face="blushing", tilt=8, lean=10, **more):
+    """a hugger: his body turned all the way in to what he hugs, his head as far back toward the camera as it goes (turn): his face shows from the side"""
+    sg = 1 if yaw < 0 else -1
+    return dict(dict(at=(s, d), yaw=yaw, face=face, pose={"torso.pitch": lean, "head.turn": sg * turn, "head.tilt": sg * tilt, "head.nod": -lean * 0.5 - 4}), **more)
+
+
+def back(who, z=1.9, r=0.85):
+    return "near", who, z, r
+
+
 SHOTS["hug"] = dict(
-    # (b) the big hug: five hold the clock itself (Mellow and Tali from the stairs behind it), the others stand hand in hand round them; the middle stays open, so the clock and little Pipo at its foot are seen
-    ny=dict(hands=-1.0, ice=0.5, glow=0.6, key=95), dial=0.9, cam=dict(hp=30, fov=30, el=23, z=5.5, d=3.0), who=dict(
-        tali=side(2.10, -1.30, -15, 10, "blushing", 12, 8, z=2.90, l=("dial", 66, 0.3), r=("dial", 34, -0.45)),
-        wobi=side(-2.55, 0.40, 76, 54, "blushing", 10, 10, z=1.3, air=1, l=("dial", -115, 0.55), r=("dial", -140, 0.6)),
-        mellow=side(-2.25, -1.30, 18, 12, "blushing", -8, 8, z=3.55, r=("dial", -62, -0.3)),
-        bomi=side(2.75, 0.30, -86, 58, "blushing", 8, 12, l=("body", 2.2), r=("body", 2.2)),
-        pipo=side(0.09, 3.20, -45, 30, "blushing", 8, 4, r=("body", 1.6)),
-        somi=side(-6.5, 1.35, 8, 5, "blushing", 8, 8, l=("near", "pado", 2.1)),
-        pado=side(-4.1, 3.2, 45, 32, "happy", 10, 8, r=("link", "duru")),
-        duru=side(-6.34, 5.29, 40, 28, "happy", 10, 8, l=("link", "pado")),
-        moko=side(-2.7, 11.0, 12, 8, "happy", 10, 6, r=("link", "tavi"), l=("link", "lolo")),
-        tavi=side(-5.59, 11.44, 42, 30, "happy", 10, 6, l=("link", "moko")),
-        tori=side(3.9, 3.1, -60, 42, "blushing", 10, 8, l=("link", "sori"), r=("near", "bomi", 2.2, 1.1)),
-        sori=side(6.35, 5.66, -31, 22, "happy", 10, 8, r=("link", "tori")),
-        miso=side(2.75, 9.9, -4, 2, "happy", 10, 6, l=("link", "nubi"), r=("link", "lolo")),
-        nubi=side(5.72, 10.45, -40, 28, "happy", 10, 6, r=("link", "miso")),
-        lolo=side(0, 9.7, 6, 4, "happy", 8, 0, l=("link", "miso"), r=("link", "moko"))))
+    # (b) the big hug, seen from above: everybody is turned in. Seven hold the clock itself (Mellow and Tali from the stairs, Wobi in the air), the others the friend
+    # before them; the middle stays open, so the clock with its red body and heart is seen
+    ny=dict(hands=-1.0, ice=0.5, glow=0.6, key=95), dial=0.9, cam=dict(hp=27.5, fov=30, el=34, z=4.3, d=1.6), who=dict(
+        tali=hugger(2.01, -1.54, -20, 10, tilt=14, z=2.9, r=("dial",34,-.45)),
+        mellow=hugger(-2.06, -1.88, 20, 14, tilt=10, z=3.55, r=("dial",-50,-.6)),
+        wobi=hugger(-3.36, -0.01, 81, 66, z=2.3, air=1, l=("dial",-75,.5), r=("dial",-97,.6)),
+        sori=hugger(3.42, -0.75, -104, 62, l=("body",2.4), r=("body",2.4)),
+        tavi=hugger(-3.21, 0.44, 103, 70, l=("body",2.4), r=("body",2.4)),
+        pipo=hugger(-1.36, 2.15, 130, 72, l=("body",1.5), r=("body",1.5)),
+        miso=hugger(1.71, 2.40, -135, 70, l=("body",1.8), r=("body",1.8)),
+        somi=hugger(-5.75, -0.75, 84, 42, l=back("tavi"), r=back("tavi")),
+        moko=hugger(-5.07, 3.06, 95, 44, l=back("nubi"), r=back("nubi")),
+        tori=hugger(4.75, 1.35, -99, 50, l=back("miso"), r=back("miso")),
+        bomi=hugger(5.88, -1.95, -72, 50, l=back("sori",2.1), r=back("sori",2.1)),
+        nubi=hugger(-2.75, 3.74, 135, 71, l=back("pipo"), r=back("pipo")),
+        pado=hugger(-3.62, 5.78, 142, 75, l=back("nubi"), r=back("nubi")),
+        lolo=hugger(2.94, 4.45, -135, 72, l=back("miso"), r=back("miso")),
+        duru=hugger(4.15, 5.85, -82, 62, l=back("lolo"), r=back("lolo"))))
 
 # (c) Wobi alone: he flies up, feet against the rim, and pulls the big hand that is stuck in ice
 SHOTS["pull"] = dict(ny=dict(hands=-1.0, ice=0.35), cam=dict(hp=12, fov=28, el=5, az=-30, z=5.6, d=1.0, s=0.2), who=dict(
@@ -299,8 +310,8 @@ CLOSE = dict(hands=0.0, glow=1.0)
 SHOTS["wink"] = dict(ny=dict(CLOSE, winks=[[-0.25, -1.25, 9.6, 4.35]]), cam=dict(hp=10.5, fov=30, el=10, z=3.3, d=8), who=dict(miso=dict(at=(0, 8), yaw=-4, face="happy", wink=1.0, pose=wave("miso", "r", 0.8, **{"head.tilt": 9}))))
 SHOTS["kiss"] = dict(ny=dict(CLOSE, hearts=[{"t": -0.55, "from": [1.15, 9.6, 2.7], "to": [1.9, 12.6, 3.2], "size": 0.62, "dur": 1.6}]), cam=dict(hp=10.5, fov=30, el=10, z=3.3, d=8), who=dict(
     lolo=dict(at=(-0.3, 8), yaw=8, face="kind", pose={"head.tilt": -7}, r=("at", -1.15, 9.2, 2.35))))
-SHOTS["heart"] = dict(ny=dict(CLOSE, hearts=[{"t": -0.8, "from": [0, 8.4, 6.35], "to": [0, 8.4, 5.95], "size": 1.25, "dur": 1.6}]), cam=dict(hp=10.5, fov=30, el=10, z=3.9, d=8), who=dict(
-    somi=dict(at=(0, 8), yaw=0, face="blushing", pose=both("somi"))))
+SHOTS["heart"] = dict(ny=dict(CLOSE, hearts=[{"t": -0.55, "from": [0, 9.7, 2.00], "to": [0, 9.75, 2.16], "size": 0.36, "dur": 1.1}]), cam=dict(hp=10.5, fov=30, el=10, z=3.9, d=8), who=dict(
+    somi=dict(at=(0, 8), yaw=0, face="touched", pose={"head.tilt": 8, "torso.pitch": 4}, l=("at", 0.17, 9.12, 1.92), r=("at", -0.17, 9.12, 1.92))))
 # the clock alone: ice, and the notches at phone size
 SHOTS["clock"] = dict(ny=dict(hands=-1.0, ice=1.0), cam=dict(hp=12.5, fov=28, el=7, z=4.3, d=0), who={})
 

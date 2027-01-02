@@ -23,7 +23,7 @@ import newyear_layout as L  # noqa: E402
 import nyplay  # noqa: E402
 import anim  # noqa: E402
 
-CLIP = os.path.join(W, "bounce", "clips", "new_year")
+CLIP = os.environ.get("NY_CLIP") or os.path.join(W, "bounce", "clips", "new_year")
 FPS, PRE = 24, 0.05
 ALL = L.ALL
 LINES = [(1, "all", "Three!"), (2, "all", "Two!"), (3, "all", "Whoaaa?"), (4, "pado", "Huh? The clock stopped!"), (5, "miso", "Will New Year still come?"),
@@ -331,7 +331,7 @@ exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "shot
 # ------------------------------------------------------------------ write
 if __name__ == "__main__":
     plan = {"title": "The Big New Year Hug!", "avatars": "assets/avatars_newyear", "cast": {n: n for n in ALL}, "heights": True, "acting": {"listen": False}, "motion": "smooth",
-            "kids_look": "toon3d", "look": "toon3d", "dof": -1, "arm_table": True, "beats": beats}
+            "kids_look": "toon3d", "look": L.NIGHT, "dof": -1, "arm_table": True, "beats": beats}
     if os.path.exists(os.path.join(CLIP, "lips.json")):
         plan.update(lips="lips.json", lips_clean={"shut": []})
     got = " ".join(b["text"] for b in beats).split()

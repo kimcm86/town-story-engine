@@ -177,21 +177,45 @@ shot(s, (5, 6), [(0, (0.95, 8.0, 3.75, 5, 1, 12.6, 25)), (fl + 0.05, (0.90, 8.0,
 s.ev(fl + 0.1, "Wobi flies in", "soft flaps")
 
 # ================================================================== 5 · he pulls
+# He hangs beside the dial on screen right, both hands on the big hand, feet against the rim, and leans back: seen from the side, so that
+# his arms, the hand of the clock and its 12 lie open.
 s = Shot(5)
 oof = s.w(6, "oof")
-HP = lambda r: (lambda p: (p[0], p[1] + 0.16, p[2]))(N.hand_point(-1, r))      # noqa: E731
-WP = (-1.35, 1.75)
+HP = lambda r, k=0: (lambda p: (p[0] - 0.05 * k, p[1] + 0.14, p[2]))(N.hand_point(-1, r))      # noqa: E731
+WY = -138
+WLEG = {"lleg.swing": -20, "rleg.swing": -4, "lleg.knee": 10, "rleg.knee": 26}
+
+
+def HANG(lean, up=13.0, arm=1.26, r=1.10):
+    """where his feet are (x, y, z) when he hangs with straight arms on the big hand, leaning back by so many degrees"""
+    k = L.heights.size_of("wobi")                                 # in the air a body turns round its shoulders' height (3 studs), not round the hips
+    zs, m, a, t = L.shoulder("wobi", dict(at=(0, 0), yaw=0, pose={}), 1)[2] - 3.0 * k, HP(r), math.radians(up), math.radians(WY)
+    ys, zs = -zs * math.sin(math.radians(lean)), 3.0 * k + zs * math.cos(math.radians(lean))
+    y, z = ys + arm * math.cos(a), zs + arm * math.sin(a)
+    return round(m[0] + math.sin(t) * y, 3), round(m[1] - math.cos(t) * y, 3), round(m[2] - z, 3)
+
+
+WP = HANG(0)[:2]
+
+
+def TUG(*keys):
+    """FLY keys of a pull: [(t, lean)]"""
+    return [(t, HANG(v)[0] - WP[0], HANG(v)[1] - WP[1], HANG(v)[2]) for t, v in keys]
+
+
 grab = min(0.42, max(0.3, oof - 0.55))
-shot(s, (6,), [(0, (-0.55, 1.3, 5.9, 10, -5, 12.2, 28)), (s.len, (-0.55, 1.3, 5.9, 10, -5, 11.6, 28))],
-     {"wobi": (*WP, -18, {"lleg.swing": -18, "rleg.swing": -26, "lleg.knee": 40, "rleg.knee": 30})}, {"wobi": [(0, "curious"), (grab + 0.10, "puffed_shut"), (oof - 0.12, "puffed_talk")]},
-     [FLY("wobi", (0, -1.7, 0.5, 2.5), (grab - 0.02, 0.10, 0, 3.75), (grab + 0.22, 0.0, 0, 3.78), (grab + 0.45, -0.16, 0.05, 3.84), (oof - 0.10, 0.0, 0, 3.78), (oof + 0.14, -0.24, 0.05, 3.86), (s.len, -0.16, 0.05, 3.80), until=s.len + 0.1, amp=6, flap=4.0),
-      HANDS("wobi", (0, "wide"), (grab - 0.24, ((20, 62, 0, 10), (70, 50, 0, 6)), 0.24)), TOUCH("wobi", r=HP(1.30), at=grab, until=9, ease=0.16),
-      MOVE("wobi", larm_raise=[[0, 0], [grab, 0]] + [[round(grab + 0.09 * q, 3), (-26 if q % 2 else 20)] for q in range(1, int((s.len - grab) / 0.09) + 2)]),
-      MOVE("wobi", torso_roll=[[0, -14], [grab, 4], [grab + 0.24, 4], [grab + 0.45, -12], [oof - 0.10, -2], [oof + 0.14, -18], [s.len, -15]], head_tilt=[[0, 6], [grab + 0.4, 10], [oof + 0.1, 15]], lleg_raise=[[0, 0], [grab + 0.45, 16], [oof - 0.1, 6], [oof + 0.14, 24]],
-           rleg_raise=[[0, 0], [grab + 0.45, -6], [oof + 0.14, -10]]), EYES("wobi", 22, 4, 0, grab + 0.3), LOOK("wobi", "camera", oof - 0.1)],
-     dict(hands=-1, ice=0.45, glow=0.35, tremble=[[0, 0], [oof, 0], [oof + 0.1, 0.8], [oof + 0.35, 0]]), free=("wobi",), ko="워비가 바늘을 당긴다", why="꿈쩍도 안 한다", wish=["his wing (screen left) on the big hand of the clock, the other one beats", "whole body leans to screen right"])
+HOLD5 = ((84, 10, 0, 4), (84, 10, 0, 4))
+LEAN5 = [(grab - 0.02, 2), (grab + 0.14, 4), (grab + 0.45, 24), (oof - 0.10, 16), (oof + 0.14, 36), (s.len, 33)]
+C5 = (-0.45, 0.9, 5.35, -34, 2, 11.8, 28)
+shot(s, (6,), [(0, C5), (s.len, C5[:5] + (11.2, 28))],
+     {"wobi": (*WP, WY, {**WLEG, "head.turn": 50})}, {"wobi": [(0, "curious"), (grab + 0.10, "puffed_shut"), (oof - 0.12, "puffed_talk")]},
+     [FLY("wobi", (0, -1.3, 0.5, HANG(0)[2] - 0.9), *TUG(*LEAN5), until=s.len + 0.1, flap=0),
+      HANDS("wobi", (0, "wide"), (grab - 0.24, HOLD5, 0.24)), TOUCH("wobi", l=HP(0.99), r=HP(1.21), at=grab, until=9, ease=0.16),
+      MOVE("wobi", torso_pitch=[[0, 4]] + [[t, -v] for t, v in LEAN5], head_tilt=[[0, 0], [grab + 0.4, 6], [oof + 0.1, 10]], head_nod=[[0, 0], [grab, 0], [grab + 0.45, 10], [oof + 0.14, 18], [s.len, 16]]),
+      EYES("wobi", 24, 4, 0, grab + 0.5), LOOK("wobi", "camera", oof - 0.1, only="eyes")],
+     dict(hands=-1, ice=0.45, glow=0.35, tremble=[[0, 0], [oof, 0], [oof + 0.1, 0.8], [oof + 0.35, 0]]), free=("wobi",), ko="워비가 바늘을 당긴다", why="꿈쩍도 안 한다", wish=["both wings on the big hand, feet against the clock, body beside the dial", "whole body leans back to screen right"])
 s.ev(grab + 0.06, "Wobi takes the big hand", "small icy tick")
-s.ev(oof, "he pulls with all his strength", "wood creak, flaps")
+s.ev(oof, "he pulls with all his strength", "wood creak")
 
 # ================================================================== 6 · It's stuck! and down he slides
 s = Shot(6)
@@ -200,13 +224,15 @@ q6 = max(0.0, min(1.0, (s.len - 1.05) / 1.10))                   # a short shot 
 sl = max(k0 + 0.16 + q6 * (k1 - k0 - 0.10), 0.50 + 0.12 * q6)
 ld = sl + 0.34 + 0.18 * q6
 WD = (-1.20, 2.55)
-shot(s, (6,), [(0, (-0.5, 1.6, 5.75, 8, 2, 13.4, 28)), (sl, (-0.5, 1.6, 5.65, 8, 3, 13.4, 28)), (ld + 0.12, (-0.55, 2.0, 3.5, 8, 7, 13.2, 28)), (s.len, (-0.55, 2.0, 3.4, 8, 7, 13.0, 28))],
-     {"wobi": (*WP, -4, {"lleg.swing": -4, "rleg.swing": -8, "lleg.knee": 16, "rleg.knee": 10, "torso.pitch": 2})}, {"wobi": [(0, "amazed_talk"), (max(k1 + 0.06, sl), "amazed"), (ld - 0.05, "gasp"), (ld + 0.42, "shy_smile")]},
-     [FLY("wobi", (0, -0.14, 0.05, 3.72), (sl, -0.10, 0.08, 3.66), (ld, WD[0] - WP[0], WD[1] - WP[1], 0.30), (ld + 0.10, WD[0] - WP[0], WD[1] - WP[1], -0.42), (ld + 0.24, WD[0] - WP[0], WD[1] - WP[1], -0.30), (s.len, WD[0] - WP[0], WD[1] - WP[1], -0.32), flap=0),
-      HANDS("wobi", (0, ((30, 58, 0, 12), (100, 40, 0, 0))), (sl + 0.04, "wide", 0.26), (ld + 0.20, ((34, 12, 30, 40), (34, 12, 30, 40)), 0.3)), TOUCH("wobi", r=HP(1.30), at=0, until=sl, ease_out=0.22),
-      MOVE("wobi", torso_roll=[[0, -14], [k0 - 0.1, -12], [k0 + 0.1, -8], [sl, -10], [sl + 0.3, 0]], head_tilt=[[0, 14], [k0, 10], [sl, 12], [ld, 0], [ld + 0.42, 0], [ld + 0.66, 12]], head_nod=[[0, 0], [k0 - 0.08, -3], [k0 + 0.08, 7], [k0 + 0.3, -2], [ld, -6], [ld + 0.12, 8], [ld + 0.40, 0]],
-           lleg_swing=[[0, 0], [sl + 0.1, 10], [ld, 88]], rleg_swing=[[0, 0], [sl + 0.1, 14], [ld, 92]], lleg_raise=[[0, 0], [ld, 16]], rleg_raise=[[0, 0], [ld, 16]], lleg_knee=[[0, 0], [ld - 0.1, -10]], rleg_knee=[[0, 0], [ld - 0.1, -6]], torso_pitch=[[0, 0], [sl, 0], [ld, -8], [ld + 0.14, 4], [ld + 0.4, -4]],
-           root_squash=[[0, 0], [ld - 0.02, 0], [ld + 0.08, 0.12], [ld + 0.26, -0.03], [ld + 0.42, 0]]), LOOK("wobi", "camera", 0, sl + 0.1), EYES("wobi", 0, 26, ld + 0.14, ld + 0.60), LOOK("wobi", "camera", ld + 0.64)],
+LEAN6 = [(0, 32), (k0 - 0.1, 28), (k0 + 0.1, 22), (sl, 26)]
+C6 = lambda z, el, hp: (-0.45, 1.1, z, -28, el, hp, 28)      # noqa: E731
+shot(s, (6,), [(0, C6(5.35, 2, 12.0)), (sl, C6(5.25, 3, 12.0)), (ld + 0.12, C6(3.5, 7, 12.6)), (s.len, C6(3.4, 7, 12.4))],
+     {"wobi": (*WP, WY, {**WLEG, "head.turn": 62})}, {"wobi": [(0, "amazed_talk"), (max(k1 + 0.06, sl), "amazed"), (ld - 0.05, "gasp"), (ld + 0.42, "shy_smile")]},
+     [FLY("wobi", *TUG(*LEAN6), (ld, WD[0] - WP[0], WD[1] - WP[1], 0.30), (ld + 0.10, WD[0] - WP[0], WD[1] - WP[1], -0.42), (ld + 0.24, WD[0] - WP[0], WD[1] - WP[1], -0.30), (s.len, WD[0] - WP[0], WD[1] - WP[1], -0.32), flap=0),
+      HANDS("wobi", (0, HOLD5), (sl + 0.04, "wide", 0.26), (ld + 0.20, ((34, 12, 30, 40), (34, 12, 30, 40)), 0.3)), TOUCH("wobi", l=HP(0.99), r=HP(1.21), at=0, until=sl, ease_out=0.22),
+      MOVE("wobi", torso_pitch=[[t, -v] for t, v in LEAN6] + [[ld, -8], [ld + 0.14, 4], [ld + 0.4, -4]], root_yaw=[[0, 0], [sl, 0], [ld, 100]], head_turn=[[0, 0], [sl, 0], [ld, -58]], head_tilt=[[0, 8], [k0, 4], [sl, 6], [ld, 0], [ld + 0.42, 0], [ld + 0.66, 12]], head_nod=[[0, 12], [k0 - 0.08, 9], [k0 + 0.08, 18], [k0 + 0.3, 10], [ld, -6], [ld + 0.12, 8], [ld + 0.40, 0]],
+           lleg_swing=[[0, 0], [sl + 0.1, 10], [ld, 72]], rleg_swing=[[0, 0], [sl + 0.1, 8], [ld, 58]], lleg_raise=[[0, 0], [ld, 16]], rleg_raise=[[0, 0], [ld, 16]], lleg_knee=[[0, 0], [ld - 0.1, -20]], rleg_knee=[[0, 0], [ld - 0.1, -36]],
+           root_squash=[[0, 0], [ld - 0.02, 0], [ld + 0.08, 0.12], [ld + 0.26, -0.03], [ld + 0.42, 0]]), LOOK("wobi", "camera", 0, sl + 0.1, only="eyes"), EYES("wobi", 0, 26, ld + 0.14, ld + 0.60), LOOK("wobi", "camera", ld + 0.64)],
      dict(hands=-1, ice=0.45, glow=0.35, lumps=[[round(ld - 0.30, 3), WD[0], WD[1] - 0.1, 7.6, 4.25]]), free=("wobi",), ko="안 움직여! 주르륵", why="힘으로는 안 된다", wish=["he hangs from the hand and says it to us", "slides down the front, sits in the snow", "snow on his head, he smiles"])
 s.ev(sl, "he slips and slides down the clock", "one smooth wooden slide")
 s.ev(ld, "he sits down in the snow", "soft snow flop")
@@ -216,66 +242,84 @@ s.ev(ld + 0.15, "a lump of snow lands on his head", "small soft plop")
 KX, KY = N.KEY
 
 
-def by_key(a, side, back, out=0.0):
-    """stands behind the wing `side` (+1 = screen left when the key is at 0) of a key turned by a degrees, `back` behind it and `out` further along it -> (x, y)"""
+def by_key(a, side, back=1.5, out=0.25):
+    """stands behind the wing `side` of a key turned by a degrees, on the side from which he pushes it round, `back` from it, `out` further along it -> (x, y, yaw)"""
     r = math.radians(a)
-    return KX + side * math.cos(r) * (N.KEY_R + out) + math.sin(r) * back, KY + side * math.sin(r) * (N.KEY_R + out) - math.cos(r) * back
+    u, v = side * (N.KEY_R + out), -side * back
+    return KX + math.cos(r) * u - math.sin(r) * v, KY + math.sin(r) * u + math.cos(r) * v, a if side > 0 else a - 180
 
 
-def GRIP(keys, side, r=N.KEY_R, off=-0.28, spread=0.34, z=0.60, z2=None, swap=False):
-    """two hands on a loop of the key while it turns: keys = [[t, deg], ...] of the key -> (left, right) ways for TOUCH"""
+def GRIP(keys, side, r=1.55, off=0.20, spread=0.30, z=0.46):
+    """two hands on a loop of the key while it turns: keys = [[t, deg], ...] of the key -> (left, right) ways for TOUCH. side 0 = the rider on top, a hand on each loop beside her"""
     out = []
     ts = sorted({round(k[0] + (k2[0] - k[0]) * q / 5, 3) for k, k2 in zip(keys, keys[1:]) for q in range(6)})
     for h in (-1, 1):                                            # his left hand is further to the right of the picture
-        out.append([(t, N.key_point(ny_at(keys, t), side * r + (-h if swap else h) * spread, N.KEY_Z + (z if h < 0 or z2 is None else z2), off)) for t in ts])
+        if side:
+            out.append([(t, N.key_point(ny_at(keys, t), side * (r - h * side * spread * side), N.KEY_Z + z, -side * off)) for t in ts])
+        else:
+            out.append([(t, N.key_point(ny_at(keys, t), h * 0.88, N.KEY_Z + N.KEY_HZ + 0.12, 0.12)) for t in ts])
     return out
 
 
 import newyearplay as NYPL  # noqa: E402
 ny_at = NYPL._at
 
-SIT = {"lleg.swing": 76, "rleg.swing": 70, "lleg.raise": 10, "rleg.raise": 10, "lleg.knee": 34, "rleg.knee": 44, "torso.pitch": -3}
+# All six hands hold the key: Bomi and Tori push a wing each, Sori rides on top, a hand on each loop, and throws her weight into it.
+SIT = {"lleg.swing": 70, "rleg.swing": 66, "lleg.raise": 10, "rleg.raise": 10, "lleg.knee": 60, "rleg.knee": 64, "torso.pitch": 3, "head.nod": -4}
+SEAT = N.KEY_Z + N.KEY_HZ + 0.16                                    # the top of the key
+RIDER = dict(SIT, **{"z": SEAT - 1.0})
+FWD = 0.0                                                          # in the air a body turns round its shoulders: so much before the shaft her hips sit on it
+
+
+def RIDE(keys, until):
+    """Sori on top goes round with the key"""
+    p = lambda t: (math.cos(math.radians(ny_at(keys, t))) * FWD, math.sin(math.radians(ny_at(keys, t))) * FWD)      # noqa: E731
+    ts = [round(q / 12, 3) for q in range(int(until * 12) + 2)]
+    return [MOVE("sori", root_ground=[[0, -1]], root_yaw=[[t, ny_at(keys, t) - keys[0][1]] for t in ts], root_x=[[t, p(t)[0] - p(0)[0]] for t in ts], root_y=[[t, p(t)[1] - p(0)[1]] for t in ts])]
+
+
+def AT_KEY(a, dyaw):
+    """the three places at a key turned by a degrees"""
+    return {"tori": (*by_key(a, 1, 0.92, 0.84), {"head.turn": -38}), "bomi": (*by_key(a, -1, 0.95, 1.00)[:2], a - 180 + 26, {"head.turn": 66}), "sori": (KX + FWD * math.cos(math.radians(a)), KY + FWD * math.sin(math.radians(a)), a + dyaw, dict(RIDER, **{"head.turn": -34, "torso.roll": 12, "head.tilt": 12 * 0.5}))}
+
+
 s = Shot(7)
 b0, rd, psh = s.w(7), s.w(7, "ready"), s.w(7, "push")
 go = psh + 0.12
-A7, D7 = 10.0, 10.0
+A7, D7 = 52.0, 10.0
 K7 = [[0, A7], [round(go, 3), A7], [round(max(go + 0.2, s.len), 3), A7 + D7], [9.0, A7 + D7]]
-B7, T7 = (*by_key(A7, 1, 1.22, 0.85), 10), (*by_key(A7, -1, 1.06, 0.80), -6)
-SEAT = N.KEY_Z + N.KEY_HZ + 0.16                                    # the top of the key
-gb, gt = GRIP(K7, 1, 1.72, spread=0.30), GRIP(K7, -1, 1.66, spread=0.30)
-RIDE = lambda keys, until: [MOVE("sori", root_ground=[[0, -1]], root_yaw=[[round(q / 12, 3), ny_at(keys, q / 12) - keys[0][1]] for q in range(int(until * 12) + 2)])]      # noqa: E731
-RIDER = dict(SIT, **{"z": SEAT - 0.50})
-LEANS = lambda who, v=13: MOVE(who, torso_pitch=[[0, 2], [go - 0.34, 2], [go - 0.10, -4], [go + 0.16, v], [s.len + 0.3, v + 2]])      # noqa: E731
-C7 = (KX + 0.05, 1.0, 3.9, 0, 11, 17.0, 28)
-shot(s, (7,), [(0, C7), (s.len, C7[:5] + (16.4, 28))],
-     {"bomi": B7, "tori": T7, "sori": (KX, KY, A7 - 4, RIDER)},
-     {"bomi": [(0, "bright"), (b0 - 0.15, "gentle_talk"), (rd - 0.16, "curious_talk"), (psh - 0.16, "excited_talk"), (s.e(7) + 0.1, "bright")], "tori": [(0, "happy"), (b0 + 0.45, "bright"), (psh + 0.25, "puffed_shut")], "sori": [(0, "happy"), (b0 + 0.3, "curious"), (rd + 0.25, "amazed"), (psh + 0.25, "bright")]},
-     [TOUCH("bomi", *gb), TOUCH("tori", *gt), RIDE(K7, 9), HANDS("sori", (0, "belly"), (rd - 0.10, "fists", 0.26), (go - 0.20, "belly", 0.16), (go - 0.02, "fists", 0.22)), LEANS("bomi", 12), LEANS("tori", 2),
-      LOOK("bomi", "tori", 0, rd - 0.30), LOOK("bomi", "camera", rd - 0.25), LOOK("tori", "bomi", 0.25, psh + 0.1), LOOK("sori", "bomi", 0.35, psh + 0.2, only="eyes"), LOOK("tori", "camera", psh + 0.2),
-      MOVE("bomi", head_tilt=[[0, 4], [rd - 0.1, 4], [rd + 0.15, 12], [psh - 0.05, 2]], head_nod=[[0, 0], [b0 + 0.02, 0], [b0 + 0.2, -6], [psh - 0.1, -6], [psh + 0.1, 6], [psh + 0.4, -7]]), NOD("tori", rd + 0.32, 9), MOVE("sori", head_nod=[[0, 0], [rd + 0.30, 0], [rd + 0.42, 8], [rd + 0.62, -2]]),
+gb, gt, gs = GRIP(K7, -1, 1.66, 0.16, 0.17, 0.32), GRIP(K7, 1, 1.66, 0.16, 0.17, 0.32), GRIP(K7, 0)
+LEANS = lambda who, v=13: MOVE(who, torso_pitch=[[0, 8], [go - 0.34, 8], [go - 0.10, 2], [go + 0.16, v], [s.len + 0.3, v + 2]])      # noqa: E731
+C7 = (KX + 0.0, 1.0, 4.3, 22, 22, 17.0, 28)
+shot(s, (7,), [(0, C7), (s.len, C7[:5] + (16.3, 28))], AT_KEY(A7, 0),
+     {"bomi": [(0, "bright"), (b0 - 0.15, "gentle_talk"), (rd - 0.16, "curious_talk"), (psh - 0.16, "excited_talk"), (s.e(7) + 0.1, "bright")], "tori": [(0, "happy"), (b0 + 0.45, "bright"), (psh + 0.25, "joy_open")], "sori": [(0, "happy"), (b0 + 0.3, "curious"), (rd + 0.25, "amazed"), (psh + 0.25, "bright")]},
+     [TOUCH("bomi", *gb), TOUCH("tori", *gt), RIDE(K7, 9), TOUCH("sori", *gs), LEANS("bomi", 11), LEANS("tori", 13),
+      LOOK("bomi", "tori", 0, rd - 0.30, only="eyes"), LOOK("bomi", "camera", rd - 0.25, only="eyes"), LOOK("tori", "bomi", 0.25, psh + 0.1, only="eyes"), LOOK("sori", "bomi", 0.35, psh + 0.2, only="eyes"), LOOK("tori", "camera", psh + 0.2, only="eyes"),
+      MOVE("bomi", head_tilt=[[0, 4], [rd - 0.1, 4], [rd + 0.15, 12], [psh - 0.05, 2]], head_nod=[[0, -6], [b0 + 0.02, -6], [b0 + 0.2, -11], [psh - 0.1, -10], [psh + 0.1, 0], [psh + 0.4, -14]]), NOD("tori", rd + 0.32, 8, -6),
+      MOVE("sori", torso_pitch=[[0, 0], [go - 0.30, 0], [go - 0.06, -12], [go + 0.18, 8], [s.len + 0.3, 5]], head_nod=[[0, -6], [rd + 0.30, -6], [rd + 0.42, 3], [rd + 0.62, -6]]),
       {"who": "bomi", "do": "shape", "shape": "blow", "keys": [[0, 0], [round(max(0.05, psh - 0.18), 3), 0], [round(psh + 0.08, 3), 0.7], [round(psh + 0.5, 3), 0]]}],
-     dict(hands=-1, ice=0.45, glow=0.35, key=K7), free=("sori",), body={n: dict(hips=[[0, 0, -0.05, 0], [go - 0.15, 0, -0.12, -0.05 * k], [go + 0.16, 0, -0.18, 0.10 * k], [s.len + 0.3, 0, -0.20, 0.14 * k]]) for n, k in (("bomi", 1), ("tori", -0.8))},
-     ko="태엽을 셋이 함께", why="보미: 준비, 밀어!", wish=["Bomi and Tori with both hands on the key, Sori sits on top of it and cheers them on", "Bomi leans in on Push"])
+     dict(hands=-1, ice=0.45, glow=0.35, key=K7), free=("sori",), body={n: dict(hips=[[0, 0, -0.05, 0], [go - 0.15, 0, -0.12, -0.05], [go + 0.16, 0, -0.18, 0.10], [s.len + 0.3, 0, -0.20, 0.14]]) for n in ("bomi", "tori")},
+     ko="태엽을 셋이 함께", why="보미: 준비, 밀어!", wish=["six hands on the key: Bomi and Tori push a wing each, Sori rides on top, a hand on each loop", "all lean in on Push"])
 s.ev(go + 0.06, "the key starts to turn", "first wooden clack")
 
 s = Shot(8)
 t_go, t_end = 0.0, round(min(1.25, s.len - 0.72), 3)
-A8, D8 = 16.0, 46.0
+A8, D8 = A7 + 6.0, 46.0
 K8 = [[0, A8]] + [[round(t_go + (t_end - t_go) * q, 3), A8 + D8 * v] for q, v in ((0.30, 0.31), (0.36, 0.33), (0.63, 0.65), (0.70, 0.67), (1.0, 1.0))] + [[9.0, A8 + D8]]
-B8, T8, S8 = (*by_key(A8, 1, 1.22, 0.85), 14), (*by_key(A8, -1, 1.06, 0.80), 4), (KX, KY, A8 - 4)
-body = {n: ROUND(*p, D8, t_go, t_end, max(3, round((t_end - t_go) / 0.21))) for n, p in (("bomi", B8), ("tori", T8))}
+P8 = AT_KEY(A8, 0)
+body = {n: ROUND(*P8[n][:3], D8, t_go, t_end, max(3, round((t_end - t_go) / 0.21))) for n in ("bomi", "tori")}
 rot = lambda p, d: (KX + (p[0] - KX) * math.cos(math.radians(d)) - (p[1] - KY) * math.sin(math.radians(d)), KY + (p[0] - KX) * math.sin(math.radians(d)) + (p[1] - KY) * math.cos(math.radians(d)))      # noqa: E731
-gb, gt = GRIP(K8, 1, 1.72, spread=0.30), GRIP(K8, -1, 1.66, spread=0.30)
+gb, gt, gs = GRIP(K8, -1, 1.66, 0.16, 0.17, 0.32), GRIP(K8, 1, 1.66, 0.16, 0.17, 0.32), GRIP(K8, 0)
 lf = t_end + 0.14
-UP = lambda who, v0, v1, p: MOVE(who, head_turn=[[0, 0], [t_end - 0.5, v0], [t_end + 0.22, v1]], head_nod=[[0, 0], [t_end, 0], [t_end + 0.2, -9], [lf + 0.16, -6], [lf + 0.24, 7], [lf + 0.5, -4]], torso_pitch=[[0, p], [t_end, p], [t_end + 0.22, 0]])      # noqa: E731
-LUMP = [[round(lf + d, 3), *[round(v, 2) for v in rot(p, D8)], 8.9 if z < 6 else 11.0, z] for d, p, z in ((-0.20, B8, 5.1), (-0.12, T8, 4.4), (-0.06, S8, 7.3))]
-shot(s, (), [(0, (KX, 1.0, 3.1, 40, 28, 18.0, 28)), (s.len, (KX, 1.0, 3.1, 40, 27, 17.2, 28))],
-     {"bomi": B8, "tori": T8, "sori": (*S8, RIDER)},
+UP = lambda who, v0, v1, p: MOVE(who, head_turn=[[0, v0], [t_end - 0.3, v0], [t_end + 0.22, v1]], head_nod=[[0, -8], [t_end, -8], [t_end + 0.2, -12], [lf + 0.16, -8], [lf + 0.24, 4], [lf + 0.5, -6]], torso_pitch=[[0, p], [t_end, p], [t_end + 0.22, 6]])      # noqa: E731
+LUMP = [[round(lf + d, 3), *[round(v, 2) for v in rot(P8[n], D8)], 8.9 if z < 6 else 11.0, z] for d, n, z in ((-0.20, "bomi", 5.1), (-0.12, "tori", 4.4), (-0.06, "sori", 6.8))]
+shot(s, (), [(0, (KX - 0.05, 1.3, 4.3, 30, 30, 17.2, 28)), (t_end, (KX - 0.05, 1.3, 4.3, 74, 28, 17.0, 28)), (s.len, (KX - 0.05, 1.3, 4.3, 76, 26, 16.7, 28))], P8,
      {"bomi": [(0, "bright"), (t_end + 0.05, "curious"), (lf + 0.28, "amused")], "tori": [(0, "bright"), (t_end + 0.1, "curious"), (lf + 0.34, "amused")], "sori": [(0, "joy_open"), (t_end + 0.08, "curious"), (lf + 0.40, "amused")]},
-     [TOUCH("bomi", *gb, until=t_end + 0.18, ease_out=0.3), TOUCH("tori", *gt, until=t_end + 0.24, ease_out=0.3), RIDE(K8, s.len + 0.2), HANDS("sori", (0, "fists"), (t_end + 0.10, "belly", 0.30), (lf + 0.34, "belly", 0.28)), UP("bomi", 8, 6, 13), UP("tori", 6, -10, 2), MOVE("sori", head_turn=[[0, 10], [t_end, 0], [t_end + 0.25, -6]], head_nod=[[0, -4], [t_end, -4], [t_end + 0.2, -12], [lf + 0.18, -6], [lf + 0.26, 7], [lf + 0.5, -4]], torso_roll=[[0, 0], [t_end * 0.4, 6], [t_end, 7], [t_end + 0.14, -6], [t_end + 0.4, 0]])] +
+     [TOUCH("bomi", *gb), TOUCH("tori", *gt), RIDE(K8, s.len + 0.2), TOUCH("sori", *gs), UP("bomi", 0, 4, 14), UP("tori", 6, 0, 18),
+      MOVE("sori", head_turn=[[0, 0], [t_end, 0], [t_end + 0.25, 6]], head_nod=[[0, -4], [t_end, -4], [t_end + 0.2, -12], [lf + 0.18, -6], [lf + 0.26, 7], [lf + 0.5, -4]], torso_roll=[[0, 0], [t_end * 0.4, 6], [t_end, 7], [t_end + 0.14, -6], [t_end + 0.4, 0]])] +
      [EYES(n, 0, 24, t_end + 0.08, lf + 0.3) for n in ("bomi", "tori", "sori")] + [LOOK("sori", "bomi", lf + 0.42, only="eyes")],
      dict(hands=-1, ice=0.45, glow=0.35, key=K8, lumps=LUMP), body, free=("sori",),
-     ko="빙글빙글 · 위에서", why="태엽은 도는데 시계는 안 간다", wish=["two walk round with the key, hands on it, the third rides on top, fists pumping", "snow on three heads, they laugh"])
+     ko="빙글빙글 · 위에서", why="태엽은 도는데 시계는 안 간다", wish=["two walk round with the key, the third rides on top, six hands on it all the time", "snow on three heads, they laugh"])
 for k in range(3):
     s.ev(t_go + (t_end - t_go) * (0.15 + 0.33 * k), "the key turns", "clack")
 s.ev(t_end, "the key stops", "wooden clunk")
@@ -411,23 +455,23 @@ for n in ALL:
     v = hug["who"][n]
     x, y = -v["at"][0], v["at"][1]
     pl[n] = (x, y, v["yaw"], dict(v["pose"], **({"z": v["z"]} if v.get("z") is not None else {})))      # no height: the ground or the stone under him
-    if n in ("mellow", "pipo", "bomi"):                           # the ones at the wood stand close enough to hold it
-        x, y = x * 0.88, y * 0.88
-        pl[n] = (x, y, *pl[n][2:])
     k = ORDER.index(n) * 0.018
     q0, q1 = 0.34 + k, 0.78 + k                                  # the squeeze runs from outside to inside
     body[n] = dict(hips=[[0, 0, -0.02, 0], [q0, 0, -0.02, 0], [q1, 0, -0.06, 0.09], [q1 + 0.45, 0, -0.02, 0.03], [s.len + 0.2, 0, -0.03, 0.05]])
     if v.get("air"):
         body[n] = dict(hips=[[0, 0, 0, 0], [q1, 0, 0.04, 0.06], [s.len, 0, 0, 0.02]], air=True)
     tl = {h: L.target(hug, v[h], (n, v, 1 if h == "r" else -1)) for h in "lr" if v.get(h)}
-    if n == "pipo":
-        tl.pop("l", None)                                         # one wing flat on the wood; the other would not reach
-    v2 = [HANDS(n, (0, (ARMS["rest"], ARMS["rest"])))]
+    gone = L.solved(hug)[n][1]                                    # the far arm, behind his body, only reaches forward where the place is out of its reach
+    far = "l" if v["yaw"] > 0 else "r"
+    if gone.get(far, 0) > 0.3:
+        tl.pop(far, None)
+    v2 = [HANDS(n, (0, ("rest" if n in ("tali", "mellow") else "tovw")))]
     if tl:
         v2.append(TOUCH(n, **{h: p for h, p in tl.items()}))
-    do += v2 + [MOVE(n, head_tilt=[[0, 0], [q0, 0], [q1, 4 if v["yaw"] < 0 else -4], [s.len, 2 if v["yaw"] < 0 else -2]], root_squash=[[0, 0], [q0, 0], [q1, 0.05], [q1 + 0.4, 0]]), LOOK(n, "camera", 0, 9, only="eyes")]
+    do += v2 + [MOVE(n, head_tilt=[[0, 0], [q0, 0], [q1, 4 if v["yaw"] < 0 else -4], [s.len, 2 if v["yaw"] < 0 else -2]], root_squash=[[0, 0], [q0, 0], [q1, 0.05], [q1 + 0.4, 0]]), *([LOOK(n, "camera", 0, 9, only="eyes")] if n in ("tali", "duru", "wobi") else [])]      # three look at us, the others are with the clock
     faces[n] = [(0, "happy")]
-for n, f in dict(mellow=[(0, "touched"), (0.9, "joy"), (1.6, "happy")], duru=[(0, "happy"), (1.15, "joy"), (1.85, "happy")], lolo=[(0, "kind")], pipo=[(0, "bright")], tavi=[(0, "bright")], miso=[(0, "touched")], somi=[(0, "bright")], bomi=[(0, "touched")]).items():
+for n, f in dict(mellow=[(0, "touched"), (0.75, "joy")], pipo=[(0, "touched"), (0.62, "joy")], nubi=[(0, "happy"), (0.70, "joy")], bomi=[(0, "touched"), (0.80, "joy")], somi=[(0, "bright"), (0.85, "joy")],
+                 pado=[(0, "happy"), (0.66, "joy")], miso=[(0, "touched")], lolo=[(0, "kind")], tavi=[(0, "bright")], duru=[(0, "happy"), (1.35, "joy"), (1.95, "happy")]).items():      # the squeeze shuts the eyes of six, one after the other
     faces[n] = f
 c17 = layout_cam("hug")
 shot(s, (), [(0, c17[:5] + (c17[5] * 0.965, c17[6])), (s.len, c17[:5] + (c17[5] * 1.01, c17[6]))], pl, faces, do, dict(hands=-1, ice=[[0, 0.8], [0.8, 0.7], [s.len, 0.5]], glow=[[0, 0.6], [0.8, 0.8], [s.len, 1.0]], drops=[[round(s.len * 0.45, 3), -0.3, 5.2], [round(s.len * 0.7, 3), 0.6, 5.0]]), body,
@@ -554,12 +598,18 @@ ARMK["moko"] += [(mk - 0.34, "fists", 0.22), (mk + 0.54, HIGH["moko"], 0.28), (m
 faces["moko"].append((mk + 0.3, "joy_open"))
 # Pado jumps high, far back
 pj = tm(3.60)
-at22("pado", "jumps", [pj, pj + 0.62, 1.9, 0.9])
+at22("pado", "jumps", [pj, pj + 0.58, 1.35, 0.9])
 ARMK["pado"] += [(pj - 0.30, "droop", 0.18), (pj - 0.04, HIGH["pado"], 0.22), (pj + 0.74, "rest", 0.34)]
 faces["pado"] += [(pj - 0.1, "big_joy"), (pj + 0.95, "bright")]
 # Somi makes a heart before her chest
 sh_ = tm(3.95)
-ARMK["somi"] += [(sh_ - 0.1, "heart", 0.32), (sh_ + 1.1, "rest", 0.34)]
+sx, sy, syw = pl["somi"]
+sc, ss = math.cos(math.radians(syw)), math.sin(math.radians(syw))
+own_s = lambda r, a, z: (sx + r * sc - a * ss, sy + r * ss + a * sc, z)      # noqa: E731
+do.append(TOUCH("somi", l=own_s(-0.17, 1.12, 1.92), r=own_s(0.17, 1.12, 1.92), at=sh_, until=sh_ + 1.25, ease=0.28, ease_out=0.3))
+ARMK["somi"] += [(sh_ - 0.1, "heart", 0.32), (sh_ + 1.2, "rest", 0.34)]
+HEART_S = dict(t=round(sh_ + 0.24, 3), to=[round(v, 3) for v in own_s(0.0, 1.75, 2.16)], size=0.36, dur=1.1)      # a small heart right over her hands
+HEART_S["from"] = [round(v, 3) for v in own_s(0.0, 1.70, 2.00)]
 MV["somi"].append(MOVE("somi", head_tilt=[[0, 0], [sh_, 0], [sh_ + 0.3, 12], [sh_ + 1.0, 12], [sh_ + 1.35, 0]], torso_pitch=[[0, 0], [sh_ + 0.1, 0], [sh_ + 0.4, 5], [sh_ + 1.1, 0]]))
 faces["somi"].append((sh_, "touched"))
 # Bomi's trunk goes up, Pipo hops beside her
@@ -611,11 +661,11 @@ for n in ALL:
     body[n] = {k: v for k, v in body[n].items() if v}
     faces[n] = sorted(faces[n])
 FW = L.bursts(L.SHOTS["last"], s.len - 0.1, every=0.46, start=-2.0)
-shot(s, (15,), [(0, layout_cam("last"))], pl, faces, do, dict(hands=0, glow=1.0, title=dict(L.TITLE), fireworks=FW, hearts=[HEART], winks=[TWK(w1), TWK(w2)]), body,
+shot(s, (15,), [(0, layout_cam("last"))], pl, faces, do, dict(hands=0, glow=1.0, title=dict(L.SHOTS["last"]["ny"]["title"]), fireworks=FW, hearts=[HEART, HEART_S], winks=[TWK(w1), TWK(w2)]), body,
      ko="해피 뉴 이어! 열다섯 친구", why="모두의 인사, 글자는 끝까지", wish=["HAPPY NEW YEAR 2027 whole from the first picture to the last", "all 15 faces", "wink, kiss with heart, clap, turn, high jump, heart, trunk, hops, bend, flying, hops, spin and point, waves"])
 s.ev(0.12, "fifteen friends land", "many soft feet in snow, 15 voices together")
 for b in FW:
     if b["t"] >= 0:
         s.ev(b["t"], "fireworks burst", "warm soft boom, never louder than the voices")
-for t_, a_, b_ in ((w1, "Miso winks", "tiny sparkle"), (ks + 0.4, "Lolo blows a kiss", "little kiss, soft whoosh"), (cp + 0.25, "Tori claps", "three small claps"), (mk + 0.42, "Moko lands", "snow puff"), (pj + 0.62, "Pado lands", "soft big snow puff"), (sh_ + 0.2, "Somi's heart", "warm chime"), (bm + 0.2, "Bomi's trunk goes up", "tiny soft toot"), (pp + 0.46, "Pipo lands", "snow puff"), (wf + 0.1, "Wobi flies up", "flaps"), (so + 0.34, "Sori hops", "two soft hops"), (tv + 0.4, "Tavi lands from the spin", "snow puff"), (w2, "Miso winks again", "tiny sparkle")):
+for t_, a_, b_ in ((w1, "Miso winks", "tiny sparkle"), (ks + 0.4, "Lolo blows a kiss", "little kiss, soft whoosh"), (cp + 0.25, "Tori claps", "three small claps"), (mk + 0.42, "Moko lands", "snow puff"), (pj + 0.58, "Pado lands", "soft big snow puff"), (sh_ + 0.2, "Somi's heart", "warm chime"), (bm + 0.2, "Bomi's trunk goes up", "tiny soft toot"), (pp + 0.46, "Pipo lands", "snow puff"), (wf + 0.1, "Wobi flies up", "flaps"), (so + 0.34, "Sori hops", "two soft hops"), (tv + 0.4, "Tavi lands from the spin", "snow puff"), (w2, "Miso winks again", "tiny sparkle")):
     s.ev(t_, a_, b_)
