@@ -11,6 +11,9 @@
   spoken = the words as really said, when more is heard than the caption shows (a laugh: "Hehe!"). max_pause = a pause inside the take is cut to this.
   to_next = so many of its last words already belong to the next beat (a cut in the middle of a line).
   muffle = said under something soft (a cloud, a blanket): dull in vo.wav only; lines/<id>.wav, word and lip times stay those of the clear voice.
+  wait = [[0.49, 0.2]]: at 0.49 s of the trimmed take (in a pause) 0.2 s more silence.
+  lead = 0.03: so much of the quiet before the first sound is kept, for a line that starts hard (a "k", a clear vowel).
+  together = 0.06: the same word called by several friends at once: this voice starts so many seconds after the line before it began. Own mouth, no second caption.
   off = why the line is left out for now. "line" = the beat of the plan it belongs to.
 Any line may be exchanged alone: change its take, run again.
 Writes audio/lines/<id>.wav (each line as used), audio/vo.wav (48 kHz), script.txt, timings.json (all words), lips.json (friends only: a narrator
@@ -41,7 +44,7 @@ def rms(y, n=1024, h=256):
 def ready(y, ln):
     """ends cut off, long pauses shortened, as loud as the table says, soft ends"""
     k = np.nonzero(rms(y) > rms(y).max() * 10 ** (-38 / 20))[0]
-    y = y[k[0] * 256:min(len(y), (k[-1] + 1) * 256)]
+    y = y[max(0, k[0] * 256 - int(ln.get("lead", 0) * R)):min(len(y), (k[-1] + 1) * 256)]
     if ln.get("max_pause"):
         e = rms(y, 480, 240)
         q = np.append(e < e.max() * 10 ** (-32 / 20), False)
@@ -60,6 +63,10 @@ def ready(y, ln):
                     y[b - keep:b - keep + f] *= np.linspace(0, 1, f)
                     pos = b - keep
         y = np.concatenate(parts + [y[pos:]])
+    for at, more in sorted(ln.get("wait", []), reverse=True):            # a longer silence inside a pause
+        i, f = int(at * R), 120
+        assert np.abs(y[i - f:i + f]).max() < 0.02 * np.abs(y).max(), "no pause there: line " + ln["id"]
+        y = np.concatenate([y[:i - f], y[i - f:i] * np.linspace(1, 0, f), np.zeros(int(more * R)), y[i:i + f] * np.linspace(0, 1, f), y[i + f:]])
     e = rms(y)
     y = y * 10 ** (ln["db"] / 20) / np.sqrt(np.mean(e[e > e.max() * 0.1] ** 2))
     f = int(0.012 * R)
@@ -91,13 +98,16 @@ def main(clip):
             y, _ = k.create(MV.say(ln["text"]), voice=ln["voice"], speed=float(ln.get("speed", 1.0)), lang="en-us")
             y = N.tidy(np.asarray(y, np.float32), R, 0.22)              # as vo_prep.py does it for a film with a narrator alone
         y = ready(np.asarray(y, float), ln)
-        t += ln["gap"]
-        laid.append((ln, t, y))
-        t += len(y) / R
+        if "together" in ln:
+            at = first + ln["together"]
+        else:
+            at = first = t + ln["gap"]
+        laid.append((ln, at, y))
+        t = max(t, at + len(y) / R)
     out = np.zeros(int((t + P["tail"]) * R))
     for _, a, y in laid:
         i = int(a * R)
-        out[i:i + len(y)] += y
+        out[i:i + len(y)] += y[:len(out) - i]
     g = min(1.0, 0.9 / np.abs(out).max())
     for ln, a, y in laid:
         sf.write(os.path.join(D, ln["id"] + ".wav"), y * g, R)
@@ -137,6 +147,8 @@ def main(clip):
     for (ln, a, y), s in zip(laid, S):
         w = ln["text"].split()
         assert len(w) <= len(s["words"]), "words of line " + ln["id"]
+        if "together" in ln:
+            continue
         words += w
         times += [q[1:] for q in s["words"][:len(w)]]
         t = (ln["text"] if ln["who"] == "narrator" else '"%s"' % ln["text"]).split()

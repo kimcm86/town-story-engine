@@ -27,3 +27,57 @@ Also avoid: a single print alone as an icon, on the thumbnail or as a stamp, and
 - Movement, final light and colour, the finished bag. The team looks once at **one picture of the finished bag**, as already planned, and **one close print in the new colour**.
 
 Sources (search summaries only, pages not opened): https://bluesclues.fandom.com/wiki/Pawprint , https://logos-world.net/blues-clues-logo/ , https://tvtropes.org/pmwiki/pmwiki.php/Main/FluorescentFootprints , https://ondisneyplus.disney.com/movie/an-almost-christmas-story , https://thetvdb.com/series/guess-how-much-i-love-you/episodes/5304816
+
+---
+
+# Part 2: corrected pictures (2027-01-01)
+
+**All CLEAR. Nothing to change.** Looked at `7-round2-prints.jpg` and `8-round2-tree-bag-evening.jpg`. Compared with part 1 and from memory, no new web search.
+
+| Picture | Result | Why | Keep |
+|---|---|---|---|
+| **Prints** (shots 1, 4, 6) | **CLEAR** | The royal blue is gone. Soft violet pressed into snow, then warm gold light inside: no longer like the *Blue's Clues* print. This replaces the "gold rim, equally dark" wording in part 1 | The unlit violet prints stay a short moment before the gold. No single print as an icon or on the thumbnail |
+| **Wobi's bag** | **CLEAR** | Small, plain, pale yellow pouch on a thin strap. Not a Santa sack or a post bag | No sign, letter, coin or red. Hole stays plain |
+| **Tree and lights** (14, 23, 26) | **CLEAR** | Round, bumpy teal crown on a forked trunk, single white and peach lights, empty top. Lights on a tree in snow always recall winter holidays a little, but no holiday sign or known tree is copied | No star, garland, coloured balls or presents. Lights no more orange than now |
+| **Wobi on the branch** (13) | **CLEAR** | Side branch, tree unlit, no round light behind him | Crooked wings, as in the storyboard |
+| **Flower, evening** (24) | **CLEAR** | Same open petals and plain stem as before | No leaves or heart shapes |
+
+Could not check: movement, and the same limits as in part 1.
+
+---
+
+# Part 3: voices (2027-01-01, commit 54b29ee on the film 6 branch)
+
+**CLEAR. Nothing to change.** Read `sf_act.py`, `sf_narrator.py`, `sf_sounds.py`, the 23 script lines and the three licence rows.
+
+- **Descriptions:** only age, accent, mood and manner ("quick British rascal boy, Cockney accent", "little old British professor"). No real person, character, film or show is named or imitated. Same for the 11 wordless sounds.
+- **Voices:** tavi, moko, lolo and wobi are the same files as the cleared ones on the main line (checksums match). The narrator is Kokoro af_heart, already approved. The tools load no outside recording.
+- **Words:** everyday lines, script cleared on 2026-12-29.
+- **Licence rows:** `studio/assets/licenses.md` was not edited here. The three rows exist only on the film 6 branch, and their new text went to the coordinator.
+
+Could not check: sound cannot be heard here, so a chance likeness to a real person's voice is not ruled out.
+
+---
+
+# Part 4: sounds and tune (2027-01-01, branch sparkly_sound)
+
+**CLEAR. No sound or note has to change.** One wrong line in `assets/sfx/LICENSES.md` was corrected: the wing cloth is not pure synthesis.
+
+**earshot (MIT, Leon Lin).** Its README says that what it renders belongs to whoever rendered it, commercial use too, without credit. We keep only rendered sounds, no earshot code, so its MIT notice does not have to be copied. Name, licence and link are in our list anyway. In its code, `step/snow` is pure synthesis, but `whoosh/cloth` is learned from a recording: BigSoundBank "Flag #4", CC0 in earshot's credits. Free to use.
+
+**Notes in order** (`sound.py`)
+- Opening bells: G5 B5 D6. Tree: G5 B5 D6 G6. Last print: G6 with G5.
+- Waltz "First Snow", G major, 3/4, one bar between lines: G4 B4 D5 | B4 G4 | E4 G4 C5 | A4 | G4 B4 E5 | D5 F#4 | E5 D5 G4 | A4 B4 A4 | G4 B4 D5 | E5 | A4 D5 | B4 D5 G5 | E5 D5 B4 | C5 E5 G5 | F#5 D5 | B4 G4 | E4 G4 | G4 B4 D5 G5 | E5 G5 B5 | G5 E5 C5 | (only chords, the tree bells play) | D5 B4 D5 G5 | E5 G5 A5.
+
+**Near matches**
+
+| Known tune | Shared | Verdict |
+|---|---|---|
+| "Morning Has Broken" (old Gaelic melody "Bunessan") | The four tree bells are its first four notes, also in three-time. Then ours stops or goes elsewhere | Just a G chord going up. The melody is traditional; only newer arrangements are protected. Do not continue the bells with A F# E D |
+| "The Blue Danube" (1866) | G B D going up, in a waltz. Its repeated high notes are missing in ours | Old tune, free, and ours goes on differently |
+| NBC chimes (sound trademark) | Three bells from one major chord, but in the order G E C | Different order |
+| "Hedwig's Theme" (Harry Potter: owl, celesta, three-time) | Kind of instrument and beat only. Ours is in major with another melody | Fine. Do not turn it into a minor-key mystery tune |
+
+The waltz was also compared by its note steps with about 30 children's songs, carols, waltzes and film tunes written down from memory. The longest run in common was five notes: simple scale steps, as in "Santoki".
+
+**Could not check:** listening, melody search services (nothing was uploaded), sound trademark registers, the "Flag #4" page itself, and songs outside that list.
