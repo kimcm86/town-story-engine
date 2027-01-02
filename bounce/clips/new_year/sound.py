@@ -125,16 +125,28 @@ def slower(x, k):
     return np.interp(np.arange(0, len(x) - 1, 1 / k), np.arange(len(x)), x)
 
 
-def crunch(size, i, k=1.0, weight=.5):
-    """a foot presses fresh snow: the modelled snow step (hundreds of ice grains that give way), and under it a pillow of weight and a little of our
-    library's real soft step. weight 0 (Lolo) .. 1 (Moko)"""
-    x = slower(src("snow_%s_%d" % (size, i % 4 + 1)), k)
-    x = x / abs(x).max()
+SOFT = os.environ.get("SNOW", "A")                                               # A: a soft press with fine grains; B: nearly only powder
+
+
+def soften(x, rise=.045, lo=320, hi=2600):
+    """the CEO, 2027-01-02: the steps thudded ("퍽퍽"). So: nothing low, nothing sharp, single hard grains pressed down, and the sound swells in"""
+    x = band(band(x, lo, None, 2), None, hi, 2)
+    e = np.sqrt(np.convolve(x ** 2, np.ones(N(.006)) / N(.006), "same")) + .05 * abs(x).max()
+    x = x / e ** .6
     t = np.arange(len(x)) / SR
-    x = x + .55 * weight * np.sin(2 * np.pi * np.cumsum((150 - 50 * weight) * (.7 + .5 * np.exp(-t / .04))) / SR) * np.exp(-t / .07) * np.minimum(1, t / .010)
-    real, _ = sf.read(os.path.join(LIB, "step_carpet_%d.wav" % (i % 5)))
-    real = (real if real.ndim == 1 else real.mean(1))[:len(x)]
-    add(x, real / abs(real).max(), .004, .12 + .15 * weight)
+    return x / abs(x).max() * np.sin(np.pi / 2 * np.minimum(1, t / rise)) ** 2 * np.exp(-np.maximum(0, t - rise) / (.30 * len(x) / SR))
+
+
+def crunch(size, i, k=1.0, weight=.5):
+    """a foot presses fresh snow: the modelled snow step (hundreds of ice grains that give way), softened. weight 0 (Lolo) .. 1 (Moko) makes it
+    a little slower and darker, never a thud"""
+    x = slower(src("snow_%s_%d" % (size, i % 4 + 1)), k * 1.15)
+    hi = 2900 - 900 * weight
+    x = soften(x, .04 + .02 * weight, 320, hi)
+    if SOFT == "B":
+        r = np.random.RandomState(100 + i)                                        # its own numbers: the other sounds stay as they were
+        p = soften(r.randn(len(x)), .06 + .02 * weight, 320, hi * .8)
+        x = .25 * x + p
     return x
 
 
@@ -142,7 +154,7 @@ def puff(d=.5, size=1.0):
     """loose snow is pushed aside: a soft pillow of air that swells and sinks, powder that settles. No hard edge anywhere"""
     t = T(d)
     a = band(rs.randn(len(t)), 220 / size, 1500 / size, 1) * np.minimum(1, t / (.035 * size)) ** 1.5 * np.exp(-t / (.085 * size))
-    x = .8 * a / abs(a).max() + .5 * np.sin(2 * np.pi * np.cumsum(115 / size * (.65 + .6 * np.exp(-t / .04))) / SR) * np.exp(-t / .08) * np.minimum(1, t / .012)
+    x = .8 * band(a / abs(a).max(), 250, None)                                   # no low thump under it (CEO, 2027-01-02)
     for s in rs.uniform(.03, d - .03, int(160 * d)):
         q = T(.008)
         add(x, np.sin(2 * np.pi * np.exp(rs.uniform(6.9, 8.4)) * q) * np.exp(-q / .0013), s, .32 * np.exp(-s / .2) * rs.rand() ** 1.5)
@@ -530,7 +542,7 @@ def effects():
     at(TICKS[0], "the hand jumps to ten", "tick_open", 1, room=-7)
     at(TICKS[1], "the hand jumps to eleven", "tock_open", 1, room=-7)
     for s, k in ((.06, "light"), (.62, "light")):
-        at(ev(1, "no tick") + s, "all lose their balance: feet in snow", "snow_" + k, -11, room=-10)
+        at(ev(1, "no tick") + s, "all lose their balance: feet in snow", "snow_" + k, -13, room=-10)
     at(ev(2, "hand shakes"), "the hand shakes, weaker and weaker", "rattle_stop", -1, room=-8.4)
     at(ev(2, "blue glint"), "a blue glint runs along the hand", "ice_ping", -5)
     at(ev(3, "palm"), "Pado's palm on the clock", "pat", -6)
@@ -550,11 +562,11 @@ def effects():
     for k, s in enumerate((0, .13, .29)):
         at(ev(8, "three heads") + s, "snow falls on head %d" % (k + 1), "plop", -3 + .5 * k)
     for s in (0, .5):
-        at(ev(9, "sway") + .085 + s, "Moko sways: his foot", "snow_mid", -9, room=-9)
+        at(ev(9, "sway") + .085 + s, "Moko sways: his foot", "snow_mid", -12, room=-9)
     for k in range(4):
         t = ev(10, "land on the beat", k)
         for j, (kind, lv) in enumerate((("heavy", -5), ("mid", -7), ("light", -8), ("mid", -9))):
-            at(t + (0, .012, .02, .16)[j], "the dancers land on beat %d" % (k + 1), "snow_" + kind, lv)
+            at(t + (0, .012, .02, .16)[j], "the dancers land on beat %d" % (k + 1), "snow_" + kind, lv - 3)
     at(ev(11, "blue light"), "blue light on the dial", "ice_bell", -3)
     at(ev(12, "tiny shake"), "the hand shakes in the ice", "ice_crackle", -3, room=-9.5)
     at(25.50, "the ice glitters", "ice_ping", -7)
@@ -565,11 +577,11 @@ def effects():
     at(ev(14, "hugs") + .06, "it gets warm", "glow_small", -9)
     at(ev(14, "a drop falls"), "one drop falls", "drop_D6", -1)
     at(ev(14, "second drop"), "a second drop", "drop_G6", -3)
-    at(ev(15, "hops") + .30, "Somi lands", "snow_light", -8)
+    at(ev(15, "hops") + .30, "Somi lands", "snow_light", -11)
     t, e_ = ev(16, "they run"), ev(17, "all arms") - .05
     k = 0
     while t < e_:
-        at(t, "they run through the snow", "snow_" + ("light", "mid", "light", "mid", "heavy")[k % 5], -9, room=-12)
+        at(t, "they run through the snow", "snow_" + ("light", "mid", "light", "mid", "heavy")[k % 5], -12, room=-12)
         t, k = t + .098 + .017 * (k % 3), k + 1
     at(ev(17, "all arms"), "all arms close round the clock", "hug_all", -5)
     at(ev(17, "squeezes"), "everybody squeezes: the wood sighs", "creak_sigh", -4)
@@ -586,10 +598,10 @@ def effects():
         at(TICKS[3] + s, "twelve o'clock", "chime_" + n, lv)
     at(ev(21, "rocket"), "a rocket climbs", "rocket", -7)
     at(ev(21, "bursts"), "it writes 2027", "firework_big", -3)
-    at(ev(22, "fifteen"), "fifteen friends land", "snow_all", -5, room=-9)
-    small = [(ev(22, "Miso winks"), "wink_a", -3, "Miso winks"), (ev(22, "blows a kiss"), "kiss", -1, "Lolo blows a kiss"), (ev(22, "Moko lands"), "snow_heavy", -4, "Moko lands"), (ev(22, "heart"), "heart", -3, "Somi's heart"),
-             (ev(22, "Pado lands"), "flop", -5, "Pado lands"), (ev(22, "trunk"), "toot", -4, "Bomi's trunk"), (ev(22, "Pipo lands"), "snow_mid", -5, "Pipo lands"), (ev(22, "Sori hops"), "snow_light", -5, "Sori hops"),
-             (ev(22, "Sori hops") + .46, "snow_light", -5, "Sori hops again"), (ev(22, "Tavi lands"), "snow_mid", -5, "Tavi lands"), (ev(22, "winks again"), "wink_b", -3, "Miso winks again")]
+    at(ev(22, "fifteen"), "fifteen friends land", "snow_all", -8, room=-9)
+    small = [(ev(22, "Miso winks"), "wink_a", -3, "Miso winks"), (ev(22, "blows a kiss"), "kiss", -1, "Lolo blows a kiss"), (ev(22, "Moko lands"), "snow_heavy", -8, "Moko lands"), (ev(22, "heart"), "heart", -3, "Somi's heart"),
+             (ev(22, "Pado lands"), "flop", -5, "Pado lands"), (ev(22, "trunk"), "toot", -4, "Bomi's trunk"), (ev(22, "Pipo lands"), "snow_mid", -9, "Pipo lands"), (ev(22, "Sori hops"), "snow_light", -9, "Sori hops"),
+             (ev(22, "Sori hops") + .46, "snow_light", -9, "Sori hops again"), (ev(22, "Tavi lands"), "snow_mid", -9, "Tavi lands"), (ev(22, "winks again"), "wink_b", -3, "Miso winks again")]
     small += [(ev(22, "Tori claps") + .03 + .28 * k, "clap_" + "abc"[k], -1, "Tori claps %d" % (k + 1)) for k in range(3)] + [(ev(22, "Wobi flies") + .05 + .26 * k, "flap_" + "ab"[k % 2], -2, "Wobi flies up") for k in range(4)]
     for t, n, lv, tied in small:
         at(t, tied, n, lv)

@@ -1,8 +1,8 @@
 start_s	sound	phone_level_db	hangs on
 0.25	ny_tick_open	1	the hand jumps to ten
 1.25	ny_tock_open	1	the hand jumps to eleven
-2.25	ny_snow_light	-11	all lose their balance: feet in snow
-2.81	ny_snow_light	-11	all lose their balance: feet in snow
+2.25	ny_snow_light	-13	all lose their balance: feet in snow
+2.81	ny_snow_light	-13	all lose their balance: feet in snow
 2.94	ny_rattle_stop	-1	the hand shakes, weaker and weaker
 3.52	ny_ice_ping	-5	a blue glint runs along the hand
 3.79	ny_pat	-6	Pado's palm on the clock
@@ -22,24 +22,24 @@ start_s	sound	phone_level_db	hangs on
 16.58	ny_plop	-3.0	snow falls on head 1
 16.71	ny_plop	-2.5	snow falls on head 2
 16.87	ny_plop	-2.0	snow falls on head 3
-19.14	ny_snow_mid	-9	Moko sways: his foot
-19.64	ny_snow_mid	-9	Moko sways: his foot
-20.14	ny_snow_heavy	-5	the dancers land on beat 1
-20.15	ny_snow_mid	-7	the dancers land on beat 1
-20.16	ny_snow_light	-8	the dancers land on beat 1
-20.30	ny_snow_mid	-9	the dancers land on beat 1
-20.64	ny_snow_heavy	-5	the dancers land on beat 2
-20.65	ny_snow_mid	-7	the dancers land on beat 2
-20.66	ny_snow_light	-8	the dancers land on beat 2
-20.80	ny_snow_mid	-9	the dancers land on beat 2
-21.14	ny_snow_heavy	-5	the dancers land on beat 3
-21.15	ny_snow_mid	-7	the dancers land on beat 3
-21.16	ny_snow_light	-8	the dancers land on beat 3
-21.30	ny_snow_mid	-9	the dancers land on beat 3
-21.64	ny_snow_heavy	-5	the dancers land on beat 4
-21.65	ny_snow_mid	-7	the dancers land on beat 4
-21.66	ny_snow_light	-8	the dancers land on beat 4
-21.80	ny_snow_mid	-9	the dancers land on beat 4
+19.14	ny_snow_mid	-12	Moko sways: his foot
+19.64	ny_snow_mid	-12	Moko sways: his foot
+20.14	ny_snow_heavy	-8	the dancers land on beat 1
+20.15	ny_snow_mid	-10	the dancers land on beat 1
+20.16	ny_snow_light	-11	the dancers land on beat 1
+20.30	ny_snow_mid	-12	the dancers land on beat 1
+20.64	ny_snow_heavy	-8	the dancers land on beat 2
+20.65	ny_snow_mid	-10	the dancers land on beat 2
+20.66	ny_snow_light	-11	the dancers land on beat 2
+20.80	ny_snow_mid	-12	the dancers land on beat 2
+21.14	ny_snow_heavy	-8	the dancers land on beat 3
+21.15	ny_snow_mid	-10	the dancers land on beat 3
+21.16	ny_snow_light	-11	the dancers land on beat 3
+21.30	ny_snow_mid	-12	the dancers land on beat 3
+21.64	ny_snow_heavy	-8	the dancers land on beat 4
+21.65	ny_snow_mid	-10	the dancers land on beat 4
+21.66	ny_snow_light	-11	the dancers land on beat 4
+21.80	ny_snow_mid	-12	the dancers land on beat 4
 23.62	ny_ice_bell	-3	blue light on the dial
 24.86	ny_ice_crackle	-3	the hand shakes in the ice
 25.50	ny_ice_ping	-7	the ice glitters
@@ -50,20 +50,20 @@ start_s	sound	phone_level_db	hangs on
 28.57	ny_glow_small	-9	it gets warm
 29.10	ny_drop_D6	-1	one drop falls
 30.58	ny_drop_G6	-3	a second drop
-33.14	ny_snow_light	-8	Somi lands
-33.71	ny_snow_light	-9	they run through the snow
-33.81	ny_snow_mid	-9	they run through the snow
-33.92	ny_snow_light	-9	they run through the snow
-34.05	ny_snow_mid	-9	they run through the snow
-34.15	ny_snow_heavy	-9	they run through the snow
-34.27	ny_snow_light	-9	they run through the snow
-34.40	ny_snow_mid	-9	they run through the snow
-34.50	ny_snow_light	-9	they run through the snow
-34.61	ny_snow_mid	-9	they run through the snow
-34.74	ny_snow_heavy	-9	they run through the snow
-34.84	ny_snow_light	-9	they run through the snow
-34.96	ny_snow_mid	-9	they run through the snow
-35.09	ny_snow_light	-9	they run through the snow
+33.14	ny_snow_light	-11	Somi lands
+33.71	ny_snow_light	-12	they run through the snow
+33.81	ny_snow_mid	-12	they run through the snow
+33.92	ny_snow_light	-12	they run through the snow
+34.05	ny_snow_mid	-12	they run through the snow
+34.15	ny_snow_heavy	-12	they run through the snow
+34.27	ny_snow_light	-12	they run through the snow
+34.40	ny_snow_mid	-12	they run through the snow
+34.50	ny_snow_light	-12	they run through the snow
+34.61	ny_snow_mid	-12	they run through the snow
+34.74	ny_snow_heavy	-12	they run through the snow
+34.84	ny_snow_light	-12	they run through the snow
+34.96	ny_snow_mid	-12	they run through the snow
+35.09	ny_snow_light	-12	they run through the snow
 35.22	ny_hug_all	-5	all arms close round the clock
 36.02	ny_creak_sigh	-4	everybody squeezes: the wood sighs
 36.07	ny_glow_big	-6	it gets warm
@@ -81,7 +81,7 @@ start_s	sound	phone_level_db	hangs on
 44.38	ny_rocket	-7	a rocket climbs
 44.73	ny_firework_big	-3	it writes 2027
 44.75	ny_chime_G5	-1	twelve o'clock
-45.24	ny_snow_all	-5	fifteen friends land
+45.24	ny_snow_all	-8	fifteen friends land
 45.42	ny_firework_c	-6	fireworks
 45.88	ny_firework_a	-6	fireworks
 46.34	ny_firework_d	-6	fireworks
@@ -96,24 +96,24 @@ start_s	sound	phone_level_db	hangs on
 48.19	ny_firework_a	-9	fireworks
 48.29	ny_chime_B5	-9	the clock sings on
 48.38	ny_clap_c	-1	Tori claps 3
-48.43	ny_snow_heavy	-4	Moko lands
+48.43	ny_snow_heavy	-8	Moko lands
 48.65	ny_firework_d	-9	fireworks
 49.06	ny_heart	-3	Somi's heart
 49.10	ny_firework_b	-9	fireworks
 49.15	ny_flop	-5	Pado lands
 49.20	ny_toot	-4	Bomi's trunk
 49.56	ny_firework_e	-9	fireworks
-49.65	ny_snow_mid	-5	Pipo lands
+49.65	ny_snow_mid	-9	Pipo lands
 49.77	ny_flap_a	-2	Wobi flies up
 49.79	ny_chime_G5	-9	the clock sings on
 50.02	ny_firework_c	-9	fireworks
 50.03	ny_flap_b	-2	Wobi flies up
-50.15	ny_snow_light	-5	Sori hops
+50.15	ny_snow_light	-9	Sori hops
 50.29	ny_flap_a	-2	Wobi flies up
-50.30	ny_snow_mid	-5	Tavi lands
+50.30	ny_snow_mid	-9	Tavi lands
 50.48	ny_firework_a	-9	fireworks
 50.55	ny_flap_b	-2	Wobi flies up
-50.61	ny_snow_light	-5	Sori hops again
+50.61	ny_snow_light	-9	Sori hops again
 50.95	ny_firework_d	-9	fireworks
 50.95	ny_wink_b	-3	Miso winks again
 51.41	ny_firework_b	-6	fireworks
