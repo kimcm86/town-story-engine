@@ -74,13 +74,13 @@ SHOTS = {
         dict(shot="6", cam=(-7.8, -16.2, 2.6, 10, 7, 18.5), props=[],
              who=dict(nubi=(-4.95, -16.6, D, 26, {"larm.swing": 58, "rarm.swing": 58, "larm.twist": 10, "rarm.twist": -10, "head.nod": 8}, "happy"),
                       tori=(-10.75, -15.6, D, -34, dict(CALM, **{"larm.raise": 32, "rarm.raise": 32, "larm.swing": 30, "rarm.swing": 30}), "talk"), mellow=(-7.3, -19.9, D, 12, dict(CALM, **{"head.turn": 14}), "happy"))),
-        dict(shot="24 end", cam=(-8.9, -11.4, 0.5, -2, 35, 19.4), props=laid(),
-             who=dict(tori=(-7.4, -5.9, 0, to(-7.4, -5.9, -8.6, -17), dict(CALM, **{"head.nod": 6}), "surprise"), nubi=(-9.8, -5.4, 0, to(-9.8, -5.4, -9, -17), dict(CALM, **{"head.nod": 6}), "surprise"),
-                      pado=(-12.1, -5.9, 0, to(-12.1, -5.9, -9.4, -17), dict(CALM, **{"larm.raise": 50, "rarm.raise": 50, "head.nod": 6}), "delight"),
-                      mellow=(*MEL, -24, dict(SIT, **{"larm.raise": 58, "larm.swing": 30, "head.nod": -4, "head.turn": 20}), "kind"))),
-        dict(shot="28", cam=(-8.95, -14.6, 2.7, 0, 15, 20.6), props=laid() + [at_xy("strawberry", -6.6, -11.9, 24)],
-             who=dict(mellow=(-5.0, *MEL[1:], -14, dict(SIT, **{"head.nod": 10, "head.turn": -8}), "kind"), tori=(-7.7, -19.3, D, -4, dict(CALM, **{"rarm.swing": 60, "rarm.raise": 20, "head.turn": 6}), "delight"),
-                      nubi=(-10.3, -19.4, D, 4, dict(CALM, **{"larm.swing": 50}), "beam"), pado=(-12.95, -13.85, D - 0.64, 16, dict(SIT, **{"head.turn": 8, "head.nod": 4, "rarm.raise": 40}), "happy_open"))),
+        dict(shot="24 end", cam=(-9.3, -11.4, 0.6, -2, 35, 19.4), props=laid(),
+             who=dict(tori=(-7.5, -5.9, 0, to(-7.5, -5.9, -8.6, -17), dict(CALM, **{"head.nod": 6}), "surprise"), nubi=(-9.75, -5.4, 0, to(-9.75, -5.4, -9, -17), dict(CALM, **{"head.nod": 6}), "surprise"),
+                      pado=(-11.9, -5.9, 0, to(-11.9, -5.9, -9.4, -17), dict(CALM, **{"larm.raise": 50, "rarm.raise": 50, "head.nod": 6}), "delight"),
+                      mellow=(*MEL, 20, dict(SIT, **{"rarm.raise": 58, "rarm.swing": 30, "head.nod": -2, "head.turn": -4}), "kind"))),
+        dict(shot="28", cam=(-8.95, -14.6, 3.5, 0, 14, 19.8), props=laid() + [at_xy("strawberry", -6.6, -11.9, 24)],
+             who=dict(mellow=(-5.0, *MEL[1:], 14, dict(SIT, **{"head.nod": 8, "head.turn": -6}), "kind"), tori=(-7.7, -19.3, D, -4, dict(CALM, **{"rarm.swing": 60, "rarm.raise": 20, "head.turn": 6}), "delight"),
+                      nubi=(-10.3, -19.4, D, 4, dict(CALM, **{"larm.swing": 50}), "beam"), pado=(-12.95, -13.85, D - 0.64, -16, dict(SIT, **{"head.turn": 4, "head.nod": 4, "rarm.raise": 40}), "happy_open"))),
     ],
 }
 
@@ -110,17 +110,17 @@ def _step(a, b, f):
 
 
 _LET = dict(_PULL[0], **{"torso.pitch": 0, "root.x": -1.65, "larm.swing": 24, "rarm.swing": 24, "larm.raise": 26, "rarm.raise": 26, "larm.twist": 0, "rarm.twist": 0})
-SHOTS["basket"] = [dict(shot="8", dur=1.7, stills=(0.0, 0.42, 0.96, 1.5), cam=(0.0, 0.2, 1.95, 10, 14, 11.4), who={},
+SHOTS["basket"] = [dict(shot="8", dur=1.7, stills=(0.0, 0.42, 0.96, 1.5), cam=(-0.35, 0.2, 1.95, 10, 14, 11.9), who={},
     props=[dict(kind="lib", prop="picnic_basket", pos=(*BASKET, 0.0), yaw=-90.0, path=[(i / FPS, *BASKET, -90.0, 1.2 * math.sin(math.radians(_tip(i / FPS))), _tip(i / FPS)) for i in range(42)]),
            dict(kind="lib", prop="leaf_boat", pos=(0, 0, R.WATER), path=_leaf_path(0.0, 1.7, R.station(5.4, 4.6), v=4.4))],
     move=dict(pado=dict(
         keys=[(0.0, _PULL[1]), (0.34, _PULL[2]), (0.48, _PULL[2]), (0.62, dict(_PULL[1])), (0.80, _PULL[0]), (0.98, _LET), (1.7, _LET)],
         head=[(0.0, {"head.turn": 34, "head.nod": 6, "head.tilt": 0}), (0.34, {"head.turn": 40, "head.nod": -4, "head.tilt": -5}), (0.56, {"head.turn": 40, "head.nod": 4}), (0.76, {"head.turn": 46, "head.nod": 20, "head.tilt": 6}),
-              (1.10, {"head.turn": 50, "head.nod": 20, "head.tilt": 6}), (1.32, {"head.turn": 20, "head.nod": 4, "head.tilt": -4}), (1.7, {"head.turn": 20, "head.nod": 2, "head.tilt": -4})],
+              (1.10, {"head.turn": 50, "head.nod": 20, "head.tilt": 6}), (1.32, {"head.turn": 36, "head.nod": 4, "head.tilt": -4}), (1.7, {"head.turn": 36, "head.nod": 2, "head.tilt": -4})],
         faces=[(0.0, "puffed_shut"), (0.20, "blushing"), (0.66, "wide"), (1.24, "beam")], look=[(0.0, [1.0, 0.5, 1.4]), (0.60, "leaf"), (1.22, [*BASKET, 1.6])])))]
 _C = {c: 0.0 for c in ("torso.pitch", "head.nod", "head.turn", "larm.swing", "rarm.swing", "larm.raise", "rarm.raise")}
 SHOTS["blanket"] = [dict(shot="1", dur=0.9, stills=(0.0, 0.167, 0.334, 0.5, 0.84), cam=(1.45, -2.6, 2.75, 0, 11, 17.4),
-    who={}, props=[dict(kind="lib", prop="picnic_blanket_fly", pos=(1.5, -3.3, 0.0), yaw=0.0), dict(kind="lib", prop="picnic_basket_open", pos=(1.6, 0.9, 0.0), yaw=-90.0)],
+    who={}, props=[dict(kind="lib", prop="picnic_blanket_fly", pos=(1.5, -3.3, 0.0), yaw=0.0), dict(kind="lib", prop="picnic_basket_open", pos=(*BASKET, 0.0), yaw=-90.0)],
     move=dict(
         tori=dict(keys=[(0.0, dict(_C, **{"root.x": 5.8, "root.y": -6.55, "root.yaw": 0, "larm.swing": 101, "larm.raise": -9, "rarm.raise": 50, "rarm.swing": 20})), (0.13, dict(_C, **{"root.x": 5.75, "torso.pitch": 8, "larm.swing": 56, "larm.raise": 20, "rarm.raise": 50, "rarm.swing": 20})),
                         (0.26, dict(_C, **{"root.x": 5.6, "torso.pitch": 18, "larm.swing": 62, "larm.raise": -15, "rarm.raise": 40, "rarm.swing": 10})), (0.50, dict(_C, **{"torso.pitch": 4, "larm.raise": 24, "rarm.raise": 30, "larm.swing": 20, "rarm.swing": 20})), (0.74, dict(_C, **{"torso.pitch": -5, "larm.raise": 56, "rarm.raise": 56, "larm.swing": 20, "rarm.swing": 20, "head.nod": -4}))],
