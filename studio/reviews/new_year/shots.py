@@ -148,12 +148,12 @@ ck, st = s.w(4, "clock"), s.w(4, "stopped")
 PA, DU = (2.95, 1.85), (-2.35, 2.75)
 shot(s, (4,), [(0, (0.2, 1.2, 4.2, -4, 4, 16.2, 26)), (s.len, (0.2, 1.2, 4.2, -4, 4, 15.8, 26))],
      {"pado": (*PA, 26, {"torso.roll": -8, "head.turn": -18, "head.tilt": -12}), "duru": (*DU, -24, {"head.turn": 8, "head.nod": 4})},
-     {"pado": [(0, "puffed_shut"), (ck - 0.24, "amazed_talk"), (s.e(4) + 0.08, "puffed_shut")], "duru": [(0, "happy"), (ck + 0.25, "curious"), (st + 0.35, "amazed")]},
+     {"pado": [(0, "puffed_shut"), (ck - 0.24, "amazed_talk"), (s.e(4) + 0.08, "puffed_shut")], "duru": [(0, "concern"), (st + 0.35, "amazed")]},
      [HANDS("pado", (0, ((50, 30, 0, 30), (4, 10, 0, 14))), (ck - 0.16, ((34, 58, 0, 10), (8, 20, 0, 20)), 0.30), (s.e(4) + 0.1, ((26, 50, 0, 14), "rest"), 0.3)),
       TOUCH("pado", l=ON(-52, 2.5), at=0, until=ck - 0.20), MOVE("pado", torso_roll=[[0, 0], [ck - 0.28, 0], [ck + 0.04, 11], [ck + 0.3, 9]], head_tilt=[[0, 0], [s.w(4) - 0.1, 0], [s.w(4) + 0.10, -4], [ck - 0.2, -3], [ck + 0.1, 14]],
                                                            head_nod=[[0, 0], [ck - 0.1, 2], [ck + 0.12, -8], [s.len, -6]]),
       LOOK("pado", TOP, 0, ck - 0.22, only="eyes"), LOOK("pado", "camera", ck - 0.18, st + 0.42), LOOK("pado", TOP, st + 0.50), NOD("pado", st + 0.02, 7),
-      HANDS("duru", (0, ("rest", "rest")), (st + 0.30, ((62, 0, 30, 75), "rest"), 0.32)), LOOK("duru", "pado", 0.28, ck + 0.30), LOOK("duru", TOP, ck + 0.40), MOVE("duru", head_nod=[[0, 0], [ck + 0.35, 0], [ck + 0.65, -12]])],
+      HANDS("duru", (0, ("rest", "rest")), (st + 0.30, ((62, 0, 30, 75), "rest"), 0.32)), LOOK("duru", TOP, 0, ck + 0.30, only="eyes"), LOOK("duru", TOP, ck + 0.40), MOVE("duru", head_nod=[[0, 0], [ck + 0.35, 0], [ck + 0.65, -12]])],
      dict(hands=-1, ice=0.4, glow=0.25), {"pado": dict(hips=[[0, -0.10, -0.08, 0], [ck - 0.28, -0.10, -0.08, 0], [ck + 0.06, 0.12, 0, 0]])},
      speech=dict(SPEAK((4,), ("pado",)), smile={"pado": 0.0}, mouth={"pado": dict(shut=0.0, open=0.0, swap=dict(AH="OH", EH="OH", EE="OO", S="OO", F="OO", M="OO", rest="OO"))}),      # round mouths, no smile in them
      ko="파도가 귀를 대고 듣는다", why="시계가 멈춘 걸 안다", wish=["Pado's cheek at the clock, palm on the wood", "then he points at the dial with the arm on screen right", "Duru looks up late"])
@@ -165,15 +165,19 @@ m0, mc = s.w(5), s.w(5, "come")
 d0, wr, pu = s.w(6), s.w(6, "worry"), s.w(6, "pull")
 fl = d0 - 0.74
 MI4, WO4 = (1.95, 8.0), (-2.05, 7.6)
+ASK4 = SPEAK((5, 6), ("miso", "wobi"))
+ASK4["mouth"] = dict(miso=dict(swap=dict(AH="OH", EH="OH", EE="S")), wobi=dict(swap={}))      # she wonders: small mouth, no smile in it, never sad corners. (core/lipsync.py
+ASK4["smile"] = dict(miso=0.0, wobi=1.2)                             # takes "shut" and "open" of the LAST speaker for everybody in the beat: with Wobi's 0.9 she beamed)
 shot(s, (5, 6), [(0, (0.95, 8.0, 3.75, 5, 1, 12.6, 25)), (fl + 0.05, (0.90, 8.0, 3.75, 5, 1, 12.4, 25)), (d0 + 0.35, (0.05, 8.0, 3.85, 5, 2, 15.8, 25)), (s.len, (0.0, 8.0, 3.9, 5, 2, 15.8, 25))],
      {"miso": (*MI4, -6, {}), "wobi": (*WO4, 24, {"lleg.swing": -14, "rleg.swing": -24, "lleg.knee": 24, "rleg.knee": 34})},
-     {"miso": [(0, "curious"), (m0 - 0.2, "curious_talk"), (s.e(5) + 0.10, "touched"), (d0 + 0.10, "curious"), (wr + 0.30, "happy"), (pu + 0.35, "bright")],
+     {"miso": [(0, "worried_talk"), (s.e(5) + 0.10, "curious"), (wr + 0.30, "happy"), (pu + 0.35, "bright")],
       "wobi": [(0, "bright"), (d0 - 0.2, "gentle_talk"), (s.w(6, "i'll") - 0.16, "proud_talk"), (s.e(6, "it") + 0.10, "joy_open")]},
      [HANDS("miso", (0, "chin"), (wr + 0.34, ((44, 4, 34, 70), (44, 4, 34, 70)), 0.32), (pu + 0.30, "fists", 0.3)), LOOK("miso", (0.4, 30, 11), 0, d0 - 0.10), LOOK("miso", "wobi", d0 + 0.12), MOVE("miso", head_tilt=[[0, 4], [m0 - 0.1, 4], [m0 + 0.2, 14], [d0, 13], [d0 + 0.35, 4]], head_nod=[[0, -6], [mc, -6], [mc + 0.14, -11], [d0 + 0.2, -3], [pu + 0.36, -2], [pu + 0.50, 7], [pu + 0.72, -3]]),
       FLY("wobi", (0, -5.2, 0.6, 5.2), (fl, -4.6, 0.6, 4.6), (d0 - 0.02, -0.20, 0.0, 0.62), (d0 + 0.3, 0.0, 0, 0.80), (s.w(6, "i'll") - 0.05, 0, 0, 0.72), (s.len - 0.16, 0, 0, 0.95), (s.len, -0.15, -0.3, 1.35), until=s.len + 0.1),
       HANDS("wobi", (0, "wide"), (d0 - 0.05, ((40, 30, 0, 30), (56, 30, 0, 24)), 0.3), (s.w(6, "i'll") - 0.14, ("me", "wide"), 0.28), (pu - 0.14, ((30, 72, 0, 20), "fists"), 0.28)),
       LOOK("wobi", "miso", 0, pu - 0.05), LOOK("wobi", TOP, pu + 0.32, 9), MOVE("wobi", torso_roll=[[0, -12], [d0 - 0.2, -14], [d0 + 0.25, 8], [pu - 0.2, 6], [pu + 0.1, 0]], head_nod=[[0, 0], [wr - 0.05, 0], [wr + 0.12, 9], [wr + 0.36, 0], [pu - 0.02, 2], [pu + 0.14, -9], [s.len, -6]])],
      dict(hands=-1, ice=0.4, glow=0.35), {"miso": dict(hips=[[0, 0, 0, 0], [mc - 0.1, 0, -0.04, 0], [mc + 0.12, 0.05, 0.0, 0], [d0 + 0.2, 0, -0.03, 0]])}, free=("wobi",),
+     speech=ASK4,
      ko="미소가 걱정, 워비가 달랜다", why="새해가 올까? 걱정 마!", wish=["Miso: hands under the chin, looks up", "Wobi flies in on the right, turns to Miso, hand out to her", "then points up to the clock"])
 s.ev(fl + 0.1, "Wobi flies in", "soft flaps")
 
@@ -322,7 +326,8 @@ LUMP = [[round(lf + d, 3), *[round(v, 2) for v in rot(P8[n], D8)], 8.9 if z < 6 
 shot(s, (), [(0, (KX - 0.25, 1.0, 4.3, 52, 29, 17.0, 28))]      # the camera stands still: what turns are the three and the key
      , P8,
      {"bomi": [(0, "bright"), (t_end + 0.05, "curious"), (lf + 0.28, "amused")], "tori": [(0, "bright"), (t_end + 0.1, "curious"), (lf + 0.34, "amused")], "sori": [(0, "joy_open"), (t_end + 0.08, "curious"), (lf + 0.40, "amused")]},
-     [TOUCH("bomi", *gb), TOUCH("tori", *gt), RIDE(K8, s.len + 0.2), TOUCH("sori", *gs), UP("bomi", 0, 4, 14), UP("tori", 6, 0, 18),
+     [{"who": "bomi", "do": "shape", "shape": "blow", "keys": [[0, 0], [9, 0]]},      # the trunk stays curled low: left alone, the light model lifts it over Sori's face
+      TOUCH("bomi", *gb), TOUCH("tori", *gt), RIDE(K8, s.len + 0.2), TOUCH("sori", *gs), UP("bomi", 0, 4, 14), UP("tori", 6, 0, 18),
       MOVE("sori", head_turn=[[0, 0], [t_end, 0], [t_end + 0.25, 6]], head_nod=[[0, -4], [t_end, -4], [t_end + 0.2, -12], [lf + 0.18, -6], [lf + 0.26, 7], [lf + 0.5, -4]], torso_roll=[[0, 0], [t_end * 0.4, 6], [t_end, 7], [t_end + 0.14, -6], [t_end + 0.4, 0]])] +
      [EYES(n, 0, 24, t_end + 0.08, lf + 0.3) for n in ("bomi", "tori", "sori")] + [LOOK("sori", "bomi", lf + 0.42, only="eyes")],
      dict(hands=-1, ice=0.45, glow=0.35, key=K8, lumps=LUMP), body, free=("sori",),
@@ -458,9 +463,11 @@ s.ev(0.0, "they run through the snow", "quick soft snow steps, two giggles witho
 # ================================================================== 17 · the big hug
 s = Shot(17)
 hug = __import__("copy").deepcopy(L.SHOTS["hug"])
-for n, v in dict(pipo=dict(at=(-2.05, 1.72), yaw=106), miso=dict(at=(2.15, 1.72), yaw=-106), pado=dict(at=(-3.90, 5.25)), sori=dict(at=(3.50, -1.25)), tavi=dict(at=(-3.50, 0.05)), duru=dict(at=(4.05, 5.15))).items():
+for n, v in dict(pipo=dict(at=(-2.05, 1.72), yaw=106), miso=dict(at=(2.15, 1.72), yaw=-106), pado=dict(at=(-3.90, 5.25)), sori=dict(at=(3.50, -1.25)), tavi=dict(at=(-3.50, 0.05)), lolo=dict(at=(2.86, 5.26)), duru=dict(at=(5.16, 6.52)), tori=dict(at=(4.86, 1.25))).items():
     hug["who"][n].update(v)
-SIDE17 = {"pipo": dict(r=ON(-23, 1.45)), "miso": dict(l=ON(22, 1.75)), "pado": dict(r=(3.05, 4.62, 1.95)), "duru": dict(l=(-3.30, 5.22, 1.95))}      # the arm on our side lies on the red front, beside the heart
+for n_, q_, v_ in (("lolo", "head.turn", -12), ("lolo", "head.tilt", 2), ("duru", "torso.pitch", -6), ("duru", "head.tilt", -8)):      # Lolo snuggles toward the clock, Duru stands upright: her wide gills stay clear of his head
+    hug["who"][n_]["pose"][q_] += v_
+SIDE17 = {"pipo": dict(r=ON(-23, 1.45)), "miso": dict(l=ON(22, 1.75)), "pado": dict(r=(3.05, 4.62, 1.95))}      # the arm on our side lies on the red front, beside the heart
 COME = ("pado", "duru", "moko", "tori", "somi", "bomi")              # these six come the last half step in
 SQ = 0.73                                                            # all squeeze together
 pl, do, faces, body, free = {}, [], {}, {}, []
@@ -490,6 +497,8 @@ for n in ALL:
         tl.update(SIDE17[n])
     elif gone.get(far, 0) > 0.3:
         tl.pop(far, None)
+    if n == "duru":
+        tl = {}                                                  # her back is out of his reach now: his arms stay stretched out to her, over her tail
     v2 = [HANDS(n, (0, ("rest" if n in ("tali", "mellow") else "tovw")))]
     if tl:
         v2.append(TOUCH(n, **{h: p for h, p in tl.items()}, **(dict(at=0.26, ease=0.24) if n in COME else {})))
@@ -499,7 +508,7 @@ for n, f in dict(mellow=[(0, "touched"), (0.64, "joy")], pipo=[(0, "touched"), (
                  pado=[(0, "bright"), (0.60, "joy")], miso=[(0, "touched")], lolo=[(0, "kind")], tavi=[(0, "bright")], duru=[(0, "happy"), (1.35, "joy"), (1.95, "happy")]).items():      # the squeeze shuts the eyes of six, one after the other
     faces[n] = f
 c17 = layout_cam("hug")
-shot(s, (), [(0, c17[:5] + (c17[5] * 0.965, c17[6])), (s.len, c17[:5] + (c17[5] * 1.01, c17[6]))], pl, faces, do, dict(hands=-1, ice=[[0, 0.8], [0.8, 0.7], [s.len, 0.5]], glow=[[0, 0.6], [0.8, 0.8], [s.len, 1.0]], drops=[[round(s.len * 0.45, 3), -0.3, 5.2], [round(s.len * 0.7, 3), 0.6, 5.0]]), body,
+shot(s, (), [(0, c17[:5] + (c17[5] * 0.995, c17[6])), (s.len, c17[:5] + (c17[5] * 1.03, c17[6]))], pl, faces, do, dict(hands=-1, ice=[[0, 0.8], [0.8, 0.7], [s.len, 0.5]], glow=[[0, 0.30], [0.8, 0.42], [s.len, 0.52]], drops=[[round(s.len * 0.45, 3), -0.3, 5.2], [round(s.len * 0.7, 3), 0.6, 5.0]]), body,
      ko="열다섯 친구의 큰 포옹", why="영화의 심장", wish=["the glowing clock in a nest of friends", "all squeeze once"])
 s.ev(0.05, "all arms close round the clock", "soft wool and wood, warm chord")
 s.ev(SQ, "everybody squeezes", "a wooden creak like a happy sigh")
