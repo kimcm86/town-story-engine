@@ -15,12 +15,12 @@ L = [  # id, who, words, take, spare, dB, silence before, more
     ("02", "pado", "Huh? The clock stopped!", "02_pado_11", "02_pado_32", -18, 0.35, {}),
     ("03", "miso", "Will New Year still come?", "03_miso_53", "03_miso_32", -23, 0.45, {"max_pause": 0.26}),
     ("04", "wobi", "Don't worry! I'll pull it! ... Oof! It's stuck!", ("4a_wobi_31", 0, 1.0, "4b_wobi_32", 1), ("4a_wobi_32", 0, 1.0, "4b_wobi_83", 0), -20, 0.14, {}),
-    ("05", "bomi", "Let's try together! Ready? Push!", "5n_bomi_12", "5n_bomi_32", -20, 0.38, {}),
-    ("06", "moko", "Hmm... maybe it wants to dance!", "6n_moko_21", "6n_moko_11", -19, 1.55, {"max_pause": 0.4}),
+    ("05", "bomi", "Let's try together! Ready? Push!", "5n_bomi_12", "5n_bomi_32", -20, 0.83, {}),
+    ("06", "moko", "Hmm... maybe it wants to dance!", "6n_moko_21", "6n_moko_11", -19, 1.95, {"max_pause": 0.4}),
     ("07", "somi", "Wait... look! It's frozen!", "7n_somi_32", "7n_somi_11", -21, 2.8, {}),
     ("08", "tavi", "Poor clock, you're cold! ... Hey! It's melting!", ("8a_tavi_22", -5, 1.5, "8b_tavi_12", 0), ("8a_tavi_11", -5, 1.5, "8b_tavi_31", 0), -19, 0.95, {}),
     ("09", "somi", "It likes hugs! Let's all hug it! We can make New Year come!", "9n_somi_21", "9n_somi_12", -19.5, 0.1, {"max_pause": 0.3}),
-    ("10", "tali", "I'll get the top!", "10_tali_11", "10_tali_31", -18, 1.7, {}),
+    ("10", "tali", "I'll get the top!", "10_tali_11", "10_tali_31", -18, 2.1, {}),
     ("11a", "mellow", "Hm? It's moving!", "11n_mellow_11", "11n_mellow_13", -22, 2.4, {"max_pause": 0.45}),
 ]
 AFTER = {"11b": 1.3, "12": 1.65}                            # first vowel so long after the end of "moving!" / after the vowel of "One!"
