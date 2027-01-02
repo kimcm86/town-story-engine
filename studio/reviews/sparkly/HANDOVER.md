@@ -3,6 +3,8 @@
 ## Round eight (2027-01-02): a feeling in every line
 The CEO: no line without expression. New talk faces (`studio/know-how/faces.md`), a face before, during and after each line, and a reaction for each visible listener. Words, voices, cuts, cameras and walking are unchanged; only small head tilts were added in 3, 9, 19 and 22. Sheets in `faces/` (old above, new below). `faces_look.py` makes them, `checks.py` lists lines without a feeling. **4, 7, 20 and 23 keep their bakes; all other shots must be drawn again** (`preview.py` notices it by itself).
 
+**Second pass, much stronger (same day):** wider faces, and the whole body acts: one pose of head, body and hands per line (`ARMS`, `HANDS()` in `mkplan.py`) and a reaction of the listeners. Sheets in `faces2/`: original (7f483f5) above, new below; `6-phone-180x320.jpg`; `9-flow-lines-4-8-17.jpg` shows every third picture. Words, voices, times, cuts and cameras are the same. The bakes of 4, 7, 20 and 23 are the same as in 7f483f5. Weak: 15 ("That's why", one eye only) and 18 ("Can we help?", small figures).
+
 ---
 
 ## Round seven (2027-01-01): the vice-president's fourteen fixes before the preview
