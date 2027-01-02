@@ -566,7 +566,7 @@ def effects():
     for k in range(4):
         t = ev(10, "land on the beat", k)
         for j, (kind, lv) in enumerate((("heavy", -5), ("mid", -7), ("light", -8), ("mid", -9))):
-            at(t + (0, .012, .02, .16)[j], "the dancers land on beat %d" % (k + 1), "snow_" + kind, lv - 3)
+            at(t + (0, .012, .02, .16)[j], "the dancers land on beat %d" % (k + 1), "snow_" + kind, lv - 8)
     at(ev(11, "blue light"), "blue light on the dial", "ice_bell", -3)
     at(ev(12, "tiny shake"), "the hand shakes in the ice", "ice_crackle", -3, room=-9.5)
     at(25.50, "the ice glitters", "ice_ping", -7)
