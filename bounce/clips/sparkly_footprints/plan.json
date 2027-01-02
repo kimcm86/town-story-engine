@@ -13,6 +13,12 @@
  },
  "motion": "smooth",
  "lips": "lips.json",
+ "brow_gain": {
+  "lolo": [
+   1.7,
+   1.6
+  ]
+ },
  "lips_clean": {
   "shut": []
  },
@@ -267,20 +273,26 @@
     {
      "who": "tavi",
      "do": "face",
-     "face": "happy",
+     "face": "amazed",
      "at": 0
     },
     {
      "who": "tavi",
      "do": "face",
-     "face": "talk",
-     "at": 2.17
+     "face": "amazed_talk",
+     "at": 2.09
     },
     {
      "who": "tavi",
      "do": "face",
-     "face": "happy_open",
-     "at": 3.65
+     "face": "excited_talk",
+     "at": 2.56
+    },
+    {
+     "who": "tavi",
+     "do": "face",
+     "face": "bright",
+     "at": 3.67
     },
     {
      "who": "tavi",
@@ -440,7 +452,7 @@
      "tavi": [
       [
        0,
-       1.0
+       0.45
       ]
      ]
     },
@@ -452,6 +464,11 @@
     "tree": false,
     "branch": true,
     "wood": true
+   },
+   "speech": {
+    "lift": {
+     "tavi": 0.03
+    }
    },
    "sun_az": 178.0
   },
@@ -725,7 +742,7 @@
     {
      "who": "tavi",
      "do": "face",
-     "face": "talk",
+     "face": "excited_talk",
      "at": 0
     },
     {
@@ -748,6 +765,18 @@
     },
     {
      "who": "moko",
+     "do": "face",
+     "face": "bright",
+     "at": 0.35
+    },
+    {
+     "who": "moko",
+     "do": "face",
+     "face": "curious",
+     "at": 1.921
+    },
+    {
+     "who": "moko",
      "do": "eyes_open",
      "at": 0,
      "until": 9
@@ -756,7 +785,13 @@
      "who": "lolo",
      "do": "face",
      "face": "happy",
-     "at": 0.0
+     "at": 0
+    },
+    {
+     "who": "lolo",
+     "do": "face",
+     "face": "curious",
+     "at": 1.111
     },
     {
      "who": "lolo",
@@ -1026,6 +1061,11 @@
     "tree": true,
     "branch": true,
     "wood": true
+   },
+   "speech": {
+    "lift": {
+     "tavi": 0.03
+    }
    }
   },
   {
@@ -2702,6 +2742,64 @@
     },
     {
      "who": "moko",
+     "do": "curve",
+     "at": -0.05,
+     "ch": {
+      "head.tilt": [
+       [
+        0,
+        0
+       ],
+       [
+        0.82,
+        0
+       ],
+       [
+        1.12,
+        9
+       ],
+       [
+        2.12,
+        8
+       ],
+       [
+        2.37,
+        0
+       ]
+      ]
+     }
+    },
+    {
+     "who": "tavi",
+     "do": "curve",
+     "at": -0.05,
+     "ch": {
+      "head.tilt": [
+       [
+        0,
+        0
+       ],
+       [
+        1.22,
+        0
+       ],
+       [
+        1.52,
+        -6
+       ],
+       [
+        2.67,
+        -6
+       ],
+       [
+        2.92,
+        0
+       ]
+      ]
+     }
+    },
+    {
+     "who": "moko",
      "do": "face",
      "face": "happy",
      "at": 0
@@ -2709,20 +2807,32 @@
     {
      "who": "moko",
      "do": "face",
-     "face": "wide",
+     "face": "curious",
      "at": 0.72
     },
     {
      "who": "moko",
      "do": "face",
-     "face": "talk",
-     "at": 0.87
+     "face": "curious_talk",
+     "at": 0.73
+    },
+    {
+     "who": "moko",
+     "do": "face",
+     "face": "amused",
+     "at": 2.08
+    },
+    {
+     "who": "moko",
+     "do": "face",
+     "face": "amused_talk",
+     "at": 2.37
     },
     {
      "who": "moko",
      "do": "face",
      "face": "joy_open",
-     "at": 2.37
+     "at": 2.76
     },
     {
      "who": "moko",
@@ -2735,6 +2845,18 @@
      "do": "face",
      "face": "happy",
      "at": 0
+    },
+    {
+     "who": "tavi",
+     "do": "face",
+     "face": "curious",
+     "at": 1.17
+    },
+    {
+     "who": "tavi",
+     "do": "face",
+     "face": "amused",
+     "at": 2.64
     },
     {
      "who": "tavi",
@@ -3423,13 +3545,67 @@
      "moko": [
       [
        0,
-       1.5
+       1.0
       ]
      ],
      "tavi": [
       [
        0,
-       1.3
+       2.3
+      ],
+      [
+       0.87,
+       2.3
+      ],
+      [
+       1.27,
+       1.2
+      ]
+     ]
+    },
+    "one_brow": {
+     "moko": [
+      [
+       0,
+       0
+      ],
+      [
+       0.72,
+       0
+      ],
+      [
+       0.9199999999999999,
+       1
+      ],
+      [
+       2.12,
+       1
+      ],
+      [
+       2.32,
+       0
+      ]
+     ],
+     "tavi": [
+      [
+       0,
+       0
+      ],
+      [
+       1.17,
+       0
+      ],
+      [
+       1.37,
+       -1
+      ],
+      [
+       2.62,
+       -1
+      ],
+      [
+       2.82,
+       0
       ]
      ]
     },
@@ -3443,6 +3619,9 @@
     "wood": true
    },
    "speech": {
+    "lift": {
+     "moko": 0.03
+    },
     "mouth": {
      "moko": {
       "shut": 0.9,
@@ -4172,6 +4351,7 @@
     "branch": true,
     "wood": true
    },
+   "brow_gain": {},
    "sun_az": 178.0
   },
   {
@@ -4253,19 +4433,19 @@
     {
      "who": "lolo",
      "do": "face",
-     "face": "wide",
+     "face": "amazed",
      "at": 0
     },
     {
      "who": "lolo",
      "do": "face",
-     "face": "talk",
-     "at": 0.167
+     "face": "amazed_talk",
+     "at": 0.067
     },
     {
      "who": "lolo",
      "do": "face",
-     "face": "happy",
+     "face": "amazed",
      "at": 0.587
     },
     {
@@ -4435,6 +4615,11 @@
     "tree": true,
     "branch": true,
     "wood": true
+   },
+   "speech": {
+    "lift": {
+     "lolo": 0.03
+    }
    },
    "sun_az": 178.0
   },
@@ -4656,19 +4841,13 @@
     {
      "who": "tavi",
      "do": "face",
-     "face": "happy",
+     "face": "curious_talk",
      "at": 0
     },
     {
      "who": "tavi",
      "do": "face",
-     "face": "talk",
-     "at": 0.081
-    },
-    {
-     "who": "tavi",
-     "do": "face",
-     "face": "happy",
+     "face": "curious",
      "at": 1.451
     },
     {
@@ -4680,14 +4859,14 @@
     {
      "who": "moko",
      "do": "face",
-     "face": "wide",
+     "face": "happy",
      "at": 0
     },
     {
      "who": "moko",
      "do": "face",
-     "face": "happy",
-     "at": 1.241
+     "face": "curious",
+     "at": 0.591
     },
     {
      "who": "moko",
@@ -4700,6 +4879,12 @@
      "do": "face",
      "face": "happy",
      "at": 0
+    },
+    {
+     "who": "lolo",
+     "do": "face",
+     "face": "curious",
+     "at": 1.381
     },
     {
      "who": "lolo",
@@ -4896,12 +5081,66 @@
       ]
      }
     },
-    "brows": [
-     [
-      0,
-      1
+    "soft": {
+     "tavi": [
+      [
+       0,
+       1.8
+      ],
+      [
+       0.941,
+       1.8
+      ],
+      [
+       1.141,
+       0.5
+      ]
      ]
-    ],
+    },
+    "one_brow": {
+     "tavi": [
+      [
+       0,
+       0.8
+      ],
+      [
+       0.841,
+       0.8
+      ],
+      [
+       1.061,
+       1.4
+      ]
+     ],
+     "moko": [
+      [
+       0,
+       0
+      ],
+      [
+       0.591,
+       0
+      ],
+      [
+       0.791,
+       1
+      ]
+     ],
+     "lolo": [
+      [
+       0,
+       0
+      ],
+      [
+       1.391,
+       0
+      ],
+      [
+       1.541,
+       -1
+      ]
+     ]
+    },
     "org": [
      3.848,
      2.348
@@ -4919,6 +5158,11 @@
       0.75
      ]
     ]
+   },
+   "speech": {
+    "lift": {
+     "tavi": 0.03
+    }
    },
    "sun_az": 178.0
   },
@@ -5230,7 +5474,8 @@
     "tree": true,
     "branch": true,
     "wood": true
-   }
+   },
+   "brow_gain": {}
   },
   {
    "text": "\"I found it!\"",
@@ -5439,8 +5684,14 @@
     {
      "who": "tavi",
      "do": "face",
-     "face": "talk",
+     "face": "excited_talk",
      "at": 0
+    },
+    {
+     "who": "tavi",
+     "do": "face",
+     "face": "proud_talk",
+     "at": 0.532
     },
     {
      "who": "tavi",
@@ -5798,6 +6049,30 @@
       "dent"
      ]
     ],
+    "soft": {
+     "tavi": [
+      [
+       0,
+       0.2
+      ],
+      [
+       0.33199999999999996,
+       0.2
+      ],
+      [
+       0.482,
+       1.1
+      ],
+      [
+       0.8119999999999999,
+       1.1
+      ],
+      [
+       1.0619999999999998,
+       0.3
+      ]
+     ]
+    },
     "burst": [
      [
       0.482,
@@ -5816,6 +6091,11 @@
     "tree": true,
     "branch": true,
     "wood": true
+   },
+   "speech": {
+    "lift": {
+     "tavi": 0.03
+    }
    }
   },
   {
@@ -6035,21 +6315,46 @@
      "only": "eyes"
     },
     {
+     "who": "lolo",
+     "do": "curve",
+     "at": -0.05,
+     "ch": {
+      "head.tilt": [
+       [
+        0,
+        0
+       ],
+       [
+        1.5,
+        0
+       ],
+       [
+        1.8,
+        7
+       ],
+       [
+        2.0084,
+        6
+       ]
+      ]
+     }
+    },
+    {
      "who": "moko",
      "do": "face",
-     "face": "happy",
+     "face": "touched",
      "at": 0
     },
     {
      "who": "moko",
      "do": "face",
-     "face": "talk",
-     "at": 0.13
+     "face": "gentle_talk",
+     "at": 0.03
     },
     {
      "who": "moko",
      "do": "face",
-     "face": "happy_open",
+     "face": "kind",
      "at": 1.71
     },
     {
@@ -6063,6 +6368,18 @@
      "do": "face",
      "face": "happy",
      "at": 0
+    },
+    {
+     "who": "lolo",
+     "do": "face",
+     "face": "curious",
+     "at": 0.72
+    },
+    {
+     "who": "lolo",
+     "do": "face",
+     "face": "kind",
+     "at": 1.45
     },
     {
      "who": "lolo",
@@ -6340,7 +6657,7 @@
      "moko": [
       [
        0,
-       1.6
+       0.5
       ]
      ]
     },
@@ -6354,6 +6671,9 @@
     "wood": true
    },
    "speech": {
+    "lift": {
+     "moko": 0.02
+    },
     "mouth": {
      "moko": {
       "shut": 0.9,
@@ -6566,26 +6886,26 @@
     {
      "who": "tavi",
      "do": "face",
-     "face": "wide",
+     "face": "amazed",
      "at": 0
     },
     {
      "who": "tavi",
      "do": "face",
-     "face": "talk",
-     "at": 0.281
+     "face": "shy_talk",
+     "at": 0.241
     },
     {
      "who": "tavi",
      "do": "face",
-     "face": "joy_open",
+     "face": "amused",
      "at": 0.611
     },
     {
      "who": "tavi",
      "do": "face",
-     "face": "talk",
-     "at": 0.891
+     "face": "excited_talk",
+     "at": 0.771
     },
     {
      "who": "tavi",
@@ -6803,6 +7123,11 @@
     "tree": true,
     "branch": true,
     "wood": true
+   },
+   "speech": {
+    "lift": {
+     "tavi": 0.03
+    }
    }
   },
   {
@@ -11122,8 +11447,8 @@
     {
      "who": "tavi",
      "do": "face",
-     "face": "puffed_talk",
-     "at": 0.872
+     "face": "curious_talk",
+     "at": 0.772
     },
     {
      "who": "tavi",
@@ -11146,14 +11471,20 @@
     {
      "who": "moko",
      "do": "face",
-     "face": "talk",
+     "face": "curious_talk",
      "at": 0.347
     },
     {
      "who": "moko",
      "do": "face",
-     "face": "wide",
+     "face": "curious",
      "at": 0.767
+    },
+    {
+     "who": "moko",
+     "do": "face",
+     "face": "amazed",
+     "at": 1.522
     },
     {
      "who": "moko",
@@ -11166,6 +11497,12 @@
      "do": "face",
      "face": "happy",
      "at": 0
+    },
+    {
+     "who": "lolo",
+     "do": "face",
+     "face": "curious",
+     "at": 1.172
     },
     {
      "who": "lolo",
@@ -12087,13 +12424,57 @@
      "moko": [
       [
        0,
-       1.0
+       0.5
       ]
      ],
      "tavi": [
       [
        0,
-       1.0
+       0.6
+      ]
+     ]
+    },
+    "one_brow": {
+     "tavi": [
+      [
+       0,
+       0
+      ],
+      [
+       0.722,
+       0
+      ],
+      [
+       0.922,
+       1
+      ]
+     ],
+     "moko": [
+      [
+       0,
+       0
+      ],
+      [
+       0.317,
+       0
+      ],
+      [
+       0.497,
+       -1
+      ]
+     ],
+     "lolo": [
+      [
+       0,
+       0
+      ],
+      [
+       1.172,
+       0
+      ],
+      [
+       1.3719999999999999,
+       1
       ]
      ]
     },
@@ -12105,6 +12486,11 @@
     "tree": false,
     "branch": true,
     "wood": true
+   },
+   "speech": {
+    "lift": {
+     "tavi": 0.03
+    }
    },
    "sun_az": 178.0
   },
@@ -12247,19 +12633,25 @@
     {
      "who": "lolo",
      "do": "face",
-     "face": "wide",
+     "face": "amazed",
      "at": 0.27
     },
     {
      "who": "lolo",
      "do": "face",
-     "face": "talk",
-     "at": 0.514
+     "face": "curious_talk",
+     "at": 0.334
     },
     {
      "who": "lolo",
      "do": "face",
-     "face": "wide",
+     "face": "amazed_talk",
+     "at": 1.314
+    },
+    {
+     "who": "lolo",
+     "do": "face",
+     "face": "amazed",
      "at": 1.734
     },
     {
@@ -12415,6 +12807,30 @@
      }
     },
     "clean_eyes": 0.014,
+    "one_brow": {
+     "lolo": [
+      [
+       0,
+       0
+      ],
+      [
+       0.364,
+       0
+      ],
+      [
+       0.614,
+       1.5
+      ],
+      [
+       1.224,
+       1.5
+      ],
+      [
+       1.424,
+       0
+      ]
+     ]
+    },
     "star": [
      {
       "from": 0,
@@ -12435,6 +12851,12 @@
     "tree": false,
     "branch": true,
     "wood": true
+   },
+   "brow_gain": {
+    "lolo": [
+     0.3,
+     1.4
+    ]
    },
    "sun_az": 178.0
   },
@@ -12883,32 +13305,26 @@
     {
      "who": "wobi",
      "do": "face",
-     "face": "wide",
+     "face": "worried_talk",
      "at": 0.568
     },
     {
      "who": "wobi",
      "do": "face",
-     "face": "talk",
-     "at": 0.618
-    },
-    {
-     "who": "wobi",
-     "do": "face",
-     "face": "wide",
+     "face": "amazed",
      "at": 1.408
     },
     {
      "who": "wobi",
      "do": "face",
-     "face": "talk",
-     "at": 1.788
+     "face": "shy_talk",
+     "at": 1.668
     },
     {
      "who": "wobi",
      "do": "face",
-     "face": "happy_open",
-     "at": 2.568
+     "face": "touched",
+     "at": 2.548
     },
     {
      "who": "wobi",
@@ -13405,6 +13821,17 @@
     "tree": true,
     "branch": true,
     "wood": true
+   },
+   "speech": {
+    "lift": {
+     "wobi": 0.02
+    }
+   },
+   "brow_gain": {
+    "wobi": [
+     0.45,
+     1.2
+    ]
    },
    "sun_az": -73.0
   },
@@ -14942,8 +15369,14 @@
     {
      "who": "tavi",
      "do": "face",
-     "face": "talk",
+     "face": "amazed_talk",
      "at": 0
+    },
+    {
+     "who": "tavi",
+     "do": "face",
+     "face": "excited_talk",
+     "at": 0.415
     },
     {
      "who": "tavi",
@@ -14960,8 +15393,20 @@
     {
      "who": "lolo",
      "do": "face",
-     "face": "happy",
+     "face": "curious",
      "at": 0
+    },
+    {
+     "who": "lolo",
+     "do": "face",
+     "face": "amazed",
+     "at": 0.62
+    },
+    {
+     "who": "lolo",
+     "do": "face",
+     "face": "bright",
+     "at": 1.2
     },
     {
      "who": "lolo",
@@ -14978,8 +15423,20 @@
     {
      "who": "moko",
      "do": "face",
-     "face": "happy_open",
-     "at": 0.7
+     "face": "amazed",
+     "at": 0.28
+    },
+    {
+     "who": "moko",
+     "do": "face",
+     "face": "bright",
+     "at": 0.8
+    },
+    {
+     "who": "moko",
+     "do": "face",
+     "face": "excited_talk",
+     "at": 1.371
     },
     {
      "who": "moko",
@@ -14990,14 +15447,20 @@
     {
      "who": "wobi",
      "do": "face",
-     "face": "wide",
+     "face": "amazed",
      "at": 0
     },
     {
      "who": "wobi",
      "do": "face",
-     "face": "happy",
-     "at": 0.5
+     "face": "touched",
+     "at": 0.42
+    },
+    {
+     "who": "wobi",
+     "do": "face",
+     "face": "bright",
+     "at": 1.1
     },
     {
      "who": "wobi",
@@ -15204,13 +15667,13 @@
      "moko": [
       [
        0,
-       1.0
+       0.5
       ]
      ],
      "tavi": [
       [
        0,
-       1.0
+       0.5
       ]
      ]
     },
@@ -15422,6 +15885,11 @@
     "tree": true,
     "branch": true,
     "wood": true
+   },
+   "speech": {
+    "lift": {
+     "tavi": 0.03
+    }
    }
   },
   {
@@ -15718,8 +16186,14 @@
     {
      "who": "wobi",
      "do": "face",
-     "face": "wide",
-     "at": 0.45
+     "face": "curious",
+     "at": 0.42
+    },
+    {
+     "who": "wobi",
+     "do": "face",
+     "face": "amazed",
+     "at": 1.178
     },
     {
      "who": "wobi",
@@ -15730,13 +16204,13 @@
     {
      "who": "moko",
      "do": "face",
-     "face": "talk",
+     "face": "excited_talk",
      "at": 0
     },
     {
      "who": "moko",
      "do": "face",
-     "face": "happy_open",
+     "face": "bright",
      "at": 1.788
     },
     {
@@ -16114,13 +16588,45 @@
      "moko": [
       [
        0,
-       1.0
+       0.5
       ]
      ],
      "wobi": [
       [
        0,
-       1.9
+       1.5
+      ],
+      [
+       1.1280000000000001,
+       1.5
+      ],
+      [
+       1.278,
+       1.2
+      ]
+     ]
+    },
+    "one_brow": {
+     "wobi": [
+      [
+       0,
+       0
+      ],
+      [
+       0.42,
+       0
+      ],
+      [
+       0.6,
+       1
+      ],
+      [
+       1.1280000000000001,
+       1
+      ],
+      [
+       1.278,
+       0
       ]
      ]
     },
@@ -16161,6 +16667,11 @@
     "tree": true,
     "branch": true,
     "wood": true
+   },
+   "speech": {
+    "lift": {
+     "moko": 0.03
+    }
    }
   },
   {
@@ -16325,6 +16836,24 @@
      "do": "face",
      "face": "happy",
      "at": 0
+    },
+    {
+     "who": "wobi",
+     "do": "face",
+     "face": "amazed_talk",
+     "at": 0.333
+    },
+    {
+     "who": "wobi",
+     "do": "face",
+     "face": "excited_talk",
+     "at": 0.903
+    },
+    {
+     "who": "wobi",
+     "do": "face",
+     "face": "bright",
+     "at": 1.543
     },
     {
      "who": "wobi",
@@ -16575,14 +17104,20 @@
     {
      "who": "wobi",
      "do": "face",
-     "face": "happy",
+     "face": "touched",
      "at": 0
     },
     {
      "who": "wobi",
      "do": "face",
-     "face": "talk",
-     "at": 0.314
+     "face": "gentle_talk",
+     "at": 0.174
+    },
+    {
+     "who": "wobi",
+     "do": "face",
+     "face": "letdown_talk",
+     "at": 0.954
     },
     {
      "who": "wobi",
@@ -16593,7 +17128,7 @@
     {
      "who": "wobi",
      "do": "face",
-     "face": "talk",
+     "face": "letdown_talk",
      "at": 1.922
     },
     {
@@ -16860,15 +17395,23 @@
      "wobi": [
       [
        0,
-       0.3
+       0.2
+      ],
+      [
+       0.2,
+       0.2
+      ],
+      [
+       0.4,
+       0.0
       ],
       [
        1.074,
-       0.3
+       0.0
       ],
       [
        1.374,
-       1.9
+       0.9
       ]
      ]
     },
@@ -17107,31 +17650,19 @@
     {
      "who": "lolo",
      "do": "face",
-     "face": "wide",
+     "face": "gentle_talk",
      "at": 0
     },
     {
      "who": "lolo",
      "do": "face",
-     "face": "talk",
-     "at": 0.058
+     "face": "amazed_talk",
+     "at": 0.348
     },
     {
      "who": "lolo",
      "do": "face",
-     "face": "surprise",
-     "at": 0.448
-    },
-    {
-     "who": "lolo",
-     "do": "face",
-     "face": "talk",
-     "at": 0.828
-    },
-    {
-     "who": "lolo",
-     "do": "face",
-     "face": "happy",
+     "face": "kind",
      "at": 1.488
     },
     {
@@ -17149,8 +17680,14 @@
     {
      "who": "wobi",
      "do": "face",
-     "face": "happy",
-     "at": 0.838
+     "face": "amazed",
+     "at": 0.768
+    },
+    {
+     "who": "wobi",
+     "do": "face",
+     "face": "touched",
+     "at": 1.208
     },
     {
      "who": "wobi",
@@ -17379,7 +17916,7 @@
      "wobi": [
       [
        0,
-       1.0
+       0.5
       ]
      ]
     },
@@ -17400,6 +17937,9 @@
     "wood": true
    },
    "speech": {
+    "lift": {
+     "lolo": 0.03
+    },
     "mouth": {
      "lolo": {
       "swap": {
@@ -17664,6 +18204,20 @@
         0,
         -8
        ]
+      ],
+      "head.tilt": [
+       [
+        0,
+        0
+       ],
+       [
+        0.65,
+        0
+       ],
+       [
+        0.95,
+        5
+       ]
       ]
      }
     },
@@ -17706,8 +18260,14 @@
     {
      "who": "wobi",
      "do": "face",
-     "face": "happy_open",
+     "face": "curious",
      "at": 0
+    },
+    {
+     "who": "wobi",
+     "do": "face",
+     "face": "amazed",
+     "at": 0.507
     },
     {
      "who": "wobi",
@@ -17725,7 +18285,13 @@
      "who": "lolo",
      "do": "face",
      "face": "happy",
-     "at": 0.0
+     "at": 0
+    },
+    {
+     "who": "lolo",
+     "do": "face",
+     "face": "kind",
+     "at": 0.66
     },
     {
      "who": "lolo",
@@ -17736,7 +18302,7 @@
     {
      "who": "tavi",
      "do": "face",
-     "face": "talk",
+     "face": "kind_talk",
      "at": 0
     },
     {
@@ -17755,7 +18321,13 @@
      "who": "moko",
      "do": "face",
      "face": "happy",
-     "at": 0.0
+     "at": 0
+    },
+    {
+     "who": "moko",
+     "do": "face",
+     "face": "bright",
+     "at": 0.45
     },
     {
      "who": "moko",
@@ -18158,7 +18730,13 @@
      "moko": [
       [
        0,
-       1.0
+       0.4
+      ]
+     ],
+     "wobi": [
+      [
+       0,
+       0.9
       ]
      ]
     },
@@ -18199,6 +18777,11 @@
     "tree": true,
     "branch": true,
     "wood": true
+   },
+   "speech": {
+    "lift": {
+     "tavi": 0.03
+    }
    }
   },
   {
@@ -21767,7 +22350,8 @@
      "set_sat": 1.0,
      "set_val": 1.0
     }
-   }
+   },
+   "brow_gain": {}
   },
   {
    "text": "\"Wobi! Light it up!\"",
@@ -21948,6 +22532,35 @@
      "until": 1.411,
      "head": 0.3,
      "body": 0
+    },
+    {
+     "who": "wobi",
+     "do": "curve",
+     "at": -0.05,
+     "ch": {
+      "head.tilt": [
+       [
+        0,
+        0
+       ],
+       [
+        0.5,
+        0
+       ],
+       [
+        0.8,
+        7
+       ],
+       [
+        1.111,
+        6
+       ],
+       [
+        1.311,
+        0
+       ]
+      ]
+     }
     },
     {
      "who": "wobi",
@@ -22207,14 +22820,8 @@
     {
      "who": "moko",
      "do": "face",
-     "face": "happy",
+     "face": "excited_talk",
      "at": 0
-    },
-    {
-     "who": "moko",
-     "do": "face",
-     "face": "talk",
-     "at": 0.151
     },
     {
      "who": "moko",
@@ -22233,6 +22840,24 @@
      "do": "face",
      "face": "happy",
      "at": 0
+    },
+    {
+     "who": "wobi",
+     "do": "face",
+     "face": "bright",
+     "at": 0.491
+    },
+    {
+     "who": "wobi",
+     "do": "face",
+     "face": "amused",
+     "at": 1.411
+    },
+    {
+     "who": "wobi",
+     "do": "face",
+     "face": "joy_open",
+     "at": 1.922
     },
     {
      "who": "wobi",
@@ -22291,6 +22916,14 @@
    ],
    "sparkly": {
     "evening": true,
+    "soft": {
+     "wobi": [
+      [
+       0,
+       0.9
+      ]
+     ]
+    },
     "bag": {
      "swing": [
       [
@@ -23834,6 +24467,11 @@
     "toon": {
      "set_sat": 1.0,
      "set_val": 1.0
+    }
+   },
+   "speech": {
+    "lift": {
+     "moko": 0.03
     }
    }
   },
@@ -25742,7 +26380,8 @@
      "set_sat": 1.0,
      "set_val": 1.0
     }
-   }
+   },
+   "brow_gain": {}
   },
   {
    "text": "it's a flower!\" \"A flower?",
@@ -25890,6 +26529,12 @@
     },
     {
      "who": "lolo",
+     "do": "face",
+     "face": "beam",
+     "at": 0.705
+    },
+    {
+     "who": "lolo",
      "do": "eyes_open",
      "at": 0,
      "until": 9
@@ -25897,14 +26542,14 @@
     {
      "who": "tavi",
      "do": "face",
-     "face": "beam",
+     "face": "bright",
      "at": 0
     },
     {
      "who": "tavi",
      "do": "face",
-     "face": "talk",
-     "at": 1.046
+     "face": "amazed_talk",
+     "at": 0.896
     },
     {
      "who": "tavi",
@@ -26049,19 +26694,19 @@
      "moko": [
       [
        0,
-       1.0
+       0.5
       ]
      ],
      "tavi": [
       [
        0,
-       1.0
+       0.5
       ]
      ],
      "lolo": [
       [
        0,
-       1.0
+       0.5
       ]
      ]
     },
@@ -27897,8 +28542,14 @@
     {
      "who": "tavi",
      "do": "face",
-     "face": "talk",
+     "face": "amazed_talk",
      "at": 0
+    },
+    {
+     "who": "tavi",
+     "do": "face",
+     "face": "amazed",
+     "at": 0.62
     },
     {
      "who": "tavi",
@@ -27915,8 +28566,14 @@
     {
      "who": "moko",
      "do": "face",
-     "face": "happy",
+     "face": "bright",
      "at": 0
+    },
+    {
+     "who": "moko",
+     "do": "face",
+     "face": "amused",
+     "at": 0.3
     },
     {
      "who": "moko",
@@ -27933,8 +28590,14 @@
     {
      "who": "lolo",
      "do": "face",
-     "face": "happy",
+     "face": "bright",
      "at": 0
+    },
+    {
+     "who": "lolo",
+     "do": "face",
+     "face": "amused",
+     "at": 0.52
     },
     {
      "who": "lolo",
@@ -29506,23 +30169,39 @@
      "tavi": [
       [
        0,
-       1.5
+       0.9
       ],
       [
        0.5,
-       1.5
+       0.9
       ],
       [
        0.62,
-       2.2
+       0.9
       ],
       [
        0.74,
-       2.2
+       0.9
       ],
       [
        0.87,
        0.1
+      ]
+     ]
+    },
+    "one_brow": {
+     "tavi": [
+      [
+       0,
+       1
+      ],
+      [
+       0.5,
+       1
+      ],
+      [
+       0.66,
+       0
       ]
      ]
     },
@@ -30272,13 +30951,19 @@
     {
      "who": "wobi",
      "do": "face",
-     "face": "talk",
+     "face": "gentle_talk",
      "at": 0
     },
     {
      "who": "wobi",
      "do": "face",
-     "face": "happy",
+     "face": "excited_talk",
+     "at": 0.462
+    },
+    {
+     "who": "wobi",
+     "do": "face",
+     "face": "kind",
      "at": 1.092
     },
     {
@@ -30308,6 +30993,12 @@
     {
      "who": "lolo",
      "do": "face",
+     "face": "kind",
+     "at": 0.652
+    },
+    {
+     "who": "lolo",
+     "do": "face",
      "face": "happy_open",
      "at": 1.402
     },
@@ -30332,7 +31023,13 @@
     {
      "who": "tavi",
      "do": "face",
-     "face": "wide",
+     "face": "touched",
+     "at": 0.442
+    },
+    {
+     "who": "tavi",
+     "do": "face",
+     "face": "amazed",
      "at": 1.482
     },
     {
@@ -30352,6 +31049,12 @@
      "do": "face",
      "face": "happy",
      "at": 0
+    },
+    {
+     "who": "moko",
+     "do": "face",
+     "face": "bright",
+     "at": 0.852
     },
     {
      "who": "moko",
@@ -32333,23 +33036,23 @@
      "moko": [
       [
        0,
-       1.0
+       0.5
       ]
      ],
      "wobi": [
       [
        0,
-       1.0
+       0.9
       ]
      ],
      "tavi": [
       [
        0,
-       1.0
+       0.5
       ],
       [
        1.852,
-       1.0
+       0.5
       ],
       [
        1.952,
@@ -32444,6 +33147,11 @@
     "toon": {
      "set_sat": 1.0,
      "set_val": 1.0
+    }
+   },
+   "speech": {
+    "lift": {
+     "wobi": 0.03
     }
    },
    "sun_az": -149.4

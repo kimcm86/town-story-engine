@@ -1189,6 +1189,21 @@ def build(rng, lk):
                     under(v)
                 fs.apply_values = softer
             fs._soft = sh.get("soft", {}).get(n_, 0.0)
+        for n_, rg in rigs.items() if "one_brow" in FILM_KEYS else ():      # "one_brow": one brow higher than the other, on top of his face: curious, wondering
+            fb = rg.get("face_ctl")
+            if fb is None:
+                continue
+            if not hasattr(fb, "_one"):
+                fb._one, below = 0.0, fb.apply_values
+
+                def asking(v, fb=fb, below=below):
+                    below(v)
+                    if fb._one:
+                        k_, hi_ = abs(fb._one), "R" if fb._one > 0 else "L"
+                        fb.obs["brow_" + hi_].location[2] += 0.085 * k_
+                        fb.obs["brow_" + ("L" if hi_ == "R" else "R")].location[2] -= 0.035 * k_
+                fb.apply_values = asking
+            fb._one = sh.get("one_brow", {}).get(n_, 0.0)
         for n_, dz_ in (FILM.get("brow_z") or {}).items() if FILM else ():
             fs = rigs.get(n_, {}).get("face_ctl")
             if fs is not None and not hasattr(fs, "_brow_z"):

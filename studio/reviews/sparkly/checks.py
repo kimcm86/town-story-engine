@@ -1,6 +1,7 @@
 """Film 6 without Blender, every frame of every shot, numbers only.   KIDS_AVATARS=... python3 studio/reviews/sparkly/checks.py [shots]
 face: smallest distance of a face (no ears) to the picture's edge, lowest chin, smallest gap between two faces side by side, and how much of a
-face a nearer head covers; feet: how far a sole on the snow wanders in 1/3 s and how low / high the lowest sole is; jerk: biggest turn of a joint in one frame."""
+face a nearer head covers; "no feeling": a line spoken with the plain face "talk", or a friend in the picture whose face does not change while it is said; feet: how far a sole on the snow wanders in 1/3 s and how low / high the lowest sole is; jerk: biggest turn of a joint in one frame."""
+import json
 import math
 import os
 import sys
@@ -16,10 +17,22 @@ TOP = [C.L.TOP[0], C.L.TOP[1], C.L.TOP_Z]                        # cloudplay cou
 NOFACE = (4, 20, 24)
 P = plan_story.Plan(os.path.join(W, "bounce", "clips", "sparkly_footprints"))
 bad = 0
+LIPS = json.load(open(os.path.join(P.clip, "lips.json"), encoding="utf8"))
+CUTS = [b[1:3] for b in plan_story.load(P.clip)[1]]
+BACKS = (23,)                                                # seen from behind: no faces
 for n in [int(v) for v in sys.argv[1:]] or NUMS:
     S = plan_story.build_beat(P, NUMS.index(n))
     F = S.bake(24)["frames"]
     A = {a.name: a for a in S.actors if a.name in P.p["beats"][NUMS.index(n)]["place"]}
+    c0, c1 = CUTS[NUMS.index(n)]
+    for ln in LIPS if n not in NOFACE[:2] + BACKS else ():
+        said = [f for k, f in enumerate(F) if max(c0, ln["t0"] - 0.1) <= c0 + k / 24 <= min(c1, ln["t1"] + 0.45)]
+        if min(c1, ln["t1"]) - max(c0, ln["t0"]) < 0.25:
+            continue
+        for m in A:
+            seen = [f["actors"][m].get("face") for f in said]
+            if (m == ln["who"] and "talk" in seen) or (m != ln["who"] and len(set(seen)) < 2):
+                print("   no feeling: S%02d %s, \"%s\": only %s" % (n, m, ln["text"], sorted({str(v) for v in seen})))
     edge, chin, gap, cov, where = {}, {}, (9, ""), {}, {}
     for k, f in enumerate(F):
         c = f["cam"]
