@@ -75,7 +75,7 @@ SHOTS = {
         dict(shot="6", cam=(-7.8, -16.2, 2.6, 10, 7, 18.5), props=[],
              who=dict(nubi=(-4.95, -16.6, D, 26, {"larm.swing": 58, "rarm.swing": 58, "larm.twist": 10, "rarm.twist": -10, "head.nod": 8}, "happy"),
                       tori=(-10.75, -15.6, D, -34, dict(CALM, **{"larm.raise": 32, "rarm.raise": 32, "larm.swing": 30, "rarm.swing": 30}), "talk"), mellow=(-7.3, -19.9, D, 12, dict(CALM, **{"head.turn": 14}), "happy"))),
-        dict(shot="24 end", cam=(-7.85, -10.8, -0.25, -2, 35, 18.8, 34), props=laid(), clear=[(-8.0, -16.0, 0.8), (-10.2, -16.4, 0.8)],
+        dict(shot="24 end", cam=(-7.6, -10.8, -0.25, -2, 35, 18.8, 34), props=laid(), clear=[(-8.0, -16.0, 0.8), (-10.2, -16.4, 0.8)],
              who=dict(tori=(-5.75, -1.9, 0, to(-5.75, -1.9, -8.6, -17), dict(CALM, **{"head.nod": 4}), "surprise"), nubi=(-7.95, -6.7, 0, to(-7.95, -6.7, -9, -17), dict(CALM, **{"head.nod": 4}), "surprise"),
                       pado=(-9.3, -1.9, 0, to(-9.3, -1.9, -9.2, -17), dict(CALM, **{"larm.raise": 24, "rarm.raise": 24, "head.nod": 4}), "delight"),
                       mellow=(-5.0, *MEL[1:], 28, dict(MSIT, **{"larm.raise": 24, "larm.swing": 66, "larm.twist": -20, "head.nod": -4, "head.turn": -14}), "gentle_talk", (-8.2, -5, 3.5)))),
