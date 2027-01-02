@@ -27,6 +27,8 @@ CC0가 아닌 것(CC-BY, 비상업, 출처 불명)은 쓰지 않는다. 저작�
 | bounce/clips/rainy_picnic/takes/nar/*.wav (rainy_picnic_voices 가지, 7편 내레이터 1줄과 예비 1개) | 우리가 만듦: `studio/audio/tools/rp_narrator.py`. Kokoro af_heart | Apache 2.0 도구 (아래), 바깥 녹음 없음 | 2027-01-02 | 소리팀 | 확인 대기 |
 | bounce/clips/new_year/takes/mix/*.wav (new_year_voices 가지, 새해 특집 친구 대사 10줄과 예비) | 우리가 만듦: `studio/audio/tools/ny_act.py`, `ny_lines.py`. Qwen3-TTS + 확정 목소리 pado10, miso, wobi, bomi, moko, somi, tavi, tali, mellow | Apache 2.0 도구 (아래 목소리 표), 바깥 녹음 없음 | 2027-01-02 | 소리팀 | 확인 대기. 7편 대사와 같은 방법, 이 컴퓨터에서만 만듦 |
 | bounce/clips/new_year/takes/crowd/*.wav (new_year_voices 가지, 새해 특집 15명이 함께 외치는 말 75개) | 우리가 만듦: `ny_act.py`, `ny_crowd.py`. Qwen3-TTS + 확정 목소리 15개, 길이만 ffmpeg rubberband로 맞춤 | Apache 2.0 도구 (아래 목소리 표), 바깥 녹음 없음 | 2027-01-02 | 소리팀 | 확인 대기 |
+| assets/sfx/ny_*.wav (new_year_voices 가지, 새해 특집 효과음) | 우리가 만듦: `bounce/clips/new_year/sound.py` (숫자로 계산). 눈 밟는 소리와 날갯짓에는 6편에서 이미 통과한 재료가 들어감: `sfx_src/` (earshot 1.0.0, MIT. 날갯짓은 BigSoundBank "Flag #4" CC0 녹음에서 배운 것), step_carpet_*, cloth_1, cloth_2 (Kenney, CC0) | 우리 것 + CC0. 새로 내려받은 것 없음 | 2027-01-02 | 소리팀 | 확인 대기 |
+| bounce/clips/new_year/audio/music.flac (new_year_voices 가지, 새해 특집 음악) | 우리가 만듦: 6편의 곡 "First Snow" (통과 2027-01-01)를 같은 `sound.py`에서 새로 편곡. 마디 순서와 빠르기를 바꿨고, 열두 시의 한 마디와 별의 긴 음 하나만 새로 씀 | 우리 것. 바깥 음원 없음 | 2027-01-02 | 소리팀 | 확인 대기 (편곡이라 다시 확인) |
 
 목소리 (CC0 아님, 따로 승인): Kokoro-82M, https://huggingface.co/hexgrad/Kokoro-82M , Apache 2.0, 목소리 af_heart, 대표님 결정 2026-12-24.
 

@@ -1,0 +1,119 @@
+start_s	sound	phone_level_db	hangs on
+0.25	ny_tick_open	1	the hand jumps to ten
+1.25	ny_tock_open	1	the hand jumps to eleven
+2.25	ny_snow_light	-11	all lose their balance: feet in snow
+2.81	ny_snow_light	-11	all lose their balance: feet in snow
+2.94	ny_rattle_stop	-1	the hand shakes, weaker and weaker
+3.52	ny_ice_ping	-5	a blue glint runs along the hand
+3.79	ny_pat	-6	Pado's palm on the clock
+7.50	ny_flap_a	-4	Wobi flies in
+7.67	ny_flap_b	-4	Wobi flies in
+7.83	ny_flap_a	-4	Wobi flies in
+8.00	ny_flap_b	-4	Wobi flies in
+10.06	ny_ice_tick	-5	Wobi takes the big hand
+10.71	ny_creak_pull	-3	he pulls with all his strength
+10.92	ny_flap_a	-5	he pulls: flaps
+11.12	ny_flap_b	-5	he pulls: flaps
+11.87	ny_slide	-3	he slides down the clock
+12.29	ny_flop	0	he sits down in the snow
+12.46	ny_plop	-3	a lump of snow on his head
+14.80	ny_ratchet	-2	the key turns: ratchet and four clacks
+16.25	ny_clunk	0	the key stops
+16.58	ny_plop	-3.0	snow falls on head 1
+16.71	ny_plop	-2.5	snow falls on head 2
+16.87	ny_plop	-2.0	snow falls on head 3
+19.14	ny_snow_mid	-9	Moko sways: his foot
+19.64	ny_snow_mid	-9	Moko sways: his foot
+20.14	ny_snow_heavy	-5	the dancers land on beat 1
+20.15	ny_snow_mid	-7	the dancers land on beat 1
+20.16	ny_snow_light	-8	the dancers land on beat 1
+20.30	ny_snow_mid	-9	the dancers land on beat 1
+20.64	ny_snow_heavy	-5	the dancers land on beat 2
+20.65	ny_snow_mid	-7	the dancers land on beat 2
+20.66	ny_snow_light	-8	the dancers land on beat 2
+20.80	ny_snow_mid	-9	the dancers land on beat 2
+21.14	ny_snow_heavy	-5	the dancers land on beat 3
+21.15	ny_snow_mid	-7	the dancers land on beat 3
+21.16	ny_snow_light	-8	the dancers land on beat 3
+21.30	ny_snow_mid	-9	the dancers land on beat 3
+21.64	ny_snow_heavy	-5	the dancers land on beat 4
+21.65	ny_snow_mid	-7	the dancers land on beat 4
+21.66	ny_snow_light	-8	the dancers land on beat 4
+21.80	ny_snow_mid	-9	the dancers land on beat 4
+23.62	ny_ice_bell	-3	blue light on the dial
+24.86	ny_ice_crackle	-3	the hand shakes in the ice
+25.50	ny_ice_ping	-7	the ice glitters
+26.32	ny_hug_one	-9	Tavi's palm on the cold clock
+27.30	ny_pat	-4	pat
+27.53	ny_pat	-4	pat
+28.46	ny_hug_one	-5	Tavi hugs the clock
+28.57	ny_glow_small	-9	it gets warm
+29.10	ny_drop_D6	-1	one drop falls
+30.58	ny_drop_G6	-3	a second drop
+33.14	ny_snow_light	-8	Somi lands
+33.71	ny_snow_light	-9	they run through the snow
+33.81	ny_snow_mid	-9	they run through the snow
+33.92	ny_snow_light	-9	they run through the snow
+34.05	ny_snow_mid	-9	they run through the snow
+34.15	ny_snow_heavy	-9	they run through the snow
+34.27	ny_snow_light	-9	they run through the snow
+34.40	ny_snow_mid	-9	they run through the snow
+34.50	ny_snow_light	-9	they run through the snow
+34.61	ny_snow_mid	-9	they run through the snow
+34.74	ny_snow_heavy	-9	they run through the snow
+34.84	ny_snow_light	-9	they run through the snow
+34.96	ny_snow_mid	-9	they run through the snow
+35.09	ny_snow_light	-9	they run through the snow
+35.22	ny_hug_all	-5	all arms close round the clock
+36.02	ny_creak_sigh	-4	everybody squeezes: the wood sighs
+36.07	ny_glow_big	-6	it gets warm
+38.40	ny_neck	-4	Tali's neck grows
+39.02	ny_star_bell	-1	her cheek touches the star
+39.44	ny_drop_B5	-4	first drop runs off the ice
+39.68	ny_drop_D6	-4	second drop runs off the ice
+39.90	ny_drop_G6	-4	third drop runs off the ice
+40.23	ny_ice_off	-4	the last ice slides off
+40.81	ny_rattle_wake	-7	the hand trembles again
+42.69	ny_tick	2	the first tick is back
+43.69	ny_tick_twelve	3	the hand jumps onto the star
+43.75	ny_chime_G5	-2	twelve o'clock
+44.23	ny_chime_D5	-1	twelve o'clock
+44.38	ny_rocket	-7	a rocket climbs
+44.73	ny_firework_big	-3	it writes 2027
+44.75	ny_chime_G5	-1	twelve o'clock
+45.24	ny_snow_all	-5	fifteen friends land
+45.42	ny_firework_c	-6	fireworks
+45.88	ny_firework_a	-6	fireworks
+46.34	ny_firework_d	-6	fireworks
+46.66	ny_wink_a	-3	Miso winks
+46.79	ny_chime_G5	-9	the clock sings on
+46.80	ny_firework_b	-9	fireworks
+47.27	ny_firework_e	-6	fireworks
+47.61	ny_kiss	-1	Lolo blows a kiss
+47.73	ny_firework_c	-9	fireworks
+47.82	ny_clap_a	-1	Tori claps 1
+48.10	ny_clap_b	-1	Tori claps 2
+48.19	ny_firework_a	-9	fireworks
+48.29	ny_chime_B5	-9	the clock sings on
+48.38	ny_clap_c	-1	Tori claps 3
+48.43	ny_snow_heavy	-4	Moko lands
+48.65	ny_firework_d	-9	fireworks
+49.06	ny_heart	-3	Somi's heart
+49.10	ny_firework_b	-9	fireworks
+49.15	ny_flop	-5	Pado lands
+49.20	ny_toot	-4	Bomi's trunk
+49.56	ny_firework_e	-9	fireworks
+49.65	ny_snow_mid	-5	Pipo lands
+49.77	ny_flap_a	-2	Wobi flies up
+49.79	ny_chime_G5	-9	the clock sings on
+50.02	ny_firework_c	-9	fireworks
+50.03	ny_flap_b	-2	Wobi flies up
+50.15	ny_snow_light	-5	Sori hops
+50.29	ny_flap_a	-2	Wobi flies up
+50.30	ny_snow_mid	-5	Tavi lands
+50.48	ny_firework_a	-9	fireworks
+50.55	ny_flap_b	-2	Wobi flies up
+50.61	ny_snow_light	-5	Sori hops again
+50.95	ny_firework_d	-9	fireworks
+50.95	ny_wink_b	-3	Miso winks again
+51.41	ny_firework_b	-6	fireworks
