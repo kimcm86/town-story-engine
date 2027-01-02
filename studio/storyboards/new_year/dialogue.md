@@ -33,7 +33,7 @@ Raised arms stay clear of faces. Mouths say the greeting together first, then th
 
 **Words approved by the CEO in the chat, 2027-01-02 ("대사는 오키").** Never change a line without asking.
 
-CEO (2027-01-02, after the approval): "더 자연스럽게 대화하게 해줘". PROPOSAL, waiting for his yes; each line answers the one before. Lines not listed stay as approved.
+CEO (2027-01-02, after the approval): "더 자연스럽게 대화하게 해줘". **APPROVED by the CEO in the chat ("응"); these words replace the lines above and are final.** Each line answers the one before. Lines not listed stay as approved.
 | # | Who | English | Korean |
 |---|---|---|---|
 | 4 | Wobi | Don't worry! I'll pull it! ... Oof! It's stuck! | 걱정 마, 내가 당겨 볼게! … 으차! 꼼짝도 안 하네! |
