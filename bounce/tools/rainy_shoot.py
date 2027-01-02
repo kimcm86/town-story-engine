@@ -20,9 +20,12 @@ ap.add_argument("--samples", default="6")
 ap.add_argument("--quality", default="preview")
 ap.add_argument("--only")
 ap.add_argument("--twice", action="store_true", help="two neighbouring frames of each: the second one is the honest time")
+ap.add_argument("--movie", action="store_true", help="every frame")
 ap.add_argument("--grey", action="store_true")
 a = ap.parse_args()
 os.environ["RP"] = a.group
+if a.group == "blanket":
+    os.environ["RP_STATE"] = "dry"                        # before the rain: only pebbles in the grass
 if a.only:
     os.environ["RP_ONLY"] = a.only
 os.environ.setdefault("KIDS_AVATARS", SCR + "/rp_avatars")
@@ -33,9 +36,9 @@ import rainy_tests as T  # noqa: E402
 os.makedirs(a.out, exist_ok=True)
 bake = os.path.join(a.out, "bake.json")
 anim.save(T.build().bake(T.FPS), bake)
-pick = [f for i in range(len(T.LIST)) for f in ([T.frame_of(i), T.frame_of(i) + 1] if a.twice else [T.frame_of(i)])]
+pick = [f for g, _ in T.stills() for f in ([g, g + 1] if a.twice else [g])]
 cmd = ["nice", "-n", "12", "timeout", "-k", "5", "900", "blender", "-b", "--python", os.path.join(B, "render", "blender_render.py"), "--", bake, os.path.join(a.out, "frames"),
-       "--res", a.res, "--samples", a.samples, "--blur", "0", "--dof", "0", "--quality", a.quality, "--pick", ",".join(map(str, pick))] + (["--grey", "workbench"] if a.grey else [])
+       "--res", a.res, "--samples", a.samples, "--blur", "0", "--dof", "0", "--quality", a.quality, *([] if a.movie else ["--pick", ",".join(map(str, pick))])] + (["--grey", "workbench"] if a.grey else [])
 with open(SCR + "/asset_blender.lock", "a") as lock:
     t0 = time.time()
     fcntl.flock(lock, fcntl.LOCK_EX)
@@ -50,4 +53,4 @@ for ln in (p.stdout + p.stderr).splitlines():
 fr = os.path.join(a.out, "frames")
 ts = [(f, os.path.getmtime(os.path.join(fr, "%04d.png" % f))) for f in pick if os.path.exists(os.path.join(fr, "%04d.png" % f))]
 print("seconds between pictures:", [(f, round(t - u, 1)) for (f, t), (_, u) in zip(ts[1:], ts)])
-json.dump({str(T.frame_of(i)): sh["shot"] for i, sh in enumerate(T.LIST)}, open(os.path.join(a.out, "names.json"), "w"))
+json.dump({str(f): n for f, n in T.stills()}, open(os.path.join(a.out, "names.json"), "w"))

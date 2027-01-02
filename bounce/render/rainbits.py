@@ -467,18 +467,174 @@ def blanket_flat(k, X=6.0, Y=4.4):
     obj("prop_rp_blanket", mesh("rp_blanket", v, grid_faces(nx, ny), [], painted("rp_cloth", rough=0.9, spec=0.05), col.reshape(-1, 3)), k.root)
 
 
-def _one(fn):
-    def b(k):
-        fn(k)
-    return b
+# ------------------------------------------------------------------ the picnic basket
+
+WILLOW, WILLOW_LT, WILLOW_DK, SAGE, SAGE_DK = [lin(c) for c in ("#d99a55", "#eeb873", "#a3662f", "#b9d3a4", "#93b67f")]
+
+
+def _oval(th, a, b, n=3.2):
+    """a box with very round corners: half width a (x), half depth b (y)"""
+    c, s = np.cos(th), np.sin(th)
+    k = (np.abs(c) ** n + np.abs(s) ** n) ** (-1.0 / n)
+    return a * k * c, b * k * s
+
+
+def _twist(B, pts, r, col, col2, turns, segs=10):
+    """a fat rope of two willow strands along points"""
+    v, q, t = tube(pts, r, segs)
+    n = len(pts)
+    i, j = np.meshgrid(np.arange(n), np.arange(segs), indexing="ij")
+    w = np.abs(np.sin(np.pi * (i / (n - 1) * turns + j / segs)))
+    mid = np.repeat(np.asarray(pts, float), segs, axis=0)
+    v[:n * segs] = mid + (v[:n * segs] - mid) * (0.80 + 0.26 * w.reshape(-1, 1) ** 0.6)
+    B.add(v, q, t, np.vstack([mix(col2, col, np.clip(w.reshape(-1) * 1.5, 0, 1)), [col, col]]))
+
+
+def _weave(u, row, n):
+    """over and under: how far a fat strand stands out (0..1) at angle number u in row number row (running, n rows), and its colour"""
+    f = row - np.floor(row)
+    bulge = np.sin(np.pi * np.clip(f, 0, 1)) ** 0.55
+    over = 0.5 + 0.5 * np.cos(2 * np.pi * u + np.pi * np.floor(row))
+    return bulge * (0.12 + 0.88 * over), bulge, over
+
+
+LX, LY, HB = 1.0, 1.3, 1.50                # half sizes across (x) and along (y), height of the wicker; the long way is y
+_FILL = (                                   # kind, x, y, z, turn: 6 strawberries, 4 slices, 1 banana, heaped over the rim
+    ("slice", -0.42, 0.72, 1.20, (20, -24, 0)), ("slice", 0.44, 0.74, 1.24, (24, 26, 40)), ("slice", 0.50, -0.50, 1.30, (-28, 34, 10)), ("slice", -0.52, -0.16, 1.32, (-8, -38, 60)),
+    ("berry", 0.02, 0.62, 1.34, (60, 30)), ("berry", 0.52, 0.14, 1.28, (50, 200)), ("berry", -0.40, -0.78, 1.22, (55, 120)), ("berry", 0.16, -0.86, 1.25, (48, -40)),
+    ("berry", 0.55, 0.60, 1.52, (62, -60)), ("berry", -0.50, 0.36, 1.58, (40, 100)), ("banana", 0.02, -0.12, 1.50, (8, 0, 6)))
+
+
+def basket(k, lid=142.0, full=True):
+    """2.6 x 2.0 x 1.7, honey-brown willow, a sage-green cloth over the edge, two loops to pull. The long way is the prop's own y:
+    +y = the lid's hinge, -y = the loop Pado pulls. With yaw -90 the hinge is on the left of the picture. lid: degrees open (0 = shut)."""
+    wick = painted("rp_willow", rough=0.62, spec=0.18, glow=0.05)
+    na, rows, per = 220, 8, 8
+    th = np.linspace(0, 2 * np.pi, na, endpoint=False)
+    nz = rows * per + 1
+    zz = np.linspace(0.0, HB, nz)
+    row = zz / HB * rows
+    bul, b1, over = _weave((np.arange(na) * 18 / na)[None, :], np.minimum(row, rows - 1e-6)[:, None], rows)
+    grow = (0.86 + 0.10 * sm(0, 1, zz / HB))[:, None]
+    ox, oy = _oval(th, LX, LY)
+    nx, ny = ox / np.hypot(ox, oy), oy / np.hypot(ox, oy)
+    B = Bag()
+    P = np.stack([ox * grow + nx * (0.12 * bul - 0.03), oy * grow + ny * (0.12 * bul - 0.03), np.broadcast_to(zz[:, None], bul.shape)], -1)
+    c = mix(mix(np.broadcast_to(WILLOW_DK, P.shape), WILLOW, np.clip(b1 * 1.5, 0, 1)), WILLOW_LT, 0.85 * np.clip(bul - 0.35, 0, 1) / 0.65)
+    B.add(P.reshape(-1, 3), grid_faces(nz, na, wrap=True), [], c.reshape(-1, 3))
+    iz = np.linspace(HB, 0.10, 30)                                                        # inside: the same strands, in the shade, and a woven floor
+    bi, b2, _ = _weave((np.arange(na) * 18 / na)[None, :] + 0.5, np.minimum(iz / HB * rows, rows - 1e-6)[:, None], rows)
+    gi = (0.80 + 0.10 * sm(0, 1, iz / HB))[:, None]
+    P = np.stack([ox * gi - nx * 0.04 * bi, oy * gi - ny * 0.04 * bi, np.broadcast_to(iz[:, None], bi.shape)], -1)
+    c = mix(np.broadcast_to(WILLOW_DK * 0.95, P.shape), WILLOW, 0.8 * np.clip(b2, 0, 1))
+    B.add(P.reshape(-1, 3), grid_faces(30, na, wrap=True), [], c.reshape(-1, 3))
+    rr = np.linspace(1, 0, 40)
+    X, Y = ox[None] * 0.80 * rr[:, None], oy[None] * 0.80 * rr[:, None]
+    chk = np.sin(X * 2 * np.pi / 0.46) * np.sin(Y * 2 * np.pi / 0.46)
+    st = np.abs(np.sin(Y * np.pi / 0.115)) ** 0.5
+    B.add(np.stack([X, Y, 0.10 + 0.03 * st + 0.02 * chk], -1).reshape(-1, 3), grid_faces(40, na, wrap=True), [], mix(mix(np.broadcast_to(WILLOW_DK, X.shape + (3,)), WILLOW, st), WILLOW_LT, 0.5 * np.clip(chk, 0, 1)).reshape(-1, 3))
+    fx, fy = _oval(np.linspace(0, 2 * np.pi, 121), LX * 0.90, LY * 0.90)
+    _twist(B, np.stack([fx, fy, np.full(121, 0.07)], -1), 0.10, WILLOW_LT, WILLOW_DK, 30)
+    for sd in (-1, 1):                                                                   # the loops: out at both ends, a hand goes through
+        a = np.linspace(-0.12, np.pi + 0.12, 36)
+        _twist(B, np.stack([0.66 * np.cos(a), sd * (1.22 + 0.50 * np.clip(np.sin(a), 0, 1) ** 0.6), 1.30 + 0.22 * np.sin(a)], -1), 0.085, WILLOW_LT, WILLOW_DK, 9)
+    obj("prop_rp_basket", B.mesh("rp_basket", wick), k.root)
+    C = Bag()                                                                            # the cloth: up inside, over the edge, hanging outside in soft waves
+    prof = [(0.84, 1.02, 0), (0.87, 1.30, 0), (0.885, 1.50, 0), (0.915, 1.60, 0.0), (0.965, 1.615, 0.1), (1.005, 1.58, 0.3), (1.03, 1.46, 0.7), (1.045, 1.30, 1.0), (1.05, 1.16, 1.25), (1.04, 1.15, 1.25)]
+    wave = np.sin(th * 11 + 0.6 * np.sin(2 * th))
+    V = np.stack([np.stack([ox * g + nx * 0.035 * w * wave + nx * 0.03, oy * g + ny * 0.035 * w * wave + ny * 0.03, z - 0.055 * max(w - 0.6, 0) * wave], -1) for g, z, w in prof])
+    c = np.broadcast_to(SAGE, V.shape) * 1.0
+    c = mix(c, SAGE_DK, np.clip(np.array([p[2] for p in prof])[:, None] * (0.5 - 0.5 * wave)[None] * 0.55, 0, 1))
+    c[-3:-1] = mix(c[-3:-1], lin("#f4f8ea"), np.array([0.0, 1.0])[:, None] * np.ones((2, na)))
+    C.add(V.reshape(-1, 3), grid_faces(len(prof), na, wrap=True, flip=True), [], c.reshape(-1, 3))
+    if full:                                                                             # the cloth under the fruit
+        rr = np.linspace(1, 0, 12)
+        C.add(np.stack([ox[None] * 0.86 * rr[:, None], oy[None] * 0.86 * rr[:, None], np.broadcast_to(1.06 + 0.0 * rr[:, None], (12, na))], -1).reshape(-1, 3), grid_faces(12, na, wrap=True), [], SAGE_DK)
+    obj("prop_rp_cloth", C.mesh("rp_basket_cloth", painted("rp_cloth", rough=0.9, spec=0.05)), k.root)
+    if full:
+        for kind, x, y, z, rt in _FILL:
+            if kind == "berry":
+                strawberry(k.root, (x, y, z - 0.26), yaw=rt[1], lean=rt[0], scale=0.92)
+            else:
+                obj("prop_rp_" + kind, slice_mesh() if kind == "slice" else banana_mesh(), k.root, (x, y, z), [math.radians(q) for q in rt], 0.95)
+    # the flat lid
+    hinge = bpy.data.objects.new("prop_rp_hinge", None)
+    bpy.context.scene.collection.objects.link(hinge)
+    hinge.parent = k.root
+    hinge.location = (0, LY * 0.97, 1.66)
+    hinge.rotation_euler = (math.radians(-lid), 0, 0)
+    B = Bag()
+    rr = np.linspace(0, 1, 60)
+    X, Y = ox[None] * 1.03 * rr[:, None], oy[None] * 1.03 * rr[:, None]
+    for top in (1, -1):
+        rw = (Y + 5.0) / 0.20
+        f = rw - np.floor(rw)
+        bu = np.sin(np.pi * f) ** 0.55
+        ov = 0.5 + 0.5 * np.cos(2 * np.pi * X / 0.52 + np.pi * np.floor(rw))
+        h = bu * (0.12 + 0.88 * ov)
+        c = mix(mix(np.broadcast_to(WILLOW_DK, X.shape + (3,)), WILLOW, np.clip(bu * 1.5, 0, 1)), WILLOW_LT, 0.85 * np.clip(h - 0.35, 0, 1) / 0.65)
+        if top < 0:                                                                       # its inside has the same cloth, so an open lid is seen as a lid
+            e = sm(0.84, 0.86, rr)[:, None] * np.ones_like(X)
+            c, h = mix(np.broadcast_to(SAGE, X.shape + (3,)), c, e), h * e + 0.55 * (1 - e)
+        B.add(np.stack([X, Y - LY * 0.97, top * (0.045 + 0.06 * h)], -1).reshape(-1, 3), grid_faces(60, na, wrap=True, flip=top < 0), [], c.reshape(-1, 3))
+    fx, fy = _oval(np.linspace(0, 2 * np.pi, 121), LX * 1.05, LY * 1.05)
+    _twist(B, np.stack([fx, fy - LY * 0.97, np.zeros(121)], -1), 0.115, WILLOW_LT, WILLOW_DK, 32)
+    obj("prop_rp_lid", B.mesh("rp_lid", wick), hinge)
+
+
+# ------------------------------------------------------------------ the blanket in the air (first second of the film)
+
+def flying(px, py, t, X=6.0, Y=4.4):
+    """Height (and a push in y) of the blanket's points px, py (its own flat places, +y = toward the camera) at t seconds: two friends hold
+    the far corners and have just shaken it up; it stands as a round arch, sinks with air under it and is flat at 0.55."""
+    u, v = px / (X / 2), py / (Y / 2)                        # -1 .. 1; v -1 = the far edge with the hands
+    hands = 2.05 - 1.20 * sm(0.0, 0.26, t)
+    hands = np.where(t > 0.26, 0.85 * (1 - sm(0.26, 0.42, t)), hands)
+    near = 2.35 * (1 - sm(0.02, 0.44, t)) ** 1.15             # the free near edge comes down
+    w = (v + 1) / 2
+    edge = hands * (1 - w) + near * w
+    air = 1.55 * (1 - sm(0.05, 0.55, t)) + 0.10 * np.sin(np.clip((t - 0.2) / 0.35, 0, 1) * np.pi)
+    dome = np.cos(u * np.pi / 2 * 0.94) ** 0.8 * np.sin(np.clip(w * 0.86 + 0.10, 0, 1) * np.pi) ** 0.8
+    rip = 0.13 * (1 - sm(0.20, 0.62, t)) * np.sin(6.0 * w - 13.0 * t + 1.5 * u) * (0.25 + 0.75 * w)
+    side = -0.55 * np.abs(u) ** 2.2 * (1 - sm(0.0, 0.40, t)) * (w ** 0.7)      # the free side edges hang
+    z = np.maximum(edge + air * dome + rip + side, 0.0)
+    pull = 1 - sm(0.0, 0.5, t)
+    return z, px * (1 - 0.13 * pull * (0.3 + 0.7 * w)), py - 0.55 * pull * w
+
+
+def blanket_fly(k, X=6.0, Y=4.4):
+    """The same cloth as picnic_blanket_flat, in motion for the first 0.6 s (rainbits.T0 = the second in the film at which it starts)."""
+    import sets
+    blanket_flat(k, X, Y)
+    ob = k.root.children[0]
+    me = ob.data
+    mod = ob.modifiers.new("thick", "SOLIDIFY")
+    mod.thickness, mod.offset = 0.05, -1.0
+    co = np.empty(len(me.vertices) * 3, np.float32)
+    me.vertices.foreach_get("co", co)
+    rest = co.reshape(-1, 3).copy()
+
+    def update(t, fr=None):
+        q = max(0.0, (t or 0.0) - T0[0])
+        z, x, y = flying(rest[:, 0], rest[:, 1], q, X, Y)
+        v = rest.copy()
+        v[:, 0], v[:, 1] = x, y
+        v[:, 2] = np.maximum(rest[:, 2], z + 0.02)
+        me.vertices.foreach_set("co", v.ravel())
+        me.update()
+    sets.SET_UPDATERS.append(update)
+
+
+T0 = [0.0]
 
 
 BUILDERS = {
     "leaf_boat": lambda k: leaf_boat(k), "leaf_boat_strawberry": lambda k: leaf_boat(k, "strawberry"), "leaf_boat_slice": lambda k: leaf_boat(k, "slice"),
     "leaf_boat_banana": lambda k: leaf_boat(k, "banana"), "leaf_plate": lambda k: leaf_plate(k, False), "leaf_plate_full": lambda k: leaf_plate(k),
-    "leaf_plate_full_big": lambda k: leaf_plate(k, size=1.8), "leaf_plate_banana": lambda k: leaf_plate(k, banana=True), "strawberry": lambda k: strawberry(k.root),
+    "leaf_plate_full_big": lambda k: leaf_plate(k, size=1.8), "leaf_plate_full_xl": lambda k: leaf_plate(k, size=2.05), "leaf_plate_banana": lambda k: leaf_plate(k, banana=True), "strawberry": lambda k: strawberry(k.root),
     "orange_slice": lambda k: obj("prop_rp_slice", slice_mesh(), k.root), "banana": lambda k: obj("prop_rp_banana", banana_mesh(), k.root),
-    "picnic_blanket_flat": blanket_flat}
+    "picnic_blanket_flat": blanket_flat, "picnic_blanket_fly": blanket_fly,
+    "picnic_basket_open": lambda k: basket(k), "picnic_basket": lambda k: basket(k, lid=15.0), "picnic_basket_empty": lambda k: basket(k, full=False)}
 
 
 # ------------------------------------------------------------------ the stream

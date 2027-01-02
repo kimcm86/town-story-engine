@@ -120,6 +120,7 @@ def build(rng, lk):
         _patch(m)
     m.build(rng, lk)
     import bpy
+    _rain_sky(bpy.context.scene)
     grass = bpy.data.materials["kid_grass"]
     r2 = random.Random(41)
     G = m.Geo("kids_meadow_rain")
@@ -157,6 +158,8 @@ def build(rng, lk):
         if not _taken(x, y, -0.3):
             m._flower(G, r2, x, y, "daisy", pet[k % 4], centre, stem, r2.uniform(0.24, 0.32), 0.42)
     m._rot = rot
+    for x, y, h, sz, pt in [(x, y, h * 0.85, sz * 0.78, pt) for x, y, h, sz, pt in BIG]:                                # a few big soft flowers where the pictures would show only grass
+        _big_flower(m, G, x, y, h, sz, pet[pt], centre, stem, blades)
     sways = G.build()
     flow = B.stream(grass, STATE)
     B.porch()
@@ -181,6 +184,39 @@ def build(rng, lk):
 
 
 RAINING = [True]
+BIG = [(-10.9, -3.4, 0.85, 0.50, 0), (-12.1, -2.7, 0.65, 0.42, 1), (-9.8, -2.5, 0.55, 0.38, 0), (-1.4, 4.2, 0.60, 0.42, 1), (-2.4, 4.9, 0.80, 0.48, 0), (-9.3, -9.3, 0.60, 0.40, 1),
+       (-10.3, -10.0, 0.75, 0.46, 0), (-12.9, -9.6, 0.65, 0.42, 1), (-1.9, -10.6, 0.75, 0.46, 0), (-1.0, -11.4, 0.55, 0.38, 1)]
+
+
+def _big_flower(m, G, x, y, h, size, petal, centre, stem, blades):
+    """Six round petals and a button, turned to the camera side; three leaves at the foot."""
+    import rainbits as B
+    G.tube([(x, y, 0.0), (x + 0.03, y + 0.02, h * 0.55), (x, y + 0.06, h)], [0.055, 0.05, 0.045], stem, segs=8, shadow=False, cap=None)
+    c, tl = np.array((x, y + 0.10, h)), math.radians(62)
+    up, side, out = np.array((0, -math.cos(tl), math.sin(tl))), np.array((1.0, 0, 0)), np.array((0, math.sin(tl), math.cos(tl)))
+    for k in range(6):
+        a = math.pi / 3 * k + 0.26
+        d, e = side * math.cos(a) + up * math.sin(a), -side * math.sin(a) + up * math.cos(a)
+        G.blob(tuple(c + d * size * 0.58), (size * 0.47, size * 0.33, size * 0.13), petal, 16, 9, shadow=False, rot=np.stack([d, e, out], 1).astype(np.float32))
+    G.blob(tuple(c + out * size * 0.07), (size * 0.28, size * 0.28, size * 0.18), centre, 16, 9, shadow=False, rot=np.stack([side, up, out], 1).astype(np.float32))
+    _tuft(m, G, random.Random(int(x * 10)), x, y, 0.42, blades)
+
+
+def _rain_sky(scene):
+    """A soft, light grey-blue sky with friendly white clouds, gentler sun and shadows. No smoke: it read as a string of marshmallows."""
+    import bpy
+    import sets as S
+    cols = [(0.0, "#f4f6f8"), (0.07, "#e6edf3"), (0.3, "#cad8e4"), (1.0, "#b2c6d7")]
+    for n in scene.world.node_tree.nodes:
+        if n.type == "VALTORGB" and len(n.color_ramp.elements) == 4:
+            for e, (q, c) in zip(n.color_ramp.elements, cols):
+                e.position, e.color = q, S.hexcol(c)
+            break
+    for o in bpy.data.objects:
+        if o.name.startswith("kid_smoke"):
+            o.hide_render = o.hide_viewport = True
+        if o.type == "LIGHT" and o.data.type == "SUN" and o.data.use_shadow:
+            o.data.angle = max(o.data.angle, math.radians(14))
 
 
 def _tuft(m, G, rng, x, y, h, mats):
