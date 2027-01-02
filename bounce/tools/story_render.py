@@ -117,17 +117,19 @@ cp = os.path.join(clip, "captions.json")       # a dub (tools/dub.py): staging k
 if os.path.exists(cp):                         # show the spoken language
     c = json.load(open(cp, encoding="utf8"))
     words, times = c["words"], c["times"]
+low = c.get("low", []) if os.path.exists(cp) else []      # [[t0, t1], ...]: shots where a speaking face comes down to the words
 caps = []
 for k, w in enumerate(words):
     t0 = times[k][0]
     t1 = times[k + 1][0] if k + 1 < len(words) else tm["duration"]
     text = w.strip('".,!?;:¿¡').lower()
     if text:
-        caps.append([t0, t1, text, "word"])
+        caps.append([t0, t1, text, "word_low" if any(a_ <= t0 < b_ for a_, b_ in low) else "word"])
 if args.caption_y is None and all(str(g[3]).startswith("kids") for g in story.SEGMENTS):
     args.caption_y = 0.77                        # kids: under the friends, never on a face (Shorts buttons start lower)
 if args.caption_y is not None:
     post.STYLES["word"]["base"] = args.caption_y
+post.STYLES["word_low"] = dict(post.STYLES["word"], base=post.STYLES["word"]["base"] + 0.04)
 data = dict(fps=FPS, captions=caps, effects=[])
 post.captions(fdir, data)
 

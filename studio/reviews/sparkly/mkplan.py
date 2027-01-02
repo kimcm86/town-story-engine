@@ -423,7 +423,7 @@ shot(6, [(6, 0, 4)], sh,
       LOOK("tavi", (TR[11]["x"], TR[11]["y"], 0.0), 0, who_ - 0.05, only="eyes"), EYES("tavi", 6, 4, who_),
       MOVE("moko", head_nod=[[0, 9], [who_ - 0.1, 9], [who_ + 0.2, 1]], head_turn=[[0, 4], [who_ + 0.02, 4], [who_ + 0.3, 24]]), MOVE("lolo", head_nod=[[0, 9], [who_, 8], [who_ + 0.3, 1]], head_turn=[[0, -4], [who_ + 0.12, -4], [who_ + 0.4, -24]])],
      DAY(soft={"tavi": [[0, 2.3], [who_ - 0.1, 2.3], [who_ + 0.1, 0.5]]}, one_brow={"tavi": [[0, 0], [who_ - 0.2, 0], [who_ + 0.02, 2.0]], "moko": [[0, 0], [s.w(6, 1) + 0.25, 0], [s.w(6, 1) + 0.45, 1.6]], "lolo": [[0, 0], [who_ + 0.35, 0], [who_ + 0.5, -1.6]]}), "조금 위에서 · 발자국이 크게 앞에 · 아주 천천히 다가간다", "발가락이 세 개. 누구 걸까?", view=[(0, cam(sh)), (s.len, cam(sh, 0.965))],
-     faces={"tavi": [(0, "curious_talk"), (s.e(6), "curious")], "moko": [(0, "happy"), (s.w(6, 1) + 0.25, "curious")], "lolo": [(0, "happy"), (who_ + 0.1, "amazed")]}, speech={"lift": {"tavi": 0.03}, "nods": 1.5}, **WOOD)
+     faces={"tavi": [(0, "curious_talk"), (s.e(6), "curious")], "moko": [(0, "happy"), (s.w(6, 1) + 0.25, "curious")], "lolo": [(0, "happy"), (who_ + 0.1, "amazed")]}, speech={"lift": {"tavi": 0.03}, "nods": 1.5}, dof=-1, **WOOD)      # no blur: he speaks the whole line (VP 2027-01-02)
 
 # ================================================================== 7  the walk
 s = Shot(7)
@@ -759,10 +759,10 @@ s.ev(up_, "Wobi jumps out of the picture", "whoosh, snow puff")
 # ================================================================== 23  the tree lights up, "From up here..."
 s = Shot(23)
 sh = dict(base("evening", 2), branch=False)
-sh["who"] = {n: (v[0] * 0.92, v[1], v[2] - (18 if n == "moko" else 0), {}, "happy") for n, v in sh["who"].items()}
+sh["who"] = {n: (v[0] * 0.92 + dict(moko=0.3, lolo=-0.25).get(n, 0), v[1], v[2] - (18 if n == "moko" else 0), {}, "happy") for n, v in sh["who"].items()}      # room between her gill and his head (VP 2027-01-02)
 nn = lambda d: [[0, -12 + d], [0.35, -14], [1.2, -30], [s.len, -32]]      # noqa: E731
 shot(23, [(21, 0, 2)], sh, [MOVE(n, head_nod=nn(d), arms_raise=[[0, 12], [0.6 + 0.1 * i, 14], [0.9 + 0.1 * i, 40], [s.len, 34]]) for i, (n, d) in enumerate((("moko", 0), ("lolo", -4), ("tavi", 3)))]
-     + [MOVE("moko", head_turn=[[0, 0], [0.75, 0], [1.0, -48], [1.35, -46], [1.62, 0]]), MOVE("lolo", head_turn=[[0, 0], [0.95, 0], [1.2, 44], [1.45, 42], [1.7, 0]])],
+     + [MOVE("moko", head_turn=[[0, 0], [0.75, 0], [1.0, -48], [1.35, -46], [1.62, 0]]), MOVE("lolo", head_turn=[[0, 0], [0.95, 0], [1.2, 32], [1.45, 30], [1.7, 0]])],
      EVEN(brow_z=dict(moko=-0.16, lolo=-0.16, tavi=-0.16), rings=[UP(s.f(t)) for t in RINGS], rain=[[0.0, 1.2, 46]], **fin()), "낮게 · 나무 아래에서 위로", "아래에서 위로 불이 켜진다", view=[(0, cam(sh, 0.93, tz=-0.9)), (0.15, cam(sh, 0.93, tz=-0.9)), (s.f(RINGS[3]) + 0.25, cam(sh))])
 s.ev(0.05, "sparkles rain down", "two shakes of the bag, off screen")
 for q, t in enumerate(RINGS):
@@ -830,7 +830,7 @@ shot(26, [(23, 0, 3)], sh,
      + [LOOK(n, "wobi", pr - 0.3, ahh + 0.1, head=0.3, body=0) for n in ("tavi", "moko", "lolo")] + [EYES("tavi", 8, -14, ahh + 0.12, ting + 0.10), LOOK("tavi", "camera", ting + 0.14, only="eyes")],
      EVEN(rings=[ring] * 4, brow_z=dict(tavi=-0.04), bag={"swing": [[0, 0, 0]]}, prints=fin()["prints"], lit={"trail": {"all": [[0, 0.8]]}, "petals": {"all": [[0, 1.0]], str(LAST): ON(ting)}}, soft={"moko": [[0, 0.5]], "wobi": [[0, 0.9]], "tavi": [[0, 0.5], [ting + 0.06, 0.5], [ting + 0.16, 0.0]]}, burst=[[round(ting, 3), PETALS[LAST]["x"], PETALS[LAST]["y"], 0.05, 10, 0.9]]),
      "앞 · 워비에서 넷으로 물러난다", "너희랑 같이 해서 더 예쁘다", view=[(0, cam(sh, 0.965)), (0.4, cam(sh, 0.965)), (ahh + 0.25, cam(sh))],
-     faces={"wobi": [(0, "gentle_talk"), (pr - 0.14, "excited_talk"), (s.e(23), "touched"), (ahh, "joy_open"), (s.f(48.5), "happy")], "tavi": [(0, "happy"), (s.w(23, 1) + 0.25, "touched"), (ahh + 0.12, "amazed"), (ting + 0.06, "beam")],
+     faces={"wobi": [(0, "gentle_talk"), (pr - 0.14, "excited_talk"), (s.e(23), "touched"), (ahh, "joy_open"), (s.f(48.5), "happy")], "tavi": [(0, "happy"), (s.w(23, 1) + 0.25, "touched"), (ahh + 0.12, "amazed"), (ting + 0.06, "beam"), (s.f(48.5), "happy")],
             "moko": [(0, "happy"), (pr + 0.25, "bright"), (ahh + 0.02, "joy_open"), (s.f(48.5), "happy")], "lolo": [(0, "happy"), (pr - 0.02, "amazed"), (ahh + 0.04, "happy_open"), (s.f(48.6), "happy")]}, speech={"lift": {"wobi": 0.03}, "nods": 1.6, "mouth": {"wobi": {"shut": 1.0, "open": 1.2}}}, sun_az=-111.4 - 38)
 for d_ in beats[-1]["do"]:
     if d_["do"] == "eyes_open" and d_["who"] != "tavi":      # the others blink once, one after the other; his eyes stay open
@@ -875,7 +875,7 @@ if __name__ == "__main__":
             c_ = [t_[1] + 0.7]                                # the last word does not stand under the long ending
         if c_:
             cw.append(""), ct.append([round(c_[0] - 0.01, 4), nxt])
-    json.dump({"about": "timings.json with empty words: no caption stays over a cut", "words": cw, "times": ct}, open(os.path.join(OUT, "captions.json"), "w"), indent=0)
+    json.dump({"about": "timings.json with empty words: no caption stays over a cut", "words": cw, "times": ct, "low": [[round(t, 3) for t in (CUT[n], END[n])] for n in (5, 22)]}, open(os.path.join(OUT, "captions.json"), "w"), indent=0)
     with open(os.path.join(OUT, "picture_events.tsv"), "w") as fh:
         fh.write("time_s\tshot\tpicture event\tsound it wants\n" + "".join("%.3f\t%d\t%s\t%s\n" % v for v in sorted(EVENTS)))
     print("plan: %d shots, %.2f s" % (len(beats), TM["duration"]), " ".join("%d:%.2f" % (n, END[n] - CUT[n]) for n in NUMS))
