@@ -93,19 +93,22 @@ EXPR.update({       # film 4 (sleepy friends, 2026-12-26): final numbers, nothin
     "sleepy_talk": (11, -42, -10, 0.09, -22, 0.10, 0.0, 0.45, 0.0, 0.15),       # words with the lids still down ("Good morning ...")
     # film 6 (2027-01-02, studio/know-how/faces.md): a line has a FEELING, not only a moving mouth. Each *_talk face has a shut twin for the moment before
     # and after the words and for who listens. Lids: -14 or less = soft, sad corners; the lower lid up = a laugh. One brow higher: sparkly key "one_brow".
-    "excited_talk": (78, -34, 0, 0.13, -7, 0.05, 0.1, 0.9, 0.0, 0.05),                  # eyes wide open, cheeks up, brows high
-    "curious_talk": (64, -54, 0, 0.08, -14, 0.1, 0.0, 0.3, 0.0, 0.25),                  # brows nearly level: one goes up with "one_brow"
-    "amazed_talk": (86, -72, 0, 0.15, -12, 0.05, 0.0, 0.0, 0.1, 0.7),                   # the widest eyes, high brows, a round mouth
-    "amused_talk": (60, -25, 0, 0.05, -5, 0.15, 0.2, 1.2, 0.0, 0.0),                    # a laugh in the eyes: the lower lid comes up, the upper one stays open
-    "gentle_talk": (54, -46, -14, 0.10, -26, 0.2, 0.0, 0.8, 0.0, 0.05),                 # soft lids, inner brow ends up, a smile
-    "shy_talk": (48, -38, -22, 0.05, -38, 0.35, 0.0, 0.7, 0.0, 0.1),                    # caught and bashful: lids and brows fall outward, a small smile
-    "proud_talk": (58, -30, 0, 0.14, -5, 0.1, 0.05, 1.15, 0.0, 0.0),                    # brows high, cheeks up, a big smile
-    "letdown_talk": (40, -54, -28, 0.06, -42, 0.35, 0.0, 0.0, 0.5, 0.15),               # a small, let-down voice: lids and brows fall outward, no smile
-    "curious": (64, -54, 0, 0.08, -14, 1.0, 0.0, 0.6, 0.0, 0.0),                        # the same, listening: shut mouth
-    "amazed": (86, -72, 0, 0.15, -12, 1.0, 0.0, 0.3, 0.0, 0.3),                         # shut mouth, before the words or listening
-    "bright": (76, -34, 0, 0.12, -7, 1.0, 0.0, 1.2, 0.0, 0.0),                          # excited, shut mouth
-    "amused": (60, -25, 0, 0.05, -5, 1.0, 0.0, 1.35, 0.0, 0.0),                         # shut mouth
-    "touched": (60, -38, -14, 0.12, -28, 1.0, 0.0, 1.0, 0.0, 0.0),                      # warm inside: gentle, shut mouth
+    "excited_talk": (84, -30, 0, 0.15, -10, 0.0, 0.5, 1.25, 0.0, 0.0),                  # eyes wide open, cheeks up, brows high
+    "curious_talk": (70, -60, 0, 0.11, -16, 0.1, 0.0, 0.2, 0.0, 0.45),                  # level brows: one goes far up with "one_brow" 1.5 to 2
+    "amazed_talk": (92, -80, 0, 0.17, -14, 0.0, 0.0, 0.0, 0.3, 1.0),                    # the widest eyes, high brows, a round mouth
+    "amused_talk": (62, -25, 0, 0.10, -8, 0.0, 0.7, 1.4, 0.0, 0.0),                     # a laugh in the eyes: the lower lid comes up, the upper one stays open
+    "gentle_talk": (56, -42, -18, 0.14, -34, 0.2, 0.0, 1.0, 0.0, 0.05),                 # soft lids, inner brow ends well up, a smile
+    "shy_talk": (46, -34, -28, 0.08, -46, 0.35, 0.0, 0.9, 0.0, 0.1),                    # caught and bashful: lids and brows fall outward, a smile
+    "proud_talk": (66, -27, 0, 0.15, -8, 0.0, 0.5, 1.4, 0.0, 0.0),                      # brows high, cheeks up, the biggest smile
+    "letdown_talk": (40, -56, -34, 0.10, -52, 0.35, 0.0, 0.0, 0.8, 0.15),               # a small, let-down voice: lids and brows fall far outward, no smile
+    "curious": (70, -60, 0, 0.11, -16, 1.0, 0.0, 0.45, 0.0, 0.0),                       # the same, listening: shut mouth
+    "amazed": (92, -80, 0, 0.17, -14, 1.0, 0.0, 0.25, 0.0, 0.6),                        # shut mouth, before the words or listening
+    "bright": (84, -30, 0, 0.15, -10, 1.0, 0.0, 1.5, 0.0, 0.0),                         # excited, shut mouth
+    "amused": (62, -25, 0, 0.10, -8, 1.0, 0.0, 1.5, 0.0, 0.0),                          # shut mouth
+    "touched": (64, -34, -18, 0.14, -36, 1.0, 0.0, 1.25, 0.0, 0.0),                     # warm inside: gentle, shut mouth, big smile
+    "letdown": (40, -56, -34, 0.10, -52, 1.0, 0.0, 0.0, 0.9, 0.0),                      # shut mouth, corners down
+    "gasp": (92, -80, 0, 0.17, -14, 0.0, 0.0, 0.0, 0.3, 1.0),                           # a listener's "oh!": round open mouth, half a second at most
+    "shy_smile": (46, -34, -28, 0.08, -46, 1.0, 0.0, 1.3, 0.0, 0.0),                    # shy_talk with a shut, wide smile
     # a slow yawn: sleepy, yawn_small, yawn_half, yawn (hold), yawn_half, yawn_small, sleepy; a step every 0.13 s
     "yawn_small": (-22, -18, -2, 0.065, -12, 0.70, 0.27, 0.35, 0.0, 0.105),
     "yawn_half": (-22, -18, -4, 0.08, -13.5, 0.35, 0.585, 0.175, 0.0, 0.23),
