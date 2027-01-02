@@ -42,10 +42,10 @@ The CEO's complaint is answered for most lines: bodies, hands and heads now act,
 
 One still per changed moment, 3 times enlarged, is enough. If each fix shows what is written here, they are GO without coming back to me.
 
-## Free, but better if there is time (never hold the preview for these)
-- **25:** keep Tavi's hands in `shrug` and his head tilted to the end instead of `up`. He is still looking; the wide arms say "ta-daa!". Same sleeve check as in 11. (1 point)
-- **2:** on "Look!" both arms stick straight forward and his brows slope like a question. `bright` brows and one arm pointing at the prints. (1 point)
-- **12:** both arms stand out stiffly after "up?". Let them sink 0.3 s after the word. (1 point)
+## Free, but better if there is time (no points lost; never hold the preview for these)
+- **25:** keep Tavi's hands in `shrug` and his head tilted to the end instead of `up`. He is still looking; the wide arms say "ta-daa!". Same sleeve check as in 11.
+- **2:** on "Look!" both arms stick straight forward and his brows slope like a question. `bright` brows and one arm pointing at the prints.
+- **12:** both arms stand out stiffly after "up?". Let them sink 0.3 s after the word.
 
 ## The two camera proposals
 | Proposal | Decision | Why |
