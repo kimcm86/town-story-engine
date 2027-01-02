@@ -35,7 +35,7 @@ import rainy_tests as T  # noqa: E402
 
 os.makedirs(a.out, exist_ok=True)
 bake = os.path.join(a.out, "bake.json")
-anim.save(T.build().bake(T.FPS), bake)
+anim.save(T.extras(T.build().bake(T.FPS)), bake)
 pick = [f for g, _ in T.stills() for f in ([g, g + 1] if a.twice else [g])]
 cmd = ["nice", "-n", "12", "timeout", "-k", "5", "900", "blender", "-b", "--python", os.path.join(B, "render", "blender_render.py"), "--", bake, os.path.join(a.out, "frames"),
        "--res", a.res, "--samples", a.samples, "--blur", "0", "--dof", "0", "--quality", a.quality, *([] if a.movie else ["--pick", ",".join(map(str, pick))])] + (["--grey", "workbench"] if a.grey else [])

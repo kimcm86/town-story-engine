@@ -238,6 +238,13 @@ def grip(name, who=None):
     return loc, info.get("hold_rot", (-90.0, 0.0, 0.0))
 
 
+# film 7 (render/rainbits.py)
+PROPS.update({n: dict(size=z) for z, ns in {
+    (1.3, 1.8, 0.9): ("leaf_boat", "leaf_boat_strawberry", "leaf_boat_slice", "leaf_boat_banana"), (2.0, 2.0, 0.9): ("leaf_plate_full_xl", "leaf_plate_slice_xl", "leaf_plate_berry_xl"),
+    (0.7, 0.7, 0.8): ("strawberry", "orange_slice", "strawberry_top"), (1.7, 0.6, 0.5): ("banana",), (6.0, 4.4, 0.1): ("picnic_blanket_flat", "picnic_blanket_fly"), (2.3, 1.3, 1.2): ("picnic_blanket_bundle",),
+    (2.0, 2.6, 1.7): ("picnic_basket", "picnic_basket_open", "picnic_basket_empty", "picnic_basket_lid95", "picnic_basket_lid50")}.items() for n in ns})
+
+
 def size(name):
     return PROPS[name]["size"]
 

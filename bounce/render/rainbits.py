@@ -428,7 +428,7 @@ def leaf_boat(k, fruit=None, wake=True):
         _wake(k.root, L, W)
 
 
-def leaf_plate(k, full=True, banana=False, size=1.5):
+def leaf_plate(k, full=True, banana=False, size=1.5, berry=True, slice_=True):
     if banana:
         obj("prop_rp_leaf", leaf_mesh(L=2.1, W=1.25, rim=0.15, thick=0.08, key="plate_long"), k.root)
         obj("prop_rp_banana", banana_mesh(), k.root, (-0.06, 0.0, 0.10))
@@ -436,8 +436,10 @@ def leaf_plate(k, full=True, banana=False, size=1.5):
     obj("prop_rp_leaf", leaf_mesh(L=size * 1.04, W=size, rim=0.13, thick=0.08, tip=0.7, curl=0.05, key="plate%.2f" % size), k.root)
     if full:
         s = size / 1.5
-        strawberry(k.root, (0.27 * s, -0.10 * s, 0.10), yaw=-150.0, lean=40.0, scale=0.95)
-        obj("prop_rp_slice", slice_mesh(), k.root, (-0.30 * s, 0.02, 0.125), (math.radians(-16), math.radians(-14), 0.1), 0.92)
+        if berry:
+            strawberry(k.root, (0.27 * s, -0.10 * s, 0.10), yaw=-150.0, lean=40.0, scale=0.95)
+        if slice_:
+            obj("prop_rp_slice", slice_mesh(), k.root, (-0.30 * s, 0.02, 0.125), (math.radians(-16), math.radians(-14), 0.1), 0.92)
 
 
 PEACH, PEACH_DK, PEACH_ST = [lin(c) for c in ("#ffc4ae", "#f79a85", "#fff4ea")]
@@ -465,6 +467,74 @@ def blanket_flat(k, X=6.0, Y=4.4):
     col = mix(col, PEACH_ST, 0.9 * st)
     v = np.stack([px, py, z], -1).reshape(-1, 3)
     obj("prop_rp_blanket", mesh("rp_blanket", v, grid_faces(nx, ny), [], painted("rp_cloth", rough=0.9, spec=0.05), col.reshape(-1, 3)), k.root)
+
+
+def blanket_bundle(k, a=1.15, b=0.62, c=0.60):
+    """The blanket gathered up in two arms, or dropped on the boards: a soft round bundle 2.3 wide with deep folds that run round it, one darker hem and a
+    corner that hangs out. Its lowest point is at z = 0."""
+    nu, nv = 120, 160
+    u, th = np.meshgrid(np.linspace(0.02, np.pi - 0.02, nu), np.linspace(0, 2 * np.pi, nv, endpoint=False), indexing="ij")
+    x0 = np.cos(u)
+    fold = 0.5 * np.sin(3 * th + 5.2 * x0 + 0.6 * np.sin(2.3 * x0 + th)) + 0.32 * np.sin(5 * th - 7.1 * x0 + 1.3) + 0.18 * np.sin(8 * th + 3.3 * x0)
+    deep = np.sign(fold) * np.abs(fold) ** 0.75
+    r = np.sin(u) ** 0.62 * (1 + 0.115 * deep)
+    x, y, z = a * x0 * (1 + 0.05 * np.sin(3 * th)), b * r * np.cos(th), c * r * np.sin(th)
+    z = np.maximum(z, -0.50) + 0.50
+    way = (th / (2 * np.pi) + 0.22 * x0) % 1.0                                            # the hem winds round the bundle
+    hem = np.exp(-((way - 0.30) / 0.035) ** 2)
+    y, z = y * (1 + 0.05 * hem), z + 0.02 * hem
+    col = mix(mix(np.broadcast_to(PEACH, x.shape + (3,)), PEACH_DK, 0.55 * np.clip(-deep, 0, 1)), PEACH_DK, 0.92 * np.clip(hem * 1.5, 0, 1))
+    B = Bag()
+    B.add(np.stack([x, y, z], -1).reshape(-1, 3), grid_faces(nu, nv, wrap=True), [], col.reshape(-1, 3))
+    n = 24
+    p, q = np.meshgrid(np.linspace(0, 1, n), np.linspace(-1, 1, n), indexing="ij")          # the corner that hangs down in front
+    wd = 0.52 * (1 - p) ** 0.8 + 0.05
+    v = np.stack([0.42 + wd * q + 0.10 * p, 0.60 + 0.10 * np.sin(p * 3.0) + 0.05 * np.sin(q * 5 + p * 3), 0.62 - 0.60 * p + 0.03 * np.cos(q * 4)], -1)
+    edge = np.clip((np.abs(q) * wd - (wd - 0.10)) / 0.02, 0, 1)
+    B.add(v.reshape(-1, 3), grid_faces(n, n), [], mix(np.broadcast_to(PEACH, (n, n, 3)), PEACH_DK, 0.92 * edge).reshape(-1, 3))
+    ob = obj("prop_rp_bundle", B.mesh("rp_bundle", painted("rp_cloth", rough=0.9, spec=0.05)), k.root)
+    m = ob.modifiers.new("thick", "SOLIDIFY")
+    m.thickness, m.offset = 0.035, -1.0
+
+
+def strawberry_top(k):
+    """What is left of a strawberry: the green star with its stem, lying flat like a small star. 0.85 across, a little larger than life so that it reads on a phone."""
+    obj("prop_rp_top", strawberry_mesh()[2], k.root, loc=(0, 0, -0.655 * 1.45 + 0.19), scale=1.45)
+
+
+# ------------------------------------------------------------------ cheeks full of air
+
+CHEEK = {"pado": ((0.98, 0.98, 3.08), 0.66, 0.40)}             # friend: (middle of his right cheek in the model, how wide, how far out)
+
+
+def cheeks(rig, v):
+    """Both cheeks blown up by v (0..1): a shape of the skin, made when it is first needed (film 7, shot 8)."""
+    if not rig:
+        return
+    if "_cheeks" not in rig:
+        rig["_cheeks"] = []
+        who = next((n for n in CHEEK if any(o.name.split(".")[0].endswith(n + "_body") for o in rig["collection"].objects)), None)
+        for o in rig["collection"].objects if who else ():
+            if o.type != "MESH" or not o.data.shape_keys or not o.name.split(".")[0].endswith(("_body", "_mouthcap", "_mouthline")):
+                continue
+            (cx, cy, cz), wide, out = CHEEK[who]
+            n = len(o.data.vertices)
+            co = np.zeros(n * 3)
+            base = o.data.shape_keys.reference_key
+            base.data.foreach_get("co", co)
+            co = co.reshape(-1, 3)
+            d = np.zeros_like(co)
+            for sd in (1, -1):
+                r = np.linalg.norm((co - (sd * cx, cy, cz)) / (1.0, 1.0, 0.85), axis=1) / wide
+                w = np.clip(1 - r * r, 0, 1) ** 2
+                n_ = np.array((sd * 0.80, 0.58, 0.10))
+                d += w[:, None] * n_ / np.linalg.norm(n_) * out
+            d[co[:, 2] < 2.35] *= 0.4
+            kb = o.shape_key_add(name="cheeks", from_mix=False)
+            kb.data.foreach_set("co", (co + d).ravel())
+            rig["_cheeks"].append(kb)
+    for kb in rig["_cheeks"]:
+        kb.value = v
 
 
 # ------------------------------------------------------------------ the picnic basket
@@ -584,43 +654,28 @@ def basket(k, lid=142.0, full=True):
 
 # ------------------------------------------------------------------ the blanket in the air (first second of the film)
 
-def flying(px, py, t, X=6.0, Y=4.4):
-    """Height (and a push in y) of the blanket's points px, py (its own flat places, +y = toward the camera) at t seconds: two friends hold
-    the far corners and have just shaken it up; it stands as a round arch, sinks with air under it and is flat at 0.55."""
-    u, v = px / (X / 2), py / (Y / 2)                        # -1 .. 1; v -1 = the far edge with the hands
-    hands = 2.05 - 1.20 * sm(0.0, 0.26, t)
-    hands = np.where(t > 0.26, 0.85 * (1 - sm(0.26, 0.42, t)), hands)
-    near = 2.35 * (1 - sm(0.02, 0.44, t)) ** 1.15             # the free near edge comes down
-    w = (v + 1) / 2
-    edge = hands * (1 - w) + near * w
-    air = 1.55 * (1 - sm(0.05, 0.55, t)) + 0.10 * np.sin(np.clip((t - 0.2) / 0.35, 0, 1) * np.pi)
-    dome = np.cos(u * np.pi / 2 * 0.94) ** 0.8 * np.sin(np.clip(w * 0.86 + 0.10, 0, 1) * np.pi) ** 0.8
-    rip = 0.13 * (1 - sm(0.20, 0.62, t)) * np.sin(6.0 * w - 13.0 * t + 1.5 * u) * (0.25 + 0.75 * w)
-    side = -0.55 * np.abs(u) ** 2.2 * (1 - sm(0.0, 0.40, t)) * (w ** 0.7)      # the free side edges hang
-    z = np.maximum(edge + air * dome + rip + side, 0.0)
-    pull = 1 - sm(0.0, 0.5, t)
-    return z, px * (1 - 0.13 * pull * (0.3 + 0.7 * w)), py - 0.55 * pull * w
-
-
 def blanket_fly(k, X=6.0, Y=4.4):
-    """The same cloth as picnic_blanket_flat, in motion for the first 0.6 s (rainbits.T0 = the second in the film at which it starts)."""
+    """The same cloth as picnic_blanket_flat, in motion (core/picnic_cloth.py: a calculated cloth). T0 = the second in the film at which it starts."""
+    import picnic_cloth as C
     import sets
     blanket_flat(k, X, Y)
     ob = k.root.children[0]
     me = ob.data
     mod = ob.modifiers.new("thick", "SOLIDIFY")
-    mod.thickness, mod.offset = 0.05, -1.0
+    mod.thickness, mod.offset = 0.032, 0.0
+    nx, ny = 150, 110
     co = np.empty(len(me.vertices) * 3, np.float32)
     me.vertices.foreach_get("co", co)
-    rest = co.reshape(-1, 3).copy()
+    rest = co.reshape(nx, ny, 3)
+    A, B = C._basis(C.N, 241), C._basis(C.M, 177)                         # the flat blanket's points (round corners) on the calculated net
+    iu, iv = (rest[..., 0] / X + 0.5) * 240, (rest[..., 1] / Y + 0.5) * 176
+    i0, j0 = np.clip(iu.astype(int), 0, 239), np.clip(iv.astype(int), 0, 175)
+    fu, fv = (iu - i0)[..., None], (iv - j0)[..., None]
 
     def update(t, fr=None):
-        q = max(0.0, (t or 0.0) - T0[0])
-        z, x, y = flying(rest[:, 0], rest[:, 1], q, X, Y)
-        v = rest.copy()
-        v[:, 0], v[:, 1] = x, y
-        v[:, 2] = np.maximum(rest[:, 2], z + 0.02)
-        me.vertices.foreach_set("co", v.ravel())
+        P = np.einsum("ai,bj,ijk->abk", A, B, C.at(max(0.0, (t or 0.0) - T0[0])), optimize=True)
+        v = (P[i0, j0] * (1 - fu) + P[i0 + 1, j0] * fu) * (1 - fv) + (P[i0, j0 + 1] * (1 - fu) + P[i0 + 1, j0 + 1] * fu) * fv
+        me.vertices.foreach_set("co", v.astype(np.float32).ravel())
         me.update()
     sets.SET_UPDATERS.append(update)
 
@@ -631,10 +686,13 @@ T0 = [0.0]
 BUILDERS = {
     "leaf_boat": lambda k: leaf_boat(k), "leaf_boat_strawberry": lambda k: leaf_boat(k, "strawberry"), "leaf_boat_slice": lambda k: leaf_boat(k, "slice"),
     "leaf_boat_banana": lambda k: leaf_boat(k, "banana"), "leaf_plate": lambda k: leaf_plate(k, False), "leaf_plate_full": lambda k: leaf_plate(k),
-    "leaf_plate_full_big": lambda k: leaf_plate(k, size=1.8), "leaf_plate_full_xl": lambda k: leaf_plate(k, size=2.05), "leaf_plate_banana": lambda k: leaf_plate(k, banana=True), "strawberry": lambda k: strawberry(k.root),
+    "leaf_plate_full_big": lambda k: leaf_plate(k, size=1.8), "leaf_plate_full_xl": lambda k: leaf_plate(k, size=2.05), "leaf_plate_slice_xl": lambda k: leaf_plate(k, size=2.05, berry=False), "leaf_plate_berry_xl": lambda k: leaf_plate(k, size=2.05, slice_=False),      # the friend holds the other
+    "leaf_plate_banana": lambda k: leaf_plate(k, banana=True), "strawberry": lambda k: strawberry(k.root),
     "orange_slice": lambda k: obj("prop_rp_slice", slice_mesh(), k.root), "banana": lambda k: obj("prop_rp_banana", banana_mesh(), k.root),
     "picnic_blanket_flat": blanket_flat, "picnic_blanket_fly": blanket_fly,
-    "picnic_basket_open": lambda k: basket(k), "picnic_basket": lambda k: basket(k, lid=15.0), "picnic_basket_empty": lambda k: basket(k, full=False)}
+    "picnic_basket_open": lambda k: basket(k), "picnic_basket": lambda k: basket(k, lid=15.0), "picnic_basket_empty": lambda k: basket(k, full=False),
+    "picnic_basket_lid95": lambda k: basket(k, lid=95.0), "picnic_basket_lid50": lambda k: basket(k, lid=50.0),      # the lid swings shut in shot 3
+    "picnic_blanket_bundle": blanket_bundle, "strawberry_top": strawberry_top}
 
 
 # ------------------------------------------------------------------ the stream
@@ -1010,10 +1068,11 @@ class RoofDrops:
     """Single drops that let go from the roof's front edge now and then."""
     G = 30.0
 
-    def __init__(self, n=13):
+    def __init__(self, n=8):
         r = np.random.default_rng(12)
         self.n = n
-        self.x = R.ROOF["x0"] + 0.5 + (R.ROOF["x1"] - R.ROOF["x0"] - 1.0) * (np.arange(n) + 0.2 + 0.6 * r.random(n)) / n
+        u = (np.arange(n) + 0.2 + 0.6 * r.random(n)) / n                # only at the two posts: in the middle they seemed to drip on plates and faces
+        self.x = np.where(u < 0.5, R.ROOF["x0"] + 0.15 + 4.0 * u, R.ROOF["x1"] - 0.15 - 4.0 * (1 - u))
         self.every, self.ph = 1.3 + 0.9 * r.random(n), r.random(n) * 2
         B = Bag()
         th = np.linspace(0, 2 * np.pi, 10, endpoint=False)

@@ -20,7 +20,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [p for p in (os.path.dirname(HERE), os.path.join(os.path.dirname(os.path.dirname(HERE)), "core")) if p not in sys.path]
 import rainstream as R  # noqa: E402
 
-STATE = os.environ.get("RP_STATE", "running")
+STATE = ((getattr(sys.modules.get("__main__"), "data", None) or {}).get("rainy") or {}).get("state") or os.environ.get("RP_STATE", "running")      # a shot of the film: moves/rainyplay.py
 DRY = R.DRY
 BARE = [(1.8, 0.4, 2.1), (1.5, -3.3, 3.4)]                    # the basket and the blanket of shot 1: only bare grass
 
@@ -166,8 +166,14 @@ def build(rng, lk):
     on = os.environ.get("RP_RINGS", "1") != "0" and STATE == "running"
     rings, drops = (B.Rings(), B.RoofDrops()) if on else (None, None)
     w1 = 2 * math.pi / m.SWAY_T
+    fly = bpy.data.objects.get("kid_bfly0")                   # the yellow butterfly flew about on the porch like a paper ornament: now over the grass right of it
 
     def update(t, fr=None):
+        if fly:
+            fly.location.x -= 7.5
+            fly.location.y += 9.0
+        for who, v in ((fr or {}).get("rp") or {}).get("cheeks", {}).items():
+            B.cheeks(getattr(sys.modules["__main__"], "rigs", {}).get(who), v)
         if flow:
             flow(t)
         if rings:

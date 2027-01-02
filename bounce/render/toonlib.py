@@ -485,7 +485,7 @@ def _scale_about(ob, c, s):
     ob.scale = tuple(v * s for v in ob.scale)
 
 
-def _grow_rim(ob, c, k, lf=None, NR=96, rows=11):
+def _grow_rim(ob, c, k, lf=None, NR=96, rows=11, reach=0.0):
     """The skin ring round an eye grows with the eye opening, but ALONG the face. (Scaled as a whole about the eye, as
     it was until 2026-12-29, the curved patch came off the face: its outer edge, made to dive under the skin, floated
     over it and showed as a round line beside, above and under every eye, the band inside it stood up as a pouch, and
@@ -517,6 +517,14 @@ def _grow_rim(ob, c, k, lf=None, NR=96, rows=11):
     new = rho * k
     u = (rho[6:] - rho[5]) / (rho[-1] - rho[5])
     new[6:] = k * rho[5] + u * (rho[-1] - k * rho[5])
+    reach = float(os.environ.get("TOON_RIM_REACH", reach))
+    if reach:                                                          # toon.json "rim_reach" (Mellow): the hole cut into his head has a jagged edge; on the nose's side three of its
+        d = (R0[8] - cl) / (np.linalg.norm(R0[8] - cl, axis=1, keepdims=True) + 1e-12)      # notches looked out past the ring as small dark marks. There the ring reaches this
+        q = np.clip((-np.sign(c[0]) * d[:, 0] - 0.35 * d[:, 2] - 0.10) / 0.55, 0, 1)        # share of the way to its old outer edge, softly round the eye
+        q = reach * q * q * (3 - 2 * q)
+        for j, g in ((7, 0.5), (8, 1.0)):
+            new[j] += g * q * (rho[10] - new[j])
+        new[9] = np.maximum(new[9], new[8] + 1e-4)
     P2, N2 = np.zeros_like(P), np.zeros_like(N)
     C2 = None if C is None else C.copy()
     for i in range(NR):
@@ -580,7 +588,7 @@ def _flat_rim(P, R0, N, P2, N2, C2, low=0.006, lip=0.010, foot=1.0):
                 C2[j, :, :3] = C2[8, :, :3]
 
 
-def _grow_eyes(obs, s):
+def _grow_eyes(obs, s, rim_reach=0.0):
     for sd in "LR":
         lf = obs.get("lidframe_" + sd)
         if lf is None:
@@ -601,7 +609,7 @@ def _grow_eyes(obs, s):
             if nm == "rim_" and os.environ.get("TOON_RIM", "") == "off":      # (test: the face without its rings)
                 ob.scale = (0.0, 0.0, 0.0)
                 continue
-            if nm == "rim_" and os.environ.get("TOON_RIM", "") != "rigid" and _grow_rim(ob, c, 1.0 + (s - 1.0) * float(os.environ.get("TOON_RIM_K", 1.0)), lf):
+            if nm == "rim_" and os.environ.get("TOON_RIM", "") != "rigid" and _grow_rim(ob, c, 1.0 + (s - 1.0) * float(os.environ.get("TOON_RIM_K", 1.0)), lf, reach=rim_reach):
                 bd = obs.get("body")              # ... and wears the body's own material (it had a twin of its own, made
                 if bd is not None and bd.material_slots and ob.material_slots and os.environ.get("TOON_RIM", "") != "ownmat":
                     ob.material_slots[0].material = bd.material_slots[0].material      # like the lids': a shade apart)
@@ -702,7 +710,7 @@ def friend(rig, name, avatar, mode, opts):
             obs[ob.name[len(name) + 1:]] = ob
     # ---- shape: bigger head, bigger eyes, thicker brows
     rig["joints"]["Head"].scale = (sp["head"],) * 3
-    _grow_eyes(obs, sp["eye"])       # also at 1.0 (Duru): the ring is laid flat on the face and prepared for the lip
+    _grow_eyes(obs, sp["eye"], sp.get("rim_reach", 0.0))       # also at 1.0 (Duru): the ring is laid flat on the face and prepared for the lip
     _test_hide(obs)
     if os.environ.get("TOON_EYE_SHADOW", "1" if sp.get("eye_shadow", True) else "0") == "0":
         for nm, ob in obs.items():          # "eye_shadow": false (Pado): the eyeball throws no shadow. On his eye mounds

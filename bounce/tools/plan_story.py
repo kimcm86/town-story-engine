@@ -1593,6 +1593,9 @@ def build_beat(plan, i, flow=True):
     if b.get("sparkly"):                             # film 6: shining prints, tree lights, bag, sparkles (moves/sparklyplay.py)
         import sparklyplay
         sparklyplay.stage(b["sparkly"], S, actors, at)
+    if b.get("rainy"):                               # film 7: water, held fruit, the pull, the flying blanket (moves/rainyplay.py)
+        import rainyplay
+        rainyplay.stage(b["rainy"], S, actors, at)
     if b.get("rock"):                                # film 4: Duru as the rock, his cover, drum and riders (moves/rockplay.py)
         rockplay.stage(plan, b, i, S, actors, at, T0)
     # shots

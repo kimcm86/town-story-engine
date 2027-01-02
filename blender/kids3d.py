@@ -106,6 +106,12 @@ EXPR.update({       # film 4 (sleepy friends, 2026-12-26): final numbers, nothin
     "bright": (76, -34, 0, 0.12, -7, 1.0, 0.0, 1.2, 0.0, 0.0),                          # excited, shut mouth
     "amused": (60, -25, 0, 0.05, -5, 1.0, 0.0, 1.35, 0.0, 0.0),                         # shut mouth
     "touched": (60, -38, -14, 0.12, -28, 1.0, 0.0, 1.0, 0.0, 0.0),                      # warm inside: gentle, shut mouth
+    # film 7
+    "feel_with": (60, -56, -12, 0.13, -30, 1.0, 0.0, 0.10, 0.18, 0.0),                  # beside a sad friend: inner brow ends up, a small quiet mouth, eyes open and warm
+    "heave": (64, -36, 0, 0.15, -5, 1.0, 0.0, 0.25, 0.0, 0.0),                          # a playful big effort: eyes wide open, brows up, lips pressed (the cheeks: shape "cheeks")
+    "phew": (64, -50, -2, 0.12, -8, 0.15, 0.0, 0.1, 0.0, 0.55),                         # lets the air out: a small round mouth
+    "idea_open": (88, -70, 0, 0.19, -4, 0.0, 0.25, 0.75, 0.0, 0.25),                    # "aha!": the biggest eyes, brows right up, mouth open in a smile
+    "laugh_open": (64, -26, 0, 0.11, -6, 0.0, 0.55, 1.2, 0.0, 0.0),                     # a small laugh with open eyes, cheeks up
     # a slow yawn: sleepy, yawn_small, yawn_half, yawn (hold), yawn_half, yawn_small, sleepy; a step every 0.13 s
     "yawn_small": (-22, -18, -2, 0.065, -12, 0.70, 0.27, 0.35, 0.0, 0.105),
     "yawn_half": (-22, -18, -4, 0.08, -13.5, 0.35, 0.585, 0.175, 0.0, 0.23),
