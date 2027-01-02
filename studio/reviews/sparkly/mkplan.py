@@ -875,7 +875,7 @@ if __name__ == "__main__":
             c_ = [t_[1] + 0.7]                                # the last word does not stand under the long ending
         if c_:
             cw.append(""), ct.append([round(c_[0] - 0.01, 4), nxt])
-    json.dump({"about": "timings.json with empty words: no caption stays over a cut", "words": cw, "times": ct, "low": [[round(t, 3) for t in (CUT[n], END[n])] for n in (5, 22)]}, open(os.path.join(OUT, "captions.json"), "w"), indent=0)
+    json.dump({"about": "timings.json with empty words: no caption stays over a cut", "words": cw, "times": ct, "low": [[round(t, 3) for t in (CUT[n] - (0.5 if n == 5 else 0), END[n])] for n in (5, 22)]}, open(os.path.join(OUT, "captions.json"), "w"), indent=0)
     with open(os.path.join(OUT, "picture_events.tsv"), "w") as fh:
         fh.write("time_s\tshot\tpicture event\tsound it wants\n" + "".join("%.3f\t%d\t%s\t%s\n" % v for v in sorted(EVENTS)))
     print("plan: %d shots, %.2f s" % (len(beats), TM["duration"]), " ".join("%d:%.2f" % (n, END[n] - CUT[n]) for n in NUMS))
