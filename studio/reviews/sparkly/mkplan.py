@@ -218,6 +218,8 @@ def shot(n, words, sh, do, spark, ko, why, view=None, faces=None, free=(), **kw)
          "sparkly": spark}
     if spark.get("evening"):
         b["look"] = L.EVE
+    if n in (4, 7, 20, 23):                                  # feet, a far walk, backs: her brows are not seen, the drawn pictures stay
+        b["brow_gain"] = {}
     b.update(kw)
     beats.append(b)
     LAYOUT[n] = sh
@@ -225,6 +227,7 @@ def shot(n, words, sh, do, spark, ko, why, view=None, faces=None, free=(), **kw)
     SETTLE.clear()
 
 
+UP_ = lambda who, v=0.03: {"lift": {who: v}}                 # noqa: E731   his brows lift a little on every stressed word (core/lipsync.py)
 SOFT = lambda *who, **k: {"soft": dict({n: [[0, 1.0]] for n in who}, **k)}      # noqa: E731   brows up, inner ends highest (vice-president: nobody looks stern or sly)
 RG = lambda *v: [[[0, q]] for q in v]                          # noqa: E731
 HOLE = 0.135                                                 # the bag's hole where the story needs to see it
@@ -266,7 +269,6 @@ def spread(ps, out):
 
 
 PETALS = spread(PETALS, LEAVE_OUT)
-CUR = {"brows": [[0, 1]]}
 DAY = lambda lit=1.0, **k: dict({"prints": {"trail": TR}, "lit": {"trail": {"all": [[0, lit]]}}}, **k)      # noqa: E731
 WOOD = dict(sun_az=178.0)                                      # looking back along the trail: the sun stands behind the camera
 base = lambda g, i: dict(L.SHOTS[g][i])                        # noqa: E731
@@ -291,8 +293,8 @@ shot(1, [(2, 0, 2)], sh,
            head_nod=[[0, 3], [up, 3], [s.w(2, 0) + 0.15, 0], [s.w(2, 1), 6], [s.w(2, 1) + 0.22, 1], [s.w(2, 2), 5], [s.w(2, 2) + 0.25, 1], [s.len, 2]]),
       LOOK("tavi", (TR[7]["x"], TR[7]["y"], 0.0), 0, 2.72, only="eyes")],
      {"prints": {"trail": PR1}, "lit": {"trail": {str(q): ON(b) for q, b in enumerate(BELLS)}}, "no_spots": True,
-      "burst": [[b, p["x"], p["y"], 0.05, 12, 0.8] for b, p in zip(BELLS, PR1)], **SOFT("tavi")},
-     "낮게, 발자국 길을 되돌아본다 · 가만히", "빈 눈밭. 종이 울릴 때마다 발자국이 하나씩 켜지고, 타비가 쏙", faces={"tavi": [(0, "happy"), (s.w(2), "talk"), (s.e(2), "happy_open")]}, free=("tavi",), **WOOD)
+      "burst": [[b, p["x"], p["y"], 0.05, 12, 0.8] for b, p in zip(BELLS, PR1)], "soft": {"tavi": [[0, 0.45]]}},
+     "낮게, 발자국 길을 되돌아본다 · 가만히", "빈 눈밭. 종이 울릴 때마다 발자국이 하나씩 켜지고, 타비가 쏙", faces={"tavi": [(0, "amazed"), (s.w(2) - 0.08, "amazed_talk"), (s.w(2, 1) - 0.16, "excited_talk"), (s.e(2) + 0.02, "bright")]}, speech=UP_("tavi"), free=("tavi",), **WOOD)
 for q, b in enumerate(BELLS):
     s.ev(b, "print %d lights, glitter" % (q + 1), "opening bell %d (main)" % (q + 1))
 s.ev(up, "Tavi's face pops in", "quick breath, small snow puff")
@@ -308,7 +310,8 @@ shot(2, [(3, 0, 2)], sh,
       dict(WALK("moko", sh, (-3.3, -3.9), 0.0, through=True, pace=1.25), **{"from": "moving"}), dict(WALK("lolo", sh, (3.6, -7.4), 0.0, through=True, pace=0.9), **{"from": "moving"}),
       MOVE("lolo", head_nod=[[0, -20], [1.3, -24], [s.w(3, 2), -8], [s.w(3, 2) + 0.2, 0]], head_turn=[[0, -10], [1.0, 12], [1.6, 0]])],
      DAY(branch_side=-1), "가슴 높이 · 넓게 · 천천히 다가간다", "눈 숲이 보인다. 모코는 쿵쿵, 로로는 나무 꼭대기를 보며 온다",
-     view=[(0, cam(sh)), (s.len, cam(sh, 0.94))], faces={"tavi": [(0, "talk"), (s.e(3), "joy_open")], "moko": [(0, "happy")]})
+     view=[(0, cam(sh)), (s.len, cam(sh, 0.94))], faces={"tavi": [(0, "excited_talk"), (s.e(3), "joy_open")],
+     "moko": [(0, "happy"), (0.35, "bright"), (s.w(3, 2) + 0.24, "curious")], "lolo": [(0, "happy"), (s.w(3, 1) + 0.35, "curious")]}, speech=UP_("tavi"))
 s.ev(0.1, "Moko's steps, nearer and nearer", "heavy crunch for each step; Lolo light and slow")
 
 # ================================================================== 3  "Me? Haha!"
@@ -324,9 +327,10 @@ shot(3, [(4, 0, 1)], sh,
            rarm_swing=[[0, 0], [me - 0.1, 0], [me + 0.12, 50], [me + 0.55, 50], [me + 0.8, 8]], rarm_elbow=[[0, 15], [me - 0.1, 15], [me + 0.12, 100], [me + 0.55, 100], [me + 0.8, 18]], rarm_twist=[[0, 0], [me - 0.1, 0], [me + 0.12, 34], [me + 0.55, 34], [me + 0.8, 0]],
            torso_pitch=[[0, 2], [land, 4], [land + 0.15, 9], [me + 0.30, -2], [ha - 0.2, 5], [ha + 0.1, -6], [s.len, -3]], torso_roll=[[0, 0], [ha, 0], [ha + 0.1, 2], [ha + 0.22, -2], [s.len, 0]]),
       EYES("moko", 13, -7, land, me), LOOK("moko", "tavi", me, ha - 0.35, head=0.25, body=0), EYES("moko", 13, -7, ha - 0.35, ha - 0.02),
-      MOVE("tavi", head_nod=[[0, 6], [land + 0.1, 14], [me, 10], [me + 0.25, 2], [s.len, 6]], head_turn=[[0, -8], [me, -8], [me + 0.2, -14]]), LOOK("tavi", (P9["x"], P9["y"], 1.5), 0, me, only="eyes"), LOOK("tavi", "moko", me + 0.05, only="eyes")],
-     DAY(burst=[], soft={"moko": [[0, 1.5]], "tavi": [[0, 1.3]]}), "앞 · 가슴 높이 · 가만히", "내 건가? 모코가 쿵 서서 자기를 가리키고, 웃는다",
-     faces={"moko": [(0, "happy"), (land + 0.1, "wide"), (me, "talk"), (ha - 0.05, "joy_open")], "tavi": [(0, "happy")]}, speech={"mouth": {"moko": {"shut": 0.9, "open": 0.8}}}, **WOOD)
+      MOVE("tavi", head_nod=[[0, 6], [land + 0.1, 14], [me, 10], [me + 0.25, 2], [s.len, 6]], head_turn=[[0, -8], [me, -8], [me + 0.2, -14]]), LOOK("tavi", (P9["x"], P9["y"], 1.5), 0, me, only="eyes"), LOOK("tavi", "moko", me + 0.05, only="eyes"),
+      MOVE("moko", head_tilt=[[0, 0], [me - 0.1, 0], [me + 0.2, 9], [ha - 0.35, 8], [ha - 0.1, 0]]), MOVE("tavi", head_tilt=[[0, 0], [me + 0.3, 0], [me + 0.6, -6], [ha + 0.2, -6], [ha + 0.45, 0]])],
+     DAY(burst=[], soft={"moko": [[0, 1.0]], "tavi": [[0, 2.3], [me, 2.3], [me + 0.4, 1.2]]}, one_brow={"moko": [[0, 0], [land + 0.1, 0], [land + 0.3, 1], [ha - 0.3, 1], [ha - 0.1, 0]], "tavi": [[0, 0], [me + 0.3, 0], [me + 0.5, -1], [ha + 0.2, -1], [ha + 0.4, 0]]}), "앞 · 가슴 높이 · 가만히", "내 건가? 모코가 쿵 서서 자기를 가리키고, 웃는다",
+     faces={"moko": [(0, "happy"), (land + 0.1, "curious"), (me - 0.14, "curious_talk"), (ha - 0.34, "amused"), (ha - 0.05, "amused_talk"), (s.e(4, 1) + 0.12, "joy_open")], "tavi": [(0, "happy"), (me + 0.3, "curious"), (ha + 0.22, "amused")]}, speech={"lift": {"moko": 0.03}, "mouth": {"moko": {"shut": 0.9, "open": 0.8}}}, **WOOD)
 s.ev(land, "Moko stops with a stomp", "big stomp into snow (main)")
 
 # ================================================================== 4  "Too big!"  "Mine has no"   feet only
@@ -361,7 +365,7 @@ sh = on((pl[0], pl[1]), 113.6 - 16, 8, 11.6, 0.88, 0.0, dict(lolo=(0.0, 0.0, 14,
 shot(5, [(5, 3, 3)], sh,
      [MOVE("lolo", head_nod=[[0, 20], [0.10, 20], [s.w(5, 3) + 0.16, 0], [s.len, -3]], head_tilt=[[0, 4], [s.w(5, 3), 4], [s.len, -5]], arms_raise=[[0, 14], [0.2, 14], [s.len, 26]]),
       LOOK("lolo", "camera", 0.16)],
-     DAY(dent=[[0, "dent"]], clean_eyes=0.014), "앞 · 로로 얼굴 · 가만히", "자기 발을 처음 본 듯 놀라워한다", faces={"lolo": [(0, "wide"), (s.w(5, 3), "talk"), (s.e(5) + 0.02, "happy")]}, **WOOD)
+     DAY(dent=[[0, "dent"]], clean_eyes=0.014), "앞 · 로로 얼굴 · 가만히", "자기 발을 처음 본 듯 놀라워한다", faces={"lolo": [(0, "amazed"), (s.w(5, 3) - 0.1, "amazed_talk"), (s.e(5) + 0.02, "amazed")]}, speech=UP_("lolo"), **WOOD)
 
 # ================================================================== 6  "Three toes... who is it?"
 s = Shot(6)
@@ -374,8 +378,8 @@ shot(6, [(6, 0, 4)], sh,
            rarm_swing=[[0, 8], [who_ - 0.1, 8], [who_ + 0.2, 30]], rarm_elbow=[[0, 14], [who_ - 0.1, 14], [who_ + 0.2, 60]]),
       LOOK("tavi", (TR[11]["x"], TR[11]["y"], 0.0), 0, who_ - 0.05, only="eyes"), EYES("tavi", 6, 4, who_),
       MOVE("moko", head_nod=[[0, 9], [who_ - 0.1, 9], [who_ + 0.2, 1]], head_turn=[[0, 4], [who_ + 0.02, 4], [who_ + 0.3, 24]]), MOVE("lolo", head_nod=[[0, 9], [who_, 8], [who_ + 0.3, 1]], head_turn=[[0, -4], [who_ + 0.12, -4], [who_ + 0.4, -24]])],
-     DAY(**CUR), "조금 위에서 · 발자국이 크게 앞에 · 아주 천천히 다가간다", "발가락이 세 개. 누구 걸까?", view=[(0, cam(sh)), (s.len, cam(sh, 0.965))],
-     faces={"tavi": [(0, "happy"), (s.w(6, 0), "talk"), (s.e(6), "happy")], "moko": [(0, "wide"), (who_ + 0.2, "happy")], "lolo": [(0, "happy")]}, **WOOD)
+     DAY(soft={"tavi": [[0, 1.8], [who_ - 0.1, 1.8], [who_ + 0.1, 0.5]]}, one_brow={"tavi": [[0, 0.8], [who_ - 0.2, 0.8], [who_ + 0.02, 1.4]], "moko": [[0, 0], [s.w(6, 1) + 0.25, 0], [s.w(6, 1) + 0.45, 1]], "lolo": [[0, 0], [who_ + 0.35, 0], [who_ + 0.5, -1]]}), "조금 위에서 · 발자국이 크게 앞에 · 아주 천천히 다가간다", "발가락이 세 개. 누구 걸까?", view=[(0, cam(sh)), (s.len, cam(sh, 0.965))],
+     faces={"tavi": [(0, "curious_talk"), (s.e(6), "curious")], "moko": [(0, "happy"), (s.w(6, 1) + 0.25, "curious")], "lolo": [(0, "happy"), (who_ + 0.34, "curious")]}, speech=UP_("tavi"), **WOOD)
 
 # ================================================================== 7  the walk
 s = Shot(7)
@@ -407,8 +411,8 @@ shot(8, [(7, 0, 2)], sh8,
            torso_pitch=[[0, 0], [fo - 0.14, -5], [fo + 0.06, 12], [s.len, 10]], head_nod=[[0, -2], [fo + 0.05, 0], [s.w(7, 2) + 0.1, 0], [s.w(7, 2) + 0.38, -12], [s.len, -12]],
            root_squash=[[0, 0.03], [fo - 0.12, 0.05], [fo + 0.04, -0.05], [fo + 0.2, 0]]),
       LOOK("tavi", (OP["x"], OP["y"], 0.0), 0.1, s.w(7, 2) + 0.1, only="eyes"), LOOK("tavi", "camera", s.w(7, 2) + 0.15)],
-     DAY8(burst=[[round(fo + 0.05, 3), OP["x"], OP["y"], 0.05, 9, 0.9]]), "위에서 33도 · 가만히", "찾았다! 그런데 발가락이 없다: 자기 발자국이다",
-     faces={"tavi": [(0, "talk"), (s.e(7), "joy_open")]})
+     DAY8(soft={"tavi": [[0, 0.2], [fo - 0.1, 0.2], [fo + 0.05, 1.1], [s.w(7, 2) + 0.1, 1.1], [s.w(7, 2) + 0.35, 0.3]]}, burst=[[round(fo + 0.05, 3), OP["x"], OP["y"], 0.05, 9, 0.9]]), "위에서 33도 · 가만히", "찾았다! 그런데 발가락이 없다: 자기 발자국이다",
+     faces={"tavi": [(0, "excited_talk"), (fo + 0.1, "proud_talk"), (s.e(7), "joy_open")]}, speech=UP_("tavi"))
 s.ev(fo, "he points at his own print, glitter", "small proud ting")
 
 # ================================================================== 9  "Tavi... that's your foot."
@@ -420,8 +424,8 @@ shot(9, [(8, 0, 3)], sh,
      [MOVE("moko", head_nod=[[0, 6], [s.w(8, 0) + 0.3, 0], [s.w(8, 1), 5], [yo, 6], [yo + 0.15, 0], [s.w(8, 3) + 0.1, 4], [s.len, 0]], head_tilt=[[0, 0], [s.w(8, 1), 0], [yo, -4], [s.len, -3]], torso_pitch=[[0, 2], [s.w(8, 0), 2], [s.w(8, 1), 9], [s.len, 7]],
            rarm_swing=[[0, 4], [s.w(8, 1), 4], [yo + 0.04, 34], [s.len, 28]], rarm_elbow=[[0, 16], [s.w(8, 1), 16], [yo + 0.04, 30]]),
       EYES("moko", -14, -6, 0, s.w(8, 0)), EYES("moko", -18, 2, s.w(8, 0), s.w(8, 1)), EYES("moko", -14, -6, s.w(8, 1), yo), EYES("moko", -18, 2, yo + 0.03),
-      MOVE("lolo", head_nod=[[0, 2], [s.w(8, 3) - 0.05, 2], [s.w(8, 3) + 0.15, 17], [s.w(8, 3) + 0.42, 0]], head_turn=[[0, 4], [s.len, 6]]), EYES("lolo", 8, -4)],
-     DAY8(branch_side=-1, **SOFT(moko=[[0, 1.6]])), "앞 · 모코와 로로 · 가만히", "비밀처럼 살짝 알려 준다", faces={"moko": [(0, "happy"), (s.w(8, 0), "talk"), (s.e(8), "happy_open")], "lolo": [(0, "happy")]}, speech={"mouth": {"moko": {"shut": 0.9, "open": 0.8}}})
+      MOVE("lolo", head_nod=[[0, 2], [s.w(8, 3) - 0.05, 2], [s.w(8, 3) + 0.15, 17], [s.w(8, 3) + 0.42, 0]], head_turn=[[0, 4], [s.len, 6]]), EYES("lolo", 8, -4), MOVE("lolo", head_tilt=[[0, 0], [yo + 0.35, 0], [yo + 0.65, 7], [s.len, 6]])],
+     DAY8(branch_side=-1, soft={"moko": [[0, 0.5]]}), "앞 · 모코와 로로 · 가만히", "비밀처럼 살짝 알려 준다", faces={"moko": [(0, "touched"), (s.w(8, 0) - 0.1, "gentle_talk"), (s.e(8), "kind")], "lolo": [(0, "happy"), (s.w(8, 1) - 0.1, "curious"), (yo + 0.35, "kind")]}, speech={"lift": {"moko": 0.02}, "mouth": {"moko": {"shut": 0.9, "open": 0.8}}})
 
 # ================================================================== 10  "Oh. This way!"
 s = Shot(10)
@@ -435,7 +439,7 @@ shot(10, [(9, 0, 2)], sh,
            larm_raise=[[0, 0], [th - 0.08, 0], [th + 0.12, 74], [go + 0.05, 70], [go + 0.3, 0]]),
       LOOK("tavi", "camera", oh + 0.25, th - 0.04),
       {"who": "tavi", "do": "walk", "to": [round(TO[0], 3), round(TO[1], 3)], "at": round(go, 3), "pace": 1.5, "through": True}],
-     DAY8(burst=[[round(oh - 0.1, 3), *L.place(sh, -0.9, -0.3), 0.9, 8, 0.5]]), "앞 · 타비 · 가만히", "머쓱하게 웃고는 바로 씩씩하게 간다", faces={"tavi": [(0, "wide"), (oh, "talk"), (oh + 0.33, "joy_open"), (th, "talk"), (s.e(9), "joy_open")]})
+     DAY8(burst=[[round(oh - 0.1, 3), *L.place(sh, -0.9, -0.3), 0.9, 8, 0.5]]), "앞 · 타비 · 가만히", "머쓱하게 웃고는 바로 씩씩하게 간다", faces={"tavi": [(0, "amazed"), (oh - 0.04, "shy_talk"), (oh + 0.33, "amused"), (th - 0.12, "excited_talk"), (s.e(9), "joy_open")]}, speech=UP_("tavi"))
 s.ev(oh - 0.1, "sparkles fall off his sole", "tiny tings")
 s.ev(go, "he marches off, friends laugh off screen", "crunch steps")
 
@@ -456,8 +460,8 @@ shot(11, [(10, 0, 3)], sh,
         MOVE("moko", torso_pitch=[[0, 2], [arr["moko"], 2], [arr["moko"] + 0.1, 9], [arr["moko"] + 0.3, 2], [wh, 9]], head_nod=[[0, 0], [arr["moko"], -4], [arr["moko"] + 0.2, 3], [wh + 0.2, 2]], head_turn=[[0, 0], [wh, 14], [wh + 0.5, -8], [s.len, 12]], head_tilt=[[0, 0], [arr["moko"], 0], [arr["moko"] + 0.25, -8]]),
         MOVE("lolo", torso_pitch=[[0, 0], [arr["lolo"], 0], [wh, 7]], head_nod=[[0, -4], [arr["lolo"], 0], [wh, 9], [s.len, 7]], head_turn=[[0, 0], [wh, -12], [wh + 0.6, 2]]),
         LOOK("tavi", (*LT, 0.0), 0.2, wh, only="eyes"), EYES("tavi", -14, -10, wh + 0.1, go), EYES("tavi", 14, -8, go + 0.08)],
-     DAY(**SOFT("moko", tavi=[[0, 1.0]])), "나무 쪽에서 되돌아본다 · 가만히", "발자국이 뚝 끝났다", view=[(0, cam(sh))],
-     faces={"tavi": [(0, "happy"), (arr["tavi"] + 0.05, "puffed"), (wh, "puffed_talk"), (s.e(10), "puffed")], "moko": [(0, "happy"), (s.f(19.93), "talk"), (s.f(20.35), "wide")], "lolo": [(0, "happy")]}, free=(), **WOOD)
+     DAY(soft={"moko": [[0, 0.5]], "tavi": [[0, 0.6]]}, one_brow={"tavi": [[0, 0], [wh - 0.15, 0], [wh + 0.05, 1]], "moko": [[0, 0], [s.f(19.90), 0], [s.f(20.08), -1]], "lolo": [[0, 0], [wh + 0.3, 0], [wh + 0.5, 1]]}), "나무 쪽에서 되돌아본다 · 가만히", "발자국이 뚝 끝났다", view=[(0, cam(sh))],
+     faces={"tavi": [(0, "happy"), (arr["tavi"] + 0.05, "puffed"), (wh - 0.1, "curious_talk"), (s.e(10), "puffed")], "moko": [(0, "happy"), (s.f(19.93), "curious_talk"), (s.f(20.35), "curious"), (s.w(10, 3) + 0.22, "amazed")], "lolo": [(0, "happy"), (wh + 0.3, "curious")]}, speech=UP_("tavi"), free=(), **WOOD)
 s.ev(arr["tavi"], "Tavi stops, heaps of snow pushed", "marching steps that stop all at once")
 
 # ================================================================== 12  "Maybe... up?"
@@ -470,8 +474,8 @@ NZ = (lx - 1.55 * math.sin(ya), ly + 1.55 * math.cos(ya))
 shot(12, [(11, 0, 1)], sh,
      [MOVE("lolo", head_nod=[[0, 10], [hit - 0.02, 8], [hit + 0.05, 2], [s.w(11, 0), 2], [s.w(11, 0) + 0.25, 7], [upw - 0.35, 4], [upw + 0.16, -24], [s.len, -27]], head_tilt=[[0, 0], [s.w(11, 0), 0], [s.w(11, 0) + 0.3, 6], [upw, 4], [s.len, 0]], root_squash=[[0, 0], [hit, 0], [hit + 0.05, -0.03], [hit + 0.3, 0]]),
       EYES("lolo", 0, -12, 0, hit), EYES("lolo", 0, -6, hit, s.w(11, 0) + 0.3), EYES("lolo", 0, 20, s.w(11, 0) + 0.45)],
-     DAY(clean_eyes=0.014, star=[{"from": 0, "until": 9, "at": [NZ[0], NZ[1], 8.4], "land": hit}]),
-     "앞 · 로로 · 가만히", "반짝이가 코에 톡. 로로만 위를 본다", faces={"lolo": [(0, "happy"), (hit, "wide"), (s.w(11, 0), "talk"), (s.e(11), "wide")]}, **WOOD)
+     DAY(clean_eyes=0.014, one_brow={"lolo": [[0, 0], [s.w(11, 0) - 0.15, 0], [s.w(11, 0) + 0.1, 1.5], [upw - 0.25, 1.5], [upw - 0.05, 0]]}, star=[{"from": 0, "until": 9, "at": [NZ[0], NZ[1], 8.4], "land": hit}]),
+     "앞 · 로로 · 가만히", "반짝이가 코에 톡. 로로만 위를 본다", faces={"lolo": [(0, "happy"), (hit, "amazed"), (s.w(11, 0) - 0.18, "curious_talk"), (upw - 0.16, "amazed_talk"), (s.e(11), "amazed")]}, brow_gain={"lolo": [0.3, 1.4]}, **WOOD)
 s.ev(hit, "one sparkle lands on Lolo's nose", "tiny ting")
 
 # ================================================================== 13  "Oh dear! Don't look!"
@@ -514,7 +518,7 @@ shot(13, [(12, 0, 3)], sh,
            arms_swing=[[0, 0], [ow + 0.05, 4], [ow + 0.3, 40], [dn - 0.14, 44], [dn + 0.08, 0], [s.len, 0]], arms_elbow=[[0, 0], [ow + 0.05, 10], [ow + 0.3, 70], [dn - 0.14, 76], [dn + 0.08, 0]])],
      DAY(branch_side=-1, rings=RG(1, 0, 0, 0), hide_tail=True, sole_gold=True, leaves={"balls": LEAF, "up": [round(v_, 4) for v_ in fu], "light": LIGHT13, "until": round(FC - 0.02, 3)}, bag={"turn": [[0, 180]], "swing": [[0, 0, 0], [ow, 0, 0], [ow + 0.2, 14, -4], [ow + 0.6, -6, 2], [dn + 0.2, 8, -3], [s.len, 0, 0]]}, fall=[{"keys": [[dn + 0.1, *L.place(sh, 1.2, 1.2), 10.6, 0.07], [dn + 0.9, *L.place(sh, 1.3, 1.3), 5.0, 0.07]]}]),
      "아래에서 위로 · 발에서 얼굴로", "주황 발, 발가락 세 개! 워비다. 나무를 가리려고 날개를 쫙", view=[(0, feetcam), (FC - 0.021, feetcam), (FC, dict(cam(sh), roll=0))],
-     faces={"wobi": [(0, "happy"), (ow - 0.05, "wide"), (ow, "talk"), (s.e(12, 1), "wide"), (dn, "talk"), (s.e(12), "happy_open")]}, free=("wobi",), **{"sun_az": -35.0 - 38})
+     faces={"wobi": [(0, "happy"), (ow - 0.05, "worried_talk"), (s.e(12, 1), "amazed"), (dn - 0.12, "shy_talk"), (s.e(12) - 0.02, "touched")]}, speech=UP_("wobi", 0.02), brow_gain={"wobi": [0.45, 1.2]}, free=("wobi",), **{"sun_az": -35.0 - 38})
 s.ev(0.15, "a toe wiggles", "-")
 s.ev(dn + 0.08, "wings out before the tree, the branch nods, sparkles fall", "rustle of snow and feathers")
 
@@ -548,8 +552,8 @@ shot(14, [(13, 0, 2), (14, 0, 0)], sh,
            root_squash=[[0, 0.05], [0.12, -0.04], [0.3, 0.02], [0.5, 0]]),
       MOVE("lolo", head_nod=look, head_turn=turn, arms_raise=[[0, 10], [0.4, 30]]), MOVE("moko", head_nod=[[t + 0.06 if t else 0, v] for t, v in look], head_turn=turn, arms_raise=[[0, 10], [0.5, 10], [0.75, 60], [s.len, 50]])]
      + [LOOK(n, "wobi", 0, head=0, body=0) for n in ("tavi", "lolo", "moko")],
-     DAY(branch_side=-1, rings=RG(1, 0, 0, 0), star=[{"from": 0, "until": 9, "size": 1.8}], **SOFT("moko", "tavi"), bag={"swing": [[round(q / 24, 4), *[round(v, 2) for v in SW[min(len(SW) - 1, q * 10)]]] for q in range(int(s.len * 24) + 2)]}, burst=[]),
-     "옆에서 · 나무 전체 · 가만히", "워비가 부드럽게 한 번 내려온다", faces={"tavi": [(0, "talk"), (s.e(13), "joy_open")], "moko": [(0, "happy"), (0.7, "happy_open")], "lolo": [(0, "happy")], "wobi": [(0, "wide"), (0.5, "happy")]}, free=("wobi",))
+     DAY(branch_side=-1, rings=RG(1, 0, 0, 0), star=[{"from": 0, "until": 9, "size": 1.8}], soft={"moko": [[0, 0.5]], "tavi": [[0, 0.5]]}, bag={"swing": [[round(q / 24, 4), *[round(v, 2) for v in SW[min(len(SW) - 1, q * 10)]]] for q in range(int(s.len * 24) + 2)]}, burst=[]),
+     "옆에서 · 나무 전체 · 가만히", "워비가 부드럽게 한 번 내려온다", faces={"tavi": [(0, "amazed_talk"), (s.w(13, 1) - 0.05, "excited_talk"), (s.e(13), "joy_open")], "moko": [(0, "happy"), (0.28, "amazed"), (0.8, "bright"), (s.w(14) - 0.1, "excited_talk")], "lolo": [(0, "curious"), (0.62, "amazed"), (1.2, "bright")], "wobi": [(0, "amazed"), (0.42, "touched"), (1.1, "bright")]}, speech=UP_("tavi"), free=("wobi",))
 beats[-1]["do"].append({"who": "wobi", "do": "puff", "at": round(G1, 3), "until": round(G1 + 0.6, 3), "pos": [round(end14[0], 3), round(end14[1], 3), 0.1], "n": 9, "spread": 2.0, "size": 0.7, "dur": 0.6})
 s.ev(G0, "wings open, he leaves the branch", "one soft glide")
 s.ev(G1, "Wobi's feet touch the snow", "puff of snow (main)")
@@ -572,10 +576,10 @@ shot(15, [(14, 1, 4)], sh,
       MOVE("wobi", head_nod=[[0, 2], [0.25, 4], [0.55, 16], [hole + 0.3, 18], [hole + 0.55, 24], [s.len, 22]], head_turn=[[0, -24], [0.25, -20], [0.55, 10], [s.len, 10]], torso_pitch=[[0, 0], [0.5, 4]], rarm_raise=[[0, 40], [0.4, 62], [s.len, 66]], larm_raise=[[0, 12], [0.6, 30]],
            rleg_swing=[[0, 0], [up15, 0], [up15 + 0.22, -26], [s.len, -24]], rleg_knee=[[0, 0], [up15, 0], [up15 + 0.22, 48], [s.len, 46]]),
       EYES("wobi", 8, -14, 0.5)],
-     dict(DAY(no_spots=True, bag={"swing": [[0, 5, 2], [0.25, -2, -1], [0.5, 0, 0]], "lift": [[0, 0.42]]}, hole_r=HOLE, flow={"at": [*FT, 0.16], "keys": [[-0.4, 9]]}, rings=RG(1, 0, 0, 0), **SOFT("moko", wobi=[[0, 1.9]]),
+     dict(DAY(no_spots=True, bag={"swing": [[0, 5, 2], [0.25, -2, -1], [0.5, 0, 0]], "lift": [[0, 0.42]]}, hole_r=HOLE, flow={"at": [*FT, 0.16], "keys": [[-0.4, 9]]}, rings=RG(1, 0, 0, 0), soft={"moko": [[0, 0.5]], "wobi": [[0, 1.5], [hole + 0.25, 1.5], [hole + 0.4, 1.2]]}, one_brow={"wobi": [[0, 0], [0.42, 0], [0.6, 1], [hole + 0.25, 1], [hole + 0.4, 0]]},
               glitter=[{"at": [round(v, 3) for v in FT], "r": [1.0, 0.72], "in": 0.55, "az": 12, "n": 60, "keys": [[0, 0.1], [0.5, 0.45], [s.len, 1.0]]}]),
           prints={"trail": TR, "own": [dict(FP, new=True)]}, lit={"trail": {"all": [[0, 1.0]]}, "own": {"all": [[0, -1], [round(up15 - 0.06, 3), -1], [round(up15 - 0.059, 3), 0.9], [round(up15 + 0.1, 3), 1.0]]}}), "앞 · 천천히 가방 쪽으로", "가방 구멍에서 반짝이가 줄줄, 워비 발 밑 발자국이 빛난다",
-     view=[(0, cam(sh)), (s.len, cam(sh, 0.97))], faces={"moko": [(0, "talk"), (s.e(14), "happy_open")], "wobi": [(0, "happy"), (0.45, "wide")]})
+     view=[(0, cam(sh)), (s.len, cam(sh, 0.97))], faces={"moko": [(0, "excited_talk"), (s.e(14), "bright")], "wobi": [(0, "happy"), (0.42, "curious"), (hole + 0.3, "amazed")]}, speech=UP_("moko"))
 s.ev(0.0, "sparkles stream out of the hole onto his foot", "bright trickle, like fine sand")
 s.ev(up15 + 0.1, "he lifts his foot, the print under it shines", "warm ting")
 
@@ -594,7 +598,7 @@ shot(16, [(15, 0, 2)], sh,
      [MOVE("wobi", root_x=[[t, I0[0] * v] for t, v in IN], root_y=[[t, I0[1] * v] for t, v in IN], head_tilt=[[0, 0], [s.w(15, 1), 0], [s.w(15, 1) + 0.25, 3]]),
       EYES("wobi", 0, 0, 0, ah + 0.40), EYES("wobi", -14, -2, ah + 0.42, ah + 0.62), EYES("wobi", 14, -2, ah + 0.64, ah + 0.86), EYES("wobi", 0, 2, ah + 0.9)],
      {"prints": {"trail": []}, "lit": {}, "cloth": {"at": [round(org[0] - 0.75 * t_[0], 3), round(org[1] - 0.75 * t_[1], 3), EYE[1]], "right": [round(v, 4) for v in r_] + [0], "up": [0, 0, 1], "toward": [round(v, 4) for v in t_] + [0], "hole": 0.50, "half": 2.6}},
-     "아주 가까이 · 가만히", "구멍으로 커다란 눈이 쏙: 아하!", faces={"wobi": [(0, "happy")]}, free=("wobi",), lids_low={"wobi": -40})
+     "아주 가까이 · 가만히", "구멍으로 커다란 눈이 쏙: 아하!", faces={"wobi": [(0, "happy"), (ah - 0.05, "amazed_talk"), (s.w(15, 1) - 0.1, "excited_talk"), (s.e(15), "bright")]}, free=("wobi",), lids_low={"wobi": -40})
 for d_ in beats[-1]["do"]:
     if d_["do"] == "eyes_open":
         d_["at"] = round(ah + 0.55, 3)
@@ -609,8 +613,8 @@ shot(17, [(16, 0, 4)], sh,
      [MOVE("wobi", head_turn=[[0, 0], [tr - 0.15, 0], [tr + 0.10, -44], [su - 0.25, -40], [su + 0.1, 0]], head_nod=[[0, 2], [tr + 0.10, -16], [su - 0.25, -14], [su + 0.25, 8], [s.len, 9]], head_tilt=[[0, 0], [su, 0], [su + 0.4, 13], [s.len, 12]],
            torso_pitch=[[0, 0], [su, 0], [su + 0.4, 6]], arms_raise=[[0, 18], [tr - 0.1, 16], [tr + 0.15, 30], [su - 0.1, 26], [su + 0.35, 6]], root_squash=[[0, 0], [su, 0], [su + 0.45, 0.045]]),
       EYES("wobi", -12, 8, tr - 0.1, su - 0.25), EYES("wobi", 0, -7, su + 0.1)],
-     DAY(rings=RG(1, 0, 0, 0), hole_r=HOLE, soft={"wobi": [[0, 0.3], [su, 0.3], [su + 0.3, 1.9]]}, bag={"swing": [[0, 10, 4], [0.3, -4, -2], [0.6, 2, 1], [1.0, 0, 0]], "lift": [[0, 0.25], [0.3, 0]]}), "앞 · 아주 천천히 다가간다", "맨 아래 가지만 반짝인다. 깜짝 놀래 주고 싶었는데",
-     view=[(0, cam(sh)), (s.len, cam(sh, 0.95))], faces={"wobi": [(0, "happy"), (s.w(16, 0), "talk"), (s.e(16), "concern"), (s.f(33.13), "talk"), (s.f(33.5), "concern")]})
+     DAY(rings=RG(1, 0, 0, 0), hole_r=HOLE, soft={"wobi": [[0, 0.2], [0.2, 0.2], [0.4, 0.0], [su, 0.0], [su + 0.3, 0.9]]}, bag={"swing": [[0, 10, 4], [0.3, -4, -2], [0.6, 2, 1], [1.0, 0, 0]], "lift": [[0, 0.25], [0.3, 0]]}), "앞 · 아주 천천히 다가간다", "맨 아래 가지만 반짝인다. 깜짝 놀래 주고 싶었는데",
+     view=[(0, cam(sh)), (s.len, cam(sh, 0.95))], faces={"wobi": [(0, "touched"), (s.w(16, 0) - 0.14, "gentle_talk"), (su - 0.12, "letdown_talk"), (s.e(16), "concern"), (s.f(33.13), "letdown_talk"), (s.f(33.5), "concern")]})
 
 # ================================================================== 18  "I am VERY surprised."
 s = Shot(18)
@@ -626,9 +630,9 @@ ve, hoo = s.w(17, 2), s.f(35.19)
 shot(18, [(17, 0, 3)], sh,
      [MOVE("lolo", head_tilt=[[0, 0], [ve - 0.08, 0], [ve + 0.25, -8], [s.len, -6]], head_nod=[[0, 0], [s.w(17, 0), -2], [ve, 3], [ve + 0.25, 0], [s.w(17, 3) + 0.1, 5], [s.w(17, 3) + 0.35, 0]], arms_raise=[[0, 12], [ve - 0.1, 14], [ve + 0.15, 30], [s.len, 26]]),
       LOOK("lolo", "wobi", 0, head=0.25, body=0), MOVE("wobi", head_nod=[[0, 20], [ve, 19], [ve + 0.45, 2], [s.f(35.0), -4], [s.len, -6]], head_turn=[[0, -10], [s.len, -14]], torso_pitch=[[0, 6], [ve, 6], [ve + 0.5, 0]], arms_raise=[[0, 6], [ve + 0.3, 8], [s.f(35.05), 34]]), EYES("wobi", 0, -10, 0, ve), EYES("wobi", -4, 2, ve + 0.1)],
-     DAY(clean_eyes=0.014, hole_r=HOLE, **SOFT("wobi"), star=[{"from": 0, "until": round(s.e(17) + 0.05, 3)}], bag={}), "워비 어깨너머로 로로 · 가만히", "진심으로 놀랐다고 말해 준다",
-     faces={"lolo": [(0, "wide"), (s.w(17, 0), "talk"), (ve - 0.04, "surprise"), (ve + 0.34, "talk"), (s.e(17), "happy")], "wobi": [(0, "concern"), (ve + 0.35, "happy"), (hoo - 0.15, "happy_open")]},
-     speech={"mouth": {"lolo": {"swap": {k: "OH" for k in ("EH", "AH", "S", "EE")}}}})      # she says it with a round, amazed mouth
+     DAY(clean_eyes=0.014, hole_r=HOLE, soft={"wobi": [[0, 0.5]]}, star=[{"from": 0, "until": round(s.e(17) + 0.05, 3)}], bag={}), "워비 어깨너머로 로로 · 가만히", "진심으로 놀랐다고 말해 준다",
+     faces={"lolo": [(0, "gentle_talk"), (ve - 0.14, "amazed_talk"), (s.e(17), "kind")], "wobi": [(0, "concern"), (ve + 0.28, "amazed"), (ve + 0.72, "touched"), (hoo - 0.15, "happy_open")]},
+     speech={"lift": {"lolo": 0.03}, "mouth": {"lolo": {"swap": {k: "OH" for k in ("EH", "AH", "S", "EE")}}}})      # she says it with a round, amazed mouth
 s.ev(s.e(17) + 0.05, "the sparkle drops off her nose", "tiny ting")
 
 # ================================================================== 19  "Can we help?"
@@ -641,11 +645,11 @@ pt = L.place(sh, -5.45, 2.0)
 shot(19, [(18, 0, 2)], sh,
      [MOVE("tavi", arms_swing=[[0, 10], [0.12, 14], [0.34, 46], [s.len, 42]], arms_elbow=[[0, 12], [0.34, 22]], arms_raise=[[0, 8], [0.34, 16]], torso_pitch=[[0, 0], [0.34, 8], [s.len, 5]], head_nod=[[0, 0], [he, 3], [he + 0.15, -4]], head_tilt=[[0, 0], [he, 0], [he + 0.16, 7]]),
       MOVE("wobi", head_nod=[[0, 0], [nod, 0], [nod + 0.10, 20], [nod + 0.21, -5], [nod + 0.32, 20], [nod + 0.43, -2], [nod + 0.5, 2]], root_squash=[[0, 0], [nod, 0], [nod + 0.10, 0.07], [nod + 0.21, -0.03], [nod + 0.32, 0.07], [nod + 0.43, 0]], arms_raise=[[0, 12], [nod, 14], [nod + 0.2, 42]]),
-      MOVE("moko", head_nod=[[0, 0], [0.3, 6], [s.len, 2]], torso_pitch=[[0, 0], [0.4, 7]], head_turn=[[0, -6]]), MOVE("lolo", torso_pitch=[[0, 0], [0.5, 6]], head_turn=[[0, -8]])]
+      MOVE("moko", head_nod=[[0, 0], [0.3, 6], [s.len, 2]], torso_pitch=[[0, 0], [0.4, 7]], head_turn=[[0, -6]]), MOVE("lolo", torso_pitch=[[0, 0], [0.5, 6]], head_turn=[[0, -8]], head_tilt=[[0, 0], [0.6, 0], [0.9, 5]])]
      + [LOOK(n, "wobi", 0, head=0.3, body=0) for n in ("tavi", "moko", "lolo")] + [LOOK("wobi", "tavi", 0, head=0.3, body=0)],
-     DAY(rings=RG(1, 0, 0, 0), bag={"swing": [[0, 0, 0], [nod, 0, 0], [nod + 0.1, 12, 0], [nod + 0.25, -10, 0], [nod + 0.4, 8, 0]], "lift": [[0, 0.35]]}, branch_side=-1, hole_r=HOLE, flow={"at": [round(v, 3) for v in pt] + [0.04], "keys": [[-0.4, 9]]}, **SOFT("moko"),
+     DAY(rings=RG(1, 0, 0, 0), bag={"swing": [[0, 0, 0], [nod, 0, 0], [nod + 0.1, 12, 0], [nod + 0.25, -10, 0], [nod + 0.4, 8, 0]], "lift": [[0, 0.35]]}, branch_side=-1, hole_r=HOLE, flow={"at": [round(v, 3) for v in pt] + [0.04], "keys": [[-0.4, 9]]}, soft={"moko": [[0, 0.4]], "wobi": [[0, 0.9]]},
          glitter=[{"at": [round(v, 3) for v in pt], "r": [1.25, 0.75], "az": 0, "n": 46, "seed": 8, "keys": [[0, 0.0], [0.25, 0.05], [s.len, 1.0]]}]),
-     "앞 · 넷이 모인다 · 천천히 다가간다", "우리도 같이 해도 돼? 워비가 온몸으로 끄덕", view=[(0, cam(sh)), (s.len, cam(sh, 0.97))], faces={"tavi": [(0, "talk"), (s.e(18), "joy_open")], "wobi": [(0, "happy_open"), (s.f(35.85), "joy_open")]})
+     "앞 · 넷이 모인다 · 천천히 다가간다", "우리도 같이 해도 돼? 워비가 온몸으로 끄덕", view=[(0, cam(sh)), (s.len, cam(sh, 0.97))], faces={"tavi": [(0, "kind_talk"), (s.e(18), "joy_open")], "wobi": [(0, "curious"), (he + 0.12, "amazed"), (s.f(35.85), "joy_open")], "moko": [(0, "happy"), (0.45, "bright")], "lolo": [(0, "happy"), (0.66, "kind")]}, speech=UP_("tavi"))
 s.ev(nod + 0.1, "Wobi nods, sparkles run into a pool of light", "trickle and a few tings")
 
 # ================================================================== 20  "Big feet! Little feet!"   evening, feet only
@@ -691,13 +695,13 @@ JZ = [[0, 0], [up_, 0]] + [[up_ + 0.03 * k, 0.5 * 76 * (0.03 * k) ** 2 + 5 * 0.0
 shot(22, [(20, 0, 3)], sh,
      [MOVE("moko", arms_raise=[[0, 20], [0.12, 26], [0.34, 46], [li - 0.1, 42], [li + 0.12, 50], [s.w(20, 3), 44], [s.w(20, 3) + 0.14, 52], [s.len, 48]], arms_swing=[[0, 0], [0.12, 6], [0.34, 52], [li - 0.1, 46], [li + 0.12, 64], [s.w(20, 3), 52], [s.w(20, 3) + 0.14, 68], [s.len, 60]], arms_elbow=[[0, 30], [0.34, 4]], head_nod=[[0, -4], [0.3, -12], [li, -10], [s.w(20, 3), -14], [up_ + 0.1, -16], [up_ + 0.35, -34]],
            root_squash=[[0, 0], [0.1, 0.05], [0.3, -0.04], [0.5, 0], [s.w(20, 3) - 0.1, 0.05], [s.w(20, 3) + 0.12, -0.05], [s.w(20, 3) + 0.35, 0]]),
-      LOOK("moko", "wobi", 0, up_, head=0.3, body=0), LOOK("wobi", "moko", 0, li + 0.3, head=0.3, body=0),
+      LOOK("moko", "wobi", 0, up_, head=0.3, body=0), LOOK("wobi", "moko", 0, li + 0.3, head=0.3, body=0), MOVE("wobi", head_tilt=[[0, 0], [0.45, 0], [0.75, 7], [li - 0.05, 6], [li + 0.15, 0]]),
       MOVE("wobi", head_nod=[[0, 0], [li + 0.05, 0], [li + 0.17, 20], [li + 0.34, 0], [up_ - 0.2, -4], [up_ - 0.04, 10], [up_ + 0.1, -18]],
            arms_raise=[[0, 12], [up_ - 0.50, 14], [up_ - 0.39, 94], [up_ - 0.28, 30], [up_ - 0.17, 94], [up_ - 0.03, 26], [up_ + 0.07, 96], [up_ + 0.17, 20], [up_ + 0.28, 90]],
            lleg_knee=[[0, 0], [up_ - 0.22, 0], [up_ - 0.05, 48], [up_ + 0.06, 0]], rleg_knee=[[0, 0], [up_ - 0.22, 0], [up_ - 0.05, 48], [up_ + 0.06, 0]], lleg_swing=[[0, 0], [up_ - 0.22, 0], [up_ - 0.05, 24], [up_ + 0.06, -6]], rleg_swing=[[0, 0], [up_ - 0.22, 0], [up_ - 0.05, 24], [up_ + 0.06, -6]],
            root_z=JZ, root_squash=[[0, 0], [up_ - 0.2, 0], [up_ - 0.04, 0.10], [up_ + 0.06, -0.08], [s.len, -0.05]])],
-     EVEN(bag={"swing": [[0, 0, 0], [up_ - 0.4, 0, 0], [up_ - 0.2, 6, 2], [up_, -6, -2]]}, rings=RG(0, 0, 0, 0), **fin()), "앞 · 가만히", "이제 켜 줘! 워비가 날갯짓 두 번에 휙",
-     faces={"moko": [(0, "happy"), (s.w(20, 0), "talk"), (s.e(20), "joy_open")], "wobi": [(0, "happy")]})
+     EVEN(soft={"wobi": [[0, 0.9]]}, bag={"swing": [[0, 0, 0], [up_ - 0.4, 0, 0], [up_ - 0.2, 6, 2], [up_, -6, -2]]}, rings=RG(0, 0, 0, 0), **fin()), "앞 · 가만히", "이제 켜 줘! 워비가 날갯짓 두 번에 휙",
+     faces={"moko": [(0, "excited_talk"), (s.e(20), "joy_open")], "wobi": [(0, "happy"), (s.w(20, 0) + 0.34, "bright"), (li + 0.3, "amused"), (up_ - 0.2, "joy_open")]}, speech=UP_("moko"))
 beats[-1]["do"].append({"who": "wobi", "do": "puff", "at": round(up_ + 0.03, 3), "until": round(up_ + 0.6, 3), "pos": [round(v, 3) for v in L.place(sh, -2.1, -1.0)] + [0.1], "n": 8, "spread": 1.8, "size": 0.6, "dur": 0.5})
 s.ev(up_ - 0.4, "two flaps", "flap, flap")
 s.ev(up_, "Wobi jumps out of the picture", "whoosh, snow puff")
@@ -727,8 +731,8 @@ for p_ in PETALS:
     P24.append(dict(p_, x=round(p_["x"] + o_ * math.cos(PETAL_C), 4), y=round(p_["y"] + o_ * math.sin(PETAL_C), 4)))
 ring = [[0, 1]]
 shot(24, [(21, 3, 5), (22, 0, 1)], sh, [MOVE(n, head_nod=[[0, -52]], torso_pitch=[[0, -14]], arms_raise=[[0, 30]]) for n in sh["who"]] + [MOVE("tavi", head_turn=[[0, 0], [s.w(22, 0), 0], [s.w(22, 0) + 0.2, 18], [s.len, -16]])],
-     EVEN(tree_shift=SH24, **SOFT("moko", "tavi", "lolo"), rings=[ring] * 4, prints={"trail": TR0, "petals": P24}, lit={"trail": {"all": [[0, 0.7]]}, "petals": {"all": [[0, 0.72], [round(fl_, 3), 0.72], [round(fl_ + 0.25, 3), 1.0]]}}), "곧장 위에서 · 가만히", "친구들 발자국이 커다란 꽃이 되었다",
-     faces={"moko": [(0, "beam")], "lolo": [(0, "happy_open")], "tavi": [(0, "beam"), (s.w(22, 0), "talk")]})
+     EVEN(tree_shift=SH24, soft={"moko": [[0, 0.5]], "tavi": [[0, 0.5]], "lolo": [[0, 0.5]]}, rings=[ring] * 4, prints={"trail": TR0, "petals": P24}, lit={"trail": {"all": [[0, 0.7]]}, "petals": {"all": [[0, 0.72], [round(fl_, 3), 0.72], [round(fl_ + 0.25, 3), 1.0]]}}), "곧장 위에서 · 가만히", "친구들 발자국이 커다란 꽃이 되었다",
+     faces={"moko": [(0, "beam")], "lolo": [(0, "happy_open"), (fl_ + 0.25, "beam")], "tavi": [(0, "bright"), (s.w(22, 0) - 0.15, "amazed_talk")]})
 s.ev(fl_, "all petals glow stronger", "soft shimmer")
 
 # ================================================================== 25  "Where?"
@@ -748,8 +752,8 @@ shot(25, [(22, 2, 2)], sh,
       MOVE("moko", head_nod=[[0, 2], [s.f(45.54), 2], [s.f(45.64), -9], [s.f(45.76), 0], [s.f(45.88), -8], [s.f(46.0), 0], [s.f(46.12), -6]], root_squash=[[0, 0], [s.f(45.54), 0], [s.f(45.66), 0.05], [s.f(45.78), 0], [s.f(45.9), 0.05], [s.f(46.02), 0]]),
       MOVE("lolo", rarm_swing=[[0, 0], [s.f(45.6), 0], [s.f(45.8), 40]], rarm_raise=[[0, 10], [s.f(45.8), 22]])]
      + [LOOK(n, "tavi", 0, head=0.3, body=0) for n in ("moko", "lolo")],
-     EVEN(rings=[ring] * 4, burst=[[round(lf + 0.08, 3), *L.place(sh, -0.45, 0.4), 0.4, 8, 0.7]], **fin(), brow_z=dict(tavi=-0.07), soft={"tavi": [[0, 1.5], [0.5, 1.5], [0.62, 2.2], [0.74, 2.2], [0.87, 0.1]]}), "위에서 27도 · 가만히", "어디? 자기 꽃잎 한가운데 서 있다",
-     faces={"tavi": [(0, "talk"), (0.80, "beam")], "moko": [(0, "happy"), (s.f(45.54), "joy_open")], "lolo": [(0, "happy"), (s.f(45.87), "happy_open")]})
+     EVEN(rings=[ring] * 4, burst=[[round(lf + 0.08, 3), *L.place(sh, -0.45, 0.4), 0.4, 8, 0.7]], **fin(), brow_z=dict(tavi=-0.07), soft={"tavi": [[0, 0.9], [0.5, 0.9], [0.62, 0.9], [0.74, 0.9], [0.87, 0.1]]}, one_brow={"tavi": [[0, 1], [0.5, 1], [0.66, 0]]}), "위에서 27도 · 가만히", "어디? 자기 꽃잎 한가운데 서 있다",
+     faces={"tavi": [(0, "amazed_talk"), (0.62, "amazed"), (0.80, "beam")], "moko": [(0, "bright"), (0.30, "amused"), (s.f(45.54), "joy_open")], "lolo": [(0, "bright"), (0.52, "amused"), (s.f(45.87), "happy_open")]})
 s.ev(lf + 0.08, "sparkles under his foot", "tiny tings")
 
 # ================================================================== 26  "You made it prettier!"
@@ -770,10 +774,10 @@ shot(26, [(23, 0, 3)], sh,
      # the film's last 1.3 s (0.8 s longer since 2027-01-01: room for the last bell): all happy, breathing, swaying a little, one blink each
      + [MOVE(n, head_tilt=[[0, 0], [ting + 0.35, 0], [ting + 0.35 + 0.55 * q, 3.5 * q], [s.len, -3.0 * q]], root_squash=[[ting + 0.45, 0], [ting + 0.80, 0.018], [ting + 1.15, -0.008], [s.len, 0.012]], torso_roll=[[0, 0], [ting + 0.4, 0], [ting + 0.95, 1.6 * q], [s.len, -0.8 * q]]) for n, q in (("wobi", 0.9), ("moko", 1.0), ("lolo", 0.75), ("tavi", 0.8))]
      + [LOOK(n, "wobi", pr - 0.3, ahh + 0.1, head=0.3, body=0) for n in ("tavi", "moko", "lolo")] + [EYES("tavi", 8, -14, ahh + 0.12, ting + 0.10), LOOK("tavi", "camera", ting + 0.14, only="eyes")],
-     EVEN(rings=[ring] * 4, brow_z=dict(tavi=-0.04), bag={"swing": [[0, 0, 0]]}, prints=fin()["prints"], lit={"trail": {"all": [[0, 0.8]]}, "petals": {"all": [[0, 1.0]], str(LAST): ON(ting)}}, **SOFT("moko", "wobi", tavi=[[0, 1.0], [ting + 0.06, 1.0], [ting + 0.16, 0.0]]), burst=[[round(ting, 3), PETALS[LAST]["x"], PETALS[LAST]["y"], 0.05, 10, 0.9]]),
+     EVEN(rings=[ring] * 4, brow_z=dict(tavi=-0.04), bag={"swing": [[0, 0, 0]]}, prints=fin()["prints"], lit={"trail": {"all": [[0, 0.8]]}, "petals": {"all": [[0, 1.0]], str(LAST): ON(ting)}}, soft={"moko": [[0, 0.5]], "wobi": [[0, 0.9]], "tavi": [[0, 0.5], [ting + 0.06, 0.5], [ting + 0.16, 0.0]]}, burst=[[round(ting, 3), PETALS[LAST]["x"], PETALS[LAST]["y"], 0.05, 10, 0.9]]),
      "앞 · 워비에서 넷으로 물러난다", "너희랑 같이 해서 더 예쁘다", view=[(0, cam(sh, 0.965)), (0.4, cam(sh, 0.965)), (ahh + 0.25, cam(sh))],
-     faces={"wobi": [(0, "talk"), (s.e(23), "happy"), (ahh, "joy_open"), (s.f(48.5), "happy")], "tavi": [(0, "happy"), (ahh + 0.12, "wide"), (ting + 0.06, "beam")],
-            "moko": [(0, "happy"), (ahh + 0.02, "joy_open"), (s.f(48.5), "happy")], "lolo": [(0, "happy"), (ahh + 0.04, "happy_open"), (s.f(48.6), "happy")]}, sun_az=-111.4 - 38)
+     faces={"wobi": [(0, "gentle_talk"), (pr - 0.14, "excited_talk"), (s.e(23), "kind"), (ahh, "joy_open"), (s.f(48.5), "happy")], "tavi": [(0, "happy"), (s.w(23, 1) + 0.25, "touched"), (ahh + 0.12, "amazed"), (ting + 0.06, "beam")],
+            "moko": [(0, "happy"), (pr + 0.25, "bright"), (ahh + 0.02, "joy_open"), (s.f(48.5), "happy")], "lolo": [(0, "happy"), (pr + 0.05, "kind"), (ahh + 0.04, "happy_open"), (s.f(48.6), "happy")]}, speech=UP_("wobi"), sun_az=-111.4 - 38)
 for d_ in beats[-1]["do"]:
     if d_["do"] == "eyes_open" and d_["who"] != "tavi":      # the others blink once, one after the other; his eyes stay open
         d_["until"] = round(ting + 0.3, 3)
@@ -784,7 +788,7 @@ s.ev(ting, "the last print lights up", "last single bell (main)")
 # ------------------------------------------------------------------ write
 if __name__ == "__main__":
     plan = {"title": "The Sparkly Footprints", "avatars": "assets/avatars_film6", "cast": {n: n for n in ("tavi", "moko", "lolo", "wobi")}, "heights": True, "acting": {"listen": False}, "motion": "smooth",
-            "lips": "lips.json", "lips_clean": {"shut": []}, "kids_look": "toon3d", "look": "toon3d", "arm_table": True, "beats": beats}
+            "lips": "lips.json", "brow_gain": {"lolo": [1.7, 1.6]}, "lips_clean": {"shut": []}, "kids_look": "toon3d", "look": "toon3d", "arm_table": True, "beats": beats}
     got = " ".join(b["text"] for b in beats).split()
     assert got == WORDS, [(i, a, b) for i, (a, b) in enumerate(zip(got, WORDS)) if a != b][:3]
     save = lambda: json.dump(plan, open(os.path.join(CLIP, "plan.json"), "w", encoding="utf8"), ensure_ascii=False, indent=1)      # noqa: E731

@@ -271,6 +271,9 @@ def after(plan, b, S, actors, T0):
                     return v
                 a.act_fn = rest
     _speak(plan, b, S, actors, T0)
+    for w, (gl, gt) in (b.get("brow_gain", plan.p.get("brow_gain")) or {}).items():
+        if getattr(actors.get(w), "act_fn", None):
+            actors[w].act_fn = lambda t, old=actors[w].act_fn, gl=gl, gt=gt: (lambda v: v if v is None else [*v[:3], v[3] * gl, v[4] * gt, *v[5:]])(old(t))
     for w, low in (b.get("lids_low") or plan.p.get("lids_low") or {}).items():
         a = actors.get(w)
         t0, low = low if isinstance(low, list) else (-1.0, low)
@@ -309,6 +312,9 @@ def _speak(plan, b, S, actors, T0):
 
         say = [(ln["t0"] - T0 - 0.2, ln.get("end", ln["t1"]) - T0 + 0.45) for ln in mine]
 
+        lift = (b.get("speech") or {}).get("lift", {}).get(w, 0.0)
+        hits = [t0 - T0 for ln in mine for p, t0, _ in ln["sounds"] if p == "ˈ"] if lift else []
+
         glad = (b.get("speech") or {}).get("smile", {}).get(w, 1.0)        # beat key "speech": {"smile": {who: 0..1}}: less smile in the open sounds (out of breath)
 
         warm = (b.get("speech") or {}).get("mouth", {}).get(w)
@@ -320,7 +326,7 @@ def _speak(plan, b, S, actors, T0):
                 return m
             return [m[0], m[1], max(m[2], warm.get("shut" if m[0] >= 0.97 else "open", 0.0)), 0.0, m[4]]
 
-        def act(t, old=a.act_fn, tr=tr, ask=ask, say=say, glad=glad, smiling=smiling):
+        def act(t, old=a.act_fn, tr=tr, ask=ask, say=say, glad=glad, smiling=smiling, lift=lift, hits=hits):
             v = old(t)
             x = t * FPS
 
@@ -353,5 +359,10 @@ def _speak(plan, b, S, actors, T0):
             up *= (b.get("speech") or {}).get("ask", 1.0)          # beat key "speech": {"ask": 0}: no raised brows over a question (a hat sits on them)
             v[3] += 0.055 * up
             v[4] += -5.0 * up
+            if lift:                                          # the brow goes up with the voice: 0.1 s before the stress, slowly down after it
+                k_ = lift * max([_bump(t, h - 0.10, h + 0.14, 0.14, 0.26) for h in hits] or [0.0])
+                v[3] += k_
+                if v[0] > 30:
+                    v[0] += 100.0 * k_
             return v
         a.act_fn = act

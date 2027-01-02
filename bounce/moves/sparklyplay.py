@@ -15,6 +15,7 @@ A beat with the key "sparkly" gets data["sparkly"] in its bake; render/setlib/sp
   cloth     {...}   the bag's cloth right before the lens, with its hole (shot 16)
   brows     [[t, 0..1], ...]   Tavi's curious brow
   soft      {friend: [[t, 0..1], ...]}   brows up, inner ends highest: open and curious also when the head is low
+  one_brow  {friend: [[t, -1..1], ...]}   one brow higher than the other on top of his face, + his right, - his left: curious, wondering
   brow_z    {friend: studs}   brows higher (+) or lower (-) for the whole shot (23: nothing sticks out over heads seen from behind);  clean_eyes 0.014: the skin ring round the eyes lies that many studs over the face (else 0.006): the face no longer pokes through it as thin pale arcs under Lolo's eyes (her near shots)
   flow      {"at": [x, y, z], "keys": [[from, until], ...]}   a dense stream from the hole onto one place
   glitter   [{"at": [x, y], "r": [rx, ry], "az": deg, "n": 60, "keys": [[t, 0..1], ...]}]   many separate points lying on the snow, they come one by one ("in": 0.5 leaves the middle free)
@@ -121,6 +122,8 @@ def stage(cfg, S, actors, at):
                         f["star"] = r4([u, *(c.get("at") or (0, 0, 0)), c.get("size", 1.0) * pop * (0.80 + 0.20 * math.sin(11 * t)), 9 * math.sin(3.5 * t) + 160 * (1 - u)])
             if "soft" in cfg:
                 f["soft"] = {n: round(_at(k, t)[0], 3) for n, k in cfg["soft"].items()}
+            if "one_brow" in cfg:
+                f["one_brow"] = {n: round(_at(k, t)[0], 3) for n, k in cfg["one_brow"].items()}
             if "flow" in cfg:
                 f["flow"] = next(([round(t - a, 4), round(t - e, 4), *cfg["flow"]["at"]] for a, e in cfg["flow"]["keys"] if a <= t <= e + 0.8), None)
             if "glitter" in cfg:

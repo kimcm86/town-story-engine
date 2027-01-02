@@ -1,5 +1,10 @@
 # Film 6, "The Sparkly Footprints"
 
+## Round eight (2027-01-02): a feeling in every line
+The CEO: no line without expression. New talk faces (`studio/know-how/faces.md`), a face before, during and after each line, and a reaction for each visible listener. Words, voices, cuts, cameras and walking are unchanged; only small head tilts were added in 3, 9, 19 and 22. Sheets in `faces/` (old above, new below). `faces_look.py` makes them, `checks.py` lists lines without a feeling. **4, 7, 20 and 23 keep their bakes; all other shots must be drawn again** (`preview.py` notices it by itself).
+
+---
+
 ## Round seven (2027-01-01): the vice-president's fourteen fixes before the preview
 **State: every shot on the list has a new finished still. The preview has NOT been started; 13 first needs two new strangers.** Times of words, cuts and film, and `picture_events.tsv`, are unchanged. Where this differs from older rounds, this counts.
 

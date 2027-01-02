@@ -255,3 +255,4 @@ One fact per line. Values are the ones that work today.
 - **그리는 코드만 고치면 회색 그림이 다시 안 그려진다.** 자세(bake)가 같으면 옛 그림을 그대로 쓴다. `grey/segs/<번호>`를 지우고 다시 그린다.
 - (4편, 찢어진 입술 2026-12-29) 말하는 클로즈업에서 입술이 찢어져 보인 원인은 셋이다. ① 거의 다문 입(close 0.6~0.97): 다문 얼굴 덮개는 이미 꺼졌는데 접힌 입술이 서로 뚫는다. 입을 열고 닫는 한 장짜리 중간 그림이다. ② 소리의 반쯤 벌린 입: 혀가 아랫입술 위로 밀려 나온다. ③ 크게 벌린 입의 옆 가장자리: 살과 입안 색이 성긴 삼각형 하나 안에서 만난다(모델). ①②는 plan 맨 위 `"lips_clean": {"shut": [...], "half": ["sori"]}` 로 없앤다(core/lipsync.py clean). ③은 tools/lip_edge.py (캐릭터 팀 제안, "tuck" 키는 건드리지 말 것: 다문 입에 흰 점이 생긴다).
 - 걱정하는 얼굴로 달릴 때 다문 입만 살짝 웃게: 비트의 `"speech": {"rest_smile": 0.35}` (눈과 눈썹은 그대로).
+- **Every line has a planned face: before, during, after; each listener a reaction.** Faces, timing and traps: `studio/know-how/faces.md`. "talk" alone is a moving mouth without a feeling.
