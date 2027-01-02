@@ -10,7 +10,7 @@ start_s	sound	phone_level_db	hangs on
 7.67	ny_flap_b	-4	Wobi flies in
 7.83	ny_flap_a	-4	Wobi flies in
 8.00	ny_flap_b	-4	Wobi flies in
-10.06	ny_ice_tick	-5	Wobi takes the big hand
+9.96	ny_ice_tick	-5	Wobi takes the big hand
 10.71	ny_creak_pull	-3	he pulls with all his strength
 10.92	ny_flap_a	-5	he pulls: flaps
 11.12	ny_flap_b	-5	he pulls: flaps
@@ -65,8 +65,8 @@ start_s	sound	phone_level_db	hangs on
 34.96	ny_snow_mid	-12	they run through the snow
 35.09	ny_snow_light	-12	they run through the snow
 35.22	ny_hug_all	-5	all arms close round the clock
-36.02	ny_creak_sigh	-4	everybody squeezes: the wood sighs
-36.07	ny_glow_big	-6	it gets warm
+35.90	ny_creak_sigh	-4	everybody squeezes: the wood sighs
+35.95	ny_glow_big	-6	it gets warm
 38.40	ny_neck	-4	Tali's neck grows
 39.02	ny_star_bell	-1	her cheek touches the star
 39.44	ny_drop_B5	-4	first drop runs off the ice
@@ -100,7 +100,7 @@ start_s	sound	phone_level_db	hangs on
 48.65	ny_firework_d	-9	fireworks
 49.06	ny_heart	-3	Somi's heart
 49.10	ny_firework_b	-9	fireworks
-49.15	ny_flop	-5	Pado lands
+49.11	ny_flop	-5	Pado lands
 49.20	ny_toot	-4	Bomi's trunk
 49.56	ny_firework_e	-9	fireworks
 49.65	ny_snow_mid	-9	Pipo lands

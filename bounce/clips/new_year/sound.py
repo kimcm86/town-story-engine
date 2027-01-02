@@ -528,7 +528,7 @@ def tune():
     out = out / abs(out).max() * .7
     sf.write(os.path.join(CLIP, "audio", "music.flac"), out.astype(np.float32), SR, subtype="PCM_16")
     # mix.py measures the whole file, silences too. This is the number that puts the music, where it plays, 12 dB under the voice
-    c = np.sqrt(uniform_filter1d(out ** 2, N(.2)))
+    c = np.sqrt(np.maximum(0, uniform_filter1d(out ** 2, N(.2))))
     on = c > c.max() * 10 ** (-26 / 20)
     return 12 - 20 * np.log10(np.sqrt(np.mean(out ** 2)) / np.sqrt(np.mean(out[on] ** 2)))
 
