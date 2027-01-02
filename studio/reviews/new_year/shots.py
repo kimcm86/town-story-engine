@@ -48,7 +48,7 @@ def ROUND(x, y, yaw, deg, t0, t1, n, c=N.KEY):
     return dict(feet=feet, yaw=yw, hips=[[0, 0, -0.14, 0], [round(t1, 3), 0, -0.14, 0], [round(t1 + 0.3, 3), 0, 0, 0]])
 
 
-def TICKTOCK(who, t0, beats, late=0.0, size=1.0, mirror=False, spin=None, until=9.0, b=0.5, hold=True):
+def TICKTOCK(who, t0, beats, late=0.0, size=1.0, mirror=False, spin=None, until=9.0, b=0.5, hold=True, out="clock", pop="open"):
     """the Tick-Tock Dance. beats = a word of k (tick, to screen left), K (tock, to screen right), w (wind the key), p (pop: a hop). Feet step, the weight goes
     over them first, the arms (the hands of the clock) come two frames later. -> (body dict, [moves])"""
     m = -1 if mirror else 1
@@ -66,7 +66,7 @@ def TICKTOCK(who, t0, beats, late=0.0, size=1.0, mirror=False, spin=None, until=
             hips += [[t - 0.22, None, -0.12 * size, 0], [t + 0.02, s * 0.16 * size, -0.03, 0], [t + 0.20, s * 0.20 * size, -0.05, 0]]
             roll += [[t - 0.16, None], [t + 0.10, s * 10 * size], [t + 0.24, s * 9 * size]]
             tilt += [[t - 0.08, None], [t + 0.18, -s * 9 * size]]
-            hands.append((t - 0.12, ("clock", "belly") if s < 0 else ("belly", "clock"), 0.24))
+            hands.append((t - 0.12, (out, "belly") if s < 0 else ("belly", out), 0.24))
             nod += [[t, -2]]
         elif q == "w":
             for s in (1, -1):
@@ -82,7 +82,7 @@ def TICKTOCK(who, t0, beats, late=0.0, size=1.0, mirror=False, spin=None, until=
             big = spin is not None and i == spin
             jumps.append([t - (0.24 if big else 0.08), t + 0.28, (0.62 if big else 0.36) * size, 0.4])
             hips += [[t - 0.12, 0, -0.16 * size, 0], [t, 0, 0, 0], [t + 0.34, 0, -0.06, 0]]
-            hands.append((t - 0.10, ("open", "open"), 0.20))
+            hands.append((t - 0.10, (pop, pop), 0.20))
             nod += [[t - 0.08, 5], [t + 0.08, -8], [t + 0.3, -3]]
             if spin is not None and i == spin:
                 yaw += [[t - 0.25, turned], [t + 0.28, turned - 360 * m]]
@@ -346,11 +346,12 @@ steps = "kKwpkKwp"[:max(4, int((s.len - 0.10) / DB))]
 t0 = 0.10
 DP = {"moko": (4.5, 9.0, 10), "lolo": (2.15, 4.0, 4), "nubi": (-1.95, 4.0, -4), "duru": (-4.9, 9.0, -10)}
 body, do = {}, []
+BIG = dict(out=(8, 76, 0, 6), pop=(38, 74, 0, 10))                  # the hands of the clock: level with the shoulders, so that they are seen from far
 for n, k in dict(moko=dict(size=1.15, spin=3), lolo=dict(size=0.95), nubi=dict(size=1.0, mirror=True), duru=dict(size=0.72, late=0.16)).items():
     if n == "nubi":                                                # the other way round; he notices on beat 5 and goes with them
-        b1, m1 = TICKTOCK(n, t0, "".join({"k": "K", "K": "k"}.get(c, c) for c in steps[:4]) + steps[4:], size=1.0)
+        b1, m1 = TICKTOCK(n, t0, "".join({"k": "K", "K": "k"}.get(c, c) for c in steps[:4]) + steps[4:], size=1.0, **BIG)
     else:
-        b1, m1 = TICKTOCK(n, t0, steps, **k)
+        b1, m1 = TICKTOCK(n, t0, steps, **k, **BIG)
     body[n] = b1
     do += m1
 t5 = t0 + 4 * DB
@@ -384,12 +385,12 @@ s.ev(0.36, "the hand gives one tiny shake inside the ice", "soft ice crackle")
 # ================================================================== 13 · Poor clock, you're cold!
 s = Shot(13)
 po, cl, yo, co = s.w(10), s.w(10, "clock"), s.w(10, "you're"), s.w(10, "cold")
-TA = (2.75, 1.75)
-p0, p1 = ON(-42, 2.55), ON(-42, 2.55, 0.34)
+TA = (2.81, 1.77)                                                   # so far off that the arm is straight: a bent elbow lets his skin out of the sleeve
+p0, p1 = ON(-42, 2.55), ON(-42, 2.80, 0.05)
 pat = [(0.0, p1), (max(0.10, po - 0.16), p0), (yo - 0.34, p0), (yo - 0.18, p1), (yo - 0.04, p0), (co - 0.20, p1), (co - 0.02, p0), (9.0, p0)]
 shot(s, (10,), [(0, (1.45, 1.6, 4.1, 16, 3, 13.0, 25)), (s.len, (1.4, 1.6, 4.05, 16, 3, 12.2, 25))],
      {"tavi": (*TA, 30, {"head.turn": -14, "torso.pitch": 3})}, {"tavi": [(0, "curious"), (po - 0.20, "gentle_talk"), (s.e(10, "cold") + 0.1, "touched")]},
-     [HANDS("tavi", (0, ((60, 30, 0, 20), "belly")), (cl + 0.02, ((60, 30, 0, 20), "me"), 0.30)), TOUCH("tavi", l=pat), MOVE("tavi", head_tilt=[[0, -4], [po - 0.1, -4], [po + 0.2, -13], [co, -14]], head_nod=[[0, -2], [cl - 0.05, -2], [cl + 0.1, 7], [cl + 0.35, 0], [co - 0.03, 0], [co + 0.12, 7], [co + 0.36, 1]], torso_pitch=[[0, 0], [yo, 2], [co + 0.1, 7]],
+     [HANDS("tavi", (0, ((60, 30, 0, 20), (34, 0, 36, 34))), (cl + 0.02, ((60, 30, 0, 20), (56, 0, 46, 40)), 0.30)), TOUCH("tavi", l=pat), MOVE("tavi", head_tilt=[[0, -4], [po - 0.1, -4], [po + 0.2, -13], [co, -14]], head_nod=[[0, -2], [cl - 0.05, -2], [cl + 0.1, 7], [cl + 0.35, 0], [co - 0.03, 0], [co + 0.12, 7], [co + 0.36, 1]], torso_pitch=[[0, 0], [yo, 2], [co + 0.1, 7]],
                                                                                                                        torso_twist=[[0, 0], [max(0.14, po - 0.10), 0], [max(0.19, po - 0.05), 3], [max(0.25, po + 0.01), -3], [max(0.31, po + 0.07), 2], [max(0.38, po + 0.14), 0]]),
       LOOK("tavi", TOP, 0, cl + 0.16), LOOK("tavi", "camera", cl + 0.24, yo - 0.1), LOOK("tavi", TOP, yo)],
      dict(hands=-1, ice=1.0, glow=0.4), {"tavi": dict(hips=[[0, 0, 0, 0], [co, 0, -0.06, 0.10]])}, ko="타비가 토닥토닥", why="시계야, 춥구나", wish=["palm on the wood, he shivers, then pats twice", "his face is soft and sorry"])
