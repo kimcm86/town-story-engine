@@ -535,7 +535,7 @@ ROW3 = 18.0 - 2.75 * 1.14 * (1 + 1.12 / 2 - 0.06)
 shot(s, (14,), [(0, (0.0, 2.2, 5.2, 0, 3, 16.6, 29)), (tilt0, (0.0, 2.2, 5.3, 0, 3, 16.2, 29)), (tilt0 + 0.72, (0.0, 0.0, 9.3, 0, 0, 25.5, 34)), (s.len, (0.0, 0.0, 9.3, 0, 0, 25.0, 34))],
      M21, {"miso": [(0, "bright"), (on - 0.16, "excited_talk"), (tk + 0.16, "joy_open")], "pipo": [(0, "amazed"), (on - 0.16, "excited_talk"), (tk + 0.26, "big_joy")], "mellow": [(0, "bright"), (on - 0.16, "amazed_talk"), (tk + 0.36, "joy_open")]},
      do, dict(hands=[[0, -1], [tk, 0]], tremble=[[0, 2.8], [tk - 0.05, 3.2], [tk, 0]], glow=[[0, 0.95], [tk, 1.0]], title=dict(lines=["2027"], scale=[1.12], t=round(rk + 0.12, 3), at=[0, -7.0, 14.6], h=2.75),
-                 fireworks=[dict(t=round(rk, 3), at=[0.2, -14, 15.0], r=5.2, color=1, seed=11), dict(t=round(rk + 0.42, 3), at=[6.6, -15, 19.5], r=3.4, color=2, seed=12), dict(t=round(rk + 0.72, 3), at=[-6.4, -15, 18.6], r=3.4, color=0, seed=13)]), body,
+                 fireworks=[dict(t=round(rk, 3), at=[0.2, -14, 15.0], r=8.0, color=1, seed=11), dict(t=round(rk + 0.42, 3), at=[6.6, -15, 19.5], r=3.4, color=2, seed=12), dict(t=round(rk + 0.72, 3), at=[-6.4, -15, 18.6], r=3.4, color=0, seed=13)]), body,
      ko="하나! 째깍, 2027", why="바늘이 별에 닿는다", wish=["the hand jumps onto the star", "three cheer", "fireworks write 2027"])
 s.ev(tk, "the big hand jumps onto the star", "the loudest TICK of the film, then three chimes")
 s.ev(rk - 0.35, "a rocket climbs", "rocket whistle")
@@ -608,7 +608,7 @@ sc, ss = math.cos(math.radians(syw)), math.sin(math.radians(syw))
 own_s = lambda r, a, z: (sx + r * sc - a * ss, sy + r * ss + a * sc, z)      # noqa: E731
 do.append(TOUCH("somi", l=own_s(-0.17, 1.12, 1.92), r=own_s(0.17, 1.12, 1.92), at=sh_, until=sh_ + 1.25, ease=0.28, ease_out=0.3))
 ARMK["somi"] += [(sh_ - 0.1, "heart", 0.32), (sh_ + 1.2, "rest", 0.34)]
-HEART_S = dict(t=round(sh_ + 0.24, 3), to=[round(v, 3) for v in own_s(0.0, 1.75, 2.16)], size=0.36, dur=1.1)      # a small heart right over her hands
+HEART_S = dict(t=round(sh_ + 0.24, 3), to=[round(v, 3) for v in own_s(0.0, 1.85, 2.60)], size=0.90, dur=1.1)      # a small heart right over her hands
 HEART_S["from"] = [round(v, 3) for v in own_s(0.0, 1.70, 2.00)]
 MV["somi"].append(MOVE("somi", head_tilt=[[0, 0], [sh_, 0], [sh_ + 0.3, 12], [sh_ + 1.0, 12], [sh_ + 1.35, 0]], torso_pitch=[[0, 0], [sh_ + 0.1, 0], [sh_ + 0.4, 5], [sh_ + 1.1, 0]]))
 faces["somi"].append((sh_, "touched"))

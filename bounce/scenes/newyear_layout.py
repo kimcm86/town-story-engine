@@ -234,17 +234,18 @@ SHOTS = {
         pipo=dict(at=(-3.0, 3.7), yaw=4, z=0.5, air=1, pose=both("pipo"), face="big_joy"))),
 }
 
-# where the bursts of the last greeting stand in the picture: behind the letters and round them, none nearer than the letters, none over a face; near the letters only green, blue and lilac (yellow and pink ran into them)
-RING = ((0.15, 0.10, 4.6, 0), (0.86, 0.11, 4.8, 3), (0.50, 0.05, 4.2, 1), (0.05, 0.27, 4.0, 4), (0.95, 0.30, 4.2, 2), (0.30, 0.20, 3.6, 3), (0.72, 0.21, 3.8, 0), (0.12, 0.42, 3.4, 1), (0.89, 0.43, 3.4, 4))
+# the bursts of the last greeting: place in the picture, size, colour (0 pink, 1 gold, 2 green, 3 blue, 4 lilac), kind. They stand behind the roofs and the letters;
+# the big ones low behind the letters are blue, lilac and green (gold and pink ran into the letters), gold and pink stand at the edges
+RING = ((0.50, 0.17, 10.0, 3, "round"), (0.90, 0.09, 7.0, 1, "round"), (0.13, 0.09, 6.4, 0, "heart"), (0.80, 0.30, 7.6, 4, "round"), (0.16, 0.27, 7.8, 2, "round"), (0.50, 0.04, 6.0, 0, "round"),
+        (0.87, 0.10, 6.2, 1, "star"), (0.10, 0.12, 7.4, 1, "round"), (0.62, 0.20, 9.4, 4, "round"), (0.92, 0.33, 6.2, 0, "round"), (0.34, 0.16, 8.8, 3, "round"))
 
 
-def bursts(sh, until, every=0.27, start=0.0, ring=RING, y=-15.5):
-    """rich fireworks for a whole shot: one new burst every `every` seconds, round the ring in big steps"""
+def bursts(sh, until, every=0.46, start=0.0, ring=RING, y=-37.0):
+    """splendid fireworks for a whole shot: one new burst every `every` seconds, each about three seconds long, so four or five of different sizes and ages stand in the sky"""
     out, t, i = [], start, 0
     while t < until:
-        u, v, r, c = ring[i * 4 % len(ring)]
-        k = i // len(ring)
-        out.append(dict(t=round(t, 2), at=sky(sh, u + 0.03 * math.sin(7 * i), v + 0.02 * math.cos(5 * i), y), r=round((1.5 if i % 5 == 2 and abs(u - 0.5) > 0.3 else 1.2) * r * (1 + 0.12 * math.sin(3 * i)), 2), color=1 if i % 5 == 2 and abs(u - 0.5) > 0.3 else 2 + (c + k) % 3 if v < 0.42 else (c + k) % 5, seed=i + 1))
+        u, v, r, c, kind = ring[i % len(ring)]
+        out.append(dict(t=round(t, 2), at=sky(sh, u + 0.02 * math.sin(7 * i), v + 0.012 * math.cos(5 * i), y), r=round(r * (1 + 0.06 * math.sin(3 * i)), 2), color=c, kind=kind, seed=i + 1))
         t, i = t + every, i + 1
     return out
 
@@ -310,7 +311,7 @@ CLOSE = dict(hands=0.0, glow=1.0)
 SHOTS["wink"] = dict(ny=dict(CLOSE, winks=[[-0.25, -1.25, 9.6, 4.35]]), cam=dict(hp=10.5, fov=30, el=10, z=3.3, d=8), who=dict(miso=dict(at=(0, 8), yaw=-4, face="happy", wink=1.0, pose=wave("miso", "r", 0.8, **{"head.tilt": 9}))))
 SHOTS["kiss"] = dict(ny=dict(CLOSE, hearts=[{"t": -0.55, "from": [1.15, 9.6, 2.7], "to": [1.9, 12.6, 3.2], "size": 0.62, "dur": 1.6}]), cam=dict(hp=10.5, fov=30, el=10, z=3.3, d=8), who=dict(
     lolo=dict(at=(-0.3, 8), yaw=8, face="kind", pose={"head.tilt": -7}, r=("at", -1.15, 9.2, 2.35))))
-SHOTS["heart"] = dict(ny=dict(CLOSE, hearts=[{"t": -0.55, "from": [0, 9.7, 2.00], "to": [0, 9.75, 2.16], "size": 0.36, "dur": 1.1}]), cam=dict(hp=10.5, fov=30, el=10, z=3.9, d=8), who=dict(
+SHOTS["heart"] = dict(ny=dict(CLOSE, hearts=[{"t": -0.55, "from": [0, 9.7, 2.00], "to": [0, 9.85, 2.60], "size": 0.90, "dur": 1.1}]), cam=dict(hp=10.5, fov=30, el=10, z=3.9, d=8), who=dict(
     somi=dict(at=(0, 8), yaw=0, face="touched", pose={"head.tilt": 8, "torso.pitch": 4}, l=("at", 0.17, 9.12, 1.92), r=("at", -0.17, 9.12, 1.92))))
 # the clock alone: ice, and the notches at phone size
 SHOTS["clock"] = dict(ny=dict(hands=-1.0, ice=1.0), cam=dict(hp=12.5, fov=28, el=7, z=4.3, d=0), who={})

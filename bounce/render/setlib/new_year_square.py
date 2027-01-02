@@ -14,6 +14,7 @@ import bmesh
 import bpy
 import numpy as np
 
+import fxlib
 import sets as S
 from sets import hexcol, mat
 
@@ -23,6 +24,7 @@ sys.path.insert(0, os.path.join(B_, "core"))
 import newyear as N  # noqa: E402
 
 DATA = (getattr(sys.modules.get("__main__"), "data", None) or {}).get("newyear") or {}
+fxlib.SNOW = dict(fxlib.SNOW, layers=[dict(ly, n=n, r=r_) for ly, n, r_ in zip(fxlib.SNOW["layers"], (2, 8, 24), (0.028, 0.055, 0.10))])      # small flakes: big ones lay on letters and faces
 GREY = bool(getattr(sys.modules.get("__main__"), "GREY", None))
 REST = dict(hand=-15.0, ice=0.0, glow=0.0, key=35.0)
 LAMPS = ((7.9, -6.5), (-8.3, -6.5))
@@ -235,7 +237,7 @@ def _by_object(m, emit_color, power):
     return m
 
 
-def _halo(name, color, strength=1.0):
+def _halo(name, color, strength=1.0, add=False):
     """a soft disc of light without an edge (object colour red = how much)"""
     m = bpy.data.materials.new(name)
     m.use_nodes = True
@@ -251,8 +253,45 @@ def _halo(name, color, strength=1.0):
     em.inputs[0].default_value, em.inputs[1].default_value = hexcol(color), strength
     L(tc.outputs["Object"], g.inputs[0]), L(g.outputs["Fac"], pw.inputs[0]), L(inf.outputs["Color"], sep.inputs[0])
     L(pw.outputs[0], mul.inputs[0]), L(sep.outputs[0], mul.inputs[1]), L(mul.outputs[0], mx.inputs[0])
+    if add:                                                           # light on light: it brightens what is behind it
+        ad = new("ShaderNodeAddShader")
+        L(mul.outputs[0], em.inputs[1]), L(tr.outputs[0], ad.inputs[0]), L(em.outputs[0], ad.inputs[1]), L(ad.outputs[0], out.inputs[0])
+        return m
     L(tr.outputs[0], mx.inputs[1]), L(em.outputs[0], mx.inputs[2]), L(mx.outputs[0], out.inputs[0])
     return m
+
+
+def _streak(name, color):
+    """two materials of a burst's streaks: the bright thread (pale at its head) and the soft glow round it"""
+    out = []
+    for glow in (False, True):
+        m = bpy.data.materials.new(name + ("_glow" if glow else ""))
+        m.use_nodes = True
+        m["no_haze"], m["toon"] = True, "3d"
+        nt = m.node_tree
+        nt.nodes.clear()
+        new, L = nt.nodes.new, nt.links.new
+        at, mx, em, o = new("ShaderNodeAttribute"), new("ShaderNodeMix"), new("ShaderNodeEmission"), new("ShaderNodeOutputMaterial")
+        at.attribute_name, mx.data_type = "head", "RGBA"
+        c = np.array(hexcol(color)[:3])
+        mx.inputs[6].default_value, mx.inputs[7].default_value = (*c, 1), (*(c + (np.array((1.0, 0.96, 0.86)) - c) * (0.10 if glow else 0.60)), 1)
+        pw = new("ShaderNodeMath")
+        pw.operation, pw.inputs[1].default_value = "POWER", 2.2
+        L(at.outputs["Fac"], pw.inputs[0]), L(pw.outputs[0], mx.inputs[0]), L(mx.outputs[2], em.inputs[0])
+        em.inputs[1].default_value = 1.25
+        if glow:
+            m.surface_render_method, m.use_backface_culling = "BLENDED", True
+            lw, p2, inf, sep, k1, k2, tr, ad = (new("ShaderNode" + q) for q in ("LayerWeight", "Math", "ObjectInfo", "SeparateColor", "Math", "Math", "BsdfTransparent", "AddShader"))
+            lw.inputs[0].default_value = 0.5
+            p2.operation, k1.operation, k2.operation = "SUBTRACT", "POWER", "MULTIPLY"
+            p2.inputs[0].default_value, k1.inputs[1].default_value = 1.0, 2.5
+            L(lw.outputs["Facing"], p2.inputs[1]), L(p2.outputs[0], k1.inputs[0]), L(inf.outputs["Color"], sep.inputs[0])
+            L(k1.outputs[0], k2.inputs[0]), L(sep.outputs[0], k2.inputs[1]), L(k2.outputs[0], em.inputs[1])
+            L(tr.outputs[0], ad.inputs[0]), L(em.outputs[0], ad.inputs[1]), L(ad.outputs[0], o.inputs[0])
+        else:
+            L(em.outputs[0], o.inputs[0])
+        out.append(m)
+    return out
 
 
 def _disc(name, r, m, at):
@@ -497,53 +536,117 @@ def _ball(n=8, r=5):
     return V, F
 
 
-class Sparks:
-    """one mesh of many little drops of light; put(centres, sizes, direction, stretch) places them"""
-    def __init__(self, n, m):
-        self.V, F = _ball()
-        k = len(self.V)
-        self.ob = _obj("ny_sparks", np.zeros((n * k, 3)) - (0, 0, 60), [tuple(v + i * k for v in f) for i in range(n) for f in F], m, shadows=False)
-
-    def put(self, c, s, d, long):
-        al = (self.V[None] * d[:, None, :]).sum(2)                    # a drop: longer behind than before, along the way it flies
-        v = self.V[None] * s[:, None, None] * (1 + np.minimum(0, al) * 0.55)[..., None] + (np.where(al < 0, al, 0.25 * al) * (s * long)[:, None])[..., None] * d[:, None, :]
-        self.ob.data.vertices.foreach_set("co", (c[:, None, :] + v).astype(np.float32).ravel())
-        self.ob.data.update()
-        self.ob.hide_render = not np.any(s > 1e-3)
-
-
 def _smooth(u):
     u = np.clip(u, 0, 1)
     return u * u * (3 - 2 * u)
 
 
-class Burst:
-    """popfx's way of flying (fast out of the middle, slowed by the air, then sinking slowly), round like a flower; no flash, no smoke"""
-    DRAG, LIFE = 3.0, 2.4
+class Trails:
+    """glowing streaks: each a thin tube along the way its head has flown, thick at the pale head and thin at the coloured tail; a wide soft copy round it is its glow"""
+    M, K = 9, 5
 
-    def __init__(self, e, mats, halo):
+    def __init__(self, n, m, glow):
+        self.n, M, K = n, self.M, self.K
+        F = []
+        for i in range(n):
+            o = i * (M * K + 1)
+            F += [(o + r * K + j, o + r * K + (j + 1) % K, o + (r + 1) * K + (j + 1) % K, o + (r + 1) * K + j) for r in range(M - 1) for j in range(K)]
+            F += [(o + M * K, o + (j + 1) % K, o + j) for j in range(K)]
+        self.obs = []
+        for mm in (m, glow):
+            ob = _obj("ny_trails", [(0, 0, -60)] * (n * (M * K + 1)), F, mm, shadows=False)
+            h = np.append(np.repeat(1 - np.arange(M) / (M - 1), K), 1.0)
+            ob.data.attributes.new("head", "FLOAT", "POINT").data.foreach_set("value", np.tile(h, n).astype(np.float32))
+            self.obs.append(ob)
+
+    def put(self, P, w, k):
+        """P[n, M, 3] from head to tail, w[n] half widths, k = how bright the glow is"""
+        on = bool(np.any(w > 1e-3))
+        T = np.gradient(P, axis=1)
+        T /= np.linalg.norm(T, axis=2)[..., None] + 1e-6
+        A = np.cross(T, (0.0, 1.0, 0.0))
+        A /= np.linalg.norm(A, axis=2)[..., None] + 1e-6
+        B = np.cross(T, A)
+        ph = 2 * np.pi * np.arange(self.K) / self.K
+        ring = A[:, :, None] * np.cos(ph)[:, None] + B[:, :, None] * np.sin(ph)[:, None]
+        u = np.arange(self.M) / (self.M - 1)
+        for ob, wide in zip(self.obs, (1.0, 3.6)):
+            r = w[:, None] * wide * (1 - u) ** 0.75
+            V = P[:, :, None] + ring * r[..., None, None]
+            tip = P[:, 0] - T[:, 0] * (w * wide * 0.8)[:, None]
+            ob.data.vertices.foreach_set("co", np.concatenate([V.reshape(self.n, -1, 3), tip[:, None]], 1).astype(np.float32).ravel())
+            ob.data.update()
+            ob.hide_render = not on or (wide > 1 and GREY)
+            ob.color = (k,) * 3 + (1,)
+
+
+def _shape(kind, n, r):
+    """the ways the heads of a burst fly: a ball, or the outline of a heart or a star that looks at the camera"""
+    if kind in ("heart", "star"):
+        a = np.array(_heart(1 / 17, 96) if kind == "heart" else _star(1.0, 0.5, 5, 6), float)[:, :2]
+        a = np.vstack([a, a[:1]])
+        q = np.append(0, np.cumsum(np.linalg.norm(np.diff(a, axis=0), axis=1)))
+        v = np.linspace(0, q[-1], n, endpoint=False)
+        return np.c_[np.interp(v, q, a[:, 0]), r.normal(0, 0.02, n), np.interp(v, q, a[:, 1])]
+    i = np.arange(n) + 0.5
+    z, a = 1 - 2 * i / n, i * 2.39996 + r.uniform(0, 6)
+    h = np.sqrt(1 - z * z)
+    return (np.c_[h * np.cos(a), 0.55 * h * np.sin(a), z] + r.normal(0, 0.03, (n, 3))) * r.uniform(0.92, 1.06, (n, 1))
+
+
+class Burst:
+    """a splendid soft burst: streaks fly out of a warm bright heart, slow down, and their heads sink slowly with trails behind them. No flash, no smoke"""
+    LIFE = 3.2
+
+    def __init__(self, e, mats, halo, core):
         self.e, r = e, np.random.default_rng(int(e.get("seed", 1)) * 101 + 3)
-        col = int(e.get("color", 0)) % 5
+        col, self.kind = int(e.get("color", 0)) % 5, e.get("kind", "round")
+        shaped = self.kind in ("heart", "star")
+        self.drag, self.sink = (2.3, 0.035) if shaped else (1.75, 0.11)
         self.parts = []
-        for shell, n, c, big in ((1.0, 46, col, 1.0), (0.70, 26, (col + 1) % 5, 0.8), (0.42, 9, 5, 0.6)):
-            i = np.arange(n) + 0.5
-            z, a = 1 - 2 * i / n, i * 2.39996 + r.uniform(0, 6)
-            h = np.sqrt(1 - z * z)
-            d = np.c_[h * np.cos(a), 0.55 * h * np.sin(a), z] + r.normal(0, 0.035, (n, 3))
-            self.parts.append((Sparks(n, mats[c]), d * shell * r.uniform(0.94, 1.05, (n, 1)), big * r.uniform(0.85, 1.15, n), r.uniform(0.75, 1.0, n)))
-        self.halo = _disc("ny_halo_fw", 1.0, halo[col], e["at"])
+        for shell, n, c, big in (((1.0, 40, col, 1.25), (0.60, 22, col, 0.9)) if shaped else ((1.0, 44, col, 1.0), (0.62, 22, (col + 1) % 5, 0.9))):
+            self.parts.append((Trails(n, *mats[c]), _shape(self.kind, n, r) * shell, big * r.uniform(0.85, 1.15, n), r.uniform(0.80, 1.0, n)))
+        self.halo, self.core = _disc("ny_halo_fw", 1.0, halo[col], e["at"]), _disc("ny_core_fw", 1.0, core, e["at"])
+        self.col, self.shaped, self.light = col, shaped, 0.0
 
     def set(self, t):
         a, R, c = t - float(self.e.get("t", 0)), float(self.e.get("r", 4.0)), np.array(self.e["at"], float)
-        for sp, d, big, life in self.parts:
-            if not 0 <= a < self.LIFE:
-                sp.ob.hide_render = True
+        live, D = 0 <= a < self.LIFE, self.drag
+        for tr, d, big, life in self.parts:
+            if not live:
+                for ob in tr.obs:
+                    ob.hide_render = True
                 continue
-            g = 1 - math.exp(-self.DRAG * a)
-            s = 0.043 * R * big * (0.25 + 0.75 * g) * _smooth(a / 0.10) * (1 - _smooth((a - 0.5 * self.LIFE * life) / (0.5 * self.LIFE * life)))
-            sp.put(c + d * R * g + np.array((0, 0, -0.10 * R)) * (a - g / self.DRAG), s, d / np.linalg.norm(d, axis=1)[:, None], np.full(len(d), 1.2 + 6.0 * math.exp(-2.4 * a)))
-        k = 0.0 if not 0 <= a < self.LIFE else float(_smooth(a / 0.3) * (1 - _smooth((a - 0.6) / 1.5)))
-        self.halo.hide_render, self.halo.color, self.halo.scale = k < 0.01 or GREY, (0.42 * k,) * 3 + (1,), (R * 1.35,) * 3
+            lag = min(a, 0.30 + 0.22 * a if self.shaped else 0.52 + 0.40 * a)
+            b = a - lag * np.arange(tr.M) / (tr.M - 1)                        # the ages of the places the trail goes through
+            g = 1 - np.exp(-D * b)
+            P = c + R * d[:, None, :] * g[None, :, None] + np.array((0, 0, -self.sink * R)) * ((b - g / D) * (1 + 0.35 * b))[None, :, None]
+            out = 1 - _smooth((a - 0.36 * self.LIFE * life) / (0.52 * self.LIFE * life))
+            tr.put(P, (0.027 if self.shaped else 0.023) * R * big * _smooth(a / 0.15) * out, float(0.5 * (1 - _smooth((a - 1.3) / 1.8))))
+        k = 0.0 if not live else float(_smooth(a / 0.30) * (1 - _smooth((a - 0.5) / 2.0)))
+        h = 0.0 if not live else float(_smooth(a / 0.22) * (1 - _smooth((a - 0.35) / 1.25)))
+        self.light = k * R
+        self.halo.hide_render, self.halo.color, self.halo.scale = k < 0.01 or GREY, (0.50 * k,) * 3 + (1,), (R * 1.45,) * 3
+        self.core.hide_render, self.core.color, self.core.scale = h < 0.01, (0.9 * h,) * 3 + (1,), (R * (0.16 + 0.16 * h),) * 3
+
+
+class FireLight:
+    """the colours of the bursts on snow and faces: one soft light without shadows, changing slowly"""
+    def __init__(self):
+        L = bpy.data.lights.new("ny_fire", "SUN")
+        L.use_shadow, L.specular_factor, L.angle = False, 0.0, 1.0
+        self.ob = bpy.data.objects.new("ny_fire", L)
+        bpy.context.scene.collection.objects.link(self.ob)
+        self.ob.rotation_euler = (math.radians(-38), 0, 0)                     # from above and a little from the front (the camera stands at +y)
+        self.cols = [np.array(hexcol(c)[:3]) for c in PARTY]
+
+    def set(self, bursts):
+        w = sum(b.light for b in bursts)
+        self.ob.hide_render = w < 0.01
+        if w >= 0.01:
+            c = sum(self.cols[b.col] * b.light for b in bursts) / w
+            self.ob.data.color = tuple((c / c.max()) ** 1.8)                       # mixed colours go grey: this keeps them a colour
+            self.ob.data.energy = 1.25 * (1 - math.exp(-w / 9.0))
 
 
 class Title:
@@ -603,12 +706,39 @@ def _stars(m):
     """a few soft stars"""
     r, V, F = np.random.default_rng(8), [], []
     for _ in range(150):
-        az, el, D = math.radians(r.uniform(-60, 60)), math.radians(4 + 40 * r.random() ** 1.1), 420.0
-        c = np.array((D * math.sin(az) * math.cos(el), -D * math.cos(az) * math.cos(el), D * math.sin(el)))
-        s, k = D * r.choice((0.0011, 0.0016, 0.0026), p=(0.6, 0.3, 0.1)), len(V)
+        az, el, D = math.radians(r.uniform(-60, 60)), 4 + 50 * r.random() ** 1.3, 59.0
+        c = np.array((D * math.sin(az), -D * math.cos(az), el))
+        s, k = D * r.choice((0.0012, 0.0019, 0.0030), p=(0.6, 0.3, 0.1)), len(V)
         V += [c] + [c + s * np.array((math.cos(a), 0, math.sin(a))) for a in (math.pi * i / 4 for i in range(8))]
         F += [(k, k + 1 + i, k + 1 + (i + 1) % 8) for i in range(8)]
     _obj("ny_stars", V, F, m, shadows=False, smooth=False)
+
+
+def _backdrop():
+    """low soft hills close behind the houses, and the deep night sky right above them: from a high camera the far snow looked like a sea"""
+    az = np.radians(np.linspace(-125, 125, 126))
+    def wall(name, R, z, m):
+        V = [(R * math.sin(a), -R * math.cos(a), h) for h_ in z for a, h in zip(az, h_)]
+        n = len(az)
+        return _obj(name, V, [(r * n + i + 1, r * n + i, (r + 1) * n + i, (r + 1) * n + i + 1) for r in range(len(z) - 1) for i in range(n - 1)], m, shadows=False)
+    top = lambda p, a, b: a + b * (0.6 * np.sin(5.0 * az + p) + 0.4 * np.sin(11.0 * az + 2 * p))      # noqa: E731
+    for i, (R, a, b, c) in enumerate(((52.0, 2.0, 0.9, "#8EA8E4"), (55.0, 3.9, 1.3, "#6C86CC"))):
+        t = top(1.3 + 2.1 * i, a, b)
+        wall("ny_far_hill%d" % i, R, [0 * az - 1, t * 0.7, t], _own("far_hill%d" % i, c, 0.95))
+    m = S.emit_mat("ny_night", "#FFFFFF", 1.0)
+    m["toon"], m["no_haze"] = "3d", True
+    nt = m.node_tree
+    geo, sep, mr, ramp = (nt.nodes.new("ShaderNode" + q) for q in ("NewGeometry", "SeparateXYZ", "MapRange", "ValToRGB"))
+    mr.inputs[2].default_value = 40.0
+    nt.links.new(geo.outputs["Position"], sep.inputs[0]), nt.links.new(sep.outputs[2], mr.inputs[0]), nt.links.new(mr.outputs[0], ramp.inputs[0])
+    el = ramp.color_ramp.elements
+    el[0].position, el[0].color, el[1].position, el[1].color = 0.05, hexcol("#4560C4"), 1.0, hexcol("#141C5C")
+    for p, c in ((0.20, "#2F46A6"), (0.45, "#1F2F84")):
+        el.new(p).color = hexcol(c)
+    for n in nt.nodes:
+        if n.type == "EMISSION":
+            nt.links.new(ramp.outputs[0], n.inputs[0])
+    wall("ny_night", 60.0, [0 * az - 1, 0 * az + 30, 0 * az + 90], m)
 
 
 def ground_kind(x, y):
@@ -658,10 +788,14 @@ def build(rng, lk):
             H.add((q[0], q[1], q[2] - 0.24), (0.17, 0.17, 0.22), bulb[(k // 2) % 3], segs=12, rings=8)
     H.build()
     _stars(_lamp("star_sky", "#DCE6FF", 0.9))
+    _backdrop()
     clock = Clock(m, Blobs)
-    spark = [_lamp("spark%d" % i, c, 1.25) for i, c in enumerate(PARTY + ("#FFF6DC",))]
-    hm = [_halo("ny_halo_s%d" % i, c) for i, c in enumerate(PARTY)]
-    sky = [Burst(e, spark, hm) for e in DATA.get("fireworks", [])] + ([Title(DATA["title"], m)] if DATA.get("title") else [])
+    sky, fire = [], None
+    if DATA.get("fireworks"):
+        spark, hm, core = [_streak("ny_spark%d" % i, c) for i, c in enumerate(PARTY)], [_halo("ny_halo_s%d" % i, c, add=True) for i, c in enumerate(PARTY)], _halo("ny_core", "#FFF1CC", add=True)
+        sky, fire = [Burst(e, spark, hm, core) for e in DATA["fireworks"]], FireLight()
+    bursts = list(sky)
+    sky += ([Title(DATA["title"], m)] if DATA.get("title") else [])
     drops = [(_lathe("ny_drop", [(-0.13, 0.001), (-0.11, 0.07), (-0.04, 0.115), (0.04, 0.10), (0.14, 0.045), (0.24, 0.001)], m["ice"], 16), *q) for q in DATA.get("drops", [])]
     hearts = [(_plate("ny_kiss", _heart(1 / 32), -0.06, 0.06, m["heart"], 0.08, puff=0.12), e) for e in DATA.get("hearts", [])]
     lump_m, kiss_m = _own("lump", "#E9F2FF", 0.95), _lamp("wink", "#FFF0B0", 1.5)
@@ -682,6 +816,8 @@ def build(rng, lk):
         clock.set(dict(REST, **frames[i]), t)
         for q in sky:
             q.set(t)
+        if fire:
+            fire.set(bursts)
         for o, t0, x, z in drops:
             s = t - t0
             o.hide_render = not (-0.4 < s and z - 13 * max(0, s) ** 2 > 0.3)

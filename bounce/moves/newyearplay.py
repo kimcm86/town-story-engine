@@ -9,7 +9,7 @@ A beat with the key "newyear" gets data["newyear"] in its bake; the set "new_yea
   glow       0 = the plain clock ... 1 = the whole clock glows warm and lights the friends near it
   key        degrees the winding key is turned (+ = counter-clockwise from above)
   drops      [[t, x, z], ...]  one drop of water that lets go at t from the front of the clock (x = right of the picture, z = height) and falls
-  fireworks  [{"t", "at": [x, y, z], "r": 4.0, "color": 0..4, "seed": 1}, ...]  soft round bursts; x is a place in the set (right of the picture = -x)
+  fireworks  [{"t", "at": [x, y, z], "r": 4.0, "color": 0..4, "seed": 1, "kind": "round" | "heart" | "star"}, ...]  glowing streaks with slow trails, 3 s each, their colour falls on snow and faces; x is a place in the set (right of the picture = -x)
   title      {"lines": ["HAPPY", "NEW YEAR", "2027"], "t": 0.3, "at": [x, y, z], "h": 3.0, "until": 99}  big soft letters with snow on top; "at" = the middle
              of the block, h = height of a letter; they pop up one after the other and stay to the last picture. Another year = another last line
   hearts     [{"t", "from": [x, y, z], "to": [x, y, z], "size": 0.5, "dur": 1.6}, ...]  a small soft heart that flies off in a curve (Lolo's blown kiss)
