@@ -604,7 +604,7 @@ mx, my, _ = pl["miso"]
 TWK = lambda t: [round(t + 0.10, 3), mx - 1.35, my + 1.35, 4.35]      # noqa: E731
 # Lolo blows a kiss with the hand on screen right
 ks = tm(2.20)
-HEART_TO = [0.45, 20.0, 7.3]                     # up and toward us, between Lolo and Miso
+HEART_TO = [1.95, 24.0, 11.0]                    # up and toward us, past the gap between Pipo and Tori
 lx, ly, lyw = pl["lolo"]
 ca, sa = math.cos(math.radians(lyw)), math.sin(math.radians(lyw))
 own_ = lambda r, a, z: (lx + r * ca - a * sa, ly + r * sa + a * ca, z)      # noqa: E731
@@ -613,8 +613,8 @@ do.append(TOUCH("lolo", l=KISS, at=ks - 0.10, until=ks + 0.50, ease=0.28, ease_o
 ARMK["lolo"] += [(ks - 0.14, ((84, 0, 30, 70), "rest"), 0.28), (ks + 0.50, ((62, 44, 0, 6), "rest"), 0.26), (ks + 1.45, ("rest", "rest"), 0.36)]
 MV["lolo"].append(MOVE("lolo", head_nod=[[0, 0], [ks - 0.10, 0], [ks + 0.18, 5], [ks + 0.46, 5], [ks + 0.66, -6], [ks + 1.3, 0]], head_tilt=[[0, 0], [ks, 0], [ks + 0.22, -5], [ks + 0.46, -5], [ks + 0.70, 9], [ks + 1.4, 3]], torso_pitch=[[0, 0], [ks - 0.10, 0], [ks + 0.18, 9], [ks + 0.46, 8], [ks + 0.68, 7], [ks + 1.2, 0]]))
 faces["lolo"] += [(ks - 0.06, "amazed"), (ks + 0.62, "delight"), (ks + 1.3, "curious")]
-HEART = dict(t=round(ks + 0.56, 3), size=1.0, dur=1.5)
-HEART["from"] = [round(v, 3) for v in own_(-1.45, 1.9, 2.3)]
+HEART = dict(t=round(ks + 0.56, 3), size=0.95, dur=2.0)
+HEART["from"] = [round(v, 3) for v in own_(-2.35, 1.9, 2.3)]
 HEART["to"] = HEART_TO
 # Tori claps three times
 cp = tm(2.55)
