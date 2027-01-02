@@ -10,6 +10,7 @@ plan.json, top level:   "lids_low": {who: degrees | [from second, degrees]}     
                         Pipo's and Miso's eyes gets a corner); a beat may have a rule of its own
 plan.json, in a beat:   "speech": {"mouth": {who: {"shut": 0.9, "open": 0.9, "swap": {"OO": "EE"}}}}      he speaks with a smile: at least so much smile while the lips are
                         shut / open, never a sad corner; "swap": one mouth shape (SHAPES) drawn in place of another
+                        "speech": {"purse": {who: [from, until]}}     a friend of this beat's line purses the lips without a word (a blown kiss)
                         "speech": {"rest_smile": 0.35}     a shut mouth of this beat smiles a little, whatever his face says (eyes and brows stay)
 
 What it does, for every friend who speaks in the beat (all friends need "acting": true):
@@ -321,8 +322,12 @@ def _speak(plan, b, S, actors, T0):
         if warm:
             tr = [(warm.get("swap", {}).get(k, k), g) for k, g in tr]
 
+        purse = (b.get("speech") or {}).get("purse", {}).get(w)
+        if purse:
+            tr = [("OO", 1.0) if purse[0] <= k / FPS < purse[1] else q for k, q in enumerate(tr)]
+
         def smiling(m):
-            if not warm:
+            if not warm or m[4] >= 0.99 and purse:
                 return m
             return [m[0], m[1], max(m[2], warm.get("shut" if m[0] >= 0.97 else "open", 0.0)), 0.0, m[4]]
 

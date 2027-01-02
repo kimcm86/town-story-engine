@@ -288,9 +288,13 @@ def RIDE(keys, until):
 TB, BB, BO = 1.05, 0.95, 1.12                                     # how far behind the wing Tori and Bomi stand: arms stretched, hands on the loop are seen
 
 
+# Bomi's brow must not come through Sori's cheek (their heads stood 0.6 deep in each other): Sori leans back on the key, Bomi stands a little further out and more upright
+SORI_BACK, BOMI_BACK, BOMI_OUT = -12, -9, (0.12, 0.10)
+
+
 def AT_KEY(a, dyaw):
     """the three places at a key turned by a degrees"""
-    return {"tori": (*by_key(a, 1, TB, 0.50), {"head.turn": -22}), "bomi": (*by_key(a, -1, BB, BO)[:2], a - 180 + 78, {"head.turn": 58}), "sori": (KX + FWD * math.cos(math.radians(a)), KY + FWD * math.sin(math.radians(a)), a + dyaw, dict(RIDER, **{"head.turn": -16, "torso.roll": 15, "head.tilt": 9}))}
+    return {"tori": (*by_key(a, 1, TB, 0.50), {"head.turn": -22}), "bomi": (*by_key(a, -1, BB + BOMI_OUT[0], BO + BOMI_OUT[1])[:2], a - 180 + 78, {"head.turn": 58}), "sori": (KX + FWD * math.cos(math.radians(a)), KY + FWD * math.sin(math.radians(a)), a + dyaw, dict(RIDER, **{"head.turn": -16, "torso.roll": 15, "head.tilt": 9, "torso.pitch": 3 + SORI_BACK, "head.nod": -4 - 0.5 * SORI_BACK}))}
 
 
 s = Shot(7)
@@ -299,11 +303,11 @@ go = psh + 0.12
 A7, D7 = 36.0, 10.0
 K7 = [[0, A7], [round(go, 3), A7], [round(max(go + 0.2, s.len), 3), A7 + D7], [9.0, A7 + D7]]
 gb, gt, gs = GRIP(K7, -1, 1.58, 0.20, 0.14, 0.62), GRIP(K7, 1, 1.62, 0.20, 0.14, 0.22), GRIP(K7, 0)
-LEANS = lambda who, v=13: MOVE(who, torso_pitch=[[0, 8], [go - 0.34, 8], [go - 0.10, 2], [go + 0.16, v], [s.len + 0.3, v + 2]])      # noqa: E731
+LEANS = lambda who, v=13, d=0: MOVE(who, torso_pitch=[[0, 8 + d], [go - 0.34, 8 + d], [go - 0.10, 2 + d], [go + 0.16, v + d], [s.len + 0.3, v + 2 + d]])      # noqa: E731
 C7 = (KX - 0.30, 1.0, 4.3, 22, 22, 17.9, 28)
 shot(s, (7,), [(0, C7), (s.len, C7[:5] + (17.4, 28))], AT_KEY(A7, 0),
      {"bomi": [(0, "bright"), (b0 - 0.15, "gentle_talk"), (rd - 0.16, "curious_talk"), (psh - 0.16, "excited_talk"), (s.e(7) + 0.1, "bright")], "tori": [(0, "happy"), (b0 + 0.45, "bright"), (psh + 0.25, "joy_open")], "sori": [(0, "happy"), (b0 + 0.3, "curious"), (rd + 0.25, "amazed"), (psh + 0.25, "bright")]},
-     [{"who": "bomi", "do": "eyes_open", "at": rd - 0.1, "until": s.len}, TOUCH("bomi", *gb), TOUCH("tori", *gt), RIDE(K7, 9), TOUCH("sori", *gs), LEANS("bomi", 11), LEANS("tori", 13),
+     [{"who": "bomi", "do": "eyes_open", "at": rd - 0.1, "until": s.len}, TOUCH("bomi", *gb), TOUCH("tori", *gt), RIDE(K7, 9), TOUCH("sori", *gs), LEANS("bomi", 11, BOMI_BACK), LEANS("tori", 13),
       LOOK("bomi", "tori", 0, rd - 0.30, only="eyes"), LOOK("bomi", "camera", rd - 0.25, only="eyes"), LOOK("tori", "bomi", 0.25, psh + 0.1, only="eyes"), LOOK("sori", "bomi", 0.35, psh + 0.2, only="eyes"), LOOK("tori", "camera", psh + 0.2, only="eyes"),
       MOVE("bomi", head_tilt=[[0, 4], [rd - 0.1, 4], [rd + 0.15, 12], [psh - 0.05, 2]], head_nod=[[0, -6], [b0 + 0.02, -6], [b0 + 0.2, -11], [psh - 0.1, -10], [psh + 0.1, 0], [psh + 0.4, -14]]), NOD("tori", rd + 0.32, 8, -6),
       MOVE("sori", torso_pitch=[[0, 0], [go - 0.30, 0], [go - 0.06, -12], [go + 0.18, 8], [s.len + 0.3, 5]], head_nod=[[0, -6], [rd + 0.30, -6], [rd + 0.42, 3], [rd + 0.62, -6]]),
@@ -321,13 +325,13 @@ body = {n: ROUND(*P8[n][:3], D8, t_go, t_end, max(3, round((t_end - t_go) / 0.21
 rot = lambda p, d: (KX + (p[0] - KX) * math.cos(math.radians(d)) - (p[1] - KY) * math.sin(math.radians(d)), KY + (p[0] - KX) * math.sin(math.radians(d)) + (p[1] - KY) * math.cos(math.radians(d)))      # noqa: E731
 gb, gt, gs = GRIP(K8, -1, 1.58, 0.20, 0.14, 0.62), GRIP(K8, 1, 1.62, 0.20, 0.14, 0.22), GRIP(K8, 0)
 lf = t_end + 0.14
-UP = lambda who, v0, v1, p: MOVE(who, head_turn=[[0, v0], [t_end - 0.3, v0], [t_end + 0.22, v1]], head_nod=[[0, -8], [t_end, -8], [t_end + 0.2, -12], [lf + 0.16, -8], [lf + 0.24, 4], [lf + 0.5, -6]], torso_pitch=[[0, p], [t_end, p], [t_end + 0.22, 6]])      # noqa: E731
+UP = lambda who, v0, v1, p, d=0: MOVE(who, head_turn=[[0, v0], [t_end - 0.3, v0], [t_end + 0.22, v1]], head_nod=[[0, -8], [t_end, -8], [t_end + 0.2, -12], [lf + 0.16, -8], [lf + 0.24, 4], [lf + 0.5, -6]], torso_pitch=[[0, p], [t_end, p], [t_end + 0.22, 6 + d]])      # noqa: E731
 LUMP = [[round(lf + d, 3), *[round(v, 2) for v in rot(P8[n], D8)], 8.9 if z < 6 else 11.0, z] for d, n, z in ((-0.20, "bomi", 5.1), (-0.12, "tori", 4.4), (-0.06, "sori", 6.8))]
 shot(s, (), [(0, (KX - 0.25, 1.0, 4.3, 52, 29, 17.0, 28))]      # the camera stands still: what turns are the three and the key
      , P8,
      {"bomi": [(0, "bright"), (t_end + 0.05, "curious"), (lf + 0.28, "amused")], "tori": [(0, "bright"), (t_end + 0.1, "curious"), (lf + 0.34, "amused")], "sori": [(0, "joy_open"), (t_end + 0.08, "curious"), (lf + 0.40, "amused")]},
      [{"who": "bomi", "do": "shape", "shape": "blow", "keys": [[0, 0], [9, 0]]},      # the trunk stays curled low: left alone, the light model lifts it over Sori's face
-      TOUCH("bomi", *gb), TOUCH("tori", *gt), RIDE(K8, s.len + 0.2), TOUCH("sori", *gs), UP("bomi", 0, 4, 14), UP("tori", 6, 0, 18),
+      TOUCH("bomi", *gb), TOUCH("tori", *gt), RIDE(K8, s.len + 0.2), TOUCH("sori", *gs), UP("bomi", 0, 4, 14 + BOMI_BACK, BOMI_BACK), UP("tori", 6, 0, 18),
       MOVE("sori", head_turn=[[0, 0], [t_end, 0], [t_end + 0.25, 6]], head_nod=[[0, -4], [t_end, -4], [t_end + 0.2, -12], [lf + 0.18, -6], [lf + 0.26, 7], [lf + 0.5, -4]], torso_roll=[[0, 0], [t_end * 0.4, 6], [t_end, 7], [t_end + 0.14, -6], [t_end + 0.4, 0]])] +
      [EYES(n, 0, 24, t_end + 0.08, lf + 0.3) for n in ("bomi", "tori", "sori")] + [LOOK("sori", "bomi", lf + 0.42, only="eyes")],
      dict(hands=-1, ice=0.45, glow=0.35, key=K8, lumps=LUMP), body, free=("sori",),
@@ -467,6 +471,12 @@ for n, v in dict(pipo=dict(at=(-2.05, 1.72), yaw=106), miso=dict(at=(2.15, 1.72)
     hug["who"][n].update(v)
 for n_, q_, v_ in (("lolo", "head.turn", -12), ("lolo", "head.tilt", 2), ("duru", "torso.pitch", -6), ("duru", "head.tilt", -8)):      # Lolo snuggles toward the clock, Duru stands upright: her wide gills stay clear of his head
     hug["who"][n_]["pose"][q_] += v_
+hug["who"]["duru"]["yaw"] = -107                                     # he turns to Lolo and the clock; the hand on our side lies on her back
+hug["who"]["duru"]["pose"]["head.turn"] = 66
+hug["who"]["duru"]["pose"].update({"torso.twist": -18, "torso.pitch": -4, "head.nod": -20, "head.tilt": hug["who"]["duru"]["pose"]["head.tilt"] - 8})
+hug["who"]["lolo"]["pose"]["head.tilt"] += 4                        # her gills turn up, off his face
+hug["who"]["duru"]["at"] = (4.86, 6.36)
+DURU17 = (-4.14, 5.62, 1.78)
 SIDE17 = {"pipo": dict(r=ON(-23, 1.45)), "miso": dict(l=ON(22, 1.75)), "pado": dict(r=(3.05, 4.62, 1.95))}      # the arm on our side lies on the red front, beside the heart
 COME = ("pado", "duru", "moko", "tori", "somi", "bomi")              # these six come the last half step in
 SQ = 0.73                                                            # all squeeze together
@@ -498,15 +508,18 @@ for n in ALL:
     elif gone.get(far, 0) > 0.3:
         tl.pop(far, None)
     if n == "duru":
-        tl = {}                                                  # her back is out of his reach now: his arms stay stretched out to her, over her tail
-    v2 = [HANDS(n, (0, ("rest" if n in ("tali", "mellow") else "tovw")))]
+        tl = {"l": DURU17}
+        body[n]["hips"] = [[t_, r_, u_, a_ * 0.25] for t_, r_, u_, a_ in body[n]["hips"]]      # he squeezes with his arms, his head stays clear of her gills
+    v2 = [HANDS(n, (0, "rest" if n in ("tali", "mellow") else ("tovw", (44, 14, 10, 70)) if n == "duru" else "tovw"))]
     if tl:
         v2.append(TOUCH(n, **{h: p for h, p in tl.items()}, **(dict(at=0.26, ease=0.24) if n in COME else {})))
-    do += v2 + [MOVE(n, head_tilt=[[0, 0], [q0, 0], [q1, 7 if v["yaw"] < 0 else -7], [q1 + 0.30, 7 if v["yaw"] < 0 else -7], [q1 + 0.6, 1 if v["yaw"] < 0 else -1]], root_squash=[[0, 0], [q0, -0.02], [q1, 0.09], [q1 + 0.30, 0.08], [q1 + 0.55, -0.02], [q1 + 0.75, 0]]), *([LOOK(n, "camera", 0, 9, only="eyes")] if n in ("tali", "duru", "wobi") else [])]      # three look at us, the others are with the clock
+    tt = 0 if n == "duru" else 7 if v["yaw"] < 0 else -7
+    do += v2 + [MOVE(n, head_tilt=[[0, 0], [q0, 0], [q1, tt], [q1 + 0.30, tt], [q1 + 0.6, tt / 7]], root_squash=[[0, 0], [q0, -0.02], [q1, 0.09], [q1 + 0.30, 0.08], [q1 + 0.55, -0.02], [q1 + 0.75, 0]]), *([LOOK(n, "camera", 0, 9, only="eyes")] if n in ("tali", "wobi") else [LOOK(n, TOP, 0, 9, only="eyes")] if n == "duru" else [])]      # two look at us, the others are with the clock
     faces[n] = [(0, "happy")]
 for n, f in dict(mellow=[(0, "touched"), (0.64, "joy")], pipo=[(0, "touched"), (0.58, "joy")], nubi=[(0, "happy"), (0.60, "joy")], bomi=[(0, "bright"), (0.66, "joy")], somi=[(0, "bright"), (0.62, "joy")],
-                 pado=[(0, "bright"), (0.60, "joy")], miso=[(0, "touched")], lolo=[(0, "kind")], tavi=[(0, "bright")], duru=[(0, "happy"), (1.35, "joy"), (1.95, "happy")]).items():      # the squeeze shuts the eyes of six, one after the other
+                 pado=[(0, "bright"), (0.60, "joy")], miso=[(0, "touched")], lolo=[(0, "kind")], tavi=[(0, "bright")], duru=[(0, "bright"), (1.30, "joy")]).items():      # the squeeze shuts the eyes of six, one after the other
     faces[n] = f
+do.append({"who": "duru", "do": "eyes_open", "at": 0.3, "until": 1.30})      # then they shut once and stay shut to the cut (0.9 s)
 c17 = layout_cam("hug")
 shot(s, (), [(0, c17[:5] + (c17[5] * 0.995, c17[6])), (s.len, c17[:5] + (c17[5] * 1.03, c17[6]))], pl, faces, do, dict(hands=-1, ice=[[0, 0.8], [0.8, 0.7], [s.len, 0.5]], glow=[[0, 0.30], [0.8, 0.42], [s.len, 0.52]], drops=[[round(s.len * 0.45, 3), -0.3, 5.2], [round(s.len * 0.7, 3), 0.6, 5.0]]), body,
      ko="열다섯 친구의 큰 포옹", why="영화의 심장", wish=["the glowing clock in a nest of friends", "all squeeze once"])
@@ -613,17 +626,18 @@ mx, my, _ = pl["miso"]
 TWK = lambda t: [round(t + 0.10, 3), mx - 1.35, my + 1.35, 4.35]      # noqa: E731
 # Lolo blows a kiss with the hand on screen right
 ks = tm(2.20)
-HEART_TO = [1.95, 24.0, 11.0]                    # up and toward us, past the gap between Pipo and Tori
+HEART_TO = [-0.83, 17.53, 6.57]                  # up through the gap between her gills and Miso, never on a face
 lx, ly, lyw = pl["lolo"]
 ca, sa = math.cos(math.radians(lyw)), math.sin(math.radians(lyw))
 own_ = lambda r, a, z: (lx + r * ca - a * sa, ly + r * sa + a * ca, z)      # noqa: E731
-KISS = own_(-0.34, 1.46, 2.66)                                     # right before the lips
+KNOD, KTW, KPI, KTU, KAT = 28, -20, -4, 16, (-0.19, 1.38, 2.50)      # her arms are short: the head bows to the hand, her shoulder comes forward
+KISS = own_(*KAT)                                     # right under the lips: they stay seen
 do.append(TOUCH("lolo", l=KISS, at=ks - 0.10, until=ks + 0.50, ease=0.28, ease_out=0.22))
 ARMK["lolo"] += [(ks - 0.14, ((84, 0, 30, 70), "rest"), 0.28), (ks + 0.50, ((62, 44, 0, 6), "rest"), 0.26), (ks + 1.45, ("rest", "rest"), 0.36)]
-MV["lolo"].append(MOVE("lolo", head_nod=[[0, 0], [ks - 0.10, 0], [ks + 0.18, 5], [ks + 0.46, 5], [ks + 0.66, -6], [ks + 1.3, 0]], head_tilt=[[0, 0], [ks, 0], [ks + 0.22, -5], [ks + 0.46, -5], [ks + 0.70, 9], [ks + 1.4, 3]], torso_pitch=[[0, 0], [ks - 0.10, 0], [ks + 0.18, 9], [ks + 0.46, 8], [ks + 0.68, 7], [ks + 1.2, 0]]))
-faces["lolo"] += [(ks - 0.06, "amazed"), (ks + 0.62, "delight"), (ks + 1.3, "curious")]
-HEART = dict(t=round(ks + 0.56, 3), size=0.95, dur=2.0)
-HEART["from"] = [round(v, 3) for v in own_(-2.35, 1.9, 2.3)]
+MV["lolo"].append(MOVE("lolo", head_nod=[[0, 0], [ks - 0.10, 0], [ks + 0.18, KNOD], [ks + 0.46, KNOD], [ks + 0.66, -6], [ks + 1.3, 0]], head_tilt=[[0, 0], [ks, 0], [ks + 0.22, -5], [ks + 0.46, -5], [ks + 0.70, 9], [ks + 1.4, 3]], torso_pitch=[[0, 0], [ks - 0.10, 0], [ks + 0.18, KPI], [ks + 0.46, KPI], [ks + 0.68, 7], [ks + 1.2, 0]], torso_twist=[[0, 0], [ks - 0.10, 0], [ks + 0.18, KTW], [ks + 0.48, KTW], [ks + 0.80, 0]], head_turn=[[0, 0], [ks - 0.10, 0], [ks + 0.18, KTU], [ks + 0.48, KTU], [ks + 0.80, 0]]))
+faces["lolo"] += [(ks - 0.06, "amazed"), (ks + 0.64, "delight"), (ks + 1.3, "curious")]
+HEART = dict(t=round(ks + 0.56, 3), size=0.85, dur=2.0)
+HEART["from"] = [0.60, 18.20, 1.80]
 HEART["to"] = HEART_TO
 # Tori claps three times
 cp = tm(2.55)
@@ -701,7 +715,7 @@ for n in ALL:
     body[n] = {k: v for k, v in body[n].items() if v}
     faces[n] = sorted(faces[n])
 FW = L.bursts(L.SHOTS["last"], s.len - 0.1, every=0.46, start=-2.0)
-shot(s, (15,), [(0, layout_cam("last"))], pl, faces, do, dict(hands=0, glow=1.0, title=dict(L.SHOTS["last"]["ny"]["title"]), fireworks=FW, hearts=[HEART, HEART_S], winks=[TWK(w1), TWK(w2)]), body,
+shot(s, (15,), [(0, layout_cam("last"))], pl, faces, do, dict(hands=0, glow=1.0, title=dict(L.SHOTS["last"]["ny"]["title"]), fireworks=FW, hearts=[HEART, HEART_S], winks=[TWK(w1), TWK(w2)]), body, speech=dict(SPEAK((15,), ALL), purse={"lolo": [round(ks + 0.24, 3), round(ks + 0.54, 3)]}),
      ko="해피 뉴 이어! 열다섯 친구", why="모두의 인사, 글자는 끝까지", wish=["HAPPY NEW YEAR 2027 whole from the first picture to the last", "all 15 faces", "wink, kiss with heart, clap, turn, high jump, heart, trunk, hops, bend, flying, hops, spin and point, waves"])
 s.ev(0.12, "fifteen friends land", "many soft feet in snow, 15 voices together")
 for b in FW:
