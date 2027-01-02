@@ -3,47 +3,47 @@ start_s	sound	phone_level_db	hangs on
 0.92	f6_bell_open_b	-3.2	picture: print 2 lights
 1.58	f6_bell_open_c	-3	picture: print 3 lights
 2.09	f6_snow_small_puff	-8	picture: Tavi pops in, snow under his hands
-4.00	f6_snow_light	-11	shot 2: Lolo's foot
-4.05	f6_snow_heavy	-8	shot 2: Moko's foot
-4.42	f6_snow_heavy	-8	shot 2: Moko's foot
-4.78	f6_snow_heavy	-8	shot 2: Moko's foot
-4.81	f6_snow_light	-11	shot 2: Lolo's foot
-5.16	f6_snow_heavy	-8	shot 2: Moko's foot
-5.21	f6_snow_light	-11	shot 2: Lolo's foot
-5.52	f6_snow_heavy	-8	shot 2: Moko's foot
-5.62	f6_snow_light	-11	shot 2: Lolo's foot
-5.89	f6_snow_heavy	-8	shot 2: Moko's foot
-6.45	f6_snow_heavy	-8	shot 3: Moko's foot
-6.66	f6_snow_stomp	0	picture: Moko stomps to a stop
-9.35	f6_snow_cover	-2	picture: Moko's foot covers the print
+4.00	f6_snow_light	-13	shot 2: Lolo's foot
+4.05	f6_snow_heavy	-11	shot 2: Moko's foot
+4.42	f6_snow_heavy	-11	shot 2: Moko's foot
+4.78	f6_snow_heavy	-11	shot 2: Moko's foot
+4.81	f6_snow_light	-13	shot 2: Lolo's foot
+5.16	f6_snow_heavy	-11	shot 2: Moko's foot
+5.21	f6_snow_light	-13	shot 2: Lolo's foot
+5.52	f6_snow_heavy	-11	shot 2: Moko's foot
+5.62	f6_snow_light	-13	shot 2: Lolo's foot
+5.89	f6_snow_heavy	-11	shot 2: Moko's foot
+6.45	f6_snow_heavy	-11	shot 3: Moko's foot
+6.66	f6_snow_stomp	-5	picture: Moko stomps to a stop
+9.35	f6_snow_cover	-6	picture: Moko's foot covers the print
 9.85	f6_snow_lift	-7	picture: his foot comes up
 10.04	f6_ting_E6	-6	picture: the small print is still there
 10.47	f6_snow_light	-6	picture: Lolo's foot beside the print
 13.54	f6_ting_D6	-10	picture: they pass a print
-13.59	f6_snow_heavy	-8	shot 7: Moko's foot
-13.62	f6_snow_mid	-9	shot 7: Tavi's foot
+13.59	f6_snow_heavy	-11	shot 7: Moko's foot
+13.62	f6_snow_mid	-12	shot 7: Tavi's foot
 13.75	f6_ting_E6	-10	picture: they pass a print
-13.84	f6_snow_light	-11	shot 7: Lolo's foot
-13.98	f6_snow_heavy	-8	shot 7: Moko's foot
-14.13	f6_snow_mid	-9	shot 7: Tavi's foot
-14.25	f6_snow_light	-11	shot 7: Lolo's foot
+13.84	f6_snow_light	-13	shot 7: Lolo's foot
+13.98	f6_snow_heavy	-11	shot 7: Moko's foot
+14.13	f6_snow_mid	-12	shot 7: Tavi's foot
+14.25	f6_snow_light	-13	shot 7: Lolo's foot
 14.29	f6_ting_B5	-10	picture: they pass a print
-14.38	f6_snow_heavy	-8	shot 7: Moko's foot
+14.38	f6_snow_heavy	-11	shot 7: Moko's foot
 14.85	f6_star_land	-3	picture: his own print glitters
 17.97	f6_glitter_sole	-7	picture: sparkles fall off his sole
-19.12	f6_snow_mid	-8	shot 10: Tavi's foot
+19.12	f6_snow_mid	-11	shot 10: Tavi's foot
 19.21	f6_vo_laugh_huh	-4	sound_times.tsv: the friends without words
-19.46	f6_snow_mid	-8	shot 10: Tavi's foot
-19.92	f6_snow_mid	-8	shot 11: Tavi's foot
-20.04	f6_snow_heavy	-7	shot 11: Moko's foot
-20.08	f6_snow_light	-10	shot 11: Lolo's foot
-20.20	f6_snow_heaps	-5	picture: all stop, heaps of snow
+19.46	f6_snow_mid	-11	shot 10: Tavi's foot
+19.92	f6_snow_mid	-11	shot 11: Tavi's foot
+20.04	f6_snow_heavy	-10	shot 11: Moko's foot
+20.08	f6_snow_light	-12	shot 11: Lolo's foot
+20.20	f6_snow_heaps	-8	picture: all stop, heaps of snow
 21.64	f6_star_land	-1	picture: the sparkle lands on Lolo's forehead
 23.42	f6_leaves_toes	-8	picture: the toes in the leaves
 25.11	f6_leaves_branch	-5	picture: he hops, the branch nods, leaves and snow
 26.35	f6_wings_open	-9	picture: the wings open
 26.40	f6_glide	-3	picture: the glide
-27.18	f6_snow_land	1	picture: Wobi lands in the snow
+27.18	f6_snow_land	-3	picture: Wobi lands in the snow
 27.50	f6_trickle_hole	-6	picture: glitter runs out of the hole
 28.82	f6_bell_foot_wobi_b	-5	picture: the print under his foot shines
 29.78	f5_pop_eyes	-7	picture: the eye in the hole
@@ -51,22 +51,22 @@ start_s	sound	phone_level_db	hangs on
 35.08	f6_star_drop	-3	picture: the sparkle drops off Lolo's forehead
 35.17	f6_vo_hoo	-4	sound_times.tsv: the friends without words
 35.25	f6_trickle_pool	-9	picture: glitter runs into a pool of light
-36.55	f6_bell_foot_moko_a	-4	picture: the print lights
-36.57	f6_snow_stomp	-3	picture: Moko lands
-36.88	f6_bell_foot_moko_b	-4	picture: the print lights
-36.90	f6_snow_stomp	-3	picture: Moko lands
-37.34	f6_bell_foot_lolo_a	-4	picture: the print lights
-37.36	f6_snow_light	-7	picture: Lolo lands
-37.66	f6_bell_foot_lolo_b	-4	picture: the print lights
-37.68	f6_snow_light	-7	picture: Lolo lands
-37.72	f6_bell_foot_tavi_a	-4	picture: the print lights
-37.74	f6_snow_mid	-7	picture: Tavi lands
-38.02	f6_bell_foot_tavi_b	-4	picture: the print lights
-38.04	f6_snow_mid	-7	picture: Tavi lands
-38.28	f6_bell_foot_wobi_a	-4	picture: the print lights
-38.30	f6_snow_mid	-7	picture: Wobi lands
-38.58	f6_bell_foot_wobi_b	-4	picture: the print lights
-38.60	f6_snow_mid	-7	picture: Wobi lands
+36.55	f6_bell_foot_moko_a	-7.5	picture: the print lights
+36.57	f6_snow_stomp	-10	picture: Moko lands
+36.88	f6_bell_foot_moko_b	-7.5	picture: the print lights
+36.90	f6_snow_stomp	-10	picture: Moko lands
+37.34	f6_bell_foot_lolo_a	-7.5	picture: the print lights
+37.36	f6_snow_light	-12.5	picture: Lolo lands
+37.66	f6_bell_foot_lolo_b	-7.5	picture: the print lights
+37.68	f6_snow_light	-12.5	picture: Lolo lands
+37.72	f6_bell_foot_tavi_a	-7.5	picture: the print lights
+37.74	f6_snow_mid	-12.5	picture: Tavi lands
+38.02	f6_bell_foot_tavi_b	-7.5	picture: the print lights
+38.04	f6_snow_mid	-12.5	picture: Tavi lands
+38.28	f6_bell_foot_wobi_a	-7.5	picture: the print lights
+38.30	f6_snow_mid	-12.5	picture: Wobi lands
+38.58	f6_bell_foot_wobi_b	-7.5	picture: the print lights
+38.60	f6_snow_mid	-12.5	picture: Wobi lands
 40.76	f6_flap_a	-4	picture: first flap
 40.98	f6_flap_b	-3	picture: second flap
 41.13	f6_away	-4	picture: he jumps out of the picture
@@ -74,8 +74,8 @@ start_s	sound	phone_level_db	hangs on
 41.55	f6_bag_shakes	-8	picture: glitter rains, he shakes the bag
 41.75	f6_bell_tree_a	0	picture: ring 1 of the tree
 42.08	f6_bell_tree_b	0	picture: ring 2 of the tree
-42.42	f6_bell_tree_c	0	picture: ring 3 of the tree
-42.75	f6_bell_tree_d	1	picture: ring 4 of the tree
+42.42	f6_bell_tree_c	-6	picture: ring 3 of the tree
+42.75	f6_bell_tree_d	-5	picture: ring 4 of the tree
 43.87	f6_shimmer	-6	picture: all petals glow
 45.52	f6_vo_laugh_foot	-5	sound_times.tsv: the friends without words
 45.77	f6_glitter_sole	-8	picture: glitter under his foot

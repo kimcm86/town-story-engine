@@ -150,16 +150,28 @@ def slower(x, k):
     return np.interp(np.arange(0, len(x) - 1, 1 / k), np.arange(len(x)), x)
 
 
-def crunch(size, i, k=1.0, weight=.5):
-    """a foot presses fresh snow: the modelled snow step (hundreds of ice grains that give way), and under it a pillow of weight and a little of our
-    library's real soft step. weight 0 (Lolo) .. 1 (Moko)"""
-    x = slower(src("snow_%s_%d" % (size, i % 4 + 1)), k)
-    x = x / abs(x).max()
+SOFT = os.environ.get("SNOW", "A")                                               # A: a soft press with fine grains; B: nearly only powder
+
+
+def soften(x, rise=.045, lo=320, hi=2600):
+    """the CEO, 2027-01-02: the steps thudded ("퍽퍽"). So: nothing low, nothing sharp, single hard grains pressed down, and the sound swells in"""
+    x = band(band(x, lo, None, 2), None, hi, 2)
+    e = np.sqrt(np.convolve(x ** 2, np.ones(N(.006)) / N(.006), "same")) + .05 * abs(x).max()
+    x = x / e ** .6
     t = np.arange(len(x)) / SR
-    x = x + .55 * weight * np.sin(2 * np.pi * np.cumsum((150 - 50 * weight) * (.7 + .5 * np.exp(-t / .04))) / SR) * np.exp(-t / .07) * np.minimum(1, t / .010)
-    real, _ = sf.read(os.path.join(LIB, "step_carpet_%d.wav" % (i % 5)))
-    real = (real if real.ndim == 1 else real.mean(1))[:len(x)]
-    add(x, real / abs(real).max(), .004, .12 + .15 * weight)
+    return x / abs(x).max() * np.sin(np.pi / 2 * np.minimum(1, t / rise)) ** 2 * np.exp(-np.maximum(0, t - rise) / (.30 * len(x) / SR))
+
+
+def crunch(size, i, k=1.0, weight=.5):
+    """a foot presses fresh snow: the modelled snow step (hundreds of ice grains that give way), softened. weight 0 (Lolo) .. 1 (Moko) makes it
+    a little slower and darker, never a thud"""
+    x = slower(src("snow_%s_%d" % (size, i % 4 + 1)), k * 1.15)
+    hi = 2900 - 900 * weight
+    x = soften(x, .04 + .02 * weight, 320, hi)
+    if SOFT == "B":
+        r = np.random.RandomState(100 + i)                                        # its own numbers: the other sounds stay as they were
+        p = soften(r.randn(len(x)), .06 + .02 * weight, 320, hi * .8)
+        x = .25 * x + p
     return x
 
 
@@ -167,7 +179,7 @@ def puff(d=.5, size=1.0):
     """loose snow is pushed aside: a soft pillow of air that swells and sinks, powder that settles. No hard edge anywhere"""
     t = T(d)
     a = band(rs.randn(len(t)), 220 / size, 1500 / size, 1) * np.minimum(1, t / (.035 * size)) ** 1.5 * np.exp(-t / (.085 * size))
-    x = .8 * a / abs(a).max() + .5 * np.sin(2 * np.pi * np.cumsum(115 / size * (.65 + .6 * np.exp(-t / .04))) / SR) * np.exp(-t / .08) * np.minimum(1, t / .012)
+    x = .8 * band(a / abs(a).max(), 250, None)                                   # no low thump under it (CEO, 2027-01-02)
     for s in rs.uniform(.03, d - .03, int(160 * d)):
         q = T(.008)
         add(x, np.sin(2 * np.pi * np.exp(rs.uniform(6.9, 8.4)) * q) * np.exp(-q / .0013), s, .32 * np.exp(-s / .2) * rs.rand() ** 1.5)
@@ -389,7 +401,7 @@ STEPS = {
     10: dict(tavi=(19.12, 19.463)),
     11: dict(tavi=(19.917,), moko=(20.04,), lolo=(20.083,)),                         # and all stop at once
 }
-KIND = {"moko": ("f6_snow_heavy", -8), "tavi": ("f6_snow_mid", -9), "wobi": ("f6_snow_mid", -8), "lolo": ("f6_snow_light", -11)}
+KIND = {"moko": ("f6_snow_heavy", -11), "tavi": ("f6_snow_mid", -12), "wobi": ("f6_snow_mid", -11), "lolo": ("f6_snow_light", -13)}
 
 
 # level = dB against the voice on a phone (sfx_phone.py): story -3..+2, supporting -10..-5, background under -18. Room = distance to a word spoken at that moment
@@ -405,8 +417,8 @@ def effects():
         for m, ts in who.items():
             for t in ts:
                 at(t, "shot %d: %s's foot" % (shot, m.capitalize()), KIND[m][0], KIND[m][1] + (1 if shot in (10, 11) else 0), room=-8)
-    at(ev(3, "stomp"), "picture: Moko stomps to a stop", "f6_snow_stomp", 0)
-    at(ev(4, "covers") - .06, "picture: Moko's foot covers the print", "f6_snow_cover", -2, room=-5)
+    at(ev(3, "stomp"), "picture: Moko stomps to a stop", "f6_snow_stomp", -5)
+    at(ev(4, "covers") - .06, "picture: Moko's foot covers the print", "f6_snow_cover", -6, room=-6)
     at(ev(4, "comes up") + .05, "picture: his foot comes up", "f6_snow_lift", -7)
     at(ev(4, "comes up") + .24, "picture: the small print is still there", "f6_ting_E6", -6)
     at(ev(4, "Lolo's foot") + .03, "picture: Lolo's foot beside the print", "f6_snow_light", -6)
@@ -414,13 +426,13 @@ def effects():
         at(t, "picture: they pass a print", "f6_ting_" + m, -10)
     at(ev(8, "his own print"), "picture: his own print glitters", "f6_star_land", -3, room=-1)
     at(ev(10, "off his sole"), "picture: sparkles fall off his sole", "f6_glitter_sole", -7, room=-7)
-    at(ev(11, "Tavi stops"), "picture: all stop, heaps of snow", "f6_snow_heaps", -5)
+    at(ev(11, "Tavi stops"), "picture: all stop, heaps of snow", "f6_snow_heaps", -8)
     at(ev(12, "one sparkle"), "picture: the sparkle lands on Lolo's forehead", "f6_star_land", -1)
     at(ev(13, "toe") - .06, "picture: the toes in the leaves", "f6_leaves_toes", -8)
     at(ev(13, "wings out") - .09, "picture: he hops, the branch nods, leaves and snow", "f6_leaves_branch", -5, room=-9)
     at(ev(14, "wings open") - .02, "picture: the wings open", "f6_wings_open", -9, room=-16)
     at(ev(14, "wings open") + .03, "picture: the glide", "f6_glide", -3, room=-9)
-    at(ev(14, "feet touch") + .01, "picture: Wobi lands in the snow", "f6_snow_land", 1, room=-2)
+    at(ev(14, "feet touch") + .01, "picture: Wobi lands in the snow", "f6_snow_land", -3, room=-4)
     at(T_STREAM, "picture: glitter runs out of the hole", "f6_trickle_hole", -6, room=-9)
     at(ev(15, "lifts his foot"), "picture: the print under his foot shines", "f6_bell_foot_wobi_b", -5, room=-2)
     at(ev(16, "eye slides") + .04, "picture: the eye in the hole", "f5_pop_eyes", -7, room=-7)
@@ -429,14 +441,14 @@ def effects():
     for who, n in (("moko", 2), ("lolo", 2), ("tavi", 2), ("wobi", 2)):
         for i in range(n):
             t = ev(20, who + " lands", i)
-            at(t + .02, "picture: %s lands" % who.capitalize(), "f6_snow_stomp" if who == "moko" else "f6_snow_mid" if who != "lolo" else "f6_snow_light", -3 if who == "moko" else -7, d=.5, room=-5)
-            at(t, "picture: the print lights", "f6_bell_foot_%s_%s" % (who, "ab"[i]), -4, room=-6)
+            at(t + .02, "picture: %s lands" % who.capitalize(), "f6_snow_stomp" if who == "moko" else "f6_snow_mid" if who != "lolo" else "f6_snow_light", -10 if who == "moko" else -12.5, d=.5, room=-6)
+            at(t, "picture: the print lights", "f6_bell_foot_%s_%s" % (who, "ab"[i]), -7.5, room=-6)
     at(ev(22, "two flaps") + .08, "picture: first flap", "f6_flap_a", -4, room=-6)
     at(ev(22, "two flaps") + .30, "picture: second flap", "f6_flap_b", -3, room=-5)
     at(ev(22, "jumps") + .05, "picture: he jumps out of the picture", "f6_away", -4)
     at(ev(22, "jumps") + .06, "picture: snow where he stood", "f6_snow_small_puff", -6)
     at(ev(23, "rain down") - .04, "picture: glitter rains, he shakes the bag", "f6_bag_shakes", -8, room=-10)
-    for i, (lv, rm) in enumerate(((0, -3), (0, -3), (0, -3), (1, -3))):               # the tree plays the opening again, and this time finishes it
+    for i, (lv, rm) in enumerate(((0, -3), (0, -3), (-6, -3), (-5, -3))):               # the tree plays the opening again, and this time finishes it
         at(ev(23, "of the tree lights", i), "picture: ring %d of the tree" % (i + 1), "f6_bell_tree_" + "abcd"[i], lv, room=rm)
     at(GLOW, "picture: all petals glow", "f6_shimmer", -6, room=-8)
     at(ev(25, "under his foot"), "picture: glitter under his foot", "f6_glitter_sole", -8)
