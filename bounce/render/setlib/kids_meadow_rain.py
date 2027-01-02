@@ -174,6 +174,20 @@ def build(rng, lk):
             fly.location.y += 9.0
         for who, v in ((fr or {}).get("rp") or {}).get("cheeks", {}).items():
             B.cheeks(getattr(sys.modules["__main__"], "rigs", {}).get(who), v)
+        asks = ((fr or {}).get("rp") or {}).get("one_brow", {})       # one brow higher than the other, on top of his face: wondering (as in sparkly_snow.py)
+        for who, rig in getattr(sys.modules["__main__"], "rigs", {}).items():
+            fb = rig.get("face_ctl") if hasattr(rig, "get") else None
+            if fb is None or (who not in asks and not hasattr(fb, "_one")):
+                continue
+            if not hasattr(fb, "_one"):
+                def asking(v, fb=fb, below=fb.apply_values):
+                    below(v)
+                    if fb._one:
+                        k, hi = abs(fb._one), "R" if fb._one > 0 else "L"
+                        fb.obs["brow_" + hi].location[2] += 0.085 * k
+                        fb.obs["brow_" + ("L" if hi == "R" else "R")].location[2] -= 0.035 * k
+                fb.apply_values = asking
+            fb._one = asks.get(who, 0.0)
         if flow:
             flow(t)
         if rings:

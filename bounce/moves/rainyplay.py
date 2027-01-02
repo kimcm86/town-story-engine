@@ -5,6 +5,9 @@ Times are seconds of the shot, keys are [[t, value ...], ...] with a soft step b
 "rainy": {
   "state": "dry" | "wet" | "running"                            the water (render/setlib/kids_meadow_rain.py); data["rainy"]["state"]
   "cheeks": {"pado": keys}                                      puffed cheeks 0..1
+  "one_brow": {"tori": keys}                                    -2..2, one brow up: + his right, - his left
+  "seated": ["mellow"]
+  "clear": [[x, y, z], ...]                                     no streak of rain in front of these places (food)
   "fruit": [{"who", "side": 1 right | -1 left, "prop", "from", "until", "lift", "ahead"}]      a small thing in a hand
   "pull": {"who", "until", "heave": [[t, lean, knees]], "loop": [x, y, z], "gap"}              both hands on the basket's loop, feet nailed
   "corners": {"who": [[t, x, y, z]] , ...}  or  {"cloth": [x, y], "who": {"tori": 1, "mellow": -1}}      holds the flying blanket
@@ -68,7 +71,15 @@ def stage(cfg, S, actors, at):
         data = old(fps)
         data["rainy"] = {"state": cfg.get("state", "running")}
         for i, fr in enumerate(data["frames"]):
-            if cfg.get("cheeks"):
-                fr["rp"] = {"cheeks": {w: round(_at(k, i / fps)[0], 3) for w, k in cfg["cheeks"].items()}}
+            for what in ("cheeks", "one_brow"):
+                if cfg.get(what):
+                    fr.setdefault("rp", {})[what] = {w: round(_at(k, i / fps)[0], 3) for w, k in cfg[what].items()}
+            for k, q in enumerate(cfg.get("clear", ())):
+                if "heads" in fr:
+                    fr["heads"]["_food%d" % k] = list(q)
+            for n, a in fr["actors"].items():                    # who sits has his soft contact shadow under the bottom, not under the lifted feet
+                if n in cfg.get("seated", ()):
+                    (x, y), yw = a["loc"][:2], a["yaw"]
+                    a["feet"] = [[round(x + sx * math.cos(yw) - 0.12 * math.sin(yw), 4), round(y + sx * math.sin(yw) + 0.12 * math.cos(yw), 4), 0.0, 1.0, R.DECK if R.in_porch(x, y, 0.25) else 0.0] for sx in (-0.42, 0.42)]
         return data
     S.bake = bake
