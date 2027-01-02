@@ -212,6 +212,25 @@ ASK = lambda t, v=1.8, until=None: [[0, 0], [max(0.01, t - 0.15), 0], [max(0.10,
 RAIN = [{"type": "rain", "amount": "medium", "ripples": False}]
 
 
+FRONT = [(-9.5, -6.1, 10), (-10.3, -7.5, -25), (-11.4, -10.2, 110), (-13.2, 1.4, 20), (-11.9, 1.9, -15)]
+KEEP = (2, 8, 11, 18, 19, 20)                                   # the vice-president's GO: not drawn again (10 and 14 are, for the flowers only)
+
+
+def flowers(n, view):
+    """the front flowers that this shot can see; one that a kept shot would see must not exist"""
+    import sparkly_layout as L
+    out = []
+    for x, y, yaw in FRONT:
+        uv = [L.project(L.cam_dict(cam(c)), (x, y, 0.5)) for _, c in view]
+        front = [(x - c["pos"][0]) * (c["target"][0] - c["pos"][0]) + (y - c["pos"][1]) * (c["target"][1] - c["pos"][1]) > 0 for c in (L.cam_dict(cam(v)) for _, v in view)]
+        if any(f and -0.15 < u < 1.15 and -0.1 < v < 1.15 for f, (u, v) in zip(front, uv)):
+            if n in KEEP:
+                print("  flower (%.1f, %.1f) would be seen in the kept shot %d" % (x, y, n), [tuple(round(q, 2) for q in p) for p in uv])
+            else:
+                out.append({"prop": "path_flowers", "name": "front%d" % len(out), "pos": [x, y, 0.0], "yaw": yaw})
+    return out
+
+
 def shot(n, words, view, place, faces, do=(), props=(), state="running", ko="", why="", rainy=None, rain=True, off=(), **kw):
     """place: who -> (x, y, yaw, first pose). view: [(t, camera tuple)]. off: friends who are in the shot without a face in the picture"""
     s, flat = Shot(n), []
@@ -244,7 +263,7 @@ def shot(n, words, view, place, faces, do=(), props=(), state="running", ko="", 
     else:
         start, last = "prev%+.4f" % (s.t0 - PREV[0]), PREV[0]
     PREV[0] = last
-    b = {"text": text, "start": start, "set": "kids_meadow_rain", "life": [0, 0], "place": pl, "do": pose + flat, "props": list(props), "fx": RAIN if rain else [],
+    b = {"text": text, "start": start, "set": "kids_meadow_rain", "life": [0, 0], "place": pl, "do": pose + flat, "props": list(props) + flowers(n, view), "fx": RAIN if rain else [],
          "shots": [{"name": "S%02d" % n, "ko": ko, "why": why, "at": 0, "view": [[round(t, 3), cam(c)] for t, c in view], "on": list(place)[:1], "ok": ["BACK", "EDGE", "TINY", "BLOCK", "CLOSE", "HEAD"]}],
          "rainy": dict({"state": state, "seated": [n_ for n_, v in place.items() if len(v) > 3 and v[3].get("lleg.swing", 0) > 60]}, **(rainy or {}))}
     if words and SPEAK(words)["lift"]:
@@ -271,14 +290,14 @@ s = Shot(1)
 pt = s.w(1, 0)
 CL, C1 = (0.35, -3.45), (0.45, -2.9, 3.15, 0, 13, 20.5)                   # the blanket is 6.8 wide here, so that much of it lies beside the basket
 shot(1, [(1, 0, 1)], [(0, C1)],
-     {"tori": (T._TX, T._BACK, 0), "mellow": (-3.98, T._BACK + 0.17, 0), "pado": (2.12, T._FAR, 0), "nubi": (-1.05, T._FAR, 0)},
+     {"tori": (T._TX, T._BACK, 0), "mellow": (-4.1, T._BACK + 0.17, 0), "pado": (2.07, T._FAR - 0.4, 0), "nubi": (-1.16, T._FAR - 0.4, 0)},
      {"tori": [(0, "bright"), (pt - 0.18, "excited_talk"), (s.e(1) + 0.04, "bright")], "mellow": [(0, "curious"), (pt + 0.25, "touched")],
       "pado": [(0, "joy_open"), (0.55, "amused"), (pt + 0.35, "joy_open"), (s.e(1) + 0.3, "amused")], "nubi": [(0, "amazed"), (pt + 0.20, "bright"), (s.e(1) + 0.08, "happy_open")]},
      [HANDS("tori", (0, "rest"), (pt - 0.20, "chin", 0.24), (pt + 0.34, "open", 0.30)), MOVE("tori", torso_pitch=[[0, 0], [0.30, 6], [0.50, 5], [pt, -5], [s.len, -4]], head_nod=[[0, 0], [0.3, -6], [pt, -4], [s.len, -3]]), NOD("tori", pt + 0.02, 6), HOP("tori", pt + 0.34),
       HANDS("pado", (0, "belly"), (0.5, "shy", 0.3), (pt + 0.35, "belly", 0.28)), HANDS("nubi", (0, "rest"), (pt + 0.30, "cheeks", 0.3)), HANDS("mellow", (0, "rest"), (1.0, "shy", 0.35)),
-      HOP("pado", pt + 0.40), MOVE("mellow", head_turn=[[0, 0], [0.7, 0], [1.0, -22], [s.len - 0.3, -20], [s.len, -6]], head_nod=[[0, 0], [s.len - 0.25, 0], [s.len, -8]], head_tilt=[[0, 0], [1.1, 4]]),
+      HOP("pado", pt + 0.40), MOVE("mellow", head_turn=[[0, 0], [0.7, 0], [1.0, -8], [s.len - 0.3, -7], [s.len, -4]], head_nod=[[0, 0], [s.len - 0.25, 0], [s.len, -8]], head_tilt=[[0, 0], [1.1, 4]]),
       MOVE("nubi", head_turn=[[0, 0], [0.68, 0], [0.95, 20]], head_tilt=[[0, 0], [0.95, -5]]), MOVE("pado", head_turn=[[0, 0], [0.62, 0], [0.9, 14]]),
-      LOOK("tori", (0.35, -3.5, 1.4), 0, pt - 0.25), LOOK("tori", "camera", pt - 0.22)] + [LOOK(n, (0.35, -3.5, 1.5), 0, q) for n, q in (("mellow", 0.66), ("pado", 0.58), ("nubi", 0.62))]
+      LOOK("tori", (0.35, -3.5, 1.4), 0, pt - 0.25, only="eyes"), LOOK("tori", "camera", pt - 0.22)] + [LOOK(n, (0.35, -3.5, 1.5), 0, q, only="eyes") for n, q in (("mellow", 0.66), ("pado", 0.58), ("nubi", 0.62))]
      + [LOOK(n, "tori", q, only="eyes") for n, q in (("mellow", 0.70), ("pado", 0.62), ("nubi", 0.66))],
      [{"prop": "picnic_blanket_fly", "pos": [*CL, 0.0], "yaw": 0.0}, dict(BASKET("picnic_basket_open"), pos=[2.0, 1.1, 0.0])], "dry", "낮게, 앞 · 가만히", "돗자리가 펄럭 내려오고 네 친구와 바구니가 보인다",
      dict(corners=dict(cloth=list(CL), who=t1["corners"])), rain=False)
@@ -298,12 +317,12 @@ s.ev(0.13, "one fat drop lands on his nose", "one clear water drop (main)")
 s = Shot(3)
 ra, un = s.w(3, 0), s.w(3, 1)
 shot(3, [(3, 0, 2)], [(0, (1.25, -2.9, 4.0, 14, 14, 22.4)), (s.len, (1.25, -2.9, 4.0, 14, 14, 21.9))],
-     {"tori": (5.0, -0.9, 24, {"torso.pitch": 10}), "nubi": (-3.0, -2.9, 6), "pado": (4.75, -9.7, 0), "mellow": (1.1, -9.5, 40)},
-     {"tori": [(0, "curious"), (ra - 0.14, "amazed_talk"), (un - 0.12, "excited_talk")], "nubi": [(0, "happy"), (ra + 0.25, "gasp"), (un + 0.2, "bright")],
+     {"tori": (5.1, -0.9, 16, {"torso.pitch": 10}), "nubi": (-3.3, -2.9, 6), "pado": (4.5, -9.7, 0), "mellow": (0.77, -9.5, 40)},
+     {"tori": [(0, "curious"), (ra - 0.14, "amazed_talk"), (un - 0.36, "bright"), (un - 0.12, "excited_talk")], "nubi": [(0, "happy"), (ra + 0.25, "gasp"), (un + 0.2, "bright")],
       "pado": [(0, "bright"), (ra + 0.22, "delight")], "mellow": [(0, "curious"), (ra + 0.30, "amazed"), (un + 0.35, "happy")]},
-     [HANDS("tori", (0, ("rest", "pat")), (ra - 0.12, ("rest", "palm"), 0.24), (un - 0.06, ((20, 14, 0, 20), (66, 58, 0, 6)), 0.26)), MOVE("tori", torso_pitch=[[0, 10], [0.12, 12], [ra + 0.04, -4], [un, 0], [s.len, 4]], torso_yaw=[[0, 0], [un - 0.1, 0], [un + 0.18, 24]]), HOP("tori", ra),
-      LOOK("tori", (1.8, 0.4, 1.6), 0, ra - 0.12), EYES("tori", 0, 16, ra - 0.1, ra + 0.3), LOOK("tori", "camera", ra + 0.3, un - 0.1), LOOK("tori", (-9, -18, 3), un - 0.04),
-      HANDS("nubi", (0, "carry")), LOOK("nubi", "tori", ra + 0.2, un + 0.2), LOOK("nubi", (-9, -18, 3), un + 0.3), EYES("pado", 0, 18, 0.2), MOVE("pado", head_nod=[[0, 0], [0.3, -10]]), RUN("pado", [(4.75, -8.6)], 0.0, 0.4, moving=True, through=True, verb="walk"),
+     [HANDS("tori", (0, ("pat", "rest")), (ra - 0.10, "cheeks", 0.24), (un - 0.34, ((6, 86, 0, 4), "me"), 0.28)), MOVE("tori", torso_pitch=[[0, 10], [0.12, 12], [ra + 0.04, -4], [un, 0], [s.len, 4]], torso_yaw=[[0, 0], [un - 0.36, 0], [un - 0.08, 10]], torso_roll=[[0, 0], [un - 0.36, 0], [un - 0.08, 7]], head_nod=[[0, 3], [ra - 0.1, 2], [ra + 0.14, -12], [un - 0.3, -8], [s.len, -6]]), HOP("tori", ra),
+      LOOK("tori", (1.8, 0.4, 1.6), 0, ra - 0.12), EYES("tori", 0, 16, ra - 0.1, ra + 0.3), LOOK("tori", "camera", ra + 0.3), EYES("tori", -14, 2, un - 0.3),
+      HANDS("nubi", (0, "carry")), LOOK("nubi", "tori", ra + 0.2, un + 0.2), LOOK("nubi", (-9, -18, 3), un + 0.3), EYES("pado", 0, 18, 0.2), MOVE("pado", head_nod=[[0, 0], [0.3, -10]]), RUN("pado", [(4.5, -8.6)], 0.0, 0.4, moving=True, through=True, verb="walk"),
       LOOK("mellow", "tori", ra + 0.25, un + 0.3), LOOK("mellow", (-9, -18, 3), un + 0.35), {"who": "mellow", "do": "turn", "yaw": 120, "at": round(un + 0.3, 3)}],
      [dict(BASKET("picnic_basket_open"), name="basket", hide=0.14), dict(BASKET("picnic_basket_lid95"), name="basket2", show=0.14, hide=0.22), dict(BASKET("picnic_basket_lid50"), name="basket3", show=0.22, hide=0.30), dict(BASKET(), name="basket4", show=0.30)], "dry",
      "비스듬히 · 천천히 다가간다", "비! 토리가 뚜껑을 덮고 집을 가리킨다", dict(fruit=[dict(who="nubi", side=0, prop="picnic_blanket_bundle", lift=-0.85, ahead=0.30)]))
@@ -316,24 +335,24 @@ shot(4, [(3, 3, 3), (4, 0, 0)], [(0, (1.2, -4.3, 1.6, -8, 36, 16.5)), (s.len, (2
      {"pado": (3.8, -5.5, 0), "mellow": (-0.2, -7.4, 130), "nubi": (-3.0, -7.8, 130), "tori": (-4.6, -5.2, 130)},
      {"pado": [(0, "delight"), (ho - 0.14, "joy_open"), (ho + 0.12, "excited_talk")]},
      [RUN("pado", [(3.6, -3.0)], 0.0, 1.0, through=False, verb="walk"), HANDS("pado", (0, "run"), (ho - 0.10, "up", 0.24)), MOVE("pado", head_nod=[[0, 0], [ho - 0.12, 4], [ho + 0.12, -16], [s.len, -14]]), HOP("pado", ho), HOP("pado", ho + 0.32), EYES("pado", 0, 14, ho),
-      RUN("mellow", [(-7.5, -13.2)]), RUN("nubi", [(-9.5, -13.6)]), RUN("tori", [(-11.0, -12.0)])],
-     [BASKET()], "wet", "위에서 36도 · 파도에게 다가간다", "셋은 뛰고, 파도는 비를 안는다", off=("mellow", "nubi", "tori"))
+      RUN("mellow", [(-7.5, -13.2)]), RUN("nubi", [(-9.5, -13.6)]), RUN("tori", [(-11.0, -12.0)]), HANDS("nubi", (0, "carry"))],
+     [BASKET()], "wet", "위에서 36도 · 파도에게 다가간다", "셋은 뛰고, 파도는 비를 안는다", dict(fruit=[dict(who="nubi", side=0, prop="picnic_blanket_bundle", lift=-0.85, ahead=0.30)]), off=("mellow", "nubi", "tori"))
 s.ev(0.0, "three run away", "running steps in wet grass, quieter and quieter"), s.ev(ho + 0.1, "drops hop off his hands", "two tiny drops")
 
 # ================================================================== 5  "Rain!"  the scenic wide
 s = Shot(5)
-shot(5, [(4, 1, 1)], [(0, (-4.9, -9.5, 7.0, 14, 13, 28.0)), (s.len, (-6.0, -9.9, 7.0, 14, 13, 28.0))],
+shot(5, [(4, 1, 1)], [(0, (-5.6, -9.5, 7.0, 14, 13, 28.0)), (s.len, (-8.0, -10.4, 7.0, 14, 13, 28.0))],
      {"mellow": (-1.4, -6.0, 130), "nubi": (-4.4, -9.0, 130), "tori": (-6.6, -12.2, 150)}, {"mellow": [(0, "happy"), (0.8, "joy_open")], "nubi": [(0, "grin_open"), (0.6, "bright")], "tori": [(0, "bright"), (0.9, "joy_open")]},
-     [RUN("mellow", [(-4.9, -10.9), (-7.9, -19.0)]), RUN("nubi", [(-6.2, -13.2), (-7.0, -16.6)]), RUN("tori", [(-8.2, -14.4), (-10.2, -15.8)])], [], "wet", "옆에서 높이 · 천천히 따라간다", "초록 들판과 은빛 비, 작은 집으로 뛰는 세 친구")
+     [RUN("mellow", [(-2.6, -10.2), (-5.2, -14.9)]), RUN("nubi", [(-6.4, -13.2), (-7.9, -16.8)]), RUN("tori", [(-8.2, -14.4), (-10.2, -15.8)]), HANDS("nubi", (0, "carry"))], [], "wet", "옆에서 높이 · 천천히 따라간다", "초록 들판과 은빛 비, 작은 집으로 뛰는 세 친구", dict(fruit=[dict(who="nubi", side=0, prop="picnic_blanket_bundle", lift=-0.85, ahead=0.30)]))
 s.ev(s.len - 0.2, "Tori's first foot on wood", "one wooden step")
 
 # ================================================================== 6  "Where's the basket?"
 s = Shot(6)
 bk = s.w(5, 2)
-shot(6, [(5, 0, 2)], [(0, (-7.8, -16.2, 3.8, 10, 7, 17.5))], {"nubi": (-4.95, -16.6, 26), "tori": (-10.75, -15.6, -34), "mellow": (-7.3, -19.9, 12)},
+shot(6, [(5, 0, 2)], [(0, (-8.3, -16.2, 3.6, 10, 7, 18.8))], {"nubi": (-4.6, -16.6, 26), "tori": (-11.4, -15.6, -14), "mellow": (-7.05, -19.9, 12)},
      {"tori": [(0, "phew"), (s.w(5) - 0.02, "curious_talk"), (bk - 0.05, "amazed_talk"), (s.e(5) + 0.03, "curious")], "nubi": [(0, "happy"), (bk + 0.25, "gasp"), (bk + 0.70, "worried")], "mellow": [(0, "happy"), (bk + 0.35, "curious")]},
-     [HANDS("tori", (0, "droop"), (s.w(5), "shrug", 0.28)), NOD("tori", bk, 7), MOVE("tori", torso_pitch=[[0, 4], [0.3, 0], [bk, 5]], head_tilt=[[0, 0], [bk, 0], [bk + 0.3, 8]], root_squash=[[0, 0.05], [0.15, -0.02], [0.4, 0.03], [0.6, 0]]), HANDS("nubi", (0, "carry")), HANDS("mellow", (0, "rest"), (bk + 0.4, ("hold", "think"), 0.3)),
-      LOOK("tori", "mellow", 0, 0.16), LOOK("tori", "nubi", 0.18), LOOK("nubi", "tori", 0, bk + 0.25), EYES("nubi", 0, -12, bk + 0.28), LOOK("mellow", "tori", 0, bk + 0.3), LOOK("mellow", "nubi", bk + 0.35),
+     [HANDS("tori", (0, "droop"), (s.w(5) - 0.12, "shrug", 0.28)), NOD("tori", bk, 7), MOVE("tori", torso_pitch=[[0, 4], [0.3, 0], [bk, 5]], head_tilt=[[0, 0], [s.w(5) - 0.1, 0], [s.w(5) + 0.2, 13], [s.e(5) + 0.1, 13], [s.e(5) + 0.35, 4]], root_squash=[[0, 0.05], [0.15, -0.02], [0.3, 0.07], [s.w(5) + 0.1, -0.04], [s.w(5) + 0.3, 0]]), HANDS("nubi", (0, "carry")), HANDS("mellow", (0, "rest"), (bk + 0.4, ("hold", "think"), 0.3)),
+      LOOK("tori", "nubi", 0, s.w(5) - 0.12), LOOK("tori", "camera", s.w(5) - 0.08, s.e(5) + 0.1), LOOK("tori", "nubi", s.e(5) + 0.14), LOOK("nubi", "tori", 0, bk + 0.25), EYES("nubi", 0, -12, bk + 0.28), LOOK("mellow", "tori", 0, bk + 0.3), LOOK("mellow", "nubi", bk + 0.35),
       MOVE("nubi", head_nod=[[0, 0], [bk + 0.25, 0], [bk + 0.5, 9]], root_squash=[[0, 0.04], [0.2, -0.02], [0.4, 0.03], [0.6, 0]])],
      [], ko="앞 · 가만히", why="지붕 밑은 안 젖는다. 누비 팔에는 돗자리뿐", rainy=dict(one_brow={"tori": ASK(s.w(5), 1.8, bk - 0.1), "mellow": ASK(bk + 0.4, -1.6)}, fruit=[dict(who="nubi", side=0, prop="picnic_blanket_bundle", lift=-0.85, ahead=0.30)]))
 s.ev(0.0, "last steps", "steps on wood stop")
@@ -343,7 +362,7 @@ s = Shot(7)
 um, ii, bl = s.w(6, 0), s.w(6, 1), s.w(6, 4)
 shot(7, [(6, 0, 4)], [(0, (-4.95, -16.4, 2.75, -10, -4, 8.5))], {"nubi": (-4.95, -16.6, 4)},
      {"nubi": [(0, "worried"), (um - 0.02, "shy_talk"), (ii - 0.16, "proud_talk"), (bl - 0.12, "excited_talk"), (s.e(6) + 0.04, "joy_open")]},
-     [HANDS("nubi", (0, ((74, 0, 20, 70), (74, 0, 20, 70))), (ii - 0.14, "carry", 0.34), (bl - 0.10, "lift", 0.28)), MOVE("nubi", torso_pitch=[[0, 12], [ii - 0.14, 12], [ii + 0.24, -5], [bl, -6], [s.len, -4]], root_squash=[[0, 0.10], [ii - 0.14, 0.12], [ii + 0.16, -0.04], [ii + 0.4, 0]], head_nod=[[0, 2], [ii + 0.2, -4]],
+     [HANDS("nubi", (0, ((48, 0, 40, 60), (48, 0, 40, 60))), (ii - 0.14, ((52, 0, 40, 60), (52, 0, 40, 60)), 0.34), (bl - 0.10, ((54, 0, 40, 64), (54, 0, 40, 64)), 0.28)), MOVE("nubi", torso_pitch=[[0, 12], [ii - 0.14, 12], [ii + 0.24, -5], [bl, -6], [s.len, -4]], root_squash=[[0, 0.10], [ii - 0.14, 0.12], [ii + 0.16, -0.04], [ii + 0.4, 0]], head_nod=[[0, 2], [ii + 0.2, -4]],
            head_tilt=[[0, 0], [s.e(6), 0], [s.e(6) + 0.3, 9]]), NOD("nubi", bl, 7), EYES("nubi", -16, 0, um + 0.10, um + 0.34), EYES("nubi", 16, 0, um + 0.36, um + 0.62), EYES("nubi", 0, -10, um + 0.66, ii + 0.05), LOOK("nubi", (-10.2, -15.4, 3.4), ii + 0.1, only="eyes")],
      [], ko="가까이, 조금 아래에서 · 가만히", why="돗자리 뒤에서 쏙. 자랑스럽다", rainy=dict(fruit=[dict(who="nubi", side=0, prop="picnic_blanket_bundle", lift=-0.85, ahead=0.30)]))
 s.ev(ii - 0.1, "he comes up behind the blanket", "cloth rustle")
@@ -366,7 +385,7 @@ s.ev(0.10, "the basket tips a hair", "willow creak"), s.ev(0.15, "heels dig in",
 # ================================================================== 9  "No picnic today..."
 s = Shot(9)
 td = s.w(7, 2)
-shot(9, [(7, 0, 2)], [(0, (-9.35, -15.4, 3.0, -8, 4, 10.6))], {"tori": (-10.1, -15.4, 22, {"torso.pitch": 3}), "nubi": (*NUBI_DOOR, -8)},
+shot(9, [(7, 0, 2)], [(0, (-9.6, -15.4, 3.0, -8, 4, 11.4))], {"tori": (-10.9, -15.4, 22, {"torso.pitch": 3}), "nubi": (*NUBI_DOOR, -8)},
      {"tori": [(0, "letdown_talk"), (s.e(7) + 0.02, "letdown")], "nubi": [(0, "concern"), (td, "feel_with")]},
      [HANDS("tori", (0, "shy"), (td, "droop", 0.5)), MOVE("tori", head_turn=[[0, 8], [0.5, 14], [s.len, 14]], root_squash=[[0, 0], [td, 0.01], [td + 0.5, 0.05]], head_nod=[[0, 2], [td + 0.4, 6]]), LOOK("tori", (-20, -3, 2.5), 0, only="eyes"), LOOK("nubi", "tori", 0), MOVE("nubi", head_tilt=[[0, 0], [td, 0], [td + 0.4, 8]])],
      [BUNDLE], ko="얼굴 가까이 · 가만히", why="토리가 비를 본다. 어깨가 내려간다")
@@ -377,7 +396,7 @@ s = Shot(10)
 x10 = T.SHOTS["water"][0]
 nm, s10 = s.w(8, 0), st(-5.0, -9.3)
 shot(10, [(8, 0, 0)], [(0, (-6.9, -13.0, 3.0, 0, 12, 18.4)), (s.len, (-7.1, -13.2, 3.0, 0, 12, 18.0))],
-     {"mellow": sit(22, head_turn=-2), "tori": (-11.1, -16.6, 24, {"head.turn": 4}), "nubi": (*NUBI_DOOR, -6)},
+     {"mellow": sit(22, head_turn=-2), "tori": (-11.1, -16.6, 24, {"head.turn": 4}), "nubi": (-7.85, -19.3, -6)},
      {"mellow": [(0, "happy"), (0.50, "curious"), (nm - 0.14, "gentle_talk"), (s.e(8, 0) + 0.05, "curious")], "tori": [(0, "letdown"), (s.e(8, 0) + 0.1, "curious")], "nubi": [(0, "feel_with"), (s.e(8, 0), "curious")]},
      [LOOK("mellow", (-13, -8, 3), 0, 0.5), LOOK("mellow", "prop:boat_strawberry", 0.52, nm - 0.05), LOOK("mellow", "tori", nm), LOOK("tori", (-20, -2, 2), 0, only="eyes"), LOOK("nubi", "tori", 0), HANDS("nubi", (0, "shy")), MOVE("nubi", head_tilt=[[0, 7]]), MOVE("mellow", head_nod=[[0, 0], [0.5, 0], [0.75, 7], [nm - 0.05, 7], [nm + 0.15, 0]])],
      [BUNDLE, BOAT("strawberry_big", [[0, s10 - 5.4, 0, 1], [s.len, s10, 14]], name="boat_strawberry", d=0.15)], rainy=dict(clear=["boat_strawberry"]), ko="물을 따라 낮게 · 잎 배 뒤를 따라간다", why="딸기가 토리 등 뒤로 온다. 아이가 먼저 본다")
@@ -395,9 +414,9 @@ s.ev(0.12, "the leaf touches the boards", "soft leaf bump on wood")
 # ================================================================== 12  "Who sent it?"
 s = Shot(12)
 wh, se = s.w(9, 0), s.w(9, 1)
-shot(12, [(9, 0, 2)], [(0, (-7.35, -14.2, 2.7, 0, 22, 14.9))], {"tori": (-9.8, -14.8, -36, {"torso.pitch": 10}), "mellow": sit(14), "nubi": (-7.16, -19.45, 0)},
+shot(12, [(9, 0, 2)], [(0, (-8.0, -14.2, 2.8, 0, 12, 15.6))], {"tori": (-10.55, -14.8, -12), "mellow": sit(14), "nubi": (-7.85, -19.45, 0)},
      {"tori": [(0, "letdown"), (0.20, "gasp"), (wh - 0.02, "amazed_talk"), (se + 0.1, "curious_talk"), (s.e(9) + 0.03, "amazed")], "mellow": [(0, "happy"), (wh + 0.3, "touched")], "nubi": [(0, "curious"), (wh + 0.35, "bright")]},
-     [LOOK("tori", "prop:boat_strawberry", 0, se + 0.05), LOOK("tori", (4.0, 3.0, 2.0), se + 0.12), HANDS("tori", (0, "shy"), (0.10, "cheeks", 0.26), (se + 0.1, ("chin", "rest"), 0.3)), MOVE("tori", head_nod=[[0, 8], [0.06, 9], [0.3, -2]], torso_pitch=[[0, 10], [se, 10], [se + 0.3, 2]]), HOP("tori", 0.16),
+     [LOOK("tori", "prop:boat_strawberry", 0, wh + 0.05, only="eyes"), LOOK("tori", "camera", wh + 0.1, se + 0.1), LOOK("tori", (-3.0, 3.0, 2.6), se + 0.14), HANDS("tori", (0, "shy"), (0.09, "cheeks", 0.24), (se - 0.14, "shrug", 0.28)), MOVE("tori", head_nod=[[0, 3], [0.04, 4], [0.28, -9], [se, -6], [s.len, -5]], torso_pitch=[[0, 6], [0.04, 7], [0.28, -6], [se, -4], [se + 0.3, 3]], head_tilt=[[0, 0], [se - 0.12, 0], [se + 0.18, 13]]), HOP("tori", 0.18, 0.08),
       LOOK("mellow", "tori", 0), LOOK("nubi", "prop:boat_strawberry", 0, wh + 0.5), LOOK("nubi", "tori", wh + 0.55)],
      [BUNDLE, AT("strawberry", -6.2, -12.75, 20)], rainy=dict(one_brow={"tori": ASK(se + 0.1, 1.6)}, clear=[(-6.2, -12.75, 0.5)]), ko="위에서 28도 · 가만히", why="토리 얼굴이 활짝 열린다: 누가 보냈지?")
 s.ev(0.10, "her face brightens", "one light bell (main)")
@@ -405,11 +424,11 @@ s.ev(0.10, "her face brightens", "one light bell (main)")
 # ================================================================== 13  "Me! The basket's too heavy."
 s = Shot(13)
 me, he = s.w(10, 0), s.w(10, 4)
-shot(13, [(10, 0, 4)], [(0, (-0.3, 0.2, 2.1, 105, 8, 12.4)), (s.len, (-0.3, 0.2, 2.1, 105, 8, 11.6))], {"pado": (-1.0, -0.5, 105)},
+shot(13, [(10, 0, 4)], [(0, (-0.3, -1.1, 2.1, 90, 8, 13.0)), (s.len, (-0.3, -1.1, 2.1, 90, 8, 12.2))], {"pado": (0.0, -1.95, 92)},
      {"pado": [(0, "joy_open"), (me + 0.02, "excited_talk"), (s.w(10, 1) - 0.06, "amused_talk"), (he - 0.14, "puffed_talk"), (s.e(10, 4) + 0.03, "laugh_open")]},
-     [HANDS("pado", (0, ("rest", (14, 60, 0, 30))), (me + 0.30, ("rest", (14, 44, 0, 50)), 0.16), (me + 0.52, ("pat", "rest"), 0.24), (he - 0.10, "shrug", 0.26), (s.e(10, 4) + 0.05, "belly", 0.26)), MOVE("pado", torso_yaw=[[0, 0], [s.w(10, 1), 0], [s.w(10, 2), -18], [he, 0]], head_tilt=[[0, 4], [he, 0], [he + 0.25, 10]]), NOD("pado", he, 8), HOP("pado", me + 0.05),
-      LOOK("pado", (-9, -15, 3), 0, s.w(10, 1)), LOOK("pado", (*BK, 1.7), s.w(10, 1) + 0.05, he - 0.1), LOOK("pado", (-9, -15, 3), he)],
-     [BASKET("picnic_basket_open"), AT("strawberry", *[round(v, 3) for v in R.at(st(-1.0, 1.9))[:2]], 10)], ko="집 쪽에서 · 천천히 다가간다", why="나야! 바구니가 너무 무거워서")
+     [HANDS("pado", (0, ((6, 84, -80, 18), "rest")), (me + 0.24, ((6, 66, -80, 4), "rest"), 0.16), (me + 0.44, ((6, 84, -80, 18), "rest"), 0.16), (s.w(10, 1) - 0.06, ("rest", (-16, 50, 0, 6)), 0.28), (s.w(10, 3) - 0.10, "droop", 0.28), (s.e(10, 4) - 0.02, "shrug", 0.28)), MOVE("pado", torso_roll=[[0, 0], [s.w(10, 1) - 0.06, 0], [s.w(10, 1) + 0.24, -6], [s.w(10, 3) - 0.1, -6], [he, 0]], torso_pitch=[[0, -4], [s.w(10, 3) - 0.1, 0], [he + 0.05, 13], [s.e(10, 4) - 0.02, 12], [s.e(10, 4) + 0.26, -5]], root_squash=[[0, 0], [s.w(10, 3) - 0.1, 0], [he + 0.05, 0.10], [s.e(10, 4) - 0.02, 0.10], [s.e(10, 4) + 0.2, -0.03], [s.e(10, 4) + 0.36, 0]], head_tilt=[[0, 4], [he, 0], [s.e(10, 4), 0], [s.e(10, 4) + 0.28, 10]]), NOD("pado", he, 8), HOP("pado", me + 0.05),
+      LOOK("pado", (-9, -8, 3), 0), LOOK("pado", (*BK, 1.7), s.w(10, 1) + 0.02, s.w(10, 3) - 0.1, only="eyes")],
+     [BASKET("picnic_basket_open"), AT("strawberry", *[round(v, 3) for v in R.at(st(-3.0, 1.0))[:2]], 10)], ko="집 쪽에서 · 천천히 다가간다", why="나야! 바구니가 너무 무거워서")
 s.ev(s.w(10, 2) + 0.1, "he pats the basket", "one pat on willow")
 
 # ================================================================== 14  "The rain helps!"
@@ -426,25 +445,25 @@ s.ev(0.2, "the leaf slides off", "soft slide into the water")
 s = Shot(15)
 ca, sd = s.w(11, 1), s.w(11, 3)
 dr = max(ca + 0.15, min(0.90, s.len - 0.9)) - 0.15
-shot(15, [(11, 0, 3)], [(0, (-8.15, -14.6, 2.85, -24, 5, 10.6)), (s.len, (-8.15, -14.6, 2.85, -24, 5, 10.2))], {"tori": (-9.0, -14.8, -40), "nubi": (*NUBI_DOOR, -14)},
+shot(15, [(11, 0, 3)], [(0, (-9.1, -14.6, 2.85, -24, 5, 12.0)), (s.len, (-9.1, -14.6, 2.85, -24, 5, 11.6))], {"tori": (-9.9, -14.3, -26), "nubi": (*NUBI_DOOR, -14)},
      {"tori": [(0, "excited_talk"), (ca - 0.30, "curious_talk"), (dr + 0.08, "amazed_talk"), (dr + 0.38, "bright")], "nubi": [(0, "curious"), (dr + 0.15, "delight")]},
-     [HANDS("tori", (0, ("open", "rest")), (ca - 0.10, ("me", "palm"), 0.34)), MOVE("tori", torso_pitch=[[0, 2], [ca + 0.2, 6], [s.len - 0.3, 5], [s.len, 11]], head_tilt=[[0, 0], [dr + 0.1, 0], [dr + 0.4, 8]]), LOOK("tori", (-1, -0.5, 3), 0, ca + 0.05), EYES("tori", -8, -10, ca + 0.15, dr + 0.5), LOOK("tori", (-1, -0.5, 3), dr + 0.55),
-      LOOK("nubi", "tori", 0)], [BUNDLE], ko="가까이 · 아주 천천히 다가간다", why="손바닥에 빗방울 둘. 저절로 웃는다", rainy=dict(palm_drops=[["tori", 1, [dr, dr + 0.2]]], one_brow={"tori": ASK(ca, -1.6, dr - 0.1)}))
+     [HOP("tori", 0.10), HANDS("tori", (0, ((8, 84, 0, 8), "rest")), (ca - 0.52, ((62, 34, 0, 8), "rest"), 0.34), (dr + 0.30, ((62, 34, 0, 14), "me"), 0.28)), MOVE("tori", torso_pitch=[[0, 2], [ca + 0.2, 6], [s.len - 0.3, 5], [s.len, 11]], head_tilt=[[0, 0], [dr + 0.1, 0], [dr + 0.4, 12]]), LOOK("tori", (-4, 2.5, 3), 0), EYES("tori", -20, -10, dr - 0.25, dr + 0.5),
+      LOOK("nubi", "tori", 0)], [BUNDLE], ko="가까이 · 아주 천천히 다가간다", why="손바닥에 빗방울 둘. 저절로 웃는다", rainy=dict(palm_drops=[["tori", -1, [dr, dr + 0.2]]], one_brow={"tori": ASK(ca, -1.6, dr - 0.1)}))
 s.ev(dr, "a drop in her hand", "drop on a palm"), s.ev(dr + 0.2, "and another", "second drop")
 
 # ================================================================== 16  "one?"   feet
 s = Shot(16)
-shot(16, [(11, 4, 4)], [(0, (-7.7, -13.1, 0.75, 28, 5, 3.7))], {"tori": (-9.3, -14.6, -42), "nubi": (-9.4, -19.0, -42)}, {},
-     [RUN("tori", [(-5.0, -10.5)], 0.0, 1.1, moving=True, verb="walk"), RUN("nubi", [(-7.8, -15.5), (-4.6, -11.4)], 0.05, 1.1, moving=True, verb="run")], [BUNDLE], ko="발만, 땅 가까이 · 가만히", why="마른 나무에서 젖은 풀로 한 걸음", off=("tori", "nubi"))
+shot(16, [(11, 4, 4)], [(0, (-9.3, -13.3, 0.35, 74, 6, 3.3))], {"tori": (-9.5, -14.5, -6)}, {},
+     [HANDS("tori", (0, "chin")), RUN("tori", [(-9.2, -11.9)], 0.0, 0.8, moving=True, verb="walk")], [BUNDLE], ko="발만, 땅 가까이 · 가만히", why="마른 나무에서 젖은 풀로 한 걸음", off=("tori",))
 s.ev(0.15, "first wet step", "first small wet step (main)"), s.ev(0.4, "more steps", "quick light steps")
 
 # ================================================================== 17  no words: her first boat
 s = Shot(17)
 go = 0.50
-b17 = st(3.6, 3.7)
-shot(17, [], [(0, (3.7, 2.7, 1.9, 8, 20, 11.0))], {"tori": (4.9, 2.6, -42, {"torso.pitch": 12})}, {"tori": [(0, "curious"), (go - 0.05, "bright"), (go + 0.35, "beam")]},
-     [HANDS("tori", (0, "give"), (go - 0.02, "open", 0.2), (go + 0.34, "chin", 0.3)), MOVE("tori", torso_pitch=[[0, 12], [go, 13], [go + 0.35, -2]], head_nod=[[0, 6], [go, 6], [go + 0.4, -3], [s.len, -8]]), HOP("tori", go + 0.4), LOOK("tori", "prop:boat_slice", 0)],
-     [BASKET("picnic_basket_open"), BOAT("slice", [[0, b17, 8], [go, b17, 0], [s.len, b17 + 2.6, 6, 1]]), BOAT("strawberry", [[0, b17 + 4.4, 0, 1], [s.len, b17 + 8.4, 10]])], ko="위에서 20도 · 가만히", why="토리의 첫 배가 떠난다")
+b17 = st(4.0, 3.7)
+shot(17, [], [(0, (3.95, 2.7, 1.9, 8, 20, 11.0))], {"tori": (4.75, 2.95, -38, {"torso.pitch": 20})}, {"tori": [(0, "curious"), (go - 0.05, "bright"), (go + 0.35, "beam")]},
+     [HANDS("tori", (0, ((52, 0, 30, 4), (52, 0, 30, 4))), (go - 0.02, "give", 0.2), (go + 0.34, "chin", 0.3)), MOVE("tori", torso_pitch=[[0, 20], [go, 21], [go + 0.35, -2]], head_nod=[[0, -6], [go, -6], [go + 0.4, -3], [s.len, -3]]), HOP("tori", go + 0.4), LOOK("tori", "prop:boat_slice", 0)],
+     [BASKET("picnic_basket_open"), BOAT("slice", [[0, b17, 8], [go, b17, 0], [s.len, b17 + 2.6, 6, 1]], d=0.6), BOAT("strawberry", [[0, b17 + 4.4, 0, 1], [s.len, b17 + 8.4, 10]])], ko="위에서 20도 · 가만히", why="토리의 첫 배가 떠난다")
 s.ev(go, "she lets the leaf go", "soft slide of the leaf")
 
 # ================================================================== 18  "Coming, Mellow?"
@@ -477,7 +496,7 @@ s.ev(0.6, "the first boat meets a pebble", "one tiny bump, trickle with glints, 
 # ================================================================== 21  "Wait..."   the empty basket
 s = Shot(21)
 US = {"tori": (4.05, 1.55, to(4.05, 1.55, *BK)), "nubi": (2.0, -2.45, 0), "pado": (-0.75, 1.15, to(-0.75, 1.15, *BK))}
-shot(21, [(15, 0, 0)], [(0, (*BK, 0.9, 0, 70, 7.0))], {n: (*v, {"torso.pitch": 8}) for n, v in US.items()}, {"nubi": [(0, "curious"), (s.w(15) - 0.05, "confused")]}, [HANDS(n, (0, "give")) for n in US] + [LOOK(n, (*BK, 0.5), 0) for n in US],
+shot(21, [(15, 0, 0)], [(0, (*BK, 0.9, 0, 70, 6.2))], {n: (*v, {"torso.pitch": 0}) for n, v in {"tori": (5.9, 1.9, to(5.9, 1.9, *BK)), "nubi": (1.8, -5.6, 0), "pado": (-2.5, 1.5, to(-2.5, 1.5, *BK))}.items()}, {"nubi": [(0, "curious"), (s.w(15) - 0.05, "confused")]}, [HANDS(n, (0, "give")) for n in US] + [LOOK(n, (*BK, 0.5), 0) for n in US],
      [BASKET("picnic_basket_empty")], ko="바로 위에서 · 가만히", why="텅 비었다", off=("tori", "pado"))
 s.ev(0.05, "hands on the rim", "basket creak, music stops")
 
@@ -485,9 +504,9 @@ s.ev(0.05, "hands on the rim", "basket creak, music stops")
 s = Shot(22)
 wo, fo = s.w(15, 1), s.w(15, 4)
 al = s.len - 0.30
-shot(22, [(15, 1, 4)], [(0, (1.5, 0.2, 2.75, 0, 3, 13.4))], {"tori": (4.55, -3.15, -24, {"torso.pitch": 8}), "nubi": (1.65, -2.3, 0, {"torso.pitch": 8}), "pado": (-1.5, -3.6, 24, {"torso.pitch": 8})},
+shot(22, [(15, 1, 4)], [(0, (-0.2, -1.2, 3.0, 22, 8, 17.0))], {"tori": (4.3, -3.9, 14, {"torso.pitch": 8}), "nubi": (0.5, -3.7, 20, {"torso.pitch": 8}), "pado": (-2.9, -3.3, 30, {"torso.pitch": 8})},
      {"nubi": [(0, "confused"), (wo - 0.06, "curious_talk"), (wo + 0.25, "amazed_talk"), (al + 0.05, "delight")], "tori": [(0, "blank"), (wo + 0.25, "curious"), (al + 0.04, "amazed")], "pado": [(0, "amazed"), (wo + 0.35, "confused"), (al + 0.09, "amused")]},
-     [LOOK("nubi", (*BK, 0.8), 0, wo - 0.1, only="eyes"), LOOK("nubi", "camera", wo, fo), LOOK("tori", "pado", wo + 0.1, al), LOOK("pado", "nubi", wo + 0.25, al)] + [LOOK(n, (-7, -14, 3), al + q) for n, q in (("nubi", 0.0), ("tori", 0.04), ("pado", 0.08))]
+     [LOOK("nubi", (*BK, 0.8), 0, wo - 0.1, only="eyes"), LOOK("nubi", "camera", wo, fo), LOOK("tori", "nubi", wo + 0.1, al, only="eyes"), LOOK("pado", "nubi", wo + 0.25, al)] + [LOOK(n, (-7, -14, 3), al + q) for n, q in (("nubi", 0.0), ("tori", 0.04), ("pado", 0.08))]
      + [HANDS("nubi", (0, "give"), (wo - 0.05, ("hold", "think"), 0.28)), HANDS("tori", (0, "give"), (wo + 0.3, "shrug", 0.26)), HANDS("pado", (0, "give"), (wo + 0.4, "shrug", 0.26)), NOD("nubi", wo, -7), MOVE("nubi", head_tilt=[[0, -6], [wo + 0.1, 8]])], [BASKET("picnic_basket_empty")],
      rainy=dict(one_brow={"nubi": ASK(wo, 1.8, al), "tori": ASK(wo + 0.3, -1.6, al)}), ko="바구니 너머 낮게 · 가만히", why="그럼... 누구한테 다 갔지?")
 
@@ -495,11 +514,12 @@ shot(22, [(15, 1, 4)], [(0, (1.5, 0.2, 2.75, 0, 3, 13.4))], {"tori": (4.55, -3.1
 s = Shot(23)
 ca = s.w(16, 0)
 b23 = st(-2.2, 1.4)
-shot(23, [(16, 0, 0)], [(0, (-3.0, -2.6, 4.4, 115, 9, 18.5)), (s.len, (-4.6, -6.0, 4.4, 115, 9, 18.5))], {"tori": (-0.9, 2.2, 125), "nubi": (1.2, -1.0, 125), "pado": (0.6, -4.2, 125)},
+shot(23, [(16, 0, 0)], [(0, (-3.0, -2.8, 5.2, 115, 9, 18.8)), (0.45, (-3.0, -2.8, 5.2, 115, 9, 18.8)), (s.len, (-3.55, -5.05, 4.9, 115, 9, 19.3))], {"tori": (-0.9, 2.6, 115), "nubi": (1.2, -0.9, 115), "pado": (0.6, -4.6, 115)},
      {"tori": [(0, "delight"), (ca - 0.05, "laugh_open"), (s.e(16) + 0.1, "joy_open")], "nubi": [(0, "amazed"), (ca, "excited_talk"), (s.e(16) + 0.15, "grin_open")], "pado": [(0, "amused"), (ca - 0.02, "joy_open"), (s.e(16) + 0.25, "happy_open")]},
-     [RUN("tori", [(-4.4, -2.0), (-5.5, -6.7)], 0, 0.9), RUN("nubi", [(-4.4, -5.8), (-6.4, -9.6)], 0, 0.9), RUN("pado", [(-3.6, -8.4), (-7.0, -12.0)], 0, 0.9)] + [LOOK(n, (-5, -14.9, 3), 0) for n in ("tori", "nubi", "pado")],
+     [HANDS("tori", (0, "rest"), (ca - 0.08, "up", 0.22), (0.50, "run", 0.24)), HANDS("nubi", (0, "belly"), (ca - 0.02, "shrug", 0.26), (0.56, "run", 0.24)), HANDS("pado", (0, "rest"), (ca + 0.04, "open", 0.24), (0.56, "run", 0.24)), HOP("tori", ca + 0.06, 0.07), HOP("nubi", ca + 0.14, 0.06), HOP("pado", ca + 0.2, 0.06),
+      RUN("tori", [(-2.5, -0.4), (-4.4, -3.4)], 0.45, 0.6, moving=False), RUN("nubi", [(-0.4, -4.0), (-2.4, -7.0)], 0.50, 0.40, moving=False), RUN("pado", [(-1.0, -7.4), (-3.0, -10.4)], 0.50, 0.46, moving=False)] + [LOOK(n, (-5, -14.9, 3), 0) for n in ("tori", "nubi", "pado")],
      [BOAT("strawberry", [[0, b23, 0, 1], [s.len, b23 + 0.9, 150]], name="late")], ko="집 쪽에서 · 앞서 물러난다", why="멜로우! 셋이 웃으며 뛴다. 늦은 딸기 배가 빙글 돈다")
-for q, c in zip((0.7, 0.9, 1.2), ("first", "second", "third")):
+for q, c in zip((1.15, 1.35, 1.65), ("first", "second", "third")):
     s.ev(min(q, s.len - 0.1), "the %s foot in the water" % c, "light splash")
 
 # ================================================================== 24  "The picnic is ready."   four plates   (picture test)
@@ -507,7 +527,7 @@ s = Shot(24)
 x24 = T.SHOTS["porch"][1]
 pi, rd = s.w(17, 1), s.w(17, 3)
 up = 0.85                                                       # all four plates are free from here: at least 1.2 s
-low = (x24["cam"][0], x24["cam"][1], 1.5, -4, 12, 20.5, 34)
+low = (x24["cam"][0], x24["cam"][1], 1.1, -4, 19, 20.5, 34)
 bk24 = {n: tuple(x24["who"][n][:2]) + (x24["who"][n][3],) for n in ("tori", "nubi", "pado")}
 shot(24, [(17, 0, 3)], [(0, low), (up, x24["cam"]), (s.len, x24["cam"])], dict({n: (*v, {"head.nod": 4}) for n, v in bk24.items()}, mellow=(-5.0, MEL[1], x24["who"]["mellow"][3], SIT)),
      {"mellow": [(0, "kind"), (s.w(17) - 0.03, "gentle_talk"), (rd - 0.12, "kind_talk"), (s.e(17) + 0.04, "touched")], "tori": [(0, "joy_open"), (0.5, "gasp"), (0.95, "bright")], "nubi": [(0, "joy_open"), (0.6, "amazed")], "pado": [(0, "joy_open"), (0.7, "delight")]},
@@ -520,9 +540,9 @@ s.ev(0.1, "the steps stop", "three steps stop"), s.ev(up, "all four plates are s
 s = Shot(25)
 yo, us = s.w(18, 0), s.w(18, 4)
 sm25 = min(us + 0.42, s.len - 0.45)
-shot(25, [(18, 0, 4)], [(0, (-6.95, -15.2, 2.35, 10, 9, 13.8))], {"tori": (-9.2, -15.9, -38), "mellow": sit(20, head_turn=6)},
+shot(25, [(18, 0, 4)], [(0, (-7.0, -15.2, 2.35, 10, 9, 13.8))], {"tori": (-8.7, -18.9, -42), "mellow": sit(20, head_turn=6)},
      {"tori": [(0, "amazed"), (yo - 0.02, "amazed_talk"), (s.w(18, 1), "touched"), (us - 0.14, "excited_talk"), (s.e(18) + 0.04, "touched")], "mellow": [(0, "happy"), (s.w(18, 1) + 0.3, "shy_smile"), (sm25, "touched")]},
-     [HANDS("tori", (0, "open"), (s.w(18, 1) - 0.1, "chin", 0.3)), NOD("tori", us, 8), MOVE("tori", torso_pitch=[[0, 4], [us, 4], [us + 0.2, 8]], head_tilt=[[0, 0], [us + 0.2, 7]]), LOOK("tori", (-7.5, -15.5, 0.6), 0, yo + 0.25), LOOK("tori", "mellow", yo + 0.3), LOOK("mellow", "tori", 0), MOVE("mellow", head_tilt=[[0, 0], [sm25 - 0.05, 0], [sm25 + 0.3, -10]])],
+     [HANDS("tori", (0, "open"), (s.w(18, 1) - 0.1, ((42, 0, 40, 78), (42, 0, 40, 78)), 0.3)), NOD("tori", us, 8), MOVE("tori", torso_pitch=[[0, 4], [us, 4], [us + 0.2, 8]], head_tilt=[[0, 0], [us + 0.2, 7]]), LOOK("tori", (-7.5, -15.5, 0.6), 0, yo + 0.25), LOOK("tori", "mellow", yo + 0.3), LOOK("mellow", "tori", 0), MOVE("mellow", head_tilt=[[0, 0], [sm25 - 0.05, 0], [sm25 + 0.3, -10]])],
      LAID(), ko="두 얼굴 · 가만히", why="우리 것도 다 챙겨 놨네! 멜로우가 가만히 웃는다")
 
 # ================================================================== 26  "I only ate one."
@@ -530,15 +550,15 @@ s = Shot(26)
 on1 = s.w(19, 3)
 shot(26, [(19, 0, 3)], [(0, (-5.25, -14.4, 2.75, 18, 5, 7.0))], {"mellow": sit(-14)},
      {"mellow": [(0, "shy_smile"), (s.w(19) - 0.02, "shy_talk"), (on1 - 0.10, "gentle_talk"), (s.e(19) + 0.05, "shy_smile"), (s.e(19) + 0.55, "amused"), (s.len - 0.35, "laugh_open")]},
-     [HANDS("mellow", (0, ("rest", (66, 22, 0, 84)))), MOVE("mellow", head_tilt=[[0, 0], [on1, 0], [on1 + 0.3, 8]], head_nod=[[0, 3], [on1 + 0.1, 0]]), LOOK("mellow", "camera", 0, s.w(19, 2)), EYES("mellow", 14, -8, s.w(19, 2) + 0.04, on1 + 0.35), LOOK("mellow", "camera", on1 + 0.4)],
-     LAID(), ko="얼굴과 손 가까이 · 가만히", why="손을 펴니 딸기 꼭지 하나", rainy=dict(fruit=[dict(who="mellow", side=1, lift=0.17, prop="strawberry_top", **{"from": on1 - 0.06})]))
+     [HANDS("mellow", (0, ("rest", "belly")), (on1 - 0.42, ((44, 50, -60, 30), "belly"), 0.32)), MOVE("mellow", head_tilt=[[0, 4], [s.w(19, 2), 4], [on1 + 0.1, 14]], head_nod=[[0, 3], [on1 + 0.1, 1]], root_squash=[[0, 0], [s.w(19, 2), 0], [on1, 0.05], [s.e(19) + 0.5, 0.05], [s.e(19) + 0.7, 0]]), LOOK("mellow", "camera", 0, on1 - 0.26), EYES("mellow", -18, -8, on1 - 0.24, on1 + 0.26), LOOK("mellow", "camera", on1 + 0.28), MOVE("mellow", head_turn=[[0, 0], [on1 - 0.26, 0], [on1 - 0.02, 24], [on1 + 0.28, 24], [on1 + 0.52, 0]])],
+     LAID(), ko="얼굴과 손 가까이 · 가만히", why="손을 펴니 딸기 꼭지 하나", rainy=dict(fruit=[dict(who="mellow", side=-1, lift=0.30, ahead=0.34, tip=-58.0, prop="strawberry_top", **{"from": on1 - 0.28})]))
 s.ev(on1, "the hand opens", "tiny soft tap"), s.ev(s.len - 0.5, "the others laugh beside the picture", "short warm laugh without words")
 
 # ================================================================== 27  "I hope it rains"
 s = Shot(27)
 rn = s.w(20, 3)
 shot(27, [(20, 0, 3)], [(0, (-7.3, -18.6, 3.0, -16, 4, 9.2)), (s.len, (-7.3, -18.6, 3.0, -16, 4, 8.5))], {"tori": (-7.5, -19.5, 10)}, {"tori": [(0, "laugh_open"), (s.w(20) - 0.02, "proud_talk"), (rn - 0.12, "excited_talk"), (s.e(20, 3) + 0.04, "beam")]},
-     [HANDS("tori", (0, ("carry", "rest")), (s.w(20, 1) - 0.05, ("fruit", "me"), 0.34)), MOVE("tori", root_squash=[[0, 0], [s.w(20, 1), 0.04], [s.w(20, 1) + 0.2, -0.03], [rn + 0.3, 0]], head_tilt=[[0, 0], [s.w(20, 1), 0], [s.w(20, 1) + 0.3, 8], [rn, 3]]), NOD("tori", rn, 8), LOOK("tori", "camera", 0, rn - 0.1), LOOK("tori", (-14, -6, 3), rn - 0.05, s.e(20, 3) + 0.05)],
+     [HANDS("tori", (0, ("carry", "rest")), (s.w(20, 1) - 0.05, ((52, 30, 0, 36), "me"), 0.34)), MOVE("tori", root_squash=[[0, 0], [s.w(20, 1), 0.04], [s.w(20, 1) + 0.2, -0.03], [rn + 0.3, 0]], head_tilt=[[0, 0], [s.w(20, 1), 0], [s.w(20, 1) + 0.3, 8], [rn, 3]]), NOD("tori", rn, 8), LOOK("tori", "camera", 0, rn - 0.1), LOOK("tori", (-9.0, -6, 5), rn - 0.05, s.e(20, 3) + 0.05)],
      LAID(full=("leaf_plate_slice_xl", "leaf_plate_slice_xl", "leaf_plate_berry_xl", "leaf_plate_full_xl")), ko="가까이 · 천천히 다가간다", why="또 비 오면 좋겠다", rainy=dict(fruit=[dict(who="tori", side=-1, prop="strawberry_held")]))
 
 # ================================================================== 28  "next time!"   the last picture   (picture test)
@@ -547,14 +567,17 @@ x28 = T.SHOTS["porch"][2]
 nx, ti = s.w(20, 4), s.w(20, 5)
 bp = min(ti + 0.95, s.len - 1.3)                                # the last boat; after it 1.3 s of happy faces
 c28 = x28["cam"]
+c28 = c28[:2] + (5.0, 0, 8) + c28[5:]
 near28 = c28[:5] + (c28[5] - 1.2,) + c28[6:]
 W28 = {n: tuple(v[:2]) + (v[3], {k: q for k, q in v[4].items() if k != "root.ground" and not k.startswith(("larm", "rarm"))}) for n, v in x28["who"].items()}
+for _n, _dx in (("mellow", 0.10), ("nubi", -0.04), ("pado", -0.10)):      # 4 % between all the faces
+    W28[_n] = (round(W28[_n][0] + _dx, 3),) + W28[_n][1:]
 p28 = st(-6.0, -12.75)
 shot(28, [(20, 4, 5)], [(0, near28), (s.len - 0.5, c28)], W28,
      {"tori": [(0, "excited_talk"), (ti - 0.05, "proud_talk"), (s.e(20) + 0.04, "beam"), (bp + 0.30, "amazed"), (bp + 0.62, "laugh_open")], "nubi": [(0, "happy_open"), (ti + 0.2, "laugh_open"), (bp + 0.38, "curious"), (bp + 0.72, "joy_open")],
       "pado": [(0, "amused"), (ti + 0.3, "joy_open"), (bp + 0.32, "gasp"), (bp + 0.66, "amused")], "mellow": [(0, "touched"), (bp + 0.08, "gasp"), (bp + 0.50, "kind"), (bp + 0.85, "amused")]},
-     [HANDS("tori", (0, ("fruit", "rest")), (ti - 0.12, ("lift", "rest"), 0.28)), HANDS("nubi", (0, "hold")), HANDS("pado", (0, ((72, 6, 10, 40), "rest")), (ti + 0.2, ("lift", "rest"), 0.28)), HANDS("mellow", (0, "rest"), (bp + 0.5, ("rest", "chin"), 0.3)),
-      HOP("pado", ti + 0.25), HOP("tori", ti), HOP("nubi", ti + 0.2), LOOK("tori", "camera", 0, bp + 0.25), LOOK("nubi", "tori", 0, ti + 0.5), LOOK("nubi", "camera", ti + 0.55, bp + 0.3), LOOK("pado", "tori", 0, bp + 0.25), LOOK("mellow", "tori", 0, bp), LOOK("mellow", "prop:boat_strawberry", bp + 0.05, bp + 0.7), LOOK("mellow", "camera", bp + 0.75),
+     [HANDS("tori", (0, ((48, 24, 0, 40), "rest")), (ti - 0.12, ((60, 26, 0, 40), "rest"), 0.28)), HANDS("nubi", (0, "hold")), HANDS("pado", (0, ((72, 6, 10, 40), "rest")), (ti + 0.2, ("lift", "rest"), 0.28)), HANDS("mellow", (0, "rest"), (bp + 0.5, ("rest", "chin"), 0.3)),
+      HOP("pado", ti + 0.25), HOP("tori", ti), HOP("nubi", ti + 0.2), LOOK("tori", "camera", 0, bp + 0.25), LOOK("nubi", "tori", 0, ti + 0.5, only="eyes"), LOOK("nubi", "camera", ti + 0.55, bp + 0.3), LOOK("pado", "tori", 0, bp + 0.25), LOOK("mellow", "tori", 0, bp, only="eyes"), LOOK("mellow", "prop:boat_strawberry", bp + 0.05, bp + 0.7), LOOK("mellow", "camera", bp + 0.75),
       MOVE("mellow", lleg_foot=[[0, 0], [bp, 0], [bp + 0.08, -10], [bp + 0.3, 0]])] + [LOOK(n, "mellow", bp + 0.28) for n in ("tori", "nubi", "pado")] + [NOD(n, bp + q, -6) for n, q in (("tori", 0.75), ("nubi", 0.85), ("pado", 0.80))],
      [dict(prop=p["prop"], pos=[round(v, 3) for v in p["pos"]], yaw=p["yaw"]) for p in x28["props"] if "boat" not in p["prop"]] + [BOAT("strawberry", [[0, p28 - 4.2, -40], [bp, p28, 20], [s.len, p28 - 0.1, 26]])], ko="앞 · 천천히 물러난다", why="넷이 과일을 들고, 마지막 딸기 배가 발에 톡",
      rainy=dict(clear=[list(q) for q in x28.get("clear", ())], fruit=[dict(who="tori", side=-1, prop="strawberry_held"), dict(who="nubi", side=0, prop="orange_slice_held", lift=-0.15, ahead=0.12), dict(who="pado", side=-1, prop="strawberry_held")]))

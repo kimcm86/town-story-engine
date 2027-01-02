@@ -9,7 +9,7 @@ Times are seconds of the shot, keys are [[t, value ...], ...] with a soft step b
   "seated": ["mellow"]
   "clear": [[x, y, z], ...]                                     no streak of rain in front of these places (food)
   "nose_drop": {"mellow": [t, until]}, "palm_drops": [["tori", side, [t, t]]]
-  "fruit": [{"who", "side": 1 right | -1 left | 0 both, "prop", "from", "until", "lift", "ahead"}]      a small thing in a hand
+  "fruit": [{"who", "side": 1 right | -1 left | 0 both, "prop", "from", "until", "lift", "ahead", "tip"}]      a small thing in a hand; tip = degrees about its own x (minus = its upper side turns to the front)
   "pull": {"who", "until", "heave": [[t, lean, knees]], "loop": [x, y, z], "back": [t, seconds, studs]}              both hands on the basket's loop, feet nailed until two small steps back
   "corners": {"who": [[t, x, y, z]] , ...}  or  {"cloth": [x, y], "who": {"tori": 1, "mellow": -1}}      holds the flying blanket
 }
@@ -142,7 +142,7 @@ def stage(cfg, S, actors, at):
             for i in range(int(t0 * fps), min(n, int(round(t1 * fps))) + 1):
                 x, y, z = hand_place(a, f.get("side", 1), i / fps, f.get("lift", 0.10), f.get("ahead", 0.0))
                 yw = f["yaw"] if "yaw" in f else math.degrees(a.world(i / fps)["yaw"])
-                path.append((i / fps, round(x, 4), round(y, 4), round(yw, 2), round(z, 4), 0.0))
+                path.append((i / fps, round(x, 4), round(y, 4), round(yw, 2), round(z, 4), f.get("tip", 0.0)))
             S.props.append(dict(kind="lib", prop=f["prop"], name=f["prop"], said=False, pos=(path[0][1], path[0][2], path[0][4]), yaw=path[0][3], path=path,
                                 vis=[[0.0, t0 <= 0.0]] + ([[t0, True]] if t0 > 0 else []) + ([[t1, False]] if t1 < S.duration else [])))
         data = old(fps)
