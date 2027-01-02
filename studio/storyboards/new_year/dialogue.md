@@ -26,3 +26,21 @@ Keep away from: real brand or famous clocks and towers, the reference photo's cl
 CEO (2027-01-02, second look): Mellow's "Is it New Year yet?" is out; show time really moving (tick) and the New Year arriving because of it; open with a countdown that breaks off, "Three~ Two~ Whoaaa? What?". The unfinished "One!" comes at the end.
 
 CEO (2027-01-02, third look): "마지막에 인사하며 화려한 폭죽과 Happy new year 글자 꼭 오랫동안 남겨주고". The last shot holds at least 5 seconds: everybody greets and waves, rich fireworks go on all the time, and big letters HAPPY NEW YEAR with 2027 stay readable from the greeting to the very last frame. They cover no face, and the running caption is off there (same words). He asked for no other change to the words: they are taken as settled, recording starts; he was told so and can still change a line.
+
+CEO (2027-01-02, fourth look): "다양한 모션으로 누군가는 윙크, 누군가는 점프, 누군가는 손으로 뽀뽀 날리는거 등등". In the last greeting every friend has an own motion, at different moments, the eye led from one to the next:
+Miso winks · Lolo blows a kiss with the hand (a small heart flies off) · Pado jumps high · Somi makes a heart with both arms over the head · Moko does his dance turn · Nubi waves both paws, tail wagging · Wobi flaps and hovers · Bomi lifts the trunk · Sori hops on the spot · Tori claps · Tavi spins once and points to the viewer · Pipo jumps on Bomi's side, smallest and proudest · Tali bends the long neck to the viewer · Duru waves slowly and beams · Mellow raises one calm hand, then yawns and smiles.
+Raised arms stay clear of faces. Mouths say the greeting together first, then the motions begin.
+
+**Words approved by the CEO in the chat, 2027-01-02 ("대사는 오키").** Never change a line without asking.
+
+CEO (2027-01-02, after the approval): "더 자연스럽게 대화하게 해줘". **APPROVED by the CEO in the chat ("응"); these words replace the lines above and are final.** Each line answers the one before. Lines not listed stay as approved.
+| # | Who | English | Korean |
+|---|---|---|---|
+| 4 | Wobi | Don't worry! I'll pull it! ... Oof! It's stuck! | 걱정 마, 내가 당겨 볼게! … 으차! 꼼짝도 안 하네! |
+| 5 | Bomi | Let's try together! Ready? Push! | 우리 같이 해 보자! 준비됐지? 밀어! |
+| 6 | Moko | Hmm... maybe it wants to dance! | 음… 혹시 춤추고 싶은가? |
+| 7 | Somi | Wait... look! It's frozen! | 잠깐, 이것 봐! 바늘이 꽁꽁 얼었어! |
+| 8 | Tavi | Poor clock, you're cold! ... Hey! It's melting! | 시계야, 많이 추웠구나! … 어? 녹는다! |
+| 9 | Somi | It likes hugs! Let's all hug it! We can make New Year come! | 안아 주니까 좋은가 봐! 다 같이 안아 주자! 새해는 우리가 함께 만드는 거야! |
+| 11a | Mellow | Hm? It's moving! | 응? 시계가 움직인다! |
+Delivery for all lines: answer, do not recite; short overlaps and small breaths, look at the friend one speaks to, no equal gaps.
