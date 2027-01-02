@@ -209,7 +209,7 @@ def _rbox(w, h, r=0.16, n=5):
     return [(-w, -0.1), (w, -0.1)] + [(w - r + r * math.cos(a), h - r + r * math.sin(a)) for a in (math.pi / 2 * i / n for i in range(n + 1))] + [(-w + r - r * math.sin(a), h - r + r * math.cos(a)) for a in (math.pi / 2 * i / n for i in range(n + 1))]
 
 
-def _text(s, at, h, m, parent=None, offset=0.028, depth=0.02, bevel=0.0, name="ny_num"):
+def _text(s, at, h, m, parent=None, offset=0.014, depth=0.02, bevel=0.0, name="ny_num"):
     cu = bpy.data.curves.new(name, "FONT")
     cu.body, cu.size, cu.align_x, cu.align_y = s, h, "CENTER", "CENTER"
     cu.font = bpy.data.fonts.load(os.path.join(os.path.dirname(B_), "assets", "fonts", "Fredoka-var.ttf"), check_existing=True)
@@ -627,12 +627,12 @@ def build(rng, lk):
              frost=_own("frost", "#D8F6FF", 0.8, emit=0.35), glint=_lamp("glint", "#FFFFFF", 1.5), title0=_own("title0", "#FFB02E", 0.22, emit=0.42, spec=0.5),
              title2=_own("title2", "#FF6F7D", 0.22, emit=0.42, spec=0.5), title_edge=_own("title_edge", "#232A66", 0.9), title_snow=_own("title_snow", "#F4F9FF", 0.9, emit=0.35),
              heart=_own("kiss", "#FF5C8A", 0.3, emit=0.5, spec=0.4))
-    for k, c, p in (("gold_glow", "#FFC24A", 0.75), ("star", "#FFD45C", 0.95), ("cream", "#FFDFA0", 0.42), ("body", "#FF6A5A", 0.20)):
+    for k, c, p in (("gold_glow", "#FFC24A", 0.75), ("star", "#FFD45C", 0.95), ("cream", "#FFDFA0", 0.32), ("body", "#FF6A5A", 0.20)):
         _by_object(m[k], c, p)
     nt = m["ice_coat"].node_tree
     m["ice_coat"].surface_render_method, m["ice_coat"].use_backface_culling = "BLENDED", True
     inf, k_ = nt.nodes.new("ShaderNodeObjectInfo"), nt.nodes.new("ShaderNodeMath")
-    k_.operation, k_.inputs[1].default_value = "MULTIPLY", 0.66
+    k_.operation, k_.inputs[1].default_value = "MULTIPLY", 0.40
     nt.links.new(inf.outputs["Alpha"], k_.inputs[0])
     nt.links.new(k_.outputs[0], nt.nodes["Principled BSDF"].inputs["Alpha"])
     H = Blobs("ny_houses")
