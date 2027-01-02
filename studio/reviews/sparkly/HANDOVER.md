@@ -1,5 +1,14 @@
 # Film 6, "The Sparkly Footprints"
 
+## Round nine (2027-01-02): the vice-president's five shots, and three free ones
+Changed in `mkplan.py`: **2, 9, 11, 12, 16, 19, 22, 25** (the other 17 bakes, all cameras, times and words are the same). Sheet: `faces3/five-repairs-before-after.jpg`.
+- 9: Moko's hands low, a smile between the words, then one hand toward the print; Lolo nods with a shut smile; the heads stand 5 % of the picture apart. 11: orange skin was left at elbow 45 too, so Tavi has the nearly straight `ask` pose (also in 25, the only other shot with his `shrug`). 16: no tilt and no nods, the eye stays as on "Ah.", the lower lid smiles. 19: open hands to the end, head up and 15 degrees to us. 22: both arms up 0.3 s before the word; raise 74, because at 84 the old skin tip showed and at 60 they were only out, not up.
+- 2: one arm points at the prints, level happy brows. 12: the arms sink at the end of "up?" (the cut comes 0.24 s after the word). 25: wide arms and a tilted head to the end.
+- A running `preview.py` keeps the plan it read at its start; `mkplan.py` now replaces `plan.json` in one go. When the preview has ended, the same command draws only the changed shots again. Never run two previews at once: the older one would draw its old shots over the new ones.
+- Tests beside a running preview: `mkplan.py <folder>`, then `SPARKLY_CLIP=<folder> checks.py`. The folder needs the links to `audio` (made by itself), or the mouths open differently.
+
+---
+
 ## Round eight (2027-01-02): a feeling in every line
 The CEO: no line without expression. New talk faces (`studio/know-how/faces.md`), a face before, during and after each line, and a reaction for each visible listener. Words, voices, cuts, cameras and walking are unchanged; only small head tilts were added in 3, 9, 19 and 22. Sheets in `faces/` (old above, new below). `faces_look.py` makes them, `checks.py` lists lines without a feeling. **4, 7, 20 and 23 keep their bakes; all other shots must be drawn again** (`preview.py` notices it by itself).
 

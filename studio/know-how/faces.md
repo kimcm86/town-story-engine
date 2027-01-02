@@ -36,6 +36,7 @@ Bigger mouth on the words: beat key `speech.mouth {who: {"shut": 1.0, "open": 1.
 | `chin` | 62, 0, 30, 75 | touched, giggling, asking nicely |
 | `belly` | 40, 0, 40, 60 | laughing; for Tavi also in place of `chin` (his snout covers the hands) |
 | `shrug` | 30, 42, -40, 70 | "where?", "who?" |
+| `ask` | 38, 50, 0, 12 | the same for Tavi: with bent elbows (70 and 45) his skin comes through the sleeves |
 | `think` + `hold` | 70, 0, 25, 95 / 25, 0, 40, 60 | wondering |
 | `me` | 50, 0, 34, 100 | "me?", "I" |
 | `shy` | 30, 0, 45, 45 | caught, let down |

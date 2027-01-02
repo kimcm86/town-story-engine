@@ -15,7 +15,7 @@ import sparkly_layout as L  # noqa: E402
 NUMS = [n for n in range(1, 27) if n != 21]
 TOP = [C.L.TOP[0], C.L.TOP[1], C.L.TOP_Z]                        # cloudplay counts from film 5's hilltop
 NOFACE = (4, 20, 24)
-P = plan_story.Plan(os.path.join(W, "bounce", "clips", "sparkly_footprints"))
+P = plan_story.Plan(os.environ.get("SPARKLY_CLIP") or os.path.join(W, "bounce", "clips", "sparkly_footprints"))      # SPARKLY_CLIP: a folder written by mkplan.py <folder>
 bad = 0
 LIPS = json.load(open(os.path.join(P.clip, "lips.json"), encoding="utf8"))
 CUTS = [b[1:3] for b in plan_story.load(P.clip)[1]]
