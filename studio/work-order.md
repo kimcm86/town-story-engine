@@ -24,3 +24,6 @@
 - So: finals always two at once in one hold of the lock (`AT_ONCE=2` in film 4's `final.py`); previews two at once with few samples.
 - We drew one at a time until film 4 because nobody measured. Measure the computer's load before the first final of a new kind.
 - After a container restart, Blender may die within 20 s with no message (dmesg: "trap invalid opcode"): the machine has another processor and Mesa's stored shaders are for the old one. Move `~/.cache/mesa_shader_cache` aside and start again. Drawn pictures are safe.
+
+## 2027-01-02 대표님 결정
+"제작중인거하고 바로 이거 해줘 중간에 끼워넣어서 화욜까진 해보자": 6편 → **새해 특집** (`storyboards/new_year/`) → 7편. 7편은 회색 고침 직전에서 멈춰 두었다(`redraw_grey.sh` 그대로 실행하면 이어진다).
