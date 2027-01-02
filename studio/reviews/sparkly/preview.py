@@ -112,4 +112,4 @@ for n in order:
         time.sleep(3)                                                        # the others in the queue get their turn
     say("shot", n, "whole") if not a.dry else None
 if a.join and not a.dry:
-    sys.exit(subprocess.run([sys.executable, os.path.join(W, "bounce", "tools", "story_render.py"), CLIP, "--only-post", "--music-db", "12"]).returncode)
+    sys.exit(subprocess.run([sys.executable, os.path.join(W, "bounce", "tools", "story_render.py"), CLIP, "--only-post", "--music-db", "12", "--caption-y", "0.77"]).returncode)
