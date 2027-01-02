@@ -19,7 +19,7 @@ A beat with the key "sparkly" gets data["sparkly"] in its bake; render/setlib/sp
   brow_z    {friend: studs}   brows higher (+) or lower (-) for the whole shot (23: nothing sticks out over heads seen from behind);  clean_eyes 0.014: the skin ring round the eyes lies that many studs over the face (else 0.006): the face no longer pokes through it as thin pale arcs under Lolo's eyes (her near shots)
   flow      {"at": [x, y, z], "keys": [[from, until], ...]}   a dense stream from the hole onto one place
   glitter   [{"at": [x, y], "r": [rx, ry], "az": deg, "n": 60, "keys": [[t, 0..1], ...]}]   many separate points lying on the snow, they come one by one ("in": 0.5 leaves the middle free)
-  branch_side -1: the branch grows to the other side;  tree_shift [x, y]: the whole tree moved a little (24, seen from above: its uneven crown sits in the middle of the petals);  hole_r: radius of the bag's hole;  hide_tail true: Wobi's tail tucked in (seen from below it hung between his legs)"""
+  branch_side -1: the branch grows to the other side;  tree_shift [x, y]: the whole tree moved a little (24, seen from above: its uneven crown sits in the middle of the petals);  hole_r: radius of the bag's hole;  moko_skin ["armpit", "tail"]: small repairs of Moko's skin (sparkly_snow.py _moko_repairs);  hide_tail true: Wobi's tail tucked in (seen from below it hung between his legs)"""
 import math
 import random
 
@@ -82,7 +82,7 @@ def _glitter(g, t):
 
 def stage(cfg, S, actors, at):
     old, T0 = S.bake, S.abs0
-    const = {k: cfg[k] for k in ("evening", "prints", "tree", "branch", "wood", "heaps", "org", "az", "cloth", "sky", "no_spots", "branch_side", "hole_r", "hide_tail", "tree_shift", "sole_gold", "leaves", "brow_z") if k in cfg}
+    const = {k: cfg[k] for k in ("evening", "prints", "tree", "branch", "wood", "heaps", "org", "az", "cloth", "sky", "no_spots", "branch_side", "hole_r", "hide_tail", "tree_shift", "sole_gold", "leaves", "brow_z", "moko_skin") if k in cfg}
 
     def bake(fps=30):
         data, frames = old(fps), []

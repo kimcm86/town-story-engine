@@ -48,6 +48,8 @@ RIM, DEEP = 0.05, 0.085                # how far the cut reaches round a small (
 SOFT = L.SOLE_SOFT                           # how softly the toes grow onto the sole
 RIM_BIG = 0.15                         # the same round a print of the trail: room for the pushed-up snow
 DENT = (0.47, 0.61, 0.062)             # the wide soft dent Moko's foot leaves round the print: half width, half length, depth
+CROWN_SNOW = 11.0                       # evening: the snow on the big tree lies above this height (wavy)
+SUN_FILTER = 2.0      # 4.0 (the film look's own) left loose grains in every shadow; the cure is the New Year special's (commit ed03771)
 R_IN = 25.0                            # the fine snow with the hollows; outside it one big flat ring
 WOOD = [(16.5, -4.0, 1.0), (20.5, -1.5, 0.95), (25.0, 1.5, 1.1), (30.0, 4.0, 1.0), (17.0, -11.0, 1.15), (23.5, -7.0, 1.2),
         (29.5, -3.5, 1.1), (35.5, 1.0, 1.15), (27.5, 21.5, 1.0), (34.0, 16.0, 1.1)]
@@ -218,6 +220,81 @@ def _print_mat(name, day):
     return m
 
 
+def _crown_mat(name):
+    """the big tree's crown in the evening: one cover of snow over its top with a soft, wavy lower edge. (Every clump had a cap of its own: the caps
+    ended in straight lines, with green above them)"""
+    m = mat(name, COL["teal"], 0.85)
+    nt, ma, step, mix = _nodes(m)
+    geo, sep = nt.nodes.new("ShaderNodeNewGeometry"), nt.nodes.new("ShaderNodeSeparateXYZ")
+    nt.links.new(geo.outputs["Position"], sep.inputs[0])
+    z = sep.outputs[2]
+    for scale, much in ((0.42, 2.3), (1.3, 0.8)):
+        nz = nt.nodes.new("ShaderNodeTexNoise")
+        nz.inputs["Scale"].default_value, nz.inputs["Detail"].default_value = scale, 0.0
+        nt.links.new(geo.outputs["Position"], nz.inputs["Vector"])
+        z = ma("ADD", z, ma("MULTIPLY", ma("SUBTRACT", nz.outputs[0], 0.5), much))
+    nt.links.new(mix(step(z, CROWN_SNOW - 0.07, CROWN_SNOW + 0.07), hexcol(COL["teal"]), hexcol(COL["cap"])), nt.nodes["Principled BSDF"].inputs["Base Color"])
+    return m
+
+
+def _moko_repairs(rig):
+    """Moko's own skin, for the shots that ask ("moko_skin"): "armpit" = the bare side between strap and arm becomes cloth (with the arms up it hung over
+    the overalls as a green tip); "tail" = no crest inside the tail's opening: its flat red rest and two small spikes read as a smear"""
+    ob = {o.name.split(".")[0]: o for o in rig["collection"].objects if o.type == "MESH"}
+    me, cloth = ob["moko_body"].data, ob["moko_overalls"].data
+    n = len(me.vertices)
+    R, C, K = np.empty(n * 3), np.empty(n * 4, np.float32), np.empty(4 * len(cloth.vertices), np.float32)
+    me.vertices.foreach_get("co", R)
+    at, ca = me.color_attributes["Col"].data, cloth.color_attributes["Col"].data
+    at.foreach_get("color", C)
+    ca.foreach_get("color", K)
+    ed = np.empty(len(me.edges) * 2, np.int64)
+    me.edges.foreach_get("vertices", ed)
+    ed = ed.reshape(-1, 2)
+    R, C, blue = R.reshape(-1, 3), C.reshape(-1, 4), np.median(K.reshape(-1, 4), 0)
+    if "armpit" in FILM["moko_skin"]:
+        names = [g.name for g in ob["moko_body"].vertex_groups]
+        tor = np.zeros(n)
+        near = (np.abs(R[:, 0]) > 0.34) & (R[:, 1] > -0.15) & (R[:, 2] > 1.2) & (R[:, 2] < 1.80)
+        for k in np.where(near)[0]:
+            tor[k] = sum(g.weight for g in me.vertices[k].groups if names[g.group] in ("Torso", "Left Leg", "Right Leg"))
+        side = tor > 0.5
+        for _ in range(3):                                   # and the arm's first rings: the edge lies on the arm, where nothing is stretched into teeth
+            hit = side[ed[:, 0]] | side[ed[:, 1]]
+            side[ed[hit].ravel()] = True
+            side &= (np.abs(R[:, 0]) > 0.34) & (R[:, 1] > -0.18) & (R[:, 2] < 1.84)
+        C[side] = blue
+    if "tail" in FILM["moko_skin"]:
+        free = (C[:, 0] > 0.75 * C[:, 1]) & (R[:, 1] < -0.6) & (R[:, 2] < 1.52)
+        for _ in range(4):                                   # its foot too
+            hit = free[ed[:, 0]] | free[ed[:, 1]]
+            free[ed[hit].ravel()] = True
+        free &= R[:, 2] < 1.55
+        ed = np.r_[ed, ed[:, ::-1]]
+        ed = ed[free[ed[:, 0]]]
+        idx = np.where(free)[0]
+        where = np.zeros(n, np.int64)
+        where[idx] = np.arange(len(idx))
+        cnt = np.bincount(where[ed[:, 0]], minlength=len(idx))[:, None]
+        sk = me.shape_keys
+        for q in [None] + (list(sk.key_blocks) if sk else []) + ["colour"]:
+            if q == "colour":
+                V = C.astype(float)
+            else:
+                V = np.empty(n * 3)
+                (q.data if q else me.vertices).foreach_get("co", V)
+                V = V.reshape(-1, 3)
+            for _ in range(3000):                            # the skin is stretched flat over the gap, its colour runs in from the edge
+                V[idx] = np.stack([np.bincount(where[ed[:, 0]], V[ed[:, 1], c], minlength=len(idx)) for c in range(V.shape[1])], 1) / cnt
+            if q == "colour":
+                green = np.median(C[(R[:, 1] < -0.6) & (R[:, 2] < 1.5) & ~free], 0)
+                C[idx] = np.where(R[idx, 2:3] < 1.5, green, V[idx])
+            else:
+                (q.data if q else me.vertices).foreach_set("co", V.ravel())
+    at.foreach_set("color", C.ravel())
+    me.update()
+
+
 # ------------------------------------------------------------------ prints
 def _sd(P, Q):
     """signed distance of the points P (n, 2) to the closed line Q (m, 2); inside < 0"""
@@ -383,7 +460,7 @@ def _big_tree(mod, m):
     """the big round tree: a crown of many uneven leafy heaps with snow on the upper ones, limbs that fork from the trunk, and
     one side branch that grows out of it; lights scattered over the crown, none on the top"""
     from mathutils.bvhtree import BVHTree
-    C, rr = L.CROWN, random.Random(61)
+    C, rr, m0 = L.CROWN, random.Random(61), m
     T = mod.Blobs("sp_tree")
     T.taper((0, 0, -0.1), [(0.0, 1.45), (0.3, 1.12), (0.9, 0.9), (1.8, 0.78), (3.2, 0.72), (5.2, 0.74), (7.5, 0.5)], m["bark"])
     for a, q in ((0.5, 0.42), (2.5, 0.36), (3.9, 0.40), (5.5, 0.34)):      # roots
@@ -406,6 +483,8 @@ def _big_tree(mod, m):
         return ob
     limb([(0, 0, 3.2, 0.5), (0.7, 0.3, 4.6, 0.42), (1.5, 0.6, 6.0, 0.34), (2.0, 0.8, 7.2, 0.28)])
     limb([(0, 0, 3.9, 0.45), (-0.6, 0.3, 5.0, 0.38), (-1.5, 0.5, 6.1, 0.30), (-2.0, 0.6, 7.2, 0.24)])
+    if not m.get("day", True):
+        m = dict(m, teal=_crown_mat("snow_leaf_crown"), cap=_crown_mat("snow_cap_crown"))
     heaps = []                                                     # centre, radius
     lf = mod.Blobs("sp_tree_leaf")
     lf.add((0, 0, C["mid"] - 0.1), (C["r"] * 0.78, C["r"] * 0.78, C["up"] * 0.80), m["teal"], segs=40, rings=20)
@@ -423,9 +502,10 @@ def _big_tree(mod, m):
         if uz > 0.12:
             lf.add((c[0], c[1], c[2] + 0.30 * r), (r * 0.90, r * 0.90, r * 0.70), m["cap"], segs=28, rings=14)
     lf.add((0.2, -0.1, C["mid"] + C["up"] * 0.42), (2.3, 2.2, 1.95), m["cap"], segs=36, rings=18)
-    lf.add((0, 0, 0.0), (2.3, 2.1, 0.42), m["cap"], segs=24, rings=8)
+    lf.add((0, 0, 0.0), (2.3, 2.1, 0.42), m0["cap"], segs=24, rings=8)
     leaf = lf.build()
     obs += leaf
+    m = m0
     # the side branch: out of the trunk, up through the crown, thinner toward its end, with a twig, leaves and snow
     sd_ = (FILM or {}).get("branch_side", 1)                         # -1: it grows to the other side (shots 13, 14, 19: the friends look up to the right)
     bra = [limb([(sd_ * v[0], *v[1:]) for v in q_], "sp_branch") for q_ in (L.BRANCH_LINE, [(3.2, 0.5, 10.55, 0.15), (3.7, 0.2, 11.2, 0.11), (3.9, 0.0, 11.75, 0.07)])]
@@ -1052,7 +1132,10 @@ def build(rng, lk):
     for k, (x, y, s) in enumerate(WOOD):
         _tree(W, x, y, s, leaf[k % 3], m["cap"], m["bark"], k)
     wood = W.build()
-    tree, dots, branch = _big_tree(mod, m)
+    tree, dots, branch = _big_tree(mod, dict(m, day=day))
+    for q in bpy.data.objects:
+        if q.type == "LIGHT" and q.data.type == "SUN" and q.data.use_shadow and FILM:
+            q.data.shadow_filter_radius = min(q.data.shadow_filter_radius, SUN_FILTER)
     if FILM and FILM.get("tree_shift"):
         for o in list(tree) + [q[0] for q in dots]:
             o.location = o.location + Vector((*FILM["tree_shift"], 0.0))
@@ -1175,6 +1258,9 @@ def build(rng, lk):
                                 u = float(_sm(0.10, 0.45, np.array(-y)))
                                 v.co = Vector((x * (1 - 0.3 * u), y, z)).lerp(Vector((x * 0.7, -0.35, 1.25)), u)
                     o.data.update()
+        if FILM and FILM.get("moko_skin") and "moko" in rigs and not rigs["moko"].get("_repaired"):
+            rigs["moko"]["_repaired"] = True
+            _moko_repairs(rigs["moko"])
         for n_, rg in rigs.items():                                 # "soft": a friend's brows up, their inner ends highest: curious, never stern from above
             fs = rg.get("face_ctl")
             if fs is None or "soft" not in FILM_KEYS:

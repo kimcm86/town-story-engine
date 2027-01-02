@@ -1,5 +1,22 @@
 # Film 6, "The Sparkly Footprints"
 
+## Round ten (2027-01-02): the last repairs, and the final
+Words, voices, cuts, captions, event times and sounds are the same (`captions.json`, `picture_events.tsv` unchanged). Changed beats: 4, 9, 13, 15, 22, 23. The big tree's snow changes 20 to 26, the shadows change everywhere.
+
+| Shot | Now | How known |
+|---|---|---|
+| 23 | Moko 0.4 studs nearer, Lolo 0.75 farther away, nearly nothing sideways (Moko's snout is 7 pixels from the edge). Her gill passes behind his crest | counted in all 45 pictures: 0 pixels of pink before green (before: in 18 of 19 measured pictures) |
+| 4 | Moko springs away in 7 pictures (3 before): his body leaves 0.18 s earlier. Lolo steps in sideways in 7 (3 before), foot lifted, down at 10.44 as before | seen picture by picture |
+| 9, 15, 22 | the bare side between strap and arm is blue cloth (`moko_skin: armpit`) | seen |
+| 23 | no crest inside the tail's opening, its two small spikes are gone too (`moko_skin: tail`) | seen |
+| 13 | four small clumps of leaves close the gaps (`LEAF`) | seen in pictures 3, 10, 16, 18 |
+| 20 to 26 | one cover of snow with a soft wavy edge (`_crown_mat`, `CROWN_SNOW`) | seen in 22, 23, 24, 26 |
+| all | sun `filter` 2 instead of 4 (`SUN_FILTER`; the cause was found for the New Year special, ed03771). Its other light values were not taken: they would change the look. Shadow edges are a little firmer, a little grain is left on arms in shade | seen in 9, 14, 15, 22, 23, 24, 26 |
+
+**Final:** `final.sh` (start, stop, pause: its head; how it works: `final.py`). Pictures in `bounce/clips/sparkly_footprints/final/720x1280/S<shot>/`, about 0.87 MB each, 1.0 GB together. `final.py --list` names the file of every film picture for the join (`--caption-y 0.77 --music-db 12`, `SFX_PHONE=1`). **While it runs, do not touch the code or `mkplan.py`'s output in this worktree: it stops.**
+
+---
+
 ## Round nine (2027-01-02): the vice-president's five shots, and three free ones
 Changed in `mkplan.py`: **2, 9, 11, 12, 16, 19, 22, 25** (the other 17 bakes, all cameras, times and words are the same). Sheet: `faces3/five-repairs-before-after.jpg`.
 - 9: Moko's hands low, a smile between the words, then one hand toward the print; Lolo nods with a shut smile; the heads stand 5 % of the picture apart. 11: orange skin was left at elbow 45 too, so Tavi has the nearly straight `ask` pose (also in 25, the only other shot with his `shrug`). 16: no tilt and no nods, the eye stays as on "Ah.", the lower lid smiles. 19: open hands to the end, head up and 15 degrees to us. 22: both arms up 0.3 s before the word; raise 74, because at 84 the old skin tip showed and at 60 they were only out, not up.
