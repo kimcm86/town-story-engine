@@ -105,7 +105,7 @@ def heard_line(k, ln, x, at, d, span):
             y = resample_poly(y, 24000, r)
         i = np.where(np.abs(y) > 0.02 * np.abs(y).max())[0]            # a whisper after a loud hiss still counts
         a, b = i[0], i[-1]
-        j, fit = place(x, y[a:b], at)
+        j, fit = (int(ln["laid"] * 24000) + int(a), 1.0) if "laid" in ln else place(x, y[a:b], at)      # dialogue.py knows where it laid it; in a crowd nobody can be found by sound
         if fit < 0.7:
             print("  WARNING: the take does not lie in the finished voice (fit %.2f): %s" % (fit, ln["take"]))
         a, b = max(0, a - 3600), min(len(y), b + 7200)

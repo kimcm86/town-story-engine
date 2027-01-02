@@ -14,20 +14,20 @@ import subprocess
 import sys
 
 SAME = {"peepo": "pipo", "pipo": "pipo", "people": "pipo", "peebo": "pipo", "bomi": "bomi", "bohmee": "bomi", "tally": "tali", "talley": "tali", "tali": "tali",
-        "pahdoh": "pado", "pato": "pado", "paddo": "pado", "padau": "pado", "duro": "duru", "meeso": "miso"}
+        "pahdoh": "pado", "pato": "pado", "paddo": "pado", "padau": "pado", "duro": "duru", "meeso": "miso", "1": "one", "2": "two", "3": "three", "woah": "whoa", "hmm": "hm"}
 ODD = re.compile(r"[~*_#@^<>|=+&%$/\\\[\]{}]")
 
 
 def words(t):
     t = re.sub(r"pee ?-?[pb]o\b", "pipo", re.sub(r"\bbo ?-?me\b", "bomi", t.lower())).replace("’", "'")
-    return [SAME.get(q, q) for q in re.findall(r"[a-z']+", t)]
+    return [SAME.get(q, q) for q in re.findall(r"[a-z']+|[0-9]+", t)]
 
 
 def main(arg):
     if os.path.isdir(arg):
         L = [ln for ln in json.load(open(os.path.join(arg, "voice_lines.json"), encoding="utf8"))["lines"] if not ln.get("off")]
         T = [{"file": os.path.join(arg, "audio", "lines", ln["id"] + ".wav"), "text": ln.get("spoken", ln["text"])} for ln in L]
-        T.append({"file": os.path.join(arg, "audio", "vo.wav"), "text": " ".join(q["text"] for q in T)})
+        T.append({"file": os.path.join(arg, "audio", "vo.wav"), "text": " ".join(q["text"] for q, ln in zip(T, L) if "together" not in ln)})      # a word called together is heard once
     else:
         T = json.load(open(arg, encoding="utf8"))
     out = subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "hear.py")] + [q["file"] for q in T], capture_output=True, text=True).stdout

@@ -3,6 +3,7 @@
     python3 audio_tools/dialogue.py <clip>              (KIDS_TAKES=<folder>: takes from somewhere else than <clip>/takes)
 
 <clip>/voice_lines.json: {"tail": seconds after the last word, "lines": [...]}; a line, in spoken order:
+("limit": 0 = dB; only where many voices together go over this peak the sound is bent down softly, so that a crowd does not make the whole film quieter)
   {"id": "05a", "line": 5, "who": "sori", "text": "the words of the caption", "take": "mix/05a_sori_2.wav", "db": -22, "gap": 0.75}      an acted take
   {"id": "04", "line": 4, "who": "narrator", "text": "...", "voice": "af_heart", "speed": 1.0, "db": -20, "gap": 0.28}                   made here by Kokoro
   gap = silence before the line (negative: talks over the friend). db = how loud it feels (rms of its loud parts), as acted: never levelled to one value.
@@ -14,6 +15,7 @@
   wait = [[0.49, 0.2]]: at 0.49 s of the trimmed take (in a pause) 0.2 s more silence.
   lead = 0.03: so much of the quiet before the first sound is kept, for a line that starts hard (a "k", a clear vowel).
   together = 0.06: the same word called by several friends at once: this voice starts so many seconds after the line before it began. Own mouth, no second caption.
+  at = 2.8: starts exactly then (seconds in the film) instead of after a gap: a countdown on the clock's ticks.
   off = why the line is left out for now. "line" = the beat of the plan it belongs to.
 Any line may be exchanged alone: change its take, run again.
 Writes audio/lines/<id>.wav (each line as used), audio/vo.wav (48 kHz), script.txt, timings.json (all words), lips.json (friends only: a narrator
@@ -26,6 +28,7 @@ import sys
 
 import numpy as np
 import soundfile as sf
+from scipy.ndimage import minimum_filter1d, uniform_filter1d
 from scipy.signal import butter, resample_poly, sosfiltfilt
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -82,6 +85,16 @@ def muffled(y):
     return x * np.sqrt((y ** 2).sum() / (x ** 2).sum()) * 0.95
 
 
+def limited(x, top):
+    """peaks held under `top`, 5 ms ahead, let go in about 60 ms; everything under it stays as it is"""
+    need = np.minimum(1, top / np.maximum(np.abs(x), 1e-9))
+    w = int(0.005 * R)
+    g = minimum_filter1d(need, 2 * w + 1)
+    for i in np.nonzero(g[1:] > g[:-1])[0]:                            # let go slowly
+        g[i + 1] = min(g[i + 1], g[i] + (1 - g[i]) / (0.06 * R))
+    return x * uniform_filter1d(g, w)
+
+
 def main(clip):
     P = json.load(open(os.path.join(clip, "voice_lines.json"), encoding="utf8"))
     L = [ln for ln in P["lines"] if not ln.get("off")]
@@ -100,6 +113,8 @@ def main(clip):
         y = ready(np.asarray(y, float), ln)
         if "together" in ln:
             at = first + ln["together"]
+        elif "at" in ln:
+            at = first = ln["at"]
         else:
             at = first = t + ln["gap"]
         laid.append((ln, at, y))
@@ -108,11 +123,13 @@ def main(clip):
     for _, a, y in laid:
         i = int(a * R)
         out[i:i + len(y)] += y[:len(out) - i]
+    if "limit" in P:
+        out = limited(out, 10 ** (P["limit"] / 20))
     g = min(1.0, 0.9 / np.abs(out).max())
     for ln, a, y in laid:
         sf.write(os.path.join(D, ln["id"] + ".wav"), y * g, R)
     sf.write(os.path.join(A, "vo.wav"), resample_poly(out * g, 2, 1), 2 * R)
-    json.dump([dict(who=ln["who"], take=ln["id"] + ".wav", text=ln.get("spoken", ln["text"])) for ln in L], open(os.path.join(D, "lines.json"), "w"), indent=1)
+    json.dump([dict(who=ln["who"], take=ln["id"] + ".wav", text=ln.get("spoken", ln["text"]), laid=round(a, 4)) for ln, a, _ in laid], open(os.path.join(D, "lines.json"), "w"), indent=1)
     lips.main(os.path.join(D, "lines.json"), os.path.join(A, "vo.wav"), os.path.join(D, "all.json"))
     S = json.load(open(os.path.join(D, "all.json")))
     if any(ln.get("muffle") for ln in L):                               # after the listening, which needs the clear voice
