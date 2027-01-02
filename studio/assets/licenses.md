@@ -23,6 +23,12 @@ CC0가 아닌 것(CC-BY, 비상업, 출처 불명)은 쓰지 않는다. 저작�
 | assets/sfx/f5_*.wav 48개, music.flac, takes/nar/07_up_it_goes.wav, 21_up_it_goes_home.wav (little_cloud_layout 가지, 2f8e25c, 5편 완성본) | 우리가 만듦: bounce/clips/little_cloud/sound.py, 해설은 Kokoro af_heart | 우리 것, 해설 도구는 Apache 2.0 | 2027-01-01 | 소리팀 | 통과 2027-01-02: 효과음과 음악은 다시 만들어 똑같음. "Up it goes"를 만든 글과 빠르기는 적어야 함 |
 | bounce/clips/walking_rock/takes/warm/*.wav (little_cloud 가지, fcc3c42, 4편 따뜻한 대사 5줄) | 우리가 만듦: 같은 `lc_warm.py`. Qwen3-TTS + 확정 목소리 sori13, pado10 | Apache 2.0 도구 (아래 목소리 표), 바깥 녹음 없음 | 2026-12-29 | 소리팀 | 통과 2026-12-29: 위와 같음 |
 | bounce/clips/walking_rock/takes/f4, mix, mixp/*.wav (rock 가지, e13725c, 4편 친구 대사) | 우리가 만듦: studio/audio/tools/act.py, act_d.py, mix.py, mix_p.py. Qwen3-TTS + 확정 목소리 sori13, pado10, duru | Apache 2.0 도구 (아래 목소리 표), 바깥 녹음 없음 | 2026-12-28 | 소리팀 | 통과 2026-12-31: 5편 대사와 같은 방법. 실제 사람과 닮았는지는 확인 못 함 |
+| bounce/clips/rainy_picnic/takes/mix/*.wav (rainy_picnic_voices 가지, 7편 친구 대사 21개와 예비 21개) | 우리가 만듦: `studio/audio/tools/rp_act.py`, `rp_nubi.py`. Qwen3-TTS + 확정 목소리 tori, pado10, nubi, mellow | Apache 2.0 도구 (아래 목소리 표), 바깥 녹음 없음 | 2027-01-02 | 소리팀 | 통과 2027-01-02: 만드는 글을 읽음. 목소리 파일은 통과한 것과 똑같음. 실제 사람과 닮았는지는 확인 못 함 |
+| bounce/clips/rainy_picnic/takes/nar/*.wav (rainy_picnic_voices 가지, 7편 내레이터 1줄과 예비 1개) | 우리가 만듦: `studio/audio/tools/rp_narrator.py`. Kokoro af_heart | Apache 2.0 도구 (아래), 바깥 녹음 없음 | 2027-01-02 | 소리팀 | 통과 2027-01-02: 다시 만들어 똑같음. 쓴 것은 "Sail home! Little boats!", 빠르기 0.9 |
+| bounce/clips/new_year/takes/mix/*.wav (new_year_voices 가지, 새해 특집 친구 대사 10줄과 예비) | 우리가 만듦: `studio/audio/tools/ny_act.py`, `ny_lines.py`. Qwen3-TTS + 확정 목소리 pado10, miso, wobi, bomi, moko, somi, tavi, tali, mellow | Apache 2.0 도구 (아래 목소리 표), 바깥 녹음 없음 | 2027-01-02 | 소리팀 | 통과 2027-01-02: 7편 대사와 같은 방법. 실제 사람과 닮았는지는 확인 못 함 |
+| bounce/clips/new_year/takes/crowd/*.wav (new_year_voices 가지, 새해 특집 15명이 함께 외치는 말 75개) | 우리가 만듦: `ny_act.py`, `ny_crowd.py`. Qwen3-TTS + 확정 목소리 15개, 길이만 ffmpeg rubberband로 맞춤 | Apache 2.0 도구 (아래 목소리 표), 바깥 녹음 없음 | 2027-01-02 | 소리팀 | 통과 2027-01-02: 위와 같음 |
+| assets/sfx/ny_*.wav (new_year_voices 가지, 새해 특집 효과음) | 우리가 만듦: `bounce/clips/new_year/sound.py` (숫자로 계산). 눈 밟는 소리와 날갯짓에는 6편에서 이미 통과한 재료가 들어감: `sfx_src/` (earshot 1.0.0, MIT. 날갯짓은 BigSoundBank "Flag #4" CC0 녹음에서 배운 것), step_carpet_*, cloth_1, cloth_2 (Kenney, CC0) | 우리 것 + CC0. 새로 내려받은 것 없음 | 2027-01-02 | 소리팀 | 통과 2027-01-02: 67개를 다시 만들어 똑같음. sfx_src는 6편 것과 똑같음. Flag #4 페이지에서 CC0 확인 (https://bigsoundbank.com/flag-4-s1790.html) |
+| bounce/clips/new_year/audio/music.flac (new_year_voices 가지, 새해 특집 음악) | 우리가 만듦: 6편의 곡 "First Snow" (통과 2027-01-01)를 같은 `sound.py`에서 새로 편곡. 마디 순서와 빠르기를 바꿨고, 열두 시의 한 마디와 별의 긴 음 하나만 새로 씀 | 우리 것. 바깥 음원 없음 | 2027-01-02 | 소리팀 | 통과 2027-01-02: 다시 만들어 똑같음. 새로 쓴 음에 알려진 가락 없음. 소리로 하는 검색은 안 함 |
 
 목소리 (CC0 아님, 따로 승인): Kokoro-82M, https://huggingface.co/hexgrad/Kokoro-82M , Apache 2.0, 목소리 af_heart, 대표님 결정 2026-12-24.
 
@@ -35,3 +41,9 @@ CC0가 아닌 것(CC-BY, 비상업, 출처 불명)은 쓰지 않는다. 저작�
 | wav2vec2-base-960h, ONNX 사본 (Xenova, a19f851b) | https://huggingface.co/Xenova/wav2vec2-base-960h (원본 https://huggingface.co/facebook/wav2vec2-base-960h) | 원본 Apache 2.0, 사본은 라이선스 표시 없음 | 입 모양 시간 재기만. 영상에 소리가 들어가지 않음 | 안에서 쓰는 것만 통과 2026-12-28: 사본 파일을 저장소에 올리거나 나눠 주지 않기 |
 
 통과한 목소리 파일 (`studio/audio/voices/`): sori13, pado10, duru, lolo, tali, somi, miso, pipo, tori, nubi, moko, tavi, wobi, bomi, mellow.
+
+글꼴 (CC0 아님, 처음부터 쓰던 것):
+
+| 파일 | 출처 | 라이선스 | 쓰는 곳 | 저작권팀 확인 |
+|---|---|---|---|---|
+| assets/fonts/Fredoka-var.ttf | https://github.com/google/fonts/tree/main/ofl/fredoka (The Fredoka Project Authors) | SIL Open Font License 1.1 | 자막, 새해 특집의 큰 글자와 시계 숫자 | 통과 2027-01-02: Google Fonts 파일과 똑같음. 상업 영상 가능, 출처 표시 의무 없음. 글꼴 파일만 따로 팔지 않기 |
