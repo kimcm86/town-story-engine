@@ -229,22 +229,22 @@ SHOTS = {
         tori=dict(at=(-1.48, 10.79), yaw=2, pose={}, l=("at", -1.43, 12.14, 2.3), r=("at", -1.43, 12.14, 2.3), face="bright"),
         nubi=dict(at=(-5.45, 10.20), yaw=7, pose=both("nubi"), face="beam"),
         mellow=dict(at=(4.97, 11.03), yaw=-6, pose=wave("mellow", "l", 0.8), face="happy"),
-        lolo=dict(at=(-1.86, 14.87), yaw=2, pose={"rarm.swing": 60, "rarm.raise": 30, "rarm.elbow": 40}, face="kind"),
+        lolo=dict(at=(-2.3, 15.0), yaw=2, pose={"rarm.swing": 60, "rarm.raise": 30, "rarm.elbow": 40}, face="kind"),
         miso=dict(at=(1.79, 15.15), yaw=-2, pose={"head.tilt": 9}, wink=1.0, face="happy"),
         pipo=dict(at=(5.84, 15.96), yaw=-8, z=0.5, air=1, pose=both("pipo"), face="big_joy"))),
 }
 
-# where the bursts of the last greeting stand in the picture: behind the letters and round them, none nearer than the letters, none over a face
+# where the bursts of the last greeting stand in the picture: behind the letters and round them, none nearer than the letters, none over a face; near the letters only green, blue and lilac (yellow and pink ran into them)
 RING = ((0.15, 0.10, 4.6, 0), (0.86, 0.11, 4.8, 3), (0.50, 0.05, 4.2, 1), (0.05, 0.27, 4.0, 4), (0.95, 0.30, 4.2, 2), (0.30, 0.20, 3.6, 3), (0.72, 0.21, 3.8, 0), (0.12, 0.42, 3.4, 1), (0.89, 0.43, 3.4, 4))
 
 
-def bursts(sh, until, every=0.42, start=0.0, ring=RING, y=-15.5):
+def bursts(sh, until, every=0.27, start=0.0, ring=RING, y=-15.5):
     """rich fireworks for a whole shot: one new burst every `every` seconds, round the ring in big steps"""
     out, t, i = [], start, 0
     while t < until:
         u, v, r, c = ring[i * 4 % len(ring)]
         k = i // len(ring)
-        out.append(dict(t=round(t, 2), at=sky(sh, u + 0.03 * math.sin(7 * i), v + 0.02 * math.cos(5 * i), y), r=round(r * (1 + 0.12 * math.sin(3 * i)), 2), color=(c + k) % 5, seed=i + 1))
+        out.append(dict(t=round(t, 2), at=sky(sh, u + 0.03 * math.sin(7 * i), v + 0.02 * math.cos(5 * i), y), r=round(1.2 * r * (1 + 0.12 * math.sin(3 * i)), 2), color=2 + (c + k) % 3 if v < 0.35 else (c + k) % 5, seed=i + 1))
         t, i = t + every, i + 1
     return out
 
@@ -263,7 +263,7 @@ SHOTS["hug"] = dict(
     ny=dict(hands=-1.0, ice=0.5, glow=0.6, key=95), dial=0.9, cam=dict(hp=30, fov=30, el=23, z=5.5, d=3.0), who=dict(
         tali=side(2.10, -1.30, -15, 10, "blushing", 12, 8, z=2.90, l=("dial", 66, 0.3), r=("dial", 34, -0.45)),
         wobi=side(-2.55, 0.40, 76, 54, "blushing", 10, 10, z=1.3, air=1, l=("dial", -115, 0.55), r=("dial", -140, 0.6)),
-        mellow=side(-2.25, -1.30, 18, 12, "blushing", -8, 8, z=2.9, r=("dial", -74, -0.35)),
+        mellow=side(-2.25, -1.30, 18, 12, "blushing", -8, 8, z=3.55, r=("dial", -62, -0.3)),
         bomi=side(2.75, 0.30, -86, 58, "blushing", 8, 12, l=("body", 2.2), r=("body", 2.2)),
         pipo=side(0.09, 3.20, -45, 30, "blushing", 8, 4, r=("body", 1.6)),
         somi=side(-6.5, 1.35, 8, 5, "blushing", 8, 8, l=("near", "pado", 2.1)),
@@ -290,7 +290,7 @@ def pusher(deg, r, back, turn, **more):
                      l=("key", 0, r + 0.3, 2.3, -sg * 0.16), r=("key", 0, r - 0.3, 2.3, -sg * 0.16)), **more)
 
 
-SHOTS["key"] = dict(ny=dict(hands=-1.0, ice=0.5, key=52), cam=dict(hp=17, fov=30, el=13, z=3.9, d=1.5, s=3.6), who=dict(
+SHOTS["key"] = dict(ny=dict(hands=-1.0, ice=0.5, key=52, lumps=[[-0.72, -6.6, 1.4, 9.3, 5.3], [-0.25, -2.5, 1.9, 8.0, 5.2], [-0.45, -0.95, 2.5, 7.5, 4.6]]), cam=dict(hp=17, fov=30, el=13, z=3.9, d=1.5, s=3.6), who=dict(
     bomi=pusher(52, -1.35, 1.55, 62, face="bright"), sori=pusher(52, 1.35, 1.15, -22, face="delight"),
     tori=dict(at=(0.95, 2.35), yaw=75, face="bright", pose={"torso.pitch": 14, "head.turn": -30, "head.nod": -6, "lleg.swing": -24, "rleg.swing": 24}, l=("near", "sori", 1.9, 0.7), r=("near", "sori", 1.7, 0.7))))
 # close looks at the three hard greetings of the last shot

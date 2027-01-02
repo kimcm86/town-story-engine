@@ -577,7 +577,7 @@ class Title:
                     q = size * s
                     col = m["title%d" % (li if li == 2 else 0)]
                     made = [_text(c, (0, 0, 0), q, col, p, 0.030 * q, 0.07 * q, 0.035 * q, "ny_title"),
-                            _text(c, (0, -0.14 * q, -0.012 * q), q, m["title_edge"], p, 0.066 * q, 0.02 * q, 0.02 * q, "ny_title_edge"),
+                            _text(c, (0, -0.14 * q, -0.012 * q), q, m["title_edge"], p, 0.085 * q, 0.02 * q, 0.02 * q, "ny_title_edge"),
                             _text(c, (0, -0.035 * q, 0.042 * q), q, m["title_snow"], p, 0.030 * q, 0.07 * q, 0.030 * q, "ny_title_snow")]
                     for o in made:                                   # each letter stands on its own middle
                         bpy.context.view_layer.update()
