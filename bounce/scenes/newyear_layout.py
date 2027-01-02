@@ -27,10 +27,10 @@ ALL = ("bomi", "tali", "mellow", "tavi", "somi", "moko", "miso", "lolo", "nubi",
 NIGHT = dict(      # the film look toon3d, its light as a bright cosy blue night; the friends' own front light (cam_fill) keeps every face clear
     exposure=0.0, sat=1.14, contrast=0.07, bloom=0.16, bloom_threshold=0.96, bloom_size=0.5, dof=None,
     sky=[(0.0, "#5B7FD0"), (0.05, "#3B59B4"), (0.14, "#263F98"), (0.32, "#1B2D78"), (1.0, "#172560")], clouds=[(0.5, "#35509F"), (0.75, "#6C8AD2")],
-    sun=dict(energy=1.55, elev=44.0, az=-34.0, color="#DCE6FF", angle=5.0, filter=4.0), fill=dict(energy=0.22, elev=30.0, az=55.0, color="#FFD9B0", angle=40.0),
-    ambient=dict(color="#AFC0FF", strength=0.50), haze=dict(color="#4A69BE", start=45.0, scale=110.0, max=0.45),
+    sun=dict(energy=1.02, elev=44.0, az=-34.0, color="#DCE6FF", angle=1.0, filter=2.0), fill=dict(energy=0.22, elev=30.0, az=55.0, color="#FFD9B0", angle=40.0),
+    ambient=dict(color="#AFC0FF", strength=0.62), haze=dict(color="#4A69BE", start=45.0, scale=110.0, max=0.45),
     cam_rim=dict(energy=2.6, elev=34.0, side=46.0, color="#FFD9A0", angle=12.0, back=0.5, front=0.8, spec=0.1),
-    cam_fill=dict(energy=0.82, elev=16.0, side=18.0, color="#FFF0DE", angle=40.0, back=0.0, front=0.0, spec=0.0), toon=dict(set_sat=1.0, set_val=1.0))
+    cam_fill=dict(energy=0.92, elev=16.0, side=18.0, color="#FFF0DE", angle=40.0, back=0.0, front=0.0, spec=0.0), toon=dict(set_sat=1.0, set_val=1.0))
 
 
 def av(n):
@@ -244,11 +244,12 @@ def bursts(sh, until, every=0.27, start=0.0, ring=RING, y=-15.5):
     while t < until:
         u, v, r, c = ring[i * 4 % len(ring)]
         k = i // len(ring)
-        out.append(dict(t=round(t, 2), at=sky(sh, u + 0.03 * math.sin(7 * i), v + 0.02 * math.cos(5 * i), y), r=round(1.2 * r * (1 + 0.12 * math.sin(3 * i)), 2), color=2 + (c + k) % 3 if v < 0.35 else (c + k) % 5, seed=i + 1))
+        out.append(dict(t=round(t, 2), at=sky(sh, u + 0.03 * math.sin(7 * i), v + 0.02 * math.cos(5 * i), y), r=round((1.5 if i % 5 == 2 and abs(u - 0.5) > 0.3 else 1.2) * r * (1 + 0.12 * math.sin(3 * i)), 2), color=1 if i % 5 == 2 and abs(u - 0.5) > 0.3 else 2 + (c + k) % 3 if v < 0.42 else (c + k) % 5, seed=i + 1))
         t, i = t + every, i + 1
     return out
 
 
+SHOTS["last"]["ny"]["title"] = dict(TITLE, at=sky(SHOTS["last"], 0.5, 0.25, TITLE["at"][1]))      # the three lines stand between 12 and 38 % of the height, whatever the camera does
 SHOTS["last"]["ny"]["fireworks"] = bursts(SHOTS["last"], 6.0, start=-2.0)
 
 

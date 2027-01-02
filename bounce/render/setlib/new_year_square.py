@@ -27,7 +27,7 @@ GREY = bool(getattr(sys.modules.get("__main__"), "GREY", None))
 REST = dict(hand=-15.0, ice=0.0, glow=0.0, key=35.0)
 LAMPS = ((7.9, -6.5), (-8.3, -6.5))
 PARTY = ("#FF7FB2", "#FFC93E", "#5FE39A", "#5FB4FF", "#B894FF")
-POOLS = [(x, y, 7.5, 0.75) for x, y in LAMPS] + [(-8.8, -17.5, 6.0, 0.7), (9.5, -13.5, 6.0, 0.7), (0.5, -24.0, 6.0, 0.6)]      # warm light on the snow: x, y, radius, how much
+POOLS = [(0.0, 3.0, 17.0, 0.50, "#C9D8F4")] + [(x, y, 9.0, 0.80) for x, y in LAMPS] + [(-8.8, -17.5, 6.0, 0.7), (9.5, -13.5, 6.0, 0.7), (0.5, -24.0, 6.0, 0.6)]      # warm light on the snow: x, y, radius, how much
 
 
 def _night(c, k=1.0):
@@ -64,7 +64,7 @@ def _hill():
             if n.startswith("snow_drift") and self.name == "kids_snow_hill" and center[1] > -13 and math.hypot(center[0], center[1]) < 21:
                 return
             if n.startswith("snow_hill"):                           # lower, more night sky for the fireworks
-                radii = (radii[0], radii[1], radii[2] * 0.72)
+                radii = (radii[0], radii[1], radii[2] * 0.5)
             th = np.pi * np.arange(1, rings) / rings
             ph = 2 * np.pi * np.arange(segs) / segs
             V = np.vstack([[(0, 0, 1)], np.c_[np.outer(np.sin(th), np.cos(ph)).ravel(), np.outer(np.sin(th), np.sin(ph)).ravel(), np.repeat(np.cos(th), segs)], [(0, 0, -1)]])
@@ -275,7 +275,7 @@ def _ground():
     L(nz.outputs[0], mx.inputs[0])
     mx.inputs[6].default_value, mx.inputs[7].default_value = hexcol("#7FA0DA"), hexcol("#A4C2EE")
     col = mx.outputs[2]
-    for x, y, r, k in POOLS:
+    for x, y, r, k, *c in POOLS:
         d, mr, q = new("ShaderNodeVectorMath"), new("ShaderNodeMapRange"), new("ShaderNodeMix")
         d.operation = "DISTANCE"
         L(geo.outputs["Position"], d.inputs[0])
@@ -285,7 +285,7 @@ def _ground():
         L(d.outputs["Value"], mr.inputs[0])
         q.data_type = "RGBA"
         L(mr.outputs[0], q.inputs[0]), L(col, q.inputs[6])
-        q.inputs[7].default_value = hexcol("#F2CFA6")
+        q.inputs[7].default_value = hexcol(c[0] if c else "#F2CFA6")
         col = q.outputs[2]
     L(col, nt.nodes["Principled BSDF"].inputs["Base Color"])
     _obj("ny_snow_ground", [(-900, -900, 0), (900, -900, 0), (900, 900, 0), (-900, 900, 0)], [(0, 1, 2, 3)], m, smooth=False)
@@ -361,7 +361,7 @@ class Clock:
             e.rotation_euler = (0, -math.radians(k * N.NOTCH), 0)
             _plate("ny_notch", _capsule(0.07, 0.07, 1.42, 1.70), y1 + 0.02, y1 + 0.10, m["coral"], 0.03, parent=e)
         self.hands = []
-        for name, L, w, y, mm in (("small", N.HOUR, 0.115, hy - 0.10, m["navy"]), ("big", N.MINUTE, 0.115, hy, m["coral"])):
+        for name, L, w, y, mm in (("small", N.HOUR, 0.19, hy - 0.10, m["navy"]), ("big", N.MINUTE, 0.115, hy, m["coral"])):
             e = _empty("ny_hand_" + name, dial)
             tip = w * 1.9
             _plate("ny_hand", _capsule(w * 0.95, w * 0.95, -0.28, L - 2.4 * tip), y - 0.05, y + 0.05, mm, 0.03, parent=e)
@@ -525,7 +525,7 @@ class Burst:
         self.e, r = e, np.random.default_rng(int(e.get("seed", 1)) * 101 + 3)
         col = int(e.get("color", 0)) % 5
         self.parts = []
-        for shell, n, c, big in ((1.0, 46, col, 1.0), (0.66, 30, (col + 1) % 5, 0.85), (0.33, 14, 5, 0.75)):
+        for shell, n, c, big in ((1.0, 46, col, 1.0), (0.70, 26, (col + 1) % 5, 0.8), (0.42, 9, 5, 0.6)):
             i = np.arange(n) + 0.5
             z, a = 1 - 2 * i / n, i * 2.39996 + r.uniform(0, 6)
             h = np.sqrt(1 - z * z)
@@ -540,10 +540,10 @@ class Burst:
                 sp.ob.hide_render = True
                 continue
             g = 1 - math.exp(-self.DRAG * a)
-            s = 0.052 * R * big * _smooth(a / 0.10) * (1 - _smooth((a - 0.5 * self.LIFE * life) / (0.5 * self.LIFE * life)))
+            s = 0.043 * R * big * (0.25 + 0.75 * g) * _smooth(a / 0.10) * (1 - _smooth((a - 0.5 * self.LIFE * life) / (0.5 * self.LIFE * life)))
             sp.put(c + d * R * g + np.array((0, 0, -0.10 * R)) * (a - g / self.DRAG), s, d / np.linalg.norm(d, axis=1)[:, None], np.full(len(d), 1.2 + 6.0 * math.exp(-2.4 * a)))
         k = 0.0 if not 0 <= a < self.LIFE else float(_smooth(a / 0.3) * (1 - _smooth((a - 0.6) / 1.5)))
-        self.halo.hide_render, self.halo.color, self.halo.scale = k < 0.01 or GREY, (0.34 * k,) * 3 + (1,), (R * 1.35,) * 3
+        self.halo.hide_render, self.halo.color, self.halo.scale = k < 0.01 or GREY, (0.42 * k,) * 3 + (1,), (R * 1.35,) * 3
 
 
 class Title:
@@ -632,7 +632,7 @@ def build(rng, lk):
     nt = m["ice_coat"].node_tree
     m["ice_coat"].surface_render_method, m["ice_coat"].use_backface_culling = "BLENDED", True
     inf, k_ = nt.nodes.new("ShaderNodeObjectInfo"), nt.nodes.new("ShaderNodeMath")
-    k_.operation, k_.inputs[1].default_value = "MULTIPLY", 0.40
+    k_.operation, k_.inputs[1].default_value = "MULTIPLY", 0.30
     nt.links.new(inf.outputs["Alpha"], k_.inputs[0])
     nt.links.new(k_.outputs[0], nt.nodes["Principled BSDF"].inputs["Alpha"])
     H = Blobs("ny_houses")

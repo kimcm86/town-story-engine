@@ -36,6 +36,23 @@ def light(ob):
     for k in keys:
         moved |= np.abs(k[4]).max(1) > MOVES
     keep = moved.copy()                                         # two rings round them stay too
+    for ca in me.color_attributes:                              # and the painted seams, collars, buttons: thinned, a clean colour edge becomes a smudge
+        n = len(ca.data)
+        col = np.empty(n * 4, np.float32)
+        ca.data.foreach_get("color", col)
+        col = col.reshape(-1, 4)[:, :3]
+        lo, hi = np.full((len(base), 3), 9.0), np.full((len(base), 3), -9.0)
+        at = np.arange(len(base))
+        if ca.domain == "CORNER":
+            at = np.empty(n, np.int64)
+            me.loops.foreach_get("vertex_index", at)
+        np.minimum.at(lo, at, col)
+        np.maximum.at(hi, at, col)
+        ed = np.empty(len(me.edges) * 2, np.int64)
+        me.edges.foreach_get("vertices", ed)
+        ed = ed.reshape(-1, 2)
+        jump = (np.maximum(hi[ed[:, 0]], hi[ed[:, 1]]) - np.minimum(lo[ed[:, 0]], lo[ed[:, 1]])).max(1) > 0.04
+        keep[ed[jump].ravel()] = True
     e = np.empty(len(me.edges) * 2, np.int64)
     me.edges.foreach_get("vertices", e)
     e = e.reshape(-1, 2)

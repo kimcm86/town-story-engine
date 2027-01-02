@@ -7,12 +7,12 @@ BASE_R, BASE_H = 2.9, 0.34                       # the low wide stone foot every
 BODY = ((0.34, 1.62), (0.55, 1.70), (0.95, 1.62), (1.6, 1.38), (2.3, 1.24), (2.9, 1.26), (3.3, 1.38))      # z, radius of the plump body
 DIAL_Z, DIAL_R, DIAL_Y = 4.75, 2.05, 0.62        # middle of the dial, outside of its rim, half its depth
 HAND_Y = DIAL_Y + 0.26
-HOUR, MINUTE = 0.88, 1.40                        # length of the two hands
+HOUR, MINUTE = 0.86, 1.40                        # length of the two hands
 NOTCH = 15.0                                     # degrees of one tick near the top: a real minute (6) is not seen on a phone
 STAR_Z, STAR_R = 7.30, 0.72                      # the gold star on the top
 STEPS = ((2.9, -1.75, 2.2), (1.95, -2.75, 2.4), (1.0, -3.7, 2.6))      # the stairs behind the clock: height, y, half width; the friend on the top step reaches the star
 KEY = (-4.75, 1.3)                               # the winding key stands here, on a stone tongue that grows out of the foot
-KEY_Z, KEY_R, KEY_HZ = 2.25, 1.28, 0.62          # its two loops: height of their middle, middle of a loop from the shaft, half a loop's height
+KEY_Z, KEY_R, KEY_HZ = 1.75, 1.28, 0.62          # its two loops: height of their middle, middle of a loop from the shaft, half a loop's height
 
 
 def hand_angles(notch):
