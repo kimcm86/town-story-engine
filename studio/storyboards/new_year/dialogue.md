@@ -32,3 +32,15 @@ Miso winks · Lolo blows a kiss with the hand (a small heart flies off) · Pado 
 Raised arms stay clear of faces. Mouths say the greeting together first, then the motions begin.
 
 **Words approved by the CEO in the chat, 2027-01-02 ("대사는 오키").** Never change a line without asking.
+
+CEO (2027-01-02, after the approval): "더 자연스럽게 대화하게 해줘". PROPOSAL, waiting for his yes; each line answers the one before. Lines not listed stay as approved.
+| # | Who | English | Korean |
+|---|---|---|---|
+| 4 | Wobi | Don't worry! I'll pull it! ... Oof! It's stuck! | 걱정 마, 내가 당겨 볼게! … 으차! 꼼짝도 안 하네! |
+| 5 | Bomi | Let's try together! Ready? Push! | 우리 같이 해 보자! 준비됐지? 밀어! |
+| 6 | Moko | Hmm... maybe it wants to dance! | 음… 혹시 춤추고 싶은가? |
+| 7 | Somi | Wait... look! It's frozen! | 잠깐, 이것 봐! 바늘이 꽁꽁 얼었어! |
+| 8 | Tavi | Poor clock, you're cold! ... Hey! It's melting! | 시계야, 많이 추웠구나! … 어? 녹는다! |
+| 9 | Somi | It likes hugs! Let's all hug it! We can make New Year come! | 안아 주니까 좋은가 봐! 다 같이 안아 주자! 새해는 우리가 함께 만드는 거야! |
+| 11a | Mellow | Hm? It's moving! | 응? 시계가 움직인다! |
+Delivery for all lines: answer, do not recite; short overlaps and small breaths, look at the friend one speaks to, no equal gaps.
