@@ -196,11 +196,12 @@ s.ev(oof, "he pulls with all his strength", "wood creak, flaps")
 # ================================================================== 6 · It's stuck! and down he slides
 s = Shot(6)
 k0, k1 = s.w(6, "stuck"), s.e(6)
-sl = max(k1 + 0.06, 0.62)
-ld = sl + 0.52
+q6 = max(0.0, min(1.0, (s.len - 1.05) / 0.55))                   # a short shot slides sooner and faster
+sl = max(k0 + 0.16 + q6 * (k1 - k0 - 0.10), 0.50 + 0.12 * q6)
+ld = sl + 0.34 + 0.18 * q6
 WD = (-1.20, 2.55)
 shot(s, (6,), [(0, (-0.5, 1.6, 5.75, 8, 2, 13.4, 28)), (sl, (-0.5, 1.6, 5.65, 8, 3, 13.4, 28)), (ld + 0.12, (-0.55, 2.0, 3.5, 8, 7, 13.2, 28)), (s.len, (-0.55, 2.0, 3.4, 8, 7, 13.0, 28))],
-     {"wobi": (*WP, -4, {"lleg.swing": -4, "rleg.swing": -8, "lleg.knee": 16, "rleg.knee": 10, "torso.pitch": 2})}, {"wobi": [(0, "amazed_talk"), (k1 + 0.06, "amazed"), (ld - 0.05, "gasp"), (ld + 0.42, "shy_smile")]},
+     {"wobi": (*WP, -4, {"lleg.swing": -4, "rleg.swing": -8, "lleg.knee": 16, "rleg.knee": 10, "torso.pitch": 2})}, {"wobi": [(0, "amazed_talk"), (max(k1 + 0.06, sl), "amazed"), (ld - 0.05, "gasp"), (ld + 0.42, "shy_smile")]},
      [FLY("wobi", (0, -0.14, 0.05, 3.72), (sl, -0.10, 0.08, 3.66), (ld, WD[0] - WP[0], WD[1] - WP[1], 0.30), (ld + 0.10, WD[0] - WP[0], WD[1] - WP[1], -0.42), (ld + 0.24, WD[0] - WP[0], WD[1] - WP[1], -0.30), (s.len, WD[0] - WP[0], WD[1] - WP[1], -0.32), flap=0),
       HANDS("wobi", (0, ((30, 58, 0, 12), (100, 40, 0, 0))), (sl + 0.04, "wide", 0.26), (ld + 0.20, ((34, 12, 30, 40), (34, 12, 30, 40)), 0.3)), TOUCH("wobi", r=HP(1.30), at=0, until=sl, ease_out=0.22),
       MOVE("wobi", torso_roll=[[0, -14], [k0 - 0.1, -12], [k0 + 0.1, -8], [sl, -10], [sl + 0.3, 0]], head_tilt=[[0, 14], [k0, 10], [sl, 12], [ld, 0], [ld + 0.42, 0], [ld + 0.66, 12]], head_nod=[[0, 0], [k0 - 0.08, -3], [k0 + 0.08, 7], [k0 + 0.3, -2], [ld, -6], [ld + 0.12, 8], [ld + 0.40, 0]],
@@ -262,7 +263,7 @@ t_go, t_end = 0.0, round(min(1.25, s.len - 0.72), 3)
 A8, D8 = 16.0, 46.0
 K8 = [[0, A8]] + [[round(t_go + (t_end - t_go) * q, 3), A8 + D8 * v] for q, v in ((0.30, 0.31), (0.36, 0.33), (0.63, 0.65), (0.70, 0.67), (1.0, 1.0))] + [[9.0, A8 + D8]]
 B8, T8, S8 = (*by_key(A8, 1, 1.22, 0.85), 14), (*by_key(A8, -1, 1.06, 0.80), 4), (KX, KY, A8 - 4)
-body = {n: ROUND(*p, D8, t_go, t_end, 6 if n == "bomi" else 5) for n, p in (("bomi", B8), ("tori", T8))}
+body = {n: ROUND(*p, D8, t_go, t_end, max(3, round((t_end - t_go) / 0.21))) for n, p in (("bomi", B8), ("tori", T8))}
 rot = lambda p, d: (KX + (p[0] - KX) * math.cos(math.radians(d)) - (p[1] - KY) * math.sin(math.radians(d)), KY + (p[0] - KX) * math.sin(math.radians(d)) + (p[1] - KY) * math.cos(math.radians(d)))      # noqa: E731
 gb, gt = GRIP(K8, 1, 1.72, spread=0.30), GRIP(K8, -1, 1.66, spread=0.30)
 lf = t_end + 0.14
@@ -464,20 +465,21 @@ s = Shot(20)
 hm, mv = s.w(13), s.w(13, "it's")
 ME, PI = (-2.05, 1.65), (1.45, 3.1)
 trm = hm - 0.28
+tk1 = min(s.len - 0.3, s.w(14) - 0.98)                          # the first tick of the sound, a second before the one that counts
 shot(s, (13,), [(0, (-0.55, 1.9, 4.05, -3, 3, 14.2, 25)), (s.len, (-0.55, 1.9, 4.15, -3, 3, 13.8, 25))],
      {"mellow": (*ME, -80, {"head.turn": 52, "torso.pitch": 7, "head.tilt": 9}), "pipo": (*PI, -10, {"head.turn": 4})},
      {"mellow": [(0, "happy"), (hm - 0.20, "curious_talk"), (mv - 0.20, "amazed_talk"), (s.e(13) + 0.10, "joy_open")], "pipo": [(0, "happy"), (hm + 0.25, "curious"), (mv + 0.40, "amazed"), (mv + 0.95, "joy_open")]},
      [HANDS("mellow", (0, ("belly", "hold")), (mv + 0.1, "open", 0.28)), TOUCH("mellow", r=ON(50, 2.2), until=mv + 0.10, ease_out=0.35), MOVE("mellow", head_tilt=[[0, 0], [hm - 0.18, 0], [hm + 0.05, -4], [mv - 0.1, -4], [mv + 0.14, -14]], head_nod=[[0, 3], [hm - 0.2, 3], [hm + 0.06, -6], [mv + 0.04, -6], [mv + 0.2, 4], [mv + 0.44, -6]], torso_pitch=[[0, 0], [hm - 0.16, 0], [hm + 0.1, -3]], head_turn=[[0, 0], [mv - 0.05, 0], [mv + 0.3, 6], [mv + 0.55, 4], [mv + 0.9, -28]]),
       EYES("mellow", 8, -8, 0, trm + 0.04), LOOK("mellow", TOP, hm - 0.16, mv - 0.15, only="eyes"), LOOK("mellow", "pipo", mv - 0.05, mv + 0.45), LOOK("mellow", "camera", mv + 0.5, body=0),
       LOOK("pipo", "mellow", hm + 0.22, mv + 0.35), LOOK("pipo", TOP, mv + 0.42), HANDS("pipo", (0, ("belly", "belly")), (mv + 0.40, MIDDLE["pipo"], 0.28))],
-     dict(hands=-1, ice=[[0, 0.16], [trm - 0.06, 0.14], [trm + 0.05, 0.0]], glow=0.95, tremble=[[0, 0], [trm, 0], [trm + 0.06, 2.4], [s.len, 2.8]], drops=[[round(trm, 3), -0.45, 6.0]]), {"pipo": dict(jumps=[[mv + 0.62, mv + 0.94, 0.30, 0.4]]), "mellow": dict(hips=[[0, 0, -0.05, 0.05], [mv + 0.1, 0, 0, 0]])},
+     dict(hands=-1, ice=[[0, 0.16], [trm - 0.06, 0.14], [trm + 0.05, 0.0]], glow=0.95, tremble=[[0, 0], [trm, 0], [trm + 0.06, 2.4], [tk1 - 0.05, 1.6], [tk1, 6.0], [tk1 + 0.22, 2.2], [s.len, 2.8]], drops=[[round(trm, 3), -0.45, 6.0]]), {"pipo": dict(jumps=[[mv + 0.62, mv + 0.94, 0.30, 0.4]]), "mellow": dict(hips=[[0, 0, -0.05, 0.05], [mv + 0.1, 0, 0, 0]])},
      ko="멜로우가 느낀다", why="어? 움직인다!", wish=["a palm on the clock feels it tremble, eyes wide", "Pipo looks at him, then up"])
 s.ev(trm, "the last ice slips off, the hand trembles", "ice clink, then tick... tock comes back, soft")
 
 # ================================================================== 21 · One! The hand jumps to the star; 2027
 s = Shot(21)
 on = s.w(14)
-tk = on + 0.12
+tk = on + 0.02                                                   # on the second tick of the sound
 tilt0 = tk + 0.62
 rk = tilt0 + 0.42
 M21 = {"miso": (2.65, 3.2, 14), "pipo": (0.05, 3.7, 0), "mellow": (-2.6, 3.2, -14)}
